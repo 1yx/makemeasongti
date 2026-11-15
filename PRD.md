@@ -14,7 +14,8 @@
 | 已有 makemeahanzi medians | 6,834 字；18 字的笔数与本地 TSV 不符，需核对 |
 | 缺少上游 medians | 1,271 字均有 hanzi-chai 结构与笔画类型序列；尚不等于已有文津中线，不预设全部逐字手描 |
 | 首个单字验收 | “珌”完成修桥、笔顺方向调整、导出和用户完整播放确认，见 `data/reviewed/珌.json` |
-| 部件迁移验证 | “必”的 31 字含“珌”对照；30 个新目标中 27 个自动候选、1 个交叉位置待复核、2 个左右部件相连待处理；新目标均未人工验收 |
+| 部件迁移验证 | “必”的 31 字含“珌”对照；5 字达人工验收条件、22 字入修复队列，分流见 [whole-bi-validation](scripts/whole-bi-validation/README.md) |
+| 全量试运行 | 2026-11-16：8,105 字全部生成候选并几何检查；1,028 字验收落盘，7,075 字带原因入队列，厦、鎏生成失败入修复；见 [run-stats](scripts/production/run-stats.json) |
 
 实际字库检查见 [chai-repertoire-validation](scripts/chai-repertoire-validation/README.md)，迁移结果见 [radical-transfer-validation](scripts/radical-transfer-validation/README.md)。五类码一致不能独立证明同类笔画先后、逐笔几何或官方原件转录正确。
 
@@ -118,7 +119,7 @@ hanzi-chai 部件树、引用及 order
 | 播放 | 检查逐笔形状、交叉连接、折钩及完整播放效果 |
 | 来源 | 字体、字库、模板版本及人工修改可追踪，模板更新可定位受影响候选 |
 
-“必”实验的部件合成缺失／溢出各 0～2 像素，仅为 1024 分辨率下的实测结果，不自动作为所有字的生产容差。27 个新自动候选及“䎵”仍待逐笔与播放确认；“䛑、𩨲”需处理与左侧相连的轮廓。
+“必”实验的部件合成缺失／溢出各 0～2 像素，仅为 1024 分辨率下的实测结果，不自动作为所有字的生产容差。全量 8,129 字几何样本校准（2026-11-16）：缺失／溢出呈强双峰（缺失 p50＝2、p90＝1,100），保留 2 像素保守门槛；放宽需人工验收证据支持，见 [tolerance-calibration](scripts/tolerance-calibration/report.json)。验收侧另以分层 2% 至少 30 字抽检机器通过字（首测 90 字零问题）。
 
 自动状态使用 `machine_pass / needs_review / failed`；人工状态单独记录，验收通过标记 `reviewed_pass`。部件候选不等于完整单字，程序通过不等于人工通过。最终导出只包含三字段；所有质量与溯源信息保留在中间态。
 

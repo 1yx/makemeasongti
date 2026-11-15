@@ -101,8 +101,10 @@ async (query) => {
 
 
 def up(port: int) -> bool:
+    # /api/catalog computes summaries over every stored candidate and gets slow
+    # mid-run; probe a static asset instead so startup detection stays fast.
     try:
-        urllib.request.urlopen(f'http://127.0.0.1:{port}/api/catalog', timeout=1)
+        urllib.request.urlopen(f'http://127.0.0.1:{port}/production.js', timeout=5)
         return True
     except Exception:
         return False
@@ -139,8 +141,10 @@ def main() -> None:
 
     server = None
     if not up(args.port):
+        import os
+        env = {**os.environ, 'PRODUCTION_PORT': str(args.port)}
         server = subprocess.Popen(['node', 'app/production-server.mjs'], cwd=ROOT,
-                                  stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, env=env)
         for _ in range(120):
             if up(args.port):
                 break

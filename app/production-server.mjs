@@ -56,7 +56,7 @@ function saveAutomatic(c){
  write(path.join(dir,'reviewed',c.char+'.json'),c.glyph);
  write(files(c.char,'reviews'),{char:c.char,revision:c.revision,glyph_sha256:hash(JSON.stringify(c.glyph)),decision:'automatic_pass',confirmed:false,confirmed_warnings:[],reason:'自动检查完全通过',updated_at:new Date().toISOString()});
 }
-function stored(char){entry(char);const c=read(files(char,'auto'));if(c&&!accepted(c)&&(c.source?.catalog_hash!==catalogHash||c.source?.algorithm_hash!==algorithmHash||c.font_file&&c.font_sha256!==fontHashes[c.font_file]||c.reference&&c.reference.sha256!==referenceFor(char)?.sha256)){c.status='stale';c.reasons=[...new Set([...c.reasons,'candidate_outdated'])];}return c;}
+function stored(char){entry(char);const c=read(files(char,'auto'));if(c&&!accepted(c)&&(c.source?.catalog_hash!==catalogHash||c.source?.algorithm_hash!==algorithmHash||c.font_file&&c.font_sha256!==fontHashes[c.font_file]||c.reference?.sha256&&c.reference.sha256!==referenceFor(char)?.sha256)){c.status='stale';c.reasons=[...new Set([...c.reasons,'candidate_outdated'])];}return c;}
 function summary(char){const c=stored(char),saved=read(files(char,'reviews')),approval=accepted(c),review=approval||(saved&&c&&c.status!=='stale'&&saved.revision===c.revision?saved:null);return {status:c?.status||'not_generated',review:review?.decision||'pending',accepted:!!approval,reviewable:!approval&&review?.decision!=='needs_review'&&review?.decision!=='skipped'&&canApprove(c),reason:review?.reason||'',reasons:c?.reasons||[]};}
 function checked(metrics,candidate){
  const n=candidate.glyph.strokes.length;
@@ -99,7 +99,7 @@ const server=http.createServer(async(req,res)=>{
     const saved=stored(char);if(accepted(saved)&&body.force!==true){send({...saved,accepted:true});return;}
     let input,candidate;
     try{input=await inputFor(char);const draft=read(path.join(dir,'bridges',`wenjin-${char.codePointAt(0).toString(16)}.json`));candidate=generate(input,e,catalog.models,draft,template,referenceFor(char));}
-    catch(error){candidate={char,expected_count:e.count,path:input?.path||'',hash:input?.hash||null,glyph:{char,strokes:[],medians:[]},bridges:[],order:[],reversed:[],review:'pending',status:'failed',reasons:['generation_failed'],error:error.message};}
+    catch(error){candidate={char,expected_count:e.count,path:input?.path||'',hash:input?.hash||null,glyph:{char,strokes:[],medians:[]},bridges:[],order:[],reversed:[],review:'pending',status:'failed',reasons:['generation_failed'],error:(error&&error.message)||String(error).slice(0,300)};}
     candidate.source={catalog:catalog.source,catalog_hash:catalogHash,algorithm_hash:algorithmHash};
     candidate.revision=revisionFor(candidate,input?.font_sha256);
     const previous=stored(char);

@@ -144,6 +144,10 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   if(referenceUsable||guide.length===entry.count){
    searchGuide=referenceUsable?'reference':'skeleton';
    search=recoverBridge(input,bridges,reference,entry.count,preserve_bridges,referenceUsable?null:guide);recovery=search?.resolved?search:null;
+   if(recovery){
+    try{extract({...input,preserve_bridges:recovery.preserve_bridges},recovery.bridges);}
+    catch{recovery=null;search={...search,resolved:false,reason:'recovery_extraction_failed'};}
+   }
    if(recovery){bridges=recovery.bridges;preserve_bridges=recovery.preserve_bridges;result=extract({...input,preserve_bridges},bridges);preserve_bridges=result.preserve_bridges;}
   }
  }

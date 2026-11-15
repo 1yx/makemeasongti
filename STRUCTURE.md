@@ -52,24 +52,30 @@ makemeasongti/
 │   ├── phase2-validation/         # Phase 2 固定样本、失败分布、前后对照与只读几何检查
 │   ├── whole-bi-validation/       # Phase 1.7 必迁移 31 字整字回归
 │   ├── count-mismatch-validation/ # 18 个笔数差异字逐字核对
-│   └── production/                # 字库索引／原生轮廓准备脚本及使用说明
+│   ├── standards-verification/    # GF 0023-2020 原件获取与转录抽样核对
+│   ├── tolerance-calibration/     # 全量几何样本容差校准与抽检规则
+│   ├── build/                     # 发布组装与终验
+│   └── production/                # 目录准备、轮廓预提取、无头批量驱动、状态聚合、抽检与统计
 ├── data/                          # 中间态、修桥草稿及已审单字
 │   ├── bridges/                   # 修桥关系、笔顺与方向草稿
-│   ├── reviewed/珌.json           # 首个已验收完整单字，三字段
+│   ├── reviewed/珌.json           # 首个已验收完整单字（已扩展至全量验收集）
 │   ├── components/必.json         # 从已验收“珌”提取的模板与来源哈希
 │   ├── catalog.json               # 可重建的字库、部件倒排和来源索引，Git 忽略
 │   ├── font-inputs/{码点}.json     # 原生轮廓缓存，Git 忽略
-│   ├── auto/{码点}.json            # 候选、几何检查、来源版本与异常
+│   ├── auto/{码点}.json            # 候选、几何检查、来源版本与异常；全量后不入库（可重建），快照见 auto-status.json
+│   ├── auto-status.json           # 全量队列状态快照（提交）
 │   ├── reviews/{码点}.json         # 首次人工审查时创建，绑定候选版本
 │   ├── manual/{码点}.json           # 人工轨迹与轮廓修复草稿
-│   └── auto-report.json           # 计划：逐字质检状态
-├── build/                         # 计划：最终发布数据
-│   └── gsc_tier_{1,2,3}.txt        # 每条仅含 char、strokes、medians
-├── schema.ts                      # 计划：产物类型定义
-├── README.md                      # 计划：项目说明
+│   └── run-log.jsonl              # 批量驱动运行日志，Git 忽略
+├── build/                         # 发布数据与报告（从已验收单字组装，可重建）
+│   ├── gsc_tier_{1,2,3}.txt        # 每条仅含 char、strokes、medians
+│   ├── coverage.json               # 覆盖清单与缺口
+│   └── validation.json             # 终验报告
+├── schema.ts                      # 产物类型定义
+├── README.md                      # 项目说明
 ├── LICENSE                        # 计划：最终许可待定
-├── NOTICE.md                      # 计划：来源署名
-└── CHANGELOG.md                   # 计划：版本记录
+├── NOTICE.md                      # 来源署名
+└── CHANGELOG.md                   # 版本记录
 ```
 
 `hanzi-chai/strokes` 不进行完整克隆，规范原件按需获取并记录来源。输入法编码、评测、词库及未采用的研究仓库已从 `vendor/` 清理，评估记录保留在 [PROVENANCE.md](PROVENANCE.md)。

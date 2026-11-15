@@ -16,6 +16,7 @@ const tsv={};
  for(const line of lines){if(!line.trim())continue;const cells=line.split('\t');tsv[cells[0]]={code:cells[key],count:cells[countKey]};}
 }
 const seen=new Set();let entries=0;
+const missing={};
 for(const tier of [1,2,3]){
  const file=path.join(root,'build',`gsc_tier_${tier}.txt`);
  if(!fs.existsSync(file)){problems.push(`tier${tier}: missing build file`);continue;}
@@ -40,7 +41,6 @@ for(const tier of [1,2,3]){
  }
  for(const ch of target)if(!chars.has(ch))missing[tier]=(missing[tier]||0)+1;
 }
-var missing={};
 const coverage=(8105-(missing[1]||0)-(missing[2]||0)-(missing[3]||0))/8105;
 const report={generated_at:new Date().toISOString(),entries,unique:seen.size,
  missing_by_tier:missing,coverage_pct:+(coverage*100).toFixed(2),
