@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {fixStrokes} from '../scripts/upstream-vector-validation/tool.mjs';
 import {extract,endpointsFor,validateBridges,mergePieces} from './bridge-core.mjs';
 const input=JSON.parse(fs.readFileSync(new URL('../scripts/upstream-vector-validation/inputs.json',import.meta.url))).find(x=>x.char==='十'&&x.font==='WenJin');
 const {bridges,endpoints}=endpointsFor(input),before=extract(input,bridges);
@@ -25,3 +26,12 @@ assert.equal(crossingMerge.added.length,2);assert.equal(crossingMerge.removed.le
 assert.equal(extract(bi,crossingMerge.bridges).raw.length,10);assert.equal(JSON.stringify(bb),original,'Search must not mutate the original bridges');
 assert.throws(()=>mergePieces(bi,bb,[0,10]),e=>e.code==='MERGE_UNAVAILABLE');
 console.log('珌 regions 10+11: 11→10, two crossing bridges added; unrelated selection refused safely.');
+// A user-confirmed horizontal cut must not grow a rounded start on the vertical stroke.
+const tee={path:'M 0 100 L 20 100 L 20 20 L 30 20 L 30 100 L 50 100 L 50 120 L 0 120 L 0 100 Z'};
+const cut=[[[20,100],[30,100]]],normal=extract(tee,cut),preserved=extract({...tee,preserve_bridges:cut},cut);
+assert.equal(normal.raw.length,2);
+assert.ok(normal.strokes.some((p,i)=>p!==normal.raw[i]&&p.includes(' C ')),'Default caps remain available');
+assert.equal(JSON.stringify(preserved.strokes),JSON.stringify(preserved.raw),'Explicit cut preserves native coordinates and its flat boundary');
+assert.deepEqual(normal.strokes,fixStrokes(normal.raw,{preservePrecision:true}),'Unprotected strokes retain caps without rounding native coordinates');
+assert.deepEqual(preserved.medians,normal.medians,'Cut preservation must not change middle-line ordering');
+console.log('Explicit bridge cut: native flat start preserved; default caps and medians unchanged.');

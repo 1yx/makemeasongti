@@ -1,0 +1,2976 @@
+{
+  "bi_targets": {
+    "depends_on_bi": 31,
+    "direct_right_bi": 31,
+    "expanded": 31,
+    "total": 31
+  },
+  "dependency_tag_fallbacks": {
+    "㓁": {
+      "glyph_index": 0,
+      "tags": [
+        "H",
+        "J",
+        "K"
+      ]
+    },
+    "㳟": {
+      "glyph_index": 0,
+      "tags": [
+        "J",
+        "N",
+        "T"
+      ]
+    },
+    "䒑": {
+      "glyph_index": 0,
+      "tags": [
+        "H",
+        "J"
+      ]
+    },
+    "䶹": {
+      "glyph_index": 0,
+      "tags": [
+        "T",
+        "U"
+      ]
+    },
+    "龰": {
+      "glyph_index": 0,
+      "tags": [
+        "H"
+      ]
+    },
+    "龱": {
+      "glyph_index": 0,
+      "tags": [
+        "H",
+        "J",
+        "V"
+      ]
+    },
+    "𤇩": {
+      "glyph_index": 0,
+      "tags": [
+        "V"
+      ]
+    }
+  },
+  "glyph_types": {
+    "basic_component": 250,
+    "compound": 132199,
+    "derived_component": 703,
+    "identity": 1696,
+    "spliced_component": 185
+  },
+  "gsc": {
+    "count_matches": 8105,
+    "expanded": 8105,
+    "failures": [],
+    "mismatches": [],
+    "missing_medians_expandable": 1271,
+    "missing_upstream_medians": 1271,
+    "non_bmp": 196,
+    "present": 8105,
+    "sequence_matches": 8105,
+    "tiers": {
+      "1": {
+        "count_matches": 3500,
+        "present": 3500,
+        "sequence_matches": 3500,
+        "total": 3500
+      },
+      "2": {
+        "count_matches": 3000,
+        "present": 3000,
+        "sequence_matches": 3000,
+        "total": 3000
+      },
+      "3": {
+        "count_matches": 1605,
+        "present": 1605,
+        "sequence_matches": 1605,
+        "total": 1605
+      }
+    },
+    "total": 8105
+  },
+  "records": 126633,
+  "samples": {
+    "㧙": {
+      "code": "12145434",
+      "depends_on_bi": true,
+      "features": [
+        "横",
+        "竖钩",
+        "提",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "扌",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "J",
+          "N",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "",
+          "stroke_index": 0
+        },
+        {
+          "char": "",
+          "stroke_index": 1
+        },
+        {
+          "char": "扌",
+          "stroke_index": 2
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "䀣": {
+      "code": "2511145434",
+      "depends_on_bi": true,
+      "features": [
+        "竖",
+        "横折",
+        "横",
+        "横",
+        "横",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "目",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "J",
+          "N",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "目",
+          "stroke_index": 0
+        },
+        {
+          "char": "目",
+          "stroke_index": 1
+        },
+        {
+          "char": "目",
+          "stroke_index": 2
+        },
+        {
+          "char": "目",
+          "stroke_index": 3
+        },
+        {
+          "char": "目",
+          "stroke_index": 4
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "䎵": {
+      "code": "12211145434",
+      "depends_on_bi": true,
+      "features": [
+        "横",
+        "竖",
+        "竖",
+        "横",
+        "横",
+        "横",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "耳",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "J",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "耳",
+          "stroke_index": 0
+        },
+        {
+          "char": "耳",
+          "stroke_index": 1
+        },
+        {
+          "char": "耳",
+          "stroke_index": 2
+        },
+        {
+          "char": "耳",
+          "stroke_index": 3
+        },
+        {
+          "char": "耳",
+          "stroke_index": 4
+        },
+        {
+          "char": "耳",
+          "stroke_index": 5
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "䏟": {
+      "code": "351145434",
+      "depends_on_bi": true,
+      "features": [
+        "撇",
+        "横折钩",
+        "横",
+        "横",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "月",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "",
+          "stroke_index": 0
+        },
+        {
+          "char": "",
+          "stroke_index": 1
+        },
+        {
+          "char": "月",
+          "stroke_index": 2
+        },
+        {
+          "char": "月",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "䖩": {
+      "code": "25121445434",
+      "depends_on_bi": true,
+      "features": [
+        "竖",
+        "横折",
+        "横",
+        "竖",
+        "提",
+        "点",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "虫",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "J",
+          "N",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "中",
+          "stroke_index": 0
+        },
+        {
+          "char": "中",
+          "stroke_index": 1
+        },
+        {
+          "char": "中",
+          "stroke_index": 2
+        },
+        {
+          "char": "中",
+          "stroke_index": 3
+        },
+        {
+          "char": "虫",
+          "stroke_index": 4
+        },
+        {
+          "char": "虫",
+          "stroke_index": 5
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "䛑": {
+      "code": "411125145434",
+      "depends_on_bi": true,
+      "features": [
+        "点",
+        "横",
+        "横",
+        "横",
+        "竖",
+        "横折",
+        "横",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "訁",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "J",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "亠",
+          "stroke_index": 0
+        },
+        {
+          "char": "亠",
+          "stroke_index": 1
+        },
+        {
+          "char": "二",
+          "stroke_index": 0
+        },
+        {
+          "char": "二",
+          "stroke_index": 1
+        },
+        {
+          "char": "口",
+          "stroke_index": 0
+        },
+        {
+          "char": "口",
+          "stroke_index": 1
+        },
+        {
+          "char": "口",
+          "stroke_index": 2
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "䟤": {
+      "code": "251212145434",
+      "depends_on_bi": true,
+      "features": [
+        "竖",
+        "横折",
+        "横",
+        "竖",
+        "横",
+        "竖",
+        "提",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "J",
+          "N",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "",
+          "stroke_index": 0
+        },
+        {
+          "char": "",
+          "stroke_index": 1
+        },
+        {
+          "char": "",
+          "stroke_index": 2
+        },
+        {
+          "char": "止",
+          "stroke_index": 0
+        },
+        {
+          "char": "止",
+          "stroke_index": 1
+        },
+        {
+          "char": "止",
+          "stroke_index": 2
+        },
+        {
+          "char": "",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "䩛": {
+      "code": "12212511245434",
+      "depends_on_bi": true,
+      "features": [
+        "横",
+        "竖",
+        "竖",
+        "横",
+        "竖",
+        "横折",
+        "横",
+        "横",
+        "竖",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "革",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "J",
+          "N",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "卄",
+          "stroke_index": 0
+        },
+        {
+          "char": "卄",
+          "stroke_index": 1
+        },
+        {
+          "char": "卄",
+          "stroke_index": 2
+        },
+        {
+          "char": "廿",
+          "stroke_index": 3
+        },
+        {
+          "char": "中",
+          "stroke_index": 0
+        },
+        {
+          "char": "中",
+          "stroke_index": 1
+        },
+        {
+          "char": "中",
+          "stroke_index": 2
+        },
+        {
+          "char": "",
+          "stroke_index": 3
+        },
+        {
+          "char": "中",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "䪐": {
+      "code": "52125115245434",
+      "depends_on_bi": true,
+      "features": [
+        "横折",
+        "竖",
+        "横",
+        "竖",
+        "横折",
+        "横",
+        "横",
+        "竖折",
+        "竖",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "韋",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "J",
+          "N",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "",
+          "stroke_index": 1
+        },
+        {
+          "char": "",
+          "stroke_index": 0
+        },
+        {
+          "char": "",
+          "stroke_index": 2
+        },
+        {
+          "char": "口",
+          "stroke_index": 0
+        },
+        {
+          "char": "口",
+          "stroke_index": 1
+        },
+        {
+          "char": "口",
+          "stroke_index": 2
+        },
+        {
+          "char": "牙",
+          "stroke_index": 0
+        },
+        {
+          "char": "牙",
+          "stroke_index": 1
+        },
+        {
+          "char": "㐄",
+          "stroke_index": 2
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "佖": {
+      "code": "3245434",
+      "depends_on_bi": true,
+      "features": [
+        "撇",
+        "竖",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "亻",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "N",
+          "K",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "亻",
+          "stroke_index": 0
+        },
+        {
+          "char": "亻",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "咇": {
+      "code": "25145434",
+      "depends_on_bi": true,
+      "features": [
+        "竖",
+        "横折",
+        "横",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "口",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "N",
+          "K",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "口",
+          "stroke_index": 0
+        },
+        {
+          "char": "口",
+          "stroke_index": 1
+        },
+        {
+          "char": "口",
+          "stroke_index": 2
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "国": {
+      "code": "25112141",
+      "depends_on_bi": false,
+      "features": [
+        "竖",
+        "横折",
+        "横",
+        "横",
+        "竖",
+        "横",
+        "点",
+        "横"
+      ],
+      "glyph": {
+        "operandList": [
+          "囗",
+          "玉"
+        ],
+        "operator": "⿴",
+        "order": [
+          {
+            "index": 0,
+            "strokes": 2
+          },
+          {
+            "index": 1,
+            "strokes": 0
+          },
+          {
+            "index": 0,
+            "strokes": 0
+          }
+        ],
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "K",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "囗",
+          "stroke_index": 0
+        },
+        {
+          "char": "囗",
+          "stroke_index": 1
+        },
+        {
+          "char": "王",
+          "stroke_index": 0
+        },
+        {
+          "char": "王",
+          "stroke_index": 1
+        },
+        {
+          "char": "王",
+          "stroke_index": 2
+        },
+        {
+          "char": "王",
+          "stroke_index": 3
+        },
+        {
+          "char": "玉",
+          "stroke_index": 4
+        },
+        {
+          "char": "囗",
+          "stroke_index": 2
+        }
+      ]
+    },
+    "妼": {
+      "code": "53145434",
+      "depends_on_bi": true,
+      "features": [
+        "撇点",
+        "撇",
+        "横",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "女",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "N",
+          "K",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "女",
+          "stroke_index": 0
+        },
+        {
+          "char": "女",
+          "stroke_index": 1
+        },
+        {
+          "char": "女",
+          "stroke_index": 2
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "建": {
+      "code": "51111254",
+      "depends_on_bi": false,
+      "features": [
+        "横折",
+        "横",
+        "横",
+        "横",
+        "横",
+        "竖",
+        "横折折撇",
+        "平捺"
+      ],
+      "glyph": {
+        "operandList": [
+          "廴",
+          "聿"
+        ],
+        "operator": "⿺",
+        "order": [
+          {
+            "index": 1,
+            "strokes": 0
+          },
+          {
+            "index": 0,
+            "strokes": 0
+          }
+        ],
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "N",
+          "K",
+          "T",
+          "V"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "彐",
+          "stroke_index": 0
+        },
+        {
+          "char": "",
+          "stroke_index": 1
+        },
+        {
+          "char": "彐",
+          "stroke_index": 2
+        },
+        {
+          "char": "聿",
+          "stroke_index": 3
+        },
+        {
+          "char": "聿",
+          "stroke_index": 4
+        },
+        {
+          "char": "肀",
+          "stroke_index": 3
+        },
+        {
+          "char": "廴",
+          "stroke_index": 0
+        },
+        {
+          "char": "廴",
+          "stroke_index": 1
+        }
+      ]
+    },
+    "心": {
+      "code": "4544",
+      "depends_on_bi": false,
+      "features": [
+        "点",
+        "竖弯钩",
+        "点",
+        "点"
+      ],
+      "glyph": {
+        "strokes": [
+          {
+            "curveList": [
+              {
+                "command": "c",
+                "parameterList": [
+                  -1,
+                  6,
+                  -4,
+                  21,
+                  -5,
+                  25
+                ]
+              }
+            ],
+            "feature": "点",
+            "start": [
+              18,
+              32
+            ]
+          },
+          {
+            "curveList": [
+              {
+                "command": "v",
+                "parameterList": [
+                  33
+                ]
+              },
+              {
+                "command": "h",
+                "parameterList": [
+                  48
+                ]
+              }
+            ],
+            "feature": "竖弯钩",
+            "start": [
+              30,
+              50
+            ]
+          },
+          {
+            "curveList": [
+              {
+                "command": "c",
+                "parameterList": [
+                  7,
+                  8,
+                  10,
+                  16,
+                  10,
+                  25
+                ]
+              }
+            ],
+            "feature": "点",
+            "start": [
+              50,
+              32
+            ]
+          },
+          {
+            "curveList": [
+              {
+                "command": "c",
+                "parameterList": [
+                  6,
+                  8,
+                  9,
+                  17,
+                  10,
+                  25
+                ]
+              }
+            ],
+            "feature": "点",
+            "start": [
+              75,
+              32
+            ]
+          }
+        ],
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "N",
+          "K",
+          "T",
+          "V"
+        ],
+        "type": "basic_component"
+      },
+      "origins": [
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "必": {
+      "code": "45434",
+      "depends_on_bi": true,
+      "features": [
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "source": "心",
+        "strokes": [
+          {
+            "feature": "reference",
+            "index": 0
+          },
+          {
+            "feature": "reference",
+            "index": 1
+          },
+          {
+            "feature": "reference",
+            "index": 2
+          },
+          {
+            "curveList": [
+              {
+                "command": "c",
+                "parameterList": [
+                  -14,
+                  49,
+                  -40,
+                  75,
+                  -63,
+                  84
+                ]
+              }
+            ],
+            "feature": "撇",
+            "start": [
+              74,
+              8
+            ]
+          },
+          {
+            "feature": "reference",
+            "index": 3
+          }
+        ],
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "N",
+          "K",
+          "T",
+          "V"
+        ],
+        "type": "derived_component"
+      },
+      "origins": [
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "怭": {
+      "code": "44245434",
+      "depends_on_bi": true,
+      "features": [
+        "点",
+        "点",
+        "竖",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "忄",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "N",
+          "K",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "忄",
+          "stroke_index": 0
+        },
+        {
+          "char": "忄",
+          "stroke_index": 1
+        },
+        {
+          "char": "忄",
+          "stroke_index": 2
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "柲": {
+      "code": "123445434",
+      "depends_on_bi": true,
+      "features": [
+        "横",
+        "竖",
+        "撇",
+        "捺",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "木",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "N",
+          "K",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "木",
+          "stroke_index": 0
+        },
+        {
+          "char": "木",
+          "stroke_index": 1
+        },
+        {
+          "char": "木",
+          "stroke_index": 2
+        },
+        {
+          "char": "木",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "王": {
+      "code": "1121",
+      "depends_on_bi": false,
+      "features": [
+        "横",
+        "横",
+        "竖",
+        "横"
+      ],
+      "glyph": {
+        "source": "三",
+        "strokes": [
+          {
+            "curveList": [
+              {
+                "command": "h",
+                "parameterList": [
+                  70
+                ]
+              }
+            ],
+            "feature": "横",
+            "start": [
+              15,
+              25
+            ]
+          },
+          {
+            "curveList": [
+              {
+                "command": "h",
+                "parameterList": [
+                  60
+                ]
+              }
+            ],
+            "feature": "横",
+            "start": [
+              20,
+              50
+            ]
+          },
+          {
+            "curveList": [
+              {
+                "command": "v",
+                "parameterList": [
+                  50
+                ]
+              }
+            ],
+            "feature": "竖",
+            "start": [
+              50,
+              25
+            ]
+          },
+          {
+            "curveList": [
+              {
+                "command": "h",
+                "parameterList": [
+                  80
+                ]
+              }
+            ],
+            "feature": "横",
+            "start": [
+              10,
+              75
+            ]
+          }
+        ],
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "N",
+          "K",
+          "T",
+          "V"
+        ],
+        "type": "derived_component"
+      },
+      "origins": [
+        {
+          "char": "王",
+          "stroke_index": 0
+        },
+        {
+          "char": "王",
+          "stroke_index": 1
+        },
+        {
+          "char": "王",
+          "stroke_index": 2
+        },
+        {
+          "char": "王",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "珌": {
+      "code": "112145434",
+      "depends_on_bi": true,
+      "features": [
+        "横",
+        "横",
+        "竖",
+        "横",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "王",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "N",
+          "K",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "王",
+          "stroke_index": 0
+        },
+        {
+          "char": "王",
+          "stroke_index": 1
+        },
+        {
+          "char": "王",
+          "stroke_index": 2
+        },
+        {
+          "char": "王",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "祕": {
+      "code": "452445434",
+      "depends_on_bi": true,
+      "features": [
+        "点",
+        "横撇",
+        "竖",
+        "点",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "礻",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "N",
+          "K",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "礻",
+          "stroke_index": 0
+        },
+        {
+          "char": "礻",
+          "stroke_index": 1
+        },
+        {
+          "char": "礻",
+          "stroke_index": 2
+        },
+        {
+          "char": "礻",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "袐": {
+      "code": "4523445434",
+      "depends_on_bi": true,
+      "features": [
+        "点",
+        "横撇",
+        "竖",
+        "平撇",
+        "点",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "衤",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "礻",
+          "stroke_index": 0
+        },
+        {
+          "char": "礻",
+          "stroke_index": 1
+        },
+        {
+          "char": "礻",
+          "stroke_index": 2
+        },
+        {
+          "char": "衤",
+          "stroke_index": 3
+        },
+        {
+          "char": "礻",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "鉍": {
+      "code": "3411243145434",
+      "depends_on_bi": true,
+      "features": [
+        "撇",
+        "捺",
+        "横",
+        "横",
+        "竖",
+        "点",
+        "撇",
+        "横",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "釒",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "N",
+          "K",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "",
+          "stroke_index": 0
+        },
+        {
+          "char": "",
+          "stroke_index": 1
+        },
+        {
+          "char": "",
+          "stroke_index": 0
+        },
+        {
+          "char": "土",
+          "stroke_index": 0
+        },
+        {
+          "char": "土",
+          "stroke_index": 1
+        },
+        {
+          "char": "",
+          "stroke_index": 2
+        },
+        {
+          "char": "",
+          "stroke_index": 3
+        },
+        {
+          "char": "土",
+          "stroke_index": 2
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "飶": {
+      "code": "3445115445434",
+      "depends_on_bi": true,
+      "features": [
+        "撇",
+        "捺",
+        "点",
+        "横折",
+        "横",
+        "横",
+        "竖提",
+        "点",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "飠",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "N",
+          "K",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "",
+          "stroke_index": 0
+        },
+        {
+          "char": "",
+          "stroke_index": 1
+        },
+        {
+          "char": "亽",
+          "stroke_index": 2
+        },
+        {
+          "char": "彐",
+          "stroke_index": 0
+        },
+        {
+          "char": "彐",
+          "stroke_index": 1
+        },
+        {
+          "char": "彐",
+          "stroke_index": 2
+        },
+        {
+          "char": "艮",
+          "stroke_index": 3
+        },
+        {
+          "char": "",
+          "stroke_index": 4
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "馝": {
+      "code": "31234251145434",
+      "depends_on_bi": true,
+      "features": [
+        "平撇",
+        "横",
+        "竖",
+        "撇",
+        "捺",
+        "竖",
+        "横折",
+        "横",
+        "横",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "香",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "N",
+          "K",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "禾",
+          "stroke_index": 0
+        },
+        {
+          "char": "木",
+          "stroke_index": 0
+        },
+        {
+          "char": "木",
+          "stroke_index": 1
+        },
+        {
+          "char": "木",
+          "stroke_index": 2
+        },
+        {
+          "char": "木",
+          "stroke_index": 3
+        },
+        {
+          "char": "日",
+          "stroke_index": 0
+        },
+        {
+          "char": "日",
+          "stroke_index": 1
+        },
+        {
+          "char": "日",
+          "stroke_index": 2
+        },
+        {
+          "char": "日",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "駜": {
+      "code": "121125444445434",
+      "depends_on_bi": true,
+      "features": [
+        "横",
+        "竖",
+        "横",
+        "横",
+        "竖",
+        "横折钩",
+        "点",
+        "点",
+        "点",
+        "点",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "馬",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "N",
+          "K",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "",
+          "stroke_index": 0
+        },
+        {
+          "char": "",
+          "stroke_index": 1
+        },
+        {
+          "char": "",
+          "stroke_index": 2
+        },
+        {
+          "char": "",
+          "stroke_index": 3
+        },
+        {
+          "char": "",
+          "stroke_index": 4
+        },
+        {
+          "char": "",
+          "stroke_index": 5
+        },
+        {
+          "char": "灬",
+          "stroke_index": 0
+        },
+        {
+          "char": "灬",
+          "stroke_index": 1
+        },
+        {
+          "char": "灬",
+          "stroke_index": 2
+        },
+        {
+          "char": "灬",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "鮅": {
+      "code": "3525121444445434",
+      "depends_on_bi": true,
+      "features": [
+        "撇",
+        "横撇",
+        "竖",
+        "横折",
+        "横",
+        "竖",
+        "横",
+        "点",
+        "点",
+        "点",
+        "点",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "魚",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "H",
+          "J",
+          "N",
+          "K",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "",
+          "stroke_index": 0
+        },
+        {
+          "char": "",
+          "stroke_index": 1
+        },
+        {
+          "char": "日",
+          "stroke_index": 0
+        },
+        {
+          "char": "日",
+          "stroke_index": 1
+        },
+        {
+          "char": "日",
+          "stroke_index": 2
+        },
+        {
+          "char": "田",
+          "stroke_index": 3
+        },
+        {
+          "char": "日",
+          "stroke_index": 3
+        },
+        {
+          "char": "灬",
+          "stroke_index": 0
+        },
+        {
+          "char": "灬",
+          "stroke_index": 1
+        },
+        {
+          "char": "灬",
+          "stroke_index": 2
+        },
+        {
+          "char": "灬",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "𢁽": {
+      "code": "25245434",
+      "depends_on_bi": true,
+      "features": [
+        "竖",
+        "横折钩",
+        "竖",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "巾",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "J",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "巾",
+          "stroke_index": 0
+        },
+        {
+          "char": "巾",
+          "stroke_index": 1
+        },
+        {
+          "char": "巾",
+          "stroke_index": 2
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "𤇩": {
+      "code": "433445434",
+      "depends_on_bi": true,
+      "features": [
+        "点",
+        "撇",
+        "撇",
+        "捺",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "火",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "V"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "丷",
+          "stroke_index": 0
+        },
+        {
+          "char": "丷",
+          "stroke_index": 1
+        },
+        {
+          "char": "人",
+          "stroke_index": 0
+        },
+        {
+          "char": "人",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "𥑖": {
+      "code": "1325145434",
+      "depends_on_bi": true,
+      "features": [
+        "横",
+        "撇",
+        "竖",
+        "横折",
+        "横",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "石",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "丆",
+          "stroke_index": 0
+        },
+        {
+          "char": "丆",
+          "stroke_index": 1
+        },
+        {
+          "char": "口",
+          "stroke_index": 0
+        },
+        {
+          "char": "口",
+          "stroke_index": 1
+        },
+        {
+          "char": "口",
+          "stroke_index": 2
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "𥹅": {
+      "code": "43123445434",
+      "depends_on_bi": true,
+      "features": [
+        "点",
+        "撇",
+        "横",
+        "竖",
+        "撇",
+        "捺",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "米",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "J",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "米",
+          "stroke_index": 0
+        },
+        {
+          "char": "米",
+          "stroke_index": 1
+        },
+        {
+          "char": "木",
+          "stroke_index": 0
+        },
+        {
+          "char": "木",
+          "stroke_index": 1
+        },
+        {
+          "char": "木",
+          "stroke_index": 2
+        },
+        {
+          "char": "木",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "𦣥": {
+      "code": "12512545434",
+      "depends_on_bi": true,
+      "features": [
+        "横",
+        "竖",
+        "横折",
+        "横",
+        "竖",
+        "竖折",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "臣",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "J"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "匚",
+          "stroke_index": 0
+        },
+        {
+          "char": "臣",
+          "stroke_index": 1
+        },
+        {
+          "char": "巨",
+          "stroke_index": 1
+        },
+        {
+          "char": "巨",
+          "stroke_index": 2
+        },
+        {
+          "char": "臣",
+          "stroke_index": 4
+        },
+        {
+          "char": "匚",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "𨠔": {
+      "code": "125351145434",
+      "depends_on_bi": true,
+      "features": [
+        "横",
+        "竖",
+        "横折",
+        "撇",
+        "竖弯",
+        "横",
+        "横",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "酉",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "J",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "西",
+          "stroke_index": 0
+        },
+        {
+          "char": "西",
+          "stroke_index": 1
+        },
+        {
+          "char": "西",
+          "stroke_index": 2
+        },
+        {
+          "char": "西",
+          "stroke_index": 3
+        },
+        {
+          "char": "西",
+          "stroke_index": 4
+        },
+        {
+          "char": "酉",
+          "stroke_index": 5
+        },
+        {
+          "char": "西",
+          "stroke_index": 5
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "𨸼": {
+      "code": "5245434",
+      "depends_on_bi": true,
+      "features": [
+        "横撇弯钩",
+        "竖",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "阝",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "J"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "阝",
+          "stroke_index": 0
+        },
+        {
+          "char": "阝",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "𩨲": {
+      "code": "25545251145434",
+      "depends_on_bi": true,
+      "features": [
+        "竖",
+        "横折",
+        "横折",
+        "点",
+        "横钩",
+        "竖",
+        "横折钩",
+        "横",
+        "横",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "骨",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "J",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "",
+          "stroke_index": 0
+        },
+        {
+          "char": "",
+          "stroke_index": 1
+        },
+        {
+          "char": "",
+          "stroke_index": 2
+        },
+        {
+          "char": "冖",
+          "stroke_index": 0
+        },
+        {
+          "char": "冖",
+          "stroke_index": 1
+        },
+        {
+          "char": "冂",
+          "stroke_index": 0
+        },
+        {
+          "char": "冂",
+          "stroke_index": 1
+        },
+        {
+          "char": "",
+          "stroke_index": 2
+        },
+        {
+          "char": "",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    },
+    "𪏺": {
+      "code": "31234342413445434",
+      "depends_on_bi": true,
+      "features": [
+        "平撇",
+        "横",
+        "竖",
+        "撇",
+        "捺",
+        "撇",
+        "捺",
+        "竖钩",
+        "平点",
+        "提",
+        "平撇",
+        "平点",
+        "点",
+        "竖弯钩",
+        "点",
+        "撇",
+        "点"
+      ],
+      "glyph": {
+        "operandList": [
+          "黍",
+          "必"
+        ],
+        "operator": "⿰",
+        "tags": [
+          "G",
+          "J",
+          "N",
+          "T"
+        ],
+        "type": "compound"
+      },
+      "origins": [
+        {
+          "char": "禾",
+          "stroke_index": 0
+        },
+        {
+          "char": "木",
+          "stroke_index": 0
+        },
+        {
+          "char": "木",
+          "stroke_index": 1
+        },
+        {
+          "char": "木",
+          "stroke_index": 2
+        },
+        {
+          "char": "木",
+          "stroke_index": 3
+        },
+        {
+          "char": "",
+          "stroke_index": 0
+        },
+        {
+          "char": "",
+          "stroke_index": 1
+        },
+        {
+          "char": "氺",
+          "stroke_index": 0
+        },
+        {
+          "char": "氺",
+          "stroke_index": 1
+        },
+        {
+          "char": "氺",
+          "stroke_index": 2
+        },
+        {
+          "char": "氺",
+          "stroke_index": 3
+        },
+        {
+          "char": "氺",
+          "stroke_index": 4
+        },
+        {
+          "char": "心",
+          "stroke_index": 0
+        },
+        {
+          "char": "心",
+          "stroke_index": 1
+        },
+        {
+          "char": "心",
+          "stroke_index": 2
+        },
+        {
+          "char": "必",
+          "stroke_index": 3
+        },
+        {
+          "char": "心",
+          "stroke_index": 3
+        }
+      ]
+    }
+  },
+  "selection": "First G-compatible glyph; upstream tag-priority fallback for dependencies; upstream skips out-of-range stroke references, recorded below; strict order consumption checks; no geometric transformations.",
+  "skipped_references": {
+    "弔": [
+      {
+        "source": "弓",
+        "source_count": 3,
+        "source_index": 3,
+        "stroke_index": 3
+      }
+    ]
+  },
+  "source": {
+    "bytes": 1411876,
+    "classifier_sha256": "b799af2e94b3af9cab47abd7153ebcdc866394ba7e477033763c2daaf91fd782",
+    "code_commit": "f5a8c42fe93adc218014d22499f18d62449d5fc2",
+    "file": "vendor/hanzi-chai-repertoire/repertoire.json.deflate",
+    "sha256": "2e73ecd9b0eecbff71a322180e676064a145cd4d0f764d2b2b69653cae9cee38",
+    "url": "https://chaifen.app/data/0.4.0/repertoire.json.deflate"
+  },
+  "used_records": 8958,
+  "used_types": {
+    "basic_component": 187,
+    "compound": 8279,
+    "derived_component": 355,
+    "identity": 7,
+    "spliced_component": 130
+  }
+}

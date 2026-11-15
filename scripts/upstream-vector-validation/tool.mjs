@@ -16,8 +16,20 @@ Voronoi.prototype.compute = function(sites, bounds) {
   })), bounds);
 };
 `,context);
-vm.runInContext('globalThis.tool={svg,stroke_extractor,median_util};',context);
-const require=createRequire(import.meta.url),{fixStrokes}=require(path.join(upstream,'lib/stroke_caps/fixStrokes.js'));
+vm.runInContext('globalThis.tool={svg,stroke_extractor,median_util,Hungarian};',context);
+const require=createRequire(import.meta.url),{fixStrokes:upstreamFixStrokes}=require(path.join(upstream,'lib/stroke_caps/fixStrokes.js'));
+const capFile=path.join(upstream,'lib/stroke_caps/fixStrokes.js'),capRequire=createRequire(capFile),capModule={exports:{}};
+const capSource=fs.readFileSync(capFile,'utf8');
+if(!capSource.includes('Math.round(point.x)')||!capSource.includes('Math.round(point.y)'))throw Error('Upstream cap formatter changed');
+vm.runInNewContext(capSource.replace('Math.round(point.x)','point.x').replace('Math.round(point.y)','point.y'),{
+ module:capModule,require:name=>name==='./utils'?{...capRequire(name),roundPathPoints:p=>p}:capRequire(name)
+},{filename:capFile});
 
 const tool=context.tool;
+const edgeKey=points=>points.map(p=>p.join(',')).sort().join('|');
+// Explicitly preserved cut boundaries keep their adjoining native strokes unchanged.
+function fixStrokes(strokes,{preserveBridges=[],preservePrecision=false}={}){
+ const protectedCuts=new Set(preserveBridges.map(edgeKey)),corrected=(preservePrecision?capModule.exports.fixStrokes:upstreamFixStrokes)(strokes);
+ return corrected.map((path,i)=>protectedCuts.size&&tool.svg.convertSVGPathToPaths(strokes[i]).flat().some(s=>!s.control&&protectedCuts.has(edgeKey([s.start,s.end])))?strokes[i]:path);
+}
 export { tool, fixStrokes, upstream };

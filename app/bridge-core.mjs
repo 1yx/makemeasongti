@@ -1,8 +1,11 @@
 import {tool,fixStrokes} from '../scripts/upstream-vector-validation/tool.mjs';
+export function mediansFor(raw,medianCache=null){
+ return raw.map(path=>{if(medianCache?.has(path))return medianCache.get(path);let median;try{median=tool.median_util.findStrokeMedian(path);}catch{median=null;}medianCache?.set(path,median);return median;});
+}
 export function extract(input,bridges){
  const extracted=tool.stroke_extractor.getStrokes(input.path,bridges);
- const raw=extracted.strokes,medians=raw.map(path=>{try{return tool.median_util.findStrokeMedian(path);}catch{return null;}});
- return {raw,strokes:fixStrokes(raw),medians,log:extracted.log};
+ const raw=extracted.strokes,medians=mediansFor(raw);
+ return {raw,strokes:fixStrokes(raw,{preserveBridges:input.preserve_bridges||[],preservePrecision:input.cap_precision!=='legacy_integer'}),medians,log:extracted.log};
 }
 export function endpointsFor(input){return tool.stroke_extractor.getBridges(input.path);}
 export function validateBridges(bridges,endpoints){

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {pathToFileURL} from 'node:url';
 import {tool,fixStrokes} from '../upstream-vector-validation/tool.mjs';
 
 const here=new URL('./',import.meta.url),input=JSON.parse(fs.readFileSync(new URL('inputs.json',here)));
@@ -14,16 +15,16 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const cloudDistance=(a,b)=>{const one=(x,y)=>x.reduce((sum,p)=>sum+Math.min(...y.map(q=>dist(p,q))),0)/x.length;return (one(a,b)+one(b,a))/2;};
 function assign(cost){let best={cost:Infinity};function visit(row,used,order,total){if(total>=best.cost)return;if(row===cost.length){best={cost:total,order};return;}for(let j=0;j<cost[row].length;j++)if(!used.has(j))visit(row+1,new Set([...used,j]),[...order,j],total+cost[row][j]);}visit(0,new Set(),[],0);return best;}
 
-const source=input.source,sourceRow=input.targets.find(r=>r.char===source.char);
-const native=source.native_contour_indices.map(i=>sourceRow.contours[i]),body=native[3],bodyBounds=bbox(body);
-const sourcePoints=new Set(points(body).map(p=>p.join(',')));
-const bridges=source.bridges.filter(b=>b.every(p=>sourcePoints.has(p.join(','))));
-if(bridges.length!==4||source.strokes.length!==5)throw Error('Expected four verified crossing bridges and five 必 strokes');
-const anchors=[...new Map(bridges.flat().map(p=>[p.join(','),p])).values()];
-const results=[];
-for(const target of input.targets){
- const row={char:target.char,font:target.font,review:'pending',flags:[]};results.push(row);
- if(!target.contours){row.status='missing_font';continue;}
+const sourceRow=input.targets.find(r=>r.char===input.source.char);
+const defaultTemplate={source:input.source,native:input.source.native_contour_indices.map(i=>sourceRow.contours[i])};
+export function transferBi(target,template=defaultTemplate){
+ const {source,native}=template,body=native[3],bodyBounds=bbox(body);
+ const sourcePoints=new Set(points(body).map(p=>p.join(',')));
+ const bridges=source.bridges.filter(b=>b.every(p=>sourcePoints.has(p.join(','))));
+ if(bridges.length!==4||source.strokes.length!==5)throw Error('Expected four verified crossing bridges and five 必 strokes');
+ const anchors=[...new Map(bridges.flat().map(p=>[p.join(','),p])).values()];
+ const row={char:target.char,font:target.font,review:'pending',flags:[]};
+ if(!target.contours)return {...row,status:'missing_font'};
  try{
   const clouds=target.contours.map(polygon),bounds=target.contours.map(bbox),sourceCloud=polygon(body);
   const choices=target.contours.map((path,index)=>{
@@ -58,8 +59,12 @@ for(const target of input.targets){
   });
   row.status=row.flags.length?'needs_review':'candidate';
  }catch(e){row.status='needs_review';row.error=String(e.message||e);}
- console.log(row.char,row.status,row.actual_count??'-',row.anchor_distances?.map(v=>v.toFixed(1)).join('/')??row.error);
+ return row;
 }
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+const source=input.source;
+const results=input.targets.map(target=>transferBi(target));
+for(const row of results)console.log(row.char,row.status,row.actual_count??'-',row.error||'');
 fs.writeFileSync(new URL('results.json',here),JSON.stringify({size:1024,source_sha256:source.template_sha256,results},null,2));
 // Only the five-stroke component is transferred; no claim about the rest of each character.
 console.log(`${results.filter(r=>r.status==='candidate').length}/${results.length} five-stroke candidates; geometry checks still required`);
@@ -68,3 +73,5 @@ const geometry=fs.readFileSync(new URL('../technical-validation/geometry.js',her
 const script=fs.readFileSync(new URL('experiment.js',here),'utf8').split('\n').slice(1).join('\n');
 const page=fs.readFileSync(new URL('index.html',here),'utf8').replace('<script type="module" src="experiment.js"></script>',`<script id="samples" type="application/json">${JSON.stringify(payload).replaceAll('</','<\\/')}</script><script type="module">${geometry}\n${script}</script>`);
 fs.writeFileSync(new URL('preview.html',here),page);
+
+}
