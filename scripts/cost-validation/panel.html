@@ -1,0 +1,17 @@
+<style>
+#run,#save,#current{display:none}#cost-panel{border:1px solid #bbb;background:#fafafa;padding:14px;margin-bottom:16px}#cost-time{font-size:24px;font-variant-numeric:tabular-nums}#cost-note{display:block;width:95%;height:60px}#metrics{max-height:220px;overflow:auto}#cost-summary{font-size:14px}#cost-panel input[type=checkbox]{width:auto}#cost-panel button{margin:5px}
+</style>
+<section id="cost-panel" aria-label="人工计时">
+<p>24 字试验，每组 8 字。先准备当前字，再开始计时；切换字符、页面隐藏或关闭时暂停（查证环节除外）。请勿挂机计时。</p>
+<label>环节 <select id="cost-phase"><option value="medians">描写 / 中心线修改</option><option value="outline">轮廓修复</option><option value="review">动画审查</option><option value="rework">返工</option><option value="reference">规范查证（允许后台计时）</option></select></label>
+<button id="cost-prepare">准备当前字</button><button id="cost-start">开始计时</button><button id="cost-pause">暂停</button>
+<output id="cost-time" aria-live="off">00:00</output>
+<p id="cost-status" role="status">尚未计时</p>
+<p id="cost-hint"></p>
+<label>记录原因或困难 <textarea id="cost-note"></textarea></label>
+<label><input id="cost-confirm" type="checkbox">已人工确认逐笔形状、笔顺与动画</label><br>
+<button id="cost-complete">标记完成</button><button id="cost-blocked">标记受阻</button><button id="cost-reopen">继续返工</button>
+<button id="cost-export">导出成本记录与字形</button>
+<label>恢复记录 <input id="cost-import" type="file" accept=".json,application/json"></label>
+<pre id="cost-summary"></pre>
+</section>

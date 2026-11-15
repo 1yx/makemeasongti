@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宋体描字</title>
+<style>
+body{font:16px system-ui;max-width:1250px;margin:20px auto;padding:0 14px;color:#222}button,select,input,textarea{font:inherit;padding:9px;margin:3px}button{min-height:44px}#work{display:grid;grid-template-columns:minmax(300px,650px) minmax(260px,1fr);gap:18px}canvas{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;background:#fafafa}svg{width:min(100%,330px);height:auto;aspect-ratio:1}textarea{box-sizing:border-box;width:100%;height:110px}#status{min-height:24px}#strokes button{font-size:14px}pre{white-space:pre-wrap}label{display:inline-block}button:disabled{opacity:.5}@media(max-width:750px){#work{grid-template-columns:1fr}}details{margin:12px 0}
+</style>
+<h1>宋体描字</h1>
+<label>队列 <select id="filter"><option value="missing">缺失中心线</option><option value="draft">已保存草稿</option><option value="new">全部未完成</option><option value="reviewed">已审阅</option><option value="all">全部字</option></select></label>
+<label>当前字 <select id="queue"></select></label><button id="previous">上一个</button><button id="next">保存并下一个</button>
+<p id="status" role="status">加载中</p>
+<div id="work"><section>
+<h2 id="title"></h2><p id="hint"></p>
+<label><input id="penOnly" type="checkbox" checked>触屏仅接受 Apple Pencil（鼠标也可用）</label>
+<canvas id="draw" width="1024" height="1024" aria-label="描写汉字中心线"></canvas>
+<button id="undo">撤销一笔</button><button id="clear">清空轨迹</button><button id="generate">生成笔画</button><button id="save">保存草稿</button>
+<div id="strokes" aria-label="删除指定轨迹"></div>
+</section><section><h2>逐笔预览</h2>
+<svg id="preview" viewBox="0 0 1024 1024" aria-label="逐笔动画"></svg><br>
+<button id="play">播放</button><label>进度 <input id="progress" type="range" min="0" max="1" step="0.001" value="1"></label>
+<pre id="metrics"></pre>
+<label><input id="confirm" type="checkbox">逐笔形状、笔顺及动画已人工确认</label><br>
+<button id="complete">确认完成并下一个</button><button id="download">导出当前字形</button>
+<label>导入字形 <input id="import" type="file" accept=".json,application/json"></label>
+<label>备注 <textarea id="note"></textarea></label>
+<details><summary>修改逐笔 SVG 轮廓</summary><textarea id="paths" aria-label="逐笔 SVG 路径 JSON"></textarea><button id="apply">采用轮廓并复查</button></details>
+</section></div>
+<script type="module" src="/app.js"></script></html>

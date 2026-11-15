@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>对齐与交叉重叠验证</title>
+<style>
+body{max-width:1180px;margin:24px auto;padding:0 16px;font:16px system-ui;color:#222}button,input,select{font:inherit;padding:6px;margin:4px}input[type=number]{width:65px}#views{display:flex;gap:18px;flex-wrap:wrap}svg{width:350px;height:350px;border:1px solid #ccc}pre{white-space:pre-wrap}#status{min-height:24px}#progress{width:280px}table{border-collapse:collapse}th,td{padding:6px 12px;border:1px solid #ddd}h2{font-size:18px}
+</style>
+<h1>对齐与交叉重叠验证</h1>
+<p>固定 1024 × 1024；沿用上一轮 128 字。程序指标不等于笔顺或逐笔形状验收。</p>
+<label>交叉半径 <input id="radius" type="number" min="1" max="256" value="64"></label>
+<label>中心线带半宽 <input id="width" type="number" min="1" max="256" value="24"></label>
+<button id="run">运行全部对照</button><button id="save">下载报告</button>
+<p id="status" role="status">加载中</p>
+<label>字符 <select id="chars"></select></label><button id="current">重跑当前字</button>
+<div id="views">
+<section><h2>原始中心线</h2><svg id="baseline" viewBox="0 0 1024 1024" aria-label="原始切分"></svg></section>
+<section><h2>边界框对齐</h2><svg id="aligned" viewBox="0 0 1024 1024" aria-label="对齐切分"></svg></section>
+<section><h2>对齐 + 交叉重叠</h2><svg id="overlap" viewBox="0 0 1024 1024" aria-label="重叠恢复"></svg></section>
+</div>
+<button id="play">播放 / 暂停</button><label>进度 <input id="progress" type="range" min="0" max="1" step="0.001" value="1"></label>
+<p>彩色表示完整逐笔归属，黑线表示中心线。播放时三栏按相同进度描画。</p>
+<pre id="metrics"></pre>
+<label>人工结论 <select id="review"><option value="pending">未审阅</option><option value="pass">通过</option><option value="fail">不通过</option></select></label>
+<label>原因 <input id="reason" size="36"></label><button id="record">记录审阅</button>
+<script type="module" src="experiment.js"></script>
+</html>

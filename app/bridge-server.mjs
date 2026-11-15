@@ -1,0 +1,38 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import os from 'node:os';
+import {fileURLToPath} from 'node:url';
+import {extract,endpointsFor,validateBridges,mergePieces} from './bridge-core.mjs';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),port=Number(process.env.BRIDGE_PORT||4402);
+const dir=process.env.BRIDGE_DATA_DIR||path.join(root,'data/bridges');
+const cases=JSON.parse(fs.readFileSync(path.join(root,'scripts/upstream-vector-validation/inputs.json'),'utf8')).map((c,i)=>({...c,id:String(i),hash:crypto.createHash('sha256').update(c.path).digest('hex')}));
+const endpoints=new Map(cases.map(c=>[c.id,endpointsFor(c)]));
+function state(input,saved){const bridges=saved?.bridges||endpoints.get(input.id).bridges;validateBridges(bridges,endpoints.get(input.id).endpoints);const result=extract(input,bridges);const n=result.raw.length;
+ const order=saved?.order??Array.from({length:n},(_,i)=>i),reversed=saved?.reversed??Array(n).fill(false);
+ if(order.length!==n||new Set(order).size!==n||order.some(i=>!Number.isInteger(i)||i<0||i>=n)||reversed.length!==n||reversed.some(x=>typeof x!=='boolean'))throw Error('笔顺或方向数据无效');
+ return {...input,...result,bridges,order,reversed,endpoints:endpoints.get(input.id).endpoints.map(e=>({point:e.point,corner:e.corner})),review:'pending',automatic_bridges:endpoints.get(input.id).bridges};}
+function file(input){return path.join(dir,`${input.font==='WenJin'?'wenjin':'arphic'}-${input.char.codePointAt(0).toString(16)}.json`);}
+function read(input){const p=file(input);if(!fs.existsSync(p))return null;const record=JSON.parse(fs.readFileSync(p,'utf8'));if(record.hash!==input.hash)throw Error('字形来源已变化，请先备份旧草稿');return record;}
+function write(input,s){fs.mkdirSync(dir,{recursive:true});const p=file(input),tmp=p+'.tmp';fs.writeFileSync(tmp,JSON.stringify({id:input.id,char:input.char,font:input.font,hash:input.hash,bridges:s.bridges,order:s.order,reversed:s.reversed,updated_at:new Date().toISOString()},null,2));fs.renameSync(tmp,p);}
+const server=http.createServer(async(req,res)=>{
+ const send=(data,status=200)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
+ try{
+  const url=new URL(req.url,'http://localhost');
+  if(req.method==='GET'&&url.pathname==='/api/cases'){send(cases.map(({path,hash,...c})=>c));return;}
+  if(req.method==='GET'&&url.pathname==='/api/state'){const input=cases.find(c=>c.id===url.searchParams.get('id'));if(!input)throw Error('未知字形');send(state(input,read(input)));return;}
+  if(req.method==='POST'&&url.pathname==='/api/edit'){
+   if(new URL(req.headers.origin||'http://invalid').host!==req.headers.host){send({error:'请求来源无效'},403);return;}
+   const chunks=[];let length=0;for await(const chunk of req){length+=chunk.length;if(length>1024*1024)throw Error('数据过大');chunks.push(chunk);}
+   const body=JSON.parse(Buffer.concat(chunks).toString('utf8')),input=cases.find(c=>c.id===body.id);if(!input)throw Error('未知字形');
+   validateBridges(body.bridges,endpoints.get(input.id).endpoints);let saved=body;
+   if(body.action==='merge'){try{const merged=mergePieces(input,body.bridges,body.selected);saved={bridges:merged.bridges};}catch(e){if(e.code==='MERGE_UNAVAILABLE'){send({ok:false,code:e.code,error:e.message});return;}throw e;}}
+   const result=state(input,saved);write(input,result);send(result);return;
+  }
+  const staticFiles={'/':['app/bridge-editor.html','text/html; charset=utf-8'],'/editor.js':['app/bridge-editor.js','text/javascript; charset=utf-8'],'/geometry.js':['scripts/technical-validation/geometry.js','text/javascript; charset=utf-8']};
+  const target=staticFiles[url.pathname];if(req.method==='GET'&&target){res.writeHead(200,{'Content-Type':target[1],'Cache-Control':'no-store'});res.end(fs.readFileSync(path.join(root,target[0])));return;}
+  send({error:'Not found'},404);
+ }catch(e){send({error:e.message||'拆笔失败，请撤销上一步'},400);}
+});
+server.listen(port,'0.0.0.0',()=>{console.log(`修桥页面：http://localhost:${port}`);for(const values of Object.values(os.networkInterfaces()))for(const address of values||[])if(address.family==='IPv4'&&!address.internal)console.log(`iPad 同一网络：http://${address.address}:${port}`);});

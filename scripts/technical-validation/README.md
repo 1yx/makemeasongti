@@ -19,7 +19,8 @@ python3 scripts/technical-validation/validate.py
 | 文件 | 内容 |
 |---|---|
 | validate.py | 从本地 P0 提取字形，准备样本并生成独立预览页 |
-| experiment.js | 切分、像素边界矢量化、指标检查、播放与人工输入；内含启动自检 |
+| geometry.js | 共用切分、像素边界矢量化、指标检查与自检 |
+| experiment.js | 播放、人工输入与页面操作 |
 | index.html | 页面模板 |
 | samples.json | 固定种子 20261115 的 128 字输入，按 GSC 顺序 |
 | report-1024.json | 1024 × 1024 的逐字指标，不含完整候选路径 |

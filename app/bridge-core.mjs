@@ -1,0 +1,58 @@
+import {tool,fixStrokes} from '../scripts/upstream-vector-validation/tool.mjs';
+export function extract(input,bridges){
+ const extracted=tool.stroke_extractor.getStrokes(input.path,bridges);
+ const raw=extracted.strokes,medians=raw.map(path=>{try{return tool.median_util.findStrokeMedian(path);}catch{return null;}});
+ return {raw,strokes:fixStrokes(raw),medians,log:extracted.log};
+}
+export function endpointsFor(input){return tool.stroke_extractor.getBridges(input.path);}
+export function validateBridges(bridges,endpoints){
+ const keys=new Set(endpoints.map(e=>e.point.join(',')));
+ if(!Array.isArray(bridges)||bridges.length>200||bridges.some(b=>!Array.isArray(b)||b.length!==2||b.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||!keys.has(p.join(',')))||b[0].join(',')===b[1].join(',')))throw Error('桥必须连接两个已有轮廓端点');
+ const unique=new Set(bridges.map(b=>b.map(p=>p.join(',')).sort().join('|')));
+ if(unique.size!==bridges.length)throw Error('存在重复桥');
+}
+const segments=path=>tool.svg.convertSVGPathToPaths(path).flat().map(s=>JSON.stringify([s.start,s.control||null,s.end]));
+const bridgeKey=b=>b.map(p=>p.join(',')).sort().join('|');
+export function mergePieces(input,bridges,selected){
+ const raw=tool.stroke_extractor.getStrokes(input.path,bridges).strokes;
+ if(!Array.isArray(selected)||selected.length<2||new Set(selected).size!==selected.length||selected.some(i=>!Number.isInteger(i)||i<0||i>=raw.length))throw Error('至少选择两块不同的笔画区域');
+ const original=new Set(segments(input.path));
+ const exterior=p=>segments(p).filter(s=>original.has(s)).sort().join('|');
+ const external=selected.flatMap(i=>segments(raw[i]).filter(s=>original.has(s))).sort().join('|');
+ const untouched=raw.filter((_,i)=>!selected.includes(i)).map(exterior);
+ let attempts=0;
+ function matches(remaining){
+  if(++attempts>2000)return false;
+  try{const candidate=tool.stroke_extractor.getStrokes(input.path,remaining);
+   if(candidate.strokes.length!==raw.length-selected.length+1||candidate.log.some(x=>x.cls==='error'))return false;
+   const paths=[...candidate.strokes];
+   for(const sig of untouched){const i=paths.findIndex(p=>exterior(p)===sig);if(i<0)return false;paths.splice(i,1);}
+   return paths.length===1&&exterior(paths[0])===external;
+  }catch{return false;}
+ }
+ function removeSearch(start,removed){
+  if(attempts>=1000)return null;
+  if(removed.length){const remaining=bridges.filter((_,i)=>!removed.includes(i));if(matches(remaining))return {bridges:remaining,removed,added:[]};}
+  if(removed.length>=Math.min(3,selected.length-1))return null;
+  for(let i=start;i<bridges.length;i++){const result=removeSearch(i+1,[...removed,i]);if(result)return result;}
+  return null;
+ }
+ const removed=removeSearch(0,[]);if(removed)return removed;
+ // A through-stroke can be split on both sides of another stroke. Keep the old cuts and add crossing bridges.
+ const points=new Map();
+ const selectedSegments=selected.flatMap(i=>tool.svg.convertSVGPathToPaths(raw[i]).flat());
+ const boundaryEdges=new Set(selectedSegments.filter(s=>!s.control).map(s=>bridgeKey([s.start,s.end])));
+ for(const b of bridges)if(boundaryEdges.has(bridgeKey(b)))for(const p of b)points.set(p.join(','),p);
+ const vertices=[...points.values()],existing=new Set(bridges.map(bridgeKey)),options=[];
+ for(let i=0;i<vertices.length;i++)for(let j=i+1;j<vertices.length;j++){
+  const b=[vertices[i],vertices[j]],length=Math.hypot(b[0][0]-b[1][0],b[0][1]-b[1][1]);
+  if(length<=256&&!existing.has(bridgeKey(b)))options.push({bridge:b,length});
+ }
+ // ponytail: local endpoint pairs only, at most two new bridges; retain manual editing for more complex junctions.
+ const local=options.sort((a,b)=>a.length-b.length).slice(0,32).map(x=>x.bridge);
+ for(let i=0;i<local.length;i++){
+  if(matches([...bridges,local[i]]))return {bridges:[...bridges,local[i]],removed:[],added:[local[i]]};
+  for(let j=i+1;j<local.length;j++)if(matches([...bridges,local[i],local[j]]))return {bridges:[...bridges,local[i],local[j]],removed:[],added:[local[i],local[j]]};
+ }
+ const error=Error('这组选区无法安全自动合并，原结果已保留。可显示所有端点后手动加桥，或调整选区再试。');error.code='MERGE_UNAVAILABLE';throw error;
+}

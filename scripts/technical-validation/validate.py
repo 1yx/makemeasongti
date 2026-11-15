@@ -55,7 +55,8 @@ def prepare():
     encoded = json.dumps(result, ensure_ascii=False, separators=(',', ':'))
     (HERE / 'samples.json').write_text(encoded, encoding='utf-8')
     page = (HERE / 'index.html').read_text(encoding='utf-8')
-    script = (HERE / 'experiment.js').read_text(encoding='utf-8')
+    script = (HERE / 'geometry.js').read_text(encoding='utf-8').split('\nexport {')[0] + '\n'
+    script += (HERE / 'experiment.js').read_text(encoding='utf-8').split('\n', 1)[1]
     embedded = '<script id="sampleData" type="application/json">' + encoded.replace('</', '<\\/') + '</script>'
     page = page.replace('<script type="module" src="experiment.js"></script>', embedded + '<script type="module">' + script + '</script>')
     (HERE / 'preview.html').write_text(page, encoding='utf-8')
