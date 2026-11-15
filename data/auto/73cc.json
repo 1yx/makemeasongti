@@ -13,6 +13,8 @@
   ],
   "hash": "945a17eeb19c04923f5ee0e2069b471a5c0d544923d8ac3700577aca7cb4e589",
   "expected_count": 9,
+  "cap_precision": "legacy_integer",
+  "cut_style": "rounded",
   "raw": [
     "M 847.872 491.52 L 837.632 482.304 Q 869.376 449.536 888.32 407.04 Q 907.264 364.544 915.456 323.584 Q 923.648 282.624 924.672 252.928 Q 943.104 230.4 962.048 237.056 Q 980.992 243.712 990.72 270.336 Q 1000.448 296.96 992.256 334.848 Q 984.064 372.736 950.272 414.208 Q 916.48 455.68 847.872 491.52 Z",
     "M 575.488 844.8 L 566.272 833.536 Q 601.088 806.912 627.2 771.072 Q 653.312 735.232 672.768 699.392 Q 692.224 663.552 704.512 634.88 Q 727.04 619.52 742.4 629.248 Q 757.76 638.976 760.32 664.064 Q 762.88 689.152 746.496 722.432 Q 730.112 755.712 689.152 788.48 Q 648.192 821.248 575.488 844.8 Z",
@@ -295,6 +297,7 @@
       ]
     ]
   ],
+  "preserve_bridges": [],
   "log": [],
   "code": "112145434",
   "sequence": [
@@ -815,6 +818,22 @@
     106.25606349600974,
     71.6506486825479
   ],
+  "stroke_order_policy": {
+    "id": "zh-cn-default-v3",
+    "rules": [
+      "从上到下",
+      "从左到右",
+      "先横后竖",
+      "先撇后捺",
+      "先外后内",
+      "先里头后封口",
+      "先中间后两边",
+      "后写收尾点"
+    ],
+    "sequence_source": "hanzi-chai",
+    "manual_override": true
+  },
+  "reference": null,
   "reasons": [],
   "review": "pending",
   "status": "machine_pass",
@@ -1100,9 +1119,9 @@
       "classifier_sha256": "b799af2e94b3af9cab47abd7153ebcdc866394ba7e477033763c2daaf91fd782"
     },
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-    "algorithm_hash": "b746cdbd3d77eaec906c5f5e7c2937dffb41eab6321b12a40ef10e85336bb013"
+    "algorithm_hash": "d5abc965ffcc967125c8272f4fd929e010ec28cd94bfb8c2b813559ccdd9ac28"
   },
-  "revision": "1a5711c9ffc6d2583905c12b98e150a40804269da2abf8c4e417255255481bd0",
+  "revision": "2f64ea5c01c65971dc1884e5a6cb0e61421a74be53e2f2f93fb2f3eff07b0b2d",
   "geometry": {
     "ink_px": 244814,
     "missing_px": 0,

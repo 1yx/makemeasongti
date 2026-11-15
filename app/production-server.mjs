@@ -50,7 +50,7 @@ function accepted(c){
 }
 function saveAutomatic(c){
  if(c.status!=='machine_pass'||!canApprove(c)||accepted(c))return;
- const previous=read(files(c.char,'reviews'));if(previous&&['needs_review','skipped'].includes(previous.decision))return;
+ const previous=read(files(c.char,'reviews'));if(previous&&['needs_review','skipped','reviewed_pass'].includes(previous.decision))return;
  write(path.join(dir,'reviewed',c.char+'.json'),c.glyph);
  write(files(c.char,'reviews'),{char:c.char,revision:c.revision,glyph_sha256:hash(JSON.stringify(c.glyph)),decision:'automatic_pass',confirmed:false,confirmed_warnings:[],reason:'自动检查完全通过',updated_at:new Date().toISOString()});
 }
