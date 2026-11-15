@@ -1032,7 +1032,13 @@
     "sequence_source": "hanzi-chai",
     "manual_override": false
   },
-  "reference": null,
+  "reference": {
+    "source": "hanzi-chai-skeleton",
+    "role": "bridge_search",
+    "resolved": false,
+    "attempts": 256,
+    "reason": "search_budget_exhausted"
+  },
   "reasons": [
     "stroke_count_mismatch",
     "composite_difference",
@@ -1330,9 +1336,9 @@
       "classifier_sha256": "b799af2e94b3af9cab47abd7153ebcdc866394ba7e477033763c2daaf91fd782"
     },
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-    "algorithm_hash": "b2b71374eaf6b24780a2c398527131c79be72d8b903f16efaf08670892ba3bbf"
+    "algorithm_hash": "431201ab7293b74a5a575528134f70bb79284e3f82675c3adb34b6ea6710e91d"
   },
-  "revision": "b84112862904d8c6e9658ba97e0db1ad81ae71c262f78ce8b3e8509bb816cabd",
+  "revision": "6742107a112e2b99f3bd568f5182ab0a5079ed8e0b43419186716a53ca2d27c2",
   "geometry": {
     "ink_px": 249452,
     "missing_px": 1095,

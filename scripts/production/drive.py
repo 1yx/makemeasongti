@@ -109,6 +109,8 @@ def up(port: int) -> bool:
 
 
 def logged_done() -> set:
+    """Stats only: characters whose last log row has no error. Skips are decided
+    server-side (/api/character reports stale/accepted), never from the log."""
     done = set()
     if LOG.exists():
         for line in LOG.read_text(encoding='utf-8').splitlines():
@@ -147,7 +149,6 @@ def main() -> None:
             server.terminate()
             raise SystemExit('production server did not start')
 
-    done = set() if args.fresh else logged_done()
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=True)
@@ -163,10 +164,10 @@ def main() -> None:
                 chars, tiers = page.evaluate(LIST_JS, query)
                 if args.gsc:
                     chars = [c for c, tier in zip(chars, tiers) if tier > 0]
-            pending = [c for c in chars if c not in done]
+            pending = list(chars)
             if args.limit:
                 pending = pending[:args.limit]
-            print(f'{len(chars)} chars, {len(chars) - len(pending)} already done, driving {len(pending)}', flush=True)
+            print(f'driving {len(pending)} of {len(chars)} chars (server-side skip applies)', flush=True)
             started = time.time()
             for i in range(0, len(pending), 5):
                 batch = pending[i:i + 5]

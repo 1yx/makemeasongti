@@ -51,7 +51,8 @@ assert.equal(bu.cap_precision,'native');assert.equal(bu.glyph.strokes.length,2);
 for(const [i,raw] of bu.raw.entries())for(const curve of raw.match(/Q [\d. -]+(?= [MLQCZ])/g)||[])assert.ok(bu.strokes[i].includes(curve),'Caps must preserve every original quadratic curve at full precision');
 assert.ok(bu.strokes.every((s,i)=>s===bu.raw[i]),'Default automatic bridges must retain straight native cuts');
 const ru=generate(input('入'),catalog.characters['入'],catalog.models,null,template);
-assert.ok(ru.reasons.includes('stroke_count_mismatch'),'A complete symbolic sequence must not conceal a failed native segmentation');
+if(ru.reasons.includes('stroke_count_mismatch'))assert.ok(ru.reference?.attempts>0,'A complete symbolic sequence must not conceal a failed native segmentation');
+else{assert.equal(ru.method,'skeleton_guided_bridge');assert.equal(ru.reference.source,'hanzi-chai-skeleton');assert.equal(ru.reference.resolved,true);assert.ok(ru.reference.attempts>0,'Skeleton-guided recovery must stay visible and traceable');}
 const changInput=input('厂'),reference={...read('vendor/makemeahanzi-medians/厂.json'),sha256:'test'};
 const chang=generate(changInput,catalog.characters['厂'],catalog.models,null,template,reference);
 assert.equal(chang.method,'median_guided_bridge');assert.equal(chang.glyph.strokes.length,2);
@@ -60,7 +61,11 @@ assert.equal(chang.preserve_bridges.length,1);assert.equal(chang.reference.sha25
 assert.ok(chang.reference.attempts<=64);assert.ok(!chang.reasons.includes('stroke_count_mismatch'));
 const [horizontal,slant]=chang.glyph.medians;
 assert.ok(horizontal[0][0]<horizontal.at(-1)[0]);assert.ok(slant[0][1]>slant.at(-1)[1]);
-for(const ref of [null,{medians:reference.medians.slice(0,1)}])assert.ok(generate(changInput,catalog.characters['厂'],catalog.models,null,template,ref).reasons.includes('stroke_count_mismatch'));
+for(const ref of [null,{medians:reference.medians.slice(0,1)}]){
+ const fallback=generate(changInput,catalog.characters['厂'],catalog.models,null,template,ref);
+ if(fallback.reasons.includes('stroke_count_mismatch'))assert.ok(fallback.reference?.attempts>0,'Unusable references must not silently pass a failed segmentation');
+ else{assert.equal(fallback.reference.source,'hanzi-chai-skeleton');assert.notEqual(fallback.method,'median_guided_bridge','Unusable references must not claim the median path');}
+}
 const changDraft=generate(changInput,catalog.characters['厂'],catalog.models,chang,template,reference);
 assert.deepEqual(JSON.parse(JSON.stringify(changDraft.glyph)),JSON.parse(JSON.stringify(chang.glyph)));
 assert.equal(changDraft.reference.sha256,'test');

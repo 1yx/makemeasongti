@@ -57,11 +57,13 @@ function resample(points){
  if(!cumulative.at(-1))return [points[0]];
  return Array.from({length:24},(_,i)=>{const d=cumulative.at(-1)*i/23;let j=1;while(j<cumulative.length-1&&cumulative[j]<d)j++;const span=cumulative[j]-cumulative[j-1],t=span?(d-cumulative[j-1])/span:0;return points[j].map((v,k)=>points[j-1][k]+(v-points[j-1][k])*t);});
 }
-export function recoverBridge(input,bridges,reference,count,preserved=[]){
- if(!reference||reference.medians.length!==count)return null;
+export function recoverBridge(input,bridges,reference,count,preserved=[],skeletonGuide=null){
  const paths=tool.svg.convertSVGPathToPaths(input.path),polygons=paths.map(p=>tool.svg.getPolygonApproximation(p,8));
- const box=bounds(paths.flatMap(p=>p.flatMap(s=>[s.start,s.end]))),source=bounds(reference.medians.flat());
- const guide=reference.medians.map(m=>resample(fit(m,source,box)));
+ const box=bounds(paths.flatMap(p=>p.flatMap(s=>[s.start,s.end])));
+ const guide=reference&&reference.medians.length===count
+  ?reference.medians.map(m=>resample(fit(m,bounds(reference.medians.flat()),box)))
+  :skeletonGuide?.map(resample);
+ if(!guide)return null;
  const endpoints=endpointsFor(input).endpoints,key=b=>b.map(p=>p.join(',')).sort().join('|');
  const existing=new Set([...bridges.map(key),...paths.flatMap(p=>p.map(s=>key([s.start,s.end])))]),options=[];
  for(let i=0;i<endpoints.length;i++)for(let j=i+1;j<endpoints.length;j++){
@@ -79,14 +81,22 @@ export function recoverBridge(input,bridges,reference,count,preserved=[]){
   const next=[];
   for(const state of frontier){
    const active=new Set(state.bridges.map(key));
-   const remove=state.bridges.map((_,i)=>state.bridges.filter((_,j)=>j!==i)),add=local.filter(b=>!active.has(key(b))).map(b=>[...state.bridges,b]);
-   const edits=state.n>count?remove:add;
+   const rank=[...state.bridges.keys()].sort((a,b)=>distance(...state.bridges[a])-distance(...state.bridges[b]));
+   const removes=rank.map(i=>state.bridges.filter((_,j)=>j!==i));
+   const adds=local.filter(b=>!active.has(key(b))).sort((a,b)=>distance(...a)-distance(...b)).slice(0,16).map(b=>[...state.bridges,b]);
+   const pairs=[];for(let i=0;i<rank.length;i++)for(let j=i+1;j<rank.length;j++)pairs.push([rank[i],rank[j]]);
+   pairs.sort((p,q)=>distance(...state.bridges[p[0]])+distance(...state.bridges[p[1]])-distance(...state.bridges[q[0]])-distance(...state.bridges[q[1]]));
+   const pairRemoves=state.n-count>=2?pairs.slice(0,24).map(([i,j])=>state.bridges.filter((_,k)=>k!==i&&k!==j)):[];
+   const pairAdds=count-state.n>=2?adds.slice(0,6).flatMap((a,i)=>adds.slice(i+1,6).map(b=>[...state.bridges,a.at(-1),b.at(-1)])):[];
+   const swaps=removes.slice(0,8).flatMap(r=>adds.slice(0,4).map(a=>[...r,a.at(-1)])).slice(0,16);
+   const swapSigs=new Set(swaps.map(s=>signature(s)));
+   const edits=[...(state.n>count?removes:adds).slice(0,24),...pairRemoves,...pairAdds,...swaps];
    for(const bs of edits){
     const sig=signature(bs);if(seen.has(sig))continue;if(attempts>=256)break;seen.add(sig);attempts++;
     try{
      const cuts=new Set(bs.map(key)),preserve_bridges=[...state.preserve_bridges.filter(b=>cuts.has(key(b))),...bs.filter(b=>!active.has(key(b)))];
      const extracted=tool.stroke_extractor.getStrokes(input.path,bs),n=extracted.strokes.length;
-     if(!n||Math.abs(n-count)>=Math.abs(state.n-count)||extracted.log.some(l=>l.cls==='error'))continue;
+     if(!n||extracted.log.some(l=>l.cls==='error')||Math.abs(n-count)>=Math.abs(state.n-count)&&!swapSigs.has(sig))continue;
      const medians=mediansFor(extracted.strokes,medianCache);if(medians.some(m=>!m))continue;
      const cost=guide.map(a=>medians.map(b=>cloudCost(a,resample(b))));
      if(n===count){
@@ -101,7 +111,7 @@ export function recoverBridge(input,bridges,reference,count,preserved=[]){
    }
   }
   if(best)break;
-  frontier=next.sort((a,b)=>Math.abs(a.n-count)-Math.abs(b.n-count)||a.score-b.score).slice(0,1);
+  frontier=next.sort((a,b)=>Math.abs(a.n-count)-Math.abs(b.n-count)||a.score-b.score).slice(0,3);
  }
  return best?{...best,attempts,resolved:true}:{attempts,resolved:false,reason:attempts>=256?'search_budget_exhausted':'no_reliable_bridge_candidate'};
 }
@@ -120,23 +130,30 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   }
   reasons.push(...transfer.flags);
  }
- let preserve_bridges=draft?.preserve_bridges||[],result=extract({...input,preserve_bridges},bridges),recovery=null,search=null;
+ let preserve_bridges=draft?.preserve_bridges||[],result=extract({...input,preserve_bridges},bridges),recovery=null,search=null,searchGuide=null;
  preserve_bridges=result.preserve_bridges;
+ let atoms=null,guide=[];
+ try{
+  atoms=skeleton(input.char,models);
+  if(atoms.length!==entry.count||atoms.some((a,i)=>a.feature!==entry.sequence[i][0]))throw Error('Skeleton sequence mismatch');
+  const target=bounds(tool.svg.convertSVGPathToPaths(input.path).flat().flatMap(s=>[s.start,s.end])),box=bounds(atoms.flatMap(a=>a.points));
+  guide=atoms.map(a=>fit(a.points,box,[target[0],target[3],target[2],target[1]]));
+ }catch(e){reasons.push('skeleton_layout_failed');atoms=null;}
  if(result.raw.length!==entry.count&&draft?.auto_recovery!==false){
-  search=recoverBridge(input,bridges,reference,entry.count,preserve_bridges);recovery=search?.resolved?search:null;
-  if(recovery){bridges=recovery.bridges;preserve_bridges=recovery.preserve_bridges;result=extract({...input,preserve_bridges},bridges);preserve_bridges=result.preserve_bridges;}
+  const referenceUsable=reference&&reference.medians.length===entry.count;
+  if(referenceUsable||guide.length===entry.count){
+   searchGuide=referenceUsable?'reference':'skeleton';
+   search=recoverBridge(input,bridges,reference,entry.count,preserve_bridges,referenceUsable?null:guide);recovery=search?.resolved?search:null;
+   if(recovery){bridges=recovery.bridges;preserve_bridges=recovery.preserve_bridges;result=extract({...input,preserve_bridges},bridges);preserve_bridges=result.preserve_bridges;}
+  }
  }
  const n=result.raw.length;
  let order=Array.from({length:n},(_,i)=>i),reversed=Array(n).fill(false),scores=[];
  if(n!==entry.count)reasons.push('stroke_count_mismatch');
  if(result.medians.some(m=>!m))reasons.push('median_failed');
  if(result.log.some(l=>l.cls==='error'))reasons.push('extraction_error');
- let guide=[],referenceMatch=null;
- try{
-  const atoms=skeleton(input.char,models);
-  if(atoms.length!==entry.count||atoms.some((a,i)=>a.feature!==entry.sequence[i][0]))throw Error('Skeleton sequence mismatch');
-  const target=bounds(tool.svg.convertSVGPathToPaths(input.path).flat().flatMap(s=>[s.start,s.end])),box=bounds(atoms.flatMap(a=>a.points));
-  guide=atoms.map(a=>fit(a.points,box,[target[0],target[3],target[2],target[1]]));
+ let referenceMatch=null;
+ if(atoms){
   if(n===entry.count&&result.medians.every(Boolean)){
    const cost=guide.map(a=>result.medians.map(b=>cloudCost(a,b)));
    order=[...new tool.Hungarian(cost.map(r=>r.map(v=>-v))).x_match];
@@ -144,6 +161,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    for(let i=0;i<n;i++){const j=order[i];reversed[j]=defaultReversed(entry.sequence[i][0],result.medians[j],guide[i]);}
    if(Math.max(...scores)>96)reasons.push('uncertain_stroke_correspondence');
    if(!draft?.order&&reference?.medians.length===n){
+    const target=bounds(tool.svg.convertSVGPathToPaths(input.path).flat().flatMap(s=>[s.start,s.end]));
     const referenceGuide=reference.medians.map(m=>resample(fit(m,bounds(reference.medians.flat()),target))),cost=referenceGuide.map(a=>result.medians.map(b=>cloudCost(a,resample(b))));
     const referenceOrder=[...new tool.Hungarian(cost.map(r=>r.map(v=>-v))).x_match],referenceScores=referenceOrder.map((j,i)=>cost[i][j]);
     if(Math.max(...scores)>96&&Math.max(...referenceScores)<=96){
@@ -153,7 +171,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
     }
    }
   }
- }catch(e){reasons.push('skeleton_layout_failed');}
+ }
  if(recovery){
   guide=recovery.guide;order=recovery.order;scores=recovery.scores;
   for(let i=0;i<n;i++){const j=order[i];reversed[j]=defaultReversed(entry.sequence[i][0],result.medians[j],guide[i]);}
@@ -168,7 +186,11 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  return {...input,...result,preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
   stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},
   ...(recovery&&draft?{recovery_from_draft:draft.updated_at||null}:{}),
-  reference:search?{source:'makemeahanzi-medians',sha256:reference.sha256,role:'bridge_search',resolved:search.resolved,score:search.score,attempts:search.attempts,...(search.reason?{reason:search.reason}:{})}:draft?.reference||referenceMatch,
-  reasons:[...new Set(reasons)],review:'pending',status:reasons.length?'needs_review':'awaiting_geometry',method:recovery?'median_guided_bridge':draft?'saved_bridges':transfer?.strokes?'component_bridge_transfer':referenceMatch?'median_guided_correspondence':'native_vector',
+  reference:search
+   ?searchGuide==='reference'
+    ?{source:'makemeahanzi-medians',sha256:reference.sha256,role:'bridge_search',resolved:search.resolved,score:search.score,attempts:search.attempts,...(search.reason?{reason:search.reason}:{})}
+    :{source:'hanzi-chai-skeleton',role:'bridge_search',resolved:search.resolved,score:search.score,attempts:search.attempts,...(search.reason?{reason:search.reason}:{})}
+   :draft?.reference||referenceMatch,
+  reasons:[...new Set(reasons)],review:'pending',status:reasons.length?'needs_review':'awaiting_geometry',method:recovery?(searchGuide==='reference'?'median_guided_bridge':'skeleton_guided_bridge'):draft?'saved_bridges':transfer?.strokes?'component_bridge_transfer':referenceMatch?'median_guided_correspondence':'native_vector',
   glyph:{char:input.char,strokes:order.map(i=>result.strokes[i]),medians:order.map(i=>result.medians[i]&&(reversed[i]?[...result.medians[i]].reverse():result.medians[i]))}};
 }
