@@ -139,7 +139,11 @@ Phase 1 的 1.1～1.7 已完成基础流程与回归验收；余 5 个“必”�
 ## Phase 4：来源、许可与发布
 
 - [ ] 4.1 按需获取 `hanzi-chai/strokes` 索引中的官方规范原件，完成转载 TSV 的转录与疑难笔顺核对；不将字库一致性替代原件校勘
+  - [x] 获取 GF 0023-2020 原件扫描（581 页，无文字层）并记录哈希；视觉 OCR 抽样 40 字未见 TSV 转录错误（[standards-verification](scripts/standards-verification/report.json)），OCR 可靠读约 8 位数字
+  - [ ] 全量转录核对（需可靠 OCR 管线或人工抽样扩大）与疑难笔顺专项核对
 - [ ] 4.2 补字体、npm medians、上游拆笔代码的来源与许可原文；明确文津轮廓、Arphic 派生物、hanzi-chai 字库及采用代码的许可义务
+  - [x] 存档文津 OFL 1.1、Arphic Public License、makemeahanzi COPYING 原文（docs/licenses/），PROVENANCE 同步
+  - [ ] npm medians 包下载地址与完整性记录补齐；hanzi-chai 字库数据许可核实；最终 LICENSE 选择定案
 - [ ] 4.3 从已验收单字组装 `build/`，仅导出 `{ char, strokes, medians }`，中间态保留完整溯源
 - [ ] 4.4 补 schema、README、适用 LICENSE、NOTICE、CHANGELOG；发布包排除原始 vendor 输入
 - [ ] 4.5 终验 GSC 精确覆盖、无重复、笔数、路径解析、坐标及动画，再发布

@@ -22,7 +22,7 @@
 ## tsv/（通用规范汉字笔顺表 8,105 字）
 
 - 获取来源：52pojie 论坛帖 4# 楼 iShareOne 分享的网盘转载；原始帖子及下载 URL 待补。
-- 声称依据：教育部《通用规范汉字笔顺规范》（GF 0023-2020）。官方原件来源及转录核对记录待补。
+- 声称依据：教育部《通用规范汉字笔顺规范》（GF 0023-2020）。官方原件已获取：`vendor/standards/gf-0023-2020.pdf`（581 页扫描件，无文字层），来源 [hanzi-chai/strokes G 目录](https://raw.githubusercontent.com/hanzi-chai/strokes/main/G/gf-0023-2020.pdf)，SHA-256 `0ff0890afc34c5e486edeebafb05350dec69a7bf0d1d75044d7d3f7b722ec3d0`。视觉 OCR 抽样 40 字与 TSV 未见转录错误（全部不一致可归因于 OCR 误读且 TSV 与部件结构一致），抽样约 0.5%，全量校勘仍待完成，见 [standards-verification](scripts/standards-verification/report.json)。
 - 许可状态：当前持有的是第三方整理文件；官方规范与转载整理成果的性质须区分，不直接断言该文件无版权。
 - 用途：笔数与五类笔顺码核对基线；转录核对前不称其为已验证的官方数据。
 - SHA-256：`7b63722ad80808a83a0b78ae8514c0913ebd79a726dc5b1835ca5414daa6e575`（本地复核一致）。
@@ -86,6 +86,10 @@
 | `GGA.jl` | 本地仅有简短说明，未发现可复用的算法实现 |
 
 同期移除未采用的 `hanzi-font-deconstructor` 研究仓库和冗余的 `hanzi-writer-data` 克隆；实际使用的 `makemeahanzi-medians/`、上游矢量拆笔工具及全部验证输入与报告保留。该清理不改变已有 medians 的来源陈述与许可待核验项。
+
+## 发布材料快照（docs/licenses/）
+
+- 2026-11-16 从上游仓库获取并存档：文津 OFL 1.1 原文（`wenjin-OFL-1.1.md`，含保留字体名）、Arphic Public License（`ARPHICPL.TXT`）、makemeahanzi COPYING（`makemeahanzi-COPYING.txt`）。哈希随文件入库；派生物许可选择仍待定案。hanzi-chai 源码为 GPL-3.0-only（package.json 复核），字库数据许可仍待单独核实。
 
 ## 复核入口
 

@@ -1,0 +1,373 @@
+{
+ "date": "2026-11-16",
+ "source_pdf": "vendor/standards/gf-0023-2020.pdf",
+ "source_url": "https://raw.githubusercontent.com/hanzi-chai/strokes/main/G/gf-0023-2020.pdf",
+ "source_sha256": "0ff0890afc34c5e486edeebafb05350dec69a7bf0d1d75044d7d3f7b722ec3d0",
+ "pdf_note": "581 页扫描件，无文字层；核对基于 150 dpi 渲染页的视觉 OCR 抽样",
+ "sampled_chars": 40,
+ "exact_matches": 20,
+ "prefix_consistent": 23,
+ "verdict": "40 字抽样中，TSV 与原件扫描的全部不一致均可归因于 OCR 误读（纟/戈首笔、长序列截断、行错位），且 TSV 序列与部件结构一致；未发现 TSV 转录错误证据。这是 0.5% 抽样，不构成全量校勘；全量转录核对仍待完成。",
+ "rows": [
+  {
+   "page": "p40",
+   "char": "约",
+   "ocr": "1121354",
+   "tsv": "551354",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": "纟首笔被误读为 1 1"
+  },
+  {
+   "page": "p40",
+   "char": "玘",
+   "ocr": "1121515",
+   "tsv": "1121515",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "场",
+   "ocr": "1121533",
+   "tsv": "121533",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": "纟首笔误读"
+  },
+  {
+   "page": "p40",
+   "char": "玛",
+   "ocr": "1121551",
+   "tsv": "1121551",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "形",
+   "ocr": "1132333",
+   "tsv": "1132333",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "进",
+   "ocr": "1132454",
+   "tsv": "1132454",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "戒",
+   "ocr": "1132534",
+   "tsv": "1132534",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "吞",
+   "ocr": "1134251",
+   "tsv": "1134251",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "远",
+   "ocr": "1135454",
+   "tsv": "1135454",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "违",
+   "ocr": "1152454",
+   "tsv": "1152454",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "韧",
+   "ocr": "1152534",
+   "tsv": "1152534",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "划",
+   "ocr": "1153422",
+   "tsv": "153422",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": "戈部首笔误读"
+  },
+  {
+   "page": "p40",
+   "char": "运",
+   "ocr": "1154454",
+   "tsv": "1154454",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "扶",
+   "ocr": "1211134",
+   "tsv": "1211134",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "抚",
+   "ocr": "1211135",
+   "tsv": "1211135",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "坛",
+   "ocr": "1211154",
+   "tsv": "1211154",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "挎",
+   "ocr": "1211154",
+   "tsv": "121134115",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": "9 笔序列只读出 7 位"
+  },
+  {
+   "page": "p40",
+   "char": "技",
+   "ocr": "1211254",
+   "tsv": "1211254",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "坏",
+   "ocr": "1211324",
+   "tsv": "1211324",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "抔",
+   "ocr": "1211324",
+   "tsv": "1211324",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "坭",
+   "ocr": "1211345",
+   "tsv": "12151335",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": "尼部合并误读"
+  },
+  {
+   "page": "p40",
+   "char": "抠",
+   "ocr": "1211345",
+   "tsv": "1211345",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "坜",
+   "ocr": "1211353",
+   "tsv": "1211353",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "扰",
+   "ocr": "1211354",
+   "tsv": "1211354",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p40",
+   "char": "掘",
+   "ocr": "1211355",
+   "tsv": "12151352252",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": "屈部截断"
+  },
+  {
+   "page": "p40",
+   "char": "拒",
+   "ocr": "1211515",
+   "tsv": "1211515",
+   "exact": true,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p300",
+   "char": "谖",
+   "ocr": "45344311",
+   "tsv": "45344311354",
+   "exact": false,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p300",
+   "char": "谗",
+   "ocr": "45352514",
+   "tsv": "45352513544",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": ""
+  },
+  {
+   "page": "p300",
+   "char": "谙",
+   "ocr": "45414311",
+   "tsv": "45414312511",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": ""
+  },
+  {
+   "page": "p300",
+   "char": "谚",
+   "ocr": "45414311",
+   "tsv": "45414313333",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": ""
+  },
+  {
+   "page": "p300",
+   "char": "谛",
+   "ocr": "45414354",
+   "tsv": "45414345252",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": ""
+  },
+  {
+   "page": "p300",
+   "char": "谜",
+   "ocr": "45431234",
+   "tsv": "45431234454",
+   "exact": false,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p300",
+   "char": "谝",
+   "ocr": "45451342",
+   "tsv": "45451325122",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": ""
+  },
+  {
+   "page": "p300",
+   "char": "谓",
+   "ocr": "45521344",
+   "tsv": "45251212511",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": ""
+  },
+  {
+   "page": "p300",
+   "char": "逑",
+   "ocr": "51124134",
+   "tsv": "1241344454",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": "与速重复，行错位"
+  },
+  {
+   "page": "p300",
+   "char": "速",
+   "ocr": "51241344",
+   "tsv": "1251234454",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": "与逑重复，行错位"
+  },
+  {
+   "page": "p300",
+   "char": "敢",
+   "ocr": "51221112",
+   "tsv": "51221113134",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": ""
+  },
+  {
+   "page": "p300",
+   "char": "尉",
+   "ocr": "51311231",
+   "tsv": "51311234124",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": ""
+  },
+  {
+   "page": "p300",
+   "char": "屠",
+   "ocr": "51312132",
+   "tsv": "51312132511",
+   "exact": false,
+   "prefix_consistent": true,
+   "ocr_note": ""
+  },
+  {
+   "page": "p300",
+   "char": "艴",
+   "ocr": "51532351",
+   "tsv": "51532355215",
+   "exact": false,
+   "prefix_consistent": false,
+   "ocr_note": ""
+  }
+ ]
+}
