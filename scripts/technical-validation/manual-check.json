@@ -1,0 +1,76 @@
+{
+  "char": "十",
+  "tier": "一级",
+  "tags": [
+    "focus"
+  ],
+  "size": 1024,
+  "expected_count": 2,
+  "input_count": 2,
+  "review": "pending",
+  "reason": "",
+  "source": "manual_input",
+  "status": "machine_pass",
+  "flags": [],
+  "metrics": {
+    "ink_px": 95339,
+    "missing_px": 0,
+    "overflow_px": 0,
+    "missing_ratio": 0,
+    "overflow_ratio": 0,
+    "empty_strokes": [],
+    "fragmented_strokes": [],
+    "strokes": [
+      {
+        "stroke": 1,
+        "area_px": 31859,
+        "components_4": 1,
+        "small_components": 0,
+        "median_points_outside": 0,
+        "median_points": 3
+      },
+      {
+        "stroke": 2,
+        "area_px": 65510,
+        "components_4": 1,
+        "small_components": 0,
+        "median_points_outside": 0,
+        "median_points": 2
+      }
+    ]
+  },
+  "reveal_widths": [
+    163.1736566509964,
+    149.13938969562162
+  ],
+  "geometry_method": "edited_svg",
+  "elapsed_ms": 240.80000019073486,
+  "ui_checks": {
+    "manual_json_import": true,
+    "empty_edited_stroke_detected": true,
+    "missing_pixels_after_empty_edit_detected": true,
+    "animation_frames": [
+      {
+        "progress": 0,
+        "black_pixels": 0
+      },
+      {
+        "progress": 0.25,
+        "black_pixels": 15711
+      },
+      {
+        "progress": 0.5,
+        "black_pixels": 31907
+      },
+      {
+        "progress": 0.75,
+        "black_pixels": 67876
+      },
+      {
+        "progress": 1,
+        "black_pixels": 95418
+      }
+    ],
+    "animation_size": 1024
+  }
+}

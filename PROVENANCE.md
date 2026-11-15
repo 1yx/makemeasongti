@@ -8,8 +8,6 @@
 - 构成：思源宋体、GlyphWiki 与修改版 Kage 引擎；上游说明字形主要按中国大陆地区标准呈现。
 - 许可：[SIL OFL 1.1 原文与版权声明](https://github.com/takushun-wu/WenJinMincho/blob/main/LICENSE.md)。需将原文随内部存档保留。
 - 用途：描字底图与自动重皮字形来源。
-- 本轮复验：P0 单文件覆盖 GSC 8,105 字，三文件 unitsPerEm 均为 1000；历史记录中 13 个敏感字目验符合 G 源，不代表全表字形均经规范核对。
-- 待确认：批量提取并发布可复用轮廓数据库的许可边界。OFL 对普通图形作品的说明不能直接替代此项判定，见 [OFL FAQ](https://openfontlicense.org/ofl-faq/)。
 - 发布计划：最终发布包排除原始 TTF；若公开 vendor 本身，则属于字体再分发，须遵守相应条件，不能仅称其为“内部存档”而免除义务。
 
 ## makemeahanzi-medians/（6,834 字 JSON）

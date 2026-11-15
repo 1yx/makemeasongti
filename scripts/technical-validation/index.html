@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>笔画技术验证</title>
+<style>
+body{font:16px system-ui;max-width:1100px;margin:24px auto;padding:0 16px;color:#222}button,select,input,textarea{font:inherit}button,select{padding:6px;margin:4px}button:disabled{opacity:.5}#views{display:flex;flex-wrap:wrap;gap:20px}svg,canvas{width:300px;height:300px;border:1px solid #ccc;touch-action:none}textarea{display:block;width:95%;height:110px}pre{white-space:pre-wrap}#status{min-height:24px}label{display:inline-block;margin:4px}#timeline{width:280px}
+</style>
+<h1>笔画技术验证</h1>
+<p>最近中心线切分基线。机器指标通过不代表笔画形状或笔顺正确；当前输出仅用于实验。</p>
+<p>处理分辨率固定为 1024 × 1024，与 makemeahanzi 坐标范围一致。</p>
+<button id="run">运行全部样本</button><button id="save">保存报告</button>
+<p id="status" role="status">加载中</p>
+<label>字符 <select id="chars"></select></label><button id="current">重跑当前字</button>
+<div id="views">
+<section><h2>逐笔归属与中心线</h2><svg id="regions" viewBox="0 0 1024 1024" aria-label="切分结果"></svg></section>
+<section><h2>动画预览</h2><svg id="animation" viewBox="0 0 1024 1024" aria-label="笔画动画"></svg><br>
+<button id="play">播放 / 暂停</button><label>进度 <input id="timeline" type="range" min="0" max="1" step="0.001" value="0"></label></section>
+<section><h2>人工中心线</h2><canvas id="draw" width="1024" height="1024" aria-label="绘制中心线"></canvas><br>
+<button id="undo">撤销一笔</button><button id="clear">清空</button><button id="use">采用轨迹并重跑</button></section>
+</div>
+<pre id="metrics"></pre>
+<label>逐笔 SVG 路径 JSON（可修改轮廓）<textarea id="paths" spellcheck="false"></textarea></label>
+<label>导入人工 JSON <input id="import" type="file" accept=".json,application/json"></label>
+<button id="apply">采用轮廓并复查</button><button id="download">下载当前三字段 JSON</button>
+<label>人工结论 <select id="review"><option value="pending">未审阅</option><option value="pass">通过</option><option value="fail">不通过</option></select></label>
+<label>原因 <input id="reason" size="35"></label><button id="reviewSave">记录审阅</button>
+<script type="module" src="experiment.js"></script>
+</html>
