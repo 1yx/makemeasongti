@@ -37,6 +37,8 @@ const loading=new Map();
 async function inputFor(char){
  entry(char);
  if(!loading.has(char))loading.set(char,(async()=>{
+  const cache=read(path.join(dir,'font-inputs',char.codePointAt(0).toString(16)+'.json'));
+  if(cache&&cache.path&&fontHashes[cache.font_file]===cache.font_sha256)return {...cache,expected_count:entry(char).count};
   const result=await run(python,[path.join(root,'scripts/production/prepare.py'),'--char',char],{maxBuffer:2*1024*1024});
   return {...JSON.parse(result.stdout),expected_count:entry(char).count};
  })().catch(e=>{loading.delete(char);throw e;}));

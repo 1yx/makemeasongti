@@ -19,12 +19,14 @@ makemeasongti/
 │   ├── production.test.mjs        # 字库、生成及 31 字迁移回归
 │   ├── production-api.test.mjs    # 隔离数据下的生成、审查与修桥交接检查
 │   ├── BRIDGES.md                 # 修桥工具用法与首个验收样本
-│   ├── bridge-server.mjs          # 主修桥服务，localhost:4402
+│   ├── bridge-server.mjs          # 主修桥服务，localhost:4402（含 /manual.html 人工修复入口）
 │   ├── bridge-core.mjs            # 拆笔、端点校验和区域合并
 │   ├── bridge-editor.html         # 三栏布局与样式
 │   ├── bridge-editor.js           # 修桥、选区、拖动笔顺、方向与播放
 │   ├── bridge-core.test.mjs       # 核心回归检查
 │   ├── bridge-order.check.js      # Playwright 拖动笔顺检查
+│   ├── manual.html / manual-editor.js # 逐笔轮廓修改与人工中线补充页
+│   ├── manual-core.mjs / manual-core.test.mjs # 人工记录校验与测试
 │   └── server.py / index.html / app.js  # 描线原型，localhost:4400
 ├── vendor/                        # 第三方原始输入与源码
 │   ├── gsc/                       # GSC 分层字表
@@ -48,6 +50,8 @@ makemeasongti/
 │   ├── radical-transfer-validation/ # “珌→必”31 字迁移脚本、报告与播放对照
 │   ├── chai-repertoire-validation/ # 实际字库、GSC 展开与笔顺核对脚本和报告
 │   ├── phase2-validation/         # Phase 2 固定样本、失败分布、前后对照与只读几何检查
+│   ├── whole-bi-validation/       # Phase 1.7 必迁移 31 字整字回归
+│   ├── count-mismatch-validation/ # 18 个笔数差异字逐字核对
 │   └── production/                # 字库索引／原生轮廓准备脚本及使用说明
 ├── data/                          # 中间态、修桥草稿及已审单字
 │   ├── bridges/                   # 修桥关系、笔顺与方向草稿
@@ -57,7 +61,7 @@ makemeasongti/
 │   ├── font-inputs/{码点}.json     # 原生轮廓缓存，Git 忽略
 │   ├── auto/{码点}.json            # 候选、几何检查、来源版本与异常
 │   ├── reviews/{码点}.json         # 首次人工审查时创建，绑定候选版本
-│   ├── manual/{字}.json           # 计划：人工轨迹与轮廓修复草稿
+│   ├── manual/{码点}.json           # 人工轨迹与轮廓修复草稿
 │   └── auto-report.json           # 计划：逐字质检状态
 ├── build/                         # 计划：最终发布数据
 │   └── gsc_tier_{1,2,3}.txt        # 每条仅含 char、strokes、medians

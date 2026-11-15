@@ -6,6 +6,7 @@ import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {extract,endpointsFor,validateBridges,mergePieces} from './bridge-core.mjs';
 import {generate} from './production-core.mjs';
+import {validateManual} from './manual-core.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),port=Number(process.env.BRIDGE_PORT||4402);
 const dir=process.env.BRIDGE_DATA_DIR||path.join(root,'data/bridges');
 const cases=JSON.parse(fs.readFileSync(path.join(root,'scripts/upstream-vector-validation/inputs.json'),'utf8')).map((c,i)=>({...c,id:String(i),hash:crypto.createHash('sha256').update(c.path).digest('hex')}));
@@ -50,6 +51,24 @@ const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
   if(req.method==='GET'&&url.pathname==='/api/cases'){if(url.searchParams.get('char'))addCharacter(url.searchParams.get('char'));send(cases.map(({path,hash,contours,...c})=>c));return;}
   if(req.method==='GET'&&url.pathname==='/api/state'){const input=findCase(url.searchParams.get('id'));if(!input)throw Error('未知字形');send(state(input,read(input)));return;}
+  if(req.method==='GET'&&url.pathname==='/api/manual'){
+   const char=url.searchParams.get('char');const input=char?findCase('production-'+char.codePointAt(0).toString(16)):null;
+   if(!input)throw Error('请先在自动生成页准备该字');
+   const p=path.join(path.dirname(dir),'manual',input.char.codePointAt(0).toString(16)+'.json');
+   const record=fs.existsSync(p)?JSON.parse(fs.readFileSync(p,'utf8')):null;
+   if(record&&record.hash!==input.hash)throw Error('人工记录与当前轮廓不一致，请重新确认后保存');
+   send({id:input.id,manual:record});return;
+  }
+  if(req.method==='POST'&&url.pathname==='/api/manual'){
+   if(new URL(req.headers.origin||'http://invalid').host!==req.headers.host){send({error:'请求来源无效'},403);return;}
+   const chunks=[];let length=0;for await(const chunk of req){length+=chunk.length;if(length>4*1024*1024)throw Error('数据过大');chunks.push(chunk);}
+   const body=JSON.parse(Buffer.concat(chunks).toString('utf8')),input=findCase(body.id);if(!input)throw Error('未知字形');
+   const record={id:input.id,char:input.char,font:input.font,hash:input.hash,strokes:body.strokes,medians:body.medians,note:String(body.note||''),updated_at:new Date().toISOString()};
+   validateManual(record,input);
+   const dirManual=path.join(path.dirname(dir),'manual');fs.mkdirSync(dirManual,{recursive:true});
+   const p=path.join(dirManual,input.char.codePointAt(0).toString(16)+'.json'),tmp=p+'.tmp';
+   fs.writeFileSync(tmp,JSON.stringify(record,null,2));fs.renameSync(tmp,p);send(record);return;
+  }
   if(req.method==='POST'&&url.pathname==='/api/edit'){
    if(new URL(req.headers.origin||'http://invalid').host!==req.headers.host){send({error:'请求来源无效'},403);return;}
    const chunks=[];let length=0;for await(const chunk of req){length+=chunk.length;if(length>1024*1024)throw Error('数据过大');chunks.push(chunk);}
@@ -64,7 +83,7 @@ const server=http.createServer(async(req,res)=>{
    if(body.action==='merge'){try{const merged=mergePieces(input,body.bridges,body.selected);saved={bridges:merged.bridges,preserve_bridges:body.preserve_bridges,cap_precision:body.cap_precision,cut_style:body.cut_style,auto_recovery:body.auto_recovery};}catch(e){if(e.code==='MERGE_UNAVAILABLE'){send({ok:false,code:e.code,error:e.message});return;}throw e;}}
    const result=state(input,{...saved,reference:read(input)?.reference||null});write(input,result);send(result);return;
   }
-  const staticFiles={'/':['app/bridge-editor.html','text/html; charset=utf-8'],'/editor.js':['app/bridge-editor.js','text/javascript; charset=utf-8'],'/geometry.js':['scripts/technical-validation/geometry.js','text/javascript; charset=utf-8']};
+  const staticFiles={'/':['app/bridge-editor.html','text/html; charset=utf-8'],'/editor.js':['app/bridge-editor.js','text/javascript; charset=utf-8'],'/geometry.js':['scripts/technical-validation/geometry.js','text/javascript; charset=utf-8'],'/manual.html':['app/manual.html','text/html; charset=utf-8'],'/manual-editor.js':['app/manual-editor.js','text/javascript; charset=utf-8']};
   const target=staticFiles[url.pathname];if(req.method==='GET'&&target){res.writeHead(200,{'Content-Type':target[1],'Cache-Control':'no-store'});res.end(fs.readFileSync(path.join(root,target[0])));return;}
   send({error:'Not found'},404);
  }catch(e){send({error:e.message||'拆笔失败，请撤销上一步'},400);}

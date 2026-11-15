@@ -171,7 +171,14 @@ def main() -> None:
             started = time.time()
             for i in range(0, len(pending), 5):
                 batch = pending[i:i + 5]
-                for row in page.evaluate(CHECK_JS, batch):
+                try:
+                    rows = page.evaluate(CHECK_JS, batch)
+                except Exception:
+                    try:  # one retry per batch: browser hiccups must not kill a 3h run
+                        rows = page.evaluate(CHECK_JS, batch)
+                    except Exception as error:
+                        rows = [{'char': c, 'error': f'batch: {error}'} for c in batch]
+                for row in rows:
                     row['ts'] = time.strftime('%Y-%m-%dT%H:%M:%S')
                     LOG.parent.mkdir(parents=True, exist_ok=True)
                     with LOG.open('a', encoding='utf-8') as stream:
