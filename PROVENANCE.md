@@ -38,6 +38,7 @@
 
 ## makemeahanzi-tool/（上游矢量拆笔工具）
 
+- 当前生产切口默认 `straight`，直接保留原生拆笔；旧档案显式用 `rounded` 才执行补帽，既有验收文件不批量重写。
 - 本地补帽适配新增保留精度模式：不执行上游整条笔画坐标取整，补帽形状仍沿用上游算法；未修改 vendor 文件。生产／修桥默认 `cap_precision: native`，已验收“珌”草稿记录 `legacy_integer`，实验默认行为保留。
 
 - 来源：[skishore/makemeahanzi 的 tool 分支](https://github.com/skishore/makemeahanzi/tree/tool)，本地提交 `5a7889405a5dcfb4bd74f289db1d9bc4fe59abb2`；存档目录为 `vendor/makemeahanzi-tool/`。

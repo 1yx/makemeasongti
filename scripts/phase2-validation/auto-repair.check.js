@@ -5,7 +5,7 @@ async (page) => {
  try{
   const original=await(await tab.request.get('http://localhost:4405/api/character?char='+encodeURIComponent('人'))).json();
   const samples=await(await tab.request.get('http://localhost:4401/scripts/phase2-validation/candidates-after.json')).json();
-  const sample=samples.correspondence.find(c=>c.char==='人').after;
+  const sample=samples.legacy_ren||samples.correspondence.find(c=>c.char==='人').after;
   const fixture=()=>({...structuredClone(sample),source:original.candidate.source,revision:'phase2-native-repair',status:'awaiting_geometry'});
   current=fixture();
   await tab.route('**/api/character?**',route=>route.fulfill({json:{...original,candidate:current,accepted:false,review:'pending'}}));

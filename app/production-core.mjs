@@ -107,7 +107,8 @@ export function recoverBridge(input,bridges,reference,count,preserved=[]){
 }
 
 export function generate(input,entry,models,draft=null,template=null,reference=null){
- input={...input,cap_precision:draft?.cap_precision||'native'};
+ input={...input,cap_precision:draft?.cap_precision||'native',cut_style:draft?.cut_style||'straight'};
+ if(!['straight','rounded'].includes(input.cut_style))throw Error('切口样式无效');
  let bridges=endpointsFor(input).bridges,transfer=null;
  const reasons=[];
  if(draft){if(draft.hash!==input.hash)throw Error('修桥草稿来源已变化');bridges=draft.bridges;}
@@ -120,9 +121,10 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   reasons.push(...transfer.flags);
  }
  let preserve_bridges=draft?.preserve_bridges||[],result=extract({...input,preserve_bridges},bridges),recovery=null,search=null;
+ preserve_bridges=result.preserve_bridges;
  if(result.raw.length!==entry.count&&draft?.auto_recovery!==false){
   search=recoverBridge(input,bridges,reference,entry.count,preserve_bridges);recovery=search?.resolved?search:null;
-  if(recovery){bridges=recovery.bridges;preserve_bridges=recovery.preserve_bridges;result=extract({...input,preserve_bridges},bridges);}
+  if(recovery){bridges=recovery.bridges;preserve_bridges=recovery.preserve_bridges;result=extract({...input,preserve_bridges},bridges);preserve_bridges=result.preserve_bridges;}
  }
  const n=result.raw.length;
  let order=Array.from({length:n},(_,i)=>i),reversed=Array(n).fill(false),scores=[];

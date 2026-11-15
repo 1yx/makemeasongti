@@ -19,6 +19,8 @@ if(stage==='after')for(const char of [...'八儿元凡个人']){
  const input=read('data/font-inputs/'+char.codePointAt(0).toString(16)+'.json'),refFile='vendor/makemeahanzi-medians/'+char+'.json',reference={...read(refFile),sha256:sha(refFile)};
  correspondence.push({char,before:generate(input,catalog.characters[char],catalog.models),after:generate(input,catalog.characters[char],catalog.models,null,null,reference)});
 }
-const result={correspondence,stage,size:1024,algorithm_sha256:sha('app/production-core.mjs'),catalog_sha256:sha('data/catalog.json'),reviewed_unchanged:JSON.stringify(protectedBefore)===JSON.stringify(protectedFiles()),inventory,cases};
+const ren=correspondence.find(c=>c.char==='人')?.after;
+const legacy_ren=ren?generate(ren,catalog.characters['人'],catalog.models,{...ren,cut_style:'rounded',preserve_bridges:[]}):null;
+const result={legacy_ren,correspondence,stage,size:1024,algorithm_sha256:sha('app/production-core.mjs'),catalog_sha256:sha('data/catalog.json'),reviewed_unchanged:JSON.stringify(protectedBefore)===JSON.stringify(protectedFiles()),inventory,cases};
 if(!result.reviewed_unchanged)throw Error('Production records changed during validation');
 fs.writeFileSync(new URL(stage==='before'?'baseline.json':'candidates-after.json',here),JSON.stringify(result));

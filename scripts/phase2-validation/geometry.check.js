@@ -15,10 +15,10 @@ async (page) => {
    });
    const correspondence=(after.correspondence||[]).map(({char,before:a,after:b})=>{
     const original=rasterize([b.path],1024),metrics=measure(b.glyph.strokes,original,b.glyph.medians,1024),native=measure(b.order.map(i=>b.raw[i]),original,b.glyph.medians,1024);
-    return {char,before_scores:a.scores,after_scores:b.scores,before_reasons:a.reasons,after_reasons:b.reasons,method:b.method,metrics,native_metrics:native,automatic_native_repair:safe(native)&&!safe(metrics)&&native.missing_px<=metrics.missing_px&&native.overflow_px<=metrics.overflow_px};
+    return {char,before_scores:a.scores,after_scores:b.scores,before_reasons:a.reasons,after_reasons:b.reasons,method:b.method,cut_style:b.cut_style,metrics,native_metrics:native,automatic_native_repair:safe(native)&&!safe(metrics)&&native.missing_px<=metrics.missing_px&&native.overflow_px<=metrics.overflow_px};
    });
    for(const c of correspondence.filter(c=>c.char!=='人'))if(Math.max(...c.after_scores)>96||c.after_reasons.includes('uncertain_stroke_correspondence')||!safe(c.metrics))throw Error('Reference correspondence regression: '+c.char);
-   if(!correspondence.find(c=>c.char==='人')?.automatic_native_repair)throw Error('Native-cut repair regression: 人');
+   const ren=correspondence.find(c=>c.char==='人');if(!ren?.automatic_native_repair&&!(ren?.cut_style==='straight'&&safe(ren.metrics)))throw Error('Native-cut repair regression: 人');
    if(!before.reviewed_unchanged||!after.reviewed_unchanged)throw Error('Production records changed during generation');
    const inventory=before.inventory,failures={};for(const c of inventory)for(const reason of c.reasons)(failures[reason]??=[]).push(c.char);
    return {size:1024,sample_count:rows.length,source:{before:before.algorithm_sha256,after:after.algorithm_sha256,catalog:after.catalog_sha256},production_records_unchanged:before.reviewed_unchanged&&after.reviewed_unchanged,inventory:{records:inventory.length,failures},summary:{correct_count_before:rows.filter(r=>r.before.count===r.expected).length,correct_count_after:rows.filter(r=>r.after.count===r.expected).length,geometry_safe_after:rows.filter(r=>r.after.count===r.expected&&safe(r.after.metrics)).length,geometry_safe_with_native_repair:rows.filter(r=>r.after.count===r.expected&&safe(r.after.native_metrics)).length},correspondence,rows};

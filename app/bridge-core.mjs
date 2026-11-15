@@ -5,7 +5,16 @@ export function mediansFor(raw,medianCache=null){
 export function extract(input,bridges){
  const extracted=tool.stroke_extractor.getStrokes(input.path,bridges);
  const raw=extracted.strokes,medians=mediansFor(raw);
- return {raw,strokes:fixStrokes(raw,{preserveBridges:input.preserve_bridges||[],preservePrecision:input.cap_precision!=='legacy_integer'}),medians,log:extracted.log};
+ const preserve_bridges=input.cut_style==='rounded'?(input.preserve_bridges||[]):bridges;
+ let strokes=input.cut_style==='rounded'?fixStrokes(raw,{preserveBridges:preserve_bridges,preservePrecision:input.cap_precision!=='legacy_integer'}):raw;
+ if(input.cut_style!=='rounded'&&input.contours?.length){
+  const key=path=>tool.svg.convertSVGPathToPaths(path).flat().map(s=>JSON.stringify([s.start,s.control||null,s.end])).sort().join(';');
+  const originals=new Map(),keys=raw.map(key),counts=new Map();
+  for(const path of input.contours){const k=key(path);originals.set(k,originals.has(k)?null:path);}
+  for(const k of keys)counts.set(k,(counts.get(k)||0)+1);
+  strokes=keys.map((k,i)=>counts.get(k)===1&&originals.get(k)||strokes[i]);
+ }
+ return {raw,strokes,medians,preserve_bridges,log:extracted.log};
 }
 export function endpointsFor(input){return tool.stroke_extractor.getBridges(input.path);}
 export function validateBridges(bridges,endpoints){

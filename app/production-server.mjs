@@ -17,6 +17,7 @@ const write=(p,value)=>{fs.mkdirSync(path.dirname(p),{recursive:true});const tem
 const catalogPath=path.join(root,'data/catalog.json');
 if(!fs.existsSync(catalogPath))execFileSync(python,[path.join(root,'scripts/production/prepare.py')],{stdio:'inherit'});
 const catalog=read(catalogPath),catalogHash=hash(fs.readFileSync(catalogPath));
+const biTargets=read(path.join(root,'scripts/radical-transfer-validation/inputs.json')).targets.map(r=>r.char),biTargetSet=new Set(biTargets);
 if(catalog.schema!==2)throw Error('目录格式已更新，请运行 scripts/production/prepare.py');
 const template=read(path.join(root,'data/components/必.json'));
 if(!template||template.source.template_sha256!==hash(fs.readFileSync(path.join(root,'data/reviewed/珌.json'))))throw Error('部件模板未准备或来源已变化，请重新检查 scripts/production/prepare.py');
@@ -54,7 +55,7 @@ function saveAutomatic(c){
  write(files(c.char,'reviews'),{char:c.char,revision:c.revision,glyph_sha256:hash(JSON.stringify(c.glyph)),decision:'automatic_pass',confirmed:false,confirmed_warnings:[],reason:'自动检查完全通过',updated_at:new Date().toISOString()});
 }
 function stored(char){entry(char);const c=read(files(char,'auto'));if(c&&!accepted(c)&&(c.source?.catalog_hash!==catalogHash||c.source?.algorithm_hash!==algorithmHash||c.font_file&&c.font_sha256!==fontHashes[c.font_file]||c.reference&&c.reference.sha256!==referenceFor(char)?.sha256)){c.status='stale';c.reasons=[...new Set([...c.reasons,'candidate_outdated'])];}return c;}
-function summary(char){const c=stored(char),saved=read(files(char,'reviews')),approval=accepted(c),review=approval||(saved&&c&&c.status!=='stale'&&saved.revision===c.revision?saved:null);return {status:c?.status||'not_generated',review:review?.decision||'pending',accepted:!!approval,reason:review?.reason||'',reasons:c?.reasons||[]};}
+function summary(char){const c=stored(char),saved=read(files(char,'reviews')),approval=accepted(c),review=approval||(saved&&c&&c.status!=='stale'&&saved.revision===c.revision?saved:null);return {status:c?.status||'not_generated',review:review?.decision||'pending',accepted:!!approval,reviewable:!approval&&review?.decision!=='needs_review'&&review?.decision!=='skipped'&&canApprove(c),reason:review?.reason||'',reasons:c?.reasons||[]};}
 function checked(metrics,candidate){
  const n=candidate.glyph.strokes.length;
  if(!metrics||!Array.isArray(metrics.strokes)||metrics.strokes.length!==n)throw Error('几何检查结果不完整');
@@ -76,9 +77,11 @@ const server=http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://localhost');
   if(req.method==='GET'&&url.pathname==='/api/catalog'){
-   const q=url.searchParams.get('q')||'',component=url.searchParams.get('component')||'',filter=url.searchParams.get('status')||'';
-   const candidates=Object.values(catalog.characters).filter(e=>(e.tier||component)&&(!q||e.char.includes(q)||e.components.some(c=>catalog.models[c]?.name?.includes(q)))&&(!component||e.components.includes(component)));
-   const rows=candidates.map(e=>({char:e.char,tier:e.tier,count:e.count,...summary(e.char)})).filter(e=>!filter||e.status===filter||filter==='needs_review'&&e.review==='needs_review');
+   const q=url.searchParams.get('q')||'',component=url.searchParams.get('component')||'',filter=url.searchParams.get('status')||'',batch=url.searchParams.get('batch')||'';
+   if(batch&&batch!=='bi31')throw Error('未知回归组');
+   const candidates=Object.values(catalog.characters).filter(e=>(e.tier||component||batch)&&(!batch||biTargetSet.has(e.char))&&(!q||e.char.includes(q)||e.components.some(c=>catalog.models[c]?.name?.includes(q)))&&(!component||e.components.includes(component)));
+   if(batch)candidates.sort((a,b)=>biTargets.indexOf(a.char)-biTargets.indexOf(b.char));
+   const rows=candidates.map(e=>({char:e.char,tier:e.tier,count:e.count,...summary(e.char)})).filter(e=>!filter||e.status===filter||filter==='needs_review'&&e.review==='needs_review'||filter==='reviewable'&&e.reviewable);
    const offset=Math.max(0,Number(url.searchParams.get('offset'))||0);
    send({source:catalog.source,gsc_count:catalog.gsc_count,total:rows.length,rows:rows.slice(offset,offset+20)});return;
   }
@@ -106,12 +109,12 @@ const server=http.createServer(async(req,res)=>{
    if(url.pathname==='/api/repair'){
     if(!candidate.geometry||candidate.raw?.length!==e.count||!candidate.bridges.length)throw Error('当前候选无法通过恢复原生切口补齐，请先修桥');
     const result=extract({...candidate,preserve_bridges:candidate.bridges},candidate.bridges);
-    const next={...candidate,...result,preserve_bridges:candidate.bridges,glyph:{char,strokes:candidate.order.map(i=>result.strokes[i]),medians:candidate.glyph.medians}};
+    const next={...candidate,...result,cut_style:'straight',preserve_bridges:candidate.bridges,glyph:{char,strokes:candidate.order.map(i=>result.strokes[i]),medians:candidate.glyph.medians}};
     const flags=checked(body.metrics,next),before=candidate.geometry;
     if(flags.length||body.metrics.missing_px>before.missing_px||body.metrics.overflow_px>before.overflow_px||body.metrics.missing_px+body.metrics.overflow_px>=before.missing_px+before.overflow_px)throw Error('恢复原生切口未通过检查或没有改善，原候选已保留');
     next.geometry=body.metrics;next.reasons=candidate.reasons.filter(r=>!['composite_difference','empty_strokes','fragmented_strokes','median_points_outside'].includes(r));next.status=next.reasons.length?'needs_review':'machine_pass';
     next.repair={method:'preserve_native_cuts',previous_revision:candidate.revision,before:{missing_px:before.missing_px,overflow_px:before.overflow_px}};next.revision=revisionFor(next);
-    write(path.join(dir,'bridges',`wenjin-${char.codePointAt(0).toString(16)}.json`),{char,font:next.font,hash:next.hash,bridges:next.bridges,preserve_bridges:next.preserve_bridges,cap_precision:next.cap_precision,auto_recovery:false,order:next.order,reversed:next.reversed,reference:next.reference,repair:next.repair,updated_at:new Date().toISOString()});
+    write(path.join(dir,'bridges',`wenjin-${char.codePointAt(0).toString(16)}.json`),{char,font:next.font,hash:next.hash,bridges:next.bridges,preserve_bridges:next.preserve_bridges,cap_precision:next.cap_precision,cut_style:next.cut_style,auto_recovery:false,order:next.order,reversed:next.reversed,reference:next.reference,repair:next.repair,updated_at:new Date().toISOString()});
     write(files(char,'auto'),next);saveAutomatic(next);send(next);return;
    }
    if(url.pathname==='/api/check'){

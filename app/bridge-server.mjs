@@ -23,13 +23,14 @@ function addCharacter(char){
 function findCase(id){return cases.find(c=>c.id===id)||(/^production-[0-9a-f]{1,6}$/.test(id||'')?addCharacter(String.fromCodePoint(parseInt(id.slice(11),16))):null);}
 function state(input,saved){const bridges=saved?.bridges||endpoints.get(input.id).bridges;validateBridges(bridges,endpoints.get(input.id).endpoints);
  const cap_precision=saved?.cap_precision||'native';if(!['native','legacy_integer'].includes(cap_precision))throw Error('笔端精度设置无效');
- input={...input,cap_precision};
+ const cut_style=saved?.cut_style||'straight';if(!['straight','rounded'].includes(cut_style))throw Error('切口样式无效');
+ input={...input,cap_precision,cut_style};
  const auto_recovery=saved?.auto_recovery??true;if(typeof auto_recovery!=='boolean')throw Error('自动切分设置无效');
- const key=b=>b.map(p=>p.join(',')).sort().join('|'),preserved=saved?.preserve_bridges||[];validateBridges(preserved,endpoints.get(input.id).endpoints);
+ const key=b=>b.map(p=>p.join(',')).sort().join('|'),preserved=cut_style==='straight'?bridges:(saved?.preserve_bridges||[]);validateBridges(preserved,endpoints.get(input.id).endpoints);
  const active=new Set(bridges.map(key)),preserve_bridges=preserved.filter(b=>active.has(key(b)));
  const result=extract({...input,preserve_bridges},bridges);const n=result.raw.length;
  const entry=catalog?.characters[input.char];
- const defaults=entry&&n===entry.count&&(!saved?.order||!saved?.reversed)?generate(input,entry,catalog.models,{hash:input.hash,bridges,preserve_bridges,cap_precision,auto_recovery:false}):null;
+ const defaults=entry&&n===entry.count&&(!saved?.order||!saved?.reversed)?generate(input,entry,catalog.models,{hash:input.hash,bridges,preserve_bridges,cap_precision,cut_style,auto_recovery:false}):null;
  const order=saved?.order??defaults?.order??Array.from({length:n},(_,i)=>i),reversed=saved?.reversed??defaults?.reversed??Array(n).fill(false);
  if(order.length!==n||new Set(order).size!==n||order.some(i=>!Number.isInteger(i)||i<0||i>=n)||reversed.length!==n||reversed.some(x=>typeof x!=='boolean'))throw Error('笔顺或方向数据无效');
  return {...input,...result,bridges,preserve_bridges,auto_recovery,order,reversed,reference:saved?.reference||null,endpoints:endpoints.get(input.id).endpoints.map(e=>({point:e.point,corner:e.corner})),review:'pending',automatic_bridges:endpoints.get(input.id).bridges};}
@@ -42,7 +43,7 @@ function read(input){
  if(candidate?.hash===input.hash&&candidate.status!=='failed'&&(!record||candidate.method==='median_guided_bridge'&&'recovery_from_draft' in candidate&&candidate.recovery_from_draft===(record.updated_at||null)))return candidate;
  return record;
 }
-function write(input,s){fs.mkdirSync(dir,{recursive:true});const p=file(input),tmp=p+'.tmp';fs.writeFileSync(tmp,JSON.stringify({id:input.id,char:input.char,font:input.font,hash:input.hash,bridges:s.bridges,preserve_bridges:s.preserve_bridges,cap_precision:s.cap_precision,auto_recovery:s.auto_recovery,order:s.order,reversed:s.reversed,reference:s.reference,updated_at:new Date().toISOString()},null,2));fs.renameSync(tmp,p);}
+function write(input,s){fs.mkdirSync(dir,{recursive:true});const p=file(input),tmp=p+'.tmp';fs.writeFileSync(tmp,JSON.stringify({id:input.id,char:input.char,font:input.font,hash:input.hash,bridges:s.bridges,preserve_bridges:s.preserve_bridges,cap_precision:s.cap_precision,cut_style:s.cut_style,auto_recovery:s.auto_recovery,order:s.order,reversed:s.reversed,reference:s.reference,updated_at:new Date().toISOString()},null,2));fs.renameSync(tmp,p);}
 const server=http.createServer(async(req,res)=>{
  const send=(data,status=200)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
  try{
@@ -60,7 +61,7 @@ const server=http.createServer(async(req,res)=>{
     const preserve_bridges=body.preserve_bridges||[];
     saved={...body,preserve_bridges:preserve_bridges.some(b=>key(b)===key(added[0]))?preserve_bridges:[...preserve_bridges,added[0]]};
    }
-   if(body.action==='merge'){try{const merged=mergePieces(input,body.bridges,body.selected);saved={bridges:merged.bridges,preserve_bridges:body.preserve_bridges,cap_precision:body.cap_precision,auto_recovery:body.auto_recovery};}catch(e){if(e.code==='MERGE_UNAVAILABLE'){send({ok:false,code:e.code,error:e.message});return;}throw e;}}
+   if(body.action==='merge'){try{const merged=mergePieces(input,body.bridges,body.selected);saved={bridges:merged.bridges,preserve_bridges:body.preserve_bridges,cap_precision:body.cap_precision,cut_style:body.cut_style,auto_recovery:body.auto_recovery};}catch(e){if(e.code==='MERGE_UNAVAILABLE'){send({ok:false,code:e.code,error:e.message});return;}throw e;}}
    const result=state(input,{...saved,reference:read(input)?.reference||null});write(input,result);send(result);return;
   }
   const staticFiles={'/':['app/bridge-editor.html','text/html; charset=utf-8'],'/editor.js':['app/bridge-editor.js','text/javascript; charset=utf-8'],'/geometry.js':['scripts/technical-validation/geometry.js','text/javascript; charset=utf-8']};

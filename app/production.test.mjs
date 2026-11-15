@@ -28,6 +28,9 @@ for(const ch of ['珌','国','建'])assert.deepEqual(skeleton(ch,catalog.models)
 const input=ch=>JSON.parse(execFileSync(process.env.FONT_PYTHON||'python3.9',['scripts/production/prepare.py','--char',ch],{encoding:'utf8'}));
 const one=generate(input('一'),catalog.characters['一'],catalog.models,null,template);
 assert.equal(one.glyph.strokes.length,1);assert.equal(one.glyph.medians[0][0][0]<one.glyph.medians[0].at(-1)[0],true);
+const sanInput=input('三'),san=generate(sanInput,catalog.characters['三'],catalog.models);
+assert.equal(san.bridges.length,0);assert.equal(san.glyph.strokes.length,3);
+assert.ok(san.glyph.strokes.every(s=>sanInput.contours.includes(s)),'Uncut independent strokes must retain the original contour commands');
 for(const ch of [...'八儿元凡个']){
  const native=input(ch),without=generate(native,catalog.characters[ch],catalog.models),withReference=generate(native,catalog.characters[ch],catalog.models,null,null,{...read('vendor/makemeahanzi-medians/'+ch+'.json'),sha256:'test'});
  assert.ok(without.reasons.includes('uncertain_stroke_correspondence'));
@@ -46,7 +49,7 @@ assert.equal(bi.stroke_order_policy.manual_override,true);
 const bu=generate(input('卜'),catalog.characters['卜'],catalog.models);
 assert.equal(bu.cap_precision,'native');assert.equal(bu.glyph.strokes.length,2);
 for(const [i,raw] of bu.raw.entries())for(const curve of raw.match(/Q [\d. -]+(?= [MLQCZ])/g)||[])assert.ok(bu.strokes[i].includes(curve),'Caps must preserve every original quadratic curve at full precision');
-assert.ok(bu.strokes.some(s=>s.includes(' C ')),'Precision preservation must retain the repaired tip');
+assert.ok(bu.strokes.every((s,i)=>s===bu.raw[i]),'Default automatic bridges must retain straight native cuts');
 const ru=generate(input('入'),catalog.characters['入'],catalog.models,null,template);
 assert.ok(ru.reasons.includes('stroke_count_mismatch'),'A complete symbolic sequence must not conceal a failed native segmentation');
 const changInput=input('厂'),reference={...read('vendor/makemeahanzi-medians/厂.json'),sha256:'test'};

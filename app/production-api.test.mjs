@@ -15,6 +15,8 @@ try{
  assert.equal(catalog.value.rows.length,20);
  const secondPage=await call('/api/catalog?offset=20');assert.equal(secondPage.value.rows.length,20);assert.ok(!catalog.value.rows.some(a=>secondPage.value.rows.some(b=>a.char===b.char)));
  assert.equal(catalog.value.rows[0].status,'not_generated');
+ const biFirst=await call('/api/catalog?batch=bi31'),biLast=await call('/api/catalog?batch=bi31&offset=20');assert.equal(biFirst.value.total,31);assert.equal(biFirst.value.rows.length,20);assert.equal(biLast.value.rows.length,11);assert.equal(biFirst.value.rows[0].char,'㧙');assert.ok([...biFirst.value.rows,...biLast.value.rows].some(r=>r.tier===0),'Include non-GSC regression targets');
+ assert.equal((await call('/api/catalog?batch=unknown')).status,400);
  assert.equal((await call('/api/character?char=not-a-character')).status,400);
  assert.equal((await call('/api/generate',{char:'一'},'http://invalid.example')).status,403);
  const generated=await call('/api/generate',{char:'一'});assert.equal(generated.status,200);assert.equal(generated.value.glyph.strokes.length,1);
@@ -106,7 +108,9 @@ try{
  assert.equal(ruResponse.status,200);const ruDefault=await ruResponse.json(),ruMedians=ruDefault.order.map(i=>ruDefault.reversed[i]?[...ruDefault.medians[i]].reverse():ruDefault.medians[i]);
  assert.ok(ruMedians[0][0][0]>ruMedians[0].at(-1)[0],'Bridge editor defaults 入 to 撇 first');
  assert.ok(ruMedians[1][0][0]<ruMedians[1].at(-1)[0],'Bridge editor defaults 入 to 捺 second');
- const ren=(await call('/api/generate',{char:'人'})).value;
+ const initialRen=(await call('/api/generate',{char:'人'})).value;
+ fs.writeFileSync(path.join(dir,'bridges/wenjin-4eba.json'),JSON.stringify({...initialRen,preserve_bridges:[],cut_style:'rounded'}));
+ const ren=(await call('/api/generate',{char:'人',force:true})).value;
  const renMetrics={ink_px:111393,missing_px:68,overflow_px:0,empty_strokes:[],fragmented_strokes:[],strokes:[{stroke:1,area_px:60522,components_4:1,median_points_outside:0,median_points:13},{stroke:2,area_px:50931,components_4:1,median_points_outside:0,median_points:15}]};
  assert.equal((await call('/api/check',{char:'人',revision:ren.revision,metrics:renMetrics})).status,200);
  assert.equal((await call('/api/repair',{char:'人',revision:'old',metrics:renMetrics})).status,400);

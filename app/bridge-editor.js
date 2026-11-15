@@ -4,7 +4,7 @@ let state,selected=new Set(),endpoint=null,busy=false,history=[],playing=false,f
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 async function request(url,data){const r=await fetch(url,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});const value=await r.json();if(!r.ok||value.ok===false)throw Error(value.error||'请求失败');return value;}
 function message(s){$('status').textContent=s;}
-function editState(){return {id:state.id,bridges:structuredClone(state.bridges),preserve_bridges:structuredClone(state.preserve_bridges||[]),cap_precision:state.cap_precision||'native',auto_recovery:state.auto_recovery??true,order:[...state.order],reversed:[...state.reversed]};}
+function editState(){return {id:state.id,bridges:structuredClone(state.bridges),preserve_bridges:structuredClone(state.preserve_bridges||[]),cap_precision:state.cap_precision||'native',cut_style:state.cut_style||'straight',auto_recovery:state.auto_recovery??true,order:[...state.order],reversed:[...state.reversed]};}
 function stop(){playing=false;cancelAnimationFrame(frame);}
 async function task(fn){if(busy)return;busy=true;stop();$('merge').disabled=$('uncut').disabled=true;try{await fn();}catch(e){message(e.message);}finally{busy=false;$('merge').disabled=$('uncut').disabled=false;if(saveRequested){saveRequested=false;$('download').click();}}}
 async function edit(changes){const before=editState();message('正在重新拆笔…');const next=await request('/api/edit',{...before,...changes});history.push(before);if(history.length>50)history.shift();state=next;endpoint=null;selected.clear();$('progress').value=1;render();$('saved').textContent='修桥草稿已保存到项目 data/bridges/';}

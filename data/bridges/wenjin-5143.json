@@ -1,0 +1,77 @@
+{
+  "id": "production-5143",
+  "char": "元",
+  "font": "WenJin",
+  "hash": "0bed4d3d8be4b70fee605b4a193ddf3fb43d9e1f96b48e49bbe1ecacdc1a0ce1",
+  "bridges": [
+    [
+      [
+        336.896,
+        486.4
+      ],
+      [
+        412.672,
+        486.4
+      ]
+    ],
+    [
+      [
+        585.728,
+        486.4
+      ],
+      [
+        654.336,
+        486.4
+      ]
+    ]
+  ],
+  "preserve_bridges": [
+    [
+      [
+        336.896,
+        486.4
+      ],
+      [
+        412.672,
+        486.4
+      ]
+    ],
+    [
+      [
+        585.728,
+        486.4
+      ],
+      [
+        654.336,
+        486.4
+      ]
+    ]
+  ],
+  "cap_precision": "native",
+  "cut_style": "straight",
+  "auto_recovery": true,
+  "order": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "reversed": [
+    false,
+    false,
+    true,
+    true
+  ],
+  "reference": {
+    "source": "makemeahanzi-medians",
+    "sha256": "2eaf64d00cc2ffb3db1debcedc48bf050c944c5909265b22457294080445f1ef",
+    "role": "correspondence",
+    "scores": [
+      59.901108800135376,
+      55.16503530915328,
+      35.10582184372136,
+      73.88077055660193
+    ]
+  },
+  "updated_at": "2026-11-15T16:35:44.702Z"
+}
