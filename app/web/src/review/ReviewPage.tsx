@@ -262,6 +262,8 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     return () => {stopped = true; ro?.disconnect();};
   }, [char, candidate?.revision]);
 
+  useEffect(() => {if (initialChar && initialChar !== char) task(() => load(initialChar));}, [initialChar]);
+
   return <>
     <div className="queuebar">
     <form onSubmit={e => {e.preventDefault(); setOffset(0); task(list);}}>

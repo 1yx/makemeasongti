@@ -2,19 +2,19 @@
   "schema": 2,
   "algorithm_hash": "b321a55da3cedec54e91e71d1c16455d4dbf610a483d6ca502730ad7125da592",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-  "generated_at": "2026-11-16T12:20:55.799Z",
+  "generated_at": "2026-11-16T14:10:02.214Z",
   "counts": {
     "statuses": {
-      "machine_pass": 1716,
+      "machine_pass": 1717,
       "needs_review": 15,
-      "stale": 6400
+      "stale": 6399
     },
     "reviews": {
-      "automatic_pass": 1708,
-      "pending": 6415,
+      "automatic_pass": 1709,
+      "pending": 6414,
       "reviewed_pass": 8
     },
-    "accepted": 1716
+    "accepted": 1717
   },
   "rows": {
     "一": {
@@ -4183,22 +4183,19 @@
       "meth": "native_vector"
     },
     "囚": {
-      "s": "stale",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 5,
       "e": 5,
       "m": [
-        0,
+        1,
         0
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "四": {
       "s": "stale",
