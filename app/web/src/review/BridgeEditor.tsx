@@ -183,8 +183,6 @@ export default function BridgeEditor({char, onSaved}: Props) {
   return <>
     <section className="bridge-panel">
       <h3>切分桥 · {state.char}</h3>
-      <label>放大 <input type="range" min={1} max={3} step={0.5} value={zoom}
-                          onInput={e => setZoom(Number((e.target as HTMLInputElement).value))}/></label>
       <label><input type="checkbox" checked={showAllPoints} onChange={e => setShowAllPoints(e.target.checked)}/>显示所有端点</label>
       <button onClick={() => setEndpoint(null)} disabled={!endpoint}>取消端点</button>
       <div className="bridge-scroll">
@@ -192,6 +190,8 @@ export default function BridgeEditor({char, onSaved}: Props) {
              onClick={e => activate(e.target as HTMLElement)}
              dangerouslySetInnerHTML={{__html: bridgesSvg}}/>
       </div>
+      <label>放大 <input type="range" min={1} max={3} step={0.5} value={zoom}
+                          onInput={e => setZoom(Number((e.target as HTMLInputElement).value))}/></label>
       <p className="bridge-status">{status}{endpoint ? ' · 请再选一个端点' : ''} · 已选 {selected.size} 块</p>
       <p className="bridge-hint">点击红线删桥；依次选两个端点加桥。修改自动保存为草稿；“保存修桥”后左侧候选同步更新。</p>
       <div className="bridge-tools">
