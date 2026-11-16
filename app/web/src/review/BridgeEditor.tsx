@@ -179,7 +179,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
     + state.bridges.map((b, i) =>
       `<line data-bridge="${i}" x1="${b[0][0]}" y1="${b[0][1]}" x2="${b[1][0]}" y2="${b[1][1]}" stroke="transparent" stroke-width="22"/>` +
       `<line data-bridge="${i}" x1="${b[0][0]}" y1="${b[0][1]}" x2="${b[1][0]}" y2="${b[1][1]}" stroke="#e22" stroke-width="4"/>`).join('')
-    + points.map((e, pi) => `<circle data-point="${e.point.join(',')}" cx="${e.point[0]}" cy="${e.point[1]}" r="22" fill="${e.point.join(',') === activeKey ? '#8623be' : e.corner ? '#e22' : '#555'}" fill-opacity="${e.point.join(',') === activeKey ? 0.6 : 0.3}" stroke="${e.point.join(',') === activeKey ? '#8623be' : e.corner ? '#e22' : '#555'}" stroke-width="3"/><text x="${e.point[0]}" y="${e.point[1]}" font-size="22" text-anchor="middle" dominant-baseline="central" pointer-events="none" fill="${e.point.join(',') === activeKey ? '#fff' : '#222'}" font-weight="700">${String.fromCharCode(65 + pi)}</text>`).join('')
+    + points.map((e, pi) => `<circle data-point="${e.point.join(',')}" cx="${e.point[0]}" cy="${e.point[1]}" r="22" fill="${e.point.join(',') === activeKey ? '#8623be' : e.corner ? '#e22' : '#555'}" fill-opacity="${e.point.join(',') === activeKey ? 0.6 : 0.3}" stroke="${e.point.join(',') === activeKey ? '#8623be' : e.corner ? '#e22' : '#555'}" stroke-width="3"/><text transform="translate(${e.point[0]},${e.point[1]}) scale(1,-1)" font-size="22" text-anchor="middle" dominant-baseline="central" pointer-events="none" fill="${e.point.join(',') === activeKey ? '#fff' : '#222'}" font-weight="700">${String.fromCharCode(65 + pi)}</text>`).join('')
     + `</g>`;
 
   const missingMedians = state.medians.map((m, i) => m ? null : i + 1).filter(Boolean);
