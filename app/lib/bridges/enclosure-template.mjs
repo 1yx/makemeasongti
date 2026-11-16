@@ -12,19 +12,22 @@ function findEnclosureBridges(input,endpoints,entry){
  for(const e of corners){const k=e.index[0];if(!byContour.has(k))byContour.set(k,[]);byContour.get(k).push(e);}
  const contours=[...byContour.keys()].sort((a,b)=>a-b);
  if(contours.length<2)return null;
- const c0=byContour.get(contours[0]),c1=byContour.get(contours[1]);
+ // 查所有轮廓对（日的内部横把洞分成两个轮廓，外框可能是 contour 2）
  const pairs=[];
- for(const a of c0)for(const b of c1){
-  const dx=Math.abs(a.point[0]-b.point[0]),dy=Math.abs(a.point[1]-b.point[1]);
-  if(dx<=10&&dy>=20&&dy<=40){
-   const pair=a.point[1]>b.point[1]?[a.point,b.point]:[b.point,a.point];
-   pairs.push({bridge:pair,x:(a.point[0]+b.point[0])/2,y:(a.point[1]+b.point[1])/2});
+ for(let ci=0;ci<contours.length;ci++)for(let cj=ci+1;cj<contours.length;cj++){
+  const cA=byContour.get(contours[ci]),cB=byContour.get(contours[cj]);
+  for(const a of cA)for(const b of cB){
+   const dx=Math.abs(a.point[0]-b.point[0]),dy=Math.abs(a.point[1]-b.point[1]);
+   if(dx<=10&&dy>=20&&dy<=40){
+    const pair=a.point[1]>b.point[1]?[a.point,b.point]:[b.point,a.point];
+    pairs.push({bridge:pair,x:(a.point[0]+b.point[0])/2,y:(a.point[1]+b.point[1])/2});
+   }
   }
  }
  if(pairs.length<3)return null;
- const xs=pairs.map(p=>p.x),ys=pairs.map(p=>p.y);
- const xMid=(Math.min(...xs)+Math.max(...xs))/2,yMid=(Math.min(...ys)+Math.max(...ys))/2;
- const filtered=pairs.filter(p=>!(p.x>xMid&&p.y>yMid));
+ // 排除右上角（横折折点）：用围栏端点的最大 x + 最大 y 定位
+ const rightTopX=Math.max(...pairs.map(p=>p.x)),rightTopY=Math.max(...pairs.map(p=>p.y));
+ const filtered=pairs.filter(p=>!(Math.hypot(p.x-rightTopX,p.y-rightTopY)<80));
  return filtered.length>=3?filtered.map(p=>p.bridge):null;
 }
 export function apply(input,bridges,entry,result){
