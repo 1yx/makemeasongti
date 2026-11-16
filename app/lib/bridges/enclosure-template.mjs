@@ -35,12 +35,14 @@ export function apply(input,bridges,entry,result){
  const key=bridgeKey;
  const existing=new Set(bridges.map(key));
  const newBridges=enclosures.filter(b=>!existing.has(key(b)));
- // 移除围栏角附近的旧自动桥（右上象限 = 横折折点 + 距离 <80px），保留远处内容
- const encXs=enclosures.flat().map(p=>p[0]),encYs=enclosures.flat().map(p=>p[1]);
- const xMid=(Math.min(...encXs)+Math.max(...encXs))/2,yMid=(Math.min(...encYs)+Math.max(...encYs))/2;
+ // 移除围栏角附近的旧自动桥，保留远处内容（囚的人、国的玉、四的内部桥）
+ // 右上角 = 横折折点：用围栏端点的最大 x 和最大 y 估计位置，只删该点附近的桥
+ const encPts=enclosures.flat();
+ const rightTopX=Math.max(...encPts.map(p=>p[0])),rightTopY=Math.max(...encPts.map(p=>p[1]));
  const remove=b=>{
   const mx=(b[0][0]+b[1][0])/2,my=(b[0][1]+b[1][1])/2;
-  return (mx>xMid&&my>yMid)||enclosures.flat().some(p=>Math.hypot(mx-p[0],my-p[1])<80);
+  return encPts.some(p=>Math.hypot(mx-p[0],my-p[1])<80)
+   || Math.hypot(mx-rightTopX,my-rightTopY)<100;
  };
  const kept=bridges.filter(b=>!remove(b));
  const combined=[...kept,...enclosures];
