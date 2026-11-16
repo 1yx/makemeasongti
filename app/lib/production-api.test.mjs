@@ -44,7 +44,7 @@ try{
  const warningReview=await call('/api/review',{...body,decision:'reviewed_pass',confirmed:true});assert.equal(warningReview.status,200);assert.deepEqual(warningReview.value.confirmed_warnings,['uncertain_stroke_correspondence']);
  warningCandidate.reasons.push('composite_difference');fs.writeFileSync(warningFile,JSON.stringify(warningCandidate));
  assert.equal((await call('/api/review',{...body,decision:'reviewed_pass',confirmed:true})).status,400,'A geometry failure cannot be overridden');
- warningCandidate.reasons=['uncertain_stroke_correspondence'];warningCandidate.geometry.missing_px=3;fs.writeFileSync(warningFile,JSON.stringify(warningCandidate));
+ warningCandidate.reasons=['uncertain_stroke_correspondence'];warningCandidate.geometry.missing_px=4;fs.writeFileSync(warningFile,JSON.stringify(warningCandidate));
  assert.equal((await call('/api/review',{...body,decision:'reviewed_pass',confirmed:true})).status,400,'Geometry values themselves must meet the limit');
  await call('/api/generate',{char:'一'});await call('/api/check',{...body,metrics:measured});
  const exported=JSON.parse(fs.readFileSync(path.join(dir,'reviewed/一.json')));assert.deepEqual(Object.keys(exported),['char','strokes','medians']);

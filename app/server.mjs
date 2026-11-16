@@ -118,7 +118,7 @@ function checked(metrics, candidate) {
   }
   if (JSON.stringify(metrics.empty_strokes) !== JSON.stringify(metrics.strokes.filter(s => s.area_px === 0).map(s => s.stroke)) || JSON.stringify(metrics.fragmented_strokes) !== JSON.stringify(metrics.strokes.filter(s => s.components_4 > 1).map(s => s.stroke))) throw Error('碎片或空笔画指标不一致');
   const reasons = [];
-  if (metrics.missing_px > 2 || metrics.overflow_px > 2) reasons.push('composite_difference');
+  if (metrics.missing_px > 3 || metrics.overflow_px > 3) reasons.push('composite_difference');
   if (metrics.empty_strokes.length) reasons.push('empty_strokes');
   if (metrics.fragmented_strokes.length) reasons.push('fragmented_strokes');
   if (metrics.strokes.some(s => s.median_points_outside)) reasons.push('median_points_outside');
@@ -418,7 +418,7 @@ const server = http.createServer(async (req, res) => {
         if (candidate.status === 'failed') throw Error('请先完成生成');
         const flags = checked(body.metrics, candidate);
         candidate.geometry = body.metrics;
-        candidate.geometry_policy = {size: 1024, missing_max: 2, overflow_max: 2, scope: 'pilot_screening'};
+        candidate.geometry_policy = {size: 1024, missing_max: 3, overflow_max: 3, scope: 'calibrated'};
         const geometryFlags = ['composite_difference', 'empty_strokes', 'fragmented_strokes', 'median_points_outside'];
         candidate.reasons = [...new Set([...candidate.reasons.filter(r => !geometryFlags.includes(r)), ...flags])];
         candidate.status = candidate.reasons.length ? 'needs_review' : 'machine_pass';

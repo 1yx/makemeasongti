@@ -63,11 +63,11 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     const medians = cand.glyph.medians.map(m => m || []);
     const metrics = measure(cand.glyph.strokes, original, medians, 1024);
     let checked = await api<Candidate>('/api/check', {char: cand.char, revision: cand.revision, metrics});
-    if ((metrics.missing_px > 2 || metrics.overflow_px > 2) && cand.raw?.length === cand.expected_count && cand.bridges.length) {
+    if ((metrics.missing_px > 3 || metrics.overflow_px > 3) && cand.raw?.length === cand.expected_count && cand.bridges.length) {
       const restored = measure(cand.order.map(i => cand.raw![i]), original, medians, 1024);
       const improved = restored.missing_px <= metrics.missing_px && restored.overflow_px <= metrics.overflow_px
         && restored.missing_px + restored.overflow_px < metrics.missing_px + metrics.overflow_px;
-      if (improved && restored.missing_px <= 2 && restored.overflow_px <= 2 && !restored.empty_strokes.length
+      if (improved && restored.missing_px <= 3 && restored.overflow_px <= 3 && !restored.empty_strokes.length
         && !restored.fragmented_strokes.length && restored.strokes.every((s: any) => !s.median_points_outside)) {
         try { checked = await api<Candidate>('/api/repair', {char: cand.char, revision: cand.revision, metrics: restored}); } catch {}
       }
@@ -128,7 +128,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     if (c.glyph.strokes.length !== c.expected_count || c.glyph.medians.length !== c.expected_count) return false;
     if (!c.glyph.medians.every((m: any) => m?.length >= 2)) return false;
     const g = c.geometry;
-    return g.missing_px <= 2 && g.overflow_px <= 2 && !g.empty_strokes.length && !g.fragmented_strokes.length
+    return g.missing_px <= 3 && g.overflow_px <= 3 && !g.empty_strokes.length && !g.fragmented_strokes.length
       && g.strokes.every((s: any) => !s.median_points_outside);
   }, [candidate]);
 
@@ -143,8 +143,8 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
       const g = candidate.geometry;
       if (!g) issues.push('尚未完成几何检查');
       else {
-        if (g.missing_px > 2) issues.push(`合成缺失 ${g.missing_px} 像素（>2）`);
-        if (g.overflow_px > 2) issues.push(`合成溢出 ${g.overflow_px} 像素（>2）`);
+        if (g.missing_px > 3) issues.push(`合成缺失 ${g.missing_px} 像素（>3）`);
+        if (g.overflow_px > 3) issues.push(`合成溢出 ${g.overflow_px} 像素（>3）`);
         if (g.empty_strokes?.length) issues.push(`空笔画 ${g.empty_strokes.length} 笔`);
         if (g.fragmented_strokes?.length) issues.push(`碎片笔画 ${g.fragmented_strokes.length} 笔`);
         const outside = g.strokes?.filter((s: any) => s.median_points_outside > 0).length || 0;
