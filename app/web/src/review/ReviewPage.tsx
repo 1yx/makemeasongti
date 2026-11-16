@@ -208,7 +208,16 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  const tileClass = (row: Row) => row.accepted
+    ? (row.review === 'reviewed_pass' ? 't-human' : 't-auto')
+    : row.status === 'machine_pass' ? 't-machine'
+    : row.status === 'needs_review' || row.review === 'needs_review' ? 't-review'
+    : row.status === 'stale' ? 't-stale'
+    : row.status === 'failed' ? 't-failed'
+    : 't-new';
+
   return <>
+    <div className="queuebar">
     <form onSubmit={e => {e.preventDefault(); setOffset(0); task(list);}}>
       <input value={q} onChange={e => setQ(e.target.value)} placeholder="查找单字" maxLength={20}/>
       <input value={component} onChange={e => setComponent(e.target.value)} placeholder="包含部件，如 必" maxLength={4}/>
@@ -227,24 +236,29 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
       </select>
       <button disabled={busy}>查询</button>
     </form>
+    <div className="queue-side">
+      <div className="charlist">
+        {rows.map(row => (
+          <button key={row.char} className={tileClass(row)} aria-current={row.char === char}
+                  title={`${row.char} · ${row.count} 笔 · ${row.accepted ? (labels[row.review] || row.review) : (labels[row.status] || row.status)}${!row.accepted && row.review !== 'pending' ? ' · ' + (labels[row.review] || row.review) : ''}`}
+                  onClick={() => task(() => load(row.char))}>
+            {row.char}
+          </button>
+        ))}
+      </div>
+      <div className="queue-meta">
+        <span>{batch === 'bi31' ? '必部件回归 31 字' : `GSC ${gscCount} 字`} · 当前筛选 {total} 字</span>
+        <button disabled={busy || offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))}>上一页</button>
+        <button disabled={busy || offset + 20 >= total} onClick={() => setOffset(offset + 20)}>下一页</button>
+        <span className="legend">
+          <i className="t-human"/>人工验收 <i className="t-auto"/>自动验收 <i className="t-machine"/>检查通过 <i className="t-review"/>需修复 <i className="t-stale"/>过期 <i className="t-failed"/>失败 <i className="t-new"/>未生成
+        </span>
+      </div>
+    </div>
+    </div>
     <p>快捷键：j 上一个字 · k 下一个字 · Space 播放完整笔顺 · Enter／y 验收通过（需先完整播放）· n 需要修复 · 输入时不触发</p>
     <p id="message" role="status">{message}</p>
     <main className="review">
-      <div className="left-col">
-      <aside>
-        <p>{batch === 'bi31' ? '必部件回归 31 字' : `GSC ${gscCount} 字`} · 当前筛选 {total} 字</p>
-        <div className="charlist">
-          {rows.map(row => (
-            <button key={row.char} aria-current={row.char === char}
-                    onClick={() => task(() => load(row.char))}>
-              {row.char} · {row.count} 笔 · {row.accepted ? (labels[row.review] || row.review) : (labels[row.status] || row.status)}
-              {!row.accepted && row.review !== 'pending' ? ' · ' + (labels[row.review] || row.review) : ''}
-            </button>
-          ))}
-        </div>
-        <button disabled={busy || offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))}>上一页</button>
-        <button disabled={busy || offset + 20 >= total} onClick={() => setOffset(offset + 20)}>下一页</button>
-      </aside>
       <section>
         <h2>{char ? `${char} · ${entry?.count} 笔 · ${entry?.tier ? 'GSC ' + entry.tier + ' 级' : '扩展回归字'}` : '选择目标字'}</h2>
         <StrokePlayer candidate={candidate} onPlayed={ok => {setPlayed(ok); setConfirmed(ok);}}
@@ -272,7 +286,6 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
         <button disabled={busy || !['reviewed_pass', 'automatic_pass'].includes(review)} onClick={download}>导出已审 JSON</button>
         <details><summary>部件树与数据来源</summary><pre className="metrics">{treeText}</pre></details>
       </section>
-      </div>
       {candidate?.path && char ? <BridgeEditor char={char} onSaved={() => task(() => generate(char, true))}/> : null}
     </main>
   </>;
