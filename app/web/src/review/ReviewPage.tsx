@@ -104,8 +104,9 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     const key = `${batch}|${q}|${component}|${status}|${offset}`;
     if (autoKey.current === key) return;
     autoKey.current = key;
-    const needs = rows.filter(r => !r.accepted && ['not_generated', 'stale', 'failed', 'awaiting_geometry'].includes(r.status));
-    if (needs.length) task(() => generateMany(needs.map(r => r.char), `本页自动生成（${needs.length} 字需重建）`));
+    // 跳过当前正在查看的字（不干扰用户编辑）
+    const needs = rows.filter(r => !r.accepted && r.char !== char && ['not_generated', 'stale', 'failed', 'awaiting_geometry'].includes(r.status));
+    if (needs.length) task(() => generateMany(needs.map(r => r.char), `本页自动生成（${needs.length} 字，当前字跳过）`));
   }, [rows]);
 
   useEffect(() => {(async () => {
