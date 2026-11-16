@@ -55,6 +55,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     setCandidate(data.candidate); setReview(data.review); setAccepted(data.accepted); setReviewable(data.reviewable);
     setPlayed(false); setConfirmed(false);
     setReviewReason(data.review === 'automatic_pass' ? '' : (data.reason || ''));
+    setMessage(`已加载 ${next}`);
     history.replaceState(null, '', `#/review?char=${next}`);
   }, []);
 
