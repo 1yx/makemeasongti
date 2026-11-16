@@ -217,6 +217,26 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     : row.status === 'failed' ? 't-failed'
     : 't-new';
 
+  useEffect(() => {
+    let ro: ResizeObserver | null = null, stopped = false;
+    const attach = () => {
+      if (stopped) return;
+      const a = document.getElementById('review-panel'), b = document.getElementById('order-panel');
+      if (!a || !b) { requestAnimationFrame(attach); return; }
+      const sync = () => {
+        if (a.style.height && a.style.height === b.style.height) return;  // 已收敛
+        a.style.height = b.style.height = '';
+        const h = Math.max(a.offsetHeight, b.offsetHeight);
+        a.style.height = b.style.height = h + 'px';
+      };
+      sync();
+      ro = new ResizeObserver(sync);
+      ro.observe(a); ro.observe(b);
+    };
+    attach();
+    return () => {stopped = true; ro?.disconnect();};
+  }, [char, candidate?.revision]);
+
   return <>
     <div className="queuebar">
     <form onSubmit={e => {e.preventDefault(); setOffset(0); task(list);}}>
@@ -260,7 +280,8 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     <p>快捷键：j 上一个字 · k 下一个字 · Space 播放完整笔顺 · Enter／y 验收通过（需先完整播放）· n 需要修复 · 输入时不触发</p>
     <p id="message" role="status">{message}</p>
     <main className="review">
-      <section>
+      <div className="col" id="col-player">
+      <section id="player-panel">
         <h2>{char ? `${char} · ${entry?.count} 笔 · ${entry?.tier ? 'GSC ' + entry.tier + ' 级' : '扩展回归字'}` : '选择目标字'}</h2>
         <StrokePlayer candidate={candidate} onPlayed={ok => {setPlayed(ok); setConfirmed(ok);}}
                       disabled={busy} listenPlay onAutoRepair={() => task(autoRepair)}/>
@@ -268,6 +289,8 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
         <button disabled={busy} onClick={() => task(() => generateMany([...'一二三八人入儿小国建'], '首批 10 字'))}>生成首批 10 字</button>
         <button disabled={busy || !rows.length} onClick={() => task(() => generateMany(rows.filter(r => !r.accepted).map(r => r.char), `当前页（跳过 ${rows.filter(r => r.accepted).length} 个已验收字）`))}>自动生成当前页</button>
         <p className="metrics">{metricsText}</p>
+      </section>
+      <section id="review-panel">
         <h3>笔顺与审查</h3>
         <p>{stateLine}</p>
         <ol className="seq">
@@ -287,6 +310,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
         <button disabled={busy || !['reviewed_pass', 'automatic_pass'].includes(review)} onClick={download}>导出已审 JSON</button>
         <details><summary>部件树与数据来源</summary><pre className="metrics">{treeText}</pre></details>
       </section>
+      </div>
       {candidate?.path && char ? <BridgeEditor char={char} onSaved={() => task(() => generate(char, true))}/> : null}
     </main>
   </>;

@@ -181,7 +181,8 @@ export default function BridgeEditor({char, onSaved}: Props) {
   ].join('\n');
 
   return <>
-    <section className="bridge-panel">
+    <div className="col" id="col-bridge">
+    <section className="bridge-panel" id="bridge-panel">
       <h3>切分桥 · {state.char}</h3>
       <div className="bridge-scroll">
         <svg viewBox="0 0 1024 1024" style={{width: `${zoom * 100}%`}} aria-label="切分桥编辑区"
@@ -201,7 +202,9 @@ export default function BridgeEditor({char, onSaved}: Props) {
         <span className="saved-hint">{saved}</span>
       </div>
     </section>
-    <section className="bridge-panel">
+    </div>
+    <div className="col" id="col-strokes">
+    <section className="bridge-panel" id="strokes-panel">
       <h3>笔画区域与笔顺</h3>
       <svg className="glyph" viewBox="0 0 1024 1024" aria-label="笔画区域选择区"
            onClick={e => {const p = (e.target as HTMLElement).closest('[data-stroke]'); if (p) toggle(Number((p as HTMLElement).dataset.stroke));}}
@@ -218,7 +221,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
       <button disabled={busy} onClick={merge}>合并所选区域</button>
       <button disabled={busy} onClick={uncut}>取消当前自动切分</button>
     </section>
-    <section className="bridge-panel order-band">
+    <section className="bridge-panel" id="order-panel">
       <h3>笔顺与方向（拖动排序，或 Alt + ↑／↓）</h3>
       <ol id="order">
         {state.order.map((rawIndex, position) => (
@@ -254,5 +257,6 @@ export default function BridgeEditor({char, onSaved}: Props) {
       <button disabled={busy} onClick={() => task(() => edit({order: undefined, reversed: undefined}))}>恢复提取的笔顺与方向</button>
       <pre className="metrics">{logText}</pre>
     </section>
+    </div>
   </>;
 }
