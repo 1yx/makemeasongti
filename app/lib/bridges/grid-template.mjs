@@ -50,14 +50,12 @@ export function apply(input,bridges,entry,result,guide){
  }
  if(!grid.length)return null;
  const combined=[...bridges,...grid];
- // 清除与井字格墙共享两端点的斜桥（x 和 y 都不等，如 才 的对角线桥），保留正向墙
- const gridEndpts=new Set(grid.flat().map(p=>p.join(',')));
  const isGridBridge=b=>grid.some(g=>key(g)===key(b));
- const isDiagonal=b=>{
-  const dx=Math.abs(b[0][0]-b[1][0]),dy=Math.abs(b[0][1]-b[1][1]);
-  return dx>10&&dy>10;  // x 和 y 都不等 = 斜桥
- };
- const cleaned=combined.filter(b=>isGridBridge(b)||!isDiagonal(b)||!b.every(p=>gridEndpts.has(p.join(','))));
+ const isDiagonal=b=>Math.abs(b[0][0]-b[1][0])>10&&Math.abs(b[0][1]-b[1][1])>10;
+ // 清除连接非斜桥端点的斜桥（如 才/团 的对角线桥）
+ // wallEndpts 攙大到 combined 中所有非斜桥的端点（井字格墙 + 正向自动桥）
+ const wallEndpts=new Set(combined.filter(b=>!isDiagonal(b)).flatMap(b=>b.map(p=>p.join(','))));
+ const cleaned=combined.filter(b=>isGridBridge(b)||!isDiagonal(b)||!b.every(p=>wallEndpts.has(p.join(','))));
  try{
   const refined=extract({...input,preserve_bridges:[]},cleaned);
   if(refined.raw.length!==entry.count||refined.medians.some(m=>!m))return null;

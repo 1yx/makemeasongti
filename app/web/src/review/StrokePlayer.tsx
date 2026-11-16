@@ -80,8 +80,8 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
       out += partial ? `<defs>${revealMask(m, p)}</defs>` : '';
       out += `<path d="${esc(c.glyph.strokes[i])}" fill="${colors[i % colors.length]}" ${partial ? 'mask="url(#reveal)"' : ''}/>`;
     }
-    if (phase === 1 && showDifference && difference) {
-      out += `<image href="${enlarge ? difference.enlarged : difference.exact}" width="1024" height="1024" pointer-events="none"/>`;
+    if (showDifference && difference) {
+      out += `<image href="${enlarge ? difference.enlarged : difference.exact}" width="1024" height="1024" pointer-events="none" opacity="${phase === 1 ? 1 : 0.35}"/>`;
     }
     return `<g transform="translate(0 900) scale(1 -1)">${out}</g>`;
   }, [candidate, phase, showDifference, enlarge, difference]);
