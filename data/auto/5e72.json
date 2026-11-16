@@ -284,7 +284,7 @@
   },
   "reasons": [],
   "review": "pending",
-  "status": "awaiting_geometry",
+  "status": "machine_pass",
   "method": "saved_bridges",
   "glyph": {
     "char": "干",
@@ -371,5 +371,46 @@
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
     "algorithm_hash": "6857042feff073da2cbe753989145401f283d8e1c60d4d94d036619167fcc5ac"
   },
-  "revision": "5da1c8729245955107c66f3d89e7179d46ea4ccf4f187e8ee8a58116368e2a3d"
+  "revision": "5da1c8729245955107c66f3d89e7179d46ea4ccf4f187e8ee8a58116368e2a3d",
+  "geometry": {
+    "ink_px": 116757,
+    "missing_px": 0,
+    "overflow_px": 1,
+    "missing_ratio": 0,
+    "overflow_ratio": 0.000008564796971487792,
+    "empty_strokes": [],
+    "fragmented_strokes": [],
+    "strokes": [
+      {
+        "stroke": 1,
+        "area_px": 29928,
+        "components_4": 1,
+        "small_components": 0,
+        "median_points_outside": 0,
+        "median_points": 5
+      },
+      {
+        "stroke": 2,
+        "area_px": 32753,
+        "components_4": 1,
+        "small_components": 0,
+        "median_points_outside": 0,
+        "median_points": 5
+      },
+      {
+        "stroke": 3,
+        "area_px": 56147,
+        "components_4": 1,
+        "small_components": 0,
+        "median_points_outside": 0,
+        "median_points": 5
+      }
+    ]
+  },
+  "geometry_policy": {
+    "size": 1024,
+    "missing_max": 2,
+    "overflow_max": 2,
+    "scope": "pilot_screening"
+  }
 }

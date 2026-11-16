@@ -126,10 +126,31 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
 
   const approvalReason = () => {
     if (accepted) return '已验收内容按最终形态冻结；修改修桥后重新生成才会失效。';
+    if (!candidate) return '请先生成候选。';
+    if (candidate.status === 'stale') return '候选已过期，翻页或重新进入本页会自动重建。';
+    if (candidate.status === 'failed') return '生成失败：' + (candidate.error || '未知原因') + '。';
     if (!played) return '请先完整观看一轮自动播放。';
-    if (!canApprove) return candidate?.status === 'stale' ? '候选已过期，请重新生成。'
-      : candidate?.reasons?.length ? '存在未解决的异常：' + candidate.reasons.map(r => labels[r] || r).join('、')
-      : '自动检查未全部通过。';
+    if (!canApprove) {
+      const issues: string[] = [];
+      const g = candidate.geometry;
+      if (!g) issues.push('尚未完成几何检查');
+      else {
+        if (g.missing_px > 2) issues.push(`合成缺失 ${g.missing_px} 像素（>2）`);
+        if (g.overflow_px > 2) issues.push(`合成溢出 ${g.overflow_px} 像素（>2）`);
+        if (g.empty_strokes?.length) issues.push(`空笔画 ${g.empty_strokes.length} 笔`);
+        if (g.fragmented_strokes?.length) issues.push(`碎片笔画 ${g.fragmented_strokes.length} 笔`);
+        const outside = g.strokes?.filter((s: any) => s.median_points_outside > 0).length || 0;
+        if (outside) issues.push(`中线越界 ${outside} 笔`);
+      }
+      if (candidate.glyph.strokes.length !== candidate.expected_count)
+        issues.push(`笔数不符：实际 ${candidate.glyph.strokes.length} / 预期 ${candidate.expected_count}`);
+      if (!candidate.glyph.medians.every((m: any) => m?.length >= 2))
+        issues.push('部分笔画中线未生成');
+      const blocking = candidate.reasons?.filter((r: string) => r !== 'uncertain_stroke_correspondence') || [];
+      for (const r of blocking) issues.push(labels[r] || r);
+      if (!issues.length) issues.push('存在对应不确定提示，完整观看一轮后可验收。');
+      return issues.join('；') + '。';
+    }
     return '完整观看一轮后可验收。';
   };
 
@@ -298,7 +319,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
         <p>完整观看一轮播放后可验收（自动循环，600ms／笔）。</p>
         <button disabled={busy || !played || !canApprove || accepted} title={approvalReason()}
                 onClick={() => task(() => review_('reviewed_pass'))}>验收通过</button>
-        <p role="status">{approvalReason()}</p>
+        <p className="approval-reason" role="status">{approvalReason()}</p>
         <label>修复／跳过原因 <input value={reviewReason} maxLength={2000}
                                     onChange={e => setReviewReason(e.target.value)}/></label>
         <button disabled={busy} onClick={() => task(() => review_('needs_review'))}>需要修复</button>
