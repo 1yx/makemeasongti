@@ -1,13 +1,10 @@
 {
   "char": "八",
-  "confirmed_warnings": [
-    "uncertain_stroke_correspondence"
-  ],
-  "revision": "5b6818e0eafc3e1070621522c7dbe5ac13e0f67f289516fb9ed18ad5c1e60590",
-  "decision": "reviewed_pass",
-  "reason": "",
-  "confirmed": true,
-  "updated_at": "2026-11-15T15:31:02.689Z",
   "glyph_sha256": "7d5ee28814201c3be37d3d805608ffdf78188f499d84a43e9250b59a7d709e53",
-  "note": "2026-11-16 状态索引对账发现记录哈希绑定旧序列化；验收内容与 data/reviewed 一致，仅重绑哈希。"
+  "confirmed_warnings": [],
+  "revision": "5b6818e0eafc3e1070621522c7dbe5ac13e0f67f289516fb9ed18ad5c1e60590",
+  "decision": "needs_review",
+  "reason": "人工审查需修复",
+  "confirmed": false,
+  "updated_at": "2026-11-16T12:19:53.158Z"
 }
