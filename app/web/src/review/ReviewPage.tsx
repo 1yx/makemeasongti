@@ -205,7 +205,17 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
   }, [busy, rows, char, offset, total]);
 
   const autoRepair = async () => {
-    const c: any = candidate;
+    let c: any = candidate;
+    // 候选过期时先强制重建（新算法可能已修复根本问题）
+    if (c?.status === 'stale' && char) {
+      let regenerated = await api<Candidate>('/api/generate', {char, force: true});
+      if (!regenerated.accepted) regenerated = await check(regenerated);
+      await load(char);
+      setMessage(regenerated.accepted || regenerated.status === 'machine_pass'
+        ? '候选已过期，重建后通过检查，无需抹平'
+        : `候选已过期，已重建；当前缺失 ${regenerated.geometry?.missing_px ?? '?'} / 溢出 ${regenerated.geometry?.overflow_px ?? '?'} 像素`);
+      return;
+    }
     if (!c?.geometry) return;
     const {measure, rasterize} = await import('@scripts/technical-validation/geometry');
     const metrics = measure(c.order.map((i: number) => c.raw[i]), rasterize([c.path], 1024), c.glyph.medians.map((m: any) => m || []), 1024);
@@ -215,7 +225,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     }
     const repaired = await api('/api/repair', {char: c.char, revision: c.revision, metrics});
     await load(c.char);
-    setMessage(`算法补齐完成：缺失 ${c.geometry.missing_px} → ${repaired.geometry.missing_px}，溢出 ${c.geometry.overflow_px} → ${repaired.geometry.overflow_px} 像素；请重新播放验收。`);
+    setMessage(`抹平完成：缺失 ${c.geometry.missing_px} → ${repaired.geometry.missing_px}，溢出 ${c.geometry.overflow_px} → ${repaired.geometry.overflow_px} 像素；请重新播放验收。`);
   };
 
   const stateLine = `${canApprove && candidate?.reasons.length ? '待人工确认' : labels[candidate?.status || 'not_generated']} · ${labels[review] || review}${candidate?.reasons.length ? '：' + candidate.reasons.map(r => labels[r] || r).join('、') : ''}`;

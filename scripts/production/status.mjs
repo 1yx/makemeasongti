@@ -13,7 +13,7 @@ const catalog=read('data/catalog.json');
 const dir=path.join(root,'data');
 const files=(char,folder)=>path.join(dir,folder,char.codePointAt(0).toString(16)+'.json');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
-const algorithmHash=hash(['../../app/lib/production-core.mjs','../../app/lib/review-policy.mjs','../../app/lib/bridge-core.mjs','../../scripts/technical-validation/geometry.js','../../scripts/production/prepare.py','../../scripts/upstream-vector-validation/tool.mjs','../../scripts/radical-transfer-validation/run.mjs'].map(p=>fs.readFileSync(new URL(p,import.meta.url))).join('\n'));
+const algorithmHash=hash(['../../app/lib/production-core.mjs','../../app/lib/review-policy.mjs','../../app/lib/bridge-core.mjs','../../app/lib/bridges/generate.mjs','../../app/lib/bridges/grid-template.mjs','../../app/lib/bridges/enclosure-template.mjs','../../app/lib/bridges/final-cleanup.mjs','../../app/lib/bridges/recovery.mjs','../../app/lib/bridges/skeleton.mjs','../../app/lib/bridges/shared.mjs','../../scripts/technical-validation/geometry.js','../../scripts/production/prepare.py','../../scripts/upstream-vector-validation/tool.mjs','../../scripts/radical-transfer-validation/run.mjs'].map(p=>fs.readFileSync(new URL(p,import.meta.url))).join('\n'));
 const catalogHash=hash(fs.readFileSync(path.join(root,'data/catalog.json')));
 const {canApprove}=await import('../../app/lib/review-policy.mjs');
 

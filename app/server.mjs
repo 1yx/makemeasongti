@@ -39,6 +39,9 @@ if (catalog.source.sha256 !== hash(fs.readFileSync(path.join(root, 'vendor/hanzi
 // 因此不列入。此后服务端功能迭代不再使未验收候选过期。
 const algorithmHash = hash([
   './lib/production-core.mjs', './lib/review-policy.mjs', './lib/bridge-core.mjs',
+  './lib/bridges/generate.mjs', './lib/bridges/grid-template.mjs',
+  './lib/bridges/enclosure-template.mjs', './lib/bridges/final-cleanup.mjs',
+  './lib/bridges/recovery.mjs', './lib/bridges/skeleton.mjs', './lib/bridges/shared.mjs',
   '../scripts/technical-validation/geometry.js', '../scripts/production/prepare.py',
   '../scripts/upstream-vector-validation/tool.mjs', '../scripts/radical-transfer-validation/run.mjs',
 ].map(p => fs.readFileSync(new URL(p, import.meta.url))).join('\n'));
