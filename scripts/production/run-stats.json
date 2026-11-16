@@ -1,29 +1,29 @@
 {
- "generated_at": "2026-11-16T05:12:08.569Z",
+ "generated_at": "2026-11-16T08:00:57.859Z",
  "run": {
   "chars_with_outcome": 7077,
   "skipped_accepted": 1028,
   "errors": 2,
-  "generation_ms_total": "278 min (single-threaded sum; parallel lanes overlap)",
+  "generation_ms_total": "287 min (single-threaded sum; parallel lanes overlap)",
   "per_char_ms": {
-   "p50": 2081,
-   "p90": 4129,
-   "p99": 6891,
-   "max": 19777,
-   "mean": 2354
+   "p50": 2155,
+   "p90": 4290,
+   "p99": 7165,
+   "max": 20060,
+   "mean": 2440
   }
  },
  "outcome_by_method": {
-  "native_vector": {
-   "n": 4190,
+  "median_guided_bridge": {
+   "n": 2705,
    "accepted": 0,
-   "review_needed": 4190,
+   "review_needed": 2705,
    "failed": 0
   },
-  "median_guided_bridge": {
-   "n": 2710,
+  "native_vector": {
+   "n": 4185,
    "accepted": 0,
-   "review_needed": 2710,
+   "review_needed": 4185,
    "failed": 0
   },
   "skeleton_guided_bridge": {
@@ -32,29 +32,29 @@
    "review_needed": 108,
    "failed": 0
   },
-  "component_bridge_transfer": {
-   "n": 8,
-   "accepted": 0,
-   "review_needed": 8,
-   "failed": 0
-  },
   "median_guided_correspondence": {
    "n": 58,
    "accepted": 0,
    "review_needed": 58,
    "failed": 0
   },
-  "unknown": {
-   "n": 2,
+  "component_bridge_transfer": {
+   "n": 8,
    "accepted": 0,
-   "review_needed": 0,
-   "failed": 2
+   "review_needed": 8,
+   "failed": 0
   },
   "saved_bridges": {
    "n": 1,
    "accepted": 1,
    "review_needed": 0,
    "failed": 0
+  },
+  "unknown": {
+   "n": 12,
+   "accepted": 0,
+   "review_needed": 10,
+   "failed": 2
   }
  },
  "failure_reasons": {

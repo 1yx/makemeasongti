@@ -88,12 +88,21 @@ async (chars) => {
 LIST_JS = """
 async (query) => {
   const chars = [], tiers = [];
-  for (let offset = 0; ; offset += 20) {
-    const r = await fetch('/api/catalog?' + query + '&offset=' + offset);
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const data = await r.json();
-    for (const row of data.rows) { chars.push(row.char); tiers.push(row.tier); }
-    if (chars.length >= data.total) break;
+  const fetchAll = async q => {
+    for (let offset = 0; ; offset += 20) {
+      const r = await fetch('/api/catalog?' + q + '&offset=' + offset);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const data = await r.json();
+      for (const row of data.rows) { chars.push(row.char); tiers.push(row.tier); }
+      if (chars.length >= data.total) break;
+    }
+  };
+  // 默认目录不含 tier 0 回归字；--all 需要另拉 bi31 批次
+  await fetchAll(query);
+  if (!query) {
+    const before = chars.length;
+    await fetchAll('batch=bi31');
+    if (chars.length < before + 26) throw new Error('bi31 regression batch missing');
   }
   return [chars, tiers];
 }
