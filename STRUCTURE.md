@@ -10,19 +10,24 @@ makemeasongti/
 ├── GLYPHS.md                      # 字形数据清单
 ├── STRUCTURE.md                   # 项目目录结构
 ├── KEYWORDS.md                    # 关键词术语表
-├── app/                           # React 统一应用（2026-11-16 重构）
+├── app/                           # React 统一应用 + 核心算法库（2026-11-16 重构）
 │   ├── server.mjs                 # 统一服务：React 前端 + 全部 API，localhost:4410
-│   └── web/                       # Vite+React+TS 前端（src/ 源码，dist/ 产物；node_modules 不入库）
-│       └── src/review|trace|manual # 审查（含内嵌修桥）／描字（iPad）／逐笔轮廓修复
-├── app/lib/                       # 旧三服务快照（4400 描字／4402 修桥／4405 审查），不再启动；
-│   │                              # 核心模块仍被统一服务导入
-│   ├── production-core.mjs        # 骨架粗定位、桥迁移、原生拆笔、中线对应与异常原因
-│   ├── bridge-core.mjs            # 拆笔、端点校验和区域合并
-│   ├── review-policy.mjs          # 前后端共用验收门槛
-│   ├── manual-core.mjs            # 人工记录校验
-│   ├── repertoire.py              # 共用字库标签、引用及笔顺展开
-│   ├── production-server.mjs / bridge-server.mjs / server.py # 旧入口
-│   └── *.test.mjs / *.check.js    # 回归测试与浏览器检查（仍全部有效）
+│   ├── web/                       # Vite+React+TS 前端（src/ 源码，dist/ 产物；node_modules 不入库）
+│   │   └── src/review|trace|manual # 审查（含内嵌修桥）／描字（iPad）／逐笔轮廓修复
+│   └── lib/                       # 核心算法库（从 app-old 迁入，旧 UI 已删除）
+│       ├── production-core.mjs    # 入口（从 bridges/ 重导出，保持原 import 接口不变）
+│       ├── bridge-core.mjs        # 拆笔、端点校验和区域合并
+│       ├── review-policy.mjs      # 前后端共用验收门槛
+│       ├── manual-core.mjs        # 人工记录校验
+│       ├── repertoire.py          # 共用字库标签、引用及笔顺展开
+│       ├── *.test.mjs             # 回归测试（6 项全绿）
+│       └── bridges/               # 桥模板（每个模板一个文件，新增模板只需加文件+在 generate.mjs 插入调用）
+│           ├── shared.mjs         # 共用几何工具（distance/bounds/fit/cloudCost/resample/bridgeKey）
+│           ├── skeleton.mjs       # hanzi-chai 骨架展开（IDS 矩形粗定位）
+│           ├── recovery.mjs       # 桥搜索恢复（beam=3，256 次，精化 64 次）
+│           ├── grid-template.mjs      # 井字格模板（干/于/土：竖×横交叉围栏）
+│           ├── enclosure-template.mjs # 围栏模板（口/囚/国：包围结构内角）
+│           └── generate.mjs       # 主生成流程（骨架→提取→恢复→井字格→围栏→对应→输出）
 ├── vendor/                        # 第三方原始输入与源码
 │   ├── gsc/                       # GSC 分层字表
 │   ├── makemeahanzi-medians/       # 已有中心线（按字 JSON）
@@ -50,6 +55,7 @@ makemeasongti/
 │   ├── standards-verification/    # GF 0023-2020 原件获取与转录抽样核对
 │   ├── tolerance-calibration/     # 全量几何样本容差校准与抽检规则
 │   ├── build/                     # 发布组装与终验
+│   ├── inspect-char.mjs           # 单字生成状态查看（序列/桥/中线/骨架/几何，支持 --compare）
 │   └── production/                # 目录准备、轮廓预提取、无头批量驱动、状态聚合、抽检与统计
 ├── data/                          # 中间态、修桥草稿及已审单字
 │   ├── bridges/                   # 修桥关系、笔顺与方向草稿
