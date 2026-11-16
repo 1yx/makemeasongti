@@ -4,7 +4,7 @@ import {extract, endpointsFor} from '../bridge-core.mjs';
 import {bridgeKey} from './shared.mjs';
 
 export function apply(input, bridges, entry, result, enclosureBridges) {
-  if (result.raw.length !== entry.count || result.medians.some(m => !m)) return null;
+  if (result.medians.some(m => !m)) return null; // 允许笔数不符时尝试加桥，最终须正确
   const seq = entry.sequence;
   // 仅包围结构（竖…横折…横）才可能有内壁接触
   if (seq.length < 3 || seq[0][0] !== '竖' || seq[1][0] !== '横折' || seq[seq.length - 1][0] !== '横') return null;

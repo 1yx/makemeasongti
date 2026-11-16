@@ -33,7 +33,7 @@ function findBoxCorners(endpoints,cx,cy){
  return [[TL,BL],[TR,BR],[TL,TR],[BL,BR]];
 }
 export function apply(input,bridges,entry,result,guide){
- if(result.raw.length!==entry.count||result.medians.some(m=>!m))return null;
+ if(result.medians.some(m=>!m))return null; // 允许笔数不符时尝试加桥，最终须正确
  const hasVert=entry.sequence.some(([f])=>f.startsWith('竖'));
  const hasHoriz=entry.sequence.some(([f])=>f==='横');
  if(!hasVert||!hasHoriz)return null;

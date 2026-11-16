@@ -47,18 +47,18 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   }
  }
  // 模板 1：井字格（竖×横交叉区围栏，干/于/土）
- if(!draft&&result.raw.length===entry.count){
+ if(!draft){
   const refined=gridTemplate.apply(input,bridges,entry,result,guide);
   if(refined){bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;}
  }
  // 模板 2：围栏（包围结构内角，口/囚/国）
  let enclosureBridges=null;
- if(!draft&&result.raw.length===entry.count){
+ if(!draft){
   const refined=enclosureTemplate.apply(input,bridges,entry,result);
   if(refined){bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;enclosureBridges=refined.enclosureBridges;}
  }
  // 模板 3：墙分隔（内横/竖与外框壁接触，田）
- if(!draft&&result.raw.length===entry.count){
+ if(!draft){
   const refined=wallSeparator.apply(input,bridges,entry,result,enclosureBridges);
   if(refined){bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;}
  }

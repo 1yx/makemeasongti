@@ -31,7 +31,7 @@ function findEnclosureBridges(input,endpoints,entry){
  return filtered.length>=3?filtered.map(p=>p.bridge):null;
 }
 export function apply(input,bridges,entry,result){
- if(result.raw.length!==entry.count)return null;
+ // 允许笔数不符时尝试加桥，最终须正确
  const {endpoints}=endpointsFor(input);
  const enclosures=findEnclosureBridges(input,endpoints,entry);
  if(!enclosures)return null;
