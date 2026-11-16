@@ -37,14 +37,15 @@ if (catalog.source.sha256 !== hash(fs.readFileSync(path.join(root, 'vendor/hanzi
 // 算法哈希只覆盖真正影响生成内容的模块；服务端（本文件）是编排层，
 // 其变更不改变候选内容（React 迁移时的全量重驱动已验证数字一致），
 // 因此不列入。此后服务端功能迭代不再使未验收候选过期。
+const bridgeModules = fs.readdirSync(path.join(root, 'app/lib/bridges'))
+  .filter(f => f.endsWith('.mjs')).sort()
+  .map(f => path.join(root, 'app/lib/bridges', f));
 const algorithmHash = hash([
-  './lib/production-core.mjs', './lib/review-policy.mjs', './lib/bridge-core.mjs',
-  './lib/bridges/generate.mjs', './lib/bridges/grid-template.mjs',
-  './lib/bridges/enclosure-template.mjs', './lib/bridges/final-cleanup.mjs',
-  './lib/bridges/recovery.mjs', './lib/bridges/skeleton.mjs', './lib/bridges/shared.mjs',
-  '../scripts/technical-validation/geometry.js', '../scripts/production/prepare.py',
-  '../scripts/upstream-vector-validation/tool.mjs', '../scripts/radical-transfer-validation/run.mjs',
-].map(p => fs.readFileSync(new URL(p, import.meta.url))).join('\n'));
+  path.join(root, 'app/lib/production-core.mjs'), path.join(root, 'app/lib/review-policy.mjs'), path.join(root, 'app/lib/bridge-core.mjs'),
+  ...bridgeModules,
+  path.join(root, 'scripts/technical-validation/geometry.js'), path.join(root, 'scripts/production/prepare.py'),
+  path.join(root, 'scripts/upstream-vector-validation/tool.mjs'), path.join(root, 'scripts/radical-transfer-validation/run.mjs'),
+].map(p => fs.readFileSync(p)).join('\n'));
 const fontHashes = Object.fromEntries(fs.readdirSync(path.join(root, 'vendor/wenjin/ttf')).filter(p => p.endsWith('.ttf'))
   .map(p => [p, hash(fs.readFileSync(path.join(root, 'vendor/wenjin/ttf', p)))]));
 const files = (char, folder) => path.join(dir, folder, char.codePointAt(0).toString(16) + '.json');

@@ -13,7 +13,8 @@ const catalog=read('data/catalog.json');
 const dir=path.join(root,'data');
 const files=(char,folder)=>path.join(dir,folder,char.codePointAt(0).toString(16)+'.json');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
-const algorithmHash=hash(['../../app/lib/production-core.mjs','../../app/lib/review-policy.mjs','../../app/lib/bridge-core.mjs','../../app/lib/bridges/generate.mjs','../../app/lib/bridges/grid-template.mjs','../../app/lib/bridges/enclosure-template.mjs','../../app/lib/bridges/final-cleanup.mjs','../../app/lib/bridges/recovery.mjs','../../app/lib/bridges/skeleton.mjs','../../app/lib/bridges/shared.mjs','../../scripts/technical-validation/geometry.js','../../scripts/production/prepare.py','../../scripts/upstream-vector-validation/tool.mjs','../../scripts/radical-transfer-validation/run.mjs'].map(p=>fs.readFileSync(new URL(p,import.meta.url))).join('\n'));
+const bridgeModules=fs.readdirSync(path.join(root,'app/lib/bridges')).filter(f=>f.endsWith('.mjs')).sort().map(f=>path.join(root,'app/lib/bridges',f));
+const algorithmHash=hash([path.join(root,'app/lib/production-core.mjs'),path.join(root,'app/lib/review-policy.mjs'),path.join(root,'app/lib/bridge-core.mjs'),...bridgeModules,path.join(root,'scripts/technical-validation/geometry.js'),path.join(root,'scripts/production/prepare.py'),path.join(root,'scripts/upstream-vector-validation/tool.mjs'),path.join(root,'scripts/radical-transfer-validation/run.mjs')].map(p=>fs.readFileSync(p)).join('\n'));
 const catalogHash=hash(fs.readFileSync(path.join(root,'data/catalog.json')));
 const {canApprove}=await import('../../app/lib/review-policy.mjs');
 
