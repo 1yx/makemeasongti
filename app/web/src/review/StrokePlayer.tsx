@@ -96,7 +96,7 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
     <button disabled={disabled || !candidate?.geometry || ['stale', 'failed'].includes(candidate.status)
       || candidate.raw?.length !== candidate.expected_count
       || !(candidate.geometry.missing_px || candidate.geometry.overflow_px) || !candidate.bridges.length}
-            onClick={onAutoRepair}>算法自动补齐</button>
+            onClick={onAutoRepair}>抹平合成差异</button>
     <button disabled={disabled || !candidate} onClick={onForceRegenerate} title="丢弃当前候选，用最新算法强制重新生成并检查">强制重新生成</button>
   </>;
 }
