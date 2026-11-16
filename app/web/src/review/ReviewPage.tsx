@@ -278,7 +278,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
   return <>
     <div className="queuebar">
     <form onSubmit={e => {e.preventDefault(); setOffset(0); task(list);}}>
-      <input value={q} onChange={e => setQ(e.target.value)} placeholder="查找多字，如 一二三" maxLength={50}/>
+      <input value={q} onChange={e => setQ(e.target.value.replace(/[^\p{Script=Han}]/gu, ''))} placeholder="查找多字，如 一二三" maxLength={50}/>
       <select value={status} onChange={e => setStatus(e.target.value)} aria-label="自动状态">
         <option value="">全部状态</option>
         <option value="not_generated">尚未生成</option>
