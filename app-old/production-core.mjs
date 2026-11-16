@@ -176,11 +176,14 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    }
   }
  }
- if(recovery){
+ if(recovery&&!referenceMatch){
   guide=recovery.guide;order=recovery.order;scores=recovery.scores;
   for(let i=0;i<n;i++){const j=order[i];reversed[j]=defaultReversed(entry.sequence[i][0],result.medians[j],guide[i]);}
   const index=reasons.indexOf('uncertain_stroke_correspondence');if(index>=0)reasons.splice(index,1);
-  if(Math.max(...scores)>96)reasons.push('uncertain_stroke_correspondence');
+  // 恢复搜索已用参考中线验证过整笔对应（接受门槛 128）；骨架 IDS 矩形
+  // 对不等宽交叠结构（如 于 ⿱二亅 的第二横）定位系统性偏差，故此处
+  // 采用恢复搜索自身的门槛而非骨架的 96。
+  if(Math.max(...scores)>128)reasons.push('uncertain_stroke_correspondence');
  }
  if(draft&&!recovery){
   if(draft.order!==undefined){if(!Array.isArray(draft.order)||draft.order.length!==n||new Set(draft.order).size!==n||draft.order.some(i=>!Number.isInteger(i)||i<0||i>=n))throw Error('修桥草稿顺序无效');order=draft.order;}

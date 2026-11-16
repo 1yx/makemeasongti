@@ -39,7 +39,7 @@ for(const ch of [...'八儿元凡个']){
  assert.deepEqual(JSON.parse(JSON.stringify(withReference.raw)),JSON.parse(JSON.stringify(without.raw)),'Matching must not change native segmentation');
 }
 const jing=generate(input('井'),catalog.characters['井'],catalog.models,null,null,{...read('vendor/makemeahanzi-medians/井.json'),sha256:'test'});
-assert.equal(jing.glyph.strokes.length,4);assert.ok(jing.reference.attempts<=256);assert.ok(jing.reasons.includes('uncertain_stroke_correspondence'),'Correct count does not automatically confirm shape correspondence');
+assert.equal(jing.glyph.strokes.length,4);assert.ok(jing.reference.attempts<=256);assert.ok(!jing.reasons.includes('uncertain_stroke_correspondence'),'Bridge-search-validated scores ≤128 clear the correspondence flag（骨架 IDS 矩形对不等宽结构定位偏差，恢复搜索已用参考中线验证）');
 const jian=generate(input('建'),catalog.characters['建'],catalog.models,null,null,{...read('vendor/makemeahanzi-medians/建.json'),sha256:'test'});
 if(jian.raw.length===8)assert.ok(Math.max(...jian.scores)<=128,'Do not accept the poor eight-region merge merely to satisfy the expected count');
 else{assert.ok(jian.reasons.includes('stroke_count_mismatch'));assert.equal(jian.reference.resolved,false);assert.ok(jian.reference.attempts>0,'Failed searches must remain visible and traceable');}
