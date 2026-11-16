@@ -54,6 +54,20 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   const refined=enclosureTemplate.apply(input,bridges,entry,result);
   if(refined){bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;}
  }
+ // 通用斜桥清理：所有模板跑完后，尝试删除任意斜桥（dx>10 且 dy>10）
+ if(!draft&&result.raw.length===entry.count){
+  const isDiag=b=>Math.abs(b[0][0]-b[1][0])>10&&Math.abs(b[0][1]-b[1][1])>10;
+  const diag=bridges.filter(isDiag);
+  if(diag.length){
+   const cleaned=bridges.filter(b=>!isDiag(b));
+   try{
+    const refined=extract({...input,preserve_bridges:[]},cleaned);
+    if(refined.raw.length===entry.count&&!refined.medians.some(m=>!m)){
+     bridges=cleaned;preserve_bridges=refined.preserve_bridges;result=refined;
+    }
+   }catch{}
+  }
+ }
  const n=result.raw.length;
  let order=Array.from({length:n},(_,i)=>i),reversed=Array(n).fill(false),scores=[];
  if(n!==entry.count)reasons.push('stroke_count_mismatch');
