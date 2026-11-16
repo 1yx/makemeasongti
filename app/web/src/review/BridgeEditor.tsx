@@ -99,6 +99,14 @@ export default function BridgeEditor({char, onSaved}: Props) {
       if (!endpoint) { setEndpoint(p); return; }
       if (endpoint.join(',') === p.join(',')) { setEndpoint(null); return; }
       const a = endpoint;
+      // 如果这对端点已有桥，切换为删桥
+      const k = b => b.map(q => q.join(',')).sort().join('|');
+      const existing = state.bridges.findIndex(b => k(b) === k([a, p]));
+      if (existing >= 0) {
+        setEndpoint(null);
+        task(() => edit({bridges: state.bridges.filter((_, i) => i !== existing), order: undefined, reversed: undefined}));
+        return;
+      }
       task(() => edit({action: 'add_bridge', bridges: [...state.bridges, [a, p]], order: undefined, reversed: undefined}));
     }
   };
