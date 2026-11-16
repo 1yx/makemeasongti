@@ -129,7 +129,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     if (!candidate) return '请先生成候选。';
     if (candidate.status === 'stale') return '候选已过期，翻页或重新进入本页会自动重建。';
     if (candidate.status === 'failed') return '生成失败：' + (candidate.error || '未知原因') + '。';
-    if (!played) return '请先完整观看一轮自动播放。';
+    if (!played) return '等待自动播放完成一轮…';
     if (!canApprove) {
       const issues: string[] = [];
       const g = candidate.geometry;
@@ -316,7 +316,6 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
             <li key={i}>{feature} · 来源 {source} 第 {index + 1} 笔</li>
           ))}
         </ol>
-        <p>完整观看一轮播放后可验收（自动循环，600ms／笔）。</p>
         <button disabled={busy || !played || !canApprove || accepted} title={approvalReason()}
                 onClick={() => task(() => review_('reviewed_pass'))}>验收通过</button>
         <p className="approval-reason" role="status">{approvalReason()}</p>
