@@ -7,6 +7,7 @@ import {skeleton} from './skeleton.mjs';
 import {recoverBridge} from './recovery.mjs';
 import * as gridTemplate from './grid-template.mjs';
 import * as enclosureTemplate from './enclosure-template.mjs';
+import * as wallSeparator from './wall-separator-template.mjs';
 import * as finalCleanup from './final-cleanup.mjs';
 
 export function generate(input,entry,models,draft=null,template=null,reference=null){
@@ -51,8 +52,14 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   if(refined){bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;}
  }
  // 模板 2：围栏（包围结构内角，口/囚/国）
+ let enclosureBridges=null;
  if(!draft&&result.raw.length===entry.count){
   const refined=enclosureTemplate.apply(input,bridges,entry,result);
+  if(refined){bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;enclosureBridges=refined.enclosureBridges;}
+ }
+ // 模板 3：墙分隔（内横/竖与外框壁接触，田）
+ if(!draft&&result.raw.length===entry.count){
+  const refined=wallSeparator.apply(input,bridges,entry,result,enclosureBridges);
   if(refined){bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;}
  }
  // 最终精化（所有模板之后）：斜桥清理

@@ -54,6 +54,6 @@ export function apply(input,bridges,entry,result){
  try{
   const refined=extract({...input,preserve_bridges:[]},combined);
   if(refined.raw.length!==entry.count||refined.medians.some(m=>!m))return null;
-  return {bridges:combined,result:refined};
+  return {bridges:combined,result:refined,enclosureBridges:enclosures};
  }catch{return null;}
 }

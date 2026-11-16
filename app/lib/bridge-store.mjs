@@ -59,7 +59,7 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
   }
   function logEdit(input, body, prevBridges) {
     const key = b => b.map(p => p.join(',')).sort().join('|');
-    const fmt = b => b.map(p => p.map(x => +Number(x).toFixed(2)));
+    const fmt = b => JSON.parse(JSON.stringify(b));  // 保留原值，不转换
     const prevKeys = new Set((prevBridges.bridges || []).map(key));
     const nextKeys = new Set(body.bridges.map(key));
     const entry = {
