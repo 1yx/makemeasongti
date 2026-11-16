@@ -21,7 +21,7 @@ BY_CHAR = {r['汉字']: r for r in ROWS}
 FONT = TTFont(ROOT / 'vendor/wenjin/ttf/WenJinMinchoP0-Regular.ttf')
 GLYPHS, CMAP = FONT.getGlyphSet(), FONT.getBestCmap()
 LOCK = threading.Lock()
-STATIC = {'/': 'app/index.html', '/app.js': 'app/app.js',
+STATIC = {'/': 'app-old/index.html', '/app.js': 'app-old/app.js',
           '/scripts/technical-validation/geometry.js': 'scripts/technical-validation/geometry.js',
           '/scripts/alignment-validation/alignment.js': 'scripts/alignment-validation/alignment.js',
           '/scripts/stroke-cap-validation/caps.js': 'scripts/stroke-cap-validation/caps.js'}

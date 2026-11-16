@@ -83,8 +83,8 @@ const server=http.createServer(async(req,res)=>{
    if(body.action==='merge'){try{const merged=mergePieces(input,body.bridges,body.selected);saved={bridges:merged.bridges,preserve_bridges:body.preserve_bridges,cap_precision:body.cap_precision,cut_style:body.cut_style,auto_recovery:body.auto_recovery};}catch(e){if(e.code==='MERGE_UNAVAILABLE'){send({ok:false,code:e.code,error:e.message});return;}throw e;}}
    const result=state(input,{...saved,reference:read(input)?.reference||null});write(input,result);send(result);return;
   }
-  const staticFiles={'/':['app/bridge-editor.html','text/html; charset=utf-8'],'/editor.js':['app/bridge-editor.js','text/javascript; charset=utf-8'],'/geometry.js':['scripts/technical-validation/geometry.js','text/javascript; charset=utf-8'],'/manual.html':['app/manual.html','text/html; charset=utf-8'],'/manual-editor.js':['app/manual-editor.js','text/javascript; charset=utf-8']};
-  const target=staticFiles[url.pathname];if(req.method==='GET'&&target){res.writeHead(200,{'Content-Type':target[1],'Cache-Control':'no-store'});res.end(fs.readFileSync(path.join(root,target[0])));return;}
+  const staticFiles={'/':['app-old/bridge-editor.html','text/html; charset=utf-8'],'/editor.js':['app-old/bridge-editor.js','text/javascript; charset=utf-8'],'/geometry.js':['scripts/technical-validation/geometry.js','text/javascript; charset=utf-8'],'/manual.html':['app-old/manual.html','text/html; charset=utf-8'],'/manual-editor.js':['app-old/manual-editor.js','text/javascript; charset=utf-8']};
+  const target=staticFiles[url.pathname];if(req.method==='GET'&&target){try{const body=fs.readFileSync(path.join(root,target[0]));res.writeHead(200,{'Content-Type':target[1],'Cache-Control':'no-store'});res.end(body);}catch{send({error:'Not found'},404);}return;}
   send({error:'Not found'},404);
  }catch(e){send({error:e.message||'拆笔失败，请撤销上一步'},400);}
 });

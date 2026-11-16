@@ -135,8 +135,8 @@ const server=http.createServer(async(req,res)=>{
     send(review);return;
    }
   }
-  const staticFiles={'/':['app/production.html','text/html'],'/production.js':['app/production.js','text/javascript'],'/geometry.js':['scripts/technical-validation/geometry.js','text/javascript'],'/review-policy.mjs':['app/review-policy.mjs','text/javascript']};
-  if(req.method==='GET'&&staticFiles[url.pathname]){const [file,type]=staticFiles[url.pathname];res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store'});res.end(fs.readFileSync(path.join(root,file)));return;}
+  const staticFiles={'/':['app-old/production.html','text/html'],'/production.js':['app-old/production.js','text/javascript'],'/geometry.js':['scripts/technical-validation/geometry.js','text/javascript'],'/review-policy.mjs':['app-old/review-policy.mjs','text/javascript']};
+  if(req.method==='GET'&&staticFiles[url.pathname]){const [file,type]=staticFiles[url.pathname];try{const body=fs.readFileSync(path.join(root,file));res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store'});res.end(body);}catch{send({error:'Not found'},404);}return;}
   send({error:'Not found'},404);
  }catch(e){send({error:e.message||'操作失败'},400);}
 });
