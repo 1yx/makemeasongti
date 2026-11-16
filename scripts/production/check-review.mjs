@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),page=Number(process.argv[2]||1);
 if(!Number.isInteger(page)||page<1)throw Error('页码须为正整数');
 const read=p=>fs.existsSync(p)?JSON.parse(fs.readFileSync(p,'utf8')):null;
-const api=async route=>{const r=await fetch('http://localhost:4405'+route);if(!r.ok)throw Error(await r.text());return r.json();};
+const api=async route=>{const r=await fetch('http://localhost:4410'+route);if(!r.ok)throw Error(await r.text());return r.json();};
 const catalog=await api('/api/catalog?offset='+((page-1)*20)),rows=[];
 for(const {char} of catalog.rows){
  const data=await api('/api/character?char='+encodeURIComponent(char)),candidate=data.candidate;

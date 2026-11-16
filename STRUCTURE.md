@@ -10,24 +10,19 @@ makemeasongti/
 ├── GLYPHS.md                      # 字形数据清单
 ├── STRUCTURE.md                   # 项目目录结构
 ├── KEYWORDS.md                    # 关键词术语表
-├── app/
-│   ├── production-server.mjs      # 自动生成与审查服务，localhost:4405
-│   ├── review-policy.mjs          # 前后端共用验收门槛，区分对应提示与硬性错误
-│   ├── production-core.mjs        # 骨架粗定位、桥迁移与原生中线对应
-│   ├── production.html / production.js # 部件队列、生成、检查、播放与审查
-│   ├── repertoire.py             # 共用字库标签、引用及笔顺展开
-│   ├── production.test.mjs        # 字库、生成及 31 字迁移回归
-│   ├── production-api.test.mjs    # 隔离数据下的生成、审查与修桥交接检查
-│   ├── BRIDGES.md                 # 修桥工具用法与首个验收样本
-│   ├── bridge-server.mjs          # 主修桥服务，localhost:4402（含 /manual.html 人工修复入口）
+├── app/                           # React 统一应用（2026-11-16 重构）
+│   ├── server.mjs                 # 统一服务：React 前端 + 全部 API，localhost:4410
+│   └── web/                       # Vite+React+TS 前端（src/ 源码，dist/ 产物；node_modules 不入库）
+│       └── src/review|trace|manual # 审查（含内嵌修桥）／描字（iPad）／逐笔轮廓修复
+├── app-old/                       # 旧三服务快照（4400 描字／4402 修桥／4405 审查），不再启动；
+│   │                              # 核心模块仍被统一服务导入
+│   ├── production-core.mjs        # 骨架粗定位、桥迁移、原生拆笔、中线对应与异常原因
 │   ├── bridge-core.mjs            # 拆笔、端点校验和区域合并
-│   ├── bridge-editor.html         # 三栏布局与样式
-│   ├── bridge-editor.js           # 修桥、选区、拖动笔顺、方向与播放
-│   ├── bridge-core.test.mjs       # 核心回归检查
-│   ├── bridge-order.check.js      # Playwright 拖动笔顺检查
-│   ├── manual.html / manual-editor.js # 逐笔轮廓修改与人工中线补充页
-│   ├── manual-core.mjs / manual-core.test.mjs # 人工记录校验与测试
-│   └── server.py / index.html / app.js  # 描线原型，localhost:4400
+│   ├── review-policy.mjs          # 前后端共用验收门槛
+│   ├── manual-core.mjs            # 人工记录校验
+│   ├── repertoire.py              # 共用字库标签、引用及笔顺展开
+│   ├── production-server.mjs / bridge-server.mjs / server.py # 旧入口
+│   └── *.test.mjs / *.check.js    # 回归测试与浏览器检查（仍全部有效）
 ├── vendor/                        # 第三方原始输入与源码
 │   ├── gsc/                       # GSC 分层字表
 │   ├── makemeahanzi-medians/       # 已有中心线（按字 JSON）

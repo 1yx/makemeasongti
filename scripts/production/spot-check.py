@@ -54,7 +54,7 @@ def main() -> None:
     parser.add_argument('--rate', type=float, default=0.02)
     parser.add_argument('--min', dest='minimum', type=int, default=20)
     parser.add_argument('--seed', type=int, default=20261116)
-    parser.add_argument('--port', type=int, default=4405)
+    parser.add_argument('--port', type=int, default=4410)
     args = parser.parse_args()
 
     tsv = {}

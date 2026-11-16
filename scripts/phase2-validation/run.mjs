@@ -1,7 +1,7 @@
 // Isolated Phase 2 sample generation. Does not write data/auto, reviews, reviewed, or bridges.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {generate} from '../../app/production-core.mjs';
+import {generate} from '../../app-old/production-core.mjs';
 const root=new URL('../../',import.meta.url),here=new URL('./',import.meta.url),stage=process.argv[2]||'after';
 if(!['before','after'].includes(stage))throw Error('Use before or after');
 if(stage==='before'&&fs.existsSync(new URL('baseline.json',here)))throw Error('Baseline already exists; keep the recorded pre-change sample');
@@ -21,6 +21,6 @@ if(stage==='after')for(const char of [...'八儿元凡个人']){
 }
 const ren=correspondence.find(c=>c.char==='人')?.after;
 const legacy_ren=ren?generate(ren,catalog.characters['人'],catalog.models,{...ren,cut_style:'rounded',preserve_bridges:[]}):null;
-const result={legacy_ren,correspondence,stage,size:1024,algorithm_sha256:sha('app/production-core.mjs'),catalog_sha256:sha('data/catalog.json'),reviewed_unchanged:JSON.stringify(protectedBefore)===JSON.stringify(protectedFiles()),inventory,cases};
+const result={legacy_ren,correspondence,stage,size:1024,algorithm_sha256:sha('app-old/production-core.mjs'),catalog_sha256:sha('data/catalog.json'),reviewed_unchanged:JSON.stringify(protectedBefore)===JSON.stringify(protectedFiles()),inventory,cases};
 if(!result.reviewed_unchanged)throw Error('Production records changed during validation');
 fs.writeFileSync(new URL(stage==='before'?'baseline.json':'candidates-after.json',here),JSON.stringify(result));

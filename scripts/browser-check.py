@@ -56,7 +56,7 @@ def main() -> None:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=True)
             page = browser.new_page()
-            page.goto(origin + '/app/production.html')
+            page.goto(origin + '/app-old/production.html')
             result = page.evaluate(browser_js(payload_path))
             browser.close()
     finally:

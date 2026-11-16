@@ -5,9 +5,8 @@ import path from 'node:path';
 import {spawn} from 'node:child_process';
 import net from 'node:net';
 async function freePort(){const probe=net.createServer();await new Promise((resolve,reject)=>{probe.once('error',reject);probe.listen(0,'127.0.0.1',resolve);});const port=probe.address().port;await new Promise(resolve=>probe.close(resolve));return port;}
-const dir=fs.mkdtempSync(path.join(os.tmpdir(),'songti-production-')),port=Number(process.env.PRODUCTION_TEST_PORT)||await freePort(),repairPort=await freePort(),base='http://127.0.0.1:'+port;
-const child=spawn(process.execPath,['app/production-server.mjs'],{env:{...process.env,PRODUCTION_PORT:String(port),PRODUCTION_DATA_DIR:dir},stdio:['ignore','pipe','pipe']});
-let repair;
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'songti-production-')),port=Number(process.env.PRODUCTION_TEST_PORT)||await freePort(),base='http://127.0.0.1:'+port;
+const child=spawn(process.execPath,['app/server.mjs'],{env:{...process.env,PORT:String(port),DATA_DIR:dir},stdio:['ignore','pipe','pipe']});
 const call=async(route,body,origin=base)=>{const response=await fetch(base+route,body?{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:JSON.stringify(body)}:{});return {status:response.status,value:await response.json()};};
 try{
  await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',code=>reject(Error('Server exited '+code)));child.stdout.once('data',resolve);});
@@ -47,10 +46,8 @@ try{
  assert.equal((await call('/api/review',{...body,decision:'reviewed_pass',confirmed:true})).status,400,'Geometry values themselves must meet the limit');
  await call('/api/generate',{char:'一'});await call('/api/check',{...body,metrics:measured});
  const exported=JSON.parse(fs.readFileSync(path.join(dir,'reviewed/一.json')));assert.deepEqual(Object.keys(exported),['char','strokes','medians']);
- const repairBase='http://127.0.0.1:'+repairPort;
- repair=spawn(process.execPath,['app/bridge-server.mjs'],{env:{...process.env,BRIDGE_PORT:String(repairPort),BRIDGE_DATA_DIR:path.join(dir,'bridges'),PRODUCTION_DATA_DIR:dir},stdio:['ignore','pipe','pipe']});
- await new Promise((resolve,reject)=>{repair.once('error',reject);repair.once('exit',code=>reject(Error('Repair server exited '+code)));repair.stdout.once('data',resolve);});
- const cases=await(await fetch(repairBase+'/api/cases?char='+encodeURIComponent('一'))).json(),id=cases.find(c=>c.char==='一').id;
+ const repairBase=base;
+ const id='production-'+'一'.codePointAt(0).toString(16);
  const repairState=await(await fetch(repairBase+'/api/state?id='+id)).json();assert.equal(repairState.char,'一');assert.deepEqual(repairState.order,generated.value.order);
  const edited=await fetch(repairBase+'/api/edit',{method:'POST',headers:{Origin:repairBase,'Content-Type':'application/json'},body:JSON.stringify({id,bridges:repairState.bridges,order:repairState.order,reversed:[!repairState.reversed[0]]})});assert.equal(edited.status,200);
  const repaired=await call('/api/generate',{char:'一',force:true});assert.equal(repaired.value.method,'saved_bridges');assert.notEqual(repaired.value.revision,revision);
@@ -68,14 +65,12 @@ try{
  fs.writeFileSync(path.join(dir,'bridges/wenjin-4e01.json'),JSON.stringify(dingDraft));
  const ding=await call('/api/generate',{char:'丁'});assert.deepEqual(ding.value.preserve_bridges,dingDraft.preserve_bridges);
  assert.ok(!ding.value.glyph.strokes[1].includes(' C '),'Preserve the flat start, not a generated cap');
- const dingCases=await(await fetch(repairBase+'/api/cases?char='+encodeURIComponent('丁'))).json();
- const dingState=await(await fetch(repairBase+'/api/state?id='+dingCases.find(c=>c.char==='丁').id)).json();
+ const dingState=await(await fetch(repairBase+'/api/state?id='+'production-'+'丁'.codePointAt(0).toString(16))).json();
  assert.deepEqual(dingState.preserve_bridges,dingDraft.preserve_bridges);
  assert.equal((await fetch(repairBase+'/api/edit',{method:'POST',headers:{Origin:repairBase,'Content-Type':'application/json'},body:JSON.stringify({id:dingState.id,bridges:dingState.bridges,preserve_bridges:dingState.preserve_bridges,order:dingState.order,reversed:dingState.reversed})})).status,200);
  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'bridges/wenjin-4e01.json'))).preserve_bridges,dingDraft.preserve_bridges,'Saving a draft must preserve the cut policy');
  const chang=(await call('/api/generate',{char:'厂'})).value;assert.equal(chang.method,'median_guided_bridge');assert.equal(chang.glyph.strokes.length,2);
- const changCases=await(await fetch(repairBase+'/api/cases?char='+encodeURIComponent('厂'))).json();
- const changState=await(await fetch(repairBase+'/api/state?id='+changCases.find(c=>c.char==='厂').id)).json();
+ const changState=await(await fetch(repairBase+'/api/state?id='+'production-'+'厂'.codePointAt(0).toString(16))).json();
  assert.deepEqual(changState.reference,chang.reference);
  assert.equal((await fetch(repairBase+'/api/edit',{method:'POST',headers:{Origin:repairBase,'Content-Type':'application/json'},body:JSON.stringify({id:changState.id,bridges:changState.bridges,preserve_bridges:changState.preserve_bridges,order:changState.order,reversed:changState.reversed})})).status,200);
  assert.deepEqual((await call('/api/generate',{char:'厂'})).value.reference,chang.reference,'Saving and regenerating retain the median source hash');
@@ -84,8 +79,7 @@ try{
  const gongInput=JSON.parse(fs.readFileSync('data/font-inputs/5de5.json'));
  fs.writeFileSync(path.join(dir,'bridges/wenjin-5de5.json'),JSON.stringify({hash:gongInput.hash,bridges:[],order:[0],reversed:[false],updated_at:'test-draft'}));
  const gong=(await call('/api/generate',{char:'工'})).value;assert.equal(gong.glyph.strokes.length,3);
- const gongCases=await(await fetch(repairBase+'/api/cases?char='+encodeURIComponent('工'))).json();
- const gongState=await(await fetch(repairBase+'/api/state?id='+gongCases.find(c=>c.char==='工').id)).json();
+ const gongState=await(await fetch(repairBase+'/api/state?id='+'production-'+'工'.codePointAt(0).toString(16))).json();
  assert.equal(gongState.strokes.length,3,'Repair pane must show the recovered candidate instead of the old mismatched draft');
  assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'bridges/wenjin-5de5.json'))).bridges.length,0,'Keep the original draft until save');
  const uncutResponse=await fetch(repairBase+'/api/edit',{method:'POST',headers:{Origin:repairBase,'Content-Type':'application/json'},body:JSON.stringify({id:gongState.id,bridges:[],preserve_bridges:[],auto_recovery:false})});
@@ -96,14 +90,14 @@ try{
  assert.equal((await fetch(repairBase+'/api/edit',{method:'POST',headers:{Origin:repairBase,'Content-Type':'application/json'},body:JSON.stringify(gongState)})).status,200);
  assert.equal((await call('/api/generate',{char:'工'})).value.raw.length,3,'Undo restores the previous segmentation');
  await call('/api/generate',{char:'七'});
- const qiCases=await(await fetch(repairBase+'/api/cases?char='+encodeURIComponent('七'))).json(),qiId=qiCases.find(c=>c.char==='七').id;
+ const qiId='production-'+'七'.codePointAt(0).toString(16);
  const qiBridges=[[[361.472,445.44],[361.472,475.136]],[[429.056,457.728],[429.056,486.4]],[[361.472,475.136],[429.056,486.4]],[[361.472,445.44],[429.056,457.728]]];
  const editQi=async extra=>{const response=await fetch(repairBase+'/api/edit',{method:'POST',headers:{Origin:repairBase,'Content-Type':'application/json'},body:JSON.stringify({id:qiId,bridges:qiBridges,order:[0,1],auto_recovery:false,...extra})});assert.equal(response.status,200);return response.json();};
  const qi=await editQi({});assert.equal(qi.raw.length,2);
  const second=qi.reversed[1]?[...qi.medians[1]].reverse():qi.medians[1];assert.ok(second[0][1]>second.at(-1)[1],'New cuts must default the vertical bend hook to top-down');
  assert.equal((await editQi({reversed:[false,false]})).reversed[1],false,'Explicit manual direction remains authoritative');
  await call('/api/generate',{char:'入'});
- const ruCases=await(await fetch(repairBase+'/api/cases?char='+encodeURIComponent('入'))).json(),ruId=ruCases.find(c=>c.char==='入').id;
+ const ruId='production-'+'入'.codePointAt(0).toString(16);
  const ruResponse=await fetch(repairBase+'/api/edit',{method:'POST',headers:{Origin:repairBase,'Content-Type':'application/json'},body:JSON.stringify({id:ruId,bridges:[[[520.192,521.216],[485.376,688.128]]],auto_recovery:false})});
  assert.equal(ruResponse.status,200);const ruDefault=await ruResponse.json(),ruMedians=ruDefault.order.map(i=>ruDefault.reversed[i]?[...ruDefault.medians[i]].reverse():ruDefault.medians[i]);
  assert.ok(ruMedians[0][0][0]>ruMedians[0].at(-1)[0],'Bridge editor defaults 入 to 撇 first');
@@ -123,7 +117,7 @@ try{
  assert.equal((await call('/api/generate',{char:'人'})).value.revision,filled.revision,'Regeneration retains the repaired boundaries and candidate version');
  assert.equal((await call('/api/character?char=人')).value.review,'automatic_pass','A fully checked repair saves an automatic approval, never a human approval');
  await call('/api/generate',{char:'几'});
- const jiCases=await(await fetch(repairBase+'/api/cases?char='+encodeURIComponent('几'))).json(),jiId=jiCases.find(c=>c.char==='几').id;
+ const jiId='production-'+'几'.codePointAt(0).toString(16);
  const editJi=async changes=>{const response=await fetch(repairBase+'/api/edit',{method:'POST',headers:{Origin:repairBase,'Content-Type':'application/json'},body:JSON.stringify({id:jiId,auto_recovery:false,...changes})});assert.equal(response.status,200);return response.json();};
  await editJi({bridges:[],preserve_bridges:[]});
  const jiCut=[[[337.92,787.456],[325.632,756.736]]],ji=await editJi({action:'add_bridge',bridges:jiCut,preserve_bridges:[]});
@@ -132,4 +126,4 @@ try{
  const jiGenerated=(await call('/api/generate',{char:'几'})).value;assert.deepEqual(jiGenerated.preserve_bridges,jiCut);assert.ok(jiGenerated.glyph.strokes.every(s=>!s.includes(' C ')),'Regeneration must not round the manual cut');
  const jiUndo=await editJi({bridges:[],preserve_bridges:[]});assert.deepEqual(jiUndo.preserve_bridges,[],'Undo removes the cut and its policy together');
  console.log('PASS: catalog, origin checks, geometry gates, explicit approval, exact export, regeneration, repair handoff, stale review rejection, and persisted failure; isolated test data only');
-}finally{repair?.kill();child.kill();fs.rmSync(dir,{recursive:true,force:true});}
+}finally{child.kill();fs.rmSync(dir,{recursive:true,force:true});}

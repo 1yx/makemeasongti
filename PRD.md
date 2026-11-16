@@ -82,7 +82,7 @@ hanzi-chai 部件树、引用及 order
 
 ## 2. 人工修桥、描字与审查工具
 
-本地使用，不部署公网。自动生成与审查入口为 `localhost:4405`，代码在 `app/production*`；异常修桥仍为 `localhost:4402`，代码在 `app/bridge-*`。`localhost:4400` 的描线原型保留作补充。
+本地使用，不部署公网。2026-11-16 起合并为 React 统一应用：`node app/server.mjs` 单端口 `localhost:4410`，页内三个标签——自动生成与审查（修桥编辑器内嵌在审查页下方，无独立页面）、描字（iPad + Apple Pencil）、逐笔轮廓修复。旧三服务（4400 描字原型、4402 修桥、4405 审查）保留在 `app-old/` 不再启动。
 
 ### 2.1 当前修桥页
 
