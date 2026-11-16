@@ -32,7 +32,6 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
   const [message, setMessage] = useState('加载字库…');
   const [busy, setBusy] = useState(false);
   const [played, setPlayed] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
 
   const task = useCallback(async (fn: () => Promise<void>) => {
     if (busy) return;
@@ -53,7 +52,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     const data = await api('/api/character?char=' + encodeURIComponent(next));
     setChar(next); setEntry(data.entry); setModels(data.models); setFallbacks(data.fallbacks);
     setCandidate(data.candidate); setReview(data.review); setAccepted(data.accepted); setReviewable(data.reviewable);
-    setPlayed(false); setConfirmed(false);
+    setPlayed(false);
     setReviewReason(data.review === 'automatic_pass' ? '' : (data.reason || ''));
     setMessage(`已加载 ${next}`);
     history.replaceState(null, '', `#/review?char=${next}`);
@@ -97,6 +96,17 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     setMessage(`${label}已处理 ${chars.length} 字，生成失败 ${failures} 字；合格结果已落盘；异常继续人工审查。`);
   }, [list, load, check, char]);
 
+  const autoKey = useRef('');
+  // 翻页／筛选后自动生成本页需要重建的候选（算法更新后 stale、失败重试、未生成）
+  useEffect(() => {
+    if (!rows.length) return;
+    const key = `${batch}|${q}|${component}|${status}|${offset}`;
+    if (autoKey.current === key) return;
+    autoKey.current = key;
+    const needs = rows.filter(r => !r.accepted && ['not_generated', 'stale', 'failed', 'awaiting_geometry'].includes(r.status));
+    if (needs.length) task(() => generateMany(needs.map(r => r.char), `本页自动生成（${needs.length} 字需重建）`));
+  }, [rows]);
+
   useEffect(() => {(async () => {
     const first = await list();
     const target = char || first[0]?.char;
@@ -116,18 +126,18 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
 
   const approvalReason = () => {
     if (accepted) return '已验收内容按最终形态冻结；修改修桥后重新生成才会失效。';
-    if (!played) return '请先完整播放笔顺。';
+    if (!played) return '请先完整观看一轮自动播放。';
     if (!canApprove) return candidate?.status === 'stale' ? '候选已过期，请重新生成。'
       : candidate?.reasons?.length ? '存在未解决的异常：' + candidate.reasons.map(r => labels[r] || r).join('、')
       : '自动检查未全部通过。';
-    return '完整播放并勾选确认后可验收。';
+    return '完整观看一轮后可验收。';
   };
 
   const review_ = async (decision: 'reviewed_pass' | 'needs_review' | 'skipped') => {
     if (!candidate || !char) return;
     await api('/api/review', {
       char, revision: candidate.revision, decision,
-      confirmed: played && confirmed,
+      confirmed: played,
       reason: reviewReason.trim() || (decision === 'needs_review' ? '人工审查需修复' : ''),
     });
     await load(char);
@@ -151,9 +161,9 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
       e.preventDefault();
       if (key === 'j' || key === 'k') { task(() => navigate(key === 'j' ? -1 : 1)); return; }
       if (key === 'n') { task(() => review_('needs_review')); return; }
-      if (key === ' ' || key === 'y' || key === 'enter') {
-        const event = new CustomEvent('songti:play');
-        window.dispatchEvent(event);
+      if (key === 'y' || key === 'enter') {
+        if (!played || !canApprove) { setMessage(approvalReason()); return; }
+        task(() => review_('reviewed_pass'));
       }
     };
     document.addEventListener('keydown', onKey);
@@ -277,16 +287,13 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
       </div>
     </div>
     </div>
-    <p>快捷键：j 上一个字 · k 下一个字 · Space 播放完整笔顺 · Enter／y 验收通过（需先完整播放）· n 需要修复 · 输入时不触发</p>
+    <p>快捷键：j 上一个字 · k 下一个字 · y／Enter 验收通过（完整循环后可用）· n 需要修复 · 输入时不触发</p>
     <p id="message" role="status">{message}</p>
     <main className="review">
       <section id="player-panel">
         <h2>{char ? `${char} · ${entry?.count} 笔 · ${entry?.tier ? 'GSC ' + entry.tier + ' 级' : '扩展回归字'}` : '选择目标字'}</h2>
-        <StrokePlayer candidate={candidate} onPlayed={ok => {setPlayed(ok); setConfirmed(ok);}}
-                      disabled={busy} listenPlay onAutoRepair={() => task(autoRepair)}/>
-        <button disabled={busy || !char} onClick={() => char && task(() => generate(char))}>自动生成当前字</button>
-        <button disabled={busy} onClick={() => task(() => generateMany([...'一二三八人入儿小国建'], '首批 10 字'))}>生成首批 10 字</button>
-        <button disabled={busy || !rows.length} onClick={() => task(() => generateMany(rows.filter(r => !r.accepted).map(r => r.char), `当前页（跳过 ${rows.filter(r => r.accepted).length} 个已验收字）`))}>自动生成当前页</button>
+        <StrokePlayer candidate={candidate} onPlayed={ok => setPlayed(ok)}
+                      disabled={busy} onAutoRepair={() => task(autoRepair)}/>
         <p className="metrics">{metricsText}</p>
       </section>
       <section id="review-panel">
@@ -297,9 +304,8 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
             <li key={i}>{feature} · 来源 {source} 第 {index + 1} 笔</li>
           ))}
         </ol>
-        <label><input type="checkbox" checked={confirmed} disabled={!played}
-                      onChange={e => setConfirmed(e.target.checked)}/>已逐笔查看并确认完整播放效果</label>
-        <button disabled={busy || !confirmed || !canApprove || accepted} title={approvalReason()}
+        <p>完整观看一轮播放后可验收（自动循环，600ms／笔）。</p>
+        <button disabled={busy || !played || !canApprove || accepted} title={approvalReason()}
                 onClick={() => task(() => review_('reviewed_pass'))}>验收通过</button>
         <p role="status">{approvalReason()}</p>
         <label>修复／跳过原因 <input value={reviewReason} maxLength={2000}

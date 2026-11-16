@@ -1,37 +1,45 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {colors, esc, medianPath, revealMask} from '../shared';
+import {colors, esc, revealMask} from '../shared';
 
 interface Props {
   candidate: any;
   onPlayed?: (completed: boolean) => void;
   disabled?: boolean;
-  listenPlay?: boolean;
   onAutoRepair?: () => void;
 }
 
-// 逐笔动画：完整播放是人工验收前提；揭示走廊随笔画长度自适应，
-// 短笔画的运笔方向必须可见（修复自固定 280 宽走廊的缺陷）。
-export default function StrokePlayer({candidate, onPlayed, disabled, listenPlay, onAutoRepair}: Props) {
-  const [progress, setProgress] = useState(1);
+// 逐笔动画：与修桥区左画布一致的循环播放（600ms／笔），
+// 收尾停顿 900ms 展示完整字形与差异图层；每完成一轮回调 onPlayed(true)
+// 作为人工验收的“完整播放”依据（替代原手动播放/勾选流程）。
+export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepair}: Props) {
+  const [phase, setPhase] = useState(1);
   const [showDifference, setShowDifference] = useState(true);
   const [enlarge, setEnlarge] = useState(true);
   const [difference, setDifference] = useState<{exact: string; enlarged: string} | null>(null);
+  const start = useRef(0);
+  const last = useRef(0);
   const frame = useRef(0);
-  const playing = useRef(false);
 
   useEffect(() => {
-    setProgress(1);
-    setDifference(null);
-    playing.current = false;
-    cancelAnimationFrame(frame.current);
+    start.current = performance.now();
+    last.current = 0;
     onPlayed?.(false);
   }, [candidate?.revision]);
 
   useEffect(() => {
-    if (!listenPlay) return;
-    const play = () => start();
-    window.addEventListener('songti:play', play);
-    return () => {window.removeEventListener('songti:play', play); cancelAnimationFrame(frame.current); playing.current = false;};
+    if (!candidate?.glyph?.strokes?.length || !candidate.glyph.medians?.every(Boolean)) return;
+    const loop = (now: number) => {
+      const n = candidate.glyph.strokes.length;
+      const draw = n * 600, hold = 900;
+      const t = (now - start.current) % (draw + hold);
+      const p = t < draw ? t / draw : 1;
+      if (p < last.current) onPlayed?.(true);
+      last.current = p;
+      setPhase(p);
+      frame.current = requestAnimationFrame(loop);
+    };
+    frame.current = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frame.current);
   });
 
   useEffect(() => {
@@ -57,52 +65,29 @@ export default function StrokePlayer({candidate, onPlayed, disabled, listenPlay,
     return () => {cancelled = true;};
   }, [candidate?.revision, showDifference]);
 
-  const start = () => {
-    const c = candidate;
-    if (!c?.glyph?.medians?.length || !c.glyph.medians.every(Boolean)) return;
-    cancelAnimationFrame(frame.current);
-    playing.current = true;
-    onPlayed?.(false);
-    const started = performance.now();
-    const duration = c.glyph.strokes.length * 450;
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - started) / duration);
-      setProgress(p);
-      if (p < 1) frame.current = requestAnimationFrame(tick);
-      else {
-        playing.current = false;
-        onPlayed?.(true);
-      }
-    };
-    frame.current = requestAnimationFrame(tick);
-  };
-
   const body = useMemo(() => {
     const c = candidate;
     if (!c?.glyph) return '';
     let out = `<path fill="#eee" d="${esc(c.path)}"/>`;
-    const position = progress * c.glyph.strokes.length;
+    const position = phase * c.glyph.strokes.length;
     for (let i = 0; i < c.glyph.strokes.length; i++) {
-      if (progress < 1 && position <= i) continue;
+      if (phase < 1 && position <= i) continue;
       const m = c.glyph.medians[i];
       const p = position - i;
-      const partial = progress < 1 && p < 1 && m;
+      const partial = phase < 1 && p < 1 && m;
       out += partial ? `<defs>${revealMask(m, p)}</defs>` : '';
       out += `<path d="${esc(c.glyph.strokes[i])}" fill="${colors[i % colors.length]}" ${partial ? 'mask="url(#reveal)"' : ''}/>`;
     }
-    if (progress === 1 && showDifference && difference) {
+    if (phase === 1 && showDifference && difference) {
       out += `<image href="${enlarge ? difference.enlarged : difference.exact}" width="1024" height="1024" pointer-events="none"/>`;
     }
     return `<g transform="translate(0 900) scale(1 -1)">${out}</g>`;
-  }, [candidate, progress, showDifference, enlarge, difference]);
+  }, [candidate, phase, showDifference, enlarge, difference]);
 
   const mediansReady = candidate?.glyph?.medians?.length && candidate.glyph.medians.every(Boolean);
   return <>
     <svg className="glyph" viewBox="0 0 1024 1024" aria-label="逐笔动画"
-         dangerouslySetInnerHTML={{__html: body}}/>
-    <button disabled={disabled || !mediansReady} onClick={start}>播放完整笔顺</button>
-    <label>进度 <input type="range" min={0} max={1} step={0.001} value={progress}
-                        onInput={e => {playing.current = false; cancelAnimationFrame(frame.current); setProgress(Number((e.target as HTMLInputElement).value));}}/></label>
+         dangerouslySetInnerHTML={{__html: mediansReady ? body : (candidate ? `<g transform="translate(0 900) scale(1 -1)"><path fill="#eee" d="${esc(candidate.path || '')}"/></g>` : '')}}/>
     <label><input type="checkbox" checked={showDifference} onChange={e => setShowDifference(e.target.checked)}/>显示合成差异：粉红为缺失，青蓝为溢出</label>
     <label><input type="checkbox" checked={enlarge} onChange={e => setEnlarge(e.target.checked)}/>放大差异标记（5×5）</label>
     <button disabled={disabled || !candidate?.geometry || ['stale', 'failed'].includes(candidate.status)
