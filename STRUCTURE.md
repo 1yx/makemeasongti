@@ -14,7 +14,7 @@ makemeasongti/
 │   ├── server.mjs                 # 统一服务：React 前端 + 全部 API，localhost:4410
 │   └── web/                       # Vite+React+TS 前端（src/ 源码，dist/ 产物；node_modules 不入库）
 │       └── src/review|trace|manual # 审查（含内嵌修桥）／描字（iPad）／逐笔轮廓修复
-├── app-old/                       # 旧三服务快照（4400 描字／4402 修桥／4405 审查），不再启动；
+├── app/lib/                       # 旧三服务快照（4400 描字／4402 修桥／4405 审查），不再启动；
 │   │                              # 核心模块仍被统一服务导入
 │   ├── production-core.mjs        # 骨架粗定位、桥迁移、原生拆笔、中线对应与异常原因
 │   ├── bridge-core.mjs            # 拆笔、端点校验和区域合并

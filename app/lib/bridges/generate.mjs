@@ -1,7 +1,7 @@
 // 主生成流程：骨架 → 提取 → 桥搜索恢复 → 井字格精化 → 围栏精化 → 对应匹配 → 输出。
-import {tool} from '../../scripts/upstream-vector-validation/tool.mjs';
+import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {extract,endpointsFor} from '../bridge-core.mjs';
-import {transferBi} from '../../scripts/radical-transfer-validation/run.mjs';
+import {transferBi} from '../../../scripts/radical-transfer-validation/run.mjs';
 import {distance,bounds,fit,cloudCost,resample,strokeOrderRules,defaultReversed} from './shared.mjs';
 import {skeleton} from './skeleton.mjs';
 import {recoverBridge} from './recovery.mjs';

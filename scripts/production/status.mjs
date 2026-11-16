@@ -13,9 +13,9 @@ const catalog=read('data/catalog.json');
 const dir=path.join(root,'data');
 const files=(char,folder)=>path.join(dir,folder,char.codePointAt(0).toString(16)+'.json');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
-const algorithmHash=hash(['../../app-old/production-core.mjs','../../app-old/review-policy.mjs','../../app-old/bridge-core.mjs','../../scripts/technical-validation/geometry.js','../../scripts/production/prepare.py','../../scripts/upstream-vector-validation/tool.mjs','../../scripts/radical-transfer-validation/run.mjs'].map(p=>fs.readFileSync(new URL(p,import.meta.url))).join('\n'));
+const algorithmHash=hash(['../../app/lib/production-core.mjs','../../app/lib/review-policy.mjs','../../app/lib/bridge-core.mjs','../../scripts/technical-validation/geometry.js','../../scripts/production/prepare.py','../../scripts/upstream-vector-validation/tool.mjs','../../scripts/radical-transfer-validation/run.mjs'].map(p=>fs.readFileSync(new URL(p,import.meta.url))).join('\n'));
 const catalogHash=hash(fs.readFileSync(path.join(root,'data/catalog.json')));
-const {canApprove}=await import('../../app-old/review-policy.mjs');
+const {canApprove}=await import('../../app/lib/review-policy.mjs');
 
 function referenceFor(char){
  const file=path.join(root,'vendor/makemeahanzi-medians',char+'.json');

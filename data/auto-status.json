@@ -1,13 +1,13 @@
 {
   "schema": 2,
-  "algorithm_hash": "4da0a098a50071e7e95a5ab9035a8ddbe63aa7aceabfaf952b9451b7a6236379",
+  "algorithm_hash": "87c7fde19de14d654b1c47ba9f74cf851aed57db729c08ab5f4bcabf15205bbf",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-  "generated_at": "2026-11-16T14:28:42.230Z",
+  "generated_at": "2026-11-16T14:43:29.841Z",
   "counts": {
     "statuses": {
-      "machine_pass": 1717,
-      "needs_review": 1,
-      "stale": 6413
+      "machine_pass": 1716,
+      "stale": 6414,
+      "needs_review": 1
     },
     "reviews": {
       "automatic_pass": 1709,
@@ -138,12 +138,14 @@
       "meth": "saved_bridges"
     },
     "八": {
-      "s": "machine_pass",
-      "r": [],
+      "s": "stale",
+      "r": [
+        "candidate_outdated"
+      ],
       "v": "pending",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 2,
       "e": 2,
       "m": [

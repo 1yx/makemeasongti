@@ -1,6 +1,6 @@
 // makemeasongti 统一服务端：React 前端 + 全部 API（生产／修桥／人工修复／描字）。
-// 吸收 app-old 的 production-server.mjs、bridge-server.mjs 与 server.py，
-// 单端口默认 4410；核心算法模块仍位于 app-old/（算法哈希改以本文件计）。
+// 吸收原 production-server.mjs、bridge-server.mjs 与 server.py，
+// 单端口默认 4410；核心算法模块已移至 app/lib/（算法哈希改以本文件计）。
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,10 +8,10 @@ import crypto from 'node:crypto';
 import {execFile, execFileSync} from 'node:child_process';
 import {promisify} from 'node:util';
 import {fileURLToPath} from 'node:url';
-import {generate} from '../app-old/production-core.mjs';
-import {canApprove} from '../app-old/review-policy.mjs';
-import {extract, endpointsFor, validateBridges, mergePieces} from '../app-old/bridge-core.mjs';
-import {validateManual} from '../app-old/manual-core.mjs';
+import {generate} from './lib/production-core.mjs';
+import {canApprove} from './lib/review-policy.mjs';
+import {extract, endpointsFor, validateBridges, mergePieces} from './lib/bridge-core.mjs';
+import {validateManual} from './lib/manual-core.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = process.env.DATA_DIR || path.join(root, 'data');
@@ -38,7 +38,7 @@ if (catalog.source.sha256 !== hash(fs.readFileSync(path.join(root, 'vendor/hanzi
 // 其变更不改变候选内容（React 迁移时的全量重驱动已验证数字一致），
 // 因此不列入。此后服务端功能迭代不再使未验收候选过期。
 const algorithmHash = hash([
-  '../app-old/production-core.mjs', '../app-old/review-policy.mjs', '../app-old/bridge-core.mjs',
+  './lib/production-core.mjs', './lib/review-policy.mjs', './lib/bridge-core.mjs',
   '../scripts/technical-validation/geometry.js', '../scripts/production/prepare.py',
   '../scripts/upstream-vector-validation/tool.mjs', '../scripts/radical-transfer-validation/run.mjs',
 ].map(p => fs.readFileSync(new URL(p, import.meta.url))).join('\n'));
@@ -121,7 +121,7 @@ function checked(metrics, candidate) {
   return reasons;
 }
 
-// ---- 修桥（bridge）状态：来自 app-old/bridge-server.mjs，仅生产字 ----
+// ---- 修桥（bridge）状态：来自原 bridge-server，仅生产字 ----
 const endpoints = new Map();
 function bridgeInput(char) {
   const code = char.codePointAt(0).toString(16);
@@ -175,7 +175,7 @@ function bridgeWrite(input, s) {
   fs.renameSync(temp, p);
 }
 
-// ---- 描字（trace）：来自 app-old/server.py ----
+// ---- 描字（trace）：来自原 server.py ----
 function traceValidate(data) {
   if (!data || typeof data !== 'object') throw Error('未知字符');
   entry(data.char);
@@ -278,8 +278,8 @@ const server = http.createServer(async (req, res) => {
       }
       // 共用模块（批量驱动与浏览器回归仍在使用）
       if (url.pathname === '/geometry.js') { serveFile(res, path.join(root, 'scripts/technical-validation/geometry.js')); return; }
-      if (url.pathname === '/review-policy.mjs') { serveFile(res, path.join(root, 'app-old/review-policy.mjs')); return; }
-      if (url.pathname.startsWith('/scripts/') || url.pathname.startsWith('/app-old/')) {
+      if (url.pathname === '/review-policy.mjs') { serveFile(res, path.join(root, 'app/lib/review-policy.mjs')); return; }
+      if (url.pathname.startsWith('/scripts/') || url.pathname.startsWith('/lib/')) {
         const target = path.join(root, url.pathname);
         if (target.startsWith(root) && fs.existsSync(target) && fs.statSync(target).isFile() && !target.includes('..')) { serveFile(res, target); return; }
         send(res, {error: 'Not found'}, 404); return;

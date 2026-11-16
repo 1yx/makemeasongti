@@ -1,6 +1,6 @@
 // 桥搜索恢复：笔数不符时用参考中线或骨架引导，beam=3，最多 256 次尝试。
 // 找到首个方案后继续搜索 64 次以探索更优桥组合（如井字格）。
-import {tool} from '../../scripts/upstream-vector-validation/tool.mjs';
+import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {endpointsFor,mediansFor} from '../bridge-core.mjs';
 import {distance,bounds,fit,cloudCost,resample,bridgeKey} from './shared.mjs';
 

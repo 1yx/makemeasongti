@@ -1,4 +1,4 @@
-import {tool,fixStrokes} from '../scripts/upstream-vector-validation/tool.mjs';
+import {tool,fixStrokes} from '../../scripts/upstream-vector-validation/tool.mjs';
 export function mediansFor(raw,medianCache=null){
  return raw.map(path=>{if(medianCache?.has(path))return medianCache.get(path);let median;try{median=tool.median_util.findStrokeMedian(path);}catch{median=null;}medianCache?.set(path,median);return median;});
 }

@@ -2,7 +2,7 @@
 // No writes outside this file's report; reads catalog + font-inputs (extracts missing ones via prepare.py).
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
-import {generate} from '../../app-old/production-core.mjs';
+import {generate} from '../../app/lib/production-core.mjs';
 const root=new URL('../../',import.meta.url),here=new URL('./',import.meta.url),read=p=>JSON.parse(fs.readFileSync(new URL(p,root)));
 const catalog=read('data/catalog.json');
 const tier=n=>Object.keys(catalog.characters).filter(c=>catalog.characters[c].tier===n);
@@ -28,6 +28,6 @@ const summary={sample:rows.length,count_correct:rows.filter(r=>r.actual===r.expe
  count_correct_with_reference:rows.filter(r=>r.has_reference&&r.actual===r.expected).length,
  count_correct_without_reference:rows.filter(r=>!r.has_reference&&r.actual===r.expected).length,
  without_reference:rows.filter(r=>!r.has_reference).length,
- errors:rows.filter(r=>r.error).length,algorithm_sha256:await sha('app-old/production-core.mjs'),rows};
+ errors:rows.filter(r=>r.error).length,algorithm_sha256:await sha('app/lib/production-core.mjs'),rows};
 fs.writeFileSync(new URL('probe-baseline.json',here),JSON.stringify(summary));
 console.log(JSON.stringify({...summary,rows:undefined},null,1));

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {fixStrokes} from '../scripts/upstream-vector-validation/tool.mjs';
+import {fixStrokes} from '../../scripts/upstream-vector-validation/tool.mjs';
 import {extract,endpointsFor,validateBridges,mergePieces} from './bridge-core.mjs';
-const input=JSON.parse(fs.readFileSync(new URL('../scripts/upstream-vector-validation/inputs.json',import.meta.url))).find(x=>x.char==='十'&&x.font==='WenJin');
+const input=JSON.parse(fs.readFileSync(new URL('../../scripts/upstream-vector-validation/inputs.json',import.meta.url))).find(x=>x.char==='十'&&x.font==='WenJin');
 const {bridges,endpoints}=endpointsFor(input),before=extract(input,bridges);
 assert.equal(before.raw.length,3);
 assert.throws(()=>validateBridges([[[0,0],[1,1]]],endpoints));
@@ -15,7 +15,7 @@ assert.equal(extract(input,bridges).raw.length,3,'Undo must restore the original
 assert.throws(()=>mergePieces(input,bridges,[0]));
 console.log(JSON.stringify({before:3,after:2,selected:success.selected,removed:success.removed,medians:after.medians.map(m=>m.length),undo:true}));
 // Regression: 珌's slant stroke is separated by another stroke; deleting bridges alone cannot merge it.
-const bi=JSON.parse(fs.readFileSync(new URL('../scripts/upstream-vector-validation/inputs.json',import.meta.url))).find(x=>x.char==='珌'&&x.font==='WenJin');
+const bi=JSON.parse(fs.readFileSync(new URL('../../scripts/upstream-vector-validation/inputs.json',import.meta.url))).find(x=>x.char==='珌'&&x.font==='WenJin');
 const bb=endpointsFor(bi).bridges,original=JSON.stringify(bb),crossingMerge=mergePieces(bi,bb,[9,10]);
 // Regression: unrounded samples made Voronoi.closeCells() fail for region 8.
 const biBefore=extract(bi,bb),median8=biBefore.medians[7];

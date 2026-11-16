@@ -1,7 +1,7 @@
 // Manual repair records: per-stroke contour replacement and hand-drawn medians.
 // Binds to the exact native outline hash; production integration happens later
 // (candidates from here are always human-reviewed, never auto-accepted).
-import {tool} from '../scripts/upstream-vector-validation/tool.mjs';
+import {tool} from '../../scripts/upstream-vector-validation/tool.mjs';
 
 export function validateManual(record,input){
  if(!record||typeof record!=='object')throw Error('无效记录');

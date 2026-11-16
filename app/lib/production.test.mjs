@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {skeleton,generate,recoverBridge,defaultReversed,strokeOrderRules} from './production-core.mjs';
 import {extract,endpointsFor} from './bridge-core.mjs';
-import {transferBi} from '../scripts/radical-transfer-validation/run.mjs';
-const read=file=>JSON.parse(fs.readFileSync(new URL('../'+file,import.meta.url)));
+import {transferBi} from '../../scripts/radical-transfer-validation/run.mjs';
+const read=file=>JSON.parse(fs.readFileSync(new URL('../../'+file,import.meta.url)));
 const catalog=read('data/catalog.json'),template=read('data/components/必.json');
 assert.equal(strokeOrderRules.length,8);
 for(const [feature,points] of [['横',[[10,0],[0,0]]],['提',[[10,10],[0,0]]],['平撇',[[0,10],[10,10]]],['竖',[[0,0],[0,10]]],['撇',[[0,0],[10,10]]],['捺',[[10,0],[0,10]]],['点',[[10,0],[0,10]]]]){

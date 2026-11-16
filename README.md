@@ -35,7 +35,7 @@ node scripts/build/assemble.mjs             # build/ + coverage.json
 node scripts/build/validate.mjs             # build/validation.json
 ```
 
-旧实现（原 4400／4402／4405 三服务）保留在 `app-old/` 供参考：核心算法模块仍由统一服务导入，旧入口不再启动。
+旧实现（原 4400／4402／4405 三服务）保留在 `app/lib/` 供参考：核心算法模块仍由统一服务导入，旧入口不再启动。
 
 ## 质量规则
 
@@ -50,7 +50,7 @@ node scripts/build/validate.mjs             # build/validation.json
 |---|---|
 | `app/server.mjs` | 统一服务：React 前端 + 生产／修桥／人工修复／描字全部 API（:4410）；列表查询走状态索引（毫秒级） |
 | `app/web/` | Vite+React+TS 前端：审查（含内嵌修桥）／描字／逐笔轮廓修复 |
-| `app-old/` | 旧三服务快照（仅供参考；核心算法模块仍被统一服务导入） |
+| `app/lib/` | 旧三服务快照（仅供参考；核心算法模块仍被统一服务导入） |
 | `scripts/production/` | 目录准备、轮廓预提取、无头批量驱动、状态聚合与抽检 |
 | `scripts/*-validation/` | 各阶段验证脚本与报告（字库、迁移、Phase 2、笔数差异、原件核对） |
 | `data/reviewed/` | 已验收三字段（产品数据） |

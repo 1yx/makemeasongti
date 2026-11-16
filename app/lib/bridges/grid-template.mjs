@@ -1,6 +1,6 @@
 // 井字格桥模板：检测竖×横交叉点，在交叉区四角生成围栏桥，
 // 防止 Voronoi 中线被相邻笔画墨迹污染（干/于/土 三字手动修复的共同模式）。
-import {tool} from '../../scripts/upstream-vector-validation/tool.mjs';
+import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {extract,endpointsFor} from '../bridge-core.mjs';
 import {cloudCost,resample,bridgeKey} from './shared.mjs';
 
