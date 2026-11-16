@@ -6,13 +6,14 @@ interface Props {
   onPlayed?: (completed: boolean) => void;
   disabled?: boolean;
   onAutoRepair?: () => void;
+  onForceRegenerate?: () => void;
   title?: string;
 }
 
 // 逐笔动画：与修桥区左画布一致的循环播放（600ms／笔），
 // 收尾停顿 900ms 展示完整字形与差异图层；每完成一轮回调 onPlayed(true)
 // 作为人工验收的“完整播放”依据（替代原手动播放/勾选流程）。
-export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepair, title}: Props) {
+export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepair, onForceRegenerate, title}: Props) {
   const [phase, setPhase] = useState(1);
   const [showDifference, setShowDifference] = useState(true);
   const [enlarge, setEnlarge] = useState(true);
@@ -96,5 +97,6 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
       || candidate.raw?.length !== candidate.expected_count
       || !(candidate.geometry.missing_px || candidate.geometry.overflow_px) || !candidate.bridges.length}
             onClick={onAutoRepair}>算法自动补齐</button>
+    <button disabled={disabled || !candidate} onClick={onForceRegenerate} title="丢弃当前候选，用最新算法强制重新生成并检查">强制重新生成</button>
   </>;
 }

@@ -2,19 +2,19 @@
   "schema": 2,
   "algorithm_hash": "87c7fde19de14d654b1c47ba9f74cf851aed57db729c08ab5f4bcabf15205bbf",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-  "generated_at": "2026-11-16T15:01:16.289Z",
+  "generated_at": "2026-11-16T15:16:20.325Z",
   "counts": {
     "statuses": {
-      "machine_pass": 1718,
+      "machine_pass": 1719,
       "needs_review": 1,
-      "stale": 6412
+      "stale": 6411
     },
     "reviews": {
-      "automatic_pass": 1710,
-      "pending": 6413,
+      "automatic_pass": 1711,
+      "pending": 6412,
       "reviewed_pass": 8
     },
-    "accepted": 1718
+    "accepted": 1719
   },
   "rows": {
     "一": {
@@ -1732,22 +1732,19 @@
       "meth": "native_vector"
     },
     "日": {
-      "s": "stale",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 4,
       "e": 4,
       "m": [
-        2,
-        1
+        1,
+        0
       ],
-      "meth": "native_vector"
+      "meth": "median_guided_correspondence"
     },
     "中": {
       "s": "machine_pass",

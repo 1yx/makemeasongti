@@ -97,6 +97,14 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     setMessage(`${label}已处理 ${chars.length} 字，生成失败 ${failures} 字；合格结果已落盘；异常继续人工审查。`);
   }, [list, load, check, char]);
 
+  const forceRegenerate = async () => {
+    if (!char) return;
+    let c = await api<Candidate>('/api/generate', {char, force: true});
+    if (!c.accepted) c = await check(c);
+    await load(char);
+    setMessage(`已强制重新生成 ${char}`);
+  };
+
   const autoKey = useRef('');
   // 翻页／筛选后自动生成本页需要重建的候选（算法更新后 stale、失败重试、未生成）
   useEffect(() => {
@@ -315,7 +323,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
       <section id="player-panel">
         <h2>{char ? `${char} · ${entry?.count} 笔 · ${entry?.tier ? 'GSC ' + entry.tier + ' 级' : '扩展回归字'}` : '选择目标字'}</h2>
         <StrokePlayer candidate={candidate} onPlayed={ok => setPlayed(ok)}
-                      disabled={busy} onAutoRepair={() => task(autoRepair)} title={metricsText}/>
+                      disabled={busy} onAutoRepair={() => task(autoRepair)} onForceRegenerate={() => task(forceRegenerate)} title={metricsText}/>
       </section>
       <section id="review-panel">
         <h3>笔顺与审查</h3>
