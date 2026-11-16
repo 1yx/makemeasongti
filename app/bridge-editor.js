@@ -35,7 +35,11 @@ function renderStrokes(progress=Number($('progress').value),target=$('strokes'),
  for(let n=0;n<state.order.length;n++){const i=state.order[n],d=state.strokes[i];
   if(progress<1&&position<=n)continue;
   let mask='';
-  if(progress<1&&position<n+1&&state.medians[i]){const points=state.reversed[i]?[...state.medians[i]].reverse():state.medians[i],m=points.map((p,j)=>(j?'L':'M')+p.join(' ')).join('');body+=`<defs><mask id="${maskId}" maskUnits="userSpaceOnUse" x="0" y="-124" width="1024" height="1024"><path d="${m}" fill="none" stroke="white" stroke-width="280" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${1-(position-n)}"/></mask></defs>`;mask=`mask="url(#${maskId})"`;}
+  if(progress<1&&position<n+1&&state.medians[i]){const points=state.reversed[i]?[...state.medians[i]].reverse():state.medians[i],m=points.map((p,j)=>(j?'L':'M')+p.join(' ')).join('');
+   // 短笔画的固定宽走廊首轮笔帽即盖满全笔，运笔方向不可见；宽度随笔画长度自适应。
+   let length=0;for(let j=1;j<points.length;j++)length+=Math.hypot(points[j][0]-points[j-1][0],points[j][1]-points[j-1][1]);
+   const width=Math.max(90,Math.min(280,length*0.9));
+   body+=`<defs><mask id="${maskId}" maskUnits="userSpaceOnUse" x="0" y="-124" width="1024" height="1024"><path d="${m}" fill="none" stroke="white" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${1-(position-n)}"/></mask></defs>`;mask=`mask="url(#${maskId})"`;}}
   body+=path(d,progress<1||!interactive?'black':colors[i%colors.length],interactive?`data-stroke="${i}" role="button" tabindex="0" aria-label="选择区域 ${i+1}" opacity="${selected.size && !selected.has(i) ? 0.35 : 1}" stroke="${selected.has(i)?'#111':'none'}" stroke-width="4" ${mask}`:mask);
  }
  target.innerHTML=interactive?`<g transform="translate(0 900) scale(1 -1)">${body}</g>`:body;

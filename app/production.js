@@ -31,8 +31,11 @@ function differenceOverlay(c){
  const d=differenceCache;return `<image data-difference data-missing="${d.missing}" data-overflow="${d.overflow}" href="${$('enlarge-difference').checked?d.enlarged:d.exact}" width="1024" height="1024" pointer-events="none"/>`;
 }
 function draw(progress=1){drawingProgress=progress;const c=current?.candidate;if(!c){$('drawing').innerHTML='';return;}let body=`<path fill="#eee" d="${esc(c.path)}"/>`;
+ // 走廊宽度随笔画长度自适应：短笔画的固定宽走廊（280）首轮笔帽即盖满全笔，
+ // 运笔方向完全不可见；宽度取笔画长度的 90%（下限 90、上限 280）保证逐步揭示。
+ const corridor=m=>{if(!m||m.length<2)return 280;let length=0;for(let i=1;i<m.length;i++)length+=Math.hypot(m[i][0]-m[i-1][0],m[i][1]-m[i-1][1]);return Math.max(90,Math.min(280,length*0.9));};
  for(let i=0;i<c.glyph.strokes.length;i++){if(progress<1&&progress*c.glyph.strokes.length<=i)continue;const m=c.glyph.medians[i],p=progress*c.glyph.strokes.length-i,partial=progress<1&&p<1&&m;
-  if(partial)body+=`<defs><mask id="reveal" maskUnits="userSpaceOnUse" x="0" y="-124" width="1024" height="1024"><polyline points="${m.map(p=>p.join(',')).join(' ')}" fill="none" stroke="white" stroke-width="280" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${1-p}"/></mask></defs>`;
+  if(partial)body+=`<defs><mask id="reveal" maskUnits="userSpaceOnUse" x="0" y="-124" width="1024" height="1024"><polyline points="${m.map(p=>p.join(',')).join(' ')}" fill="none" stroke="white" stroke-width="${corridor(m)}" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${1-p}"/></mask></defs>`;
   body+=`<path d="${esc(c.glyph.strokes[i])}" fill="${colors[i%colors.length]}" ${partial?'mask="url(#reveal)"':''}/>`;
  }$('drawing').innerHTML=`<g transform="translate(0 900) scale(1 -1)">${body}</g>`+(progress===1&&$('show-difference').checked?differenceOverlay(c):'');
 }
