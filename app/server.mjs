@@ -99,7 +99,7 @@ function summary(char) {
   const saved = read(files(char, 'reviews'));
   const approval = accepted(c);
   const review = approval || (saved && c && c.status !== 'stale' && saved.revision === c.revision ? saved : null);
-  return {status: c?.status || 'not_generated', review: review?.decision || 'pending', accepted: !!approval, reviewable: !approval && review?.decision !== 'needs_review' && review?.decision !== 'skipped' && canApprove(c), reason: review?.reason || '', reasons: c?.reasons || []};
+  return {status: c?.status || 'not_generated', review: review?.decision || 'pending', accepted: !!approval, confirmed: !!review?.confirmed, reviewable: !approval && review?.decision !== 'needs_review' && review?.decision !== 'skipped' && canApprove(c), reason: review?.reason || '', reasons: c?.reasons || []};
 }
 function checked(metrics, candidate) {
   const n = candidate.glyph.strokes.length;
@@ -221,7 +221,7 @@ function rowFor(char) {
   const s = summary(char);
   const c = stored(char);
   return {
-    s: s.status, r: c?.reasons || [], v: s.review, a: s.accepted, ok: canApprove(c),
+    s: s.status, r: c?.reasons || [], v: s.review, a: s.accepted, c: s.confirmed, ok: canApprove(c),
     n: c?.glyph?.strokes?.length ?? null, e: c?.expected_count ?? null,
     m: c?.geometry ? [c.geometry.missing_px, c.geometry.overflow_px] : null,
     meth: c?.method || null,
@@ -293,7 +293,7 @@ const server = http.createServer(async (req, res) => {
         const rows = candidates.map(e => {
           const row = index.rows[e.char] || {};
           return {char: e.char, tier: e.tier, count: e.count,
-            status: row.s || 'not_generated', review: row.v || 'pending', accepted: !!row.a,
+            status: row.s || 'not_generated', review: row.v || 'pending', accepted: !!row.a, confirmed: !!row.c,
             reviewable: !row.a && !['needs_review', 'skipped'].includes(row.v || 'pending') && !!row.ok,
             reasons: row.r || []};
         })
@@ -425,6 +425,14 @@ const server = http.createServer(async (req, res) => {
       }
       if (url.pathname === '/api/review') {
         if (!['reviewed_pass', 'needs_review', 'skipped'].includes(body.decision)) throw Error('审查状态无效');
+        const existingReview = read(files(char, 'reviews'));
+        // 已自动验收的字被人工追认：保持 decision=automatic_pass，仅更新 confirmed
+        if (body.decision === 'reviewed_pass' && existingReview?.decision === 'automatic_pass' && accepted(candidate)) {
+          const confirmed_ = {...existingReview, confirmed: true, confirmed_warnings: candidate.reasons, updated_at: new Date().toISOString()};
+          write(files(char, 'reviews'), confirmed_);
+          updateStatusIndex(char);
+          send(res, confirmed_); return;
+        }
         if (body.decision === 'reviewed_pass' && (!canApprove(candidate) || body.confirmed !== true)) throw Error('须先通过检查并确认完整逐笔播放');
         if (body.decision !== 'reviewed_pass' && (typeof body.reason !== 'string' || !body.reason.trim())) throw Error('请记录修复或跳过原因');
         const review = {char, glyph_sha256: hash(JSON.stringify(candidate.glyph)), confirmed_warnings: body.decision === 'reviewed_pass' ? candidate.reasons : [], revision: candidate.revision, decision: body.decision, reason: String(body.reason || '').slice(0, 2000), confirmed: body.confirmed === true, updated_at: new Date().toISOString()};

@@ -3,7 +3,7 @@ import {api, labels} from '../shared';
 import StrokePlayer from './StrokePlayer';
 import BridgeEditor from './BridgeEditor';
 
-interface Row {char: string; tier: number; count: number; status: string; review: string; accepted: boolean; reviewable: boolean; reasons: string[]}
+interface Row {char: string; tier: number; count: number; status: string; review: string; accepted: boolean; confirmed: boolean; reviewable: boolean; reasons: string[]}
 interface Candidate {
   char: string; status: string; reasons: string[]; method?: string; error?: string;
   expected_count: number; glyph: {char: string; strokes: string[]; medians: (number[][] | null)[]};
@@ -27,6 +27,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
   const [candidate, setCandidate] = useState<Candidate | null>(null);
   const [review, setReview] = useState('pending');
   const [accepted, setAccepted] = useState(false);
+  const [reviewConfirmed, setReviewConfirmed] = useState(false);
   const [reviewable, setReviewable] = useState(false);
   const [reviewReason, setReviewReason] = useState('');
   const [message, setMessage] = useState('加载字库…');
@@ -51,7 +52,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
   const load = useCallback(async (next: string) => {
     const data = await api('/api/character?char=' + encodeURIComponent(next));
     setChar(next); setEntry(data.entry); setModels(data.models); setFallbacks(data.fallbacks);
-    setCandidate(data.candidate); setReview(data.review); setAccepted(data.accepted); setReviewable(data.reviewable);
+    setCandidate(data.candidate); setReview(data.review); setAccepted(data.accepted); setReviewConfirmed(!!data.confirmed); setReviewable(data.reviewable);
     setPlayed(false);
     setReviewReason(data.review === 'automatic_pass' ? '' : (data.reason || ''));
     setMessage(`已加载 ${next}`);
@@ -125,7 +126,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
   }, [candidate]);
 
   const approvalReason = () => {
-    if (accepted) return '已验收 ✓（修改修桥会使验收失效，需重新确认）';
+    if (accepted) return reviewConfirmed ? '已验收 ✓ 已人工确认' : '已自动验收 ✓（观看一轮后可追认）';
     if (!candidate) return '请先生成候选。';
     if (candidate.status === 'stale') return '候选已过期，翻页或重新进入本页会自动重建。';
     if (candidate.status === 'failed') return '生成失败：' + (candidate.error || '未知原因') + '。';
@@ -233,7 +234,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
   })();
 
   const tileClass = (row: Row) => row.accepted
-    ? (row.review === 'reviewed_pass' ? 't-human' : 't-auto')
+    ? (row.review === 'reviewed_pass' ? 't-human' : row.confirmed ? 't-auto-ok' : 't-auto')
     : row.status === 'machine_pass' ? 't-machine'
     : row.status === 'needs_review' || row.review === 'needs_review' ? 't-review'
     : row.status === 'stale' ? 't-stale'
@@ -300,7 +301,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
           else setOffset(offset + 20 >= total ? 0 : offset + 20);
         }}>下一个需修复</button>
         <span className="legend">
-          <i className="t-human"/>人工验收 <i className="t-auto"/>自动验收 <i className="t-machine"/>检查通过 <i className="t-review"/>需修复 <i className="t-stale"/>过期 <i className="t-failed"/>失败 <i className="t-new"/>未生成
+          <i className="t-human"/>人工验收 <i className="t-auto-ok"/>自动+确认 <i className="t-auto"/>自动验收 <i className="t-machine"/>检查通过 <i className="t-review"/>需修复 <i className="t-stale"/>过期 <i className="t-failed"/>失败 <i className="t-new"/>未生成
         </span>
       </div>
     </div>
@@ -321,7 +322,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
             <li key={i}>{feature} · 来源 {source} 第 {index + 1} 笔</li>
           ))}
         </ol>
-        <button disabled={busy || !played || !canApprove || accepted} title={approvalReason()}
+        <button disabled={busy || !played || !canApprove || (accepted && reviewConfirmed)} title={approvalReason()}
                 onClick={() => task(() => review_('reviewed_pass'))}>验收通过</button>
         <p className="approval-reason" role="status">{approvalReason()}</p>
         <label>修复／跳过原因 <input value={reviewReason} maxLength={2000}
