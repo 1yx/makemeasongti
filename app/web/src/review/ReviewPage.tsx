@@ -125,7 +125,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
   }, [candidate]);
 
   const approvalReason = () => {
-    if (accepted) return '已验收内容按最终形态冻结；修改修桥后重新生成才会失效。';
+    if (accepted) return '已验收 ✓（修改修桥会使验收失效，需重新确认）';
     if (!candidate) return '请先生成候选。';
     if (candidate.status === 'stale') return '候选已过期，翻页或重新进入本页会自动重建。';
     if (candidate.status === 'failed') return '生成失败：' + (candidate.error || '未知原因') + '。';
