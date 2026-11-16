@@ -211,14 +211,6 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
       + ((candidate as any)?.reference?.role === 'correspondence' ? '\n笔画对应参考：makemeahanzi medians\n参考 SHA-256：' + (candidate as any).reference.sha256 : '');
   })();
 
-  const download = () => {
-    if (!candidate) return;
-    const url = URL.createObjectURL(new Blob([JSON.stringify(candidate.glyph)], {type: 'application/json'}));
-    const a = document.createElement('a');
-    a.href = url; a.download = char + '.json'; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-
   const tileClass = (row: Row) => row.accepted
     ? (row.review === 'reviewed_pass' ? 't-human' : 't-auto')
     : row.status === 'machine_pass' ? 't-machine'
@@ -311,7 +303,6 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
                                     onChange={e => setReviewReason(e.target.value)}/></label>
         <button disabled={busy} onClick={() => task(() => review_('needs_review'))}>需要修复</button>
         <button disabled={busy} onClick={() => task(() => review_('skipped'))}>跳过</button>
-        <button disabled={busy || !['reviewed_pass', 'automatic_pass'].includes(review)} onClick={download}>导出已审 JSON</button>
         <details><summary>部件树与数据来源</summary><pre className="metrics">{treeText}</pre></details>
       </section>
       {candidate?.path && char ? <BridgeEditor char={char} onSaved={() => task(() => generate(char, true))}/> : null}
