@@ -31,11 +31,13 @@ try{
  assert.equal((await call('/api/generate',{char:'一'})).value.accepted,true,'Accepted candidates skip generation');
  const frozenFile=path.join(dir,'auto/4e00.json'),frozen=JSON.parse(fs.readFileSync(frozenFile));frozen.source.algorithm_hash='old';fs.writeFileSync(frozenFile,JSON.stringify(frozen));
  assert.notEqual((await call('/api/character?char=一')).value.status,'stale','An accepted artifact stays accepted after algorithm changes');
- assert.equal((await call('/api/review',{...body,decision:'reviewed_pass',confirmed:false})).status,400);
+ assert.equal((await call('/api/review',{...body,decision:'reviewed_pass',confirmed:false})).status,400,'Unconfirmed request rejected even for auto-accepted chars');
  assert.equal((await call('/api/review',{...body,decision:'reviewed_pass',confirmed:true})).status,200);
- assert.equal((await call('/api/character?char=一')).value.review,'reviewed_pass');
+ assert.equal((await call('/api/character?char=一')).value.review,'automatic_pass','Human confirmation keeps decision=automatic_pass');
+ assert.equal((await call('/api/character?char=一')).value.confirmed,true,'Human confirmation sets confirmed=true');
  assert.equal((await call('/api/generate',{char:'一'})).value.revision,revision);
- assert.equal((await call('/api/character?char=一')).value.review,'reviewed_pass','Identical regeneration preserves review');
+ assert.equal((await call('/api/character?char=一')).value.review,'automatic_pass','Identical regeneration preserves review');
+ assert.equal((await call('/api/character?char=一')).value.confirmed,true,'Identical regeneration preserves confirmed');
  const warningFile=path.join(dir,'auto/4e00.json'),warningCandidate=JSON.parse(fs.readFileSync(warningFile));
  warningCandidate.status='needs_review';warningCandidate.reasons=['uncertain_stroke_correspondence'];fs.writeFileSync(warningFile,JSON.stringify(warningCandidate));
  assert.equal((await call('/api/review',{...body,decision:'reviewed_pass',confirmed:false})).status,400,'An advisory still requires explicit human confirmation');

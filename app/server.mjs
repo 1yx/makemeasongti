@@ -427,7 +427,7 @@ const server = http.createServer(async (req, res) => {
         if (!['reviewed_pass', 'needs_review', 'skipped'].includes(body.decision)) throw Error('审查状态无效');
         const existingReview = read(files(char, 'reviews'));
         // 已自动验收的字被人工追认：保持 decision=automatic_pass，仅更新 confirmed
-        if (body.decision === 'reviewed_pass' && existingReview?.decision === 'automatic_pass' && accepted(candidate)) {
+        if (body.decision === 'reviewed_pass' && body.confirmed === true && existingReview?.decision === 'automatic_pass' && accepted(candidate) && canApprove(candidate)) {
           const confirmed_ = {...existingReview, confirmed: true, confirmed_warnings: candidate.reasons, updated_at: new Date().toISOString()};
           write(files(char, 'reviews'), confirmed_);
           updateStatusIndex(char);

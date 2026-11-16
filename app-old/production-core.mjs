@@ -119,6 +119,66 @@ export function recoverBridge(input,bridges,reference,count,preserved=[],skeleto
  return best?{...best,attempts,resolved:true}:{attempts,resolved:false,reason:attempts>=256?'search_budget_exhausted':'no_reliable_bridge_candidate'};
 }
 
+// 井字格桥模板：检测竖×横交叉点，在交叉区四角生成围栏桥，
+// 防止 Voronoi 中线被相邻笔画墨迹污染（干/于/土 三字手动修复的共同模式）。
+function findCrossings(medians,sequence,guide){
+ // 用骨架 guide 检测交叉并直接返回骨架坐标（findBoxCorners 的左右分组+上下排序不依赖精确 y）
+ const crossings=[];
+ const lines=guide.length===sequence.length?guide:medians;
+ for(let i=0;i<lines.length;i++){
+  for(let j=0;j<lines.length;j++){
+   if(i===j||!lines[i]||!lines[j])continue;
+   const vFeat=sequence[i]?.[0]||'',hFeat=sequence[j]?.[0]||'';
+   if(!vFeat.startsWith('竖')||hFeat!=='横')continue;
+   const v=lines[i],h=lines[j];
+   const vxs=v.map(p=>p[0]),vys=v.map(p=>p[1]),hxs=h.map(p=>p[0]),hys=h.map(p=>p[1]);
+   const vxc=(Math.min(...vxs)+Math.max(...vxs))/2,hyc=(Math.min(...hys)+Math.max(...hys))/2;
+   if(vxc>=Math.min(...hxs)+10&&vxc<=Math.max(...hxs)-10&&hyc>=Math.min(...vys)+10&&hyc<=Math.max(...vys)-10)
+    crossings.push({x:vxc,y:hyc});
+  }
+ }
+ return crossings;
+}
+function findBoxCorners(endpoints,cx,cy){
+ // 宽半径搜索，按左右分组后在组内按 y 排序取上下——不依赖交叉 y 的精确度
+ const near=endpoints.filter(e=>e.corner&&Math.abs(e.point[0]-cx)<90&&Math.abs(e.point[1]-cy)<100);
+ if(near.length<4)return null;
+ const left=near.filter(e=>e.point[0]<cx).sort((a,b)=>b.point[1]-a.point[1]);
+ const right=near.filter(e=>e.point[0]>cx).sort((a,b)=>b.point[1]-a.point[1]);
+ if(left.length<2||right.length<2)return null;
+ const TL=left[0].point,BL=left.at(-1).point,TR=right[0].point,BR=right.at(-1).point;
+ if(TL[1]-BL[1]<10||TR[1]-BR[1]<10)return null;
+ if(Math.abs(TL[1]-TR[1])>30||Math.abs(BL[1]-BR[1])>30)return null;
+ return [[TL,BL],[TR,BR],[TL,TR],[BL,BR]];
+}
+function refineCrossingBridges(input,bridges,entry,result,guide){
+ if(result.raw.length!==entry.count||result.medians.some(m=>!m))return null;
+ const hasVert=entry.sequence.some(([f])=>f.startsWith('竖'));
+ const hasHoriz=entry.sequence.some(([f])=>f==='横');
+ if(!hasVert||!hasHoriz)return null;
+ if(!guide||guide.length!==entry.count)return null;
+ const crossings=findCrossings(result.medians,entry.sequence,guide);
+ if(!crossings.length)return null;
+ const {endpoints}=endpointsFor(input);
+ const key=b=>b.map(p=>p.join(',')).sort().join('|');
+ const existing=new Set(bridges.map(key));
+ const grid=[];
+ for(const c of crossings){
+  const box=findBoxCorners(endpoints,c.x,c.y);
+  if(box)for(const b of box)if(!existing.has(key(b))){grid.push(b);existing.add(key(b));}
+ }
+ if(!grid.length)return null;
+ const combined=[...bridges,...grid];
+ try{
+  const refined=extract({...input,preserve_bridges:[]},combined);
+  if(refined.raw.length!==entry.count||refined.medians.some(m=>!m))return null;
+  const cost=guide.map(a=>refined.medians.map(b=>cloudCost(a,resample(b))));
+  const order=[...new tool.Hungarian(cost.map(r=>r.map(v=>-v))).x_match];
+  const scores=order.map((j,i)=>cost[i][j]);
+  return {bridges:combined,result:refined,order,scores};
+ }catch{return null;}
+}
+
 export function generate(input,entry,models,draft=null,template=null,reference=null){
  input={...input,cap_precision:draft?.cap_precision||'native',cut_style:draft?.cut_style||'straight'};
  if(!['straight','rounded'].includes(input.cut_style))throw Error('切口样式无效');
@@ -153,6 +213,11 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    }
    if(recovery){bridges=recovery.bridges;preserve_bridges=recovery.preserve_bridges;result=extract({...input,preserve_bridges},bridges);preserve_bridges=result.preserve_bridges;}
   }
+ }
+ // 井字格桥精化：竖×横交叉区加围栏桥，改善中线隔离
+ if(!draft&&result.raw.length===entry.count){
+  const refined=refineCrossingBridges(input,bridges,entry,result,guide);
+  if(refined){bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;}
  }
  const n=result.raw.length;
  let order=Array.from({length:n},(_,i)=>i),reversed=Array(n).fill(false),scores=[];
