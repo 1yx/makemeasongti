@@ -2,7 +2,7 @@
   "schema": 2,
   "algorithm_hash": "98b143a95a277eab669f49dec3d1ef216becbe93a8dcd910f5535170f2bbe448",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-  "generated_at": "2026-11-16T16:33:34.111Z",
+  "generated_at": "2026-11-16T16:40:47.347Z",
   "counts": {
     "statuses": {
       "machine_pass": 1725,
@@ -6939,7 +6939,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": true,
+      "c": false,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -6947,7 +6947,7 @@
         1,
         3
       ],
-      "meth": "saved_bridges"
+      "meth": "median_guided_bridge"
     },
     "吕": {
       "s": "stale",
