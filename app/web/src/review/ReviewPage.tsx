@@ -280,7 +280,6 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     <p>快捷键：j 上一个字 · k 下一个字 · Space 播放完整笔顺 · Enter／y 验收通过（需先完整播放）· n 需要修复 · 输入时不触发</p>
     <p id="message" role="status">{message}</p>
     <main className="review">
-      <div className="col" id="col-player">
       <section id="player-panel">
         <h2>{char ? `${char} · ${entry?.count} 笔 · ${entry?.tier ? 'GSC ' + entry.tier + ' 级' : '扩展回归字'}` : '选择目标字'}</h2>
         <StrokePlayer candidate={candidate} onPlayed={ok => {setPlayed(ok); setConfirmed(ok);}}
@@ -310,7 +309,6 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
         <button disabled={busy || !['reviewed_pass', 'automatic_pass'].includes(review)} onClick={download}>导出已审 JSON</button>
         <details><summary>部件树与数据来源</summary><pre className="metrics">{treeText}</pre></details>
       </section>
-      </div>
       {candidate?.path && char ? <BridgeEditor char={char} onSaved={() => task(() => generate(char, true))}/> : null}
     </main>
   </>;

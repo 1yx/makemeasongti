@@ -181,7 +181,6 @@ export default function BridgeEditor({char, onSaved}: Props) {
   ].join('\n');
 
   return <>
-    <div className="col" id="col-bridge">
     <section className="bridge-panel" id="bridge-panel">
       <h3>切分桥 · {state.char}</h3>
       <div className="bridge-scroll">
@@ -193,6 +192,9 @@ export default function BridgeEditor({char, onSaved}: Props) {
                           onInput={e => setZoom(Number((e.target as HTMLInputElement).value))}/></label>
       <label><input type="checkbox" checked={showAllPoints} onChange={e => setShowAllPoints(e.target.checked)}/>显示所有端点</label>
       <button onClick={() => setEndpoint(null)} disabled={!endpoint}>取消端点</button>
+    </section>
+    <section className="bridge-panel" id="bridge-tools-panel">
+      <h3>切分桥操作</h3>
       <p className="bridge-status">{status}{endpoint ? ' · 请再选一个端点' : ''} · 已选 {selected.size} 块</p>
       <p className="bridge-hint">点击红线删桥；依次选两个端点加桥。修改自动保存为草稿；“保存修桥”后左侧候选同步更新。</p>
       <div className="bridge-tools">
@@ -202,8 +204,6 @@ export default function BridgeEditor({char, onSaved}: Props) {
         <span className="saved-hint">{saved}</span>
       </div>
     </section>
-    </div>
-    <div className="col" id="col-strokes">
     <section className="bridge-panel" id="strokes-panel">
       <h3>笔画区域与笔顺</h3>
       <svg className="glyph" viewBox="0 0 1024 1024" aria-label="笔画区域选择区"
@@ -257,6 +257,5 @@ export default function BridgeEditor({char, onSaved}: Props) {
       <button disabled={busy} onClick={() => task(() => edit({order: undefined, reversed: undefined}))}>恢复提取的笔顺与方向</button>
       <pre className="metrics">{logText}</pre>
     </section>
-    </div>
   </>;
 }
