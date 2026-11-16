@@ -45,7 +45,7 @@ details{margin:12px 0}
 #order li.drop-after{border-bottom:3px solid #369}
 .bridge-scroll{width:400px;height:400px;max-width:100%;overflow:auto;background:#fafafa;border:1px solid #ccc}
 .bridge-scroll svg{min-width:400px}
-.order-band{grid-column:1 / -1}
+.order-band{grid-column:3}
 .order-band #order{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
 .order-band #order li{flex:0 1 260px;margin:0}
 canvas.trace{width:100%;max-width:680px;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;background:#fafafa;border:1px solid #ccc}
@@ -53,5 +53,5 @@ canvas.trace{width:100%;max-width:680px;height:auto;display:block;touch-action:n
 .manual-cards .card.selected{outline:2px solid #369}
 .manual-cards textarea{width:100%;height:52px;font:11px/1.4 monospace}
 .manual-cards .pts{font:11px/1.4 monospace;color:#666;white-space:nowrap;overflow-x:auto}
-@media(max-width:1500px){main.review{grid-template-columns:250px minmax(400px,1fr)}main.review>.bridge-panel{grid-column:2}}
-@media(max-width:950px){main.review{grid-template-columns:1fr}main.review>.bridge-panel{grid-column:1}}
+@media(max-width:1500px){main.review{grid-template-columns:minmax(400px,1fr) minmax(400px,1fr)}.order-band{grid-column:auto}}
+@media(max-width:950px){main.review{grid-template-columns:1fr}.order-band{grid-column:auto}}
