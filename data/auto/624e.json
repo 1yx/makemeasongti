@@ -669,12 +669,9 @@
     "score": 62.75938129341017,
     "attempts": 26
   },
-  "reasons": [
-    "uncertain_stroke_correspondence",
-    "composite_difference"
-  ],
+  "reasons": [],
   "review": "pending",
-  "status": "needs_review",
+  "status": "awaiting_geometry",
   "method": "median_guided_bridge",
   "glyph": {
     "char": "扎",
@@ -834,56 +831,7 @@
       "classifier_sha256": "b799af2e94b3af9cab47abd7153ebcdc866394ba7e477033763c2daaf91fd782"
     },
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-    "algorithm_hash": "6857042feff073da2cbe753989145401f283d8e1c60d4d94d036619167fcc5ac"
+    "algorithm_hash": "636377ead8bc4fca91e50749e1eaadf0efdcfe0a6031cf9b79a53b7e544b4692"
   },
-  "revision": "b852fbe19daec5c49e1c31fe7ad47d967df375d6300c64d4ffadcafeb68c091d",
-  "geometry": {
-    "ink_px": 188621,
-    "missing_px": 1,
-    "overflow_px": 3,
-    "missing_ratio": 0.000005301636615223119,
-    "overflow_ratio": 0.00001590490984566936,
-    "empty_strokes": [],
-    "fragmented_strokes": [],
-    "strokes": [
-      {
-        "stroke": 1,
-        "area_px": 8291,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 5
-      },
-      {
-        "stroke": 2,
-        "area_px": 86306,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 13
-      },
-      {
-        "stroke": 3,
-        "area_px": 5673,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 3
-      },
-      {
-        "stroke": 4,
-        "area_px": 88353,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 12
-      }
-    ]
-  },
-  "geometry_policy": {
-    "size": 1024,
-    "missing_max": 2,
-    "overflow_max": 2,
-    "scope": "pilot_screening"
-  }
+  "revision": "50066a0a8c3b018aad4894bbb52249022a9d055ad87fb04fb612d6b58a080ce4"
 }

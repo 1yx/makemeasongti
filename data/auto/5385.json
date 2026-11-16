@@ -645,11 +645,9 @@
     "score": 55.278527457149394,
     "attempts": 14
   },
-  "reasons": [
-    "composite_difference"
-  ],
+  "reasons": [],
   "review": "pending",
-  "status": "needs_review",
+  "status": "awaiting_geometry",
   "method": "median_guided_bridge",
   "glyph": {
     "char": "厅",
@@ -785,56 +783,7 @@
       "classifier_sha256": "b799af2e94b3af9cab47abd7153ebcdc866394ba7e477033763c2daaf91fd782"
     },
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-    "algorithm_hash": "6857042feff073da2cbe753989145401f283d8e1c60d4d94d036619167fcc5ac"
+    "algorithm_hash": "636377ead8bc4fca91e50749e1eaadf0efdcfe0a6031cf9b79a53b7e544b4692"
   },
-  "revision": "e125c24b34e9fba3476e10df7a49642b7ed4fc3281d9ff1dfaca059dd0990b5b",
-  "geometry": {
-    "ink_px": 150903,
-    "missing_px": 5,
-    "overflow_px": 0,
-    "missing_ratio": 0.000033133867451276645,
-    "overflow_ratio": 0,
-    "empty_strokes": [],
-    "fragmented_strokes": [],
-    "strokes": [
-      {
-        "stroke": 1,
-        "area_px": 26407,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 6
-      },
-      {
-        "stroke": 2,
-        "area_px": 53288,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 9
-      },
-      {
-        "stroke": 3,
-        "area_px": 25433,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 5
-      },
-      {
-        "stroke": 4,
-        "area_px": 45770,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 7
-      }
-    ]
-  },
-  "geometry_policy": {
-    "size": 1024,
-    "missing_max": 2,
-    "overflow_max": 2,
-    "scope": "pilot_screening"
-  }
+  "revision": "51f01201efbdd8a38dffa13a8060145afd7b2b41ad693f84eb16871343b5d01a"
 }

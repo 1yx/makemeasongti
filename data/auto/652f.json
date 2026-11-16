@@ -785,12 +785,9 @@
     "score": 90.57581048341213,
     "attempts": 166
   },
-  "reasons": [
-    "uncertain_stroke_correspondence",
-    "composite_difference"
-  ],
+  "reasons": [],
   "review": "pending",
-  "status": "needs_review",
+  "status": "awaiting_geometry",
   "method": "median_guided_bridge",
   "glyph": {
     "char": "支",
@@ -966,56 +963,7 @@
       "classifier_sha256": "b799af2e94b3af9cab47abd7153ebcdc866394ba7e477033763c2daaf91fd782"
     },
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-    "algorithm_hash": "6857042feff073da2cbe753989145401f283d8e1c60d4d94d036619167fcc5ac"
+    "algorithm_hash": "636377ead8bc4fca91e50749e1eaadf0efdcfe0a6031cf9b79a53b7e544b4692"
   },
-  "revision": "5066f4d030068eb75157808d05a097d65140339e8d8937270384dbec37e1bd4c",
-  "geometry": {
-    "ink_px": 168746,
-    "missing_px": 0,
-    "overflow_px": 4,
-    "missing_ratio": 0,
-    "overflow_ratio": 0.000023704265582591586,
-    "empty_strokes": [],
-    "fragmented_strokes": [],
-    "strokes": [
-      {
-        "stroke": 1,
-        "area_px": 43291,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 8
-      },
-      {
-        "stroke": 2,
-        "area_px": 12170,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 4
-      },
-      {
-        "stroke": 3,
-        "area_px": 69019,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 13
-      },
-      {
-        "stroke": 4,
-        "area_px": 47553,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 12
-      }
-    ]
-  },
-  "geometry_policy": {
-    "size": 1024,
-    "missing_max": 2,
-    "overflow_max": 2,
-    "scope": "pilot_screening"
-  }
+  "revision": "6729892caf4373b7110ebfa8c8243df6803fa502f003e840cb00218481268542"
 }

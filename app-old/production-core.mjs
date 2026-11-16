@@ -75,7 +75,7 @@ export function recoverBridge(input,bridges,reference,count,preserved=[],skeleto
  const local=options.sort((a,b)=>a.length-b.length).slice(0,64).map(x=>x.bridge);
  const signature=bs=>bs.map(key).sort().join(';'),seen=new Set([signature(bridges)]);
  const medianCache=new Map();
- let attempts=0,best=null,frontier=[{bridges,preserve_bridges:preserved,n:tool.stroke_extractor.getStrokes(input.path,bridges).strokes.length}];
+ let attempts=0,best=null,frontier=[{bridges,preserve_bridges:preserved,n:tool.stroke_extractor.getStrokes(input.path,bridges).strokes.length}],foundAt=0;
  // ponytail: greedy count-reducing edits, at most 256 trials; uncertain correspondence stays in review.
  while(frontier.length&&attempts<256){
   const next=[];
@@ -110,7 +110,10 @@ export function recoverBridge(input,bridges,reference,count,preserved=[],skeleto
     }catch{}
    }
   }
-  if(best)break;
+  if(best){
+   if(!foundAt)foundAt=attempts;
+   if(attempts-foundAt>=64)break;  // 找到首个方案后继续搜索 64 次，看能否找到更优桥（并字格）
+  }
   frontier=next.sort((a,b)=>Math.abs(a.n-count)-Math.abs(b.n-count)||a.score-b.score).slice(0,3);
  }
  return best?{...best,attempts,resolved:true}:{attempts,resolved:false,reason:attempts>=256?'search_budget_exhausted':'no_reliable_bridge_candidate'};
