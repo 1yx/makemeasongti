@@ -50,12 +50,20 @@ export function apply(input,bridges,entry,result,guide){
  }
  if(!grid.length)return null;
  const combined=[...bridges,...grid];
+ // 清除与井字格墙共享两端点的斜桥（x 和 y 都不等，如 才 的对角线桥），保留正向墙
+ const gridEndpts=new Set(grid.flat().map(p=>p.join(',')));
+ const isGridBridge=b=>grid.some(g=>key(g)===key(b));
+ const isDiagonal=b=>{
+  const dx=Math.abs(b[0][0]-b[1][0]),dy=Math.abs(b[0][1]-b[1][1]);
+  return dx>10&&dy>10;  // x 和 y 都不等 = 斜桥
+ };
+ const cleaned=combined.filter(b=>isGridBridge(b)||!isDiagonal(b)||!b.every(p=>gridEndpts.has(p.join(','))));
  try{
-  const refined=extract({...input,preserve_bridges:[]},combined);
+  const refined=extract({...input,preserve_bridges:[]},cleaned);
   if(refined.raw.length!==entry.count||refined.medians.some(m=>!m))return null;
   const cost=guide.map(a=>refined.medians.map(b=>cloudCost(a,resample(b))));
   const order=[...new tool.Hungarian(cost.map(r=>r.map(v=>-v))).x_match];
   const scores=order.map((j,i)=>cost[i][j]);
-  return {bridges:combined,result:refined,order,scores};
+  return {bridges:cleaned,result:refined,order,scores};
  }catch{return null;}
 }
