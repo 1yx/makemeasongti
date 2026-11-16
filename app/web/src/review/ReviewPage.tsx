@@ -293,8 +293,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
       <section id="player-panel">
         <h2>{char ? `${char} · ${entry?.count} 笔 · ${entry?.tier ? 'GSC ' + entry.tier + ' 级' : '扩展回归字'}` : '选择目标字'}</h2>
         <StrokePlayer candidate={candidate} onPlayed={ok => setPlayed(ok)}
-                      disabled={busy} onAutoRepair={() => task(autoRepair)}/>
-        <p className="metrics">{metricsText}</p>
+                      disabled={busy} onAutoRepair={() => task(autoRepair)} title={metricsText}/>
       </section>
       <section id="review-panel">
         <h3>笔顺与审查</h3>

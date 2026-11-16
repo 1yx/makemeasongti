@@ -6,12 +6,13 @@ interface Props {
   onPlayed?: (completed: boolean) => void;
   disabled?: boolean;
   onAutoRepair?: () => void;
+  title?: string;
 }
 
 // 逐笔动画：与修桥区左画布一致的循环播放（600ms／笔），
 // 收尾停顿 900ms 展示完整字形与差异图层；每完成一轮回调 onPlayed(true)
 // 作为人工验收的“完整播放”依据（替代原手动播放/勾选流程）。
-export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepair}: Props) {
+export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepair, title}: Props) {
   const [phase, setPhase] = useState(1);
   const [showDifference, setShowDifference] = useState(true);
   const [enlarge, setEnlarge] = useState(true);
@@ -85,9 +86,10 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
   }, [candidate, phase, showDifference, enlarge, difference]);
 
   const mediansReady = candidate?.glyph?.medians?.length && candidate.glyph.medians.every(Boolean);
+  const titleTag = title ? `<title>${esc(title)}</title>` : '';
   return <>
     <svg className="glyph" viewBox="0 0 1024 1024" aria-label="逐笔动画"
-         dangerouslySetInnerHTML={{__html: mediansReady ? body : (candidate ? `<g transform="translate(0 900) scale(1 -1)"><path fill="#eee" d="${esc(candidate.path || '')}"/></g>` : '')}}/>
+         dangerouslySetInnerHTML={{__html: (mediansReady ? body : (candidate ? `<g transform="translate(0 900) scale(1 -1)"><path fill="#eee" d="${esc(candidate.path || '')}"/></g>` : '')) + titleTag}}/>
     <label><input type="checkbox" checked={showDifference} onChange={e => setShowDifference(e.target.checked)}/>显示合成差异：粉红为缺失，青蓝为溢出</label>
     <label><input type="checkbox" checked={enlarge} onChange={e => setEnlarge(e.target.checked)}/>放大差异标记（5×5）</label>
     <button disabled={disabled || !candidate?.geometry || ['stale', 'failed'].includes(candidate.status)
