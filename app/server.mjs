@@ -288,7 +288,7 @@ const server = http.createServer(async (req, res) => {
         const q = url.searchParams.get('q') || '', component = url.searchParams.get('component') || '', filter = url.searchParams.get('status') || '', batch = url.searchParams.get('batch') || '';
         if (batch && batch !== 'bi31') throw Error('未知回归组');
         const index = loadStatusIndex();
-        const candidates = Object.values(catalog.characters).filter(e => (e.tier || component || batch) && (!batch || biTargetSet.has(e.char)) && (!q || e.char.includes(q) || e.components.some(c => catalog.models[c]?.name?.includes(q))) && (!component || e.components.includes(component)));
+        const candidates = Object.values(catalog.characters).filter(e => (e.tier || component || batch) && (!batch || biTargetSet.has(e.char)) && (!q || q.includes(e.char) || e.char.includes(q) || e.components.some(c => catalog.models[c]?.name?.includes(q))) && (!component || e.components.includes(component)));
         if (batch) candidates.sort((a, b) => biTargets.indexOf(a.char) - biTargets.indexOf(b.char));
         const rows = candidates.map(e => {
           const row = index.rows[e.char] || {};

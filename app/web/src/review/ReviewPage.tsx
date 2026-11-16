@@ -13,9 +13,7 @@ interface Candidate {
 
 export default function ReviewPage({initialChar}: {initialChar?: string}) {
   const [q, setQ] = useState('');
-  const [component, setComponent] = useState('');
   const [status, setStatus] = useState('');
-  const [batch, setBatch] = useState('');
   const [offset, setOffset] = useState(0);
   const [rows, setRows] = useState<Row[]>([]);
   const [total, setTotal] = useState(0);
@@ -42,12 +40,11 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
   }, [busy]);
 
   const list = useCallback(async () => {
-    const params = new URLSearchParams({q, component, status, offset: String(offset)});
-    if (batch) params.set('batch', batch);
+    const params = new URLSearchParams({q, status, offset: String(offset)});
     const data = await api('/api/catalog?' + params);
     setRows(data.rows); setTotal(data.total); setGscCount(data.gsc_count);
     return data.rows as Row[];
-  }, [q, component, status, batch, offset]);
+  }, [q, status, offset]);
 
   const load = useCallback(async (next: string) => {
     const data = await api('/api/character?char=' + encodeURIComponent(next));
@@ -109,7 +106,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
   // 翻页／筛选后自动生成本页需要重建的候选（算法更新后 stale、失败重试、未生成）
   useEffect(() => {
     if (!rows.length) return;
-    const key = `${batch}|${q}|${component}|${status}|${offset}`;
+    const key = `${q}|${status}|${offset}`;
     if (autoKey.current === key) return;
     autoKey.current = key;
     // 跳过当前正在查看的字（不干扰用户编辑）
@@ -281,8 +278,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
   return <>
     <div className="queuebar">
     <form onSubmit={e => {e.preventDefault(); setOffset(0); task(list);}}>
-      <input value={q} onChange={e => setQ(e.target.value)} placeholder="查找单字" maxLength={20}/>
-      <input value={component} onChange={e => setComponent(e.target.value)} placeholder="包含部件，如 必" maxLength={4}/>
+      <input value={q} onChange={e => setQ(e.target.value)} placeholder="查找多字，如 一二三" maxLength={50}/>
       <select value={status} onChange={e => setStatus(e.target.value)} aria-label="自动状态">
         <option value="">全部状态</option>
         <option value="not_generated">尚未生成</option>
@@ -291,10 +287,6 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
         <option value="reviewable">待效果确认</option>
         <option value="failed">生成失败</option>
         <option value="stale">需要重新生成</option>
-      </select>
-      <select value={batch} onChange={e => setBatch(e.target.value)} aria-label="回归组">
-        <option value="">目标字集</option>
-        <option value="bi31">必部件回归 31 字</option>
       </select>
       <button disabled={busy}>查询</button>
     </form>
@@ -309,7 +301,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
         ))}
       </div>
       <div className="queue-meta">
-        <span>{batch === 'bi31' ? '必部件回归 31 字' : `GSC ${gscCount} 字`} · 当前筛选 {total} 字</span>
+        <span>GSC {gscCount} 字 · 当前筛选 {total} 字</span>
         <button disabled={busy || offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))}>上一页</button>
         <button disabled={busy || offset + 20 >= total} onClick={() => setOffset(offset + 20)}>下一页</button>
         <button disabled={busy} onClick={() => {

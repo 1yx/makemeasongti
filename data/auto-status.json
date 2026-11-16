@@ -2,19 +2,19 @@
   "schema": 2,
   "algorithm_hash": "87c7fde19de14d654b1c47ba9f74cf851aed57db729c08ab5f4bcabf15205bbf",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-  "generated_at": "2026-11-16T15:30:45.775Z",
+  "generated_at": "2026-11-16T15:37:51.812Z",
   "counts": {
     "statuses": {
-      "machine_pass": 1721,
-      "needs_review": 3,
+      "machine_pass": 1722,
+      "needs_review": 2,
       "stale": 6407
     },
     "reviews": {
-      "automatic_pass": 1713,
+      "automatic_pass": 1714,
       "reviewed_pass": 9,
-      "pending": 6409
+      "pending": 6408
     },
-    "accepted": 1722
+    "accepted": 1723
   },
   "rows": {
     "一": {
@@ -440,21 +440,19 @@
       "meth": "median_guided_bridge"
     },
     "才": {
-      "s": "needs_review",
-      "r": [
-        "composite_difference"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 3,
       "e": 3,
       "m": [
-        1797,
+        1,
         1
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "下": {
       "s": "machine_pass",
