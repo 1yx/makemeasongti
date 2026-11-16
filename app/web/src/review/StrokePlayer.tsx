@@ -81,7 +81,7 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
       out += `<path d="${esc(c.glyph.strokes[i])}" fill="${colors[i % colors.length]}" ${partial ? 'mask="url(#reveal)"' : ''}/>`;
     }
     if (showDifference && difference) {
-      out += `<image href="${enlarge ? difference.enlarged : difference.exact}" width="1024" height="1024" pointer-events="none" opacity="${phase >= 1 ? 1 : 0.15}"/>`;
+      out += `<image href="${enlarge ? difference.enlarged : difference.exact}" width="1024" height="1024" pointer-events="none" opacity="1"/>`;
     }
     return `<g transform="translate(0 900) scale(1 -1)">${out}</g>`;
   }, [candidate, phase, showDifference, enlarge, difference]);
