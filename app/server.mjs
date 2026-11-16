@@ -390,7 +390,7 @@ const server = http.createServer(async (req, res) => {
       const char = entry(body.char || String.fromCodePoint(parseInt((body.id || '').replace('production-', ''), 16) || NaN)).char;
       const candidate = stored(char);
       if (!candidate || (body.revision !== undefined && body.revision !== candidate.revision)) throw Error('候选已变化，请重新加载后检查');
-      if (candidate.status === 'stale') throw Error('候选来源或算法已变化，请重新生成');
+      if (candidate.status === 'stale' && url.pathname !== '/api/edit') throw Error('候选来源或算法已变化，请重新生成');
       if (url.pathname === '/api/repair') {
         if (!candidate.geometry || candidate.raw?.length !== entry(char).count || !candidate.bridges.length) throw Error('当前候选无法通过恢复原生切口补齐，请先修桥');
         const result = extract({...candidate, preserve_bridges: candidate.bridges}, candidate.bridges);
