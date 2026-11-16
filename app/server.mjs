@@ -472,8 +472,28 @@ const server = http.createServer(async (req, res) => {
             throw e;
           }
         }
-        const result = bridgeState(input, {...saved, reference: bridgeRead(input)?.reference || null});
+        const prevBridges = bridgeRead(input) || {};  // 先读旧值
+        const result = bridgeState(input, {...saved, reference: prevBridges.reference || null});
         bridgeWrite(input, result);
+        // 操作日志
+        const key = b => b.map(p => p.join(',')).sort().join('|');
+        const prevKeys = new Set((prevBridges.bridges || []).map(key));
+        const nextKeys = new Set(body.bridges.map(key));
+        const added = body.bridges.filter(b => !prevKeys.has(key(b)));
+        const removed = (prevBridges.bridges || []).filter(b => !nextKeys.has(key(b)));
+        const logEntry = {
+          ts: new Date().toISOString(),
+          char: input.char,
+          action: body.action || 'edit',
+          added: added.map(b => b.map(p => p.map(x => +x.toFixed(2)))),
+          removed: removed.map(b => b.map(p => p.map(x => +x.toFixed(2)))),
+          order_changed: body.order !== undefined,
+          reversed_changed: body.reversed !== undefined,
+          selected: body.selected || null,
+          bridge_count: body.bridges.length,
+        };
+        const logFile = path.join(dir, 'bridges', `wenjin-${input.char.codePointAt(0).toString(16)}-log.jsonl`);
+        fs.appendFileSync(logFile, JSON.stringify(logEntry) + '\n');
         send(res, result); return;
       }
       send(res, {error: 'Not found'}, 404); return;

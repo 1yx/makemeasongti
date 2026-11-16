@@ -6,16 +6,6 @@
   "bridges": [
     [
       [
-        608.256,
-        568.32
-      ],
-      [
-        543.744,
-        568.32
-      ]
-    ],
-    [
-      [
         543.744,
         568.32
       ],
@@ -76,16 +66,6 @@
     ]
   ],
   "preserve_bridges": [
-    [
-      [
-        608.256,
-        568.32
-      ],
-      [
-        543.744,
-        568.32
-      ]
-    ],
     [
       [
         543.744,
@@ -149,20 +129,22 @@
   ],
   "auto_recovery": true,
   "order": [
-    2,
     0,
+    1,
+    2,
     3,
     4,
     5,
-    1
+    6
   ],
   "reversed": [
-    true,
     false,
-    true,
     false,
-    true,
-    true
+    false,
+    false,
+    false,
+    false,
+    false
   ],
   "reference": {
     "source": "makemeahanzi-medians",
@@ -177,5 +159,5 @@
       31.61940204230715
     ]
   },
-  "updated_at": "2026-11-16T16:04:27.395Z"
+  "updated_at": "2026-11-16T16:39:59.532Z"
 }
