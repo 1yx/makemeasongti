@@ -2,19 +2,19 @@
   "schema": 2,
   "algorithm_hash": "87c7fde19de14d654b1c47ba9f74cf851aed57db729c08ab5f4bcabf15205bbf",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-  "generated_at": "2026-11-16T15:16:20.325Z",
+  "generated_at": "2026-11-16T15:24:05.777Z",
   "counts": {
     "statuses": {
-      "machine_pass": 1719,
-      "needs_review": 1,
-      "stale": 6411
+      "machine_pass": 1720,
+      "needs_review": 3,
+      "stale": 6408
     },
     "reviews": {
-      "automatic_pass": 1711,
-      "pending": 6412,
-      "reviewed_pass": 8
+      "automatic_pass": 1712,
+      "reviewed_pass": 9,
+      "pending": 6410
     },
-    "accepted": 1719
+    "accepted": 1721
   },
   "rows": {
     "一": {
@@ -140,9 +140,9 @@
     "八": {
       "s": "machine_pass",
       "r": [],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 2,
       "e": 2,
@@ -3768,22 +3768,19 @@
       "meth": "native_vector"
     },
     "目": {
-      "s": "stale",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 5,
       "e": 5,
       "m": [
         1,
         0
       ],
-      "meth": "native_vector"
+      "meth": "median_guided_correspondence"
     },
     "且": {
       "s": "machine_pass",
@@ -3901,10 +3898,9 @@
       "meth": "native_vector"
     },
     "田": {
-      "s": "stale",
+      "s": "needs_review",
       "r": [
-        "stroke_count_mismatch",
-        "candidate_outdated"
+        "stroke_count_mismatch"
       ],
       "v": "pending",
       "a": false,
@@ -7159,11 +7155,10 @@
       "meth": "median_guided_bridge"
     },
     "回": {
-      "s": "stale",
+      "s": "needs_review",
       "r": [
         "uncertain_stroke_correspondence",
-        "composite_difference",
-        "candidate_outdated"
+        "composite_difference"
       ],
       "v": "pending",
       "a": false,

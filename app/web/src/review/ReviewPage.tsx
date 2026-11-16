@@ -168,7 +168,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     if (!candidate || !char) return;
     await api('/api/review', {
       char, revision: candidate.revision, decision,
-      confirmed: played,
+      confirmed: stateRef.current.played,
       reason: reviewReason.trim() || (decision === 'needs_review' ? '人工审查需修复' : ''),
     });
     await load(char);
@@ -183,6 +183,11 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     else if (delta > 0 && offset + 20 < total) { setOffset(offset + 20); }
   };
 
+  // 快捷键用 ref 获取最新状态，避免 useEffect 依赖闭包过期
+  const stateRef = useRef({played, canApprove, candidate, accepted, reviewConfirmed});
+  const taskRef = useRef(task);
+  useEffect(() => {stateRef.current = {played, canApprove, candidate, accepted, reviewConfirmed}; taskRef.current = task;});
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || busy || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -190,11 +195,12 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
       const key = e.key.toLowerCase();
       if (!['j', 'k', 'y', 'n', ' ', 'enter'].includes(key)) return;
       e.preventDefault();
-      if (key === 'j' || key === 'k') { task(() => navigate(key === 'j' ? -1 : 1)); return; }
-      if (key === 'n') { task(() => review_('needs_review')); return; }
+      if (key === 'j' || key === 'k') { taskRef.current(() => navigate(key === 'j' ? -1 : 1)); return; }
+      if (key === 'n') { taskRef.current(() => review_('needs_review')); return; }
       if (key === 'y' || key === 'enter') {
-        if (!played || !canApprove) { setMessage(approvalReason()); return; }
-        task(() => review_('reviewed_pass'));
+        const s = stateRef.current;
+        if (!s.played || !s.canApprove) { setMessage(approvalReason()); return; }
+        taskRef.current(() => review_('reviewed_pass'));
       }
     };
     document.addEventListener('keydown', onKey);
