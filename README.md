@@ -48,7 +48,7 @@ node scripts/build/validate.mjs             # build/validation.json
 
 | 路径 | 内容 |
 |---|---|
-| `app/server.mjs` | 统一服务：React 前端 + 生产／修桥／人工修复／描字全部 API（:4410） |
+| `app/server.mjs` | 统一服务：React 前端 + 生产／修桥／人工修复／描字全部 API（:4410）；列表查询走状态索引（毫秒级） |
 | `app/web/` | Vite+React+TS 前端：审查（含内嵌修桥）／描字／逐笔轮廓修复 |
 | `app-old/` | 旧三服务快照（仅供参考；核心算法模块仍被统一服务导入） |
 | `scripts/production/` | 目录准备、轮廓预提取、无头批量驱动、状态聚合与抽检 |

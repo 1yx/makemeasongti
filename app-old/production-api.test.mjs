@@ -125,5 +125,16 @@ try{
  const jiReload=await(await fetch(repairBase+'/api/state?id='+jiId)).json();assert.deepEqual(jiReload.preserve_bridges,jiCut);
  const jiGenerated=(await call('/api/generate',{char:'几'})).value;assert.deepEqual(jiGenerated.preserve_bridges,jiCut);assert.ok(jiGenerated.glyph.strokes.every(s=>!s.includes(' C ')),'Regeneration must not round the manual cut');
  const jiUndo=await editJi({bridges:[],preserve_bridges:[]});assert.deepEqual(jiUndo.preserve_bridges,[],'Undo removes the cut and its policy together');
+ // 状态索引（方案 A）：写路径同步维护，/api/catalog 直接读索引
+ const index=JSON.parse(fs.readFileSync(path.join(dir,'auto-status.json'),'utf8'));
+ assert.equal(index.schema,2,'Index schema');
+ assert.equal(index.rows['一'].s,'failed','Index persists the generation failure for 一');
+ assert.equal(index.rows['一'].a,false,'Index drops acceptance for the failed 一');
+ assert.equal(index.rows['人'].a,true,'Index marks the repaired 人 accepted');
+ assert.ok(index.rows['几']?.s,'Index has a row for the driven 几');
+ assert.ok(['needs_review','awaiting_geometry','machine_pass'].includes(index.rows['几'].s),'Index tracks 几 within driven statuses');
+ const catalogCounts=(await call('/api/catalog')).value.counts;
+ assert.equal(catalogCounts.accepted,index.counts.accepted,'Catalog counts come from the index');
+ assert.equal((await call('/api/catalog?status=machine_pass')).value.total,index.counts.statuses.machine_pass,'Status filter totals agree with the index');
  console.log('PASS: catalog, origin checks, geometry gates, explicit approval, exact export, regeneration, repair handoff, stale review rejection, and persisted failure; isolated test data only');
 }finally{child.kill();fs.rmSync(dir,{recursive:true,force:true});}

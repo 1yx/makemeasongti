@@ -34,8 +34,11 @@ if (!template || template.source.template_sha256 !== hash(fs.readFileSync(path.j
   throw Error('部件模板未准备或来源已变化，请重新检查 scripts/production/prepare.py');
 if (catalog.source.sha256 !== hash(fs.readFileSync(path.join(root, 'vendor/hanzi-chai-repertoire/repertoire.json.deflate'))))
   throw Error('字库快照已变化，请重新运行 scripts/production/prepare.py');
+// 算法哈希只覆盖真正影响生成内容的模块；服务端（本文件）是编排层，
+// 其变更不改变候选内容（React 迁移时的全量重驱动已验证数字一致），
+// 因此不列入。此后服务端功能迭代不再使未验收候选过期。
 const algorithmHash = hash([
-  '../app-old/production-core.mjs', '../app-old/review-policy.mjs', 'server.mjs', '../app-old/bridge-core.mjs',
+  '../app-old/production-core.mjs', '../app-old/review-policy.mjs', '../app-old/bridge-core.mjs',
   '../scripts/technical-validation/geometry.js', '../scripts/production/prepare.py',
   '../scripts/upstream-vector-validation/tool.mjs', '../scripts/radical-transfer-validation/run.mjs',
 ].map(p => fs.readFileSync(new URL(p, import.meta.url))).join('\n'));
@@ -208,6 +211,60 @@ function send(res, value, status = 200) {
   res.end(JSON.stringify(value));
 }
 
+// ---- 状态索引（方案 A：随写更新的派生视图，事实源仍是原始 JSON 文件）----
+// /api/catalog 只读 data/auto-status.json（每字 ~200B）而不是 8,131 个完整候选；
+// 四个写路径（generate/check/repair/review）同步维护对应行。scripts/production/
+// status.mjs 可随时从原始文件重建；外部重写后服务端按 mtime 自动重载。
+const statusIndexPath = path.join(dir, 'auto-status.json');
+let statusIndex = null, statusIndexMtime = 0;
+function rowFor(char) {
+  const s = summary(char);
+  const c = stored(char);
+  return {
+    s: s.status, r: c?.reasons || [], v: s.review, a: s.accepted, ok: canApprove(c),
+    n: c?.glyph?.strokes?.length ?? null, e: c?.expected_count ?? null,
+    m: c?.geometry ? [c.geometry.missing_px, c.geometry.overflow_px] : null,
+    meth: c?.method || null,
+  };
+}
+function countsOf(rows) {
+  const statuses = {}, reviews = {};
+  let accepted = 0;
+  for (const row of Object.values(rows)) {
+    statuses[row.s] = (statuses[row.s] || 0) + 1;
+    reviews[row.v] = (reviews[row.v] || 0) + 1;
+    if (row.a) accepted++;
+  }
+  return {statuses, reviews, accepted};
+}
+function writeStatusIndex(rows) {
+  statusIndex = {schema: 2, algorithm_hash: algorithmHash, catalog_hash: catalogHash, generated_at: new Date().toISOString(), counts: countsOf(rows), rows};
+  write(statusIndexPath, statusIndex);
+  statusIndexMtime = fs.statSync(statusIndexPath).mtimeMs;
+}
+function loadStatusIndex(force = false) {
+  if (!force && statusIndex) {
+    try { if (fs.statSync(statusIndexPath).mtimeMs === statusIndexMtime) return statusIndex; } catch {}
+  }
+  const raw = read(statusIndexPath);
+  if (raw && raw.schema === 2 && raw.algorithm_hash === algorithmHash && raw.catalog_hash === catalogHash) {
+    statusIndex = raw; statusIndexMtime = fs.statSync(statusIndexPath).mtimeMs; return statusIndex;
+  }
+  // 索引缺失或落后于当前算法/字库版本：从原始文件重建（事实源优先，约 20–40s）。
+  const rows = {};
+  for (const char of Object.keys(catalog.characters)) {
+    if (fs.existsSync(files(char, 'auto'))) rows[char] = rowFor(char);
+  }
+  writeStatusIndex(rows);
+  return statusIndex;
+}
+function updateStatusIndex(char) {
+  const index = loadStatusIndex();
+  const rows = {...index.rows};
+  rows[char] = rowFor(char);
+  writeStatusIndex(rows);
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
@@ -230,12 +287,19 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname === '/api/catalog') {
         const q = url.searchParams.get('q') || '', component = url.searchParams.get('component') || '', filter = url.searchParams.get('status') || '', batch = url.searchParams.get('batch') || '';
         if (batch && batch !== 'bi31') throw Error('未知回归组');
+        const index = loadStatusIndex();
         const candidates = Object.values(catalog.characters).filter(e => (e.tier || component || batch) && (!batch || biTargetSet.has(e.char)) && (!q || e.char.includes(q) || e.components.some(c => catalog.models[c]?.name?.includes(q))) && (!component || e.components.includes(component)));
         if (batch) candidates.sort((a, b) => biTargets.indexOf(a.char) - biTargets.indexOf(b.char));
-        const rows = candidates.map(e => ({char: e.char, tier: e.tier, count: e.count, ...summary(e.char)}))
+        const rows = candidates.map(e => {
+          const row = index.rows[e.char] || {};
+          return {char: e.char, tier: e.tier, count: e.count,
+            status: row.s || 'not_generated', review: row.v || 'pending', accepted: !!row.a,
+            reviewable: !row.a && !['needs_review', 'skipped'].includes(row.v || 'pending') && !!row.ok,
+            reasons: row.r || []};
+        })
           .filter(e => !filter || e.status === filter || filter === 'needs_review' && e.review === 'needs_review' || filter === 'reviewable' && e.reviewable);
         const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
-        send(res, {source: catalog.source, gsc_count: catalog.gsc_count, total: rows.length, rows: rows.slice(offset, offset + 20)}); return;
+        send(res, {source: catalog.source, gsc_count: catalog.gsc_count, total: rows.length, rows: rows.slice(offset, offset + 20), counts: index.counts}); return;
       }
       if (url.pathname === '/api/character') {
         const char = url.searchParams.get('char');
@@ -305,6 +369,7 @@ const server = http.createServer(async (req, res) => {
         }
         write(files(char, 'auto'), candidate);
         saveAutomatic(candidate);
+        updateStatusIndex(char);
         send(res, candidate); return;
       }
       if (url.pathname === '/api/trace/save') {
@@ -342,6 +407,7 @@ const server = http.createServer(async (req, res) => {
         write(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`), {char, font: next.font, hash: next.hash, bridges: next.bridges, preserve_bridges: next.preserve_bridges, cap_precision: next.cap_precision, cut_style: next.cut_style, auto_recovery: false, order: next.order, reversed: next.reversed, reference: next.reference, repair: next.repair, updated_at: new Date().toISOString()});
         write(files(char, 'auto'), next);
         saveAutomatic(next);
+        updateStatusIndex(char);
         send(res, next); return;
       }
       if (url.pathname === '/api/check') {
@@ -354,6 +420,7 @@ const server = http.createServer(async (req, res) => {
         candidate.status = candidate.reasons.length ? 'needs_review' : 'machine_pass';
         write(files(char, 'auto'), candidate);
         saveAutomatic(candidate);
+        updateStatusIndex(char);
         send(res, candidate); return;
       }
       if (url.pathname === '/api/review') {
@@ -366,6 +433,7 @@ const server = http.createServer(async (req, res) => {
           const destination = path.join(dir, 'reviewed', char + '.json');
           if (JSON.stringify(read(destination)) !== JSON.stringify(candidate.glyph)) write(destination, candidate.glyph);
         }
+        updateStatusIndex(char);
         send(res, review); return;
       }
       if (url.pathname === '/api/edit') {

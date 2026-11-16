@@ -1,40 +1,81 @@
-// Aggregate per-char candidate status into one compact, committed file.
-// data/auto/*.json stay on disk (rebuildable, Git-ignored); this is the
-// auditable queue snapshot for progress, stats and tolerance calibration.
-// Run: node scripts/production/status.mjs   (writes data/auto-status.json)
+// 状态索引工具：从原始 JSON 文件重建 data/auto-status.json（schema 2），
+// 或校验现有索引与文件是否一致。索引是 /api/catalog 的派生视图，
+// 事实源仍是 data/auto／reviews／reviewed 文件。
+//   重建：node scripts/production/status.mjs
+//   校验：node scripts/production/status.mjs --check
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
-const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
-const catalog=read(path.join(root,'data/catalog.json'));
-const rows={},algorithmHashes=new Set();
-for(const char of Object.keys(catalog.characters)){
- const code=char.codePointAt(0).toString(16),p=path.join(root,'data/auto',code+'.json');
+const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));
+const catalog=read('data/catalog.json');
+const dir=path.join(root,'data');
+const files=(char,folder)=>path.join(dir,folder,char.codePointAt(0).toString(16)+'.json');
+const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
+const algorithmHash=hash(['../../app-old/production-core.mjs','../../app-old/review-policy.mjs','../../app-old/bridge-core.mjs','../../scripts/technical-validation/geometry.js','../../scripts/production/prepare.py','../../scripts/upstream-vector-validation/tool.mjs','../../scripts/radical-transfer-validation/run.mjs'].map(p=>fs.readFileSync(new URL(p,import.meta.url))).join('\n'));
+const catalogHash=hash(fs.readFileSync(path.join(root,'data/catalog.json')));
+const {canApprove}=await import('../../app-old/review-policy.mjs');
+
+function referenceFor(char){
+ const file=path.join(root,'vendor/makemeahanzi-medians',char+'.json');
+ if(!fs.existsSync(file))return null;
+ return {...JSON.parse(fs.readFileSync(file,'utf8')),sha256:hash(fs.readFileSync(file))};
+}
+function stored(char){
+ const c=read(files(char,'auto').slice(root.length+1));
+ if(!c)return null;
+ const review=fs.existsSync(files(char,'reviews'))?read(files(char,'reviews').slice(root.length+1)):null;
+ const glyphFile=path.join(dir,'reviewed',char+'.json');
+ const glyph=fs.existsSync(glyphFile)?read(path.relative(root,glyphFile)):null;
+ const acceptedRow=review&&review.glyph_sha256===hash(JSON.stringify(c.glyph))&&['reviewed_pass','automatic_pass'].includes(review.decision)&&glyph&&JSON.stringify(glyph)===JSON.stringify(c.glyph);
+ if(!acceptedRow&&(c.source?.catalog_hash!==catalogHash||c.source?.algorithm_hash!==algorithmHash
+  ||c.font_file&&c.font_sha256!==hash(fs.readFileSync(path.join(root,'vendor/wenjin/ttf',c.font_file)))
+  ||c.reference?.sha256&&c.reference.sha256!==referenceFor(char)?.sha256)){c.status='stale';c.reasons=[...new Set([...(c.reasons||[]),'candidate_outdated'])];}
+ return c;
+}
+function summary(char){
+ const c=stored(char);
+ const review=fs.existsSync(files(char,'reviews'))?read(files(char,'reviews').slice(root.length+1)):null;
+ const glyphFile=path.join(dir,'reviewed',char+'.json');
+ const glyph=fs.existsSync(glyphFile)?read(path.relative(root,glyphFile)):null;
+ const approval=review&&['reviewed_pass','automatic_pass'].includes(review.decision)&&c&&review.glyph_sha256===hash(JSON.stringify(c.glyph))&&glyph&&JSON.stringify(glyph)===JSON.stringify(c.glyph)?review:null;
+ const saved=approval||(review&&c&&c.status!=='stale'&&review.revision===c.revision?review:null);
+ return {status:c?.status||'not_generated',review:saved?.decision||'pending',accepted:!!approval,
+  reviewable:!approval&&saved?.decision!=='needs_review'&&saved?.decision!=='skipped'&&canApprove(c)};
+}
+function rowFor(char){
+ const s=summary(char),c=stored(char);
+ return {s:s.status,r:c?.reasons||[],v:s.review,a:s.accepted,ok:canApprove(c),
+  n:c?.glyph?.strokes?.length??null,e:c?.expected_count??null,
+  m:c?.geometry?[c.geometry.missing_px,c.geometry.overflow_px]:null,meth:c?.method||null};
+}
+const rows={},totals={};
+for(const [char,e] of Object.entries(catalog.characters)){
+ const p=files(char,'auto');
  if(!fs.existsSync(p))continue;
- const c=read(p);algorithmHashes.add(c.source?.algorithm_hash||'none');
- rows[char]={s:c.status||'not_generated',r:c.reasons||[],n:c.glyph?.strokes?.length??null,e:c.expected_count??null,
-  m:c.geometry?{i:c.geometry.missing_px,o:c.geometry.overflow_px}:null,
-  ...(c.method?{method:c.method}:{}),...(c.reference?.resolved!==undefined?{ref:c.reference.resolved}:{})};
+ rows[char]=rowFor(char);
+ for(const reason of rows[char].r)totals[reason]=(totals[reason]||0)+1;
+ if(rows[char].meth)totals['method:'+rows[char].meth]=(totals['method:'+rows[char].meth]||0)+1;
 }
-const reviewDir=path.join(root,'data/reviews'),reviewedDir=path.join(root,'data/reviewed');
-const reviews={},reviewed=new Set();
-if(fs.existsSync(reviewDir))for(const f of fs.readdirSync(reviewDir))if(f.endsWith('.json')){
- const r=read(path.join(reviewDir,f));reviews[r.char]={decision:r.decision,confirmed:!!r.confirmed,revision:r.revision};
+const counts={statuses:{},reviews:{},accepted:0,by_tier:{}};
+for(const [char,row] of Object.entries(rows)){
+ counts.statuses[row.s]=(counts.statuses[row.s]||0)+1;
+ counts.reviews[row.v]=(counts.reviews[row.v]||0)+1;
+ if(row.a)counts.accepted++;
+ const tier=catalog.characters[char].tier||0;
+ counts.by_tier[tier]=counts.by_tier[tier]||{total:0,accepted:0};
+ counts.by_tier[tier].total++;if(row.a)counts.by_tier[tier].accepted++;
 }
-if(fs.existsSync(reviewedDir))for(const f of fs.readdirSync(reviewedDir))if(f.endsWith('.json'))reviewed.add(read(path.join(reviewedDir,f)).char);
-const chars=Object.keys(catalog.characters);
-const status={generated_at:new Date().toISOString(),total:chars.length,
- with_candidate:Object.keys(rows).length,accepted:reviewed.size,
- statuses:{},failure_reasons:{},methods:{},algorithm_hashes:[...algorithmHashes],
- accepted_by_decision:{},rows,reviews};
-for(const char of chars){
- const r=rows[char];if(!r)continue;
- status.statuses[r.s]=(status.statuses[r.s]||0)+1;
- for(const reason of r.r)status.failure_reasons[reason]=(status.failure_reasons[reason]||0)+1;
- if(r.method)status.methods[r.method]=(status.methods[r.method]||0)+1;
+const indexPath=path.join(root,'data/auto-status.json');
+if(process.argv.includes('--check')){
+ const existing=read('data/auto-status.json');
+ let mismatched=0;
+ for(const [char,row] of Object.entries(rows))if(JSON.stringify(existing.rows?.[char])!==JSON.stringify(row))mismatched++;
+ const extra=Object.keys(existing.rows||{}).filter(c=>!rows[c]).length;
+ console.log(JSON.stringify({chars_in_files:Object.keys(rows).length,chars_in_index:Object.keys(existing.rows||{}).length,mismatched,extra,consistent:!mismatched&&!extra}));
+ if(mismatched||extra)process.exitCode=1;
+}else{
+ fs.writeFileSync(indexPath,JSON.stringify({schema:2,algorithm_hash:algorithmHash,catalog_hash:catalogHash,generated_at:new Date().toISOString(),counts,failure_reasons:totals,rows}));
+ console.log(JSON.stringify({written:'data/auto-status.json',chars:Object.keys(rows).length,...counts}));
 }
-for(const r of Object.values(reviews))status.accepted_by_decision[r.decision]=(status.accepted_by_decision[r.decision]||0)+1;
-fs.writeFileSync(path.join(root,'data/auto-status.json'),JSON.stringify(status));
-console.log(JSON.stringify({total:status.total,with_candidate:status.with_candidate,accepted:status.accepted,
- statuses:status.statuses,accepted_by_decision:status.accepted_by_decision},null,1));
