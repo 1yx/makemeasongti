@@ -2,12 +2,12 @@
   "schema": 2,
   "algorithm_hash": "6076b43e60a0fb83cd796018343413bfdaf4c0a1b6f5d63199fb7d5ddd8d1f75",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-  "generated_at": "2026-11-16T16:19:43.757Z",
+  "generated_at": "2026-11-16T16:27:35.566Z",
   "counts": {
     "statuses": {
       "machine_pass": 1724,
-      "needs_review": 1,
-      "stale": 6406
+      "needs_review": 2,
+      "stale": 6405
     },
     "reviews": {
       "automatic_pass": 1716,
@@ -6936,10 +6936,9 @@
       "meth": "median_guided_bridge"
     },
     "团": {
-      "s": "stale",
+      "s": "needs_review",
       "r": [
-        "composite_difference",
-        "candidate_outdated"
+        "composite_difference"
       ],
       "v": "pending",
       "a": false,

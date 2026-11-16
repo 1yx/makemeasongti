@@ -286,6 +286,13 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
 
   useEffect(() => {if (initialChar && initialChar !== char) task(() => load(initialChar));}, [initialChar]);
 
+  // 当前字候选过期时直接重建（不依赖页内列表，避免分页看不到）
+  useEffect(() => {
+    if (candidate?.status === 'stale' && char && !busy) {
+      task(() => generate(char, true));
+    }
+  }, [candidate?.status, char]);
+
   return <>
     <div className="queuebar">
     <form onSubmit={e => {e.preventDefault(); setOffset(0); task(list);}}>
