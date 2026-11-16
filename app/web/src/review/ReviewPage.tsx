@@ -294,6 +294,11 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
         <span>{batch === 'bi31' ? '必部件回归 31 字' : `GSC ${gscCount} 字`} · 当前筛选 {total} 字</span>
         <button disabled={busy || offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))}>上一页</button>
         <button disabled={busy || offset + 20 >= total} onClick={() => setOffset(offset + 20)}>下一页</button>
+        <button disabled={busy} onClick={() => {
+          // 在 needs_review 筛选里跳到下一页（首次点击切筛选并回第一页）
+          if (status !== 'needs_review') { setStatus('needs_review'); setOffset(0); }
+          else setOffset(offset + 20 >= total ? 0 : offset + 20);
+        }}>下一个需修复</button>
         <span className="legend">
           <i className="t-human"/>人工验收 <i className="t-auto"/>自动验收 <i className="t-machine"/>检查通过 <i className="t-review"/>需修复 <i className="t-stale"/>过期 <i className="t-failed"/>失败 <i className="t-new"/>未生成
         </span>
