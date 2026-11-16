@@ -109,8 +109,9 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     const key = `${q}|${status}|${offset}`;
     if (autoKey.current === key) return;
     autoKey.current = key;
-    // 跳过当前正在查看的字（不干扰用户编辑）
-    const needs = rows.filter(r => !r.accepted && r.char !== char && ['not_generated', 'stale', 'failed', 'awaiting_geometry'].includes(r.status));
+    // 首次进入页面时包含当前字（刷新/URL 进入时重建），后续跳过（不干扰编辑）
+    const isFirstLoad = autoKey.current === '';
+    const needs = rows.filter(r => !r.accepted && (isFirstLoad || r.char !== char) && ['not_generated', 'stale', 'failed', 'awaiting_geometry'].includes(r.status));
     if (needs.length) task(() => generateMany(needs.map(r => r.char), `本页自动生成（${needs.length} 字，当前字跳过）`));
   }, [rows]);
 
