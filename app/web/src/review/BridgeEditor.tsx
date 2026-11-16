@@ -27,6 +27,8 @@ export default function BridgeEditor({char, onSaved}: Props) {
   const [showAllPoints, setShowAllPoints] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [dragged, setDragged] = useState<number | null>(null);
+  const [dragArmed, setDragArmed] = useState<number | null>(null);
+  const handlePressed = useRef(false);
   const inkAnchor = useRef(0);
   const frameRef = useRef(0);
 
@@ -123,7 +125,6 @@ export default function BridgeEditor({char, onSaved}: Props) {
     await edit({bridges: input.automatic_bridges, auto_recovery: true, order: undefined, reversed: undefined});
   });
 
-  const uncut = () => task(() => edit({bridges: [], preserve_bridges: [], auto_recovery: false, order: undefined, reversed: undefined}));
   const merge = () => task(async () => {
     if (selected.size < 2) throw Error('先选择至少两个区域');
     await edit({action: 'merge', selected: [...selected], order: undefined, reversed: undefined});
@@ -212,22 +213,16 @@ export default function BridgeEditor({char, onSaved}: Props) {
       <label>进度 <input type="range" min={0} max={1} step={0.001} value={progress}
                           onInput={e => setProgress(Number((e.target as HTMLInputElement).value))}/></label>
       <button onClick={playRight}>播放</button>
-      <div className="pieces">
-        {state.raw.map((_, i) => (
-          <button key={i} style={{borderColor: colors[i % colors.length]}} aria-pressed={selected.has(i)}
-                  onClick={() => toggle(i)}>区域 {i + 1}</button>
-        ))}
-      </div>
-      <button disabled={busy} onClick={merge}>合并所选区域</button>
-      <button disabled={busy} onClick={uncut}>取消当前自动切分</button>
     </section>
     <section className="bridge-panel" id="order-panel">
-      <h3>笔顺与方向（拖动排序，或 Alt + ↑／↓）</h3>
+      <h3>笔顺与方向（按住 ⠿ 拖动排序，点击选中区域；Alt + ↑／↓ 也可调序）</h3>
       <ol id="order">
         {state.order.map((rawIndex, position) => (
           <li key={position} className={selected.has(rawIndex) ? 'selected' : ''}
-              draggable={!busy}
-              onDragStart={e => { if ((e.target as HTMLElement).closest('button')) {e.preventDefault(); return;} setDragged(position); }}
+              style={{borderLeftColor: colors[rawIndex % colors.length], borderLeftWidth: 6}}
+              draggable={!busy && dragArmed === position}
+              onPointerDown={e => { if ((e.target as HTMLElement).closest('.drag-handle')) setDragArmed(position); }}
+              onDragStart={e => { if (dragArmed !== position) {e.preventDefault(); return;} setDragged(position); }}
               onDragOver={e => { if (dragged === null || busy) return; e.preventDefault(); }}
               onDrop={e => {
                 if (dragged === null || busy) return;
@@ -239,13 +234,21 @@ export default function BridgeEditor({char, onSaved}: Props) {
                 setDragged(null);
                 moveStroke(from, to);
               }}
-              onDragEnd={() => setDragged(null)}
+              onDragEnd={() => {setDragged(null); setDragArmed(null);}}
+              onPointerUp={() => setDragArmed(null)}
+              onClick={e => {
+                if (handlePressed.current) {handlePressed.current = false; return;}
+                if ((e.target as HTMLElement).closest('button')) return;
+                toggle(rawIndex);
+              }}
               onKeyDown={e => {
                 if (!e.altKey || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
                 e.preventDefault();
                 moveStroke(position, position + (e.key === 'ArrowUp' ? -1 : 1));
               }}>
-            第 {position + 1} 笔：区域 {rawIndex + 1}{state.medians[rawIndex] ? '' : '（中线未生成）'}{' '}
+            <button className="drag-handle" title="按住拖动排序"
+                    onPointerDown={() => {handlePressed.current = true;}}>⠿</button>
+            <span className="order-label">第 {position + 1} 笔：区域 {rawIndex + 1}{state.medians[rawIndex] ? '' : '（中线未生成）'}</span>
             <button onClick={() => task(async () => {
               const reversed = [...state.reversed];
               reversed[rawIndex] = !reversed[rawIndex];
@@ -254,6 +257,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
           </li>
         ))}
       </ol>
+      <button disabled={busy || selected.size < 2} onClick={merge}>合并所选区域</button>
       <button disabled={busy} onClick={() => task(() => edit({order: undefined, reversed: undefined}))}>恢复提取的笔顺与方向</button>
       <pre className="metrics">{logText}</pre>
     </section>
