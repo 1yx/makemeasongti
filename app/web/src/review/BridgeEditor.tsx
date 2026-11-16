@@ -1,0 +1,252 @@
+import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {api, colors, esc, revealMask} from '../shared';
+
+interface Props {char: string; onSaved?: (char: string) => void}
+
+interface BridgeState {
+  id: string; char: string; path: string; expected_count: number;
+  raw: string[]; strokes: string[]; medians: (number[][] | null)[];
+  bridges: number[][][]; preserve_bridges: number[][][]; endpoints: {point: number[]; corner: boolean}[];
+  order: number[]; reversed: boolean[]; automatic_bridges: number[][][];
+  auto_recovery: boolean; cap_precision: string; cut_style: string;
+  geometry?: any; log?: {message: string}[]; reference?: any;
+}
+
+// 修桥三栏：左切分桥（自动循环播放）· 中区域选择 · 右笔顺与方向。
+// 嵌入审查页使用：保存后回调 onSaved，由父组件重新生成并同步检查。
+export default function BridgeEditor({char, onSaved}: Props) {
+  const [state, setState] = useState<BridgeState | null>(null);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [endpoint, setEndpoint] = useState<number[] | null>(null);
+  const [history_, setHistory] = useState<any[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState('');
+  const [saved, setSaved] = useState('');
+  const [progress, setProgress] = useState(1);
+  const [inkProgress, setInkProgress] = useState(0);
+  const [showAllPoints, setShowAllPoints] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [dragged, setDragged] = useState<number | null>(null);
+  const inkAnchor = useRef(0);
+  const frameRef = useRef(0);
+
+  const load = useCallback(async () => {
+    const id = 'production-' + char.codePointAt(0).toString(16);
+    const next = await api<BridgeState>('/api/state?id=' + id);
+    setState(next); setSelected(new Set()); setEndpoint(null); setHistory([]); setProgress(1);
+    setStatus(`${next.char}：提取 ${next.raw.length} 笔 / 规范 ${next.expected_count} 笔 · ${next.bridges.length} 条桥`);
+  }, [char]);
+
+  useEffect(() => {load().catch(e => setStatus(e.message));}, [load]);
+  useEffect(() => {inkAnchor.current = performance.now();}, [state?.bridges, state?.order]);
+
+  // 左画布墨迹层循环播放（仅示意当前切分的覆盖，不表示运笔方向）。
+  useEffect(() => {
+    const loop = (now: number) => {
+      setInkProgress(now);
+      frameRef.current = requestAnimationFrame(loop);
+    };
+    frameRef.current = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frameRef.current);
+  }, []);
+
+  const editState = () => state && {
+    id: state.id, bridges: structuredClone(state.bridges), preserve_bridges: structuredClone(state.preserve_bridges || []),
+    cap_precision: state.cap_precision || 'native', cut_style: state.cut_style || 'straight',
+    auto_recovery: state.auto_recovery ?? true, order: [...state.order], reversed: [...state.reversed],
+  };
+
+  const edit = async (changes: any) => {
+    const before = editState()!;
+    const next = await api<BridgeState>('/api/edit', {...before, ...changes});
+    setHistory(h => [...h.slice(-49), before]);
+    setState(next); setEndpoint(null); setSelected(new Set()); setProgress(1);
+    return next;
+  };
+
+  const task = useCallback(async (fn: () => Promise<void>) => {
+    if (busy) return;
+    setBusy(true);
+    try { await fn(); } catch (e: any) { setStatus(e.message || String(e)); }
+    finally { setBusy(false); }
+  }, [busy]);
+
+  const toggle = (i: number) => setSelected(prev => {
+    const next = new Set(prev);
+    next.has(i) ? next.delete(i) : next.add(i);
+    return next;
+  });
+
+  const moveStroke = (from: number, to: number) => {
+    if (from === to || to < 0 || !state || to >= state.order.length) return;
+    task(async () => {
+      const order = [...state.order];
+      order.splice(to, 0, order.splice(from, 1)[0]);
+      await edit({order});
+    });
+  };
+
+  const activate = (target: HTMLElement) => {
+    if (busy || !state) return;
+    const bridge = target.closest('[data-bridge]') as HTMLElement | null;
+    const point = target.closest('[data-point]') as HTMLElement | null;
+    if (bridge) {
+      task(() => edit({bridges: state.bridges.filter((_, i) => i !== Number(bridge.dataset.bridge)), order: undefined, reversed: undefined}));
+    } else if (point) {
+      const p = point.dataset.point!.split(',').map(Number);
+      if (!endpoint) { setEndpoint(p); return; }
+      if (endpoint.join(',') === p.join(',')) { setEndpoint(null); return; }
+      const a = endpoint;
+      task(() => edit({action: 'add_bridge', bridges: [...state.bridges, [a, p]], order: undefined, reversed: undefined}));
+    }
+  };
+
+  const save = () => task(async () => {
+    if (!state) return;
+    const next = await api<BridgeState>('/api/edit', editState()!);
+    setState(next);
+    setSaved('修桥草稿已保存到项目 data/bridges/');
+    setStatus('已保存，正在同步上方候选…');
+    onSaved?.(state.char);
+  });
+
+  const undo = () => task(async () => {
+    if (!history_.length) { setStatus('没有可撤销的修改'); return; }
+    const previous = history_.at(-1)!;
+    const next = await api<BridgeState>('/api/edit', previous);
+    setHistory(h => h.slice(0, -1));
+    setState(next); setSelected(new Set()); setEndpoint(null);
+  });
+
+  const resetAuto = () => task(async () => {
+    const input = await api<BridgeState>('/api/state?id=' + state!.id + '&default=1');
+    await edit({bridges: input.automatic_bridges, auto_recovery: true, order: undefined, reversed: undefined});
+  });
+
+  const uncut = () => task(() => edit({bridges: [], preserve_bridges: [], auto_recovery: false, order: undefined, reversed: undefined}));
+  const merge = () => task(async () => {
+    if (selected.size < 2) throw Error('先选择至少两个区域');
+    await edit({action: 'merge', selected: [...selected], order: undefined, reversed: undefined});
+  });
+
+  const playRight = () => {
+    const started = performance.now(), duration = (state?.order.length || 1) * 600;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - started) / duration);
+      setProgress(p);
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  const strokesInner = (p: number, interactive: boolean, ink: boolean) => {
+    if (!state) return '';
+    const position = p * state.order.length;
+    let body = `<path d="${esc(state.path)}" fill="#eee"/>`;
+    for (let n = 0; n < state.order.length; n++) {
+      const i = state.order[n], d = state.strokes[i];
+      if (p < 1 && position <= n) continue;
+      const m = state.medians[i];
+      const partial = p < 1 && position < n + 1 && m;
+      const points = m && state.reversed[i] ? [...m].reverse() : m;
+      const maskId = ink ? 'ink-reveal' : 'stroke-reveal';
+      const attrs = ink ? '' : interactive
+        ? ` data-stroke="${i}" opacity="${selected.size && !selected.has(i) ? 0.35 : 1}" stroke="${selected.has(i) ? '#111' : 'none'}" stroke-width="4"`
+        : '';
+      body += partial && points ? `<defs>${revealMask(points, position - n, maskId)}</defs>` : '';
+      body += `<path d="${esc(d)}" fill="${interactive ? colors[i % colors.length] : 'black'}"${attrs} ${partial ? `mask="url(#${maskId})"` : ''}/>`;
+    }
+    return body;
+  };
+
+  if (!state) return <p>{status || '加载修桥状态…'}</p>;
+
+  const activeKey = endpoint ? endpoint.join(',') : '';
+  const points = state.endpoints.filter(e => showAllPoints || e.corner || e.point.join(',') === activeKey);
+  const duration = Math.max(1, state.order.length) * 600;
+  const inkP = ((inkProgress - inkAnchor.current) % duration) / duration;
+  const bridgesSvg = `<g transform="translate(0 900) scale(1 -1)">`
+    + `<g pointer-events="none">${strokesInner(inkP, false, true)}</g>`
+    + state.bridges.map((b, i) =>
+      `<line data-bridge="${i}" x1="${b[0][0]}" y1="${b[0][1]}" x2="${b[1][0]}" y2="${b[1][1]}" stroke="transparent" stroke-width="22"/>` +
+      `<line data-bridge="${i}" x1="${b[0][0]}" y1="${b[0][1]}" x2="${b[1][0]}" y2="${b[1][1]}" stroke="#e22" stroke-width="4"/>`).join('')
+    + points.map(e => `<circle data-point="${e.point.join(',')}" cx="${e.point[0]}" cy="${e.point[1]}" r="11" fill="${e.point.join(',') === activeKey ? '#8623be' : e.corner ? '#e22' : '#555'}" stroke="white" stroke-width="2"/>`).join('')
+    + `</g>`;
+
+  const missingMedians = state.medians.map((m, i) => m ? null : i + 1).filter(Boolean);
+  const logText = [
+    `合成缺失 ${state.geometry?.missing_px ?? '?'} 像素 / 溢出 ${state.geometry?.overflow_px ?? '?'} 像素；碎片区域 ${state.geometry?.fragmented_strokes?.join('、') || '无'}（几何指标不代表笔顺正确）`,
+    ...(state.log || []).map(l => l.message),
+    missingMedians.length ? `中线生成失败区域：${missingMedians.join('、')}` : '全部候选已自动生成中线',
+  ].join('\n');
+
+  return <div className="bridge-pane">
+    <div>
+      <label>放大 <input type="range" min={1} max={3} step={0.5} value={zoom}
+                          onInput={e => setZoom(Number((e.target as HTMLInputElement).value))}/></label>
+      <label><input type="checkbox" checked={showAllPoints} onChange={e => setShowAllPoints(e.target.checked)}/>显示所有端点</label>
+      <button onClick={() => setEndpoint(null)} disabled={!endpoint}>取消端点选择</button>
+      <p>{status}{endpoint ? ' · 请再选一个端点' : ''} · 已选择 {selected.size} 块</p>
+      <div className="bridge-scroll">
+        <svg viewBox="0 0 1024 1024" style={{width: `${zoom * 100}%`}} aria-label="切分桥编辑区"
+             onClick={e => activate(e.target as HTMLElement)}
+             dangerouslySetInnerHTML={{__html: bridgesSvg}}/>
+      </div>
+    </div>
+    <div>
+      <svg className="glyph" viewBox="0 0 1024 1024" aria-label="笔画区域选择区"
+           onClick={e => {const p = (e.target as HTMLElement).closest('[data-stroke]'); if (p) toggle(Number((p as HTMLElement).dataset.stroke));}}
+           dangerouslySetInnerHTML={{__html: `<g transform="translate(0 900) scale(1 -1)">${strokesInner(progress, true, false)}</g>`}}/>
+      <label>进度 <input type="range" min={0} max={1} step={0.001} value={progress}
+                          onInput={e => setProgress(Number((e.target as HTMLInputElement).value))}/></label>
+      <button onClick={playRight}>播放</button>
+      <div className="pieces">
+        {state.raw.map((_, i) => (
+          <button key={i} style={{borderColor: colors[i % colors.length]}} aria-pressed={selected.has(i)}
+                  onClick={() => toggle(i)}>区域 {i + 1}</button>
+        ))}
+      </div>
+      <button disabled={busy} onClick={merge}>合并所选区域</button>
+      <button disabled={busy} onClick={uncut}>取消当前自动切分</button>
+    </div>
+    <div>
+      <ol id="order">
+        {state.order.map((rawIndex, position) => (
+          <li key={position} className={selected.has(rawIndex) ? 'selected' : ''}
+              draggable={!busy}
+              onDragStart={e => { if ((e.target as HTMLElement).closest('button')) {e.preventDefault(); return;} setDragged(position); }}
+              onDragOver={e => { if (dragged === null || busy) return; e.preventDefault(); }}
+              onDrop={e => {
+                if (dragged === null || busy) return;
+                e.preventDefault();
+                const from = dragged;
+                const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                let to = position + (e.clientY >= rect.top + rect.height / 2 ? 1 : 0);
+                if (from < to) to--;
+                setDragged(null);
+                moveStroke(from, to);
+              }}
+              onDragEnd={() => setDragged(null)}
+              onKeyDown={e => {
+                if (!e.altKey || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+                e.preventDefault();
+                moveStroke(position, position + (e.key === 'ArrowUp' ? -1 : 1));
+              }}>
+            第 {position + 1} 笔：区域 {rawIndex + 1}{state.medians[rawIndex] ? '' : '（中线未生成）'}{' '}
+            <button onClick={() => task(async () => {
+              const reversed = [...state.reversed];
+              reversed[rawIndex] = !reversed[rawIndex];
+              await edit({reversed});
+            })}>{state.reversed[rawIndex] ? '方向：已反转' : '反转方向'}</button>
+          </li>
+        ))}
+      </ol>
+      <button disabled={busy} onClick={() => task(() => edit({order: undefined, reversed: undefined}))}>恢复提取的笔顺与方向</button>
+      <button disabled={busy} onClick={undo}>撤销</button>
+      <button disabled={busy} onClick={resetAuto}>恢复自动桥</button>
+      <button disabled={busy} onClick={save}>保存修桥</button>
+      <span style={{marginLeft: 8, color: '#16804a'}}>{saved}</span>
+      <pre className="metrics">{logText}</pre>
+    </div>
+  </div>;
+}
