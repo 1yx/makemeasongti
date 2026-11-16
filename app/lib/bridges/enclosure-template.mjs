@@ -48,7 +48,9 @@ export function apply(input,bridges,entry,result){
    || Math.hypot(mx-rightTopX,my-rightTopY)<100;
  };
  const kept=bridges.filter(b=>!remove(b));
- const combined=[...kept,...enclosures];
+ // 嵌套包围（≥5 桥）时直接替换全部，避免 grid/auto 桥千扰；
+ // 单层包围（3–4 桥）保留远处内容（囚的人、国的玉）
+ const combined=enclosures.length>=5?[...enclosures]:[...kept,...enclosures];
  try{
   const refined=extract({...input,preserve_bridges:[]},combined);
   if(refined.raw.length!==entry.count||refined.medians.some(m=>!m))return null;
