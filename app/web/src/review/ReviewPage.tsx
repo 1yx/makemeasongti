@@ -33,7 +33,6 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
   const [busy, setBusy] = useState(false);
   const [played, setPlayed] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
-  const [showBridge, setShowBridge] = useState(false);
 
   const task = useCallback(async (fn: () => Promise<void>) => {
     if (busy) return;
@@ -231,6 +230,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     <p>快捷键：j 上一个字 · k 下一个字 · Space 播放完整笔顺 · Enter／y 验收通过（需先完整播放）· n 需要修复 · 输入时不触发</p>
     <p id="message" role="status">{message}</p>
     <main className="review">
+      <div className="left-col">
       <aside>
         <p>{batch === 'bi31' ? '必部件回归 31 字' : `GSC ${gscCount} 字`} · 当前筛选 {total} 字</p>
         <div className="charlist">
@@ -247,16 +247,13 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
       </aside>
       <section>
         <h2>{char ? `${char} · ${entry?.count} 笔 · ${entry?.tier ? 'GSC ' + entry.tier + ' 级' : '扩展回归字'}` : '选择目标字'}</h2>
+        <StrokePlayer candidate={candidate} onPlayed={ok => {setPlayed(ok); setConfirmed(ok);}}
+                      disabled={busy} listenPlay onAutoRepair={() => task(autoRepair)}/>
         <button disabled={busy || !char} onClick={() => char && task(() => generate(char))}>自动生成当前字</button>
         <button disabled={busy} onClick={() => task(() => generateMany([...'一二三八人入儿小国建'], '首批 10 字'))}>生成首批 10 字</button>
         <button disabled={busy || !rows.length} onClick={() => task(() => generateMany(rows.filter(r => !r.accepted).map(r => r.char), `当前页（跳过 ${rows.filter(r => r.accepted).length} 个已验收字）`))}>自动生成当前页</button>
-        <StrokePlayer candidate={candidate} onPlayed={ok => {setPlayed(ok); setConfirmed(ok);}}
-                      disabled={busy} listenPlay onAutoRepair={() => task(autoRepair)}/>
         <p className="metrics">{metricsText}</p>
-        <button onClick={() => setShowBridge(s => !s)}>{showBridge ? '收起修桥区' : '在下方修桥'}</button>
-      </section>
-      <section>
-        <h2>笔顺与审查</h2>
+        <h3>笔顺与审查</h3>
         <p>{stateLine}</p>
         <ol className="seq">
           {entry?.sequence.map(([feature, source, index]: any, i: number) => (
@@ -275,13 +272,8 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
         <button disabled={busy || !['reviewed_pass', 'automatic_pass'].includes(review)} onClick={download}>导出已审 JSON</button>
         <details><summary>部件树与数据来源</summary><pre className="metrics">{treeText}</pre></details>
       </section>
+      </div>
+      {candidate?.path && char ? <BridgeEditor char={char} onSaved={() => task(() => generate(char, true))}/> : null}
     </main>
-    {showBridge && candidate?.path && char ? (
-      <section style={{marginTop: 24, borderTop: '1px solid #ccc', paddingTop: 12}}>
-        <h2>修桥 · {char}</h2>
-        <p>修改自动保存为草稿；点击“保存修桥”后，上方候选和检查结果会同步更新。</p>
-        <BridgeEditor char={char} onSaved={() => task(() => generate(char, true))}/>
-      </section>
-    ) : null}
   </>;
 }

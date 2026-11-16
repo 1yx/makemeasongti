@@ -180,20 +180,29 @@ export default function BridgeEditor({char, onSaved}: Props) {
     missingMedians.length ? `中线生成失败区域：${missingMedians.join('、')}` : '全部候选已自动生成中线',
   ].join('\n');
 
-  return <div className="bridge-pane">
-    <div>
+  return <>
+    <section className="bridge-panel">
+      <h3>切分桥 · {state.char}</h3>
       <label>放大 <input type="range" min={1} max={3} step={0.5} value={zoom}
                           onInput={e => setZoom(Number((e.target as HTMLInputElement).value))}/></label>
       <label><input type="checkbox" checked={showAllPoints} onChange={e => setShowAllPoints(e.target.checked)}/>显示所有端点</label>
-      <button onClick={() => setEndpoint(null)} disabled={!endpoint}>取消端点选择</button>
-      <p>{status}{endpoint ? ' · 请再选一个端点' : ''} · 已选择 {selected.size} 块</p>
+      <button onClick={() => setEndpoint(null)} disabled={!endpoint}>取消端点</button>
       <div className="bridge-scroll">
         <svg viewBox="0 0 1024 1024" style={{width: `${zoom * 100}%`}} aria-label="切分桥编辑区"
              onClick={e => activate(e.target as HTMLElement)}
              dangerouslySetInnerHTML={{__html: bridgesSvg}}/>
       </div>
-    </div>
-    <div>
+      <p className="bridge-status">{status}{endpoint ? ' · 请再选一个端点' : ''} · 已选 {selected.size} 块</p>
+      <p className="bridge-hint">点击红线删桥；依次选两个端点加桥。修改自动保存为草稿；“保存修桥”后左侧候选同步更新。</p>
+      <div className="bridge-tools">
+        <button disabled={busy} onClick={undo}>撤销</button>
+        <button disabled={busy} onClick={resetAuto}>恢复自动桥</button>
+        <button disabled={busy} onClick={save}>保存修桥</button>
+        <span className="saved-hint">{saved}</span>
+      </div>
+    </section>
+    <section className="bridge-panel">
+      <h3>笔画区域与笔顺</h3>
       <svg className="glyph" viewBox="0 0 1024 1024" aria-label="笔画区域选择区"
            onClick={e => {const p = (e.target as HTMLElement).closest('[data-stroke]'); if (p) toggle(Number((p as HTMLElement).dataset.stroke));}}
            dangerouslySetInnerHTML={{__html: `<g transform="translate(0 900) scale(1 -1)">${strokesInner(progress, true, false)}</g>`}}/>
@@ -208,8 +217,9 @@ export default function BridgeEditor({char, onSaved}: Props) {
       </div>
       <button disabled={busy} onClick={merge}>合并所选区域</button>
       <button disabled={busy} onClick={uncut}>取消当前自动切分</button>
-    </div>
-    <div>
+    </section>
+    <section className="bridge-panel order-band">
+      <h3>笔顺与方向（拖动排序，或 Alt + ↑／↓）</h3>
       <ol id="order">
         {state.order.map((rawIndex, position) => (
           <li key={position} className={selected.has(rawIndex) ? 'selected' : ''}
@@ -242,11 +252,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
         ))}
       </ol>
       <button disabled={busy} onClick={() => task(() => edit({order: undefined, reversed: undefined}))}>恢复提取的笔顺与方向</button>
-      <button disabled={busy} onClick={undo}>撤销</button>
-      <button disabled={busy} onClick={resetAuto}>恢复自动桥</button>
-      <button disabled={busy} onClick={save}>保存修桥</button>
-      <span style={{marginLeft: 8, color: '#16804a'}}>{saved}</span>
       <pre className="metrics">{logText}</pre>
-    </div>
-  </div>;
+    </section>
+  </>;
 }

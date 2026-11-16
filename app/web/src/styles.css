@@ -11,7 +11,11 @@ nav.tabs a.active{background:#eef4ff;outline:2px solid #369}
 svg.glyph{display:block;width:400px;height:400px;max-width:100%;background:#fafafa;border:1px solid #ccc}
 #message{min-height:26px}
 pre.metrics, .metrics{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
-main.review{display:grid;grid-template-columns:260px minmax(300px,1fr) minmax(300px,1fr);gap:22px}
+main.review{display:grid;grid-template-columns:minmax(400px,1.15fr) minmax(400px,1fr) minmax(400px,1fr);gap:18px;align-items:start}
+.left-col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.left-col .charlist{max-height:40vh}
+main.review>section{min-width:0}
+main.review h2,main.review h3{min-height:36px;display:flex;align-items:flex-end;margin:0 0 8px;font-size:20px}
 .charlist{max-height:70vh;overflow:auto}
 .charlist button{display:block;width:98%;text-align:left}
 .charlist button[aria-current="true"]{outline:2px solid #222;background:#eef4ff}
@@ -29,9 +33,14 @@ details{margin:12px 0}
 #order li.drop-before{border-top:3px solid #369}
 #order li.drop-after{border-bottom:3px solid #369}
 .bridge-scroll{width:400px;height:400px;max-width:100%;overflow:auto}
+.bridge-scroll svg{min-width:400px}
+.order-band{grid-column:1 / -1}
+.order-band #order{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.order-band #order li{flex:0 1 260px;margin:0}
 canvas.trace{width:100%;max-width:680px;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;background:#fafafa;border:1px solid #ccc}
 .manual-cards .card{border:1px solid #ddd;border-radius:6px;padding:8px;margin-bottom:8px;background:#fff}
 .manual-cards .card.selected{outline:2px solid #369}
 .manual-cards textarea{width:100%;height:52px;font:11px/1.4 monospace}
 .manual-cards .pts{font:11px/1.4 monospace;color:#666;white-space:nowrap;overflow-x:auto}
-@media(max-width:950px){main.review{grid-template-columns:1fr}.bridge-pane{grid-template-columns:1fr}}
+@media(max-width:1500px){main.review{grid-template-columns:250px minmax(400px,1fr)}main.review>.bridge-panel{grid-column:2}}
+@media(max-width:950px){main.review{grid-template-columns:1fr}main.review>.bridge-panel{grid-column:1}.charlist{max-height:250px}}
