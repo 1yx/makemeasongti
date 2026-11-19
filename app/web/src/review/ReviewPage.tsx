@@ -334,9 +334,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
           </button>
         ))}
       </>}
-      {position && <button type="button" disabled={busy} onClick={() => {setPosition(null); setOffset(0);}}>
-        清除部件筛选（{position.operator} · {structureSlots[position.operator]?.[position.slot] || position.slot + 1} · {componentName(position.component)}）
-      </button>}
+      {position && <button type="button" disabled={busy} onClick={() => {setPosition(null); setOffset(0);}}>清除部件筛选</button>}
     </div>
     </div>
     <div className="queue-side">
