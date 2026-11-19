@@ -23,7 +23,7 @@ python3.9 scripts/production/prepare.py
 python3.9 scripts/production/prewarm.py     # 预提取全部轮廓（约 7 秒）
 
 # 2. 启动后端（默认 4410，源码变动自动重启）
-node --watch app/server.mjs
+node --watch app/server/index.mjs
 # 另开终端，在项目根目录启动 Vite 前端
 pnpm --dir app/web dev                     # http://localhost:5173
 
@@ -36,7 +36,7 @@ node scripts/build/assemble.mjs             # build/ + coverage.json
 node scripts/build/validate.mjs             # build/validation.json
 ```
 
-开发时打开 `http://localhost:5173`，Vite 会把 API 请求代理到 `4410`。只需运行已构建的页面时，执行 `node app/server.mjs` 并打开 `http://localhost:4410`。该地址也提供审查、描字和逐笔轮廓修复功能。iPad 可在同一网络访问电脑的局域网 IP 和 `4410` 端口。
+开发时打开 `http://localhost:5173`，Vite 会把 API 请求代理到 `4410`。只需运行已构建的页面时，执行 `node app/server/index.mjs` 并打开 `http://localhost:4410`。该地址也提供审查、描字和逐笔轮廓修复功能。iPad 可在同一网络访问电脑的局域网 IP 和 `4410` 端口。
 
 ## 质量规则
 
@@ -55,7 +55,7 @@ node scripts/build/validate.mjs             # build/validation.json
 
 | 路径 | 内容 |
 |---|---|
-| `app/server.mjs` | 统一服务：React 前端 + 生产／修桥／人工修复／描字全部 API（:4410）；列表查询走状态索引（毫秒级） |
+| `app/server/` | 统一服务：React 前端 + 生产／修桥／人工修复／描字全部 API（:4410）；列表查询走状态索引（毫秒级） |
 | `app/web/` | Vite+React+TS 前端：审查（含内嵌修桥）／描字／逐笔轮廓修复 |
 | `app/lib/` | 旧三服务快照（仅供参考；核心算法模块仍被统一服务导入） |
 | `scripts/production/` | 目录准备、轮廓预提取、无头批量驱动、状态聚合与抽检 |

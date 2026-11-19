@@ -6,7 +6,7 @@ import {spawn} from 'node:child_process';
 import net from 'node:net';
 async function freePort(){const probe=net.createServer();await new Promise((resolve,reject)=>{probe.once('error',reject);probe.listen(0,'127.0.0.1',resolve);});const port=probe.address().port;await new Promise(resolve=>probe.close(resolve));return port;}
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'songti-production-')),port=Number(process.env.PRODUCTION_TEST_PORT)||await freePort(),base='http://127.0.0.1:'+port;
-const child=spawn(process.execPath,['app/server.mjs'],{env:{...process.env,PORT:String(port),DATA_DIR:dir},stdio:['ignore','pipe','pipe']});
+const child=spawn(process.execPath,['app/server/index.mjs'],{env:{...process.env,PORT:String(port),DATA_DIR:dir},stdio:['ignore','pipe','pipe']});
 const call=async(route,body,origin=base)=>{const response=await fetch(base+route,body?{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:JSON.stringify(body)}:{});return {status:response.status,value:await response.json()};};
 try{
  await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',code=>reject(Error('Server exited '+code)));child.stdout.once('data',resolve);});

@@ -106,7 +106,7 @@ async function main() {
 
   let server = null;
   if (!(await up(port))) {
-    server = spawn('node', ['app/server.mjs'], {cwd: ROOT, env: {...process.env, PORT: String(port)}, stdio: 'ignore'});
+    server = spawn('node', ['app/server/index.mjs'], {cwd: ROOT, env: {...process.env, PORT: String(port)}, stdio: 'ignore'});
     for (let i = 0; i < 60; i++) { if (await up(port)) break; await new Promise(r => setTimeout(r, 500)); }
     if (!(await up(port))) { server.kill(); throw new Error('server did not start'); }
   }

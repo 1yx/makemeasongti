@@ -11,23 +11,33 @@ makemeasongti/
 ├── STRUCTURE.md                   # 项目目录结构
 ├── KEYWORDS.md                    # 关键词术语表
 ├── app/                           # React 统一应用 + 核心算法库（2026-11-16 重构）
-│   ├── server.mjs                 # 统一服务：React 前端 + 全部 API，localhost:4410
-│   ├── web/                       # Vite+React+TS 前端（src/ 源码，dist/ 产物；node_modules 不入库）
+│   ├── server/                   # 统一服务（React 前端 + 全部 API，localhost:4410）
+│   │   ├── index.mjs             # 路由层（URL 分发 + HTTP 处理）
+│   │   ├── context.mjs           # 共享初始化（catalog/hash/font/文件路径）
+│   │   ├── candidates.mjs        # 候选生命周期（entry/stored/accepted/checked）
+│   │   ├── bridge-store.mjs      # 修桥状态（bridgeState/Read/Write/logEdit）
+│   │   └── status-index.mjs     # 状态索引
+│   ├── web/                       # Vite+React+TS 前端（src/ 源码，dist/ 产物）
 │   │   └── src/review|trace|manual # 审查（含内嵌修桥）／描字（iPad）／逐笔轮廓修复
-│   └── lib/                       # 核心算法库（从 app-old 迁入，旧 UI 已删除）
-│       ├── production-core.mjs    # 入口（从 bridges/ 重导出，保持原 import 接口不变）
+│   ├── test/                      # 集成测试（spawn 服务器 + HTTP 请求）
+│   │   └── production-api.test.mjs
+│   └── lib/                       # 核心算法库（单元测试跟源码）
+│       ├── production-core.mjs    # 入口（从 bridges/ 重导出）
 │       ├── bridge-core.mjs        # 拆笔、端点校验和区域合并
 │       ├── review-policy.mjs      # 前后端共用验收门槛
 │       ├── manual-core.mjs        # 人工记录校验
 │       ├── repertoire.py          # 共用字库标签、引用及笔顺展开
-│       ├── *.test.mjs             # 回归测试（6 项全绿）
-│       └── bridges/               # 桥模板（每个模板一个文件，新增模板只需加文件+在 generate.mjs 插入调用）
-│           ├── shared.mjs         # 共用几何工具（distance/bounds/fit/cloudCost/resample/bridgeKey）
-│           ├── skeleton.mjs       # hanzi-chai 骨架展开（IDS 矩形粗定位）
-│           ├── recovery.mjs       # 桥搜索恢复（beam=3，256 次，精化 64 次）
-│           ├── grid-template.mjs      # 井字格模板（干/于/土：竖×横交叉围栏）
-│           ├── enclosure-template.mjs # 围栏模板（口/囚/国：包围结构内角）
-│           └── generate.mjs       # 主生成流程（骨架→提取→恢复→井字格→围栏→对应→输出）
+│       ├── *.test.mjs             # 单元测试
+│       └── bridges/               # 桥模板（每个模板一个文件）
+│           ├── shared.mjs         # 共用几何工具
+│           ├── skeleton.mjs       # hanzi-chai 骨架展开
+│           ├── recovery.mjs       # 桥搜索恢复
+│           ├── grid-template.mjs      # 井字格模板（干/于/土）
+│           ├── enclosure-template.mjs # 围栏模板（口/囚/国）
+│           ├── wall-separator-template.mjs # 墙分隔（田/固）
+│           ├── final-cleanup.mjs  # 最终精化（斜桥清理）
+│           └── generate.mjs       # 主生成流程
+├── vendor/                        # 第三方原始输入与源码
 ├── vendor/                        # 第三方原始输入与源码
 │   ├── gsc/                       # GSC 分层字表
 │   ├── makemeahanzi-medians/       # 已有中心线（按字 JSON）
