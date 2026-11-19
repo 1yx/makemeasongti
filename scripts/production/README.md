@@ -5,7 +5,7 @@
 在项目根目录执行。使用 Node.js、Python 3.9 和本地已有 fontTools；不新增 npm 或 Python 依赖。
 
 ```bash
-python3.9 scripts/production/prepare.py
+node scripts/production/prepare.mjs
 node app/production-server.mjs
 ```
 
@@ -59,7 +59,7 @@ node app/bridge-server.mjs
 | 路径 | 内容 |
 |---|---|
 | `app/repertoire.py` | 共用标签选择、引用展开与笔顺穿插；字库核验脚本同时使用 |
-| `scripts/production/prepare.py` | 生成字库目录与模板；`--char 字` 按需提取文津原生轮廓 |
+| `scripts/production/prepare.mjs` | 生成字库目录与模板；`--char 字` 按需提取文津原生轮廓 |
 | `app/production-core.mjs` | 骨架粗定位、桥迁移、原生拆笔、中线对应与异常原因 |
 | `app/production-server.mjs` | 目录、生成、检查、审查及版本约束 API |
 | `app/production.html / production.js` | 部件查找、候选队列、逐笔播放和审查页面 |

@@ -13,7 +13,7 @@ svg.glyph{display:block;width:400px;height:400px;max-width:100%;background:#fafa
 pre.metrics, .metrics{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
 main.review{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto;gap:18px;align-items:start}
 #player-panel{grid-area:1/1}
-#bridge-panel{grid-area:1/2}
+#bridge-panel{grid-area:1/2;min-width:0}
 #strokes-panel{grid-area:1/3}
 #review-panel{grid-area:2/1}
 #bridge-tools-panel{grid-area:2/2}
@@ -25,8 +25,8 @@ main.review h2,main.review h3{min-height:36px;display:flex;align-items:flex-end;
 .queuebar{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
 .queuebar form{flex:0 0 auto;max-width:640px}
 .queue-side{flex:1 1 340px;min-width:340px;display:flex;flex-direction:column;gap:6px}
-.charlist{display:flex;flex-wrap:wrap;gap:4px}
-.charlist button{width:42px;height:42px;padding:0;font-size:19px;line-height:1;border:1px solid #b5b5b5;border-radius:6px;cursor:pointer;overflow:hidden}
+.charlist{display:flex;gap:4px;overflow-x:auto;padding:4px}
+.charlist button{flex:0 1 42px;min-width:32px;height:42px;margin:0;padding:0;font-size:19px;line-height:1;border:1px solid #b5b5b5;border-radius:6px;cursor:pointer;overflow:hidden}
 .charlist button[aria-current="true"]{outline:3px solid #369;outline-offset:1px;font-weight:700}
 .t-auto{background:#c8e6c9}
 .t-auto-ok{background:#81c784}
@@ -55,8 +55,8 @@ details{margin:12px 0}
 #order li.dragging{opacity:.5}
 #order li.drop-before{border-top:3px solid #369}
 #order li.drop-after{border-bottom:3px solid #369}
-.bridge-scroll{width:400px;height:400px;max-width:100%;overflow:auto;background:#fafafa;border:1px solid #ccc}
-.bridge-scroll svg{min-width:400px}
+.bridge-scroll{width:400px;aspect-ratio:1;max-width:100%;overflow:auto;background:#fafafa;border:1px solid #ccc}
+.bridge-scroll svg{display:block;height:auto}
 canvas.trace{width:100%;max-width:680px;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;background:#fafafa;border:1px solid #ccc}
 .manual-cards .card{border:1px solid #ddd;border-radius:6px;padding:8px;margin-bottom:8px;background:#fff}
 .manual-cards .card.selected{outline:2px solid #369}

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {execFileSync} from 'node:child_process';
 import {skeleton,generate,recoverBridge,defaultReversed,strokeOrderRules} from './production-core.mjs';
 import {extract,endpointsFor} from './bridge-core.mjs';
+import {loadFonts,extractGlyph} from './font-extract.mjs';
 import {transferBi} from '../../scripts/radical-transfer-validation/run.mjs';
 const read=file=>JSON.parse(fs.readFileSync(new URL('../../'+file,import.meta.url)));
 const catalog=read('data/catalog.json'),template=read('data/components/必.json');
@@ -25,7 +25,7 @@ for(const e of Object.values(catalog.characters)){
  for(const component of e.components)assert.ok(catalog.inverted[component].includes(e.char));
 }
 for(const ch of ['珌','国','建'])assert.deepEqual(skeleton(ch,catalog.models).map(a=>a.feature),catalog.characters[ch].sequence.map(s=>s[0]));
-const input=ch=>JSON.parse(execFileSync(process.env.FONT_PYTHON||'python3.9',['scripts/production/prepare.py','--char',ch],{encoding:'utf8'}));
+const input=ch=>extractGlyph(loadFonts('vendor/wenjin/ttf'),ch);
 const one=generate(input('一'),catalog.characters['一'],catalog.models,null,template);
 assert.equal(one.glyph.strokes.length,1);assert.equal(one.glyph.medians[0][0][0]<one.glyph.medians[0].at(-1)[0],true);
 const sanInput=input('三'),san=generate(sanInput,catalog.characters['三'],catalog.models);

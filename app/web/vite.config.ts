@@ -16,7 +16,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': 'http://127.0.0.1:4410',
+      // 保留浏览器请求的 Host，供后端与 Origin 核对。
+      '/api': {target: 'http://127.0.0.1:4410', changeOrigin: false},
       '/geometry.js': 'http://127.0.0.1:4410',
     },
   },

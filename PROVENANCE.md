@@ -15,7 +15,7 @@
 - 获取来源：记录为 hanzi-writer-data@2.0.1 npm 包，逐字提取 medians；需补包下载地址、完整性信息与提取记录。
 - 上游：[skishore/makemeahanzi](https://github.com/skishore/makemeahanzi)，其 graphics 数据来源包括 Arphic KaitiM 与 UKai，见 [COPYING](https://github.com/skishore/makemeahanzi/blob/master/COPYING)。
 - 许可：[Arphic Public License](https://github.com/skishore/makemeahanzi/blob/master/APL/english/ARPHICPL.TXT)。需保留原文与修改声明；允许衍生不等于允许统一改为 CC BY 4.0，派生物义务在发布前明确。
-- 用途：已有字的切分向导；最终数据可能保留或修改上游 medians。
+- 用途：切分向导和笔画对应参考。当前自动生成流程从文津逐笔轮廓重新计算中线。
 - 当前自动流程在笔数不符时使用该中线评估补桥／删桥及笔顺方向；笔数正确但粗骨架匹配不确定时，也可用于对应参考，须进入既有匹配门槛。输出轮廓和新中线仍由文津轮廓生成。候选与后续修桥草稿的 `reference` 保留实际参考文件 SHA-256；“厂”已接入此回退，尚待人工验收。此用途仍需核实上游派生物许可义务。
 - 本地检查：6,834 文件均属 GSC，缺 1,271 字；其中 18 字的 median 数量与当前 TSV 笔数不符，尚不能据此认定上游错误。
 
@@ -45,7 +45,7 @@
 - 用途：桥分类与配对、原生矢量拆笔、笔端补全、Voronoi 自动中线；共用适配层为 `scripts/upstream-vector-validation/tool.mjs`。未改动 vendor 源码，适配层对 Voronoi 采样坐标做小数点后 6 位的精度归一化。
 - 许可状态：工具代码、内置第三方库、附带字体与数据须分别核验；不能直接把 Arphic 数据许可视为全部代码许可。采用代码及发布依赖的许可与署名仍待整理。
 - 本地验证：原始自动建议不能保证笔数与形状正确；“珌”经人工修桥后形成已验收单字，桥关系及模板来源保存在 `data/bridges/` 和 `data/reviewed/`。
-- 本地适配另支持 `preserve_bridges`：对用户确认需保持平直的切口，相邻笔画采用拆分后的原生轮廓，跳过通用补帽。目前应用于“丁”的横／竖钩交接，其他未指定切口沿用上游结果；没有改动 vendor 源码。
+- 本地适配另支持 `preserve_bridges`：对用户确认需保持平直的切口，相邻笔画采用拆分后的原生轮廓，跳过通用补帽。早期用于“丁”的横／竖钩交接。当前自动与手动桥默认使用直线切口，旧版圆帽模式仍可显式指定。
 
 ## hanzi-chai/ 与 hanzi-chai-repertoire/（源码与实际字库）
 
@@ -68,8 +68,8 @@
 ## hanzi-chai/font 与 strokes（辅助字形及规范线索）
 
 - [font](https://github.com/hanzi-chai/font)：本地 `vendor/font/`，README 说明基于思源黑体／宋体定制 Chai Sans / Chai Serif，提供 PUA 字形；两个 UFO 各有 340 个字形。可辅助展示不成字部件，尚未接入管线，不替换文津作为最终轮廓来源。仓库 LICENSE 为 SIL OFL 1.1，保留字体名为 `Chai`；实际采用时另记文件版本与哈希。
-- [strokes](https://github.com/hanzi-chai/strokes)：本轮在线阅读 README、大陆索引及资料清单；不保留完整仓库，尚未下载所需规范原件。2026-11-15 停止仍在进行的克隆并清理不完整目录，后续按需获取原件。索引记载已保存 GF 0023-2020 的 581 页 PDF，并提供官方入口及实际镜像来源；这是获取与校勘线索，不表示本项目已经核对该 PDF。
-- 后续按需获取 GF 0023-2020、GF 2001-2001、GF 0014-2009 等原件，记录实际来源、哈希和校勘范围。各文件的来源与适用条件分别处理，不把资料仓库的汇总身份当作统一授权。
+- [strokes](https://github.com/hanzi-chai/strokes)：本地已有 `vendor/strokes` 的资料目录副本。GF 0023-2020 的 581 页原件已存档到 `vendor/standards/gf-0023-2020.pdf`，并已抽样核对 40 字，来源和哈希见上文 TSV 条目。
+- 后续按需核对 GF 0023-2020，并获取或核对 GF 2001-2001、GF 0014-2009 等原件，记录实际来源、哈希和校勘范围。各文件的来源与适用条件分别处理，不把资料仓库的汇总身份当作统一授权。
 
 ## 其他 hanzi-chai 团队参考仓库
 

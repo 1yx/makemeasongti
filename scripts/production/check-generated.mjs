@@ -1,7 +1,7 @@
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {createContext} from '../../app/lib/server-context.mjs';
-import {createCandidates} from '../../app/lib/candidates.mjs';
+import {createContext} from '../../app/server/context.mjs';
+import {createCandidates} from '../../app/server/candidates.mjs';
 import {generate} from '../../app/lib/production-core.mjs';
 
 try {

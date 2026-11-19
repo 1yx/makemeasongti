@@ -1,6 +1,10 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {api, colors, esc, revealMask} from '../shared';
 
+const BridgeHitLayer = React.memo(({markup}: {markup: string}) =>
+  <g dangerouslySetInnerHTML={{__html: markup}}/>
+);
+
 interface Props {char: string; onSaved?: (char: string) => void}
 
 interface BridgeState {
@@ -175,7 +179,6 @@ export default function BridgeEditor({char, onSaved}: Props) {
   const duration = Math.max(1, state.order.length) * 600;
   const inkP = ((inkProgress - inkAnchor.current) % duration) / duration;
   const bridgesSvg = `<g transform="translate(0 900) scale(1 -1)">`
-    + `<g pointer-events="none">${strokesInner(inkP, false, true)}</g>`
     + state.bridges.map((b, i) =>
       `<line data-bridge="${i}" x1="${b[0][0]}" y1="${b[0][1]}" x2="${b[1][0]}" y2="${b[1][1]}" stroke="transparent" stroke-width="22"/>` +
       `<line data-bridge="${i}" x1="${b[0][0]}" y1="${b[0][1]}" x2="${b[1][0]}" y2="${b[1][1]}" stroke="#e22" stroke-width="4"/>`).join('')
@@ -194,8 +197,11 @@ export default function BridgeEditor({char, onSaved}: Props) {
       <h3>切分桥 · {state.char}</h3>
       <div className="bridge-scroll">
         <svg viewBox="0 0 1024 1024" style={{width: `${zoom * 100}%`}} aria-label="切分桥编辑区"
-             onClick={e => activate(e.target as HTMLElement)}
-             dangerouslySetInnerHTML={{__html: bridgesSvg}}/>
+             onClick={e => activate(e.target as HTMLElement)}>
+          <g transform="translate(0 900) scale(1 -1)" pointerEvents="none"
+             dangerouslySetInnerHTML={{__html: strokesInner(inkP, false, true)}}/>
+          <BridgeHitLayer markup={bridgesSvg}/>
+        </svg>
       </div>
       <label>放大 <input type="range" min={1} max={3} step={0.5} value={zoom}
                           onInput={e => setZoom(Number((e.target as HTMLInputElement).value))}/></label>

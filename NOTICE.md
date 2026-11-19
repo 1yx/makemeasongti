@@ -12,7 +12,7 @@
 |---|---|---|---|
 | [文津宋体](https://github.com/takushun-wu/WenJinMincho) v2.100（P0/P2/P3） | 全部字形轮廓来源 | SIL OFL 1.1（原文 `docs/licenses/wenjin-OFL-1.1.md`） | 派生字体须以 OFL 发布并保留版权与保留字体名条款；`strokes` 数据视为字体派生物，倾向随 OFL 或兼容方式发布 |
 | hanzi-chai 0.4.0 字库快照 | 部件树、笔顺结构、逐笔类型 | **数据许可未核实**（源码 GPL-3.0-only） | 待核实后明确；不因源码许可推定数据许可 |
-| hanzi-chai.github.io 源码 | 字库展开、分类器参考（思路与默认分类表） | GPL-3.0-only | 本仓库重实现（`app/repertoire.py`）未直接分发其源码；分发与否的义务待定 |
+| hanzi-chai.github.io 源码 | 字库展开、分类器参考（思路与默认分类表） | GPL-3.0-only | 本仓库重实现（`app/lib/repertoire.mjs`）未直接分发其源码；分发与否的义务待定 |
 | makemeahanzi tool 分支 | 矢量拆笔、桥配对、Voronoi 中线算法 | 待核验（仓库 COPYING 见 `docs/licenses/makemeahanzi-COPYING.txt`） | 采用代码的署名与许可义务待整理 |
 | makemeahanzi medians（hanzi-writer-data 2.0.1 提取） | 可选参考中线（切分向导／对应匹配） | Arphic Public License（原文 `docs/licenses/ARPHICPL.TXT`） | 参考仅用于匹配评分，不复制轮廓；若最终 medians 保留上游内容则 APL 义务生效 |
 | 通用规范汉字表分层（ben-hua/general_standard_chinese_chinese，Apache-2.0 声称） | 目标字集与分层 | 待补原仓库 NOTICE | 字表内容为官方文件，整理仓库义务待补记录 |

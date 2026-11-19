@@ -1,10 +1,13 @@
 // 候选管理：referenceFor / entry / inputFor / accepted / saveAutomatic / stored / summary / checked。
 import fs from 'node:fs';
 import path from 'node:path';
+import {loadFonts, extractGlyph} from '../lib/font-extract.mjs';
 
 export function createCandidates(ctx, {generate, canApprove}) {
-  const {root, dir, python, run, hash, read, write, files, catalog, catalogHash, algorithmHash, fontHashes, template} = ctx;
+  const {root, dir, hash, read, write, files, catalog, catalogHash, algorithmHash, fontHashes, template} = ctx;
   const loading = new Map();
+  let fontsCache;
+  const getFonts = () => fontsCache ||= loadFonts(path.join(root, 'vendor/wenjin/ttf'));
 
   function referenceFor(char) {
     const file = path.join(root, 'vendor/makemeahanzi-medians', char + '.json');
@@ -24,8 +27,12 @@ export function createCandidates(ctx, {generate, canApprove}) {
     if (!loading.has(char)) loading.set(char, (async () => {
       const cache = read(path.join(root, 'data/font-inputs', char.codePointAt(0).toString(16) + '.json'));
       if (cache && cache.path && fontHashes[cache.font_file] === cache.font_sha256) return {...cache, expected_count: entry(char).count};
-      const result = await run(python, [path.join(root, 'scripts/production/prepare.py'), '--char', char], {maxBuffer: 2 * 1024 * 1024});
-      return {...JSON.parse(result.stdout), expected_count: entry(char).count};
+      const data = extractGlyph(getFonts(), char); // 命中时直接提取并落盘缓存（同 Python 版行为）
+      const file = path.join(root, 'data/font-inputs', char.codePointAt(0).toString(16) + '.json');
+      fs.mkdirSync(path.dirname(file), {recursive: true});
+      fs.writeFileSync(file + `.${process.pid}.tmp`, JSON.stringify(data));
+      fs.renameSync(file + `.${process.pid}.tmp`, file);
+      return {...data, expected_count: entry(char).count};
     })().catch(e => {loading.delete(char); throw e;}));
     return loading.get(char);
   }

@@ -1,20 +1,20 @@
 {
   "schema": 2,
-  "algorithm_hash": "b876d6c0f812b997f3f0d81470f596f9dd7e13d4d4b18e88a498503d58f3c420",
+  "algorithm_hash": "256c24b83d31718b7d9f7a8fc38427655aca403bce74c2066397e84f455d9c60",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-  "generated_at": "2026-11-19T16:08:29.536Z",
+  "generated_at": "2026-11-19T16:48:41.038Z",
   "counts": {
     "statuses": {
-      "machine_pass": 1727,
-      "needs_review": 1,
-      "stale": 6403
+      "machine_pass": 1728,
+      "needs_review": 2,
+      "stale": 6401
     },
     "reviews": {
-      "automatic_pass": 1719,
+      "automatic_pass": 1720,
       "reviewed_pass": 9,
-      "pending": 6403
+      "pending": 6402
     },
-    "accepted": 1728
+    "accepted": 1729
   },
   "rows": {
     "一": {
@@ -665,24 +665,19 @@
       "meth": "native_vector"
     },
     "亿": {
-      "s": "stale",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "composite_difference",
-        "fragmented_strokes",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
       "c": false,
-      "ok": false,
+      "ok": true,
       "n": 3,
       "e": 3,
       "m": [
-        1371,
+        0,
         0
       ],
-      "meth": "native_vector"
+      "meth": "median_guided_correspondence"
     },
     "个": {
       "s": "machine_pass",
@@ -128463,10 +128458,9 @@
       "meth": "median_guided_bridge"
     },
     "笯": {
-      "s": "stale",
+      "s": "needs_review",
       "r": [
-        "stroke_count_mismatch",
-        "candidate_outdated"
+        "stroke_count_mismatch"
       ],
       "v": "pending",
       "a": false,
@@ -128474,10 +128468,7 @@
       "ok": false,
       "n": 13,
       "e": 11,
-      "m": [
-        2,
-        0
-      ],
+      "m": null,
       "meth": "native_vector"
     },
     "偰": {

@@ -23,7 +23,7 @@ for (const ch of chars) {
   const entry = catalog.characters[ch];
   if (!entry) { console.log(`${ch}: 不在目录中`); continue; }
   const inputFile = path.join(root, 'data/font-inputs', code + '.json');
-  if (!fs.existsSync(inputFile)) { console.log(`${ch}: 无轮廓缓存（先运行 prewarm.py）`); continue; }
+  if (!fs.existsSync(inputFile)) { console.log(`${ch}: 无轮廓缓存（先运行 prewarm.mjs）`); continue; }
   const input = JSON.parse(fs.readFileSync(inputFile, 'utf8'));
 
   console.log(`\n=== ${ch} (U+${ch.codePointAt(0).toString(16).toUpperCase()}) ===`);

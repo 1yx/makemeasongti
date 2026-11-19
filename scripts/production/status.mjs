@@ -14,7 +14,7 @@ const dir=path.join(root,'data');
 const files=(char,folder)=>path.join(dir,folder,char.codePointAt(0).toString(16)+'.json');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const bridgeModules=fs.readdirSync(path.join(root,'app/lib/bridges')).filter(f=>f.endsWith('.mjs')).sort().map(f=>path.join(root,'app/lib/bridges',f));
-const algorithmHash=hash([path.join(root,'app/lib/production-core.mjs'),path.join(root,'app/lib/review-policy.mjs'),path.join(root,'app/lib/bridge-core.mjs'),...bridgeModules,path.join(root,'scripts/technical-validation/geometry.js'),path.join(root,'scripts/production/prepare.py'),path.join(root,'scripts/upstream-vector-validation/tool.mjs'),path.join(root,'scripts/radical-transfer-validation/run.mjs')].map(p=>fs.readFileSync(p)).join('\n'));
+const algorithmHash=hash([path.join(root,'app/lib/production-core.mjs'),path.join(root,'app/lib/review-policy.mjs'),path.join(root,'app/lib/bridge-core.mjs'),...bridgeModules,path.join(root,'scripts/technical-validation/geometry.js'),path.join(root,'scripts/production/prepare.mjs'),path.join(root,'app/lib/repertoire.mjs'),path.join(root,'app/lib/font-extract.mjs'),path.join(root,'scripts/upstream-vector-validation/tool.mjs'),path.join(root,'scripts/radical-transfer-validation/run.mjs')].map(p=>fs.readFileSync(p)).join('\n'));
 const catalogHash=hash(fs.readFileSync(path.join(root,'data/catalog.json')));
 const {canApprove}=await import('../../app/lib/review-policy.mjs');
 
