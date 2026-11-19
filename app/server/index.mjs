@@ -73,7 +73,16 @@ const server = http.createServer(async (req, res) => {
       const q = url.searchParams.get('q') || '', component = url.searchParams.get('component') || '', filter = url.searchParams.get('status') || '', batch = url.searchParams.get('batch') || '';
       if (batch && batch !== 'bi31') throw Error('未知回归组');
       const idx = index.loadStatusIndex();
-      const list = Object.values(catalog.characters).filter(e => (e.tier || component || batch) && (!batch || biTargetSet.has(e.char)) && (!q || q.includes(e.char) || e.char.includes(q) || e.components.some(c => catalog.models[c]?.name?.includes(q))) && (!component || e.components.includes(component)));
+      const operator = url.searchParams.get('operator');
+      const slot = url.searchParams.get('slot');
+      const positional = operator !== null || slot !== null;
+      if (positional && (!component || !operator || slot === null || !/^\d+$/.test(slot))) throw Error('部件位置参数无效');
+      const matchesComponent = e => {
+        if (!positional) return !component || e.components.includes(component);
+        const glyph = catalog.models[e.char]?.glyph;
+        return glyph?.operator === operator && glyph.operandList?.[Number(slot)] === component;
+      };
+      const list = Object.values(catalog.characters).filter(e => (e.tier || component || batch) && (!batch || biTargetSet.has(e.char)) && (!q || q.includes(e.char) || e.char.includes(q) || e.components.some(c => catalog.models[c]?.name?.includes(q))) && matchesComponent(e));
       if (batch) list.sort((a, b) => biTargets.indexOf(a.char) - biTargets.indexOf(b.char));
       const rows = list.map(e => {
         const row = idx.rows[e.char] || {};

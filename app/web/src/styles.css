@@ -23,7 +23,8 @@ main.review>section{min-width:0}
 main.review>section{min-width:0}
 main.review h2,main.review h3{min-height:36px;display:flex;align-items:flex-end;margin:0 0 8px;font-size:20px}
 .queuebar{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
-.queuebar form{flex:0 0 auto;max-width:640px}
+.queue-search{flex:0 0 auto;max-width:min(640px,100%);display:flex;flex-direction:column;gap:6px}
+.queue-structure{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .queue-side{flex:1 1 340px;min-width:340px;display:flex;flex-direction:column;gap:6px}
 .charlist{display:flex;gap:4px;overflow-x:auto;padding:4px}
 .charlist button{flex:0 1 42px;min-width:32px;height:42px;margin:0;padding:0;font-size:19px;line-height:1;border:1px solid #b5b5b5;border-radius:6px;cursor:pointer;overflow:hidden}

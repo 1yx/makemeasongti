@@ -14,6 +14,7 @@ interface Candidate {
 export default function ReviewPage({initialChar}: {initialChar?: string}) {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
+  const [position, setPosition] = useState<{operator: string; slot: number; component: string} | null>(null);
   const [offset, setOffset] = useState(0);
   const [rows, setRows] = useState<Row[]>([]);
   const [total, setTotal] = useState(0);
@@ -41,10 +42,15 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
 
   const list = useCallback(async () => {
     const params = new URLSearchParams({q, status, offset: String(offset)});
+    if (position) {
+      params.set('operator', position.operator);
+      params.set('slot', String(position.slot));
+      params.set('component', position.component);
+    }
     const data = await api('/api/catalog?' + params);
     setRows(data.rows); setTotal(data.total); setGscCount(data.gsc_count);
     return data.rows as Row[];
-  }, [q, status, offset]);
+  }, [q, status, offset, position]);
 
   const load = useCallback(async (next: string) => {
     const data = await api('/api/character?char=' + encodeURIComponent(next));
@@ -293,8 +299,14 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     }
   }, [candidate?.status, char]);
 
+  const structure = char ? models[char]?.glyph : null;
+  const structureNames = {'⿰': '左右结构', '⿱': '上下结构', '⿲': '左中右结构', '⿳': '上中下结构'};
+  const structureSlots = {'⿰': ['左', '右'], '⿱': ['上', '下'], '⿲': ['左', '中', '右'], '⿳': ['上', '中', '下']};
+  const componentName = (component: string) => component === '亻' ? '亻（单人旁）' : (models[component]?.name || component);
+
   return <>
     <div className="queuebar">
+    <div className="queue-search">
     <form onSubmit={e => {e.preventDefault(); setOffset(0); task(list);}}>
       <input value={q} onChange={e => setQ(e.target.value.replace(/[^\p{Script=Han}]/gu, ''))} placeholder="查找多字，如 一二三" maxLength={50}/>
       <select value={status} onChange={e => setStatus(e.target.value)} aria-label="自动状态">
@@ -308,6 +320,25 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
       </select>
       <button disabled={busy}>查询</button>
     </form>
+    <div className="queue-structure">
+      {structure?.operandList?.length > 0 && <>
+        <span>{char} · {structureNames[structure.operator] || structure.operator}</span>
+        {structure.operandList.map((component: string, slot: number) => (
+          <button type="button" key={slot} disabled={busy}
+                  aria-pressed={position?.operator === structure.operator && position?.slot === slot && position?.component === component}
+                  onClick={() => {
+                    setQ(''); setStatus(''); setOffset(0);
+                    setPosition({operator: structure.operator, slot, component});
+                  }}>
+            {structureSlots[structure.operator]?.[slot] || `位置 ${slot + 1}`} · {componentName(component)}
+          </button>
+        ))}
+      </>}
+      {position && <button type="button" disabled={busy} onClick={() => {setPosition(null); setOffset(0);}}>
+        清除部件筛选（{position.operator} · {structureSlots[position.operator]?.[position.slot] || position.slot + 1} · {componentName(position.component)}）
+      </button>}
+    </div>
+    </div>
     <div className="queue-side">
       <div className="charlist">
         {rows.map(row => (
