@@ -40,7 +40,7 @@ export function createContext(root, dir) {
 
   const files = (char, folder) => path.join(dir, folder, char.codePointAt(0).toString(16) + '.json');
   const traceFile = char => path.join(dir, 'manual', `${char}.json`);
-  const revisionFor = (c, font = c.font_sha256) => hash(JSON.stringify({catalogHash, algorithmHash, template: template.source.template_sha256, font, reference: c.reference, bridges: c.bridges, order: c.order, reversed: c.reversed, glyph: c.glyph, error: c.error}));
+  const revisionFor = (c, font = c.font_sha256) => hash(JSON.stringify({catalogHash, algorithmHash, template: template.source.template_sha256, font, reference: c.reference, leftRen: c.source?.left_ren_template || undefined, componentTemplate: c.component_template?.sha256, bridges: c.bridges, order: c.order, reversed: c.reversed, glyph: c.glyph, error: c.error}));
 
   return {root, dir, hash, read, write, catalog, catalogHash, biTargets, biTargetSet,
     template, algorithmHash, fontHashes, files, traceFile, revisionFor};

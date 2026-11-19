@@ -8,6 +8,7 @@ export const labels: Record<string, string> = {
   generation_failed: '生成过程失败', not_generated: '尚未生成', awaiting_geometry: '待检查',
   machine_pass: '自动检查通过', needs_review: '需要修复', pending: '待人工审查',
   reviewed_pass: '人工验收通过', automatic_pass: '自动验收通过', skipped: '已跳过',
+  crossing_misassigned: '横竖交叉错切，横画的一侧并入竖画',
   stroke_count_mismatch: '笔数不符', median_failed: '中线生成失败', extraction_error: '拆笔报告错误',
   uncertain_stroke_correspondence: '笔画对应不确定', skeleton_layout_failed: '骨架定位暂不支持',
   component_contour_not_isolated: '部件与其他轮廓相连', large_anchor_displacement: '交叉位置偏移较大',

@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import {hasMisassignedCrossing} from '../../app/lib/bridges/crossing-ownership.mjs';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));
@@ -15,9 +16,13 @@ for(const tier of [1,2,3]){
 }
 const reviewedDir=path.join(root,'data/reviewed');
 const accepted=new Map();
+const {characters}=read('data/catalog.json');
 for(const f of fs.readdirSync(reviewedDir)){
  if(!f.endsWith('.json'))continue;
  const g=read(path.join('data/reviewed',f));
+ const reviewPath=path.join('data/reviews',g.char.codePointAt(0).toString(16)+'.json');
+ const review=fs.existsSync(path.join(root,reviewPath))?read(reviewPath):null;
+ if(!review?.confirmed&&hasMisassignedCrossing(g,characters[g.char]?.sequence))continue;
  accepted.set(g.char,g);
 }
 const lines={1:[],2:[],3:[]},missing={1:[],2:[],3:[]};

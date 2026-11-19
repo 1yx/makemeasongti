@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export function createStatusIndex(ctx, {stored, summary, canApprove}) {
+export function createStatusIndex(ctx, {stored, summary, confirmedLeftRen, canApprove}) {
   const {dir, catalog, algorithmHash, catalogHash, read, write, files} = ctx;
   const statusIndexPath = path.join(dir, 'auto-status.json');
   let statusIndex = null, statusIndexMtime = 0;
@@ -24,17 +24,18 @@ export function createStatusIndex(ctx, {stored, summary, canApprove}) {
     }
     return {statuses, reviews, accepted};
   }
+  const templateVersion = () => confirmedLeftRen()?.sha256 ?? null;
   function writeStatusIndex(rows) {
-    statusIndex = {schema: 2, algorithm_hash: algorithmHash, catalog_hash: catalogHash, generated_at: new Date().toISOString(), counts: countsOf(rows), rows};
+    statusIndex = {schema: 2, algorithm_hash: algorithmHash, catalog_hash: catalogHash, left_ren_template: templateVersion(), generated_at: new Date().toISOString(), counts: countsOf(rows), rows};
     write(statusIndexPath, statusIndex);
     statusIndexMtime = fs.statSync(statusIndexPath).mtimeMs;
   }
   function loadStatusIndex(force = false) {
-    if (!force && statusIndex) {
+    if (!force && statusIndex && (statusIndex.left_ren_template ?? null) === templateVersion()) {
       try { if (fs.statSync(statusIndexPath).mtimeMs === statusIndexMtime) return statusIndex; } catch {}
     }
     const raw = read(statusIndexPath);
-    if (raw && raw.schema === 2 && raw.algorithm_hash === algorithmHash && raw.catalog_hash === catalogHash) {
+    if (raw && raw.schema === 2 && raw.algorithm_hash === algorithmHash && raw.catalog_hash === catalogHash && (raw.left_ren_template ?? null) === templateVersion()) {
       statusIndex = raw; statusIndexMtime = fs.statSync(statusIndexPath).mtimeMs; return statusIndex;
     }
     const rows = {};

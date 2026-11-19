@@ -154,5 +154,51 @@ try{
  const catalogCounts=(await call('/api/catalog')).value.counts;
  assert.equal(catalogCounts.accepted,index.counts.accepted,'Catalog counts come from the index');
  assert.equal((await call('/api/catalog?status=machine_pass')).value.total,index.counts.statuses.machine_pass,'Status filter totals agree with the index');
+ // Explicit playback confirmation enables reusable left-side 亻 in the same server process.
+ for (const file of ['auto/4ebf.json', 'reviewed/亿.json']) fs.copyFileSync('data/' + file, path.join(dir, file));
+ const yiReview = JSON.parse(fs.readFileSync('data/reviews/4ebf.json'));
+ const yiReviewFile = path.join(dir, 'reviews/4ebf.json');
+ fs.writeFileSync(yiReviewFile, JSON.stringify({...yiReview, decision: 'automatic_pass', confirmed: false}));
+ const beforeRen = await call('/api/generate', {char: '仁'});
+ assert.equal(beforeRen.status, 200);
+ assert.equal(beforeRen.value.component_template, undefined);
+ const confirmation = await call('/api/review', {char: '亿', revision: yiReview.revision, decision: 'reviewed_pass', confirmed: true});
+ assert.equal(confirmation.status, 200);
+ assert.equal(confirmation.value.confirmed, true);
+ const staleRen = await call('/api/character?char=仁');
+ assert.equal(staleRen.value.status, 'stale');
+ const withTemplate = await call('/api/generate', {char: '仁'});
+ assert.equal(withTemplate.status, 200);
+ assert.equal(withTemplate.value.component_template.char, '亿');
+ assert.deepEqual(withTemplate.value.bridges, JSON.parse(fs.readFileSync('data/auto/4ec1.json')).bridges);
+ assert.deepEqual(withTemplate.value.glyph, JSON.parse(fs.readFileSync('data/reviewed/仁.json')));
+ const shi = await call('/api/generate', {char: '仕'});
+ assert.equal(shi.status, 200);
+ assert.equal(shi.value.component_template.char, '亿');
+ assert.equal(shi.value.glyph.strokes.length, 5, 'Right-side bridge recovery must keep the two transferred 亻 strokes');
+ const frozenYi = await call('/api/generate', {char: '亿'});
+ assert.equal(frozenYi.value.accepted, true);
+ assert.equal(frozenYi.value.revision, yiReview.revision);
+ // Locate the right-side 十 grid from its native cuts, without a saved 什 draft.
+ const correctedShi = await call('/api/generate', {char: '什'});
+ assert.equal(correctedShi.status, 200);
+ assert.deepEqual(correctedShi.value.glyph, JSON.parse(fs.readFileSync('data/reviewed/什.json')));
+ const shiDraft = JSON.parse(fs.readFileSync('data/bridges/wenjin-4ec0.json'));
+ const bridgeSet = bridges => bridges.map(bridge => bridge.map(p => p.join(',')).sort().join('|')).sort();
+ assert.deepEqual(bridgeSet(correctedShi.value.bridges), bridgeSet(shiDraft.bridges));
+ assert.ok(!correctedShi.value.reasons.includes('crossing_misassigned'));
+ // Reproduce the logged wrong cut by keeping only the right-side 十 cut and the 亻 cut.
+ const badBridges = shiDraft.bridges.filter(b => b.every(([x]) => x === 678.912 || x < 300));
+ assert.equal(badBridges.length, 2);
+ fs.writeFileSync(path.join(dir, 'bridges/wenjin-4ec0.json'), JSON.stringify({
+   hash: shiDraft.hash, bridges: badBridges, auto_recovery: false,
+ }));
+ const badShi = await call('/api/generate', {char: '什'});
+ assert.equal(badShi.status, 200);
+ assert.ok(badShi.value.reasons.includes('crossing_misassigned'));
+ assert.equal((await call('/api/review', {char: '什', revision: badShi.value.revision, decision: 'reviewed_pass', confirmed: true})).status, 400);
+ assert.equal((await call('/api/component-template?char=什&slot=1')).status, 400);
+ const ten = (await call('/api/generate', {char: '十'})).value;
+ assert.ok(!ten.reasons.includes('crossing_misassigned'), 'A complete 十 must not trigger the guard');
  console.log('PASS: catalog, origin checks, geometry gates, explicit approval, exact export, regeneration, repair handoff, stale review rejection, and persisted failure; isolated test data only');
 }finally{child.kill();fs.rmSync(dir,{recursive:true,force:true});}

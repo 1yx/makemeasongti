@@ -10,8 +10,10 @@ import * as enclosureTemplate from './enclosure-template.mjs';
 import * as wallSeparator from './wall-separator-template.mjs';
 import * as finalCleanup from './final-cleanup.mjs';
 import {applyVerifiedBridgeTemplate} from './verified-bridge-template.mjs';
+import {applyComponentBridge} from './left-ren-template.mjs';
+import {hasMisassignedCrossing} from './crossing-ownership.mjs';
 
-export function generate(input,entry,models,draft=null,template=null,reference=null){
+export function generate(input,entry,models,draft=null,template=null,reference=null,componentTemplate=null){
  input={...input,cap_precision:draft?.cap_precision||'native',cut_style:draft?.cut_style||'straight'};
  if(!['straight','rounded'].includes(input.cut_style))throw Error('切口样式无效');
  let bridges=endpointsFor(input).bridges,transfer=null;
@@ -49,8 +51,11 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  }
  // 模板 1：井字格（竖×横交叉区围栏，干/于/土）
  if(!draft){
-  const refined=gridTemplate.apply(input,bridges,entry,result,guide);
-  if(refined){bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;}
+  const layout=models[input.char]?.glyph;
+  const slot=layout?.operator==='⿰'?layout.operandList.indexOf('十'):-1;
+  const slots=slot>=0&&atoms?atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${slot}]`)?[i]:[]):[];
+  const refined=gridTemplate.apply(input,bridges,entry,result,guide,slots.length===2?{slot,slots}:null);
+  if(refined){bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;if(refined.localTen){recovery=null;search=null;}}
  }
  // 模板 2：围栏（包围结构内角，口/囚/国）
  let enclosureBridges=null;
@@ -75,6 +80,32 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    result=extract(input,bridges);
    preserve_bridges=result.preserve_bridges;
    recovery=null;
+  }
+ }
+ let component_template, reusedRen;
+ const componentSlot=componentTemplate?.slot??0;
+ const leftSlots=atoms?.flatMap((atom,slot)=>atom.path.includes(`${input.char}[${componentSlot}]`)?[slot]:[]);
+ if(!draft&&componentTemplate&&leftSlots?.length===2){
+  let reused=applyComponentBridge(input,bridges,componentTemplate,result);
+  // The old whole count can hide a joined 亻 and an extra region on the right.
+  if(reused&&result.raw.length===entry.count&&reused.result.raw.length!==entry.count){
+   const ref=reference?.medians.length===entry.count?reference:null;
+   const repaired=recoverBridge(input,reused.bridges,ref,entry.count,reused.result.preserve_bridges,ref?null:guide,reused.protectedPoints);
+   if(repaired?.resolved){
+    const fixed=extract(input,repaired.bridges);
+    const matched=applyComponentBridge(input,repaired.bridges,componentTemplate,fixed);
+    if(matched)reused={...matched,unchanged:false};
+   }
+  }
+  if(reused&&leftSlots.every(slot=>slot<reused.result.raw.length)){
+   reusedRen=reused;
+   component_template={char:componentTemplate.char??'亿',component:componentTemplate.component??'亻',slot:componentSlot,sha256:componentTemplate.sha256};
+   if(!reused.unchanged){
+    bridges=reused.bridges;
+    result=reused.result;
+    preserve_bridges=result.preserve_bridges;
+    recovery=null;search=null;searchGuide=null;
+   }
   }
  }
  const n=result.raw.length;
@@ -108,11 +139,22 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   const index=reasons.indexOf('uncertain_stroke_correspondence');if(index>=0)reasons.splice(index,1);
   if(Math.max(...scores)>128)reasons.push('uncertain_stroke_correspondence');
  }
+ if(reusedRen){
+  const remaining=order.filter(i=>!reusedRen.order.includes(i));
+  order=order.map((_,slot)=>{
+   const i=leftSlots.indexOf(slot);
+   return i<0?remaining.shift():reusedRen.order[i];
+  });
+  for(const [i,region] of reusedRen.order.entries())reversed[region]=reusedRen.reversed[i];
+ }
  if(draft&&!recovery){
   if(draft.order!==undefined){if(!Array.isArray(draft.order)||draft.order.length!==n||new Set(draft.order).size!==n||draft.order.some(i=>!Number.isInteger(i)||i<0||i>=n))throw Error('修桥草稿顺序无效');order=draft.order;}
   if(draft.reversed!==undefined){if(!Array.isArray(draft.reversed)||draft.reversed.length!==n||draft.reversed.some(v=>typeof v!=='boolean'))throw Error('修桥草稿方向无效');reversed=draft.reversed;}
   if(draft.order&&draft.reversed){const i=reasons.indexOf('uncertain_stroke_correspondence');if(i>=0)reasons.splice(i,1);}
  }
+ const glyph={char:input.char,strokes:order.map(i=>result.strokes[i]),
+  medians:order.map(i=>result.medians[i]&&(reversed[i]?[...result.medians[i]].reverse():result.medians[i]))};
+ if(hasMisassignedCrossing(glyph,entry.sequence))reasons.push('crossing_misassigned');
  return {...input,...result,preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
   stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},
   ...(recovery&&draft?{recovery_from_draft:draft.updated_at||null}:{}),
@@ -122,5 +164,6 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
     :{source:'hanzi-chai-skeleton',role:'bridge_search',resolved:search.resolved,score:search.score,attempts:search.attempts,...(search.reason?{reason:search.reason}:{})}
    :draft?.reference||referenceMatch,
   reasons:[...new Set(reasons)],review:'pending',status:reasons.length?'needs_review':'awaiting_geometry',method:recovery?(searchGuide==='reference'?'median_guided_bridge':'skeleton_guided_bridge'):draft?'saved_bridges':transfer?.strokes?'component_bridge_transfer':referenceMatch?'median_guided_correspondence':'native_vector',
-  glyph:{char:input.char,strokes:order.map(i=>result.strokes[i]),medians:order.map(i=>result.medians[i]&&(reversed[i]?[...result.medians[i]].reverse():result.medians[i]))}};
+  ...(component_template?{component_template}:{}),
+  glyph};
 }

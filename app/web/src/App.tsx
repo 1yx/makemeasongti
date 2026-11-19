@@ -37,6 +37,6 @@ export default function App() {
     </nav>
     {route.name === 'trace' ? <TracePage initialChar={route.params.get('char') || undefined}/> :
      route.name === 'manual' ? <ManualPage initialChar={route.params.get('char') || undefined}/> :
-     <ReviewPage initialChar={route.params.get('char') || undefined}/>}
+     <ReviewPage key={route.params.toString()} initialChar={route.params.get('char') || undefined} initialParams={route.params}/>}
   </>;
 }

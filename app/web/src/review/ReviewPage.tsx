@@ -8,14 +8,27 @@ interface Candidate {
   char: string; status: string; reasons: string[]; method?: string; error?: string;
   expected_count: number; glyph: {char: string; strokes: string[]; medians: (number[][] | null)[]};
   raw?: string[]; bridges: any[]; order: number[]; reversed: boolean[]; path: string; revision: string;
-  geometry?: any; reference?: any; accepted?: boolean;
+  geometry?: any; reference?: any; accepted?: boolean; skipped?: string;
 }
 
-export default function ReviewPage({initialChar}: {initialChar?: string}) {
-  const [q, setQ] = useState('');
-  const [status, setStatus] = useState('');
-  const [position, setPosition] = useState<{operator: string; slot: number; component: string} | null>(null);
-  const [offset, setOffset] = useState(0);
+export default function ReviewPage({initialChar, initialParams}: {initialChar?: string; initialParams: URLSearchParams}) {
+  const [q, setQ] = useState(initialParams.get('q') || '');
+  const [status, setStatus] = useState(initialParams.get('status') || '');
+  const [position, setPosition] = useState<{operator: string; slot: number; component: string; source: string} | null>(() => {
+    const operator = initialParams.get('operator'), component = initialParams.get('component');
+    const source = initialParams.get('source') || initialChar, slot = initialParams.get('slot');
+    return operator && component && source && slot !== null && /^[0-2]$/.test(slot)
+      ? {operator, component, source, slot: Number(slot)} : null;
+  });
+  const [offset, setOffset] = useState(() => {
+    const page = Number(initialParams.get('page'));
+    return Number.isSafeInteger(page) && page > 0 && page <= Math.floor(Number.MAX_SAFE_INTEGER / 20) ? (page - 1) * 20 : 0;
+  });
+  const syncRequested = useRef(false);
+  const turnPage = (nextOffset: number) => {
+    syncRequested.current = position?.operator === '⿰';
+    setOffset(nextOffset);
+  };
   const [rows, setRows] = useState<Row[]>([]);
   const [total, setTotal] = useState(0);
   const [gscCount, setGscCount] = useState(0);
@@ -59,8 +72,22 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     setPlayed(false);
     setReviewReason(data.review === 'automatic_pass' ? '' : (data.reason || ''));
     setMessage(`已加载 ${next}`);
-    history.replaceState(null, '', `#/review?char=${next}`);
   }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (char) params.set('char', char);
+    if (q) params.set('q', q);
+    if (status) params.set('status', status);
+    if (position) {
+      params.set('operator', position.operator);
+      params.set('slot', String(position.slot));
+      params.set('component', position.component);
+      params.set('source', position.source);
+    }
+    params.set('page', String(offset / 20 + 1));
+    history.replaceState(null, '', '#/review?' + params);
+  }, [char, q, status, position, offset]);
 
   const check = useCallback(async (cand: Candidate) => {
     if (cand.status === 'failed') return cand;
@@ -111,7 +138,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
   const autoKey = useRef('');
   // 翻页／筛选后自动生成本页需要重建的候选（算法更新后 stale、失败重试、未生成）
   useEffect(() => {
-    if (!rows.length) return;
+    if (position?.operator === '⿰' || !rows.length) return;
     const key = `${q}|${status}|${offset}`;
     if (autoKey.current === key) return;
     autoKey.current = key;
@@ -121,11 +148,54 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     if (needs.length) task(() => generateMany(needs.map(r => r.char), `本页自动生成（${needs.length} 字，当前字跳过）`));
   }, [rows]);
 
-  useEffect(() => {(async () => {
-    const first = await list();
-    const target = char || first[0]?.char;
-    if (target) await load(target);
-  })();}, [list]);
+  useEffect(() => {
+    if (position?.operator === '⿰') return;
+    (async () => {
+      const first = await list();
+      const target = char || first[0]?.char;
+      if (target) await load(target);
+    })();
+  }, [list, position]);
+
+  useEffect(() => {
+    if (position?.operator !== '⿰') return;
+    const sync = syncRequested.current;
+    syncRequested.current = false;
+    void task(async () => {
+      const page = await list();
+      if (!sync) {
+        const target = char || page[0]?.char;
+        if (!entry && target) await load(target);
+        return;
+      }
+      const targets = page.filter(row => row.char !== position.source && !row.accepted);
+      if (!targets.length) {
+        setMessage('本页没有需要同步的字。');
+        return;
+      }
+      const params = new URLSearchParams({char: position.source, slot: String(position.slot)});
+      const template = await api<{char: string}>('/api/component-template?' + params);
+      const label = `从「${template.char}」同步${position.component} · 第 ${Math.floor(offset / 20) + 1} 页`;
+      let synced = 0, skipped = 0, failed = 0;
+      setMessage(`${label}：0 / ${targets.length}`);
+      for (const [i, row] of targets.entries()) {
+        try {
+          const candidate = await api<Candidate>('/api/generate', {
+            char: row.char, componentSource: position.source, componentSlot: position.slot,
+          });
+          if (candidate.skipped || candidate.accepted) skipped++;
+          else if (candidate.status === 'failed') failed++;
+          else {
+            await check(candidate);
+            synced++;
+          }
+        } catch { failed++; }
+        setMessage(`${label}：${i + 1} / ${targets.length}`);
+      }
+      await list();
+      setMessage(`${label}完成：同步 ${synced} 字，跳过 ${skipped} 字，失败 ${failed} 字。`);
+    });
+  }, [position, offset]);
 
   const canApprove = useMemo(() => {
     const c: any = candidate;
@@ -175,7 +245,7 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
       confirmed: stateRef.current.played,
       reason: reviewReason.trim() || (decision === 'needs_review' ? '人工审查需修复' : ''),
     });
-    await load(char);
+    await Promise.all([load(char), list()]);
     setMessage(labels[decision]);
   };
 
@@ -183,8 +253,8 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
     const index = rows.findIndex(r => r.char === char);
     let next = index < 0 ? (delta > 0 ? 0 : rows.length - 1) : index + delta;
     if (next >= 0 && next < rows.length) { await load(rows[next].char); return; }
-    if (delta < 0 && offset > 0) { setOffset(Math.max(0, offset - 20)); }
-    else if (delta > 0 && offset + 20 < total) { setOffset(offset + 20); }
+    if (delta < 0 && offset > 0) { turnPage(offset - 20); }
+    else if (delta > 0 && offset + 20 < total) { turnPage(offset + 20); }
   };
 
   // 快捷键用 ref 获取最新状态，避免 useEffect 依赖闭包过期
@@ -327,8 +397,9 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
           <button type="button" key={slot} disabled={busy}
                   aria-pressed={position?.operator === structure.operator && position?.slot === slot && position?.component === component}
                   onClick={() => {
+                    syncRequested.current = structure.operator === '⿰';
                     setQ(''); setStatus(''); setOffset(0);
-                    setPosition({operator: structure.operator, slot, component});
+                    if (char) setPosition({operator: structure.operator, slot, component, source: char});
                   }}>
             {structureSlots[structure.operator]?.[slot] || `位置 ${slot + 1}`} · {componentName(component)}
           </button>
@@ -349,8 +420,8 @@ export default function ReviewPage({initialChar}: {initialChar?: string}) {
       </div>
       <div className="queue-meta">
         <span>GSC {gscCount} 字 · 当前筛选 {total} 字</span>
-        <button disabled={busy || offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))}>上一页</button>
-        <button disabled={busy || offset + 20 >= total} onClick={() => setOffset(offset + 20)}>下一页</button>
+        <button disabled={busy || offset === 0} onClick={() => turnPage(Math.max(0, offset - 20))}>上一页</button>
+        <button disabled={busy || offset + 20 >= total} onClick={() => turnPage(offset + 20)}>下一页</button>
         <button disabled={busy} onClick={() => {
           // 在 needs_review 筛选里跳到下一页（首次点击切筛选并回第一页）
           if (status !== 'needs_review') { setStatus('needs_review'); setOffset(0); }

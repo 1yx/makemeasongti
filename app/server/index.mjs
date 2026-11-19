@@ -21,7 +21,7 @@ const hash = s => crypto.createHash('sha256').update(s).digest('hex');
 const ctx = createContext(root, dir);
 const cand = createCandidates(ctx, {generate, canApprove});
 const bridge = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
-const index = createStatusIndex(ctx, {stored: cand.stored, summary: cand.summary, canApprove});
+const index = createStatusIndex(ctx, {stored: cand.stored, summary: cand.summary, confirmedLeftRen: cand.confirmedLeftRen, canApprove});
 
 // ---- 静态文件 ----
 const dist = path.join(root, 'app/web/dist');
@@ -52,7 +52,7 @@ function traceValidate(data) {
 const server = http.createServer(async (req, res) => {
  try {
   const url = new URL(req.url, 'http://localhost');
-  const {read, write, files, traceFile, catalog, catalogHash, algorithmHash, biTargets, biTargetSet, template, revisionFor} = ctx;
+  const {read, write, files, traceFile, catalog, catalogHash, algorithmHash, biTargets, biTargetSet, revisionFor} = ctx;
 
   // ---- GET ----
   if (req.method === 'GET') {
@@ -91,6 +91,12 @@ const server = http.createServer(async (req, res) => {
       }).filter(e => !filter || e.status === filter || filter === 'needs_review' && e.review === 'needs_review' || filter === 'reviewable' && e.reviewable);
       const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
       send(res, {source: catalog.source, gsc_count: catalog.gsc_count, total: rows.length, rows: rows.slice(offset, offset + 20), counts: idx.counts}); return;
+    }
+    if (url.pathname === '/api/component-template') {
+      const source = url.searchParams.get('char');
+      if (!/^[01]$/.test(url.searchParams.get('slot') || '')) throw Error('部件位置参数无效');
+      const template = cand.componentFor(source, source, Number(url.searchParams.get('slot')));
+      send(res, {char: template.char ?? '亿'}); return;
     }
     if (url.pathname === '/api/character') {
       const char = url.searchParams.get('char'), e = cand.entry(char);
@@ -138,16 +144,20 @@ const server = http.createServer(async (req, res) => {
 
     if (url.pathname === '/api/generate') {
       const e = cand.entry(body.char), char = e.char, saved = cand.stored(char);
-      if (cand.accepted(saved) && body.force !== true) {send(res, {...saved, accepted: true}); return;}
+      if (cand.accepted(saved) && (body.componentSource !== undefined || body.force !== true)) {send(res, {...saved, accepted: true}); return;}
+      const leftRen = cand.leftRenFor(char);
+      const component = body.componentSource === undefined ? leftRen : cand.componentFor(char, body.componentSource, body.componentSlot);
       let input, candidate;
       try {
         input = await cand.inputFor(char);
         const draft = read(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`));
-        candidate = generate(input, e, catalog.models, draft, template, cand.referenceFor(char));
+        if (body.componentSource !== undefined && draft) {send(res, {char, skipped: 'manual_draft'}); return;}
+        candidate = generate(input, e, catalog.models, draft, cand.confirmedBi(), cand.referenceFor(char), component);
+        if (body.componentSource !== undefined && !candidate.component_template) {send(res, {char, skipped: 'no_match'}); return;}
       } catch (error) {
         candidate = {char, expected_count: e.count, path: input?.path || '', hash: input?.hash || null, glyph: {char, strokes: [], medians: []}, bridges: [], order: [], reversed: [], review: 'pending', status: 'failed', reasons: ['generation_failed'], error: (error?.message) || String(error).slice(0, 300)};
       }
-      candidate.source = {catalog: catalog.source, catalog_hash: catalogHash, algorithm_hash: algorithmHash};
+      candidate.source = {catalog: catalog.source, catalog_hash: catalogHash, algorithm_hash: algorithmHash, left_ren_template: leftRen?.sha256 ?? null};
       candidate.revision = revisionFor(candidate, input?.font_sha256);
       const previous = cand.stored(char);
       if (previous?.revision === candidate.revision && previous.geometry && candidate.status !== 'failed') {

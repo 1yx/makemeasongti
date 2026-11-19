@@ -1,7 +1,9 @@
 // 候选管理：referenceFor / entry / inputFor / accepted / saveAutomatic / stored / summary / checked。
 import fs from 'node:fs';
 import path from 'node:path';
+import {hasMisassignedCrossing} from '../lib/bridges/crossing-ownership.mjs';
 import {loadFonts, extractGlyph} from '../lib/font-extract.mjs';
+import {hasLeftRen, leftRenTemplate, componentBridgeTemplate} from '../lib/bridges/left-ren-template.mjs';
 
 export function createCandidates(ctx, {generate, canApprove}) {
   const {root, dir, hash, read, write, files, catalog, catalogHash, algorithmHash, fontHashes, template} = ctx;
@@ -41,7 +43,58 @@ export function createCandidates(ctx, {generate, canApprove}) {
     const review = read(files(c.char, 'reviews'));
     const glyph = read(path.join(dir, 'reviewed', c.char + '.json'));
     if (review?.glyph_sha256 && review.glyph_sha256 !== hash(JSON.stringify(c.glyph))) return null;
+    if (review?.decision === 'automatic_pass' && !review.confirmed &&
+        hasMisassignedCrossing(c.glyph, catalog.characters[c.char]?.sequence)) return null;
     return review && ['reviewed_pass', 'automatic_pass'].includes(review.decision) && glyph && JSON.stringify(glyph) === JSON.stringify(c.glyph) ? review : null;
+  }
+  function confirmedComponentSource(char) {
+    const candidate = read(files(char, 'auto'));
+    const review = accepted(candidate);
+    return review?.confirmed === true && review.revision === candidate.revision &&
+      fontHashes[candidate.font_file] === candidate.font_sha256 ? candidate : null;
+  }
+  function confirmedBi() {
+    const source = template.source.char;
+    const review = read(files(source, 'reviews'));
+    const final = path.join(dir, 'reviewed', source + '.json');
+    return review?.confirmed === true && ['reviewed_pass', 'automatic_pass'].includes(review.decision) &&
+      review.glyph_sha256 === template.source.template_sha256 && fs.existsSync(final) &&
+      hash(fs.readFileSync(final)) === template.source.template_sha256 ? template : null;
+  }
+  let sourceVersion, confirmedRen = null;
+  function confirmedLeftRen() {
+    const source = '亿';
+    const sourceFiles = [files(source, 'reviews'), files(source, 'auto'), path.join(dir, 'reviewed', source + '.json')];
+    const version = sourceFiles.map(file => {
+      const stat = fs.statSync(file, {throwIfNoEntry: false});
+      return stat ? `${stat.ino}:${stat.mtimeMs}:${stat.size}` : '';
+    }).join('|');
+    if (version !== sourceVersion) {
+      confirmedRen = null;
+      const candidate = confirmedComponentSource(source);
+      if (candidate) {
+        const template = leftRenTemplate(candidate);
+        if (template) confirmedRen = {...template, sha256: hash(JSON.stringify([candidate.hash, template]))};
+      }
+      sourceVersion = version;
+    }
+    return confirmedRen;
+  }
+  const leftRenFor = char => char !== '亿' && hasLeftRen(catalog.models[char]) ? confirmedLeftRen() : null;
+  function componentFor(target, source, slot) {
+    entry(source);
+    const from = catalog.models[source]?.glyph, to = catalog.models[target]?.glyph;
+    const component = from?.operandList?.[slot];
+    if (from?.operator !== '⿰' || to?.operator !== from.operator || !component ||
+        to.operandList?.[slot] !== component || ![0, 1].includes(slot)) throw Error('部件或位置不匹配');
+    const defaultRen = slot === 0 && component === '亻' ? confirmedLeftRen() : null;
+    if (defaultRen) return defaultRen;
+    const candidate = confirmedComponentSource(source);
+    if (candidate) {
+      const template = componentBridgeTemplate(candidate, slot);
+      if (template) return {...template, char: source, component, slot, sha256: hash(JSON.stringify([candidate.hash, template, slot]))};
+    }
+    throw Error(`「${source}」此位置没有人工确认且可复用的两笔模板`);
   }
   function saveAutomatic(c) {
     if (c.status !== 'machine_pass' || !canApprove(c) || accepted(c)) return;
@@ -53,8 +106,12 @@ export function createCandidates(ctx, {generate, canApprove}) {
   function stored(char) {
     entry(char);
     const c = read(files(char, 'auto'));
-    if (c && !accepted(c) && (c.source?.catalog_hash !== catalogHash || c.source?.algorithm_hash !== algorithmHash || c.font_file && c.font_sha256 !== fontHashes[c.font_file] || c.reference?.sha256 && c.reference.sha256 !== referenceFor(char)?.sha256)) {
+    if (c && !accepted(c) && (c.source?.catalog_hash !== catalogHash || c.source?.algorithm_hash !== algorithmHash || (c.source?.left_ren_template ?? null) !== (leftRenFor(char)?.sha256 ?? null) || c.font_file && c.font_sha256 !== fontHashes[c.font_file] || c.reference?.sha256 && c.reference.sha256 !== referenceFor(char)?.sha256)) {
       c.status = 'stale'; c.reasons = [...new Set([...c.reasons, 'candidate_outdated'])];
+    }
+    if (c && !accepted(c) && hasMisassignedCrossing(c.glyph, catalog.characters[char]?.sequence)) {
+      c.reasons = [...new Set([...c.reasons, 'crossing_misassigned'])];
+      if (c.status === 'machine_pass') c.status = 'needs_review';
     }
     return c;
   }
@@ -84,5 +141,5 @@ export function createCandidates(ctx, {generate, canApprove}) {
     if (metrics.strokes.some(s => s.median_points_outside)) reasons.push('median_points_outside');
     return reasons;
   }
-  return {referenceFor, entry, inputFor, accepted, saveAutomatic, stored, summary, checked};
+  return {confirmedBi, componentFor, confirmedLeftRen, leftRenFor, referenceFor, entry, inputFor, accepted, saveAutomatic, stored, summary, checked};
 }

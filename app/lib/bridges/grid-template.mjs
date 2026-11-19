@@ -2,7 +2,8 @@
 // 防止 Voronoi 中线被相邻笔画墨迹污染（干/于/土 三字手动修复的共同模式）。
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {extract,endpointsFor} from '../bridge-core.mjs';
-import {cloudCost,resample,bridgeKey} from './shared.mjs';
+import {cloudCost,resample,bridgeKey,bounds,fit} from './shared.mjs';
+import {outerContour} from './left-ren-template.mjs';
 
 function findCrossings(medians,sequence,guide){
  const crossings=[];
@@ -16,7 +17,7 @@ function findCrossings(medians,sequence,guide){
    const vxs=v.map(p=>p[0]),vys=v.map(p=>p[1]),hxs=h.map(p=>p[0]),hys=h.map(p=>p[1]);
    const vxc=(Math.min(...vxs)+Math.max(...vxs))/2,hyc=(Math.min(...hys)+Math.max(...hys))/2;
    if(vxc>=Math.min(...hxs)+10&&vxc<=Math.max(...hxs)-10&&hyc>=Math.min(...vys)+10&&hyc<=Math.max(...vys)-10)
-    crossings.push({x:vxc,y:hyc});
+    crossings.push({x:vxc,y:hyc,vertical:i,horizontal:j});
   }
  }
  return crossings;
@@ -32,7 +33,7 @@ function findBoxCorners(endpoints,cx,cy){
  if(Math.abs(TL[1]-TR[1])>30||Math.abs(BL[1]-BR[1])>30)return null;
  return [[TL,BL],[TR,BR],[TL,TR],[BL,BR]];
 }
-export function apply(input,bridges,entry,result,guide){
+export function apply(input,bridges,entry,result,guide,ten){
  if(result.medians.some(m=>!m))return null; // 允许笔数不符时尝试加桥，最终须正确
  const hasVert=entry.sequence.some(([f])=>f.startsWith('竖'));
  const hasHoriz=entry.sequence.some(([f])=>f==='横');
@@ -40,12 +41,47 @@ export function apply(input,bridges,entry,result,guide){
  if(!guide||guide.length!==entry.count)return null;
  const crossings=findCrossings(result.medians,entry.sequence,guide);
  if(!crossings.length)return null;
- const {endpoints}=endpointsFor(input);
+ const {endpoints,bridges:nativeBridges}=endpointsFor(input);
  const key=bridgeKey;
  const existing=new Set(bridges.map(key));
  const grid=[];
+ const localTen=new Set();
  for(const c of crossings){
-  const box=findBoxCorners(endpoints,c.x,c.y);
+  let box;
+  if(ten&&ten.slots.includes(c.vertical)&&ten.slots.includes(c.horizontal)){
+   const contour=outerContour(input,ten.slot);
+   if(contour){
+    const localBounds=bounds(ten.slots.flatMap(slot=>guide[slot]));
+    const [[x,y]]=fit([[c.x,c.y]],localBounds,contour.box);
+    // Native vertical cuts locate the join more precisely than the fitted skeleton.
+    const points=new Set(contour.endpoints.map(e=>e.point.join(',')));
+    const cuts=nativeBridges.filter(([a,b])=>points.has(a.join(','))&&points.has(b.join(','))&&
+     Math.abs(a[0]-b[0])<8&&Math.abs(a[1]-b[1])>=10&&Math.abs(a[1]-b[1])<=75);
+    let nativePair, best=Infinity;
+    for(const [i,a] of cuts.entries())for(const b of cuts.slice(i+1)){
+     const [ab,bb]=[bounds(a),bounds(b)];
+     const width=Math.abs(ab[0]-bb[0]);
+     if(width<15||width>150||Math.abs(ab[1]-bb[1])>20||Math.abs(ab[3]-bb[3])>20)continue;
+     const cx=(ab[0]+bb[0])/2,cy=(ab[1]+ab[3]+bb[1]+bb[3])/4;
+     const score=Math.hypot(cx-x,cy-y);
+     if(score<best){best=score;nativePair=[a,b];}
+    }
+    let proposal;
+    if(nativePair){
+     const [[bottomA,topA],[bottomB,topB]]=nativePair.map(cut=>[...cut].sort((a,b)=>a[1]-b[1]));
+     proposal=[...nativePair,[topA,topB],[bottomA,bottomB]];
+    }else proposal=findBoxCorners(contour.endpoints,x,y);
+    if(proposal){
+     try{
+      const split=extract({path:contour.path,cut_style:'straight'},proposal);
+      if(split.raw.length===2&&split.medians.every(Boolean)&&!split.log.some(l=>l.cls==='error')){
+       box=proposal;for(const bridge of proposal)localTen.add(key(bridge));
+      }
+     }catch{}
+    }
+   }
+  }
+  box??=findBoxCorners(endpoints,c.x,c.y);
   if(box)for(const b of box)if(!existing.has(key(b))){grid.push(b);existing.add(key(b));}
  }
  if(!grid.length)return null;
@@ -58,10 +94,11 @@ export function apply(input,bridges,entry,result,guide){
  const cleaned=combined.filter(b=>isGridBridge(b)||!isDiagonal(b)||!b.every(p=>wallEndpts.has(p.join(','))));
  try{
   const refined=extract({...input,preserve_bridges:[]},cleaned);
-  if(refined.raw.length!==entry.count||refined.medians.some(m=>!m))return null;
+  if(refined.medians.some(m=>!m))return null;
+  if(refined.raw.length!==entry.count)return grid.every(b=>localTen.has(key(b)))?{bridges:cleaned,result:refined,localTen:true}:null;
   const cost=guide.map(a=>refined.medians.map(b=>cloudCost(a,resample(b))));
   const order=[...new tool.Hungarian(cost.map(r=>r.map(v=>-v))).x_match];
   const scores=order.map((j,i)=>cost[i][j]);
-  return {bridges:cleaned,result:refined,order,scores};
+  return {bridges:cleaned,result:refined,order,scores,localTen:grid.some(b=>localTen.has(key(b)))};
  }catch{return null;}
 }

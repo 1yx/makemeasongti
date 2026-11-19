@@ -23,7 +23,7 @@ try {
   }
 
   const input = await candidates.inputFor(char);
-  const {glyph} = generate(input, entry, ctx.catalog.models, null, ctx.template, candidates.referenceFor(char));
+  const {glyph} = generate(input, entry, ctx.catalog.models, null, candidates.confirmedBi(), candidates.referenceFor(char), candidates.leftRenFor(char));
   const equalPoints = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const problems = [];
   if (glyph.strokes.length !== final.strokes.length || glyph.medians.length !== final.medians.length) {
