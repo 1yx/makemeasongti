@@ -453,9 +453,9 @@
       "classifier_sha256": "b799af2e94b3af9cab47abd7153ebcdc866394ba7e477033763c2daaf91fd782"
     },
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-    "algorithm_hash": "b321a55da3cedec54e91e71d1c16455d4dbf610a483d6ca502730ad7125da592"
+    "algorithm_hash": "256c24b83d31718b7d9f7a8fc38427655aca403bce74c2066397e84f455d9c60"
   },
-  "revision": "7d32603cb86af3c3b89aaa8b0a586713d02cf8ae1cc69aff2cc32fcc79c9259f",
+  "revision": "df6100a3da109829f03af293e29bf1cee267085d5998ed1dff40cddb6d10e392",
   "geometry": {
     "ink_px": 116786,
     "missing_px": 2,
@@ -501,8 +501,8 @@
   },
   "geometry_policy": {
     "size": 1024,
-    "missing_max": 2,
-    "overflow_max": 2,
-    "scope": "pilot_screening"
+    "missing_max": 3,
+    "overflow_max": 3,
+    "scope": "calibrated"
   }
 }

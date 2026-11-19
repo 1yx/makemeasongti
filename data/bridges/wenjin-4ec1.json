@@ -1,0 +1,52 @@
+{
+  "id": "production-4ec1",
+  "char": "仁",
+  "font": "WenJin",
+  "hash": "b59c39e5dfb6eea371667e6ac4ae68cd985192e3c90478f78a9c70e84a7cc32d",
+  "bridges": [
+    [
+      [
+        245.76,
+        582.656
+      ],
+      [
+        182.272,
+        482.304
+      ]
+    ]
+  ],
+  "preserve_bridges": [
+    [
+      [
+        245.76,
+        582.656
+      ],
+      [
+        182.272,
+        482.304
+      ]
+    ]
+  ],
+  "auto_recovery": true,
+  "order": [
+    2,
+    3,
+    0,
+    1
+  ],
+  "reversed": [
+    false,
+    false,
+    true,
+    true
+  ],
+  "reference": {
+    "source": "makemeahanzi-medians",
+    "sha256": "55b688fc859a2af2b60e95ea2357f4b53ff5fefb1a6ae0c12c20a7bdad00966f",
+    "role": "bridge_search",
+    "resolved": false,
+    "attempts": 91,
+    "reason": "no_reliable_bridge_candidate"
+  },
+  "updated_at": "2026-11-19T16:56:14.163Z"
+}
