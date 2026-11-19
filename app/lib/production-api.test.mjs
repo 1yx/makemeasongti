@@ -52,6 +52,10 @@ try{
  const id='production-'+'一'.codePointAt(0).toString(16);
  const repairState=await(await fetch(repairBase+'/api/state?id='+id)).json();assert.equal(repairState.char,'一');assert.deepEqual(repairState.order,generated.value.order);
  const edited=await fetch(repairBase+'/api/edit',{method:'POST',headers:{Origin:repairBase,'Content-Type':'application/json'},body:JSON.stringify({id,bridges:repairState.bridges,order:repairState.order,reversed:[!repairState.reversed[0]]})});assert.equal(edited.status,200);
+ const editLogs=char=>fs.readFileSync(path.join(dir,'bridges',`wenjin-${char.codePointAt(0).toString(16)}-log.jsonl`),'utf8').trim().split('\n').map(JSON.parse);
+ const directionLog=editLogs('一').at(-1);
+ assert.equal(directionLog.schema,2);assert.equal(directionLog.order_changed,false,'Unchanged order fields must not count as edits');assert.equal(directionLog.reversed_changed,true);
+ assert.deepEqual(directionLog.before.reversed,repairState.reversed);assert.deepEqual(directionLog.after.reversed,[!repairState.reversed[0]]);
  const repaired=await call('/api/generate',{char:'一',force:true});assert.equal(repaired.value.method,'saved_bridges');assert.notEqual(repaired.value.revision,revision);
  assert.equal((await call('/api/character?char=一')).value.review,'pending','Repair changes must return to review');
  const file=path.join(dir,'auto/4e00.json'),changed=JSON.parse(fs.readFileSync(file));changed.revision='changed';fs.writeFileSync(file,JSON.stringify(changed));
@@ -127,6 +131,18 @@ try{
  const jiReload=await(await fetch(repairBase+'/api/state?id='+jiId)).json();assert.deepEqual(jiReload.preserve_bridges,jiCut);
  const jiGenerated=(await call('/api/generate',{char:'几'})).value;assert.deepEqual(jiGenerated.preserve_bridges,jiCut);assert.ok(jiGenerated.glyph.strokes.every(s=>!s.includes(' C ')),'Regeneration must not round the manual cut');
  const jiUndo=await editJi({bridges:[],preserve_bridges:[]});assert.deepEqual(jiUndo.preserve_bridges,[],'Undo removes the cut and its policy together');
+ const cutLog=editLogs('几').at(-2);assert.deepEqual(cutLog.added,jiCut,'Keep finite endpoint coordinates exactly');assert.deepEqual(cutLog.before.bridges,[]);assert.equal(cutLog.before.region_count,jiUndo.raw.length);assert.equal(cutLog.after.region_count,ji.raw.length);
+ // A merge may ADD crossing bridges; log the returned result, never the request's unchanged bridges.
+ await call('/api/generate',{char:'珌'});
+ const biState=(await call('/api/state?id=production-73cc')).value;
+ const biStart=await call('/api/edit',{id:biState.id,bridges:biState.automatic_bridges,auto_recovery:false});assert.equal(biStart.status,200);assert.equal(biStart.value.raw.length,11);
+ const biMerge=await call('/api/edit',{id:biState.id,action:'merge',bridges:biStart.value.bridges,selected:[9,10],auto_recovery:false});assert.equal(biMerge.status,200);assert.equal(biMerge.value.raw.length,10);
+ const mergeLog=editLogs('珌').at(-1);assert.equal(mergeLog.action,'merge');assert.equal(mergeLog.added.length,2);assert.equal(mergeLog.removed.length,0);assert.deepEqual(mergeLog.selected,[9,10]);
+ assert.deepEqual(mergeLog.before.bridges,biStart.value.bridges);assert.deepEqual(mergeLog.after.bridges,biMerge.value.bridges);assert.equal(mergeLog.before.region_count,11);assert.equal(mergeLog.after.region_count,10);assert.equal(mergeLog.bridge_count,biMerge.value.bridges.length);
+ const biSave=await call('/api/edit',{...biMerge.value,action:'save'});assert.equal(biSave.status,200);
+ const saveLog=editLogs('珌').at(-1);assert.equal(saveLog.order_changed,false);assert.equal(saveLog.reversed_changed,false);assert.deepEqual(saveLog.added,[]);assert.deepEqual(saveLog.before,saveLog.after);
+ const logLength=editLogs('珌').length;
+ assert.equal((await call('/api/edit',{id:biState.id,bridges:[[[0,0],[1,1]]]})).status,400);assert.equal(editLogs('珌').length,logLength,'Rejected edits must not produce success records');
  // 状态索引（方案 A）：写路径同步维护，/api/catalog 直接读索引
  const index=JSON.parse(fs.readFileSync(path.join(dir,'auto-status.json'),'utf8'));
  assert.equal(index.schema,2,'Index schema');

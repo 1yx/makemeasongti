@@ -57,21 +57,28 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     fs.writeFileSync(temp, JSON.stringify({id: input.id, char: input.char, font: input.font, hash: input.hash, bridges: s.bridges, preserve_bridges: s.preserve_bridges, cap_precision: s.cap_precision, cut_style: s.cut_style, auto_recovery: s.auto_recovery, order: s.order, reversed: s.reversed, reference: s.reference, updated_at: new Date().toISOString()}, null, 2));
     fs.renameSync(temp, p);
   }
-  function logEdit(input, body, prevBridges) {
+  function logEdit(input, body, before, after) {
     const key = b => b.map(p => p.join(',')).sort().join('|');
-    const fmt = b => JSON.parse(JSON.stringify(b));  // 保留原值，不转换
-    const prevKeys = new Set((prevBridges.bridges || []).map(key));
-    const nextKeys = new Set(body.bridges.map(key));
+    const snapshot = s => ({bridges: s.bridges, order: s.order, reversed: s.reversed,
+      region_count: s.raw.length, preserve_bridges: s.preserve_bridges,
+      cap_precision: s.cap_precision, cut_style: s.cut_style, auto_recovery: s.auto_recovery});
+    const prevKeys = new Set(before.bridges.map(key));
+    const nextKeys = new Set(after.bridges.map(key));
     const entry = {
+      schema: 2,
       ts: new Date().toISOString(),
       char: input.char,
+      hash: input.hash,
+      expected_count: input.expected_count,
       action: body.action || 'edit',
-      added: fmt(body.bridges.filter(b => !prevKeys.has(key(b)))),
-      removed: fmt((prevBridges.bridges || []).filter(b => !nextKeys.has(key(b)))),
-      order_changed: body.order !== undefined,
-      reversed_changed: body.reversed !== undefined,
+      added: after.bridges.filter(b => !prevKeys.has(key(b))),
+      removed: before.bridges.filter(b => !nextKeys.has(key(b))),
+      order_changed: JSON.stringify(before.order) !== JSON.stringify(after.order),
+      reversed_changed: JSON.stringify(before.reversed) !== JSON.stringify(after.reversed),
       selected: body.selected || null,
-      bridge_count: body.bridges.length,
+      bridge_count: after.bridges.length,
+      before: snapshot(before),
+      after: snapshot(after),
     };
     fs.appendFileSync(
       path.join(dir, 'bridges', `wenjin-${input.char.codePointAt(0).toString(16)}-log.jsonl`),

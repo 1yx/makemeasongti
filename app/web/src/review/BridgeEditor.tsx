@@ -84,7 +84,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
     task(async () => {
       const order = [...state.order];
       order.splice(to, 0, order.splice(from, 1)[0]);
-      await edit({order});
+      await edit({action: 'reorder', order});
     });
   };
 
@@ -93,7 +93,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
     const bridge = target.closest('[data-bridge]') as HTMLElement | null;
     const point = target.closest('[data-point]') as HTMLElement | null;
     if (bridge) {
-      task(() => edit({bridges: state.bridges.filter((_, i) => i !== Number(bridge.dataset.bridge)), order: undefined, reversed: undefined}));
+      task(() => edit({action: 'remove_bridge', bridges: state.bridges.filter((_, i) => i !== Number(bridge.dataset.bridge)), order: undefined, reversed: undefined}));
     } else if (point) {
       const p = point.dataset.point!.split(',').map(Number);
       if (!endpoint) { setEndpoint(p); return; }
@@ -104,7 +104,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
       const existing = state.bridges.findIndex(b => k(b) === k([a, p]));
       if (existing >= 0) {
         setEndpoint(null);
-        task(() => edit({bridges: state.bridges.filter((_, i) => i !== existing), order: undefined, reversed: undefined}));
+        task(() => edit({action: 'remove_bridge', bridges: state.bridges.filter((_, i) => i !== existing), order: undefined, reversed: undefined}));
         return;
       }
       task(() => edit({action: 'add_bridge', bridges: [...state.bridges, [a, p]], order: undefined, reversed: undefined}));
@@ -113,7 +113,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
 
   const save = () => task(async () => {
     if (!state) return;
-    const next = await api<BridgeState>('/api/edit', editState()!);
+    const next = await api<BridgeState>('/api/edit', {...editState()!, action: 'save'});
     setState(next);
     setSaved('修桥草稿已保存到项目 data/bridges/');
     setStatus('已保存，正在同步上方候选…');
@@ -123,14 +123,14 @@ export default function BridgeEditor({char, onSaved}: Props) {
   const undo = () => task(async () => {
     if (!history_.length) { setStatus('没有可撤销的修改'); return; }
     const previous = history_.at(-1)!;
-    const next = await api<BridgeState>('/api/edit', previous);
+    const next = await api<BridgeState>('/api/edit', {...previous, action: 'undo'});
     setHistory(h => h.slice(0, -1));
     setState(next); setSelected(new Set()); setEndpoint(null);
   });
 
   const resetAuto = () => task(async () => {
     const input = await api<BridgeState>('/api/state?id=' + state!.id + '&default=1');
-    await edit({bridges: input.automatic_bridges, auto_recovery: true, order: undefined, reversed: undefined});
+    await edit({action: 'restore_auto', bridges: input.automatic_bridges, auto_recovery: true, order: undefined, reversed: undefined});
   });
 
   const merge = () => task(async () => {
@@ -260,13 +260,13 @@ export default function BridgeEditor({char, onSaved}: Props) {
             <button onClick={() => task(async () => {
               const reversed = [...state.reversed];
               reversed[rawIndex] = !reversed[rawIndex];
-              await edit({reversed});
+              await edit({action: 'reverse', reversed});
             })}>{state.reversed[rawIndex] ? '方向：已反转' : '反转方向'}</button>
           </li>
         ))}
       </ol>
       <button disabled={busy || selected.size < 2} onClick={merge}>合并所选区域</button>
-      <button disabled={busy} onClick={() => task(() => edit({order: undefined, reversed: undefined}))}>恢复提取的笔顺与方向</button>
+      <button disabled={busy} onClick={() => task(() => edit({action: 'restore_order', order: undefined, reversed: undefined}))}>恢复提取的笔顺与方向</button>
       <pre className="metrics">{logText}</pre>
     </section>
   </>;

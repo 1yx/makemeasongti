@@ -22,9 +22,10 @@ cd app/web && pnpm install && pnpm build && cd ../..
 python3.9 scripts/production/prepare.py
 python3.9 scripts/production/prewarm.py     # 预提取全部轮廓（约 7 秒）
 
-# 2. 启动统一服务（React 前端 + 全部 API，单端口）
-node app/server.mjs                        # http://localhost:4410
-#    页内三个标签：自动生成与审查（含内嵌修桥）／描字（iPad 同端口）／逐笔轮廓修复
+# 2. 启动后端（默认 4410，源码变动自动重启）
+node --watch app/server.mjs
+# 另开终端，在项目根目录启动 Vite 前端
+pnpm --dir app/web dev                     # http://localhost:5173
 
 # 3. 无头批量驱动（生成→浏览器几何检查→安全补齐→自动验收）
 python3 scripts/production/drive.py --gsc
@@ -35,7 +36,7 @@ node scripts/build/assemble.mjs             # build/ + coverage.json
 node scripts/build/validate.mjs             # build/validation.json
 ```
 
-旧实现（原 4400／4402／4405 三服务）保留在 `app/lib/` 供参考：核心算法模块仍由统一服务导入，旧入口不再启动。
+开发时打开 `http://localhost:5173`，Vite 会把 API 请求代理到 `4410`。只需运行已构建的页面时，执行 `node app/server.mjs` 并打开 `http://localhost:4410`。该地址也提供审查、描字和逐笔轮廓修复功能。iPad 可在同一网络访问电脑的局域网 IP 和 `4410` 端口。
 
 ## 质量规则
 
@@ -43,6 +44,12 @@ node scripts/build/validate.mjs             # build/validation.json
 - 已验收结果按最终内容冻结；算法或来源变化使未验收候选过期，重新生成后才可审查。
 - 几何检查：1024 栅格合成缺失／溢出各 ≤2 像素、无空笔画／碎片、中线采样点位于对应笔画内（试运行参数，校准见 `scripts/tolerance-calibration/`）。
 - 笔数与五类笔顺码以 TSV／hanzi-chai 展开为准（两者 8,105 字全量一致，并经 GF 0023-2020 原件抽样核对）；不采用 makemeahanzi medians 的笔数。
+
+## 修桥操作日志
+
+成功保存的修桥操作追加到 `data/bridges/wenjin-{十六进制码点}-log.jsonl`。新记录为 `schema: 2`，包含字形来源 `hash`、操作类型、所选区域，以及实际修改前后的桥坐标、笔顺、方向、区域数和切口策略；`added/removed` 根据服务端最终结果计算，包含合并时补出的交叉桥。桥坐标保持原生 1024 坐标，不依赖界面端点字母。
+
+保存、撤销、补桥、删桥、合并、重排、反向、恢复自动桥及恢复笔顺分别记录操作类型。`order_changed/reversed_changed` 比较实际值；未改变内容的保存仍有记录，但变化标志为假。失败请求和仅点击选中端点／区域不记为成功修改。旧记录保留，缺失坐标不推测补写。
 
 ## 目录速览
 

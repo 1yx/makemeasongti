@@ -36,8 +36,6 @@ export function apply(input,bridges,entry,result){
  const enclosures=findEnclosureBridges(input,endpoints,entry);
  if(!enclosures)return null;
  const key=bridgeKey;
- const existing=new Set(bridges.map(key));
- const newBridges=enclosures.filter(b=>!existing.has(key(b)));
  // 移除围栏角附近的旧自动桥，保留远处内容（囚的人、国的玉、四的内部桥）
  // 右上角 = 横折折点：用围栏端点的最大 x 和最大 y 估计位置，只删该点附近的桥
  const encPts=enclosures.flat();
@@ -52,9 +50,10 @@ export function apply(input,bridges,entry,result){
  const candidates=[[...kept,...enclosures],[...enclosures]];
  for(const combined of candidates){
   try{
-   const refined=extract({...input,preserve_bridges:[]},combined);
+   const unique=[...new Map(combined.map(b=>[key(b),b])).values()];
+   const refined=extract({...input,preserve_bridges:[]},unique);
    if(refined.raw.length===entry.count&&!refined.medians.some(m=>!m))
-    return {bridges:combined,result:refined,enclosureBridges:enclosures};
+    return {bridges:unique,result:refined,enclosureBridges:enclosures};
   }catch{}
  }
  return null;

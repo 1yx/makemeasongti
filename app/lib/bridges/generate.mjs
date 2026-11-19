@@ -9,6 +9,7 @@ import * as gridTemplate from './grid-template.mjs';
 import * as enclosureTemplate from './enclosure-template.mjs';
 import * as wallSeparator from './wall-separator-template.mjs';
 import * as finalCleanup from './final-cleanup.mjs';
+import {applyVerifiedBridgeTemplate} from './verified-bridge-template.mjs';
 
 export function generate(input,entry,models,draft=null,template=null,reference=null){
  input={...input,cap_precision:draft?.cap_precision||'native',cut_style:draft?.cut_style||'straight'};
@@ -66,6 +67,15 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  if(!draft){
   const refined=finalCleanup.apply(input,bridges,entry,result,preserve_bridges);
   if(refined){bridges=refined.bridges;preserve_bridges=refined.preserve_bridges;result=refined.result;}
+ }
+ if(!draft){
+  const corrected=applyVerifiedBridgeTemplate(input,bridges);
+  if(corrected){
+   bridges=corrected;
+   result=extract(input,bridges);
+   preserve_bridges=result.preserve_bridges;
+   recovery=null;
+  }
  }
  const n=result.raw.length;
  let order=Array.from({length:n},(_,i)=>i),reversed=Array(n).fill(false),scores=[];

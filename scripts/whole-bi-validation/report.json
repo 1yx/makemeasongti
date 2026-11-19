@@ -1,14 +1,14 @@
 {
   "size": 1024,
   "template_sha256": "4d7109e07e4ad10419bd8468cc6d67938a0e34a91e22c9420b67be7342a2019e",
-  "algorithm_sha256": "9f9d6359ca0637bb77f81391a81b5c8107eac4dfe653bb50d78253920d69e6db",
+  "algorithm_sha256": "cb52c0c8b5ad03975303e9ebd8c640ee35a9d7d9697717f5ebfa9cf263c4d2ed",
   "summary": {
     "total": 31,
-    "component_contained": 29,
+    "component_contained": 27,
     "whole_count_correct": 9,
     "accepted_control": 1,
-    "ready_for_human_review": 5,
-    "needs_repair": 25
+    "ready_for_human_review": 4,
+    "needs_repair": 26
   },
   "rows": [
     {
@@ -159,40 +159,41 @@
           2,
           3,
           1,
-          4,
+          -1,
           0
         ],
-        "contained": true,
-        "order_matches": true,
-        "directions_match": true
+        "contained": false,
+        "order_matches": false,
+        "directions_match": null
       },
       "reasons": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "component_revalidation_required"
       ],
       "geometry": {
         "ink_px": 283961,
         "missing_px": 0,
-        "overflow_px": 2,
+        "overflow_px": 1,
         "missing_ratio": 0,
-        "overflow_ratio": 0.000007043220723972659,
+        "overflow_ratio": 0.0000035216103619863293,
         "empty_strokes": [],
         "fragmented_strokes": [],
         "strokes": [
           {
             "stroke": 1,
-            "area_px": 60453,
+            "area_px": 4805,
             "components_4": 1,
             "small_components": 0,
             "median_points_outside": 0,
-            "median_points": 8
+            "median_points": 4
           },
           {
             "stroke": 2,
-            "area_px": 44716,
+            "area_px": 105169,
             "components_4": 1,
             "small_components": 0,
             "median_points_outside": 0,
-            "median_points": 5
+            "median_points": 11
           },
           {
             "stroke": 3,
@@ -212,11 +213,11 @@
           },
           {
             "stroke": 5,
-            "area_px": 4805,
+            "area_px": 7124,
             "components_4": 1,
             "small_components": 0,
             "median_points_outside": 0,
-            "median_points": 4
+            "median_points": 5
           },
           {
             "stroke": 6,
@@ -244,11 +245,11 @@
           },
           {
             "stroke": 9,
-            "area_px": 52478,
+            "area_px": 41094,
             "components_4": 1,
             "small_components": 0,
             "median_points_outside": 0,
-            "median_points": 12
+            "median_points": 9
           },
           {
             "stroke": 10,
@@ -260,7 +261,7 @@
           }
         ]
       },
-      "classification": "ready_for_human_review",
+      "classification": "needs_repair",
       "human_review": "pending",
       "candidate_revision_source": "41f2653384e4ace3d197552152101c4cff2b5b4426239516629d4e9b26a841d1"
     },
@@ -546,17 +547,18 @@
         ],
         "raw_indices": [
           2,
-          9,
+          8,
           1,
-          10,
+          -1,
           0
         ],
-        "contained": true,
-        "order_matches": true,
-        "directions_match": true
+        "contained": false,
+        "order_matches": false,
+        "directions_match": null
       },
       "reasons": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "component_revalidation_required"
       ],
       "geometry": {
         "ink_px": 287824,
@@ -593,19 +595,19 @@
           },
           {
             "stroke": 4,
-            "area_px": 44755,
+            "area_px": 60618,
             "components_4": 1,
             "small_components": 0,
             "median_points_outside": 0,
-            "median_points": 6
+            "median_points": 8
           },
           {
             "stroke": 5,
-            "area_px": 15862,
+            "area_px": 6992,
             "components_4": 1,
             "small_components": 0,
             "median_points_outside": 0,
-            "median_points": 4
+            "median_points": 5
           },
           {
             "stroke": 6,
@@ -641,11 +643,11 @@
           },
           {
             "stroke": 10,
-            "area_px": 50018,
+            "area_px": 38242,
             "components_4": 1,
             "small_components": 0,
             "median_points_outside": 0,
-            "median_points": 9
+            "median_points": 7
           },
           {
             "stroke": 11,
@@ -657,7 +659,7 @@
           }
         ]
       },
-      "classification": "ready_for_human_review",
+      "classification": "needs_repair",
       "human_review": "pending",
       "candidate_revision_source": "82dc7e103fc01f474843f4a7447f00b35e10a3a0353ec5a7bc97fa7457d084c1"
     },
@@ -981,8 +983,7 @@
         "directions_match": null
       },
       "reasons": [
-        "stroke_count_mismatch",
-        "composite_difference"
+        "stroke_count_mismatch"
       ],
       "geometry": {
         "ink_px": 306336,
@@ -1438,7 +1439,7 @@
       "actual_count": 8,
       "font_file": "WenJinMinchoP0-Regular.ttf",
       "font_sha256": "2128e910bb0b335011470f38309678ca83a5f8116a09629d3b37c21b71de7f76",
-      "method": "component_bridge_transfer",
+      "method": "saved_bridges",
       "component": {
         "status": "candidate",
         "flags": [],
@@ -1460,9 +1461,7 @@
         "order_matches": true,
         "directions_match": true
       },
-      "reasons": [
-        "uncertain_stroke_correspondence"
-      ],
+      "reasons": [],
       "geometry": {
         "ink_px": 259272,
         "missing_px": 0,
@@ -1474,19 +1473,19 @@
         "strokes": [
           {
             "stroke": 1,
-            "area_px": 52419,
-            "components_4": 1,
-            "small_components": 0,
-            "median_points_outside": 0,
-            "median_points": 9
-          },
-          {
-            "stroke": 2,
-            "area_px": 37930,
+            "area_px": 43151,
             "components_4": 1,
             "small_components": 0,
             "median_points_outside": 0,
             "median_points": 5
+          },
+          {
+            "stroke": 2,
+            "area_px": 47197,
+            "components_4": 1,
+            "small_components": 0,
+            "median_points_outside": 0,
+            "median_points": 7
           },
           {
             "stroke": 3,
@@ -1689,8 +1688,7 @@
         "directions_match": true
       },
       "reasons": [
-        "uncertain_stroke_correspondence",
-        "composite_difference"
+        "uncertain_stroke_correspondence"
       ],
       "geometry": {
         "ink_px": 252571,
@@ -1767,7 +1765,7 @@
           }
         ]
       },
-      "classification": "needs_repair",
+      "classification": "ready_for_human_review",
       "human_review": "pending",
       "candidate_revision_source": "bcfa5f38fec9ddb2e505e83cd050ee1d18a4ba22667f8f5179c34a6d2ef36f0d"
     },
@@ -3119,8 +3117,7 @@
         "directions_match": null
       },
       "reasons": [
-        "stroke_count_mismatch",
-        "composite_difference"
+        "stroke_count_mismatch"
       ],
       "geometry": {
         "ink_px": 274327,

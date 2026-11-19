@@ -228,10 +228,11 @@ const server = http.createServer(async (req, res) => {
       const input = bridge.bridgeInput(cand.entry(String.fromCodePoint(parseInt(code, 16))).char);
       if (!input) throw Error('未知字形');
       validateBridges(body.bridges, bridge.endpoints.get(input.id).endpoints);
+      const previous = bridge.bridgeState(input, bridge.bridgeRead(input));
       let saved = body;
       if (body.action === 'add_bridge') {
         const key = b => b.map(p => p.join(',')).sort().join('|');
-        const old = bridge.bridgeRead(input)?.bridges || bridge.endpoints.get(input.id).bridges;
+        const old = previous.bridges;
         const keys = new Set(old.map(key));
         const added = body.bridges.filter(b => !keys.has(key(b)));
         if (added.length !== 1 || body.bridges.length !== old.length + 1) throw Error('切分桥已变化，请重新加载后添加');
@@ -247,10 +248,9 @@ const server = http.createServer(async (req, res) => {
           throw e;
         }
       }
-      const prevBridges = bridge.bridgeRead(input) || {};
-      const result = bridge.bridgeState(input, {...saved, reference: prevBridges.reference || null});
+      const result = bridge.bridgeState(input, {...saved, reference: previous.reference || null});
       bridge.bridgeWrite(input, result);
-      bridge.logEdit(input, body, prevBridges);
+      bridge.logEdit(input, body, previous, result);
       send(res, result); return;
     }
     send(res, {error: 'Not found'}, 404); return;
