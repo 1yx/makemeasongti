@@ -55,15 +55,13 @@ makemeasongti/
 │   ├── technical-validation/      # 原近邻切分实验、共用 geometry.js
 │   ├── alignment-validation/      # 对齐与交叉重叠实验
 │   ├── stroke-cap-validation/     # 笔端补全实验
-│   ├── cost-validation/           # 历史计时工具，已取消正式成本估算
 │   ├── upstream-vector-validation/ # 原生矢量拆笔验证、共用 tool.mjs
 │   ├── radical-transfer-validation/ # “珌→必”31 字迁移脚本、报告与播放对照
 │   ├── chai-repertoire-validation/ # 实际字库、GSC 展开与笔顺核对脚本和报告
-│   ├── phase2-validation/         # Phase 2 固定样本、失败分布、前后对照与只读几何检查
-│   ├── whole-bi-validation/       # Phase 1.7 必迁移 31 字整字回归
 │   ├── count-mismatch-validation/ # 18 个笔数差异字逐字核对
 │   ├── standards-verification/    # GF 0023-2020 原件获取与转录抽样核对
 │   ├── tolerance-calibration/     # 全量几何样本容差校准与抽检规则
+│   ├── archive/                # 已归档的历史验证脚本（cost/phase2/whole-bi/template-bridge）
 │   ├── build/                     # 发布组装与终验
 │   ├── inspect-char.mjs           # 单字生成状态查看（序列/桥/中线/骨架/几何，支持 --compare）
 │   └── production/                # 目录准备、轮廓预提取、无头批量驱动、状态聚合、抽检与统计
