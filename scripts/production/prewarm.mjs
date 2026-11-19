@@ -12,9 +12,10 @@ const catalog = JSON.parse(fs.readFileSync(`${ROOT}/data/catalog.json`, 'utf8'))
 const chars = Object.keys(catalog.characters);
 const fonts = loadFonts(`${ROOT}/vendor/wenjin/ttf`);
 let extracted = 0;
+const covered = new Set();
 for (const {name} of fonts) console.log(`loaded ${name}`);
 for (const font of fonts) {
-  const pending = chars.filter(c => font.cmap.has(c.codePointAt(0))
+  const pending = chars.filter(c => !covered.has(c) && font.cmap.has(c.codePointAt(0))
     && (force || !fs.existsSync(`${ROOT}/data/font-inputs/${c.codePointAt(0).toString(16)}.json`)));
   for (const char of pending) {
     const data = extractGlyph([font], char); // 单字体提取（该字必在此字体中）
@@ -23,6 +24,7 @@ for (const font of fonts) {
     const tmp = `${cache}.${process.pid}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(data));
     fs.renameSync(tmp, cache);
+    covered.add(char);
     extracted++;
   }
   console.log(`${font.name}: cumulative extracted ${extracted}`);

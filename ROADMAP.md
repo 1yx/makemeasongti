@@ -63,6 +63,7 @@ Phase 1 的 1.1～1.7 已完成基础流程与回归验收；余 4 个“必”�
 ### 开发进度（2026-11-15，随工作更新）
 
 - 已完成：共用字库展开模块（现 `app/lib/repertoire.mjs`）；`scripts/production/prepare.mjs`（原 Python 版已迁移）生成 GSC 索引，包含 8,105 个目标字及 26 个额外回归字，支持部件倒排与逐笔来源查询。
+- JS 迁移复核：字库核验与 18 字笔数差异审计均已迁到 Node.js；强制预热保留首个覆盖分片。独立 fontTools 提取对照为 8,131／8,131 一致。其余 Python 验证与归档脚本也已迁到 JS，轮廓对照使用已存档的 8,131 字指纹。
 - 已完成：文津原生轮廓按字提取；从已验收“珌”保存“必”模板及其来源哈希。
 - 已验证：[自动生成与审查页](scripts/production/README.md)（`localhost:4405`）接通骨架粗定位、原生拆笔、中线匹配、“必”桥迁移、检查与持久化队列。支持按部件查找，修桥界面嵌在当前页下方并随当前字切换，后台服务仍使用 `localhost:4402`。
 - 首批 10 字自动检查：“一、二、小”通过本轮筛查；“三、人”有合成差异，“八、儿”对应不确定，“入、国、建”笔数不符，其中“国、建”同时有合成差异。全部新候选保持待人工验收。
@@ -115,7 +116,7 @@ Phase 1 的 1.1～1.7 已完成基础流程与回归验收；余 4 个“必”�
 ### 开发进度（2026-11-16 凌晨，1.7 收尾）
 
 - 新增 [whole-bi-validation](scripts/archive/whole-bi-validation/README.md)：31 字整字生成、几何检查与分流报告；“珌”对照产物逐项一致，生产记录快照保护。
-- 新增 `scripts/production/drive.py`：无头驱动生产页的生成→检查→安全补齐链路，镜像 `production.js check()`，可断点续跑；`scripts/browser-check.py` 本地运行浏览器回归脚本，不再依赖 MCP 会话。运行日志 `data/run-log.jsonl`（Git 忽略）。
+- 新增 `scripts/production/drive.py`：无头驱动生产页的生成→检查→安全补齐链路，镜像 `production.js check()`，可断点续跑；浏览器核验（现 `scripts/browser-check.mjs`）本地运行浏览器回归脚本，不再依赖 MCP 会话。运行日志 `data/run-log.jsonl`（Git 忽略）。
 - bi31 整字检查落生产队列：5 字可人工验收（仅对应不确定），22 字笔数不符（叠加部分合成差异），以 `stroke_count_mismatch` 为主因，作为 2.1 复杂交叉样本；䎵（锚点变形）、䛑／𩨲（部件轮廓相连）分流断言进入回归。
 - 修复 `saveAutomatic` 覆盖人工验收的缺陷：现在 `reviewed_pass` 与 `needs_review`／`skipped` 一样受保护。首次批量驱动时该缺陷曾把“珌”误写为 `automatic_pass`（内容逐字一致，仅格式与记录类别被改）；已从 Git 恢复原验收文件字节并按当前候选重建 `reviewed_pass` 记录，模板哈希校验通过，回归不变。
 

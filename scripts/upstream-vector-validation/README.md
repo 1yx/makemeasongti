@@ -3,7 +3,7 @@
 直接运行 `vendor/makemeahanzi-tool` 的原始算法，没有改写拆笔逻辑，也没有输入已有或人工描出的中线。
 
 ```bash
-python3.9 scripts/upstream-vector-validation/prepare.py
+node scripts/upstream-vector-validation/prepare.mjs
 node scripts/upstream-vector-validation/run.mjs
 ```
 
@@ -11,7 +11,7 @@ node scripts/upstream-vector-validation/run.mjs
 
 ## 实际调用
 
-1. fontTools 从文津 P0 提取原生二次曲线，转换为上游要求的 M/L/Q/Z 格式，保留曲线与 1024 坐标。
+1. JS 提取器从文津 P0 提取原生二次曲线，转换为上游要求的 M/L/Q/Z 格式，保留曲线与 1024 坐标。
 2. 原 `stroke_extractor.getBridges()`：凹角特征、已有神经网络权重与手工评分，再用匈牙利算法配对切分桥。
 3. 原 `getStrokes()`：沿轮廓和桥提取独立笔画。
 4. 原 `findStrokeMedian()`：从原始单笔轮廓构造 Voronoi 图并生成中线。
@@ -41,3 +41,5 @@ node scripts/upstream-vector-validation/run.mjs
 几何报告也检出了缺失/溢出，因此本轮没有生产验收通过的字，不能只按笔数或矢量格式判定正确。所有结果保留 pending，未做部件笔顺匹配、方向修正或人工修桥。
 
 **可复用的重点是矢量拆笔 + 可视化修桥 + 自动中线，而非继续要求每个字手工描中线。** 下一步应接入上游的加桥/删桥操作，用“十、木”验证人工纠桥后能否形成正确且完整的笔画，再扩展到文津其他字形。Pencil 描线保留作补充路径。
+
+两项 Arphic 原坐标对照沿用已存档的轮廓，重新准备时复用这两条输入。

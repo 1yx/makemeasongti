@@ -1,8 +1,8 @@
 // Isolated Phase 2 sample generation. Does not write data/auto, reviews, reviewed, or bridges.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {generate} from '../../app/lib/production-core.mjs';
-const root=new URL('../../',import.meta.url),here=new URL('./',import.meta.url),stage=process.argv[2]||'after';
+import {generate} from '../../../app/lib/production-core.mjs';
+const root=new URL('../../../',import.meta.url),here=new URL('./',import.meta.url),stage=process.argv[2]||'after';
 if(!['before','after'].includes(stage))throw Error('Use before or after');
 if(stage==='before'&&fs.existsSync(new URL('baseline.json',here)))throw Error('Baseline already exists; keep the recorded pre-change sample');
 const read=p=>JSON.parse(fs.readFileSync(new URL(p,root))),sha=p=>crypto.createHash('sha256').update(fs.readFileSync(new URL(p,root))).digest('hex');

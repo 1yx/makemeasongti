@@ -1,7 +1,7 @@
 # 输入数据检查
 
 ```bash
-python3 scripts/data-validation/validate_data.py > scripts/data-validation/report.json
+node scripts/data-validation/validate_data.mjs > scripts/data-validation/report.json
 ```
 
 仅用标准库，路径相对脚本解析；可从任意工作目录运行。检查 GSC 数量/编号/唯一性、TSV 字集/次序/Unicode/笔数/笔形标签/哈希、medians 坐标与结构，并列出笔数差异、输入哈希和随附许可文件。

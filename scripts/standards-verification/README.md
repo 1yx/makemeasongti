@@ -6,4 +6,4 @@
 - 40 字抽样：20 字全序列精确匹配；其余不一致全部可归因于 OCR 误读（纟／戈首笔、长序列截断、行错位），TSV 序列与部件结构一致，未发现转录错误证据。
 - OCR 可靠读取约 8 位数字，11 笔字仅能做前缀核对；这是约 0.5% 抽样，不构成全量校勘。
 
-复跑：`python3.9 scripts/standards-verification/verify.py`（用已收集的 OCR 样本比对 TSV；重新渲染页面需 `pdftoppm` 与视觉模型）。
+复跑：`node scripts/standards-verification/verify.mjs`（用已收集的 OCR 样本比对 TSV；重新渲染页面需 `pdftoppm` 与视觉模型）。

@@ -3,13 +3,13 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {generate} from '../../app/lib/production-core.mjs';
-import {extract,endpointsFor,validateBridges} from '../../app/lib/bridge-core.mjs';
-import {bridgeKey} from '../../app/lib/bridges/shared.mjs';
-import {createContext} from '../../app/lib/server-context.mjs';
-import {tool} from '../upstream-vector-validation/tool.mjs';
+import {generate} from '../../../app/lib/production-core.mjs';
+import {extract,endpointsFor,validateBridges} from '../../../app/lib/bridge-core.mjs';
+import {bridgeKey} from '../../../app/lib/bridges/shared.mjs';
+import {createContext} from '../../../app/server/context.mjs';
+import {tool} from '../../upstream-vector-validation/tool.mjs';
 
-const root=new URL('../../',import.meta.url),chars=[...'固团田'];
+const root=new URL('../../../',import.meta.url),chars=[...'固团田'];
 const read=p=>JSON.parse(fs.readFileSync(new URL(p,root)));
 const sha=p=>crypto.createHash('sha256').update(fs.readFileSync(new URL(p,root))).digest('hex');
 const snapshot=()=>Object.fromEntries(chars.flatMap(char=>{

@@ -5,7 +5,7 @@
 ## 使用
 
 ```bash
-python3 scripts/stroke-cap-validation/validate.py
+node scripts/stroke-cap-validation/validate.mjs
 ```
 
 打开 [preview.html](preview.html)，点击“运行小样本”，选择单笔，对比补全前后及红色新增区域。支持播放与下载当前三字段字形。输入缺失时脚本明确列出待补文件，不伪造人工轨迹。

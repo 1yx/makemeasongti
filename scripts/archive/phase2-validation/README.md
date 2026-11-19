@@ -34,14 +34,14 @@
 在项目根目录运行：
 
 ```bash
-node scripts/phase2-validation/run.mjs after
-node app/production.test.mjs
-node app/production-api.test.mjs
+node scripts/archive/phase2-validation/run.mjs after
+node app/lib/production.test.mjs
+node app/test/production-api.test.mjs
 ```
 
 `candidates-after.json` 是可重建的临时输出，Git 忽略；改动前的 `baseline.json` 保留，不自动覆盖。`run.mjs before` 用于首次建立未来对比基线，已有基线时拒绝覆盖。
 
-本机静态服务需提供仓库根目录（当前使用 `http://localhost:4401`；未启动时可用 `python3 -m http.server 4401 --bind 127.0.0.1`）。通过 Playwright `browser_run_code_unsafe` 运行：
+本机静态服务需提供仓库根目录（当前使用 `http://localhost:4401`；几何校验可通过 `node scripts/browser-check.mjs scripts/archive/phase2-validation/geometry.check.js` 启动临时静态服务）。通过 Playwright `browser_run_code_unsafe` 运行：
 
 - `geometry.check.js`：比较基线与新候选，返回报告；同用生产的 `geometry.js`，未独立证明浏览器栅格化正确性。
 - `auto-repair.check.js`：拦截所有 API 写请求，验证自动恢复切口及无改善时不写修复。

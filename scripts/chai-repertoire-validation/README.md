@@ -66,7 +66,7 @@
 mkdir -p vendor/hanzi-chai-repertoire
 curl -fL https://chaifen.app/data/0.4.0/repertoire.json.deflate \
   -o vendor/hanzi-chai-repertoire/repertoire.json.deflate
-python3 scripts/chai-repertoire-validation/validate.py
+node scripts/chai-repertoire-validation/validate.mjs
 ```
 
 也可用 `--input /path/to/repertoire.json.deflate` 指定已有快照。网络资源可能更新，应将结果中的 SHA-256 与本轮报告对照。原始快照留在被忽略的 `vendor/` 中；[report.json](report.json)保存哈希、源码提交、统计、回退、越界引用和抽查样本，[mismatches.txt](mismatches.txt)记录不一致字符，本轮为空。

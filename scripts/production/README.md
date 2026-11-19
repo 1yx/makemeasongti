@@ -2,7 +2,9 @@
 
 ## 启动
 
-在项目根目录执行。使用 Node.js、Python 3.9 和本地已有 fontTools；不新增 npm 或 Python 依赖。
+在项目根目录执行。生产生成与核验使用 Node.js。轮廓迁移一致性检查 `node scripts/production/verify-python-parity.mjs` 对照已存档的 8,131 字 fontTools 指纹，不需要 Python 或已有轮廓缓存。
+
+几何抽检运行 `node scripts/production/spot-check.mjs`，需要 Playwright Chromium 或本机 Chrome。
 
 ```bash
 node scripts/production/prepare.mjs
@@ -58,7 +60,7 @@ node app/bridge-server.mjs
 
 | 路径 | 内容 |
 |---|---|
-| `app/repertoire.py` | 共用标签选择、引用展开与笔顺穿插；字库核验脚本同时使用 |
+| `app/lib/repertoire.mjs` | 共用标签选择、引用展开与笔顺穿插；字库核验脚本同时使用 |
 | `scripts/production/prepare.mjs` | 生成字库目录与模板；`--char 字` 按需提取文津原生轮廓 |
 | `app/production-core.mjs` | 骨架粗定位、桥迁移、原生拆笔、中线对应与异常原因 |
 | `app/production-server.mjs` | 目录、生成、检查、审查及版本约束 API |
@@ -76,10 +78,10 @@ node app/bridge-server.mjs
 ## 验证
 
 ```bash
-python3 scripts/chai-repertoire-validation/validate.py
-node app/bridge-core.test.mjs
-node app/production.test.mjs
-node app/production-api.test.mjs
+node scripts/chai-repertoire-validation/validate.mjs
+node app/lib/bridge-core.test.mjs
+node app/lib/production.test.mjs
+node app/test/production-api.test.mjs
 ```
 
 最后一项读取已保存的“一”的真实浏览器几何指标，先在页面完成首批生成与检查。接口测试在临时目录和空闲端口运行，覆盖来源校验、检查与确认门槛、三字段导出、重新生成、修桥交接、旧验收失效和失败持久化，不写生产审查结果。浏览器另验证了完整播放确认门槛及“国”跳转修桥。

@@ -33,7 +33,7 @@
 
 | 验证 | 方法 | 结果 |
 |---|---|---|
-| ① 覆盖 | fontTools cmap 逐字查（`validate_wenjin.py`） | 本轮 P0 单文件 GSC 8,105/8,105；缺失 medians 字 1,271/1,271；非 BMP 196/196 |
+| ① 覆盖 | 文津 cmap 逐字查（`validate_wenjin.mjs`） | 本轮 P0 单文件 GSC 8,105/8,105；缺失 medians 字 1,271/1,271；非 BMP 196/196 |
 | ② J/G 字形 | PIL 渲染 13 个敏感字三行对比图（文津/UKai-G源/HanaMin-J源），用户目验 + 视觉复核 | 文津行 **13/13 符合 G 源** |
 | ③ 来源许可 | GitHub 官方 release 下载 + README OFL 条款审读 | 上游采用 OFL 1.1；本地三文件 name 表均为 Version 2.100；下载来源完整性及最终数据许可仍需核验 |
 
@@ -42,8 +42,8 @@
 复跑验证：
 
 ```bash
-uv run --with fonttools python3 scripts/font-validation/validate_wenjin.py            # 覆盖
-uv run --with fonttools --with pillow python3 scripts/font-validation/validate_wenjin.py --render  # 含对比图
+node scripts/font-validation/validate_wenjin.mjs            # 覆盖
+node scripts/font-validation/validate_wenjin.mjs --render  # 含对比图
 ```
 
 注：脚本已改用本仓库 vendor 输入，不再依赖外部仓库。`--render` 实际读取 `/tmp/ukai/usr/share/fonts/truetype/arphic/ukai.ttc` 与 `/tmp/hanamin/HanaMinA.ttf`。缺少对照字体或未执行人工目验时不能宣称三道验证全过。复验报告见本目录 `REPORT.md`。

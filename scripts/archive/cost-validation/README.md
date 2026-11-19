@@ -5,7 +5,7 @@
 ## 开始
 
 ```bash
-python3 scripts/cost-validation/validate.py
+node scripts/archive/cost-validation/validate.mjs
 ```
 
 打开 [preview.html](preview.html)。先在原技术验证页用“十”熟悉工具，不计入本次样本。随后先每组各做 1 字，再决定是否完成剩余样本。
@@ -33,7 +33,7 @@ python3 scripts/cost-validation/validate.py
 把下载的 `cost-records.json` 放入本目录，然后运行：
 
 ```bash
-python3 scripts/cost-validation/summarize.py scripts/cost-validation/cost-records.json
+node scripts/archive/cost-validation/summarize.mjs scripts/archive/cost-validation/cost-records.json
 ```
 
 不带参数时检查未开始的 `records.json` 模板。按组输出完成数、受阻数、人工时间、机器时间、完成字均值/中位数，以及包含未完成开销的单位完成成本。没有完成字时均值为 null；不自动外推 8,105 字总工时。
@@ -42,12 +42,12 @@ python3 scripts/cost-validation/summarize.py scripts/cost-validation/cost-record
 
 | 文件 | 内容 |
 |---|---|
-| validate.py | 选样并生成独立预览页；不会覆盖已有 records.json |
+| validate.mjs | 选样并生成独立预览页；不会覆盖已有 records.json |
 | samples.json | 24 字输入、组别与算法指纹 |
 | panel.html / cost.js | 计时、草稿保存、完成/受阻及导入导出 |
 | preview.html | 可直接打开的操作页 |
 | records.json | 尚未计时的记录模板 |
-| summarize.py | 分组汇总真实导出的记录 |
+| summarize.mjs | 分组汇总真实导出的记录 |
 
 复用前两轮的字形、1024 几何函数与操作页面，没有重跑整批算法。完成态要求实际审查计时、人工确认、完整三字段、无空笔画和合成缺失/溢出；启发式碎片等提示仍需人工判断。修改已完成字会退回待审状态。
 

@@ -4,7 +4,7 @@ async (page) => {
  const check=(ok,message)=>{if(!ok)throw Error(message);};
  try{
   const original=await(await tab.request.get('http://localhost:4405/api/character?char='+encodeURIComponent('人'))).json();
-  const samples=await(await tab.request.get('http://localhost:4401/scripts/phase2-validation/candidates-after.json')).json();
+  const samples=await(await tab.request.get('http://localhost:4401/scripts/archive/phase2-validation/candidates-after.json')).json();
   const sample=samples.legacy_ren||samples.correspondence.find(c=>c.char==='人').after;
   const fixture=()=>({...structuredClone(sample),source:original.candidate.source,revision:'phase2-native-repair',status:'awaiting_geometry'});
   current=fixture();

@@ -5,7 +5,7 @@ async (page) => {
   await tab.goto('http://localhost:4401/');
   return await tab.evaluate(async()=>{
    const {measure,rasterize}=await import('/scripts/technical-validation/geometry.js');
-   const load=async stage=>{const r=await fetch('/scripts/phase2-validation/'+(stage==='before'?'baseline.json':'candidates-after.json'));if(!r.ok)throw Error(await r.text());return r.json();};
+   const load=async stage=>{const r=await fetch('/scripts/archive/phase2-validation/'+(stage==='before'?'baseline.json':'candidates-after.json'));if(!r.ok)throw Error(await r.text());return r.json();};
    const before=await load('before'),after=await load('after'),safe=m=>m.missing_px<=2&&m.overflow_px<=2&&!m.empty_strokes.length&&!m.fragmented_strokes.length&&m.strokes.every(s=>!s.median_points_outside);
    const rows=after.cases.map(c=>{
     const old=before.cases.find(x=>x.char===c.char),original=rasterize([c.path],1024);

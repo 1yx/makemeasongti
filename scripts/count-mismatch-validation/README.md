@@ -13,7 +13,7 @@
 ## 复现
 
 ```bash
-python3.9 scripts/count-mismatch-validation/audit.py
+node scripts/count-mismatch-validation/audit.mjs
 ```
 
 输出 [report.json](report.json)：每字含 TSV 笔数／五类码、字库展开特征序列、makemeahanzi 笔数、差值分类（split／merged）、共线连续检测与最短两笔证据。

@@ -12,7 +12,7 @@
 
 ## 快速开始
 
-依赖：Node.js 22+、Python 3.9（fontTools）、本地 Playwright Chromium（批量驱动）；前端构建需 pnpm。
+依赖：Node.js 22+、本地 Playwright Chromium（批量驱动）；前端构建需 pnpm。
 
 ```bash
 # 0. 构建前端（源码在 app/web，产物入 dist，已随仓库提交时可跳过）

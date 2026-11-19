@@ -5,7 +5,7 @@
 ## 运行
 
 ```bash
-python3.9 scripts/radical-transfer-validation/prepare.py
+node scripts/radical-transfer-validation/prepare.mjs
 node scripts/radical-transfer-validation/run.mjs
 node scripts/radical-transfer-validation/check.mjs
 ```
@@ -44,7 +44,7 @@ node scripts/radical-transfer-validation/check.mjs
 
 | 文件 | 内容 |
 |---|---|
-| prepare.py / inputs.json | 提取脚本、31 字轮廓、字体和模板哈希 |
+| prepare.mjs / inputs.json | 提取脚本、31 字轮廓、字体和模板哈希 |
 | run.mjs / results.json | 自动定位、桥关系迁移、原生拆笔、五笔顺序和方向候选 |
 | index.html / experiment.js / preview.html | 两种方案的几何检查与部件动画对照 |
 | report-1024.json | 本轮 Chromium 1024 几何实测报告 |

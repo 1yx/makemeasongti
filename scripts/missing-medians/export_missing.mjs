@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {gscTiers, medianChars} from '../validation-inputs.mjs';
+const chars = gscTiers().flat(), existing = medianChars(), gsc = new Set(chars);
+assert.equal(chars.length, 8105);
+assert.equal(gsc.size, 8105);
+assert.ok([...existing].every(char => gsc.has(char)), 'Unexpected non-GSC medians');
+const missing = chars.filter(char => !existing.has(char));
+assert.equal(missing.length, 1271);
+fs.writeFileSync(new URL('missing.txt', import.meta.url), missing.join(''));
+console.log('Exported 1271 characters');

@@ -5,7 +5,7 @@
 ## 运行
 
 ```bash
-python3 scripts/alignment-validation/validate.py
+node scripts/alignment-validation/validate.mjs
 ```
 
 打开 [preview.html](preview.html)，点击“运行全部对照”。无需安装新依赖或启动服务。样本来自 [上一轮 samples.json](../technical-validation/samples.json)，不重新抽样。
@@ -32,7 +32,7 @@ python3 scripts/alignment-validation/validate.py
 
 | 文件 | 内容 |
 |---|---|
-| validate.py | 复用既有输入与共享代码，生成独立预览页 |
+| validate.mjs | 复用既有输入与共享代码，生成独立预览页 |
 | alignment.js | 对齐、交叉恢复与合成样例自检 |
 | experiment.js / index.html | 三组对照、同步播放与报告导出 |
 | preview.html | 生成的独立预览页 |

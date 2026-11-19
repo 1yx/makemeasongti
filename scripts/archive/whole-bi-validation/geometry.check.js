@@ -5,7 +5,7 @@ async (page) => {
   await tab.goto('http://localhost:4401/');
   return await tab.evaluate(async()=>{
    const {measure,rasterize}=await import('/scripts/technical-validation/geometry.js'),{canApprove}=await import('/app/lib/review-policy.mjs');
-   const data=await(await fetch('/scripts/whole-bi-validation/candidates.json')).json(),rows=[];if(!data.complete||!data.production_records_unchanged)throw Error('Generation is incomplete or production records changed');
+   const data=await(await fetch('/scripts/archive/whole-bi-validation/candidates.json')).json(),rows=[];if(!data.complete||!data.production_records_unchanged)throw Error('Generation is incomplete or production records changed');
    for(const sample of data.cases){
     const c=sample.candidate,m=measure(c.glyph.strokes,rasterize([c.path],1024),c.glyph.medians.map(x=>x||[]),1024),reasons=[...c.reasons];
     if(m.missing_px>3||m.overflow_px>3)reasons.push('composite_difference');if(m.empty_strokes.length)reasons.push('empty_strokes');if(m.fragmented_strokes.length)reasons.push('fragmented_strokes');if(m.strokes.some(s=>s.median_points_outside))reasons.push('median_points_outside');

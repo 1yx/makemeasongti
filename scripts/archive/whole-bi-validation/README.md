@@ -6,13 +6,13 @@
 
 - 模板：`data/components/必.json`，来源哈希与 `data/reviewed/珌.json` 绑定；`run.mjs` 启动即校验，模板变化立即报错。
 - 目标：`scripts/radical-transfer-validation/inputs.json` 的 31 字（30 个新目标 + “珌”对照）。
-- 算法哈希直接复用 `app/lib/server-context.mjs` 的生产定义，覆盖全部 `bridges/` 模块、共用几何与验收策略等依赖，随 `report.json` 保留。
+- 算法哈希直接复用 `app/server/context.mjs` 的生产定义，覆盖全部 `bridges/` 模块、共用几何与验收策略等依赖，随 `report.json` 保留。
 
 ```bash
-node scripts/whole-bi-validation/run.mjs          # 生成 31 字整字候选（只写 candidates.json）
-python3 scripts/browser-check.py scripts/whole-bi-validation/geometry.check.js > /tmp/whole-bi-report.json
+node scripts/archive/whole-bi-validation/run.mjs          # 生成 31 字整字候选（只写 candidates.json）
+node scripts/browser-check.mjs scripts/archive/whole-bi-validation/geometry.check.js > /tmp/whole-bi-report.json
 # 上条成功后再覆盖报告，避免失败时清空已有报告
-python3 -m json.tool /tmp/whole-bi-report.json scripts/whole-bi-validation/report.json --no-ensure-ascii
+node -e 'const fs=require("node:fs"); const report=JSON.parse(fs.readFileSync("/tmp/whole-bi-report.json","utf8")); fs.writeFileSync("scripts/archive/whole-bi-validation/report.json",JSON.stringify(report,null,2)+"\n")'
 node app/lib/production.test.mjs                  # 31 字迁移与“珌”产物回归
 ```
 

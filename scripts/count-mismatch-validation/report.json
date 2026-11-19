@@ -164,7 +164,7 @@
    "shortest_medians": [
     {
      "index": 9,
-     "length": 94.0
+     "length": 94
     },
     {
      "index": 2,
@@ -273,7 +273,7 @@
    "shortest_medians": [
     {
      "index": 9,
-     "length": 131.0
+     "length": 131
     },
     {
      "index": 5,
@@ -427,7 +427,7 @@
     },
     {
      "index": 14,
-     "length": 138.0
+     "length": 138
     }
    ],
    "medians_point_counts": [
@@ -713,5 +713,5 @@
    ]
   }
  ],
- "note": "TSV 与 hanzi-chai 展开全部一致（chai-repertoire-validation 已全量核对）；差异均为 makemeahanzi medians 相对规范笔数的合并或拆分。是否为上游错误以 GF 0023-2020 原件为准，本报告不代替原件校勘。生产主流程以 TSV/字库笔数为目标，不采用 makemeahanzi 笔数。"
+ "note": "笔数以本地 TSV 和 hanzi-chai 展开交叉核对。上游 medians 的拆分或合并差异仍需以 GF 0023-2020 原件判定。"
 }

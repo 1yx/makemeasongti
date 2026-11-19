@@ -2,11 +2,11 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {generate,skeleton} from '../../app/lib/production-core.mjs';
-import {transferBi} from '../radical-transfer-validation/run.mjs';
-import {tool} from '../upstream-vector-validation/tool.mjs';
-import {createContext} from '../../app/lib/server-context.mjs';
-const root=new URL('../../',import.meta.url),here=new URL('./',import.meta.url),read=p=>JSON.parse(fs.readFileSync(new URL(p,root))),sha=p=>crypto.createHash('sha256').update(fs.readFileSync(new URL(p,root))).digest('hex');
+import {generate,skeleton} from '../../../app/lib/production-core.mjs';
+import {transferBi} from '../../radical-transfer-validation/run.mjs';
+import {tool} from '../../upstream-vector-validation/tool.mjs';
+import {createContext} from '../../../app/server/context.mjs';
+const root=new URL('../../../',import.meta.url),here=new URL('./',import.meta.url),read=p=>JSON.parse(fs.readFileSync(new URL(p,root))),sha=p=>crypto.createHash('sha256').update(fs.readFileSync(new URL(p,root))).digest('hex');
 const snapshot=()=>Object.fromEntries(['reviews','reviewed','bridges'].flatMap(dir=>fs.readdirSync(new URL('data/'+dir+'/',root)).filter(f=>f.endsWith('.json')).map(f=>['data/'+dir+'/'+f,sha('data/'+dir+'/'+f)])));
 const {algorithmHash:algorithm_sha256}=createContext(root.pathname,new URL('data/',root).pathname);
 const before=snapshot(),pilot=read('scripts/radical-transfer-validation/inputs.json'),catalog=read('data/catalog.json'),template=read('data/components/必.json');
@@ -15,7 +15,7 @@ const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const key=p=>tool.svg.convertSVGPathToPaths(p).flat().map(s=>JSON.stringify([s.start,s.control||null,s.end])).sort().join(';'),cases=[];
 for(const target of pilot.targets){
  const char=target.char,code=char.codePointAt(0).toString(16),cache='data/font-inputs/'+code+'.json',start=performance.now();
- if(!fs.existsSync(new URL(cache,root)))execFileSync(process.env.FONT_PYTHON||'python3.9',[new URL('scripts/production/prepare.py',root).pathname,'--char',char]);
+ if(!fs.existsSync(new URL(cache,root)))execFileSync(process.execPath,[new URL('scripts/production/prepare.mjs',root).pathname,'--char',char]);
  const input=read(cache),entry=catalog.characters[char],draftFile='data/bridges/wenjin-'+code+'.json',draft=fs.existsSync(new URL(draftFile,root))?read(draftFile):null,refFile='vendor/makemeahanzi-medians/'+char+'.json',reference=fs.existsSync(new URL(refFile,root))?{...read(refFile),sha256:sha(refFile)}:null;
  const candidate=generate(input,entry,catalog.models,draft,template,reference),component=transferBi(input,template),slots=skeleton(char,catalog.models).flatMap((s,i)=>s.path.includes('必')?[i]:[]);
  const expected=component.raw?.map(key),rawKeys=candidate.raw.map(key),actual=candidate.order.map(i=>rawKeys[i]),raw_indices=expected?.map(k=>rawKeys.indexOf(k))||[];

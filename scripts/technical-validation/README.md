@@ -4,13 +4,12 @@
 
 ## 运行
 
-需要 Python + fontTools；浏览器使用原生 Canvas / SVG，无前端依赖。
+使用 Node.js 构建预览，浏览器使用原生 Canvas 和 SVG。
 
 ```bash
-python3 scripts/technical-validation/validate.py
+node scripts/technical-validation/validate.mjs
 ```
 
-本机可用的解释器是 `python3.9`。没有 fontTools 的环境可用 `uv run --with fonttools python3 scripts/technical-validation/validate.py`。
 
 打开本目录生成的 [preview.html](preview.html)，点击“运行全部样本”。该文件可直接打开，不需要本地服务。“保存报告”下载 JSON；当前三字段候选可单独下载。
 
@@ -18,7 +17,7 @@ python3 scripts/technical-validation/validate.py
 
 | 文件 | 内容 |
 |---|---|
-| validate.py | 从本地 P0 提取字形，准备样本并生成独立预览页 |
+| validate.mjs | 核对固定 128 字的样本及字体指纹并生成独立预览页 |
 | geometry.js | 共用切分、像素边界矢量化、指标检查与自检 |
 | experiment.js | 播放、人工输入与页面操作 |
 | index.html | 页面模板 |

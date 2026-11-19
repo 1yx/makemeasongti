@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {audit} from './validate_data.mjs';
+const report = audit();
+assert.deepEqual(report.errors, []);
+const chars = report.count_mismatches.map(row => row.char);
+assert.equal(chars.length, 18);
+assert.equal(new Set(chars).size, 18);
+fs.writeFileSync(new URL('count-mismatches.txt', import.meta.url), chars.join(''));
+console.log('Exported 18 characters');

@@ -1,9 +1,9 @@
 // Isolated before/after probe: stroke-count correctness on a fixed GSC sample.
-// No writes outside this file's report; reads catalog + font-inputs (extracts missing ones via prepare.py).
+// No writes outside this file's report; reads catalog + font-inputs (extracts missing ones via prepare.mjs).
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
-import {generate} from '../../app/lib/production-core.mjs';
-const root=new URL('../../',import.meta.url),here=new URL('./',import.meta.url),read=p=>JSON.parse(fs.readFileSync(new URL(p,root)));
+import {generate} from '../../../app/lib/production-core.mjs';
+const root=new URL('../../../',import.meta.url),here=new URL('./',import.meta.url),read=p=>JSON.parse(fs.readFileSync(new URL(p,root)));
 const catalog=read('data/catalog.json');
 const tier=n=>Object.keys(catalog.characters).filter(c=>catalog.characters[c].tier===n);
 // Fixed stratified sample: every 40th char within each tier, deterministic.
@@ -13,7 +13,7 @@ const template=read('data/components/必.json'),rows=[];
 for(const char of sample){
  const code=char.codePointAt(0).toString(16),cache=new URL('data/font-inputs/'+code+'.json',root);
  if(!fs.existsSync(cache)){
-  try{execFileSync(process.env.FONT_PYTHON||'python3.9',[new URL('scripts/production/prepare.py',root).pathname,'--char',char]);}
+  try{execFileSync(process.execPath,[new URL('scripts/production/prepare.mjs',root).pathname,'--char',char]);}
   catch{rows.push({char,error:'prepare_failed'});continue;}
  }
  const input=read('data/font-inputs/'+code+'.json'),entry=catalog.characters[char];
