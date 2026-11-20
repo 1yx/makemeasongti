@@ -1,20 +1,28 @@
 import {extract, endpointsFor} from '../bridge-core.mjs';
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {bridgeKey, cloudCost} from './shared.mjs';
+import * as gridTemplate from './grid-template.mjs';
 
-// 已验证的形态是 横、竖/竖钩、撇，其后可选拖一个 捺。
+// 横、竖/竖钩、撇，其后可选捺；前方还可有同一竖贯穿的其他横画。
 // 其他交叉形态继续走原有模板。
 export function applyThreeWayCrossing(input, bridges, entry, guide) {
-  const [h, v, p, n] = entry.sequence.map(([feature]) => feature);
+  const features=entry.sequence.map(([feature])=>feature);
+  const offset=features.findIndex(feature=>feature!=='横')-1;
+  if(offset<0)return null;
+  const [h, v, p, n] = features.slice(offset);
   if (h !== '横' || !['竖', '竖钩'].includes(v) || p !== '撇' ||
-      (entry.count !== 3 && (entry.count !== 4 || n !== '捺')) || guide.length !== entry.count) return null;
+      (entry.count-offset !== 3 && (entry.count-offset !== 4 || n !== '捺')) || guide.length !== entry.count) return null;
   if (input.contours?.length !== 1) return null;
 
-  const [start, end] = [guide[2][0], guide[2].at(-1)];
+  const [start, end] = [guide[offset+2][0], guide[offset+2].at(-1)];
   if (end[0] >= start[0] || end[1] >= start[1]) return null;
   const {endpoints, bridges: native} = endpointsFor(input);
   const corners = endpoints.filter(endpoint => endpoint.corner).map(endpoint => endpoint.point);
   const old = new Set(bridges.map(bridgeKey));
+  if(offset){
+    const prepared=gridTemplate.apply(input,bridges,entry,extract(input,bridges),guide,true);
+    if(prepared)bridges=prepared.bridges;
+  }
   let best = null;
   for (const bridge of native) {
     const [topRight, bottomRight] = [...bridge].sort((a, b) => b[1] - a[1]);
@@ -42,7 +50,7 @@ export function applyThreeWayCrossing(input, bridges, entry, guide) {
           const costs = guide.map(line => result.medians.map(m => cloudCost(line, m)));
           const order = [...new tool.Hungarian(costs.map(row => row.map(cost => -cost))).x_match];
           const scores = order.map((region, slot) => costs[slot][region]);
-          const horizontal = result.medians[order[0]], vertical = result.medians[order[1]], falling = result.medians[order[2]];
+          const horizontal = result.medians[order[offset]], vertical = result.medians[order[offset+1]], falling = result.medians[order[offset+2]];
           if (!horizontal.some(([x]) => x < branch[0] - 25) || !horizontal.some(([x]) => x > topRight[0] + 25) ||
               !vertical.some(([, y]) => y > topRight[1] + 25) || !vertical.some(([, y]) => y < lower[1] - 25) ||
               !falling.some(([x, y]) => x < branch[0] - 25 && y < lower[1])) continue;

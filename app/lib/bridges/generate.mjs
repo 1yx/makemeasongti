@@ -17,10 +17,10 @@ import {applyThreeWayCrossing} from './three-way-crossing.mjs';
 import {applyFallingHook} from './falling-hook-template.mjs';
 import {applyPixelPatches} from '../../../scripts/technical-validation/pixel-patches.mjs';
 
-function refineTemplates(input,bridges,entry,result,guide,localGrid=null){
+function refineTemplates(input,bridges,entry,result,guide){
  const junction=applyThreeWayCrossing(input,bridges,entry,guide);
  if(junction)return {bridges:junction.bridges,result:{...junction.result,bridges:junction.bridges}};
- const grid=gridTemplate.apply(input,bridges,entry,result,guide,localGrid);
+ const grid=gridTemplate.apply(input,bridges,entry,result,guide);
  if(grid){bridges=grid.bridges;result=grid.result;}
  const enclosure=enclosureTemplate.apply(input,bridges,entry,result);
  if(enclosure){bridges=enclosure.bridges;result=enclosure.result;}
@@ -79,8 +79,8 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    const slots=atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${slot}]`)?[i]:[]);
    if(!scope||!slots.length)continue;
    const refined=refineScope(input,scope,bridges,slots.map(i=>entry.sequence[i]),slots.map(i=>guide[i]),
-     (local,localBridges,localEntry,localResult,localGuide,part)=>
-      refineTemplates(local,localBridges,localEntry,localResult,localGuide,part).result);
+     (local,localBridges,localEntry,localResult,localGuide)=>
+      refineTemplates(local,localBridges,localEntry,localResult,localGuide).result);
    if(refined){
     bridges=refined.bridges;preserve_bridges=refined.preserve_bridges;result=refined;
     recovery=null;search=null;

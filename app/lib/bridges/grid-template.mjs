@@ -2,7 +2,7 @@
 // 防止 Voronoi 中线被相邻笔画墨迹污染（干/于/土 三字手动修复的共同模式）。
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {extract,endpointsFor} from '../bridge-core.mjs';
-import {cloudCost,resample,bridgeKey,bounds,fit} from './shared.mjs';
+import {cloudCost,resample,bridgeKey,bounds} from './shared.mjs';
 
 function findCrossings(medians,sequence,guide){
  const crossings=[];
@@ -11,10 +11,16 @@ function findCrossings(medians,sequence,guide){
   for(let j=0;j<lines.length;j++){
    if(i===j||!lines[i]||!lines[j])continue;
    const vFeat=sequence[i]?.[0]||'',hFeat=sequence[j]?.[0]||'';
-   if(!vFeat.startsWith('竖')||hFeat!=='横')continue;
+   if((!vFeat.startsWith('竖')&&vFeat!=='撇')||hFeat!=='横')continue;
    const v=lines[i],h=lines[j];
    const vxs=v.map(p=>p[0]),vys=v.map(p=>p[1]),hxs=h.map(p=>p[0]),hys=h.map(p=>p[1]);
-   const vxc=(Math.min(...vxs)+Math.max(...vxs))/2,hyc=(Math.min(...hys)+Math.max(...hys))/2;
+   if(vFeat==='撇'&&Math.max(...vys)-Math.min(...vys)<=2*(Math.max(...vxs)-Math.min(...vxs)))continue;
+   const hyc=(Math.min(...hys)+Math.max(...hys))/2;
+   const segment=v.slice(1).map((point,k)=>[v[k],point]).find(([a,b])=>
+    Math.min(a[1],b[1])<=hyc&&Math.max(a[1],b[1])>=hyc&&Math.abs(a[1]-b[1])>Math.abs(a[0]-b[0]));
+   if(!segment)continue;
+   const [a,b]=segment;
+   const vxc=a[0]+(b[0]-a[0])*(hyc-a[1])/(b[1]-a[1]);
    if(vxc>=Math.min(...hxs)+10&&vxc<=Math.max(...hxs)-10&&hyc>=Math.min(...vys)+10&&hyc<=Math.max(...vys)-10)
     crossings.push({x:vxc,y:hyc,vertical:i,horizontal:j});
   }
@@ -32,7 +38,8 @@ function findBoxCorners(endpoints,cx,cy){
  if(Math.abs(TL[1]-TR[1])>30||Math.abs(BL[1]-BR[1])>30)return null;
  return [[TL,BL],[TR,BR],[TL,TR],[BL,BR]];
 }
-export function apply(input,bridges,entry,result,guide,localGrid){
+// 组合切分的准备阶段可暂缓笔数检查，由三叉模板对最终整组方案重新校验。
+export function apply(input,bridges,entry,result,guide,allowIncomplete=false){
  if(result.medians.some(m=>!m))return null; // 允许笔数不符时尝试加桥，最终须正确
  const hasVert=entry.sequence.some(([f])=>f.startsWith('竖'));
  const hasHoriz=entry.sequence.some(([f])=>f==='横');
@@ -45,15 +52,13 @@ export function apply(input,bridges,entry,result,guide,localGrid){
  const existing=new Set(bridges.map(key));
  const grid=[];
  const verifiedLocal=new Set();
- const contour=localGrid??(input.contours?.length===1?{endpoints,box:bounds(endpoints.map(e=>e.point))}:null);
- const points=new Set(contour?.endpoints.map(e=>e.point.join(',')));
+ const points=new Set(endpoints.map(e=>e.point.join(',')));
  const cuts=nativeBridges.filter(([a,b])=>points.has(a.join(','))&&points.has(b.join(','))&&
   Math.abs(a[0]-b[0])<8&&Math.abs(a[1]-b[1])>=10&&Math.abs(a[1]-b[1])<=75);
  for(const c of crossings){
   let box;
   if(cuts.length>=2){
-   const localBounds=bounds([...guide[c.vertical],...guide[c.horizontal]]);
-   const [[x,y]]=fit([[c.x,c.y]],localBounds,contour.box);
+   const {x,y}=c;
    // Native vertical cuts locate the join more precisely than the fitted skeleton.
    let nativePair, best=Infinity;
    for(const [i,a] of cuts.entries())for(const b of cuts.slice(i+1)){
@@ -70,8 +75,9 @@ export function apply(input,bridges,entry,result,guide,localGrid){
     try{
      const localBridges=entry.count===2?proposal:[...new Map([...bridges,...proposal].map(b=>[key(b),b])).values()];
      const split=extract({...input,cut_style:'straight'},localBridges);
-     if(split.raw.length===entry.count&&split.medians.every(Boolean)&&!split.log.some(l=>l.cls==='error')){
-      box=proposal;for(const bridge of proposal)verifiedLocal.add(key(bridge));
+     if(split.medians.every(Boolean)&&!split.log.some(l=>l.cls==='error')){
+      box=proposal;
+      if(split.raw.length===entry.count)for(const bridge of proposal)verifiedLocal.add(key(bridge));
      }
     }catch{}
    }
@@ -90,7 +96,7 @@ export function apply(input,bridges,entry,result,guide,localGrid){
  try{
   const refined=extract({...input,preserve_bridges:[]},cleaned);
   if(refined.medians.some(m=>!m)||refined.log.some(l=>l.cls==='error'))return null;
-  if(refined.raw.length!==entry.count)return grid.every(b=>verifiedLocal.has(key(b)))?{bridges:cleaned,result:refined}:null;
+  if(refined.raw.length!==entry.count)return allowIncomplete||grid.every(b=>verifiedLocal.has(key(b)))?{bridges:cleaned,result:refined}:null;
   const cost=guide.map(a=>refined.medians.map(b=>cloudCost(a,resample(b))));
   const order=[...new tool.Hungarian(cost.map(r=>r.map(v=>-v))).x_match];
   const scores=order.map((j,i)=>cost[i][j]);

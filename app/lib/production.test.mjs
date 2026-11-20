@@ -57,6 +57,26 @@ assert.equal(automaticJi.component_template?.component,'及');
 assert.deepEqual(automaticJi.reasons,[]);
 assert.deepEqual(JSON.parse(JSON.stringify(automaticJi.glyph)),JSON.parse(JSON.stringify(rub.glyph)));
 const hanInput = input('汗');
+const plough=generate(input('耕'),catalog.characters['耕'],catalog.models,null,null,
+ {...read('vendor/makemeahanzi-medians/耕.json'),sha256:'test'});
+assert.equal(plough.raw.length,10);
+assert.ok(!plough.reasons.includes('crossing_misassigned'));
+for(const median of plough.glyph.medians.slice(0,3)){
+ assert.ok(median[0][0]<100&&median.at(-1)[0]>430,'耒的每一横都应包含左右两段');
+}
+assert.ok(plough.glyph.medians[3][0][1]>800&&plough.glyph.medians[3].at(-1)[1]<0);
+assert.ok(plough.glyph.medians[4][0][0]>180&&plough.glyph.medians[4].at(-1)[0]<60);
+assert.ok(plough.glyph.medians[5][0][0]>280&&plough.glyph.medians[5].at(-1)[0]>380);
+const ploughBridges=new Set(plough.bridges.map(bridgeKey));
+for(const bridge of [
+ [[219.136,703.488],[281.6,703.488]],[[219.136,673.792],[281.6,673.792]],
+ [[219.136,557.056],[281.6,557.056]],[[219.136,527.36],[281.6,527.36]],
+ [[281.6,405.504],[219.136,405.504]],[[219.136,405.504],[219.136,261.12]],
+ [[192.512,375.808],[281.6,375.808]],
+])assert.ok(ploughBridges.has(bridgeKey(bridge)));
+for(const median of plough.glyph.medians.slice(6,8)){
+ assert.ok(median[0][0]<460&&median.at(-1)[0]>950,'井的两横也应完整贯穿两竖');
+}
 const halfInput=input('半');
 const halfBridges=[
  [[475.136,514.048],[475.136,484.352]],[[543.744,484.352],[543.744,514.048]],
