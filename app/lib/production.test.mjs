@@ -57,6 +57,19 @@ assert.equal(automaticJi.component_template?.component,'及');
 assert.deepEqual(automaticJi.reasons,[]);
 assert.deepEqual(JSON.parse(JSON.stringify(automaticJi.glyph)),JSON.parse(JSON.stringify(rub.glyph)));
 const hanInput = input('汗');
+for (const [char, topLeft, innerLeft] of [
+ ['趴',[172.032,787.456],[159.744,756.736]],
+ ['跑',[167.936,787.456],[155.648,757.76]],
+ ['跳',[161.792,787.456],[149.504,757.76]],
+]) {
+ const generated=generate(input(char),catalog.characters[char],catalog.models,null,null,
+  {...read('vendor/makemeahanzi-medians/'+char+'.json'),sha256:'test'});
+ assert.equal(generated.raw.length,catalog.characters[char].count);
+ assert.ok(generated.bridges.some(bridge=>bridgeKey(bridge)===bridgeKey([topLeft,innerLeft])),
+  '倾斜的口框左上切口应按纵向间距识别');
+ assert.ok(generated.glyph.medians[0][0][0]<innerLeft[0]);
+ assert.ok(generated.glyph.medians[1][0][0]<innerLeft[0]+20);
+}
 const rainbow = generate(input('虹'),catalog.characters['虹'],catalog.models,null,null,
  {...read('vendor/makemeahanzi-medians/虹.json'),sha256:'test'});
 assert.equal(rainbow.raw.length,9);

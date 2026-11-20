@@ -1,5 +1,5 @@
 // 围栏桥模板：口/囚/国 等包围结构（竖…横折…横）在三个内角加桥切分。
-// 跨轮廓配对：同 x ±10、y 差 20–40；排除右上角（横折折点，同一笔画不需切分）。
+// 跨轮廓配对允许竖边倾斜，排除右上角（横折折点，同一笔画不需切分）。
 import {extract,endpointsFor} from '../bridge-core.mjs';
 import {bridgeKey} from './shared.mjs';
 
@@ -17,7 +17,7 @@ function findEnclosureBridges(input,endpoints,entry){
   const cA=byContour.get(contours[ci]),cB=byContour.get(contours[cj]);
   for(const a of cA)for(const b of cB){
    const dx=Math.abs(a.point[0]-b.point[0]),dy=Math.abs(a.point[1]-b.point[1]);
-   if((a.corner||b.corner)&&dx<=10&&dy>=20&&dy<=40){
+   if((a.corner||b.corner)&&dy>=20&&dy<=40&&dx<=Math.max(10,dy/2)){
     const pair=a.point[1]>b.point[1]?[a.point,b.point]:[b.point,a.point];
     pairs.push({bridge:pair,x:(a.point[0]+b.point[0])/2,y:(a.point[1]+b.point[1])/2});
    }
