@@ -215,12 +215,14 @@ const server = http.createServer(async (req, res) => {
       const next = {...candidate, ...result, cut_style: 'straight', preserve_bridges: candidate.bridges, glyph: {char, strokes: candidate.order.map(i => result.strokes[i]), medians: candidate.glyph.medians}};
       next.pixel_patches=pixel_patches;
       const flags = cand.checked(body.metrics, next), before = candidate.geometry;
-      if (flags.length || body.metrics.missing_px > before.missing_px || body.metrics.overflow_px > before.overflow_px || body.metrics.missing_px + body.metrics.overflow_px >= before.missing_px + before.overflow_px)
+      const improved=body.metrics.missing_px+body.metrics.overflow_px<before.missing_px+before.overflow_px||
+        body.metrics.fragmented_strokes.length<before.fragmented_strokes.length;
+      if (flags.length || body.metrics.missing_px > before.missing_px || body.metrics.overflow_px > before.overflow_px || !improved)
         throw Error('恢复原生切口未通过检查或没有改善，原候选已保留');
       next.geometry = body.metrics;
       next.reasons = candidate.reasons.filter(r => !['composite_difference', 'empty_strokes', 'fragmented_strokes', 'median_points_outside'].includes(r));
       next.status = next.reasons.length ? 'needs_review' : 'machine_pass';
-      next.repair = {method: pixel_patches.length?'pixel_boundary_correction':'preserve_native_cuts', previous_revision: candidate.revision, before: {missing_px: before.missing_px, overflow_px: before.overflow_px}};
+      next.repair = {method: pixel_patches.length?'pixel_boundary_correction':'preserve_native_cuts', previous_revision: candidate.revision, before: {missing_px: before.missing_px, overflow_px: before.overflow_px,fragmented_strokes:before.fragmented_strokes}};
       next.revision = revisionFor(next);
       write(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`), {char, font: next.font, hash: next.hash, bridges: next.bridges, preserve_bridges: next.preserve_bridges, cap_precision: next.cap_precision, cut_style: next.cut_style, auto_recovery: false, order: next.order, reversed: next.reversed, reference: next.reference, pixel_patches, repair: next.repair, updated_at: new Date().toISOString()});
       write(files(char, 'auto'), next);

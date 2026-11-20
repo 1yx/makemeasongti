@@ -22,7 +22,7 @@ function segmentDistanceSquared(x, y, a, b) {
 }
 function assign(mask, medians, size) {
   const labels = new Int16Array(mask.length).fill(-1), maxDistance = medians.map(() => 0);
-  // ponytail: exhaustive nearest-segment search for samples; add spatial indexing only for measured full-run cost.
+  // 样本量下直接逐段搜索最近中线；只有实测全量运行成本超标时才需要空间索引。
   for (let i=0; i<mask.length; i++) {
     if (!mask[i]) continue;
     const x = (i%size+.5)*1024/size, y = 900-(Math.floor(i/size)+.5)*1024/size;
@@ -111,12 +111,67 @@ function measure(paths, original, medians, size) {
     empty_strokes:strokes.filter(s=>s.area_px===0).map(s=>s.stroke),
     fragmented_strokes:strokes.filter(s=>s.components_4>1).map(s=>s.stroke), strokes};
 }
+function smallFragments(mask) {
+  const seen=new Uint8Array(mask.length),queue=new Int32Array(mask.length),small=[];
+  let count=0,large=0;
+  for(let i=0;i<mask.length;i++){
+    if(!mask[i]||seen[i])continue;
+    let head=0,tail=1;queue[0]=i;seen[i]=1;count++;
+    while(head<tail){
+      const pixel=queue[head++],x=pixel%1024,y=Math.floor(pixel/1024);
+      for(const next of [x>0?pixel-1:-1,x<1023?pixel+1:-1,y>0?pixel-1024:-1,y<1023?pixel+1024:-1]){
+        if(next>=0&&mask[next]&&!seen[next]){seen[next]=1;queue[tail++]=next;}
+      }
+    }
+    if(tail<=20)small.push([...queue.subarray(0,tail)]);
+    else large++;
+  }
+  return count>1&&large===1?small:[];
+}
 function repairBoundary(paths, original, medians) {
-  const union = rasterize(paths,1024);
+  let union = rasterize(paths,1024);
   const difference = [];
   for (let i=0;i<union.length;i++) if(union[i]!==original[i]) difference.push(i);
-  if (!difference.length || difference.length>32 || !validMedians(medians,paths.length)) return null;
-  const masks=paths.map(path=>rasterize([path],1024)), patches=[];
+  if (difference.length>32 || !validMedians(medians,paths.length)) return null;
+  const initialMissing=difference.filter(pixel=>original[pixel]).length;
+  const initialOverflow=difference.length-initialMissing;
+  let movedFragments=false;
+  let masks=paths.map(path=>rasterize([path],1024));
+  const changes=new Map();
+  const toggle=(stroke,pixel)=>{
+    const key=stroke+':'+pixel;
+    if(changes.has(key))changes.delete(key);
+    else changes.set(key,{stroke,x:pixel%1024,y:Math.floor(pixel/1024)});
+  };
+  for(const [stroke,mask] of masks.entries()){
+    for(const fragment of smallFragments(mask)){
+      const contacts=masks.map(()=>0);
+      for(const pixel of fragment){
+        const x=pixel%1024,y=Math.floor(pixel/1024);
+        for(const next of [x>0?pixel-1:-1,x<1023?pixel+1:-1,y>0?pixel-1024:-1,y<1023?pixel+1024:-1]){
+          if(next<0)continue;
+          masks.forEach((other,index)=>{if(index!==stroke&&other[next])contacts[index]++;});
+        }
+      }
+      const ranked=contacts.map((count,index)=>({count,index})).sort((a,b)=>b.count-a.count);
+      if(!ranked[0]?.count||ranked[0].count===(ranked[1]?.count||0))continue;
+      const target=ranked[0].index;
+      movedFragments=true;
+      for(const pixel of fragment){
+        toggle(stroke,pixel);
+        if(original[pixel]&&!masks[target][pixel])toggle(target,pixel);
+      }
+    }
+  }
+  if(changes.size>64)return null;
+  if(changes.size){
+    const intermediate=applyPixelPatches(paths,[...changes.values()]);
+    union=rasterize(intermediate,1024);
+    masks=intermediate.map(path=>rasterize([path],1024));
+    difference.length=0;
+    for(let i=0;i<union.length;i++)if(union[i]!==original[i])difference.push(i);
+    if(difference.length>32)return null;
+  }
   for(const pixel of difference){
     const x=pixel%1024,y=Math.floor(pixel/1024);
     let strokes=masks.flatMap((mask,stroke)=>mask[pixel]?[stroke]:[]);
@@ -130,11 +185,14 @@ function repairBoundary(paths, original, medians) {
       });
       strokes=[chosen];
     }
-    for(const stroke of strokes)patches.push({stroke,x,y});
+    for(const stroke of strokes)toggle(stroke,pixel);
   }
+  const patches=[...changes.values()];
   if(!patches.length || patches.length>64)return null;
   const strokes=applyPixelPatches(paths,patches),metrics=measure(strokes,original,medians,1024);
-  if(metrics.missing_px||metrics.overflow_px||metrics.empty_strokes.length||metrics.fragmented_strokes.length||
+  const missingLimit=movedFragments?Math.min(3,initialMissing):0;
+  const overflowLimit=movedFragments?Math.min(3,initialOverflow):0;
+  if(metrics.missing_px>missingLimit||metrics.overflow_px>overflowLimit||metrics.empty_strokes.length||metrics.fragmented_strokes.length||
       metrics.strokes.some(stroke=>stroke.median_points_outside))return null;
   return {strokes,patches,metrics};
 }

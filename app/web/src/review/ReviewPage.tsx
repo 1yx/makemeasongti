@@ -335,13 +335,14 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     const boundary=repairBoundary(paths,original,medians);
     if(boundary)metrics=boundary.metrics;
     if (metrics.missing_px > c.geometry.missing_px || metrics.overflow_px > c.geometry.overflow_px ||
-        metrics.missing_px+metrics.overflow_px>=c.geometry.missing_px+c.geometry.overflow_px) {
+        metrics.missing_px+metrics.overflow_px>=c.geometry.missing_px+c.geometry.overflow_px&&
+        metrics.fragmented_strokes.length>=c.geometry.fragmented_strokes.length) {
       setMessage(`算法未改动：当前差异无法通过原生切口恢复或边缘像素修正消除。`);
       return;
     }
     const repaired = await api('/api/repair', {char: c.char, revision: c.revision, metrics,patches:boundary?.patches});
     await load(c.char);
-    setMessage(`抹平完成：缺失 ${c.geometry.missing_px} → ${repaired.geometry.missing_px}，溢出 ${c.geometry.overflow_px} → ${repaired.geometry.overflow_px} 像素；请重新播放验收。`);
+    setMessage(`抹平完成：缺失 ${c.geometry.missing_px} → ${repaired.geometry.missing_px}，溢出 ${c.geometry.overflow_px} → ${repaired.geometry.overflow_px} 像素，碎片笔画 ${c.geometry.fragmented_strokes.length} → ${repaired.geometry.fragmented_strokes.length}；请重新播放验收。`);
   };
 
   const stateLine = `${canApprove && candidate?.reasons.length ? '待人工确认' : labels[candidate?.status || 'not_generated']} · ${labels[review] || review}${candidate?.reasons.length ? '：' + candidate.reasons.map(r => labels[r] || r).join('、') : ''}`;

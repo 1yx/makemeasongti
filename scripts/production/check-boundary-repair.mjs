@@ -35,7 +35,17 @@ try{
  assert.ok(repair.result,'边缘差异应能修正');
  assert.ok(repair.noOp&&repair.largeRejected,'重复执行和大范围差异应保留原结果');
  const {metrics,patches}=repair.result;
- assert.deepEqual([metrics.missing_px,metrics.overflow_px,metrics.empty_strokes,metrics.fragmented_strokes],[0,0,[],[]]);
+ if(char==='次'){
+  const keys=new Set(patches.map(({stroke,x,y})=>[stroke,x,y].join(',')));
+  for(let y=411;y<=415;y++){
+   assert.ok(keys.has([5,655,y].join(',')),'捺上的小碎片应移出');
+   assert.ok(keys.has([4,655,y].join(',')),'小碎片应归入相接的撇');
+  }
+ }
+ assert.deepEqual([metrics.empty_strokes,metrics.fragmented_strokes],[[],[]]);
+ const fragmentRepair=repair.before.fragmented_strokes.length>0;
+ assert.ok(metrics.missing_px<=(fragmentRepair?Math.min(3,repair.before.missing_px):0));
+ assert.ok(metrics.overflow_px<=(fragmentRepair?Math.min(3,repair.before.overflow_px):0));
  assert.ok(metrics.strokes.every(stroke=>stroke.median_points_outside===0));
  const pixel_patches=patches.map(patch=>({...patch,stroke:candidate.order[patch.stroke]}));
  const draft={...candidate,pixel_patches,auto_recovery:false};
@@ -45,7 +55,7 @@ try{
  assert.equal(JSON.stringify(regenerated.glyph.medians),JSON.stringify(candidate.glyph.medians));
  for(const stroke of regenerated.glyph.strokes)assert.ok(tool.svg.convertSVGPathToPaths(stroke).length);
  assert.throws(()=>applyPixelPatches(['M 0 0 L 1 0 L 0 1 Z'],[{stroke:0,x:-1,y:0}]));
- console.log(`「${char}」${repair.before.missing_px}/${repair.before.overflow_px} → 0/0；重新生成复现，中线保留，无碎片或越界。`);
+ console.log(`「${char}」${repair.before.missing_px}/${repair.before.overflow_px} → ${metrics.missing_px}/${metrics.overflow_px}；碎片 ${repair.before.fragmented_strokes.length} → 0；重新生成复现，中线保留，无越界。`);
 }finally{
  await browser?.close();
  await new Promise(resolve=>server.close(resolve));

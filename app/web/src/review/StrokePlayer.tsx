@@ -104,7 +104,7 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
     <label><input type="checkbox" checked={enlarge} onChange={e => setEnlarge(e.target.checked)}/>放大差异标记（5×5）</label>
     <button disabled={disabled || !candidate?.geometry || ['stale', 'failed'].includes(candidate.status)
       || candidate.raw?.length !== candidate.expected_count
-      || !(candidate.geometry.missing_px || candidate.geometry.overflow_px) || !candidate.bridges.length}
+      || !(candidate.geometry.missing_px || candidate.geometry.overflow_px || candidate.geometry.fragmented_strokes.length) || !candidate.bridges.length}
             onClick={onAutoRepair}>抹平合成差异</button>
     <button disabled={disabled || !candidate} onClick={onForceRegenerate} title="丢弃当前候选，用最新算法强制重新生成并检查">强制重新生成</button>
   </>;
