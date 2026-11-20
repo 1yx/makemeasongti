@@ -5,11 +5,10 @@ import {bridgeKey} from './shared.mjs';
 
 function findEnclosureBridges(input,endpoints,entry){
  const seq=entry.sequence;
- if(seq.length<3||seq[0][0]!=='竖'||seq[1][0]!=='横折'||seq[seq.length-1][0]!=='横')return null;
- const corners=endpoints.filter(e=>e.corner);
- if(corners.length<4)return null;
+ if(seq.length<3||seq[0][0]!=='竖'||seq[1][0]!=='横折'||!seq.slice(2).some(([feature])=>feature==='横'))return null;
  const byContour=new Map();
- for(const e of corners){const k=e.index[0];if(!byContour.has(k))byContour.set(k,[]);byContour.get(k).push(e);}
+ const frameEndpoints=seq.at(-1)[0]==='横'?endpoints.filter(e=>e.corner):endpoints;
+ for(const e of frameEndpoints){const k=e.index[0];if(!byContour.has(k))byContour.set(k,[]);byContour.get(k).push(e);}
  const contours=[...byContour.keys()].sort((a,b)=>a-b);
  if(contours.length<2)return null;
  // 查所有轮廓对（日的内部横把洞分成两个轮廓，外框可能是 contour 2）
@@ -18,7 +17,7 @@ function findEnclosureBridges(input,endpoints,entry){
   const cA=byContour.get(contours[ci]),cB=byContour.get(contours[cj]);
   for(const a of cA)for(const b of cB){
    const dx=Math.abs(a.point[0]-b.point[0]),dy=Math.abs(a.point[1]-b.point[1]);
-   if(dx<=10&&dy>=20&&dy<=40){
+   if((a.corner||b.corner)&&dx<=10&&dy>=20&&dy<=40){
     const pair=a.point[1]>b.point[1]?[a.point,b.point]:[b.point,a.point];
     pairs.push({bridge:pair,x:(a.point[0]+b.point[0])/2,y:(a.point[1]+b.point[1])/2});
    }
@@ -47,12 +46,13 @@ export function apply(input,bridges,entry,result){
  };
  const kept=bridges.filter(b=>!remove(b));
  // 先试合并（保留井字格/墙分隔桥），不行再试替换（嵌套包围需要替换）
- const candidates=[[...kept,...enclosures],[...enclosures]];
+ const candidates=[[...kept,...enclosures]];
+ if(entry.sequence.at(-1)[0]==='横')candidates.push([...enclosures]);
  for(const combined of candidates){
   try{
    const unique=[...new Map(combined.map(b=>[key(b),b])).values()];
    const refined=extract({...input,preserve_bridges:[]},unique);
-   if(refined.raw.length===entry.count&&!refined.medians.some(m=>!m))
+   if(refined.raw.length===entry.count&&!refined.medians.some(m=>!m)&&!refined.log.some(l=>l.cls==='error'))
     return {bridges:unique,result:refined,enclosureBridges:enclosures};
   }catch{}
  }

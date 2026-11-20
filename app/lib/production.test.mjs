@@ -57,6 +57,15 @@ assert.equal(automaticJi.component_template?.component,'及');
 assert.deepEqual(automaticJi.reasons,[]);
 assert.deepEqual(JSON.parse(JSON.stringify(automaticJi.glyph)),JSON.parse(JSON.stringify(rub.glyph)));
 const hanInput = input('汗');
+const rainbow = generate(input('虹'),catalog.characters['虹'],catalog.models,null,null,
+ {...read('vendor/makemeahanzi-medians/虹.json'),sha256:'test'});
+assert.equal(rainbow.raw.length,9);
+const rainbowBridges = new Set(rainbow.bridges.map(bridgeKey));
+assert.ok(rainbowBridges.has(bridgeKey([[146.432,652.288],[141.312,622.592]])));
+assert.ok(!rainbowBridges.has(bridgeKey([[433.152,611.328],[372.736,622.592]])));
+assert.ok(rainbow.glyph.medians[0][0][0]<145,'虫旁首竖应从左上起笔');
+assert.ok(rainbow.glyph.medians[1][0][0]<180&&rainbow.glyph.medians[1].some(([x])=>x>370),
+ '横折应包含口框上横与右竖');
 const hanReference = {...read('vendor/makemeahanzi-medians/汗.json'),sha256:'test'};
 const han = generate(hanInput,catalog.characters['汗'],catalog.models,null,null,hanReference);
 const nativeHan = new Set(endpointsFor(hanInput).bridges.map(bridgeKey));
