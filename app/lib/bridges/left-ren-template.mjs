@@ -72,10 +72,9 @@ export function componentBridgeTemplate(source, slot = 0, slots) {
 
 export const leftRenTemplate = componentBridgeTemplate;
 
-function gridGroups(bridges, acrossContours) {
+function gridGroups(bridges) {
   const neighbors = new Map();
   for (const [index, bridge] of bridges.entries()) {
-    if (acrossContours?.[index]) continue;
     const [a, b] = bridge.map(point => point.join(','));
     if (!neighbors.has(a)) neighbors.set(a, new Map());
     if (!neighbors.has(b)) neighbors.set(b, new Map());
@@ -97,7 +96,7 @@ function gridGroups(bridges, acrossContours) {
   return groups.values();
 }
 
-function mapGrid(bridges, points, scale, owners, pinned) {
+function mapGrid(bridges, points, scale, owners, pinned, acrossContours) {
   const corners = [...new Map(bridges.flat().map(point => [point.join(','), point])).values()];
   const edges = bridges.map(bridge => bridge.map(point => corners.findIndex(corner => corner.join(',') === point.join(','))));
   if (bridges.length !== 4 || corners.length !== 4 ||
@@ -118,15 +117,21 @@ function mapGrid(bridges, points, scale, owners, pinned) {
     }
     for (const {point, cost} of choices[i]) {
       if (assigned.includes(point)) continue;
-      if (owners && i > 0 && owners.get(point.join(',')) !== owners.get(assigned[0].join(','))) continue;
       let nextScore = score + cost;
       for (const edge of edges.filter(edge => edge.includes(i))) {
         const j = edge.find(index => index !== i);
         if (j >= i) continue;
         const a = corners[i], b = corners[j], target = assigned[j];
+        const crosses = owners?.get(point.join(',')) !== owners?.get(target.join(','));
+        if (crosses !== acrossContours[edges.indexOf(edge)]) {nextScore = Infinity; break;}
         const vector = [a[0] - b[0], a[1] - b[1]];
-        const error = distance(vector, [point[0] - target[0], point[1] - target[1]]);
-        if (error > Math.hypot(...vector) * 0.5) { nextScore = Infinity; break; }
+        const delta = [point[0] - target[0], point[1] - target[1]];
+        const length = Math.hypot(...vector), targetLength = Math.hypot(...delta);
+        const dot = vector[0] * delta[0] + vector[1] * delta[1];
+        if (targetLength < length / 4 || targetLength > length * 4 || dot < length * targetLength * 0.5) {
+          nextScore = Infinity; break;
+        }
+        const error = distance(vector, delta);
         nextScore += error;
       }
       visit([...assigned, point], nextScore);
@@ -146,12 +151,11 @@ export function applyComponentBridge(input, bridges, template, result) {
     const scale = Math.hypot(box[2] - box[0], box[3] - box[1]);
     // 仅处理独立且对位良好的轮廓；相连部件需要各自的修正流程。
     const uniquePoints = [...new Map(endpoints.map(e => [e.point.join(','), e.point])).values()];
-    const cornerPoints = [...new Map(endpoints.filter(e => e.corner).map(e => [e.point.join(','), e.point])).values()];
     const owners = contour.input.contours?.length > 1 ? contourOwners(contour.input) : null;
     const gridBridges = new Map(), gridCorners = new Map();
-    for (const indices of gridGroups(fitted, template.acrossContours)) {
+    for (const indices of gridGroups(fitted)) {
       const group = indices.map(index => fitted[index]);
-      const mapped = mapGrid(group, cornerPoints, scale, owners, gridCorners);
+      const mapped = mapGrid(group, uniquePoints, scale, owners, gridCorners, indices.map(index=>!!template.acrossContours?.[index]));
       for (const [i, index] of indices.entries()) {
         gridBridges.set(index, mapped[i]);
         for (const [j, point] of group[i].entries()) {
@@ -171,7 +175,9 @@ export function applyComponentBridge(input, bridges, template, result) {
         const crossesContour = owners?.get(a.point.join(',')) !== owners?.get(b.point.join(','));
         if (crossesContour !== !!template.acrossContours?.[index]) return [];
         const delta = [b.point[0] - a.point[0], b.point[1] - a.point[1]];
-        if (distance(vector, delta) > Math.max(12, Math.hypot(...vector) * 0.5)) return [];
+        const length = Math.hypot(...vector), targetLength = Math.hypot(...delta);
+        if (targetLength < length / 4 || targetLength > length * 4 ||
+            vector[0] * delta[0] + vector[1] * delta[1] < length * targetLength * 0.5) return [];
         return [{bridge: [a.point, b.point], score: a.distance + b.distance + distance(vector, delta)}];
       })).sort((a, b) => a.score - b.score);
       const alternative = pairs.find(pair => bridgeKey(pair.bridge) !== bridgeKey(pairs[0].bridge));

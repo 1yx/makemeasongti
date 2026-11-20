@@ -107,7 +107,8 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/character') {
       const char = url.searchParams.get('char'), e = cand.entry(char);
-      send(res, {entry: e, models: Object.fromEntries(e.dependencies.map(c => [c, catalog.models[c]])), fallbacks: Object.fromEntries(e.dependencies.filter(c => catalog.fallbacks[c]).map(c => [c, catalog.fallbacks[c]])), candidate: cand.stored(char), ...cand.summary(char)}); return;
+      const candidate=cand.refreshComponentStatus(char,cand.stored(char));
+      send(res, {entry: e, models: Object.fromEntries(e.dependencies.map(c => [c, catalog.models[c]])), fallbacks: Object.fromEntries(e.dependencies.filter(c => catalog.fallbacks[c]).map(c => [c, catalog.fallbacks[c]])), ...cand.summary(char),candidate}); return;
     }
     if (url.pathname === '/api/state') {
       const id = url.searchParams.get('id') || '', code = id.startsWith('production-') ? id.slice(11) : '';
@@ -161,12 +162,15 @@ const server = http.createServer(async (req, res) => {
         input = await cand.inputFor(char);
         const draft = read(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`));
         if (body.componentSource !== undefined && draft) {send(res, {char, skipped: 'manual_draft'}); return;}
-        candidate = generate(input, e, catalog.models, draft, cand.confirmedBi(), cand.referenceFor(char), component);
+        const templates = body.componentSource === undefined && !draft
+          ? [component, ...cand.automaticComponentsFor(char)].filter(Boolean) : component;
+        candidate = generate(input, e, catalog.models, draft, cand.confirmedBi(), cand.referenceFor(char), templates);
         if (body.componentSource !== undefined && !candidate.component_template) {send(res, {char, skipped: 'no_match'}); return;}
       } catch (error) {
         candidate = {char, expected_count: e.count, path: input?.path || '', hash: input?.hash || null, glyph: {char, strokes: [], medians: []}, bridges: [], order: [], reversed: [], review: 'pending', status: 'failed', reasons: ['generation_failed'], error: (error?.message) || String(error).slice(0, 300)};
       }
       candidate.source = {catalog: catalog.source, catalog_hash: catalogHash, algorithm_hash: algorithmHash, left_ren_template: leftRen?.sha256 ?? null};
+      candidate.source.component_templates=cand.componentVersion(char);
       candidate.revision = revisionFor(candidate, input?.font_sha256);
       const previous = cand.stored(char);
       if (previous?.revision === candidate.revision && previous.geometry && candidate.status !== 'failed') {

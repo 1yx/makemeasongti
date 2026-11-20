@@ -117,12 +117,44 @@ export function createCandidates(ctx, {generate, canApprove}) {
     try {return componentFor(target, char, sourceSlot, slot);}
     catch {return null;}
   }
+  function automaticComponentsFor(target) {
+    const glyph = catalog.models[target]?.glyph;
+    const positions = glyph?.operator === '⿰'
+      ? glyph.operandList.map((component, slot) => ({component, slot}))
+      : [{component: target, slot: null}];
+    const templates = [];
+    for (const {component, slot} of positions) {
+      const sources = slot === null ? [] : [{char: component, sourceSlot: null}];
+      for (const char of catalog.inverted[component] || []) {
+        if (char === target) continue;
+        const model = catalog.models[char]?.glyph;
+        if (model?.operator !== '⿰') continue;
+        for (const [sourceSlot, part] of model.operandList.entries()) {
+          if (part === component && (slot === null || sourceSlot === slot)) sources.push({char, sourceSlot});
+        }
+      }
+      for (const {char, sourceSlot} of sources) {
+        if (!confirmedComponentSource(char)) continue;
+        try {templates.push(componentFor(target, char, sourceSlot, slot));} catch {}
+      }
+    }
+    return templates;
+  }
   function saveAutomatic(c) {
     if (c.status !== 'machine_pass' || !canApprove(c) || accepted(c)) return;
     const previous = read(files(c.char, 'reviews'));
     if (previous && ['needs_review', 'skipped', 'reviewed_pass'].includes(previous.decision)) return;
     write(path.join(dir, 'reviewed', c.char + '.json'), c.glyph);
     write(files(c.char, 'reviews'), {char: c.char, revision: c.revision, glyph_sha256: hash(JSON.stringify(c.glyph)), decision: 'automatic_pass', confirmed: false, confirmed_warnings: [], reason: '自动检查完全通过', updated_at: new Date().toISOString()});
+  }
+  const componentVersion = char => hash(JSON.stringify(automaticComponentsFor(char).map(t=>t.sha256)));
+  function refreshComponentStatus(char, candidate) {
+    if (!candidate || accepted(candidate) || fs.existsSync(path.join(dir,'bridges',`wenjin-${char.codePointAt(0).toString(16)}.json`))) return candidate;
+    if (candidate.source?.component_templates !== componentVersion(char)) {
+      candidate.status='stale';
+      candidate.reasons=[...new Set([...candidate.reasons,'candidate_outdated'])];
+    }
+    return candidate;
   }
   function stored(char) {
     entry(char);
@@ -162,5 +194,5 @@ export function createCandidates(ctx, {generate, canApprove}) {
     if (metrics.strokes.some(s => s.median_points_outside)) reasons.push('median_points_outside');
     return reasons;
   }
-  return {confirmedBi, componentFor, previousComponentFor, confirmedLeftRen, leftRenFor, referenceFor, entry, inputFor, accepted, saveAutomatic, stored, summary, checked};
+  return {confirmedBi, componentFor, automaticComponentsFor, componentVersion, refreshComponentStatus, previousComponentFor, confirmedLeftRen, leftRenFor, referenceFor, entry, inputFor, accepted, saveAutomatic, stored, summary, checked};
 }

@@ -99,12 +99,16 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   }
  }
  let component_template, reusedRen;
+ const appliedComponents=[];
+ const usedSlots=new Set();
+ for(const selectedTemplate of (Array.isArray(componentTemplate)?componentTemplate:[componentTemplate])){
+ componentTemplate=selectedTemplate;
  const componentSlot=componentTemplate?.slot===null?null:componentTemplate?.slot??0;
  const leftSlots=atoms?.flatMap((atom,slot)=>componentSlot===null||atom.path.includes(`${input.char}[${componentSlot}]`)?[slot]:[]);
- if(!draft&&componentTemplate&&leftSlots?.length===componentTemplate.medians.length){
+ if(!draft&&componentTemplate&&!usedSlots.has(componentSlot)&&leftSlots?.length===componentTemplate.medians.length){
   let reused=applyComponentBridge(input,bridges,componentTemplate,result);
-  // The old whole count can hide a joined 亻 and an extra region on the right.
-  if(reused&&result.raw.length===entry.count&&reused.result.raw.length!==entry.count){
+  // Repair the remaining segmentation while protecting the transferred component.
+  if(reused&&reused.result.raw.length!==entry.count){
    const ref=reference?.medians.length===entry.count?reference:null;
    const repaired=recoverBridge(input,reused.bridges,ref,entry.count,reused.result.preserve_bridges,ref?null:guide,reused.protectedPoints);
    if(repaired?.resolved){
@@ -122,6 +126,24 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
     preserve_bridges=result.preserve_bridges;
     recovery=null;search=null;searchGuide=null;
    }
+  }
+ }
+ if(reusedRen){appliedComponents.push({template:componentTemplate,slots:leftSlots});usedSlots.add(componentSlot);reusedRen=null;}
+ }
+ if(appliedComponents.length&&layout?.operator==='⿰'&&result.raw.length!==entry.count){
+  const outers=[outerContour(input,0),outerContour(input,1)];
+  for(const slot of [0,1]){
+   if(usedSlots.has(slot))continue;
+   const scope=componentScope(input,outers[slot],outers[1-slot]);
+   const slots=atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${slot}]`)?[i]:[]);
+   if(!scope||!slots.length)continue;
+   const refined=refineScope(input,scope,bridges,slots.map(i=>entry.sequence[i]),slots.map(i=>guide[i]),
+    (local,cuts,localEntry,localResult,localGuide)=>{
+     if(localResult.raw.length===localEntry.count)return {...localResult,bridges:cuts};
+     const repaired=recoverBridge(local,cuts,null,localEntry.count,localResult.preserve_bridges,localGuide);
+     return repaired?.resolved?{...extract(local,repaired.bridges),bridges:repaired.bridges}:{...localResult,bridges:cuts};
+    });
+   if(refined){bridges=refined.bridges;result=refined;preserve_bridges=refined.preserve_bridges;recovery=null;search=null;}
   }
  }
  const n=result.raw.length;
@@ -155,7 +177,10 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   const index=reasons.indexOf('uncertain_stroke_correspondence');if(index>=0)reasons.splice(index,1);
   if(Math.max(...scores)>128)reasons.push('uncertain_stroke_correspondence');
  }
- if(reusedRen){
+ for(const applied of appliedComponents){
+  const reusedRen=applyComponentBridge(input,bridges,applied.template,result);
+  if(!reusedRen)continue;
+  const leftSlots=applied.slots;
   const remaining=order.filter(i=>!reusedRen.order.includes(i));
   order=order.map((_,slot)=>{
    const i=leftSlots.indexOf(slot);
@@ -180,6 +205,8 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
     :{source:'hanzi-chai-skeleton',role:'bridge_search',resolved:search.resolved,score:search.score,attempts:search.attempts,...(search.reason?{reason:search.reason}:{})}
    :draft?.reference||referenceMatch,
   reasons:[...new Set(reasons)],review:'pending',status:reasons.length?'needs_review':'awaiting_geometry',method:recovery?(searchGuide==='reference'?'median_guided_bridge':'skeleton_guided_bridge'):draft?'saved_bridges':transfer?.strokes?'component_bridge_transfer':referenceMatch?'median_guided_correspondence':'native_vector',
-  ...(component_template?{component_template}:{}),
+  ...(component_template?{component_template,component_templates:appliedComponents.map(({template})=>({
+   char:template.char,component:template.component,sourceSlot:template.sourceSlot,slot:template.slot,sha256:template.sha256
+  }))}:{}),
   glyph};
 }

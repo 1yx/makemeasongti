@@ -245,6 +245,8 @@ try{
  for (const file of ['auto/9488.json', 'reviewed/针.json', 'reviews/9488.json']) fs.copyFileSync('data/' + file, path.join(dir, file));
  assert.equal((await call('/api/component-template?char=针&slot=0')).status, 200);
  const beforeDing = await call('/api/generate', {char: '钉'});
+ assert.equal(beforeDing.value.component_templates?.some(template=>template.component==='钅'),true,
+   'Normal generation must discover a human-confirmed component source');
  const dingRen = await call('/api/generate', {char: '钉', componentSource: '针', componentSlot: 0});
  assert.equal(dingRen.status, 200);
  assert.equal(dingRen.value.component_template?.component, '钅');
@@ -259,5 +261,21 @@ try{
  const refreshedDing = await call('/api/generate', {char: '钉', force: true});
  assert.deepEqual(refreshedDing.value.component_template,dingRen.value.component_template);
  assert.deepEqual(refreshedDing.value.glyph,dingRen.value.glyph);
+ await call('/api/generate', {char:'奶'});
+ for (const file of ['auto/5973.json','reviewed/女.json','reviews/5973.json']) fs.copyFileSync('data/'+file,path.join(dir,file));
+ const staleMilk=await call('/api/character?char=奶');
+ assert.equal(staleMilk.value.candidate.status,'stale','A newly confirmed source must invalidate an unaccepted candidate');
+ const milk=await call('/api/generate',{char:'奶'});
+ assert.equal(milk.value.glyph.strokes.length,5);
+ assert.ok(milk.value.component_templates.some(template=>template.char==='女'&&template.slot===0));
+ assert.ok(!milk.value.reasons.includes('stroke_count_mismatch'));
+ const milkBridges=new Set(bridgeSet(milk.value.bridges));
+ for(const bridge of [
+  [[228.352,622.592],[220.16,591.872]],[[161.792,622.592],[153.6,591.872]],
+  [[220.16,591.872],[153.6,591.872]],[[228.352,622.592],[161.792,622.592]],
+  [[236.544,171.008],[275.456,135.168]],[[275.456,135.168],[309.248,195.584]],
+  [[309.248,195.584],[261.12,227.328]],[[261.12,227.328],[236.544,171.008]],
+ ]) assert.ok(milkBridges.has(bridgeKey(bridge)),'Both cross-contour junctions must migrate as complete groups');
+ assert.notEqual((await call('/api/character?char=奶')).value.candidate.status,'stale');
  console.log('PASS: catalog, origin checks, geometry gates, explicit approval, exact export, regeneration, repair handoff, stale review rejection, and persisted failure; isolated test data only');
 }finally{child.kill();fs.rmSync(dir,{recursive:true,force:true});}
