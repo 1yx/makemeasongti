@@ -46,13 +46,14 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
   const [reviewReason, setReviewReason] = useState('');
   const [message, setMessage] = useState('加载字库…');
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<'running' | {done: number; total: number} | null>(null);
   const [played, setPlayed] = useState(false);
 
   const task = useCallback(async (fn: () => Promise<void>) => {
     if (busy) return;
     setBusy(true);
     try { await fn(); } catch (e: any) { setMessage(e.message || String(e)); }
-    finally { setBusy(false); }
+    finally { setProgress(null); setBusy(false); }
   }, [busy]);
 
   const list = useCallback(async () => {
@@ -111,18 +112,22 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
   }, []);
 
   const generate = useCallback(async (next: string, force = false) => {
+    setProgress('running');
     let c = await api<Candidate>('/api/generate', {char: next, force});
     if (!c.accepted) c = await check(c);
     await load(next);
   }, [check, load]);
 
   const generateMany = useCallback(async (chars: string[], label: string) => {
+    if (!chars.length) return;
+    setProgress({done: 0, total: chars.length});
     let failures = 0;
     for (const [i, ch] of chars.entries()) {
       try {
         const c = await api<Candidate>('/api/generate', {char: ch});
         if (!c.accepted) await check(c);
       } catch { failures++; }
+      setProgress({done: i + 1, total: chars.length});
       setMessage(`${label}：已处理 ${i + 1} / ${chars.length} 字`);
     }
     await list(); await char && load(char);
@@ -131,9 +136,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
 
   const forceRegenerate = async () => {
     if (!char) return;
-    let c = await api<Candidate>('/api/generate', {char, force: true});
-    if (!c.accepted) c = await check(c);
-    await load(char);
+    await generate(char, true);
     setMessage(`已强制重新生成 ${char}`);
   };
 
@@ -164,6 +167,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     const sync = syncRequested.current;
     syncRequested.current = false;
     void task(async () => {
+      if (sync) setProgress('running');
       const page = await list();
       if (!sync) {
         const target = char || page[0]?.char;
@@ -175,6 +179,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
         setMessage('本页没有需要同步的字。');
         return;
       }
+      setProgress({done: 0, total: targets.length});
       const params = new URLSearchParams({char: position.source, slot: String(position.slot)});
       const template = await api<{char: string}>('/api/component-template?' + params);
       const label = `从「${template.char}」同步${position.component} · 第 ${Math.floor(offset / 20) + 1} 页`;
@@ -197,6 +202,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
             if (row.char === char) refreshCurrent = true;
           }
         } catch { failed++; }
+        setProgress({done: i + 1, total: targets.length});
         setMessage(`${label}：${i + 1} / ${targets.length}`);
       }
       await list();
@@ -294,6 +300,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     let c: any = candidate;
     // 候选过期时先强制重建（新算法可能已修复根本问题）
     if (c?.status === 'stale' && char) {
+      setProgress('running');
       let regenerated = await api<Candidate>('/api/generate', {char, force: true});
       if (!regenerated.accepted) regenerated = await check(regenerated);
       await load(char);
@@ -303,6 +310,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
       return;
     }
     if (!c?.geometry) return;
+    setProgress('running');
     const {measure, rasterize} = await import('@scripts/technical-validation/geometry');
     const metrics = measure(c.order.map((i: number) => c.raw[i]), rasterize([c.path], 1024), c.glyph.medians.map((m: any) => m || []), 1024);
     if (metrics.missing_px >= c.geometry.missing_px && metrics.overflow_px >= c.geometry.overflow_px) {
@@ -383,6 +391,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
   const structureSlots = {'⿰': ['左', '右'], '⿱': ['上', '下'], '⿲': ['左', '中', '右'], '⿳': ['上', '中', '下']};
   const componentName = (component: string) => component === '亻' ? '亻（单人旁）' : (models[component]?.name || component);
   const transferPart = (source: string, sourceSlot: number | null, target: string, targetSlot: number | null) => task(async () => {
+    setProgress('running');
     const result = await api<Candidate>('/api/generate', {char: target, componentSource: source, componentSlot: sourceSlot, targetSlot});
     const reason = result.accepted ? '目标已验收' : result.skipped === 'manual_draft' ? '目标已有人工草稿'
       : result.skipped === 'no_match' ? '轮廓无法可靠匹配' : '';
@@ -395,6 +404,11 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
   });
 
   return <>
+    <div className="generation-progress">
+      {progress !== null && <progress aria-label="字形生成与同步进度"
+        max={progress === 'running' ? undefined : progress.total}
+        value={progress === 'running' ? undefined : progress.done}/>}
+    </div>
     <div className="queuebar">
     <div className="queue-search">
     <form onSubmit={e => {e.preventDefault(); setOffset(0); task(list);}}>
