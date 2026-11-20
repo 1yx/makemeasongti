@@ -384,7 +384,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     if (candidate?.status === 'stale' && char && !busy) {
       task(() => generate(char, true));
     }
-  }, [candidate?.status, char]);
+  }, [candidate?.status, char, busy]);
 
   const structure = char ? models[char]?.glyph : null;
   const structureNames = {'⿰': '左右结构', '⿱': '上下结构', '⿲': '左中右结构', '⿳': '上中下结构'};
