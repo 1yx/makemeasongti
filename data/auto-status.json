@@ -1,22 +1,22 @@
 {
   "schema": 2,
-  "algorithm_hash": "19f670a391ed470ed30dd73ec7b45efe16132d716d44ce6738964a54a4a80cda",
+  "algorithm_hash": "14c687ac4e6d90b7be38a63bf0813eb4f55b8e95e46c52c7496ac8d367310ff6",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "a6efd128d71534abce177f1d9b1c99af94d73543432dfad676887daa46acc79f",
-  "generated_at": "2026-11-20T13:39:24.847Z",
+  "generated_at": "2026-11-20T14:45:14.208Z",
   "counts": {
     "statuses": {
-      "machine_pass": 1713,
-      "needs_review": 16,
+      "machine_pass": 1714,
+      "needs_review": 15,
       "stale": 6402
     },
     "reviews": {
       "automatic_pass": 1696,
-      "reviewed_pass": 13,
+      "reviewed_pass": 19,
       "pending": 6407,
-      "needs_review": 15
+      "needs_review": 9
     },
-    "accepted": 1709
+    "accepted": 1715
   },
   "rows": {
     "一": {
@@ -4821,8 +4821,8 @@
     "冯": {
       "s": "machine_pass",
       "r": [],
-      "v": "needs_review",
-      "a": false,
+      "v": "reviewed_pass",
+      "a": true,
       "c": true,
       "ok": true,
       "n": 5,
@@ -5061,8 +5061,8 @@
     "礼": {
       "s": "machine_pass",
       "r": [],
-      "v": "needs_review",
-      "a": false,
+      "v": "reviewed_pass",
+      "a": true,
       "c": true,
       "ok": true,
       "n": 5,
@@ -6436,8 +6436,8 @@
     "列": {
       "s": "machine_pass",
       "r": [],
-      "v": "needs_review",
-      "a": false,
+      "v": "reviewed_pass",
+      "a": true,
       "c": true,
       "ok": true,
       "n": 6,
@@ -15424,8 +15424,8 @@
     "鸡": {
       "s": "machine_pass",
       "r": [],
-      "v": "needs_review",
-      "a": false,
+      "v": "reviewed_pass",
+      "a": true,
       "c": true,
       "ok": true,
       "n": 7,
@@ -31655,17 +31655,17 @@
     "酌": {
       "s": "machine_pass",
       "r": [],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 10,
       "e": 10,
       "m": [
-        0,
+        1,
         0
       ],
-      "meth": "median_guided_bridge"
+      "meth": "median_guided_correspondence"
     },
     "配": {
       "s": "stale",
@@ -50189,19 +50189,17 @@
       "meth": "median_guided_correspondence"
     },
     "龄": {
-      "s": "needs_review",
-      "r": [
-        "composite_difference"
-      ],
-      "v": "needs_review",
-      "a": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "reviewed_pass",
+      "a": true,
       "c": true,
-      "ok": false,
+      "ok": true,
       "n": 13,
       "e": 13,
       "m": [
-        2,
-        11
+        0,
+        0
       ],
       "meth": "median_guided_bridge"
     },
