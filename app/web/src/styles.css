@@ -11,7 +11,10 @@ nav.tabs a.active{background:#eef4ff;outline:2px solid #369}
 svg.glyph{display:block;width:400px;height:400px;max-width:100%;background:#fafafa;border:1px solid #ccc}
 #message{min-height:26px}
 .generation-progress{position:fixed;top:0;left:0;right:0;height:6px;z-index:1000;pointer-events:none}
-.generation-progress progress{display:block;width:100%;height:100%;accent-color:#215b9a}
+.generation-progress progress{display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;appearance:none;accent-color:#215b9a;background:#e5eaf0}
+.generation-progress progress::-webkit-progress-bar{background:#e5eaf0;border-radius:0}
+.generation-progress progress::-webkit-progress-value{background:#215b9a;border-radius:0}
+.generation-progress progress::-moz-progress-bar{background:#215b9a;border-radius:0}
 pre.metrics, .metrics{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
 main.review{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto;gap:18px;align-items:start}
 #player-panel{grid-area:1/1}

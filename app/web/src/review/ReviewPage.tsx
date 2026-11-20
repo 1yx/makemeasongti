@@ -50,6 +50,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
   const [played, setPlayed] = useState(false);
   const [initializing, setInitializing] = useState(true);
   const [pendingReads, setPendingReads] = useState(0);
+  const [completedReads, setCompletedReads] = useState(0);
   const taskActive = useRef(false);
 
   const task = useCallback(async (fn: () => Promise<void>) => {
@@ -72,7 +73,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     const data = await api('/api/catalog?' + params);
     setRows(data.rows); setTotal(data.total); setGscCount(data.gsc_count);
     return data.rows as Row[];
-    } finally {setPendingReads(n => n - 1);}
+    } finally {setPendingReads(n => n - 1); setCompletedReads(n => n + 1);}
   }, [q, status, offset, position, sampleQueue]);
 
   const load = useCallback(async (next: string) => {
@@ -84,7 +85,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     setPlayed(false);
     setReviewReason(data.review === 'automatic_pass' ? '' : (data.reason || ''));
     setMessage(`已加载 ${next}`);
-    } finally {setPendingReads(n => n - 1);}
+    } finally {setPendingReads(n => n - 1); setCompletedReads(n => n + 1);}
   }, []);
 
   useEffect(() => {
@@ -166,6 +167,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
   useEffect(() => {
     if (position?.operator === '⿰') return;
     setInitializing(true);
+    setCompletedReads(0);
     (async () => {
       try {
         const [first] = await Promise.all([list(), char ? load(char) : Promise.resolve()]);
@@ -182,6 +184,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     void task(async () => {
       if (sync) setProgress('running');
       const page = await list();
+      if (sync) setInitializing(false);
       if (!sync) {
         const target = char || page[0]?.char;
         if (!entry && target) await load(target);
@@ -418,9 +421,10 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
 
   return <>
     <div className="generation-progress">
-      {(progress !== null || initializing || pendingReads > 0) && <progress aria-label="字形生成与同步进度"
-        max={progress === null || progress === 'running' ? undefined : progress.total}
-        value={progress === null || progress === 'running' ? undefined : progress.done}/>}
+      <progress aria-label="字形生成与同步进度" max={1}
+        value={initializing ? Math.min(completedReads, 2) / 2 * 0.2
+          : progress === 'running' || pendingReads > 0 && progress === null ? 0.2
+          : progress ? 0.2 + 0.8 * progress.done / progress.total : 1}/>
     </div>
     <div className="queuebar">
     <div className="queue-search">
