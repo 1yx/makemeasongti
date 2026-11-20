@@ -1,0 +1,155 @@
+{
+  "char": "次",
+  "font": "WenJin",
+  "hash": "8194920f60c122604f243cd0bd36a48d088838bd702498ad2c48e666bfdc6f13",
+  "bridges": [
+    [
+      [
+        644.096,
+        398.336
+      ],
+      [
+        656.384,
+        497.664
+      ]
+    ],
+    [
+      [
+        501.76,
+        631.808
+      ],
+      [
+        516.096,
+        661.504
+      ]
+    ]
+  ],
+  "preserve_bridges": [
+    [
+      [
+        644.096,
+        398.336
+      ],
+      [
+        656.384,
+        497.664
+      ]
+    ],
+    [
+      [
+        501.76,
+        631.808
+      ],
+      [
+        516.096,
+        661.504
+      ]
+    ]
+  ],
+  "cap_precision": "native",
+  "cut_style": "straight",
+  "auto_recovery": false,
+  "order": [
+    0,
+    1,
+    4,
+    5,
+    2,
+    3
+  ],
+  "reversed": [
+    true,
+    false,
+    true,
+    true,
+    true,
+    true
+  ],
+  "reference": {
+    "source": "makemeahanzi-medians",
+    "sha256": "e2425cc2308c8820ea850954d8bb412ae357cabb97ddb9e05b195eb99fa2f82e",
+    "role": "bridge_search",
+    "resolved": true,
+    "score": 67.87456888288226,
+    "attempts": 79
+  },
+  "pixel_patches": [
+    {
+      "stroke": 3,
+      "x": 655,
+      "y": 411
+    },
+    {
+      "stroke": 2,
+      "x": 655,
+      "y": 411
+    },
+    {
+      "stroke": 3,
+      "x": 655,
+      "y": 412
+    },
+    {
+      "stroke": 2,
+      "x": 655,
+      "y": 412
+    },
+    {
+      "stroke": 3,
+      "x": 655,
+      "y": 413
+    },
+    {
+      "stroke": 2,
+      "x": 655,
+      "y": 413
+    },
+    {
+      "stroke": 3,
+      "x": 655,
+      "y": 414
+    },
+    {
+      "stroke": 2,
+      "x": 655,
+      "y": 414
+    },
+    {
+      "stroke": 3,
+      "x": 655,
+      "y": 415
+    },
+    {
+      "stroke": 2,
+      "x": 655,
+      "y": 415
+    },
+    {
+      "stroke": 5,
+      "x": 861,
+      "y": 313
+    },
+    {
+      "stroke": 3,
+      "x": 677,
+      "y": 650
+    },
+    {
+      "stroke": 1,
+      "x": 192,
+      "y": 759
+    }
+  ],
+  "repair": {
+    "method": "pixel_boundary_correction",
+    "previous_revision": "9cca1adc9f64c6663bf1bdaf1c33f33a75dfb0bd2b0219418a1d63c5bd5edb27",
+    "before": {
+      "missing_px": 1,
+      "overflow_px": 2,
+      "fragmented_strokes": [
+        6
+      ]
+    }
+  },
+  "updated_at": "2026-11-20T15:47:26.842Z"
+}
