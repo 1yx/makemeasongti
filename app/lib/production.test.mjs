@@ -64,6 +64,18 @@ assert.equal(han.raw.length,6);
 assert.deepEqual(han.bridges.map(bridgeKey).filter(key=>!nativeHan.has(key)).sort(),[
   [[606.208,409.6],[677.888,409.6]], [[606.208,440.32],[677.888,440.32]],
 ].map(bridgeKey).sort(),'右干的横竖交叉应使用同一套补桥逻辑');
+const muscle = generate(input('肌'),catalog.characters['肌'],catalog.models);
+assert.equal(muscle.raw.length,6);
+const muscleBridges = new Set(muscle.bridges.map(bridgeKey));
+for (const [cut, stroke] of [
+ [[ [197.632,799.744],[184.32,770.048] ],1],
+ [[ [591.872,792.576],[579.584,761.856] ],5],
+]) {
+ assert.ok(muscleBridges.has(bridgeKey(cut)));
+ const [falling,hook] = muscle.glyph.medians.slice(stroke-1,stroke+1);
+ assert.ok(falling[0][0]<cut[1][0] && Math.abs(hook[0][0]-cut[1][0])<20);
+ assert.ok(hook.slice(0,4).some(([x])=>x>hook[0][0]+90),'折钩应从左侧接合处向右横行');
+}
 for (const [source, sourceSlot, sourceStrokes, target, targetSlot, targetStrokes, expected] of [
   [rub,1,[3,4,5],reach,null,[0,1,2],independentJi],
   [reach,null,[0,1,2],rub,1,[3,4,5],[...soilGrid,...rightJi]],

@@ -14,6 +14,7 @@ import {applyComponentBridge,outerContour} from './left-ren-template.mjs';
 import {componentScope,refineScope} from './component-scope.mjs';
 import {hasMisassignedCrossing} from './crossing-ownership.mjs';
 import {applyThreeWayCrossing} from './three-way-crossing.mjs';
+import {applyFallingHook} from './falling-hook-template.mjs';
 
 function refineTemplates(input,bridges,entry,result,guide,localGrid=null){
  const junction=applyThreeWayCrossing(input,bridges,entry,guide);
@@ -26,6 +27,8 @@ function refineTemplates(input,bridges,entry,result,guide,localGrid=null){
  if(wall){bridges=wall.bridges;result=wall.result;}
  const cleaned=finalCleanup.apply(input,bridges,entry,result,result.preserve_bridges);
  if(cleaned){bridges=cleaned.bridges;result=cleaned.result;}
+ const fallingHook=applyFallingHook(input,bridges,entry);
+ if(fallingHook){bridges=fallingHook.bridges;result=fallingHook.result;}
  return {bridges,result:{...result,bridges}};
 }
 
