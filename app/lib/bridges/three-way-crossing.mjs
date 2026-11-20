@@ -1,0 +1,56 @@
+import {extract, endpointsFor} from '../bridge-core.mjs';
+import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
+import {bridgeKey, cloudCost} from './shared.mjs';
+
+// 已验证的形态是 横、竖/竖钩、撇，其后可选拖一个 捺。
+// 其他交叉形态继续走原有模板。
+export function applyThreeWayCrossing(input, bridges, entry, guide) {
+  const [h, v, p, n] = entry.sequence.map(([feature]) => feature);
+  if (h !== '横' || !['竖', '竖钩'].includes(v) || p !== '撇' ||
+      (entry.count !== 3 && (entry.count !== 4 || n !== '捺')) || guide.length !== entry.count) return null;
+  if (input.contours?.length !== 1) return null;
+
+  const [start, end] = [guide[2][0], guide[2].at(-1)];
+  if (end[0] >= start[0] || end[1] >= start[1]) return null;
+  const {endpoints, bridges: native} = endpointsFor(input);
+  const corners = endpoints.filter(endpoint => endpoint.corner).map(endpoint => endpoint.point);
+  const old = new Set(bridges.map(bridgeKey));
+  let best = null;
+  for (const bridge of native) {
+    const [topRight, bottomRight] = [...bridge].sort((a, b) => b[1] - a[1]);
+    const height = topRight[1] - bottomRight[1];
+    if (height < 16 || height > 65 || Math.abs(topRight[0] - bottomRight[0]) > 8) continue;
+    for (const topLeft of corners) {
+      const width = topRight[0] - topLeft[0];
+      if (width < 25 || width > 125 || Math.abs(topLeft[1] - topRight[1]) > 8) continue;
+      for (const branch of corners) {
+        if (topLeft[0] - branch[0] < 8 || topLeft[0] - branch[0] > width ||
+            Math.abs(branch[1] - bottomRight[1]) > 8) continue;
+        for (const lower of corners) {
+          const drop = topLeft[1] - lower[1];
+          if (Math.abs(lower[0] - topLeft[0]) > 8 || drop < height * 2 || drop > height * 8) continue;
+          const junction = [topRight, bottomRight, topLeft, branch, lower].map(point => point.join(','));
+          const retained = bridges.filter(cut => cut.every(point => !junction.includes(point.join(','))));
+          const cuts = [[topRight, topLeft], [topLeft, lower], [branch, bottomRight], bridge];
+          const combined = [...retained, ...cuts];
+          const unchanged = combined.length === bridges.length && combined.every(cut => old.has(bridgeKey(cut)));
+          if (unchanged) continue;
+          let result;
+          try { result = extract(input, combined); } catch { continue; }
+          if (result.raw.length !== entry.count || result.medians.some(m => !m) ||
+              result.log.some(item => item.cls === 'error')) continue;
+          const costs = guide.map(line => result.medians.map(m => cloudCost(line, m)));
+          const order = [...new tool.Hungarian(costs.map(row => row.map(cost => -cost))).x_match];
+          const scores = order.map((region, slot) => costs[slot][region]);
+          const horizontal = result.medians[order[0]], vertical = result.medians[order[1]], falling = result.medians[order[2]];
+          if (!horizontal.some(([x]) => x < branch[0] - 25) || !horizontal.some(([x]) => x > topRight[0] + 25) ||
+              !vertical.some(([, y]) => y > topRight[1] + 25) || !vertical.some(([, y]) => y < lower[1] - 25) ||
+              !falling.some(([x, y]) => x < branch[0] - 25 && y < lower[1])) continue;
+          const score = scores.reduce((sum, value) => sum + value, 0);
+          if (!best || score < best.score) best = {bridges: combined, result, score};
+        }
+      }
+    }
+  }
+  return best;
+}

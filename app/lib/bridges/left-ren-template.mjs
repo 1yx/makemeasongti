@@ -1,6 +1,7 @@
 import {extract, endpointsFor, validateBridges} from '../bridge-core.mjs';
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {bounds, distance, fit, bridgeKey, cloudCost} from './shared.mjs';
+import {componentScope} from './component-scope.mjs';
 
 export function hasLeftRen(model) {
   const glyph = model?.glyph;
@@ -25,9 +26,24 @@ function belongs(bridge, contour) {
   return bridge.map(point => keys.has(point.join(',')));
 }
 
-function splitRen(contour, bridges) {
-  const result = extract({path: contour.path, cut_style: 'straight'}, bridges);
-  return result.raw.length === 2 && result.medians.every(m => m?.length >= 2)
+function contourOwners(input) {
+  return new Map((input.contours?.length ? input.contours : [input.path]).flatMap((path, index) =>
+    endpointsFor({path}).endpoints.map(({point}) => [point.join(','), index])));
+}
+
+function transferContour(input, slot) {
+  if (slot !== null) {
+    const scope = componentScope(input, outerContour(input, slot), outerContour(input, 1 - slot));
+    if (!scope) return null;
+    return {...scope, endpoints: endpointsFor(scope.input).endpoints};
+  }
+  const {endpoints} = endpointsFor(input);
+  return endpoints.length ? {input, endpoints, box: bounds(endpoints.map(e => e.point))} : null;
+}
+
+function splitComponent(contour, bridges, expectedCount) {
+  const result = extract({...contour.input, cut_style: 'straight'}, bridges);
+  return result.raw.length >= 1 && (expectedCount == null || result.raw.length === expectedCount) && result.medians.every(m => m?.length >= 2)
     && !result.log.some(entry => entry.cls === 'error') ? result : null;
 }
 
@@ -37,48 +53,134 @@ const pathKey = path => tool.svg.convertSVGPathToPaths(path).flat()
 function regionIndices(local, whole) {
   const keys = whole.raw.map(pathKey);
   const indices = local.raw.map(path => keys.indexOf(pathKey(path)));
-  return indices.every(i => i >= 0) && new Set(indices).size === 2 ? indices : null;
+  return indices.every(i => i >= 0) && new Set(indices).size === indices.length ? indices : null;
 }
 
-export function componentBridgeTemplate(source, slot = 0) {
-  const contour = outerContour(source, slot);
+export function componentBridgeTemplate(source, slot = 0, slots) {
+  const contour = transferContour(source, slot);
   if (!contour) return null;
   const bridges = source.bridges.filter(bridge => belongs(bridge, contour).every(Boolean));
-  const local = bridges.length && splitRen(contour, bridges);
+  const local = splitComponent(contour, bridges, slots?.length);
   const indices = local && regionIndices(local, source);
-  if (!indices) return null;
+  if (!indices || (slots && slots.some(slot => !indices.includes(source.order[slot])))) return null;
   const medians = source.order.flatMap((region, slot) => indices.includes(region) ? [source.glyph.medians[slot]] : []);
-  if (medians.length !== 2 || medians.some(m => m?.length < 2 || !m)) return null;
-  return {box: contour.box, bridges, medians};
+  if (medians.length !== indices.length || medians.some(m => m?.length < 2 || !m)) return null;
+  const owners = contourOwners(contour.input);
+  const acrossContours = bridges.map(([a, b]) => owners.get(a.join(',')) !== owners.get(b.join(',')));
+  return {box: contour.box, bridges, medians, ...(acrossContours.some(Boolean) && {acrossContours})};
 }
 
 export const leftRenTemplate = componentBridgeTemplate;
 
+function gridGroups(bridges, acrossContours) {
+  const neighbors = new Map();
+  for (const [index, bridge] of bridges.entries()) {
+    if (acrossContours?.[index]) continue;
+    const [a, b] = bridge.map(point => point.join(','));
+    if (!neighbors.has(a)) neighbors.set(a, new Map());
+    if (!neighbors.has(b)) neighbors.set(b, new Map());
+    neighbors.get(a).set(b, index);
+    neighbors.get(b).set(a, index);
+  }
+  const groups = new Map();
+  for (const [a, adjacent] of neighbors) {
+    for (const [b, ab] of adjacent) for (const [c, bc] of neighbors.get(b)) {
+      if (c === a) continue;
+      for (const [d, cd] of neighbors.get(c)) {
+        const da = adjacent.get(d);
+        if (d === b || da === undefined) continue;
+        const indices = [ab, bc, cd, da].sort((i, j) => i - j);
+        groups.set(indices.join(','), indices);
+      }
+    }
+  }
+  return groups.values();
+}
+
+function mapGrid(bridges, points, scale, owners, pinned) {
+  const corners = [...new Map(bridges.flat().map(point => [point.join(','), point])).values()];
+  const edges = bridges.map(bridge => bridge.map(point => corners.findIndex(corner => corner.join(',') === point.join(','))));
+  if (bridges.length !== 4 || corners.length !== 4 ||
+      !corners.every((_, i) => edges.filter(edge => edge.includes(i)).length === 2)) return null;
+
+  // 四桥井字格的每个角点最多搜索八个邻近端点，控制搜索量。
+  const choices = corners.map(corner => (pinned.has(corner.join(',')) ? [pinned.get(corner.join(','))] : points)
+    .map(point => ({point, cost: distance(corner, point)}))
+    .filter(({cost}) => cost <= scale * 0.06).sort((a, b) => a.cost - b.cost).slice(0, 8));
+  let best = Infinity, second = Infinity, mapping;
+  const visit = (assigned, score) => {
+    if (score >= second) return;
+    const i = assigned.length;
+    if (i === corners.length) {
+      if (score < best) { second = best; best = score; mapping = assigned; }
+      else second = score;
+      return;
+    }
+    for (const {point, cost} of choices[i]) {
+      if (assigned.includes(point)) continue;
+      if (owners && i > 0 && owners.get(point.join(',')) !== owners.get(assigned[0].join(','))) continue;
+      let nextScore = score + cost;
+      for (const edge of edges.filter(edge => edge.includes(i))) {
+        const j = edge.find(index => index !== i);
+        if (j >= i) continue;
+        const a = corners[i], b = corners[j], target = assigned[j];
+        const vector = [a[0] - b[0], a[1] - b[1]];
+        const error = distance(vector, [point[0] - target[0], point[1] - target[1]]);
+        if (error > Math.hypot(...vector) * 0.5) { nextScore = Infinity; break; }
+        nextScore += error;
+      }
+      visit([...assigned, point], nextScore);
+    }
+  };
+  visit([], 0);
+  if (!mapping || second - best < scale * 0.005) throw Error('Uncertain grid corners');
+  return edges.map(edge => edge.map(i => mapping[i]));
+}
+
 export function applyComponentBridge(input, bridges, template, result) {
   try {
-    const contour = outerContour(input, template.slot ?? 0);
+    const contour = transferContour(input, template.slot === null ? null : template.slot ?? 0);
     if (!contour || !template) return null;
     const fitted = template.bridges.map(bridge => fit(bridge, template.box, contour.box));
     const {box, endpoints} = contour;
     const scale = Math.hypot(box[2] - box[0], box[3] - box[1]);
     // 仅处理独立且对位良好的轮廓；相连部件需要各自的修正流程。
     const uniquePoints = [...new Map(endpoints.map(e => [e.point.join(','), e.point])).values()];
-    const mapped = fitted.map(([start, end]) => {
-      const nearby = point => uniquePoints.map(candidate => ({point: candidate, distance: distance(candidate, point)}))
+    const cornerPoints = [...new Map(endpoints.filter(e => e.corner).map(e => [e.point.join(','), e.point])).values()];
+    const owners = contour.input.contours?.length > 1 ? contourOwners(contour.input) : null;
+    const gridBridges = new Map(), gridCorners = new Map();
+    for (const indices of gridGroups(fitted, template.acrossContours)) {
+      const group = indices.map(index => fitted[index]);
+      const mapped = mapGrid(group, cornerPoints, scale, owners, gridCorners);
+      for (const [i, index] of indices.entries()) {
+        gridBridges.set(index, mapped[i]);
+        for (const [j, point] of group[i].entries()) {
+          const key = point.join(','), target = mapped[i][j];
+          gridCorners.set(key, target);
+        }
+      }
+    }
+    const mapped = fitted.map(([start, end], index) => {
+      if (gridBridges.has(index)) return gridBridges.get(index);
+      const nearby = point => (gridCorners.has(point.join(',')) ? [gridCorners.get(point.join(','))] : uniquePoints)
+        .map(candidate => ({point: candidate, distance: distance(candidate, point)}))
         .filter(entry => entry.distance <= scale * 0.06);
       const vector = [end[0] - start[0], end[1] - start[1]];
       const pairs = nearby(start).flatMap(a => nearby(end).flatMap(b => {
         if (a.point === b.point) return [];
+        const crossesContour = owners?.get(a.point.join(',')) !== owners?.get(b.point.join(','));
+        if (crossesContour !== !!template.acrossContours?.[index]) return [];
         const delta = [b.point[0] - a.point[0], b.point[1] - a.point[1]];
-        if (distance(vector, delta) > Math.hypot(...vector) * 0.5) return [];
+        if (distance(vector, delta) > Math.max(12, Math.hypot(...vector) * 0.5)) return [];
         return [{bridge: [a.point, b.point], score: a.distance + b.distance + distance(vector, delta)}];
       })).sort((a, b) => a.score - b.score);
-      if (!pairs.length || pairs[1]?.score - pairs[0].score < scale * 0.005)
+      const alternative = pairs.find(pair => bridgeKey(pair.bridge) !== bridgeKey(pairs[0].bridge));
+      if (!pairs.length || alternative?.score - pairs[0].score < scale * 0.005)
         throw Error('Uncertain bridge endpoints');
       return pairs[0].bridge;
     });
     validateBridges(mapped, endpoints);
-    const local = splitRen(contour, mapped);
+    const local = splitComponent(contour, mapped, template.medians.length);
     if (!local) return null;
     const retained = bridges.filter(bridge => {
       const [a, b] = belongs(bridge, contour);
@@ -101,11 +203,17 @@ export function applyComponentBridge(input, bridges, template, result) {
     const indices = regionIndices(local, final);
     if (!indices || indices.some(i => !final.medians[i])) return null;
     const guide = template.medians.map(median => fit(median, template.box, box));
-    const score = order => order.reduce((sum, region, slot) => sum + cloudCost(guide[slot], final.medians[region]), 0);
-    const swapped = [...indices].reverse();
-    const forward = score(indices), backward = score(swapped);
-    if (Math.min(forward, backward) > scale * 0.15 || Math.abs(forward - backward) < scale * 0.02) return null;
-    const order = forward < backward ? indices : swapped;
+    const costs = guide.map(median => indices.map(i => cloudCost(median, final.medians[i])));
+    const assign = matrix => [...new tool.Hungarian(matrix.map(row => row.map(cost => -cost))).x_match];
+    const match = assign(costs);
+    const score = assignment => assignment.reduce((sum, col, row) => sum + costs[row][col], 0);
+    const best = score(match);
+    if (best / match.length > scale * 0.075) return null;
+    for (const [row, col] of match.entries()) {
+      const alternative = assign(costs.map((line, i) => line.map((cost, j) => i === row && j === col ? 1e6 : cost)));
+      if (alternative[row] !== col && score(alternative) - best < scale * 0.02) return null;
+    }
+    const order = match.map(i => indices[i]);
     const reversed = order.map((region, slot) => {
       const median = final.medians[region], [a, b] = [median[0], median.at(-1)];
       const [start, end] = [guide[slot][0], guide[slot].at(-1)];

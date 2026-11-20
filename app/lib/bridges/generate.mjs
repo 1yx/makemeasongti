@@ -10,8 +10,24 @@ import * as enclosureTemplate from './enclosure-template.mjs';
 import * as wallSeparator from './wall-separator-template.mjs';
 import * as finalCleanup from './final-cleanup.mjs';
 import {applyVerifiedBridgeTemplate} from './verified-bridge-template.mjs';
-import {applyComponentBridge} from './left-ren-template.mjs';
+import {applyComponentBridge,outerContour} from './left-ren-template.mjs';
+import {componentScope,refineScope} from './component-scope.mjs';
 import {hasMisassignedCrossing} from './crossing-ownership.mjs';
+import {applyThreeWayCrossing} from './three-way-crossing.mjs';
+
+function refineTemplates(input,bridges,entry,result,guide,localGrid=null){
+ const junction=applyThreeWayCrossing(input,bridges,entry,guide);
+ if(junction)return {bridges:junction.bridges,result:{...junction.result,bridges:junction.bridges}};
+ const grid=gridTemplate.apply(input,bridges,entry,result,guide,localGrid);
+ if(grid){bridges=grid.bridges;result=grid.result;}
+ const enclosure=enclosureTemplate.apply(input,bridges,entry,result);
+ if(enclosure){bridges=enclosure.bridges;result=enclosure.result;}
+ const wall=wallSeparator.apply(input,bridges,entry,result,enclosure?.enclosureBridges);
+ if(wall){bridges=wall.bridges;result=wall.result;}
+ const cleaned=finalCleanup.apply(input,bridges,entry,result,result.preserve_bridges);
+ if(cleaned){bridges=cleaned.bridges;result=cleaned.result;}
+ return {bridges,result:{...result,bridges}};
+}
 
 export function generate(input,entry,models,draft=null,template=null,reference=null,componentTemplate=null){
  input={...input,cap_precision:draft?.cap_precision||'native',cut_style:draft?.cut_style||'straight'};
@@ -49,29 +65,26 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    if(recovery){bridges=recovery.bridges;preserve_bridges=recovery.preserve_bridges;result=extract({...input,preserve_bridges},bridges);preserve_bridges=result.preserve_bridges;}
   }
  }
- // 模板 1：井字格（竖×横交叉区围栏，干/于/土）
- if(!draft){
-  const layout=models[input.char]?.glyph;
-  const slot=layout?.operator==='⿰'?layout.operandList.indexOf('十'):-1;
-  const slots=slot>=0&&atoms?atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${slot}]`)?[i]:[]):[];
-  const refined=gridTemplate.apply(input,bridges,entry,result,guide,slots.length===2?{slot,slots}:null);
-  if(refined){bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;if(refined.localTen){recovery=null;search=null;}}
- }
- // 模板 2：围栏（包围结构内角，口/囚/国）
- let enclosureBridges=null;
- if(!draft){
-  const refined=enclosureTemplate.apply(input,bridges,entry,result);
-  if(refined){bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;enclosureBridges=refined.enclosureBridges;}
- }
- // 模板 3：墙分隔（内横/竖与外框壁接触，田）
- if(!draft){
-  const refined=wallSeparator.apply(input,bridges,entry,result,enclosureBridges);
-  if(refined){bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;}
- }
- // 最终精化（所有模板之后）：斜桥清理
- if(!draft){
-  const refined=finalCleanup.apply(input,bridges,entry,result,preserve_bridges);
-  if(refined){bridges=refined.bridges;preserve_bridges=refined.preserve_bridges;result=refined.result;}
+ const layout=models[input.char]?.glyph;
+ if(!draft&&layout?.operator==='⿰'&&atoms){
+  const outers=[outerContour(input,0),outerContour(input,1)];
+  const scopes=outers.map((outer,slot)=>componentScope(input,outer,outers[1-slot]));
+  const overlap=scopes[0]&&scopes[1]&&scopes[0].input.contours.some(path=>scopes[1].input.contours.includes(path));
+  for(const [slot] of layout.operandList.entries()){
+   const scope=overlap?null:scopes[slot];
+   const slots=atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${slot}]`)?[i]:[]);
+   if(!scope||!slots.length)continue;
+   const refined=refineScope(input,scope,bridges,slots.map(i=>entry.sequence[i]),slots.map(i=>guide[i]),
+     (local,localBridges,localEntry,localResult,localGuide,part)=>
+      refineTemplates(local,localBridges,localEntry,localResult,localGuide,part).result);
+   if(refined){
+    bridges=refined.bridges;preserve_bridges=refined.preserve_bridges;result=refined;
+    recovery=null;search=null;
+   }
+  }
+ }else if(!draft){
+  const refined=refineTemplates(input,bridges,entry,result,guide);
+  bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;
  }
  if(!draft){
   const corrected=applyVerifiedBridgeTemplate(input,bridges);
@@ -83,9 +96,9 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   }
  }
  let component_template, reusedRen;
- const componentSlot=componentTemplate?.slot??0;
- const leftSlots=atoms?.flatMap((atom,slot)=>atom.path.includes(`${input.char}[${componentSlot}]`)?[slot]:[]);
- if(!draft&&componentTemplate&&leftSlots?.length===2){
+ const componentSlot=componentTemplate?.slot===null?null:componentTemplate?.slot??0;
+ const leftSlots=atoms?.flatMap((atom,slot)=>componentSlot===null||atom.path.includes(`${input.char}[${componentSlot}]`)?[slot]:[]);
+ if(!draft&&componentTemplate&&leftSlots?.length===componentTemplate.medians.length){
   let reused=applyComponentBridge(input,bridges,componentTemplate,result);
   // The old whole count can hide a joined 亻 and an extra region on the right.
   if(reused&&result.raw.length===entry.count&&reused.result.raw.length!==entry.count){
@@ -99,7 +112,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   }
   if(reused&&leftSlots.every(slot=>slot<reused.result.raw.length)){
    reusedRen=reused;
-   component_template={char:componentTemplate.char??'亿',component:componentTemplate.component??'亻',slot:componentSlot,sha256:componentTemplate.sha256};
+   component_template={char:componentTemplate.char??'亿',component:componentTemplate.component??'亻',sourceSlot:componentTemplate.sourceSlot,slot:componentSlot,sha256:componentTemplate.sha256};
    if(!reused.unchanged){
     bridges=reused.bridges;
     result=reused.result;

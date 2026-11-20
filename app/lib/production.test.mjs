@@ -4,6 +4,8 @@ import {skeleton,generate,recoverBridge,defaultReversed,strokeOrderRules} from '
 import {extract,endpointsFor} from './bridge-core.mjs';
 import {loadFonts,extractGlyph} from './font-extract.mjs';
 import {transferBi} from '../../scripts/radical-transfer-validation/run.mjs';
+import {applyComponentBridge,componentBridgeTemplate} from './bridges/left-ren-template.mjs';
+import {bridgeKey} from './bridges/shared.mjs';
 const read=file=>JSON.parse(fs.readFileSync(new URL('../../'+file,import.meta.url)));
 const catalog=read('data/catalog.json'),template=read('data/components/必.json');
 assert.equal(strokeOrderRules.length,8);
@@ -26,6 +28,58 @@ for(const e of Object.values(catalog.characters)){
 }
 for(const ch of ['珌','国','建'])assert.deepEqual(skeleton(ch,catalog.models).map(a=>a.feature),catalog.characters[ch].sequence.map(s=>s[0]));
 const input=ch=>extractGlyph(loadFonts('vendor/wenjin/ttf'),ch);
+// Reviewed endpoint pairs for 及 and the right side of 圾, including the bridge across the hole near the 捺 start.
+const rightJi = [
+  [[701.44,178.176],[659.456,129.024]], [[520.192,765.952],[451.584,765.952]],
+  [[659.456,129.024],[690.176,90.112]], [[690.176,90.112],[738.304,138.24]],
+  [[738.304,138.24],[701.44,178.176]], [[515.072,596.992],[508.928,499.712]],
+];
+const independentJi = [
+  [[611.328,177.152],[563.2,131.072]], [[368.64,765.952],[297.984,765.952]],
+  [[563.2,131.072],[600.064,95.232]], [[600.064,95.232],[654.336,140.288]],
+  [[654.336,140.288],[611.328,177.152]], [[364.544,657.408],[357.376,564.224]],
+];
+const soilGrid = [
+  [[239.616,569.344],[239.616,539.648]], [[173.056,569.344],[173.056,539.648]],
+  [[173.056,205.824],[239.616,233.472]], [[239.616,569.344],[173.056,569.344]],
+  [[239.616,539.648],[173.056,539.648]],
+];
+const reviewedJi = (char, bridges, order, reversed) => {
+  const outline = input(char);
+  return generate(outline,catalog.characters[char],catalog.models,{hash:outline.hash,bridges,order,reversed,auto_recovery:false});
+};
+const rub = reviewedJi('圾',[...rightJi.slice(0,-1),...soilGrid,rightJi.at(-1)],[3,4,5,2,0,1],[true,true,true,false,true,false]);
+const reach = reviewedJi('及',independentJi,[2,0,1],[true,true,true]);
+const jiTemplate = {...componentBridgeTemplate(reach,null,[0,1,2]),char:'及',component:'及',slot:1};
+const jiReference = {...read('vendor/makemeahanzi-medians/圾.json'),sha256:'test'};
+const automaticJi = generate(input('圾'),catalog.characters['圾'],catalog.models,null,null,jiReference,jiTemplate);
+assert.equal(automaticJi.component_template?.component,'及');
+assert.deepEqual(automaticJi.reasons,[]);
+assert.deepEqual(JSON.parse(JSON.stringify(automaticJi.glyph)),JSON.parse(JSON.stringify(rub.glyph)));
+const hanInput = input('汗');
+const hanReference = {...read('vendor/makemeahanzi-medians/汗.json'),sha256:'test'};
+const han = generate(hanInput,catalog.characters['汗'],catalog.models,null,null,hanReference);
+const nativeHan = new Set(endpointsFor(hanInput).bridges.map(bridgeKey));
+assert.equal(han.raw.length,6);
+assert.deepEqual(han.bridges.map(bridgeKey).filter(key=>!nativeHan.has(key)).sort(),[
+  [[606.208,409.6],[677.888,409.6]], [[606.208,440.32],[677.888,440.32]],
+].map(bridgeKey).sort(),'右干的横竖交叉应使用同一套补桥逻辑');
+for (const [source, sourceSlot, sourceStrokes, target, targetSlot, targetStrokes, expected] of [
+  [rub,1,[3,4,5],reach,null,[0,1,2],independentJi],
+  [reach,null,[0,1,2],rub,1,[3,4,5],[...soilGrid,...rightJi]],
+]) {
+  const part = componentBridgeTemplate(source,sourceSlot,sourceStrokes);
+  assert.ok(part?.acrossContours.includes(true));
+  const oldBridges = targetSlot === null ? [] : soilGrid;
+  const transferred = applyComponentBridge(target,oldBridges,{...part,slot:targetSlot},extract(target,oldBridges));
+  assert.ok(transferred,'Transfer must retain outer-to-hole cuts in both directions');
+  assert.deepEqual(transferred.bridges.map(bridgeKey).sort(),expected.map(bridgeKey).sort());
+  for (const [i, region] of transferred.order.entries()) {
+    const median = transferred.result.medians[region];
+    assert.equal(transferred.result.strokes[region],target.glyph.strokes[targetStrokes[i]]);
+    assert.equal(JSON.stringify(transferred.reversed[i] ? [...median].reverse() : median),JSON.stringify(target.glyph.medians[targetStrokes[i]]));
+  }
+}
 const one=generate(input('一'),catalog.characters['一'],catalog.models,null,template);
 assert.equal(one.glyph.strokes.length,1);assert.equal(one.glyph.medians[0][0][0]<one.glyph.medians[0].at(-1)[0],true);
 const sanInput=input('三'),san=generate(sanInput,catalog.characters['三'],catalog.models);

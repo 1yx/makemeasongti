@@ -146,7 +146,9 @@ const server = http.createServer(async (req, res) => {
       const e = cand.entry(body.char), char = e.char, saved = cand.stored(char);
       if (cand.accepted(saved) && (body.componentSource !== undefined || body.force !== true)) {send(res, {...saved, accepted: true}); return;}
       const leftRen = cand.leftRenFor(char);
-      const component = body.componentSource === undefined ? leftRen : cand.componentFor(char, body.componentSource, body.componentSlot);
+      const component = body.componentSource === undefined
+        ? cand.previousComponentFor(char, saved?.component_template) ?? leftRen
+        : cand.componentFor(char, body.componentSource, body.componentSlot, body.targetSlot);
       let input, candidate;
       try {
         input = await cand.inputFor(char);

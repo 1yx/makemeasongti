@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {hasMisassignedCrossing} from '../lib/bridges/crossing-ownership.mjs';
 import {loadFonts, extractGlyph} from '../lib/font-extract.mjs';
+import {skeleton} from '../lib/production-core.mjs';
 import {hasLeftRen, leftRenTemplate, componentBridgeTemplate} from '../lib/bridges/left-ren-template.mjs';
 
 export function createCandidates(ctx, {generate, canApprove}) {
@@ -81,20 +82,40 @@ export function createCandidates(ctx, {generate, canApprove}) {
     return confirmedRen;
   }
   const leftRenFor = char => char !== '亿' && hasLeftRen(catalog.models[char]) ? confirmedLeftRen() : null;
-  function componentFor(target, source, slot) {
+  function componentFor(target, source, slot, targetSlot = slot) {
     entry(source);
     const from = catalog.models[source]?.glyph, to = catalog.models[target]?.glyph;
-    const component = from?.operandList?.[slot];
-    if (from?.operator !== '⿰' || to?.operator !== from.operator || !component ||
-        to.operandList?.[slot] !== component || ![0, 1].includes(slot)) throw Error('部件或位置不匹配');
-    const defaultRen = slot === 0 && component === '亻' ? confirmedLeftRen() : null;
+    const local = (glyph, index) => glyph?.operator === '⿰' && [0, 1].includes(index) && glyph.operandList?.[index];
+    const component = slot === null ? source : local(from, slot);
+    if (!component || (slot === null && targetSlot === null) ||
+        (targetSlot === null ? target : local(to, targetSlot)) !== component) throw Error('部件或位置不匹配');
+    const defaultRen = slot === 0 && targetSlot === 0 && component === '亻' ? confirmedLeftRen() : null;
     if (defaultRen) return defaultRen;
     const candidate = confirmedComponentSource(source);
     if (candidate) {
-      const template = componentBridgeTemplate(candidate, slot);
-      if (template) return {...template, char: source, component, slot, sha256: hash(JSON.stringify([candidate.hash, template, slot]))};
+      const slots = skeleton(source, catalog.models).flatMap((atom, i) =>
+        slot === null || atom.path.includes(`${source}[${slot}]`) ? [i] : []);
+      const template = componentBridgeTemplate(candidate, slot, slots);
+      if (template) {
+        const identity = [candidate.hash, template, slot];
+        if (targetSlot !== slot) identity.push(targetSlot);
+        return {...template, char: source, component, sourceSlot: slot, slot: targetSlot, sha256: hash(JSON.stringify(identity))};
+      }
     }
-    throw Error(`「${source}」此位置没有人工确认且可复用的两笔模板`);
+    throw Error(`「${source}」此位置没有人工确认且可复用的部件模板`);
+  }
+  function previousComponentFor(target, previous) {
+    if (!previous) return null;
+    const {char, component, slot} = previous;
+    let sourceSlot = previous.sourceSlot;
+    if (sourceSlot === undefined) {
+      const operands = catalog.models[char]?.glyph.operandList;
+      if (char === component) sourceSlot = null;
+      else if (operands?.[slot] === component) sourceSlot = slot;
+      else if (operands?.indexOf(component) === operands?.lastIndexOf(component)) sourceSlot = operands?.indexOf(component);
+    }
+    try {return componentFor(target, char, sourceSlot, slot);}
+    catch {return null;}
   }
   function saveAutomatic(c) {
     if (c.status !== 'machine_pass' || !canApprove(c) || accepted(c)) return;
@@ -141,5 +162,5 @@ export function createCandidates(ctx, {generate, canApprove}) {
     if (metrics.strokes.some(s => s.median_points_outside)) reasons.push('median_points_outside');
     return reasons;
   }
-  return {confirmedBi, componentFor, confirmedLeftRen, leftRenFor, referenceFor, entry, inputFor, accepted, saveAutomatic, stored, summary, checked};
+  return {confirmedBi, componentFor, previousComponentFor, confirmedLeftRen, leftRenFor, referenceFor, entry, inputFor, accepted, saveAutomatic, stored, summary, checked};
 }

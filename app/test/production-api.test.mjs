@@ -4,6 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import net from 'node:net';
+import {endpointsFor} from '../lib/bridge-core.mjs';
+import {bridgeKey} from '../lib/bridges/shared.mjs';
 async function freePort(){const probe=net.createServer();await new Promise((resolve,reject)=>{probe.once('error',reject);probe.listen(0,'127.0.0.1',resolve);});const port=probe.address().port;await new Promise(resolve=>probe.close(resolve));return port;}
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'songti-production-')),port=Number(process.env.PRODUCTION_TEST_PORT)||await freePort(),base='http://127.0.0.1:'+port;
 const child=spawn(process.execPath,['app/server/index.mjs'],{env:{...process.env,PORT:String(port),DATA_DIR:dir},stdio:['ignore','pipe','pipe']});
@@ -19,6 +21,15 @@ try{
  assert.equal((await call('/api/character?char=not-a-character')).status,400);
  assert.equal((await call('/api/generate',{char:'一'},'http://invalid.example')).status,403);
  const generated=await call('/api/generate',{char:'一'});assert.equal(generated.status,200);assert.equal(generated.value.glyph.strokes.length,1);
+ const wood=await call('/api/generate',{char:'朽'});
+ assert.equal(wood.status,200);
+ const right=bridge=>bridge.every(([x])=>x>500);
+ const source=JSON.parse(fs.readFileSync('data/font-inputs/673d.json'));
+ assert.deepEqual(wood.value.bridges.filter(right).map(bridgeKey).sort(),[...endpointsFor(source).bridges].filter(right).map(bridgeKey).sort());
+ const [k,m,n,o,r,p,q]=[[284.672,621.568],[219.136,621.568],[202.752,591.872],[219.136,410.624],[284.672,591.872],[284.672,468.992],[284.672,490.496]];
+ assert.deepEqual(wood.value.bridges.filter(bridge=>!right(bridge)).map(bridgeKey).sort(),[[k,m],[m,o],[n,r],[r,k],[p,q]].map(bridgeKey).sort());
+ assert.equal(wood.value.glyph.strokes.length,8);
+ assert.ok(wood.value.reasons.includes('stroke_count_mismatch'));
  const revision=generated.value.revision,body={char:'一',revision};
  assert.equal((await call('/api/review',{...body,decision:'reviewed_pass',confirmed:true})).status,400,'Do not approve before geometry checks');
  assert.equal((await call('/api/check',{...body,revision:'stale',metrics:{}})).status,400);
@@ -187,6 +198,27 @@ try{
  const bridgeSet = bridges => bridges.map(bridge => bridge.map(p => p.join(',')).sort().join('|')).sort();
  assert.deepEqual(bridgeSet(correctedShi.value.bridges), bridgeSet(shiDraft.bridges));
  assert.ok(!correctedShi.value.reasons.includes('crossing_misassigned'));
+ // 什’s top and bottom bridges must map to distinct edges on 计's native grid.
+ for (const file of ['auto/4ec0.json', 'reviewed/什.json', 'reviews/4ec0.json']) fs.copyFileSync('data/' + file, path.join(dir, file));
+ const beforeJi = await call('/api/generate', {char: '计'});
+ const syncedJi = await call('/api/generate', {char: '计', componentSource: '什', componentSlot: 1});
+ assert.equal(syncedJi.status, 200);
+ assert.equal(syncedJi.value.component_template?.char, '什');
+ assert.deepEqual(bridgeSet(syncedJi.value.bridges), bridgeSet(beforeJi.value.bridges));
+ assert.equal(new Set(bridgeSet(syncedJi.value.bridges)).size, syncedJi.value.bridges.length);
+ assert.equal(syncedJi.value.glyph.strokes.length, 4);
+ const [horizontal, vertical] = syncedJi.value.glyph.medians.slice(2, 4);
+ assert.ok(horizontal[0][0] < horizontal.at(-1)[0] && vertical[0][1] > vertical.at(-1)[1]);
+ assert.deepEqual(syncedJi.value.glyph.strokes.slice(0, 2), beforeJi.value.glyph.strokes.slice(0, 2));
+ const isolatedTen = await call('/api/generate', {char: '十', componentSource: '什', componentSlot: 1, targetSlot: null});
+ assert.equal(isolatedTen.value.component_template?.slot, null);
+ assert.deepEqual(isolatedTen.value.glyph, JSON.parse(fs.readFileSync('data/reviewed/十.json')));
+ for (const file of ['auto/5341.json', 'reviewed/十.json', 'reviews/5341.json']) fs.copyFileSync('data/' + file, path.join(dir, file));
+ const embeddedTen = await call('/api/generate', {char: '计', componentSource: '十', componentSlot: null, targetSlot: 1});
+ assert.equal(embeddedTen.value.component_template?.char, '十');
+ assert.deepEqual(embeddedTen.value.glyph, syncedJi.value.glyph);
+ fs.rmSync(path.join(dir, 'reviews/4ec0.json'));
+ fs.rmSync(path.join(dir, 'reviewed/什.json'));
  // Reproduce the logged wrong cut by keeping only the right-side 十 cut and the 亻 cut.
  const badBridges = shiDraft.bridges.filter(b => b.every(([x]) => x === 678.912 || x < 300));
  assert.equal(badBridges.length, 2);
@@ -200,5 +232,32 @@ try{
  assert.equal((await call('/api/component-template?char=什&slot=1')).status, 400);
  const ten = (await call('/api/generate', {char: '十'})).value;
  assert.ok(!ten.reasons.includes('crossing_misassigned'), 'A complete 十 must not trigger the guard');
+ // 叶 uses two separate contour scopes: 口 includes the enclosed hole and 十 gets its own grid.
+ const ye = await call('/api/generate', {char: '叶'});
+ assert.equal(ye.status, 200);
+ assert.equal(ye.value.glyph.strokes.length, 5);
+ assert.deepEqual(bridgeSet(ye.value.bridges.filter(b => b.every(([x]) => x < 420))), bridgeSet([
+   [[148.48, 722.944], [142.336, 693.248]], [[142.336, 270.336], [142.336, 240.64]], [[304.128, 270.336], [304.128, 240.64]],
+ ]));
+ assert.equal(ye.value.bridges.filter(b => b.every(([x]) => x > 600)).length, 4);
+ assert.ok(!ye.value.reasons.includes('crossing_misassigned'));
+ // Approved multi-stroke 钅 is reusable and retains its five component slots.
+ for (const file of ['auto/9488.json', 'reviewed/针.json', 'reviews/9488.json']) fs.copyFileSync('data/' + file, path.join(dir, file));
+ assert.equal((await call('/api/component-template?char=针&slot=0')).status, 200);
+ const beforeDing = await call('/api/generate', {char: '钉'});
+ const dingRen = await call('/api/generate', {char: '钉', componentSource: '针', componentSlot: 0});
+ assert.equal(dingRen.status, 200);
+ assert.equal(dingRen.value.component_template?.component, '钅');
+ assert.equal(dingRen.value.glyph.strokes.length, 7);
+ assert.equal(new Set(bridgeSet(dingRen.value.bridges)).size, dingRen.value.bridges.length);
+ const dingBridges = new Set(bridgeSet(dingRen.value.bridges));
+ for (const key of bridgeSet([[[208.896,362.496],[275.456,362.496]],[[208.896,331.776],[275.456,331.776]]])) {
+   assert.ok(dingBridges.has(key),'Keep distinct top and bottom edges inside a larger template');
+ }
+ const dingRight = bridges => bridgeSet(bridges.filter(bridge => bridge.every(([x]) => x > 500)));
+ assert.deepEqual(dingRight(dingRen.value.bridges),dingRight(beforeDing.value.bridges));
+ const refreshedDing = await call('/api/generate', {char: '钉', force: true});
+ assert.deepEqual(refreshedDing.value.component_template,dingRen.value.component_template);
+ assert.deepEqual(refreshedDing.value.glyph,dingRen.value.glyph);
  console.log('PASS: catalog, origin checks, geometry gates, explicit approval, exact export, regeneration, repair handoff, stale review rejection, and persisted failure; isolated test data only');
 }finally{child.kill();fs.rmSync(dir,{recursive:true,force:true});}
