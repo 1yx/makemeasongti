@@ -75,14 +75,21 @@ const server = http.createServer(async (req, res) => {
       const idx = index.loadStatusIndex();
       const operator = url.searchParams.get('operator');
       const slot = url.searchParams.get('slot');
-      const positional = operator !== null || slot !== null;
+      const sampleQueue = operator === '⿰' && slot === null && !component;
+      const positional = !sampleQueue && (operator !== null || slot !== null);
+      const samples = sampleQueue ? fs.readFileSync(path.join(root, 'GLYPHS.md'), 'utf8')
+        .split('## 左右结构前 50 个部件组')[1]?.split(/\n## /)[0]
+        .split(/\r?\n/).filter(line => /^\| \d+ \|/.test(line))
+        .map(line => line.split('|').at(-2).trim()) : null;
+      if (sampleQueue && (samples?.length !== 50 || new Set(samples).size !== 50 ||
+          samples.some(char => !catalog.characters[char]?.tier))) throw Error('GLYPHS.md 的左右结构样本清单无效');
       if (positional && (!component || !operator || slot === null || !/^\d+$/.test(slot))) throw Error('部件位置参数无效');
       const matchesComponent = e => {
         if (!positional) return !component || e.components.includes(component);
         const glyph = catalog.models[e.char]?.glyph;
         return glyph?.operator === operator && glyph.operandList?.[Number(slot)] === component;
       };
-      const list = Object.values(catalog.characters).filter(e => (e.tier || component || batch) && (!batch || biTargetSet.has(e.char)) && (!q || q.includes(e.char) || e.char.includes(q) || e.components.some(c => catalog.models[c]?.name?.includes(q))) && matchesComponent(e));
+      const list = (samples ? samples.map(char => catalog.characters[char]) : Object.values(catalog.characters)).filter(e => (e.tier || component || batch) && (!batch || biTargetSet.has(e.char)) && (!q || q.includes(e.char) || e.char.includes(q) || e.components.some(c => catalog.models[c]?.name?.includes(q))) && matchesComponent(e));
       if (batch) list.sort((a, b) => biTargets.indexOf(a.char) - biTargets.indexOf(b.char));
       const rows = list.map(e => {
         const row = idx.rows[e.char] || {};
