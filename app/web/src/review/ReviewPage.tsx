@@ -48,13 +48,17 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<'running' | {done: number; total: number} | null>(null);
   const [played, setPlayed] = useState(false);
+  const [initializing, setInitializing] = useState(true);
+  const [pendingReads, setPendingReads] = useState(0);
+  const taskActive = useRef(false);
 
   const task = useCallback(async (fn: () => Promise<void>) => {
-    if (busy) return;
+    if (taskActive.current) return;
+    taskActive.current = true;
     setBusy(true);
     try { await fn(); } catch (e: any) { setMessage(e.message || String(e)); }
-    finally { setProgress(null); setBusy(false); }
-  }, [busy]);
+    finally { taskActive.current = false; setProgress(null); setBusy(false); setInitializing(false); }
+  }, []);
 
   const list = useCallback(async () => {
     const params = new URLSearchParams({q, status, offset: String(offset)});
@@ -63,18 +67,24 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
       params.set('slot', String(position.slot));
       params.set('component', position.component);
     } else if (sampleQueue) params.set('operator', '⿰');
+    setPendingReads(n => n + 1);
+    try {
     const data = await api('/api/catalog?' + params);
     setRows(data.rows); setTotal(data.total); setGscCount(data.gsc_count);
     return data.rows as Row[];
+    } finally {setPendingReads(n => n - 1);}
   }, [q, status, offset, position, sampleQueue]);
 
   const load = useCallback(async (next: string) => {
+    setPendingReads(n => n + 1);
+    try {
     const data = await api('/api/character?char=' + encodeURIComponent(next));
     setChar(next); setEntry(data.entry); setModels(data.models); setFallbacks(data.fallbacks);
     setCandidate(data.candidate); setReview(data.review); setAccepted(data.accepted); setReviewConfirmed(!!data.confirmed); setReviewable(data.reviewable);
     setPlayed(false);
     setReviewReason(data.review === 'automatic_pass' ? '' : (data.reason || ''));
     setMessage(`已加载 ${next}`);
+    } finally {setPendingReads(n => n - 1);}
   }, []);
 
   useEffect(() => {
@@ -143,22 +153,25 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
   const autoKey = useRef('');
   // 翻页／筛选后自动生成本页需要重建的候选（算法更新后 stale、失败重试、未生成）
   useEffect(() => {
-    if (position?.operator === '⿰' || !rows.length) return;
+    if (initializing || pendingReads || position?.operator === '⿰' || !rows.length) return;
     const key = `${q}|${status}|${offset}`;
     if (autoKey.current === key) return;
-    autoKey.current = key;
-    // 首次进入页面时包含当前字（刷新/URL 进入时重建），后续跳过（不干扰编辑）
     const isFirstLoad = autoKey.current === '';
+    autoKey.current = key;
+    // 首次进入页面时包含当前字，后续跳过以免干扰编辑。
     const needs = rows.filter(r => !r.accepted && (isFirstLoad || r.char !== char) && ['not_generated', 'stale', 'failed', 'awaiting_geometry'].includes(r.status));
     if (needs.length) task(() => generateMany(needs.map(r => r.char), `本页自动生成（${needs.length} 字，当前字跳过）`));
-  }, [rows]);
+  }, [rows, initializing, pendingReads]);
 
   useEffect(() => {
     if (position?.operator === '⿰') return;
+    setInitializing(true);
     (async () => {
-      const first = await list();
-      const target = char || first[0]?.char;
-      if (target) await load(target);
+      try {
+        const [first] = await Promise.all([list(), char ? load(char) : Promise.resolve()]);
+        if (!char && first[0]?.char) await load(first[0].char);
+      } catch (error: any) {setMessage(error.message || String(error));}
+      finally {setInitializing(false);}
     })();
   }, [list, position]);
 
@@ -381,10 +394,10 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
 
   // 当前字候选过期时直接重建（不依赖页内列表，避免分页看不到）
   useEffect(() => {
-    if (candidate?.status === 'stale' && char && !busy) {
+    if (candidate?.status === 'stale' && char && !busy && !initializing && !pendingReads) {
       task(() => generate(char, true));
     }
-  }, [candidate?.status, char, busy]);
+  }, [candidate?.status, char, busy, initializing, pendingReads]);
 
   const structure = char ? models[char]?.glyph : null;
   const structureNames = {'⿰': '左右结构', '⿱': '上下结构', '⿲': '左中右结构', '⿳': '上中下结构'};
@@ -405,9 +418,9 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
 
   return <>
     <div className="generation-progress">
-      {progress !== null && <progress aria-label="字形生成与同步进度"
-        max={progress === 'running' ? undefined : progress.total}
-        value={progress === 'running' ? undefined : progress.done}/>}
+      {(progress !== null || initializing || pendingReads > 0) && <progress aria-label="字形生成与同步进度"
+        max={progress === null || progress === 'running' ? undefined : progress.total}
+        value={progress === null || progress === 'running' ? undefined : progress.done}/>}
     </div>
     <div className="queuebar">
     <div className="queue-search">
@@ -484,7 +497,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     <p id="message" role="status">{message}</p>
     <main className="review">
       <section id="player-panel">
-        <h2>{char ? `${char} · ${entry?.count} 笔 · ${entry?.tier ? 'GSC ' + entry.tier + ' 级' : '扩展回归字'}` : '选择目标字'}</h2>
+        <h2>{char ? `${char}${entry ? ` · ${entry.count} 笔 · ${entry.tier ? 'GSC ' + entry.tier + ' 级' : '扩展回归字'}` : ' · 加载中'}` : '选择目标字'}</h2>
         <StrokePlayer candidate={candidate} onPlayed={ok => setPlayed(ok)}
                       disabled={busy} onAutoRepair={() => task(autoRepair)} onForceRegenerate={() => task(forceRegenerate)} title={metricsText}/>
       </section>
@@ -505,7 +518,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
         <button disabled={busy} onClick={() => task(() => review_('skipped'))}>跳过</button>
         <details><summary>部件树与数据来源</summary><pre className="metrics">{treeText}</pre></details>
       </section>
-      {candidate?.path && char ? <BridgeEditor char={char} onSaved={() => task(() => generate(char, true))}/> : null}
+      {candidate?.path && candidate.status !== 'stale' && char ? <BridgeEditor key={candidate.revision} char={char} onSaved={() => task(() => generate(char, true))}/> : null}
     </main>
   </>;
 }
