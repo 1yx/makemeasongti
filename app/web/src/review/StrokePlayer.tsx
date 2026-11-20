@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {colors, esc, revealMask} from '../shared';
+import {colors, esc, revealMask, medianPath} from '../shared';
 
 interface Props {
   candidate: any;
@@ -16,6 +16,7 @@ interface Props {
 export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepair, onForceRegenerate, title}: Props) {
   const [phase, setPhase] = useState(1);
   const [showDifference, setShowDifference] = useState(true);
+  const [showMedians, setShowMedians] = useState(true);
   const [enlarge, setEnlarge] = useState(true);
   const [difference, setDifference] = useState<{exact: string; enlarged: string} | null>(null);
   const start = useRef(0);
@@ -80,17 +81,25 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
       out += partial ? `<defs>${revealMask(m, p)}</defs>` : '';
       out += `<path d="${esc(c.glyph.strokes[i])}" fill="${colors[i % colors.length]}" ${partial ? 'mask="url(#reveal)"' : ''}/>`;
     }
+    if(showMedians){
+      out+='<defs><marker id="median-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#111"/></marker></defs>';
+      for(const median of c.glyph.medians){
+        if(!median?.length)continue;
+        out+=`<g data-median="true" pointer-events="none"><path d="${medianPath(median)}" fill="none" stroke="white" stroke-width="10"/><path d="${medianPath(median)}" fill="none" stroke="#111" stroke-width="4" marker-end="url(#median-arrow)"/><circle cx="${median[0][0]}" cy="${median[0][1]}" r="7" fill="#111"/></g>`;
+      }
+    }
     if (showDifference && difference) {
       out += `<image href="${enlarge ? difference.enlarged : difference.exact}" width="1024" height="1024" pointer-events="none" opacity="1"/>`;
     }
     return `<g transform="translate(0 900) scale(1 -1)">${out}</g>`;
-  }, [candidate, phase, showDifference, enlarge, difference]);
+  }, [candidate, phase, showDifference, showMedians, enlarge, difference]);
 
   const mediansReady = candidate?.glyph?.medians?.length && candidate.glyph.medians.every(Boolean);
   const titleTag = title ? `<title>${esc(title)}</title>` : '';
   return <>
     <svg className="glyph" viewBox="0 0 1024 1024" aria-label="逐笔动画"
          dangerouslySetInnerHTML={{__html: (mediansReady ? body : (candidate ? `<g transform="translate(0 900) scale(1 -1)"><path fill="#eee" d="${esc(candidate.path || '')}"/></g>` : '')) + titleTag}}/>
+    <label><input type="checkbox" checked={showMedians} onChange={e => setShowMedians(e.target.checked)}/>显示中线与方向</label>
     <label><input type="checkbox" checked={showDifference} onChange={e => setShowDifference(e.target.checked)}/>显示合成差异：粉红为缺失，青蓝为溢出</label>
     <label><input type="checkbox" checked={enlarge} onChange={e => setEnlarge(e.target.checked)}/>放大差异标记（5×5）</label>
     <button disabled={disabled || !candidate?.geometry || ['stale', 'failed'].includes(candidate.status)

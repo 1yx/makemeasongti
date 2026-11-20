@@ -37,12 +37,65 @@ export function corridorWidth(median: number[][] | null | undefined): number {
   return Math.max(90, Math.min(280, length * 0.9));
 }
 
-/** SVG path 属性：沿中线的揭示遮罩（pathLength=1 归一化 + dashoffset）。 */
+interface RevealField {
+  x: number; y: number; width: number; height: number;
+  distance: Float32Array; length: number; frame: number; url: string;
+}
+const revealFields = new Map<string, RevealField>();
+const revealCanvas = document.createElement('canvas');
+
+/** 每个像素归属最近的中线位置，按该位置的弧长揭示，避免折后区域提前显露。 */
 export function revealMask(median: number[][], progress: number, id = 'reveal') {
-  const width = corridorWidth(median);
-  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="-124" width="1024" height="1024">` +
-    `<path d="M ${median.map(p => p.join(' ')).join(' L ')}" fill="none" stroke="white" stroke-width="${width}" ` +
-    `stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${1 - progress}"/></mask>`;
+  const key = JSON.stringify(median);
+  let field = revealFields.get(key);
+  if (!field) {
+    const radius = corridorWidth(median) / 2;
+    const xs = median.map(point => point[0]), ys = median.map(point => 900-point[1]);
+    const x = Math.max(0,Math.floor(Math.min(...xs)-radius));
+    const y = Math.max(0,Math.floor(Math.min(...ys)-radius));
+    const width = Math.max(1,Math.min(1024,Math.ceil(Math.max(...xs)+radius))-x);
+    const height = Math.max(1,Math.min(1024,Math.ceil(Math.max(...ys)+radius))-y);
+    let length = 0;
+    const segments = median.slice(1).flatMap((end,i)=>{
+      const start=median[i],dx=end[0]-start[0],dy=end[1]-start[1],size=Math.hypot(dx,dy);
+      if(!size)return [];
+      const segment={start,dx,dy,size,offset:length};
+      length+=size;
+      return [segment];
+    });
+    const distance = new Float32Array(width*height).fill(Infinity);
+    for(let row=0;row<height;row++)for(let col=0;col<width;col++){
+      const px=x+col+.5,py=900-y-row-.5;
+      let nearest=radius*radius;
+      for(const segment of segments){
+        const {start,dx,dy,size,offset}=segment;
+        const t=Math.max(0,Math.min(1,((px-start[0])*dx+(py-start[1])*dy)/(size*size)));
+        const error=(px-start[0]-dx*t)**2+(py-start[1]-dy*t)**2;
+        if(error<=nearest){nearest=error;distance[row*width+col]=offset+size*t;}
+      }
+    }
+    field={x,y,width,height,distance,length,frame:-1,url:''};
+    revealFields.set(key,field);
+    if(revealFields.size>8)revealFields.delete(revealFields.keys().next().value!);
+  } else {
+    revealFields.delete(key);
+    revealFields.set(key,field);
+  }
+  const frame=Math.round(Math.max(0,Math.min(1,progress))*96);
+  if(frame!==field.frame){
+    revealCanvas.width=field.width;revealCanvas.height=field.height;
+    const context=revealCanvas.getContext('2d')!;
+    const image=context.createImageData(field.width,field.height),limit=field.length*frame/96;
+    for(let i=0;i<field.distance.length;i++){
+      const offset=i*4;
+      image.data[offset]=image.data[offset+1]=image.data[offset+2]=255;
+      image.data[offset+3]=frame>0&&field.distance[i]<=limit?255:0;
+    }
+    context.putImageData(image,0,0);
+    field.url=revealCanvas.toDataURL();
+    field.frame=frame;
+  }
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="-124" width="1024" height="1024"><image href="${field.url}" x="${field.x}" y="${field.y-900}" width="${field.width}" height="${field.height}" transform="scale(1 -1)"/></mask>`;
 }
 
 /** 中线折线的 SVG path。 */
