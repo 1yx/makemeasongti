@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {generate} from '../lib/production-core.mjs';
 import {canApprove} from '../lib/review-policy.mjs';
+import {applyPixelPatches} from '../../scripts/technical-validation/pixel-patches.mjs';
 import {extract, endpointsFor, validateBridges, mergePieces} from '../lib/bridge-core.mjs';
 import {validateManual} from '../lib/manual-core.mjs';
 import {createContext} from './context.mjs';
@@ -63,6 +64,7 @@ const server = http.createServer(async (req, res) => {
       send(res, {error: 'Not found'}, 404); return;
     }
     if (url.pathname === '/geometry.js') {serveFile(res, path.join(root, 'scripts/technical-validation/geometry.js')); return;}
+    if (url.pathname === '/pixel-patches.mjs') {serveFile(res, path.join(root, 'scripts/technical-validation/pixel-patches.mjs')); return;}
     if (url.pathname === '/review-policy.mjs') {serveFile(res, path.join(root, 'app/lib/review-policy.mjs')); return;}
     if (url.pathname.startsWith('/scripts/') || url.pathname.startsWith('/lib/')) {
       const target = path.join(root, url.pathname);
@@ -207,16 +209,20 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/repair') {
       if (!candidate.geometry || candidate.raw?.length !== cand.entry(char).count || !candidate.bridges.length) throw Error('当前候选无法通过恢复原生切口补齐，请先修桥');
       const result = extract({...candidate, preserve_bridges: candidate.bridges}, candidate.bridges);
+      const pixel_patches = (body.patches || []).map(patch=>({...patch,stroke:candidate.order[patch.stroke]}));
+      if(pixel_patches.length && candidate.geometry.missing_px+candidate.geometry.overflow_px>32)throw Error('差异超出边缘修正范围');
+      result.strokes=applyPixelPatches(pixel_patches.length?result.raw:result.strokes,pixel_patches);
       const next = {...candidate, ...result, cut_style: 'straight', preserve_bridges: candidate.bridges, glyph: {char, strokes: candidate.order.map(i => result.strokes[i]), medians: candidate.glyph.medians}};
+      next.pixel_patches=pixel_patches;
       const flags = cand.checked(body.metrics, next), before = candidate.geometry;
       if (flags.length || body.metrics.missing_px > before.missing_px || body.metrics.overflow_px > before.overflow_px || body.metrics.missing_px + body.metrics.overflow_px >= before.missing_px + before.overflow_px)
         throw Error('恢复原生切口未通过检查或没有改善，原候选已保留');
       next.geometry = body.metrics;
       next.reasons = candidate.reasons.filter(r => !['composite_difference', 'empty_strokes', 'fragmented_strokes', 'median_points_outside'].includes(r));
       next.status = next.reasons.length ? 'needs_review' : 'machine_pass';
-      next.repair = {method: 'preserve_native_cuts', previous_revision: candidate.revision, before: {missing_px: before.missing_px, overflow_px: before.overflow_px}};
+      next.repair = {method: pixel_patches.length?'pixel_boundary_correction':'preserve_native_cuts', previous_revision: candidate.revision, before: {missing_px: before.missing_px, overflow_px: before.overflow_px}};
       next.revision = revisionFor(next);
-      write(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`), {char, font: next.font, hash: next.hash, bridges: next.bridges, preserve_bridges: next.preserve_bridges, cap_precision: next.cap_precision, cut_style: next.cut_style, auto_recovery: false, order: next.order, reversed: next.reversed, reference: next.reference, repair: next.repair, updated_at: new Date().toISOString()});
+      write(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`), {char, font: next.font, hash: next.hash, bridges: next.bridges, preserve_bridges: next.preserve_bridges, cap_precision: next.cap_precision, cut_style: next.cut_style, auto_recovery: false, order: next.order, reversed: next.reversed, reference: next.reference, pixel_patches, repair: next.repair, updated_at: new Date().toISOString()});
       write(files(char, 'auto'), next);
       cand.saveAutomatic(next);
       index.updateStatusIndex(char);

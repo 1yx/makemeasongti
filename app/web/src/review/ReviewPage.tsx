@@ -323,17 +323,23 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
       setMessage(regenerated.accepted || regenerated.status === 'machine_pass'
         ? '候选已过期，重建后通过检查，无需抹平'
         : `候选已过期，已重建；当前缺失 ${regenerated.geometry?.missing_px ?? '?'} / 溢出 ${regenerated.geometry?.overflow_px ?? '?'} 像素`);
-      return;
+      if(regenerated.accepted || regenerated.status==='machine_pass')return;
+      c=regenerated;
     }
     if (!c?.geometry) return;
     setProgress('running');
-    const {measure, rasterize} = await import('@scripts/technical-validation/geometry');
-    const metrics = measure(c.order.map((i: number) => c.raw[i]), rasterize([c.path], 1024), c.glyph.medians.map((m: any) => m || []), 1024);
-    if (metrics.missing_px >= c.geometry.missing_px && metrics.overflow_px >= c.geometry.overflow_px) {
-      setMessage(`算法未改动：恢复原生切口后仍缺失 ${metrics.missing_px} / 溢出 ${metrics.overflow_px} 像素，没有改善。`);
+    const {measure, rasterize, repairBoundary} = await import('@scripts/technical-validation/geometry');
+    const original=rasterize([c.path],1024), paths=c.order.map((i: number)=>c.raw[i]);
+    const medians=c.glyph.medians.map((m: any)=>m||[]);
+    let metrics = measure(paths,original,medians,1024);
+    const boundary=repairBoundary(paths,original,medians);
+    if(boundary)metrics=boundary.metrics;
+    if (metrics.missing_px > c.geometry.missing_px || metrics.overflow_px > c.geometry.overflow_px ||
+        metrics.missing_px+metrics.overflow_px>=c.geometry.missing_px+c.geometry.overflow_px) {
+      setMessage(`算法未改动：当前差异无法通过原生切口恢复或边缘像素修正消除。`);
       return;
     }
-    const repaired = await api('/api/repair', {char: c.char, revision: c.revision, metrics});
+    const repaired = await api('/api/repair', {char: c.char, revision: c.revision, metrics,patches:boundary?.patches});
     await load(c.char);
     setMessage(`抹平完成：缺失 ${c.geometry.missing_px} → ${repaired.geometry.missing_px}，溢出 ${c.geometry.overflow_px} → ${repaired.geometry.overflow_px} 像素；请重新播放验收。`);
   };

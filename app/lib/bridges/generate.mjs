@@ -15,6 +15,7 @@ import {componentScope,refineScope} from './component-scope.mjs';
 import {hasMisassignedCrossing} from './crossing-ownership.mjs';
 import {applyThreeWayCrossing} from './three-way-crossing.mjs';
 import {applyFallingHook} from './falling-hook-template.mjs';
+import {applyPixelPatches} from '../../../scripts/technical-validation/pixel-patches.mjs';
 
 function refineTemplates(input,bridges,entry,result,guide,localGrid=null){
  const junction=applyThreeWayCrossing(input,bridges,entry,guide);
@@ -193,6 +194,8 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   if(draft.reversed!==undefined){if(!Array.isArray(draft.reversed)||draft.reversed.length!==n||draft.reversed.some(v=>typeof v!=='boolean'))throw Error('修桥草稿方向无效');reversed=draft.reversed;}
   if(draft.order&&draft.reversed){const i=reasons.indexOf('uncertain_stroke_correspondence');if(i>=0)reasons.splice(i,1);}
  }
+ const pixel_patches=!recovery&&draft?.pixel_patches||[];
+ result.strokes=applyPixelPatches(pixel_patches.length?result.raw:result.strokes,pixel_patches);
  const glyph={char:input.char,strokes:order.map(i=>result.strokes[i]),
   medians:order.map(i=>result.medians[i]&&(reversed[i]?[...result.medians[i]].reverse():result.medians[i]))};
  if(hasMisassignedCrossing(glyph,entry.sequence))reasons.push('crossing_misassigned');
@@ -205,6 +208,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
     :{source:'hanzi-chai-skeleton',role:'bridge_search',resolved:search.resolved,score:search.score,attempts:search.attempts,...(search.reason?{reason:search.reason}:{})}
    :draft?.reference||referenceMatch,
   reasons:[...new Set(reasons)],review:'pending',status:reasons.length?'needs_review':'awaiting_geometry',method:recovery?(searchGuide==='reference'?'median_guided_bridge':'skeleton_guided_bridge'):draft?'saved_bridges':transfer?.strokes?'component_bridge_transfer':referenceMatch?'median_guided_correspondence':'native_vector',
+  ...(pixel_patches.length?{pixel_patches}:{}),
   ...(component_template?{component_template,component_templates:appliedComponents.map(({template})=>({
    char:template.char,component:template.component,sourceSlot:template.sourceSlot,slot:template.slot,sha256:template.sha256
   }))}:{}),

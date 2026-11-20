@@ -1,6 +1,7 @@
 // 修桥状态：bridgeInput / bridgeState / bridgeRead / bridgeWrite（含操作日志）。
 import fs from 'node:fs';
 import path from 'node:path';
+import {applyPixelPatches} from '../../scripts/technical-validation/pixel-patches.mjs';
 
 export function createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces}) {
   const {root, dir, catalog, files} = ctx;
@@ -31,6 +32,7 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     const active = new Set(bridges.map(key));
     const preserve_bridges = preserved.filter(b => active.has(key(b)));
     const result = extract({...input, cap_precision, cut_style, preserve_bridges}, bridges);
+    result.strokes=applyPixelPatches(saved?.pixel_patches?.length?result.raw:result.strokes,saved?.pixel_patches);
     const n = result.raw.length;
     const entry_ = catalog.characters[input.char];
     const defaults = entry_ && n === entry_.count && (!saved?.order || !saved.reversed)

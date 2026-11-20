@@ -31,6 +31,7 @@ export function createContext(root, dir) {
     path.join(root, 'app/lib/production-core.mjs'), path.join(root, 'app/lib/review-policy.mjs'),
     path.join(root, 'app/lib/bridge-core.mjs'), ...bridgeModules,
     path.join(root, 'scripts/technical-validation/geometry.js'),
+    path.join(root, 'scripts/technical-validation/pixel-patches.mjs'),
     path.join(root, 'scripts/production/prepare.mjs'), path.join(root, 'app/lib/repertoire.mjs'),
     path.join(root, 'app/lib/font-extract.mjs'),
     path.join(root, 'scripts/upstream-vector-validation/tool.mjs'), path.join(root, 'scripts/radical-transfer-validation/run.mjs'),

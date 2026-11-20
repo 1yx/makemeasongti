@@ -1,3 +1,4 @@
+import {applyPixelPatches} from './pixel-patches.mjs';
 const raster = document.createElement('canvas');
 
 function assert(ok, message) { if (!ok) throw new Error(message); }
@@ -110,6 +111,33 @@ function measure(paths, original, medians, size) {
     empty_strokes:strokes.filter(s=>s.area_px===0).map(s=>s.stroke),
     fragmented_strokes:strokes.filter(s=>s.components_4>1).map(s=>s.stroke), strokes};
 }
+function repairBoundary(paths, original, medians) {
+  const union = rasterize(paths,1024);
+  const difference = [];
+  for (let i=0;i<union.length;i++) if(union[i]!==original[i]) difference.push(i);
+  if (!difference.length || difference.length>32 || !validMedians(medians,paths.length)) return null;
+  const masks=paths.map(path=>rasterize([path],1024)), patches=[];
+  for(const pixel of difference){
+    const x=pixel%1024,y=Math.floor(pixel/1024);
+    let strokes=masks.flatMap((mask,stroke)=>mask[pixel]?[stroke]:[]);
+    if(original[pixel]){
+      let best=Infinity,chosen=-1;
+      medians.forEach((line,stroke)=>{
+        for(let j=1;j<line.length;j++){
+          const distance=segmentDistanceSquared(x+.5,900-y-.5,line[j-1],line[j]);
+          if(distance<best){best=distance;chosen=stroke;}
+        }
+      });
+      strokes=[chosen];
+    }
+    for(const stroke of strokes)patches.push({stroke,x,y});
+  }
+  if(!patches.length || patches.length>64)return null;
+  const strokes=applyPixelPatches(paths,patches),metrics=measure(strokes,original,medians,1024);
+  if(metrics.missing_px||metrics.overflow_px||metrics.empty_strokes.length||metrics.fragmented_strokes.length||
+      metrics.strokes.some(stroke=>stroke.median_points_outside))return null;
+  return {strokes,patches,metrics};
+}
 function experiment(sample,medians=sample.medians,override=null) {
   const size=1024;
   const started=performance.now(), base={char:sample.char,tier:sample.tier,tags:sample.tags,size,
@@ -155,4 +183,4 @@ function selfCheck() {
 function svgPath(path,color,extra='') { return `<path d="${path}" fill="${color}" fill-rule="evenodd" ${extra}/>`; }
 function medianPath(points) { return points.map((p,i)=>`${i?'L':'M'}${p[0]} ${p[1]}`).join(''); }
 
-export { assert, validMedians, rasterize, segmentDistanceSquared, assign, components, vectorize, measure, experiment, selfCheck, svgPath, medianPath };
+export { assert, validMedians, rasterize, segmentDistanceSquared, assign, components, vectorize, measure, repairBoundary, experiment, selfCheck, svgPath, medianPath };
