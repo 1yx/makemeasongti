@@ -367,8 +367,8 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
 
   const tileClass = (row: Row) => row.accepted
     ? (row.review === 'reviewed_pass' ? 't-human' : row.confirmed ? 't-auto-ok' : 't-auto')
-    : row.status === 'machine_pass' ? 't-machine'
     : row.status === 'needs_review' || row.review === 'needs_review' ? 't-review'
+    : row.status === 'machine_pass' ? 't-machine'
     : row.status === 'stale' ? 't-stale'
     : row.status === 'failed' ? 't-failed'
     : 't-new';

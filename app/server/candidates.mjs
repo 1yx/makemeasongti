@@ -172,7 +172,8 @@ export function createCandidates(ctx, {generate, canApprove}) {
     const c = stored(char);
     const saved = read(files(char, 'reviews'));
     const approval = accepted(c);
-    const review = approval || (saved && c && c.status !== 'stale' && saved.revision === c.revision ? saved : null);
+    // needs_review／skipped 是人工决定，与候选版本无关：重建后仍需展示，避免被当成“检查通过”。
+    const review = approval || (saved && (['needs_review', 'skipped'].includes(saved.decision) || (c && c.status !== 'stale' && saved.revision === c.revision)) ? saved : null);
     return {status: c?.status || 'not_generated', review: review?.decision || 'pending', accepted: !!approval, confirmed: !!review?.confirmed, reviewable: !approval && review?.decision !== 'needs_review' && review?.decision !== 'skipped' && canApprove(c), reason: review?.reason || '', reasons: c?.reasons || []};
   }
   function checked(metrics, candidate) {
