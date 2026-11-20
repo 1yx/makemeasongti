@@ -1,9 +1,9 @@
 {
   "schema": 2,
-  "algorithm_hash": "34964d3729b8b0a51ff6b07769231e220fb1b3b112a39db92d2ac2bd50ccb8c9",
+  "algorithm_hash": "0b5ffc2235ef11be2b7f648af81f425dd0f632cb0b3ad511855d3f92a2a7423b",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "624e6067e9f6a3122e875e63bc936a742d427e207b3bb52d54b6616f4d0422ab",
-  "generated_at": "2026-11-20T05:22:28.731Z",
+  "generated_at": "2026-11-20T05:32:43.260Z",
   "counts": {
     "statuses": {
       "machine_pass": 1706,
@@ -12,10 +12,10 @@
     },
     "reviews": {
       "automatic_pass": 1698,
-      "reviewed_pass": 10,
-      "pending": 6423
+      "reviewed_pass": 13,
+      "pending": 6420
     },
-    "accepted": 1708
+    "accepted": 1711
   },
   "rows": {
     "一": {
@@ -5323,9 +5323,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 5,
       "e": 5,
@@ -8715,9 +8715,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -25335,9 +25335,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
