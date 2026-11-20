@@ -4,6 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import net from 'node:net';
+import {createHash} from 'node:crypto';
+import {generate} from '../lib/production-core.mjs';
 import {endpointsFor} from '../lib/bridge-core.mjs';
 import {bridgeKey} from '../lib/bridges/shared.mjs';
 async function freePort(){const probe=net.createServer();await new Promise((resolve,reject)=>{probe.once('error',reject);probe.listen(0,'127.0.0.1',resolve);});const port=probe.address().port;await new Promise(resolve=>probe.close(resolve));return port;}
@@ -30,6 +32,32 @@ try{
  assert.deepEqual(wood.value.bridges.filter(bridge=>!right(bridge)).map(bridgeKey).sort(),[[k,m],[m,o],[n,r],[r,k],[p,q]].map(bridgeKey).sort());
  assert.equal(wood.value.glyph.strokes.length,8);
  assert.ok(wood.value.reasons.includes('stroke_count_mismatch'));
+ const freshHalf=(await call('/api/generate',{char:'半'})).value;
+ const catalogData=JSON.parse(fs.readFileSync('data/catalog.json'));
+ const oldHalf={...freshHalf,...generate(freshHalf,catalogData.characters['半'],catalogData.models,{
+   hash:freshHalf.hash,auto_recovery:false,bridges:[
+    [[475.136,514.048],[475.136,484.352]],[[543.744,484.352],[543.744,514.048]],
+    [[475.136,514.048],[543.744,514.048]],[[475.136,484.352],[543.744,484.352]],
+    [[475.136,277.504],[543.744,277.504]],
+   ],
+ }),revision:'legacy-half',status:'machine_pass',reasons:[]};
+ fs.mkdirSync(path.join(dir,'reviews'),{recursive:true});
+ fs.mkdirSync(path.join(dir,'reviewed'),{recursive:true});
+ fs.writeFileSync(path.join(dir,'auto/534a.json'),JSON.stringify(oldHalf));
+ fs.writeFileSync(path.join(dir,'reviewed/半.json'),JSON.stringify(oldHalf.glyph));
+ fs.writeFileSync(path.join(dir,'reviews/534a.json'),JSON.stringify({
+  revision:oldHalf.revision,decision:'automatic_pass',confirmed:false,
+  glyph_sha256:createHash('sha256').update(JSON.stringify(oldHalf.glyph)).digest('hex'),
+ }));
+ const rejectedHalf=(await call('/api/character?char=半')).value;
+ assert.equal(rejectedHalf.accepted,false);
+ assert.equal(rejectedHalf.review,'pending');
+ assert.equal(rejectedHalf.candidate.status,'stale');
+ assert.ok(rejectedHalf.candidate.reasons.includes('crossing_misassigned'));
+ const rebuiltHalf=(await call('/api/generate',{char:'半'})).value;
+ assert.equal(rebuiltHalf.glyph.strokes.length,5);
+ assert.ok(!rebuiltHalf.reasons.includes('crossing_misassigned'));
+ assert.ok(rebuiltHalf.glyph.medians[4].at(-1)[1]<0);
  const revision=generated.value.revision,body={char:'一',revision};
  assert.equal((await call('/api/review',{...body,decision:'reviewed_pass',confirmed:true})).status,400,'Do not approve before geometry checks');
  assert.equal((await call('/api/check',{...body,revision:'stale',metrics:{}})).status,400);

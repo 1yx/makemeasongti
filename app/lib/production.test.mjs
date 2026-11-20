@@ -57,6 +57,28 @@ assert.equal(automaticJi.component_template?.component,'及');
 assert.deepEqual(automaticJi.reasons,[]);
 assert.deepEqual(JSON.parse(JSON.stringify(automaticJi.glyph)),JSON.parse(JSON.stringify(rub.glyph)));
 const hanInput = input('汗');
+const halfInput=input('半');
+const halfBridges=[
+ [[475.136,514.048],[475.136,484.352]],[[543.744,484.352],[543.744,514.048]],
+ [[475.136,514.048],[543.744,514.048]],[[475.136,484.352],[543.744,484.352]],
+ [[475.136,277.504],[543.744,277.504]],
+];
+const badHalf=generate(halfInput,catalog.characters['半'],catalog.models,
+ {hash:halfInput.hash,bridges:halfBridges,auto_recovery:false});
+assert.equal(badHalf.raw.length,5);
+assert.ok(badHalf.reasons.includes('crossing_misassigned'),'笔数正确也应识别并入下横的竖画');
+const half=generate(halfInput,catalog.characters['半'],catalog.models,null,null,
+ {...read('vendor/makemeahanzi-medians/半.json'),sha256:'test'});
+assert.equal(half.raw.length,5);
+assert.ok(!half.reasons.includes('crossing_misassigned'));
+const halfBridgeSet=new Set(half.bridges.map(bridgeKey));
+for(const [top,bottom] of [[514.048,484.352],[277.504,246.784]]){
+ for(const bridge of [
+  [[475.136,top],[475.136,bottom]],[[543.744,top],[543.744,bottom]],
+  [[475.136,top],[543.744,top]],[[475.136,bottom],[543.744,bottom]],
+ ])assert.ok(halfBridgeSet.has(bridgeKey(bridge)));
+}
+assert.ok(half.glyph.medians[4][0][1]>800&&half.glyph.medians[4].at(-1)[1]<0);
 const pourInput=input('酌');
 const pour=generate(pourInput,catalog.characters['酌'],catalog.models,null,null,
  {...read('vendor/makemeahanzi-medians/酌.json'),sha256:'test'});

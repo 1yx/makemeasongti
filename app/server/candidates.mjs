@@ -165,6 +165,12 @@ export function createCandidates(ctx, {generate, canApprove}) {
     if (c && !accepted(c) && hasMisassignedCrossing(c.glyph, catalog.characters[char]?.sequence)) {
       c.reasons = [...new Set([...c.reasons, 'crossing_misassigned'])];
       if (c.status === 'machine_pass') c.status = 'needs_review';
+      const review=read(files(char,'reviews'));
+      if(review?.decision==='automatic_pass'&&!review.confirmed&&
+          !fs.existsSync(path.join(dir,'bridges',`wenjin-${char.codePointAt(0).toString(16)}.json`))){
+        c.status='stale';
+        c.reasons=[...new Set([...c.reasons,'candidate_outdated'])];
+      }
     }
     return c;
   }
@@ -172,8 +178,9 @@ export function createCandidates(ctx, {generate, canApprove}) {
     const c = stored(char);
     const saved = read(files(char, 'reviews'));
     const approval = accepted(c);
+    const invalidAutomatic=saved?.decision==='automatic_pass'&&!saved.confirmed&&c?.reasons.includes('crossing_misassigned');
     // needs_review／skipped 是人工决定，与候选版本无关：重建后仍需展示，避免被当成“检查通过”。
-    const review = approval || (saved && (['needs_review', 'skipped'].includes(saved.decision) || (c && c.status !== 'stale' && saved.revision === c.revision)) ? saved : null);
+    const review = approval || (!invalidAutomatic&&saved && (['needs_review', 'skipped'].includes(saved.decision) || (c && c.status !== 'stale' && saved.revision === c.revision)) ? saved : null);
     return {status: c?.status || 'not_generated', review: review?.decision || 'pending', accepted: !!approval, confirmed: !!review?.confirmed, reviewable: !approval && review?.decision !== 'needs_review' && review?.decision !== 'skipped' && canApprove(c), reason: review?.reason || '', reasons: c?.reasons || []};
   }
   function checked(metrics, candidate) {
