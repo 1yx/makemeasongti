@@ -14,6 +14,7 @@ interface Candidate {
 export default function ReviewPage({initialChar, initialParams}: {initialChar?: string; initialParams: URLSearchParams}) {
   const [q, setQ] = useState(initialParams.get('q') || '');
   const [status, setStatus] = useState(initialParams.get('status') || '');
+  const sampleQueue = initialParams.get('operator') === '⿰' && !initialParams.has('component');
   const [position, setPosition] = useState<{operator: string; slot: number; component: string; source: string} | null>(() => {
     const operator = initialParams.get('operator'), component = initialParams.get('component');
     const source = initialParams.get('source') || initialChar, slot = initialParams.get('slot');
@@ -25,6 +26,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     return Number.isSafeInteger(page) && page > 0 && page <= Math.floor(Number.MAX_SAFE_INTEGER / 20) ? (page - 1) * 20 : 0;
   });
   const syncRequested = useRef(false);
+  const [syncRun, setSyncRun] = useState(0);
   const turnPage = (nextOffset: number) => {
     syncRequested.current = position?.operator === '⿰';
     setOffset(nextOffset);
@@ -59,11 +61,11 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
       params.set('operator', position.operator);
       params.set('slot', String(position.slot));
       params.set('component', position.component);
-    }
+    } else if (sampleQueue) params.set('operator', '⿰');
     const data = await api('/api/catalog?' + params);
     setRows(data.rows); setTotal(data.total); setGscCount(data.gsc_count);
     return data.rows as Row[];
-  }, [q, status, offset, position]);
+  }, [q, status, offset, position, sampleQueue]);
 
   const load = useCallback(async (next: string) => {
     const data = await api('/api/character?char=' + encodeURIComponent(next));
@@ -84,10 +86,10 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
       params.set('slot', String(position.slot));
       params.set('component', position.component);
       params.set('source', position.source);
-    }
+    } else if (sampleQueue) params.set('operator', '⿰');
     params.set('page', String(offset / 20 + 1));
     history.replaceState(null, '', '#/review?' + params);
-  }, [char, q, status, position, offset]);
+  }, [char, q, status, position, offset, sampleQueue]);
 
   const check = useCallback(async (cand: Candidate) => {
     if (cand.status === 'failed') return cand;
@@ -176,26 +178,33 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
       const params = new URLSearchParams({char: position.source, slot: String(position.slot)});
       const template = await api<{char: string}>('/api/component-template?' + params);
       const label = `从「${template.char}」同步${position.component} · 第 ${Math.floor(offset / 20) + 1} 页`;
-      let synced = 0, skipped = 0, failed = 0;
+      let synced = 0, skipped = 0, failed = 0, refreshCurrent = false;
+      const unmatched: string[] = [];
       setMessage(`${label}：0 / ${targets.length}`);
       for (const [i, row] of targets.entries()) {
         try {
           const candidate = await api<Candidate>('/api/generate', {
             char: row.char, componentSource: position.source, componentSlot: position.slot,
           });
-          if (candidate.skipped || candidate.accepted) skipped++;
+          if (candidate.skipped || candidate.accepted) {
+            skipped++;
+            if (candidate.skipped === 'no_match') unmatched.push(row.char);
+          }
           else if (candidate.status === 'failed') failed++;
           else {
             await check(candidate);
             synced++;
+            if (row.char === char) refreshCurrent = true;
           }
         } catch { failed++; }
         setMessage(`${label}：${i + 1} / ${targets.length}`);
       }
       await list();
-      setMessage(`${label}完成：同步 ${synced} 字，跳过 ${skipped} 字，失败 ${failed} 字。`);
+      if (refreshCurrent && char) await load(char);
+      const detail = unmatched.length ? `无法可靠匹配：${unmatched.join('、')}。` : '';
+      setMessage(`${label}完成：同步 ${synced} 字，跳过 ${skipped} 字，失败 ${failed} 字。${detail}`);
     });
-  }, [position, offset]);
+  }, [position, offset, syncRun]);
 
   const canApprove = useMemo(() => {
     const c: any = candidate;
@@ -373,6 +382,17 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
   const structureNames = {'⿰': '左右结构', '⿱': '上下结构', '⿲': '左中右结构', '⿳': '上中下结构'};
   const structureSlots = {'⿰': ['左', '右'], '⿱': ['上', '下'], '⿲': ['左', '中', '右'], '⿳': ['上', '中', '下']};
   const componentName = (component: string) => component === '亻' ? '亻（单人旁）' : (models[component]?.name || component);
+  const transferPart = (source: string, sourceSlot: number | null, target: string, targetSlot: number | null) => task(async () => {
+    const result = await api<Candidate>('/api/generate', {char: target, componentSource: source, componentSlot: sourceSlot, targetSlot});
+    const reason = result.accepted ? '目标已验收' : result.skipped === 'manual_draft' ? '目标已有人工草稿'
+      : result.skipped === 'no_match' ? '轮廓无法可靠匹配' : '';
+    if (reason) {setMessage(`「${source}」→「${target}」跳过：${reason}`); return;}
+    if (result.status === 'failed') {setMessage(`「${source}」→「${target}」生成失败`); return;}
+    await check(result);
+    await list();
+    if (target === char) await load(target);
+    setMessage(`已同步「${source}」→「${target}」，可打开「${target}」检查播放效果。`);
+  });
 
   return <>
     <div className="queuebar">
@@ -399,13 +419,26 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
                   onClick={() => {
                     syncRequested.current = structure.operator === '⿰';
                     setQ(''); setStatus(''); setOffset(0);
-                    if (char) setPosition({operator: structure.operator, slot, component, source: char});
+                    const samePosition = position?.operator === structure.operator && position?.slot === slot && position?.component === component;
+                    if (char) setPosition({operator: structure.operator, slot, component, source: samePosition ? position.source : char});
                   }}>
             {structureSlots[structure.operator]?.[slot] || `位置 ${slot + 1}`} · {componentName(component)}
           </button>
         ))}
+        {char && structure.operator === '⿰' && position?.operator === '⿰' &&
+          structure.operandList[position.slot] === position.component && <>
+          <button type="button" disabled={busy} onClick={() => transferPart(char, position.slot, position.component, null)}>
+            推到独体「{position.component}」
+          </button>
+          <button type="button" disabled={busy} onClick={() => transferPart(position.component, null, char, position.slot)}>
+            从独体「{position.component}」同步
+          </button>
+        </>}
       </>}
-      {position && <button type="button" disabled={busy} onClick={() => {setPosition(null); setOffset(0);}}>清除部件筛选</button>}
+      {position?.operator === '⿰' && <button type="button" disabled={busy} onClick={() => {
+        syncRequested.current = true;
+        setSyncRun(run => run + 1);
+      }}>同步当前页</button>}
     </div>
     </div>
     <div className="queue-side">
