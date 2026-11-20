@@ -57,6 +57,21 @@ assert.equal(automaticJi.component_template?.component,'及');
 assert.deepEqual(automaticJi.reasons,[]);
 assert.deepEqual(JSON.parse(JSON.stringify(automaticJi.glyph)),JSON.parse(JSON.stringify(rub.glyph)));
 const hanInput = input('汗');
+const pourInput=input('酌');
+const pour=generate(pourInput,catalog.characters['酌'],catalog.models,null,null,
+ {...read('vendor/makemeahanzi-medians/酌.json'),sha256:'test'});
+assert.equal(pour.raw.length,10);
+const pourBridges=new Set(pour.bridges.map(bridgeKey));
+assert.ok(pourBridges.has(bridgeKey([[135.168,615.424],[130.048,584.704]])),
+ '上方有先写的横画时仍须定位下方口框');
+assert.ok(!pourBridges.has(bridgeKey([[500.736,574.464],[438.272,584.704]])));
+assert.ok(pourBridges.has(bridgeKey([[361.472,584.704],[366.592,615.424]])),
+ '修复口框时应保留邻近的内部笔画切口');
+assert.ok(pour.glyph.medians[1][0][0]<130&&pour.glyph.medians[2][0][0]<160);
+const rightPour=bridges=>bridges.filter(bridge=>bridge.every(([x])=>x>560)).map(bridgeKey).sort();
+assert.deepEqual(rightPour(pour.bridges),[
+ bridgeKey([[646.144,633.856],[657.408,663.552]]),
+],'左侧口框修复应保留右勺已有的完整折钩切分');
 for (const [char, topLeft, innerLeft] of [
  ['趴',[172.032,787.456],[159.744,756.736]],
  ['跑',[167.936,787.456],[155.648,757.76]],

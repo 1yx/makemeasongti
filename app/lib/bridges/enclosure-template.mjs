@@ -5,9 +5,11 @@ import {bridgeKey} from './shared.mjs';
 
 function findEnclosureBridges(input,endpoints,entry){
  const seq=entry.sequence;
- if(seq.length<3||seq[0][0]!=='竖'||seq[1][0]!=='横折'||!seq.slice(2).some(([feature])=>feature==='横'))return null;
+ const frameStart=seq.findIndex(([feature],i)=>feature==='竖'&&seq[i+1]?.[0]==='横折'&&
+  seq.slice(i+2).some(([later])=>later==='横'));
+ if(frameStart<0)return null;
  const byContour=new Map();
- const frameEndpoints=seq.at(-1)[0]==='横'?endpoints.filter(e=>e.corner):endpoints;
+ const frameEndpoints=frameStart===0&&seq.at(-1)[0]==='横'?endpoints.filter(e=>e.corner):endpoints;
  for(const e of frameEndpoints){const k=e.index[0];if(!byContour.has(k))byContour.set(k,[]);byContour.get(k).push(e);}
  const contours=[...byContour.keys()].sort((a,b)=>a-b);
  if(contours.length<2)return null;
@@ -42,7 +44,7 @@ export function apply(input,bridges,entry,result){
  // 只删右上角附近的旧桥；80px 通用删除会误删井字格横墙
  const remove=b=>{
   const mx=(b[0][0]+b[1][0])/2,my=(b[0][1]+b[1][1])/2;
-  return Math.hypot(mx-rightTopX,my-rightTopY)<100;
+  return mx>=rightTopX-20&&Math.hypot(mx-rightTopX,my-rightTopY)<100;
  };
  const kept=bridges.filter(b=>!remove(b));
  // 先试合并（保留井字格/墙分隔桥），不行再试替换（嵌套包围需要替换）
