@@ -1,21 +1,21 @@
 {
   "schema": 2,
-  "algorithm_hash": "0b5ffc2235ef11be2b7f648af81f425dd0f632cb0b3ad511855d3f92a2a7423b",
+  "algorithm_hash": "71f8d31e7e7a8e199eb1d1baf835c95ff4d22684a27c32064ba92481d68aef77",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-  "left_ren_template": "624e6067e9f6a3122e875e63bc936a742d427e207b3bb52d54b6616f4d0422ab",
-  "generated_at": "2026-11-20T05:32:43.260Z",
+  "left_ren_template": "a6efd128d71534abce177f1d9b1c99af94d73543432dfad676887daa46acc79f",
+  "generated_at": "2026-11-20T05:52:19.018Z",
   "counts": {
     "statuses": {
-      "machine_pass": 1706,
-      "needs_review": 8,
+      "machine_pass": 1708,
+      "needs_review": 6,
       "stale": 6417
     },
     "reviews": {
-      "automatic_pass": 1698,
+      "automatic_pass": 1700,
       "reviewed_pass": 13,
-      "pending": 6420
+      "pending": 6418
     },
-    "accepted": 1711
+    "accepted": 1713
   },
   "rows": {
     "一": {
@@ -3387,24 +3387,19 @@
       "meth": "native_vector"
     },
     "石": {
-      "s": "stale",
-      "r": [
-        "stroke_count_mismatch",
-        "composite_difference",
-        "fragmented_strokes",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
-      "n": 4,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
+      "n": 5,
       "e": 5,
       "m": [
-        1630,
+        2,
         0
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "右": {
       "s": "stale",
@@ -17486,23 +17481,19 @@
       "meth": "native_vector"
     },
     "矾": {
-      "s": "needs_review",
-      "r": [
-        "stroke_count_mismatch",
-        "composite_difference",
-        "fragmented_strokes"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
-      "n": 7,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
+      "n": 8,
       "e": 8,
       "m": [
-        1238,
-        2
+        2,
+        1
       ],
-      "meth": "native_vector"
+      "meth": "median_guided_correspondence"
     },
     "矿": {
       "s": "machine_pass",
@@ -51737,9 +51728,10 @@
       "meth": "median_guided_bridge"
     },
     "鲍": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "composite_difference"
+        "composite_difference",
+        "candidate_outdated"
       ],
       "v": "pending",
       "a": false,
