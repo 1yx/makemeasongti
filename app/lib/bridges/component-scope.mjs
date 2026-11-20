@@ -3,7 +3,7 @@ import {bounds, bridgeKey, fit} from './shared.mjs';
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 
 // 直接取左/右部件的外轮廓及其包围的孔洞作为局部范围。
-// 还有其他不连通轮廓的部件需要更强的定位手段。
+// 同时纳入完全落在部件外框中的不连通轮廓，例如凡内的点。
 export function componentScope(input, outer, opposite) {
   if (!outer || !opposite || outer.path === opposite.path) return null;
   const [segments] = tool.svg.convertSVGPathToPaths(outer.path);
@@ -12,7 +12,8 @@ export function componentScope(input, outer, opposite) {
     if (path === opposite.path) return false;
     if (path === outer.path) return true;
     const points = endpointsFor({path}).endpoints.map(e => e.point);
-    return points.length > 0 && points.every(point => tool.svg.polygonContainsPoint(polygon, point));
+    return points.length > 0 && points.every(point => tool.svg.polygonContainsPoint(polygon, point) ||
+      point[0]>=outer.box[0]&&point[0]<=outer.box[2]&&point[1]>=outer.box[1]&&point[1]<=outer.box[3]);
   });
   return {...outer, input: {...input, contours, path: contours.map(path => path.replace(/\s+Z$/, '')).join(' ') + ' Z'}};
 }

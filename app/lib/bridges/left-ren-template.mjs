@@ -67,7 +67,9 @@ export function componentBridgeTemplate(source, slot = 0, slots) {
   if (medians.length !== indices.length || medians.some(m => m?.length < 2 || !m)) return null;
   const owners = contourOwners(contour.input);
   const acrossContours = bridges.map(([a, b]) => owners.get(a.join(',')) !== owners.get(b.join(',')));
-  return {box: contour.box, bridges, medians, ...(acrossContours.some(Boolean) && {acrossContours})};
+  const cornerKeys = new Set(contour.endpoints.filter(e=>e.corner).map(e=>e.point.join(',')));
+  const cornerPairs = bridges.map(bridge => bridge.map(point => cornerKeys.has(point.join(','))));
+  return {box: contour.box, bridges, medians, cornerPairs, ...(acrossContours.some(Boolean) && {acrossContours})};
 }
 
 export const leftRenTemplate = componentBridgeTemplate;
@@ -151,27 +153,34 @@ export function applyComponentBridge(input, bridges, template, result) {
     const scale = Math.hypot(box[2] - box[0], box[3] - box[1]);
     // 仅处理独立且对位良好的轮廓；相连部件需要各自的修正流程。
     const uniquePoints = [...new Map(endpoints.map(e => [e.point.join(','), e.point])).values()];
+    const cornerKeys = new Set(endpoints.filter(e=>e.corner).map(e=>e.point.join(',')));
     const owners = contour.input.contours?.length > 1 ? contourOwners(contour.input) : null;
-    const gridBridges = new Map(), gridCorners = new Map();
+    const gridBridges = new Map(), mappedPoints = new Map();
     for (const indices of gridGroups(fitted)) {
       const group = indices.map(index => fitted[index]);
-      const mapped = mapGrid(group, uniquePoints, scale, owners, gridCorners, indices.map(index=>!!template.acrossContours?.[index]));
+      const mapped = mapGrid(group, uniquePoints, scale, owners, mappedPoints, indices.map(index=>!!template.acrossContours?.[index]));
       for (const [i, index] of indices.entries()) {
         gridBridges.set(index, mapped[i]);
         for (const [j, point] of group[i].entries()) {
           const key = point.join(','), target = mapped[i][j];
-          gridCorners.set(key, target);
+          mappedPoints.set(key, target);
         }
       }
     }
     const mapped = fitted.map(([start, end], index) => {
       if (gridBridges.has(index)) return gridBridges.get(index);
-      const nearby = point => (gridCorners.has(point.join(',')) ? [gridCorners.get(point.join(','))] : uniquePoints)
+      const nearby = point => (mappedPoints.has(point.join(',')) ? [mappedPoints.get(point.join(','))] : uniquePoints)
         .map(candidate => ({point: candidate, distance: distance(candidate, point)}))
-        .filter(entry => entry.distance <= scale * 0.06);
+        .filter(entry => entry.distance <= scale * 0.1);
       const vector = [end[0] - start[0], end[1] - start[1]];
       const pairs = nearby(start).flatMap(a => nearby(end).flatMap(b => {
         if (a.point === b.point) return [];
+        for (const [source, target] of mappedPoints) {
+          if ((target === a.point && source !== start.join(',')) ||
+              (target === b.point && source !== end.join(','))) return [];
+        }
+        if (!template.acrossContours?.[index] && template.cornerPairs?.[index]?.every(Boolean) &&
+            (!cornerKeys.has(a.point.join(',')) || !cornerKeys.has(b.point.join(',')))) return [];
         const crossesContour = owners?.get(a.point.join(',')) !== owners?.get(b.point.join(','));
         if (crossesContour !== !!template.acrossContours?.[index]) return [];
         const delta = [b.point[0] - a.point[0], b.point[1] - a.point[1]];
@@ -183,6 +192,8 @@ export function applyComponentBridge(input, bridges, template, result) {
       const alternative = pairs.find(pair => bridgeKey(pair.bridge) !== bridgeKey(pairs[0].bridge));
       if (!pairs.length || alternative?.score - pairs[0].score < scale * 0.005)
         throw Error('Uncertain bridge endpoints');
+      mappedPoints.set(start.join(','), pairs[0].bridge[0]);
+      mappedPoints.set(end.join(','), pairs[0].bridge[1]);
       return pairs[0].bridge;
     });
     validateBridges(mapped, endpoints);

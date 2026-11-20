@@ -277,5 +277,20 @@ try{
   [[309.248,195.584],[261.12,227.328]],[[261.12,227.328],[236.544,171.008]],
  ]) assert.ok(milkBridges.has(bridgeKey(bridge)),'Both cross-contour junctions must migrate as complete groups');
  assert.notEqual((await call('/api/character?char=奶')).value.candidate.status,'stale');
+ for (const char of ['石','凡']) {
+   const code=char.codePointAt(0).toString(16);
+   for (const file of [`auto/${code}.json`,`reviewed/${char}.json`,`reviews/${code}.json`]) fs.copyFileSync('data/'+file,path.join(dir,file));
+ }
+ const alum=await call('/api/generate',{char:'矾'});
+ assert.equal(alum.value.glyph.strokes.length,8);
+ assert.ok(alum.value.component_templates.some(t=>t.char==='石'&&t.slot===0));
+ assert.ok(alum.value.component_templates.some(t=>t.char==='凡'&&t.slot===1));
+ assert.ok(!alum.value.reasons.includes('stroke_count_mismatch'));
+ const alumBridges=new Set(bridgeSet(alum.value.bridges));
+ for(const bridge of [
+   [[196.608,498.688],[137.216,365.568]],[[210.944,492.544],[198.656,461.824]],
+   [[198.656,114.688],[198.656,144.384]],[[324.608,114.688],[324.608,144.384]],
+ ]) assert.ok(alumBridges.has(bridgeKey(bridge)));
+ assert.ok(alum.value.glyph.medians[5][0][0]<566,'凡的撇应独立于上横');
  console.log('PASS: catalog, origin checks, geometry gates, explicit approval, exact export, regeneration, repair handoff, stale review rejection, and persisted failure; isolated test data only');
 }finally{child.kill();fs.rmSync(dir,{recursive:true,force:true});}
