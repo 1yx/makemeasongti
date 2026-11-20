@@ -229,7 +229,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
       <button onClick={playRight}>播放</button>
     </section>
     <section className="bridge-panel" id="order-panel">
-      <h3>笔顺与方向（按住 ⠿ 拖动排序，点击选中区域；Alt + ↑／↓ 也可调序）</h3>
+      <h3>笔顺与方向</h3>
       <ol id="order">
         {state.order.map((rawIndex, position) => (
           <li key={position} className={selected.has(rawIndex) ? 'selected' : ''}

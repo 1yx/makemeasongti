@@ -16,8 +16,9 @@ svg.glyph{display:block;width:400px;height:400px;max-width:100%;background:#fafa
 .generation-progress progress::-webkit-progress-value{background:#215b9a;border-radius:0}
 .generation-progress progress::-moz-progress-bar{background:#215b9a;border-radius:0}
 pre.metrics, .metrics{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
-main.review{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto;gap:18px;align-items:start}
+main.review{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;gap:18px;align-items:start}
 #player-panel{grid-area:1/1}
+#player-panel>svg,#strokes-panel>svg{width:100%;height:auto;aspect-ratio:1}
 #bridge-panel{grid-area:1/2;min-width:0}
 #strokes-panel{grid-area:1/3}
 #review-panel{grid-area:2/1}
@@ -61,12 +62,11 @@ details{margin:12px 0}
 #order li.dragging{opacity:.5}
 #order li.drop-before{border-top:3px solid #369}
 #order li.drop-after{border-bottom:3px solid #369}
-.bridge-scroll{width:400px;aspect-ratio:1;max-width:100%;overflow:auto;background:#fafafa;border:1px solid #ccc}
+.bridge-scroll{width:100%;aspect-ratio:1;max-width:100%;overflow:auto;background:#fafafa;border:1px solid #ccc}
 .bridge-scroll svg{display:block;height:auto}
 canvas.trace{width:100%;max-width:680px;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;background:#fafafa;border:1px solid #ccc}
 .manual-cards .card{border:1px solid #ddd;border-radius:6px;padding:8px;margin-bottom:8px;background:#fff}
 .manual-cards .card.selected{outline:2px solid #369}
 .manual-cards textarea{width:100%;height:52px;font:11px/1.4 monospace}
 .manual-cards .pts{font:11px/1.4 monospace;color:#666;white-space:nowrap;overflow-x:auto}
-@media(max-width:1500px){main.review{grid-template-columns:1fr 1fr;grid-template-rows:none}main.review>section{grid-area:auto}}
-@media(max-width:950px){main.review{grid-template-columns:1fr}main.review>section{grid-area:auto}}
+@media(max-width:950px){main.review{grid-template-columns:1fr;grid-template-rows:none}main.review>:is(#player-panel,#bridge-panel,#strokes-panel,#review-panel,#bridge-tools-panel,#order-panel){grid-area:auto}}
