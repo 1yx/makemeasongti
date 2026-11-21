@@ -158,7 +158,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    if(refined){bridges=refined.bridges;result=refined;preserve_bridges=refined.preserve_bridges;recovery=null;search=null;}
   }
  }
- let derived=null;
+ let derived=null, pendingSplice=null;
  if(!draft&&atoms){
   const available=Array.isArray(componentTemplateInput)?componentTemplateInput:[componentTemplateInput];
   // When direct endpoint mapping fails, verify the same component against the
@@ -210,8 +210,10 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
     if(!localFit)continue;
     const wholeTemplate={...template,references:template.references.map(ref=>({...ref,target:slots[ref.target]}))};
     const referenceLines=reference?.medians.length===entry.count?reference.medians:null;
-    const referenceBox=referenceLines&&bounds(referenceLines.flat());
-    const targetBox=bounds(endpointsFor(input).endpoints.map(e=>e.point));
+    const opposite=componentScope(input,outerContour(input,1-template.slot),outerContour(input,template.slot));
+    const otherLines=referenceLines?.filter((_,i)=>!slots.includes(i));
+    const referenceBox=referenceLines&&bounds((opposite?otherLines:referenceLines).flat());
+    const targetBox=opposite?.box??bounds(endpointsFor(input).endpoints.map(e=>e.point));
     const wholeGuide=guide.map((line,i)=>{
      const localIndex=slots.indexOf(i);
      if(localIndex>=0)return localFit.guide[localIndex];
@@ -220,7 +222,10 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
     fitted=applyDerivedTemplate(input,refined??result,refined?.bridges??bridges,wholeTemplate,wholeGuide,entry.sequence,false);
     if(fitted)fitted.references=wholeTemplate.references;
    }
-   if(!fitted)continue;
+   if(!fitted){
+    if(template.parts)pendingSplice=template;
+    continue;
+   }
    derived={...fitted,template};
    ({result,bridges}=derived);
    preserve_bridges=result.preserve_bridges;
@@ -261,11 +266,25 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   const index=reasons.indexOf('uncertain_stroke_correspondence');if(index>=0)reasons.splice(index,1);
   if(Math.max(...scores)>128)reasons.push('uncertain_stroke_correspondence');
  }
+ if(!derived&&pendingSplice&&!reasons.length&&n===entry.count){
+  // Reuse correspondence on an already validated target split. Other
+  // strokes keep the assembly established by normal generation.
+  const t=pendingSplice;
+  const fitted=applyDerivedTemplate(input,result,bridges,t,t.seed,entry.sequence,false,order);
+  if(fitted){
+   derived={...fitted,template:t};
+   const {char,component,slot,sourceSlot,sha256,kind}=t.parts[0];
+   component_template={char,component,slot,sourceSlot,sha256,kind};
+  }
+ }
  if(derived){
   ({guide,order,scores}=derived);
   const referenced=new Set((derived.references??derived.template.references).map(ref=>ref.target));
-  for(const [slot,region] of order.entries())reversed[region]=referenced.has(slot)?derived.reversed[slot]:
+  for(const [slot,region] of order.entries()){
+   if(derived.template===pendingSplice&&!referenced.has(slot))continue;
+   reversed[region]=referenced.has(slot)?derived.reversed[slot]:
    defaultReversed(entry.sequence[slot][0],result.medians[region],guide[slot]);
+  }
   const uncertain=reasons.indexOf('uncertain_stroke_correspondence');
   if(uncertain>=0)reasons.splice(uncertain,1);
  }

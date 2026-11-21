@@ -5,7 +5,7 @@ import {hasMisassignedCrossing} from './crossing-ownership.mjs';
 import {mapComponentGrids} from './left-ren-template.mjs';
 import {recoverBridge} from './recovery.mjs';
 
-export function applyDerivedTemplate(input, result, bridges, template, guide, sequence, allowSearch = true) {
+export function applyDerivedTemplate(input, result, bridges, template, guide, sequence, allowSearch = true, establishedOrder = null) {
  const {references, medians} = template;
  if (!references.length || references.some(({target, source}) => !guide[target]?.length || !medians[source]?.length)) return null;
  const sourceBox = bounds(references.flatMap(ref => medians[ref.source]));
@@ -23,9 +23,10 @@ export function applyDerivedTemplate(input, result, bridges, template, guide, se
   if (candidate.raw.length !== mixed.length || candidate.medians.some(m => !m) ||
       candidate.log.some(item => item.cls === 'error')) return null;
   const costs = mixed.map(line => candidate.medians.map(median => cloudCost(line, median)));
-  const order = [...new tool.Hungarian(costs.map(row => row.map(cost => -cost))).x_match];
+  const order = establishedOrder ?? [...new tool.Hungarian(costs.map(row => row.map(cost => -cost))).x_match];
   const scores = order.map((region, slot) => costs[slot][region]);
-  if (Math.max(...scores) > 96) return null;
+  const checkedScores = establishedOrder ? references.map(ref=>scores[ref.target]) : scores;
+  if (Math.max(...checkedScores) > 96) return null;
   const glyph = {char:input.char, strokes:order.map(region=>candidate.strokes[region]), medians:order.map(region=>candidate.medians[region])};
   if (hasMisassignedCrossing(glyph, sequence)) return null;
   const reversed = order.map((region, slot) => {

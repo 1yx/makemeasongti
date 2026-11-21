@@ -12,10 +12,17 @@ export function componentScope(input, outer, opposite) {
     if (path === opposite.path) return false;
     if (path === outer.path) return true;
     const points = endpointsFor({path}).endpoints.map(e => e.point);
-    return points.length > 0 && points.every(point => tool.svg.polygonContainsPoint(polygon, point) ||
+    if(!points.length)return false;
+    // Detached strokes can extend below the frame. Assign them only when
+    // their horizontal span clearly belongs to one of the two components.
+    const box=bounds(points), width=box[2]-box[0];
+    const overlap=other=>Math.max(0,Math.min(box[2],other[2])-Math.max(box[0],other[0]));
+    if(width>0&&overlap(outer.box)>=width*.7&&overlap(opposite.box)<=width*.3)return true;
+    return points.every(point => tool.svg.polygonContainsPoint(polygon, point) ||
       point[0]>=outer.box[0]-(outer.box[0]<opposite.box[0]?32:0)&&point[0]<=outer.box[2]+(outer.box[2]>opposite.box[2]?32:0)&&point[1]>=outer.box[1]&&point[1]<=outer.box[3]);
   });
-  return {...outer, input: {...input, contours, path: contours.map(path => path.replace(/\s+Z$/, '')).join(' ') + ' Z'}};
+  const box=bounds(contours.flatMap(path=>endpointsFor({path}).endpoints.map(e=>e.point)));
+  return {...outer, box, input: {...input, contours, path: contours.map(path => path.replace(/\s+Z$/, '')).join(' ') + ' Z'}};
 }
 
 export function refineScope(input, scope, bridges, sequence, guide, refine) {

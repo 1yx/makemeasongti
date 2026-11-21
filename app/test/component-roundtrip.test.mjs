@@ -13,7 +13,7 @@ const candidates=createCandidates(ctx,{});
 function confirm(candidate){
  candidate.revision='fixture';
  records.set(ctx.files(candidate.char,'auto'),candidate);
- records.set(ctx.files(candidate.char,'reviews'),{decision:'reviewed_pass',confirmed:true,revision:candidate.revision});
+ records.set(ctx.files(candidate.char,'reviews'),{decision:'reviewed_pass',confirmed:true,glyph_sha256:ctx.hash(JSON.stringify(candidate.glyph)),revision:candidate.revision});
  records.set(path.join(dir,'reviewed',candidate.char+'.json'),candidate.glyph);
 }
 const build=async(char,templates,draft=null)=>generate(await candidates.inputFor(char),candidates.entry(char),
@@ -62,3 +62,14 @@ const restoredShell=await build('贝',[fromPage]);
 assert.equal(restoredShell.component_template?.kind,'spliced_reverse');
 assert.deepEqual(restoredShell.glyph,shell.glyph);
 console.log('PASS: 贝 → 页 → 贝 with component order and directions');
+
+// Rebuilding with identical reviewed outlines/medians changes the candidate revision.
+records.set(ctx.files('页','auto'),{...page,revision:'regenerated'});
+const top=await build('顶',candidates.automaticComponentsFor('顶'));
+assert.equal(top.component_template?.char,'页');
+assert.deepEqual(top.reasons,[]);
+assert.equal(top.raw.length,8);
+const [wall,fold]=top.glyph.medians.slice(4,6);
+assert.ok(wall.every(([x])=>x<520)&&wall[0][1]>580&&wall.at(-1)[1]<180);
+assert.ok(fold[0][0]<580&&fold.some(([x,y])=>x>820&&y>550)&&fold.at(-1)[1]<180);
+console.log('PASS: 页 → 顶 retains detached strokes and the full fold');
