@@ -23,7 +23,10 @@ try {
   }
 
   const input = await candidates.inputFor(char);
-  const {glyph} = generate(input, entry, ctx.catalog.models, null, candidates.confirmedBi(), candidates.referenceFor(char), candidates.leftRenFor(char));
+  const saved=candidates.stored(char);
+  const templates=[candidates.previousComponentFor(char,saved?.component_template)??candidates.leftRenFor(char),
+    ...candidates.automaticComponentsFor(char)].filter(Boolean);
+  const {glyph} = generate(input, entry, ctx.catalog.models, null, candidates.confirmedBi(), candidates.referenceFor(char), templates);
   const equalPoints = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const problems = [];
   if (glyph.strokes.length !== final.strokes.length || glyph.medians.length !== final.medians.length) {
