@@ -1,22 +1,22 @@
 {
   "schema": 2,
-  "algorithm_hash": "35dd4c8c5a4ec3a169911521b11c2a72c433b5ef72e2ad4275e2e8a0b540f5cb",
+  "algorithm_hash": "a6d61b123fe79091ad39658f24d5c16395eaf767a6e777d936a385d9a5a7a8b2",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "a6efd128d71534abce177f1d9b1c99af94d73543432dfad676887daa46acc79f",
-  "generated_at": "2026-11-21T14:15:56.035Z",
+  "generated_at": "2026-11-21T15:22:26.431Z",
   "counts": {
     "statuses": {
-      "machine_pass": 1601,
-      "needs_review": 7,
+      "machine_pass": 1602,
+      "needs_review": 6,
       "stale": 6523
     },
     "reviews": {
-      "automatic_pass": 1579,
+      "automatic_pass": 1580,
       "reviewed_pass": 28,
-      "pending": 6523,
+      "pending": 6522,
       "needs_review": 1
     },
-    "accepted": 1607
+    "accepted": 1608
   },
   "rows": {
     "一": {
@@ -52043,19 +52043,16 @@
       "meth": "median_guided_bridge"
     },
     "鲍": {
-      "s": "needs_review",
-      "r": [
-        "composite_difference",
-        "median_points_outside"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 13,
       "e": 13,
       "m": [
-        897,
+        2,
         2
       ],
       "meth": "saved_bridges"
