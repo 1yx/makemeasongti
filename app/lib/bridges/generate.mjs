@@ -304,6 +304,22 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   if(draft.reversed!==undefined){if(!Array.isArray(draft.reversed)||draft.reversed.length!==n||draft.reversed.some(v=>typeof v!=='boolean'))throw Error('修桥草稿方向无效');reversed=draft.reversed;}
   if(draft.order&&draft.reversed){const i=reasons.indexOf('uncertain_stroke_correspondence');if(i>=0)reasons.splice(i,1);}
  }
+ if(!recovery&&reference?.medians.length===n&&result.medians.every(Boolean)){
+  // 提取中线覆盖不足的笔画（如 L 形折笔的薄横头未被追踪）改用参考中线，逐笔动画才能按实际笔迹揭示。
+  const target=bounds(tool.svg.convertSVGPathToPaths(input.path).flat().flatMap(s=>[s.start,s.end]));
+  const referenceGuide=reference.medians.map(m=>resample(fit(m,bounds(reference.medians.flat()),target)));
+  const cost=referenceGuide.map(a=>result.medians.map(b=>cloudCost(a,resample(b))));
+  const extentOf=points=>{const b=bounds(points);return (b[2]-b[0])*(b[3]-b[1]);};
+  for(let i=0;i<n;i++){
+   const j=order[i];
+   if(cost[i][j]>192)continue;
+   const regionExtent=extentOf(tool.svg.convertSVGPathToPaths(result.raw[j]).flat().flatMap(s=>[s.start,s.end]));
+   if(regionExtent>8*extentOf(result.medians[j])){
+    result.medians[j]=referenceGuide[i].map(p=>[...p]);
+    reversed[j]=false;
+   }
+  }
+ }
  const pixel_patches=!recovery&&draft?.pixel_patches||[];
  result.strokes=applyPixelPatches(pixel_patches.length?result.raw:result.strokes,pixel_patches);
  const glyph={char:input.char,strokes:order.map(i=>result.strokes[i]),

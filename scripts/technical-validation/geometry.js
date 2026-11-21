@@ -132,9 +132,12 @@ function repairBoundary(paths, original, medians) {
   let union = rasterize(paths,1024);
   const difference = [];
   for (let i=0;i<union.length;i++) if(union[i]!==original[i]) difference.push(i);
-  if (difference.length>32 || !validMedians(medians,paths.length)) return null;
+  if (difference.length>64 || !validMedians(medians,paths.length)) return null;
   const initialMissing=difference.filter(pixel=>original[pixel]).length;
   const initialOverflow=difference.length-initialMissing;
+  // 已在验收阈值内（无碎片／空笔画）则无需修复，重复执行返回空。
+  const initial=measure(paths,original,medians,1024);
+  if(initial.missing_px<=3&&initial.overflow_px<=3&&!initial.fragmented_strokes.length&&!initial.empty_strokes.length)return null;
   let movedFragments=false;
   let masks=paths.map(path=>rasterize([path],1024));
   const changes=new Map();
@@ -163,14 +166,14 @@ function repairBoundary(paths, original, medians) {
       }
     }
   }
-  if(changes.size>64)return null;
+  if(changes.size>128)return null;
   if(changes.size){
     const intermediate=applyPixelPatches(paths,[...changes.values()]);
     union=rasterize(intermediate,1024);
     masks=intermediate.map(path=>rasterize([path],1024));
     difference.length=0;
     for(let i=0;i<union.length;i++)if(union[i]!==original[i])difference.push(i);
-    if(difference.length>32)return null;
+    if(difference.length>64)return null;
   }
   for(const pixel of difference){
     const x=pixel%1024,y=Math.floor(pixel/1024);
@@ -188,10 +191,11 @@ function repairBoundary(paths, original, medians) {
     for(const stroke of strokes)toggle(stroke,pixel);
   }
   const patches=[...changes.values()];
-  if(!patches.length || patches.length>64)return null;
+  if(!patches.length || patches.length>128)return null;
   const strokes=applyPixelPatches(paths,patches),metrics=measure(strokes,original,medians,1024);
-  const missingLimit=movedFragments?Math.min(3,initialMissing):0;
-  const overflowLimit=movedFragments?Math.min(3,initialOverflow):0;
+  // 与验收阈值对齐：残留缺失／溢出各不超过 3 像素且不高于初始值即可。
+  const missingLimit=Math.min(3,initialMissing);
+  const overflowLimit=Math.min(3,initialOverflow);
   if(metrics.missing_px>missingLimit||metrics.overflow_px>overflowLimit||metrics.empty_strokes.length||metrics.fragmented_strokes.length||
       metrics.strokes.some(stroke=>stroke.median_points_outside))return null;
   return {strokes,patches,metrics};

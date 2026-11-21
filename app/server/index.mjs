@@ -211,7 +211,7 @@ const server = http.createServer(async (req, res) => {
       if (!candidate.geometry || candidate.raw?.length !== cand.entry(char).count || !candidate.bridges.length) throw Error('当前候选无法通过恢复原生切口补齐，请先修桥');
       const result = extract({...candidate, preserve_bridges: candidate.bridges}, candidate.bridges);
       const pixel_patches = (body.patches || []).map(patch=>({...patch,stroke:candidate.order[patch.stroke]}));
-      if(pixel_patches.length && candidate.geometry.missing_px+candidate.geometry.overflow_px>32)throw Error('差异超出边缘修正范围');
+      if(pixel_patches.length && candidate.geometry.missing_px+candidate.geometry.overflow_px>64)throw Error('差异超出边缘修正范围');
       result.strokes=applyPixelPatches(pixel_patches.length?result.raw:result.strokes,pixel_patches);
       const next = {...candidate, ...result, cut_style: 'straight', preserve_bridges: candidate.bridges, glyph: {char, strokes: candidate.order.map(i => result.strokes[i]), medians: candidate.glyph.medians}};
       next.pixel_patches=pixel_patches;
