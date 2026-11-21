@@ -25,8 +25,20 @@ export function validateBridges(bridges,endpoints){
 }
 const segments=path=>tool.svg.convertSVGPathToPaths(path).flat().map(s=>JSON.stringify([s.start,s.control||null,s.end]));
 const bridgeKey=b=>b.map(p=>p.join(',')).sort().join('|');
+export function crossingBridge(added,bridges){
+ const cross=(a,b,c,d)=>{
+  const d1=[b[0]-a[0],b[1]-a[1]],d2=[d[0]-c[0],d[1]-c[1]],den=d1[0]*d2[1]-d1[1]*d2[0];
+  if(!den)return false;
+  const t=((c[0]-a[0])*d2[1]-(c[1]-a[1])*d2[0])/den,s=((c[0]-a[0])*d1[1]-(c[1]-a[1])*d1[0])/den;
+  return t>0&&t<1&&s>0&&s<1;
+ };
+ return bridges.find(b=>cross(added[0],added[1],b[0],b[1]))||null;
+}
 export function mergePieces(input,bridges,selected){
- const raw=tool.stroke_extractor.getStrokes(input.path,bridges).strokes;
+ const current=tool.stroke_extractor.getStrokes(input.path,bridges);
+ const raw=current.strokes;
+ // 既有提取错误（如草稿中已存在的自交笔画）不应阻止合并；合并只被禁止引入新错误。
+ const baselineErrors=current.log.filter(x=>x.cls==='error').length;
  if(!Array.isArray(selected)||selected.length<2||new Set(selected).size!==selected.length||selected.some(i=>!Number.isInteger(i)||i<0||i>=raw.length))throw Error('至少选择两块不同的笔画区域');
  const original=new Set(segments(input.path));
  const exterior=p=>segments(p).filter(s=>original.has(s)).sort().join('|');
@@ -36,7 +48,7 @@ export function mergePieces(input,bridges,selected){
  function matches(remaining){
   if(++attempts>2000)return false;
   try{const candidate=tool.stroke_extractor.getStrokes(input.path,remaining);
-   if(candidate.strokes.length!==raw.length-selected.length+1||candidate.log.some(x=>x.cls==='error'))return false;
+   if(candidate.strokes.length!==raw.length-selected.length+1||candidate.log.filter(x=>x.cls==='error').length>baselineErrors)return false;
    const paths=[...candidate.strokes];
    for(const sig of untouched){const i=paths.findIndex(p=>exterior(p)===sig);if(i<0)return false;paths.splice(i,1);}
    return paths.length===1&&exterior(paths[0])===external;

@@ -7,10 +7,11 @@ import {fileURLToPath} from 'node:url';
 import {generate} from '../lib/production-core.mjs';
 import {canApprove} from '../lib/review-policy.mjs';
 import {applyPixelPatches} from '../../scripts/technical-validation/pixel-patches.mjs';
-import {extract, endpointsFor, validateBridges, mergePieces} from '../lib/bridge-core.mjs';
+import {extract, endpointsFor, validateBridges, mergePieces, crossingBridge} from '../lib/bridge-core.mjs';
 import {validateManual} from '../lib/manual-core.mjs';
 import {createContext} from './context.mjs';
 import {createCandidates} from './candidates.mjs';
+import {applyThreeWayCrossing} from '../lib/bridges/three-way-crossing.mjs';
 import {createBridgeStore} from './bridge-store.mjs';
 import {createStatusIndex} from './status-index.mjs';
 
@@ -276,6 +277,14 @@ const server = http.createServer(async (req, res) => {
         const keys = new Set(old.map(key));
         const added = body.bridges.filter(b => !keys.has(key(b)));
         if (added.length !== 1 || body.bridges.length !== old.length + 1) throw Error('切分桥已变化，请重新加载后添加');
+        const clash = crossingBridge(added[0], old);
+        if (clash) {
+          const guide=cand.referenceFor(input.char)?.medians??cand.stored(input.char)?.guide??[];
+          const proposal=applyThreeWayCrossing(input,old,cand.entry(input.char),guide,false);
+          const requested=new Set(body.bridges.map(key));
+          if(proposal?.bridges.length!==requested.size||!proposal.bridges.every(b=>requested.has(key(b))))
+            throw Error('新桥与现有桥相交，当前切分未通过横竖交叉出撇检查');
+        }
         const pb = body.preserve_bridges || [];
         saved = {...body, preserve_bridges: pb.some(b => key(b) === key(added[0])) ? pb : [...pb, added[0]]};
       }

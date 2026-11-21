@@ -149,6 +149,16 @@ export function createCandidates(ctx, {generate, canApprove}) {
     const defaultRen = slot === 0 && targetSlot === 0 && component === '亻' ? confirmedLeftRen() : null;
     if (defaultRen) return defaultRen;
     const candidate = confirmedComponentSource(source);
+    if(!candidate && slot===null){
+      const current=read(files(source,'auto')),review=accepted(current);
+      if(review?.confirmed && review.glyph_sha256===hash(JSON.stringify(current.glyph)) &&
+          fontHashes[current.font_file]===current.font_sha256){
+        const medians=current.glyph.medians;
+        const template={char:source, component, sourceSlot:null, slot:targetSlot,kind:'correspondence',
+          medians,bridges:[],references:medians.map((_,index)=>({source:index,target:index}))};
+        return {...template,sha256:hash(JSON.stringify([review.glyph_sha256,template]))};
+      }
+    }
     if (candidate) {
       const slots = skeleton(source, catalog.models).flatMap((atom, i) =>
         slot === null || atom.path.includes(`${source}[${slot}]`) ? [i] : []);
@@ -191,7 +201,7 @@ export function createCandidates(ctx, {generate, canApprove}) {
         }
       }
       for (const {char, sourceSlot} of sources) {
-        if (!confirmedComponentSource(char)) continue;
+        if (read(files(char,'reviews'))?.confirmed!==true) continue;
         try {templates.push(componentFor(target, char, sourceSlot, slot));} catch {}
       }
     }
@@ -244,7 +254,8 @@ export function createCandidates(ctx, {generate, canApprove}) {
       c.reasons = [...new Set([...c.reasons, 'crossing_misassigned'])];
       if (c.status === 'machine_pass') c.status = 'needs_review';
       const review=read(files(char,'reviews'));
-      if(review?.decision==='automatic_pass'&&!review.confirmed&&
+      // 仅撤回与当前产物同版本的旧自动验收（一次性强制重建）；重建后仍误判的稳定为 needs_review，避免无限重建循环。
+      if(review?.decision==='automatic_pass'&&!review.confirmed&&review.revision===c.revision&&
           !fs.existsSync(path.join(dir,'bridges',`wenjin-${char.codePointAt(0).toString(16)}.json`))){
         c.status='stale';
         c.reasons=[...new Set([...c.reasons,'candidate_outdated'])];
