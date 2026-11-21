@@ -61,7 +61,10 @@ export function hasMisassignedCrossing(glyph, sequence) {
       const vOutline=outline(j);
       if(!vOutline)continue;
       const v = vOutline.box;
-      if (x < h.box[0] - 64 || x > h.box[2] + 64) continue;
+      // 交点由竖中线外推得出，实际相交时应落在横画轮廓附近；相邻笔画（勒的廿短横与卄右竖）
+      // 外推点会落在轮廓之外且两笔轮廓无重叠；横画被切去一侧时（什）切边即轮廓边，仍有重叠。
+      const overlapX = Math.min(h.box[2], v[2]) - Math.max(h.box[0], v[0]);
+      if ((x < h.box[0] - 16 || x > h.box[2] + 16) && overlapX <= 12) continue;
       const reach = Math.max(64, (h.box[2] - h.box[0]) * 0.2);
       const crosses = y > Math.min(a[1], b[1]) && y < Math.max(a[1], b[1]);
       if (crosses && ((h.box[0] >= x - 12 && v[0] < x - reach) ||
