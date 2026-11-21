@@ -1,0 +1,107 @@
+// First-pass positional transfer from the 50 reviewed representatives in GLYPHS.md.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createContext} from '../../app/server/context.mjs';
+import {createCandidates} from '../../app/server/candidates.mjs';
+import {loadFonts,extractGlyph} from '../../app/lib/font-extract.mjs';
+import {extract,endpointsFor} from '../../app/lib/bridge-core.mjs';
+import {applyComponentBridge} from '../../app/lib/bridges/left-ren-template.mjs';
+import {skeleton} from '../../app/lib/production-core.mjs';
+
+const root=fileURLToPath(new URL('../../',import.meta.url));
+const ctx=createContext(root,path.join(root,'data'));
+const candidates=createCandidates(ctx,{});
+const {models,characters}=ctx.catalog;
+const fonts=loadFonts(path.join(root,'vendor/wenjin/ttf'));
+const table=fs.readFileSync(path.join(root,'GLYPHS.md'),'utf8').split('## 左右结构前 50 个部件组')[1].split(/\n## /)[0];
+const groups=table.split('\n').filter(s=>/^\| \d+ \|/.test(s)).map(row=>{
+ const [, ,position, , , ,source]=row.split('|').map(s=>s.trim());
+ const [side,component]=position.split(' · ');
+ assert.ok(side==='左'||side==='右');
+ const slot=Number(side==='右');
+ assert.equal(models[source].glyph.operandList[slot],component);
+ let template,sourceError;
+ try{template=candidates.componentFor(source,source,slot);}
+ catch(error){sourceError=error.message;}
+ return {source,slot,component,template,sourceError,applied:'',rejected:'',unavailable:'',inputErrors:'',exact:'',different:''};
+});
+assert.equal(groups.length,50);
+assert.equal(new Set(groups.map(g=>g.source)).size,50);
+assert.equal(new Set(groups.map(g=>g.slot+' '+g.component)).size,50);
+const representatives=new Set(groups.map(g=>g.source));
+const targets=Object.keys(models).filter(ch=>models[ch].glyph.operator==='⿰');
+const outcomes={noGroup:'',sourceOnly:'',noTemplate:'',inputError:'',rejected:'',applied:''};
+const errors={};
+function confirmedGlyph(char){
+ const review=ctx.read(ctx.files(char,'reviews'));
+ if(!review?.confirmed||!['automatic_pass','reviewed_pass'].includes(review.decision))return null;
+ const glyph=ctx.read(path.join(ctx.dir,'reviewed',char+'.json'));
+ assert.ok(glyph&&ctx.hash(JSON.stringify(glyph))===review.glyph_sha256,'人工对照文件不一致 '+char);
+ return glyph;
+}
+
+const candidateFile=fileURLToPath(new URL('./left-right-candidates.jsonl',import.meta.url));
+const candidateTemp=candidateFile+'.'+process.pid+'.tmp';
+fs.writeFileSync(candidateTemp,'');
+let candidateCount=0;
+
+for(const [index,char] of targets.entries()){
+ const glyph=models[char].glyph;
+ const matches=groups.filter(g=>glyph.operandList[g.slot]===g.component);
+ const eligible=matches.filter(g=>g.source!==char);
+ let status='noGroup';
+ if(matches.length&&!eligible.length)status='sourceOnly';
+ if(eligible.length)status='noTemplate';
+ for(const g of eligible.filter(g=>!g.template))g.unavailable+=char;
+ const trials=eligible.filter(g=>g.template);
+ if(trials.length){
+  let input,bridges,current;
+  try{
+   input={...extractGlyph(fonts,char),cut_style:'straight'};
+   bridges=endpointsFor(input).bridges;
+   current=extract(input,bridges);
+  }catch(error){errors[char]=error.message;}
+  const final=confirmedGlyph(char);
+  status=current?'rejected':'inputError';
+  for(const g of trials){
+   if(!current){g.inputErrors+=char;continue;}
+   const result=applyComponentBridge(input,bridges,g.template,current);
+   if(!result){g.rejected+=char;continue;}
+   status='applied';
+   g.applied+=char;
+   const slots=skeleton(char,models).flatMap((atom,i)=>atom.path.includes(char+'['+g.slot+']')?[i]:[]);
+   assert.equal(slots.length,result.order.length,'迁移笔数与目标部件不符 '+char);
+   const strokes=result.order.map(region=>result.result.strokes[region]);
+   const medians=result.order.map((region,j)=>result.reversed[j]?
+    [...result.result.medians[region]].reverse():result.result.medians[region]);
+   const localBridges=result.bridges.filter(b=>b.every(p=>result.protectedPoints.has(p.join(','))));
+   const record={char,slot:g.slot,component:g.component,source:g.source,source_sha256:g.template.sha256,
+    outline_hash:input.hash,stroke_numbers:slots.map(i=>i+1),bridges:localBridges,strokes,medians};
+   fs.appendFileSync(candidateTemp,JSON.stringify(record)+'\n');
+   candidateCount++;
+   if(final){
+    const exact=slots.every((i,j)=>final.strokes[i]===strokes[j]&&
+     JSON.stringify(final.medians[i])===JSON.stringify(medians[j]));
+    if(exact)g.exact+=char;else g.different+=char;
+   }
+  }
+ }
+ outcomes[status]+=char;
+ if((index+1)%500===0)console.log(index+1,'/',targets.length);
+}
+const size=chars=>[...chars].length;
+const counts=Object.fromEntries(Object.entries(outcomes).map(([key,chars])=>[key,size(chars)]));
+assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),targets.length);
+assert.equal(candidateCount,groups.reduce((n,g)=>n+size(g.applied),0));
+const report={candidates:{file:path.basename(candidateFile),count:candidateCount,sha256:ctx.hash(fs.readFileSync(candidateTemp))},algorithm_hash:ctx.algorithmHash,catalog_hash:ctx.catalogHash,total:targets.length,
+ gsc:targets.filter(ch=>characters[ch]?.tier).length,sources:groups.length,usable:groups.filter(g=>g.template).length,
+ reached:targets.length-counts.noGroup,counts,
+ expanded:[...outcomes.applied].filter(ch=>!representatives.has(ch)).length,
+ outcomes,errors,groups:groups.map(({template,...g})=>({...g,source_sha256:template?.sha256??null}))};
+const file=new URL('./left-right-first-pass.json',import.meta.url);
+fs.renameSync(candidateTemp,candidateFile);
+fs.writeFileSync(fileURLToPath(file)+'.'+process.pid+'.tmp',JSON.stringify(report,null,2)+'\n');
+fs.renameSync(fileURLToPath(file)+'.'+process.pid+'.tmp',file);
+console.log(counts,'新增代表字以外',report.expanded);
