@@ -65,6 +65,13 @@ assert.ok(horseFold[0][0]<100&&horseFold.some(([x,y])=>x>330&&y>740)&&horseFold.
 assert.ok(horseHook[0][1]>620&&horseHook.some(([x,y])=>x>375&&y>350)&&horseHook.at(-1)[1]<50);
 assert.ok(horseLift[0][0]<100&&horseLift.at(-1)[0]>280&&horseLift.at(-1)[1]>horseLift[0][1]);
 const hanInput = input('汗');
+const offender=generate(input('犯'),catalog.characters['犯'],catalog.models);
+assert.equal(offender.raw.length,5);
+const [openHook,openVertical]=offender.glyph.medians.slice(3);
+assert.ok(openHook[0][0]<600&&openHook[0][1]>700&&openHook.some(([x,y])=>x>820&&y>700)&&openHook.at(-1)[1]<450,
+ '横折钩应从左起横向右行，再下折出钩');
+assert.ok(openVertical[0][0]<550&&openVertical[0][1]>700&&openVertical.some(([x,y])=>x<550&&y<50)&&openVertical.at(-1)[0]>900,
+ '竖弯钩应从左上向下行，再右弯出钩，不得包含横折钩的横段');
 const plough=generate(input('耕'),catalog.characters['耕'],catalog.models,null,null,
  {...read('vendor/makemeahanzi-medians/耕.json'),sha256:'test'});
 assert.equal(plough.raw.length,10);

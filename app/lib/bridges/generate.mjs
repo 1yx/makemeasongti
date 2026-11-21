@@ -23,6 +23,7 @@ function refineTemplates(input,bridges,entry,result,guide){
  const grid=gridTemplate.apply(input,bridges,entry,result,guide);
  if(grid){bridges=grid.bridges;result=grid.result;}
  const enclosure=enclosureTemplate.apply(input,bridges,entry);
+ if(enclosure?.openFrame)return {bridges:enclosure.bridges,result:{...enclosure.result,bridges:enclosure.bridges}};
  if(enclosure){bridges=enclosure.bridges;result=enclosure.result;}
  const wall=wallSeparator.apply(input,bridges,entry,result,enclosure?.enclosureBridges);
  if(wall){bridges=wall.bridges;result=wall.result;}
