@@ -4,7 +4,7 @@ import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {endpointsFor,mediansFor} from '../bridge-core.mjs';
 import {distance,bounds,fit,cloudCost,resample,bridgeKey} from './shared.mjs';
 
-export function recoverBridge(input,bridges,reference,count,preserved=[],skeletonGuide=null,protectedPoints=null){
+export function recoverBridge(input,bridges,reference,count,preserved=[],skeletonGuide=null,protectedPoints=null,preferredCuts=[]){
  const paths=tool.svg.convertSVGPathToPaths(input.path),polygons=paths.map(p=>tool.svg.getPolygonApproximation(p,8));
  const box=bounds(paths.flatMap(p=>p.flatMap(s=>[s.start,s.end])));
  const guide=reference&&reference.medians.length===count
@@ -20,7 +20,11 @@ export function recoverBridge(input,bridges,reference,count,preserved=[],skeleto
   const inside=Array.from({length:7},(_,k)=>bridge[0].map((v,d)=>v+(bridge[1][d]-v)*(k+1)/8)).every(p=>polygons.filter(poly=>tool.svg.polygonContainsPoint(poly,p)).length%2===1);
   if(inside)options.push({bridge,length});
  }
- const local=options.sort((a,b)=>a.length-b.length).slice(0,64).map(x=>x.bridge);
+ const cutDistance=bridge=>Math.min(...preferredCuts.map(([a,b])=>Math.min(
+  distance(bridge[0],a)+distance(bridge[1],b),distance(bridge[0],b)+distance(bridge[1],a))));
+ if(preferredCuts.length)for(const option of options)option.preference=cutDistance(option.bridge);
+ const byPriority=(a,b)=>(a.preference??a.length)-(b.preference??b.length);
+ const local=options.sort(byPriority).slice(0,64).map(x=>x.bridge);
  const signature=bs=>bs.map(key).sort().join(';'),seen=new Set([signature(bridges)]);
  const medianCache=new Map();
  let attempts=0,best=null,frontier=[{bridges,preserve_bridges:preserved,n:tool.stroke_extractor.getStrokes(input.path,bridges).strokes.length}],foundAt=0;
@@ -30,7 +34,7 @@ export function recoverBridge(input,bridges,reference,count,preserved=[],skeleto
    const active=new Set(state.bridges.map(key));
    const rank=[...state.bridges.keys()].filter(i=>!touchesProtected(state.bridges[i])).sort((a,b)=>distance(...state.bridges[a])-distance(...state.bridges[b]));
    const removes=rank.map(i=>state.bridges.filter((_,j)=>j!==i));
-   const adds=local.filter(b=>!active.has(key(b))).sort((a,b)=>distance(...a)-distance(...b)).slice(0,16).map(b=>[...state.bridges,b]);
+   const adds=local.filter(b=>!active.has(key(b))).slice(0,16).map(b=>[...state.bridges,b]);
    const pairs=[];for(let i=0;i<rank.length;i++)for(let j=i+1;j<rank.length;j++)pairs.push([rank[i],rank[j]]);
    pairs.sort((p,q)=>distance(...state.bridges[p[0]])+distance(...state.bridges[p[1]])-distance(...state.bridges[q[0]])-distance(...state.bridges[q[1]]));
    const pairRemoves=state.n-count>=2?pairs.slice(0,24).map(([i,j])=>state.bridges.filter((_,k)=>k!==i&&k!==j)):[];

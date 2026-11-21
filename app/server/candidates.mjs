@@ -138,6 +138,18 @@ export function createCandidates(ctx, {generate, canApprove}) {
         try {templates.push(componentFor(target, char, sourceSlot, slot));} catch {}
       }
     }
+    if (glyph?.type === 'derived_component') {
+      const source = confirmedComponentSource(glyph.source);
+      const references = glyph.strokes.flatMap((stroke, target) =>
+        stroke.feature === 'reference' ? [{target, source: stroke.index}] : []);
+      if (source && references.length && references.every(ref => source.glyph.medians[ref.source]?.length >= 2)) {
+        const template = {char: glyph.source, component: glyph.source, slot: null, sourceSlot: null,
+          references, medians: source.glyph.medians,
+          // A subset cannot safely inherit bridges shared with unreferenced strokes.
+          bridges: new Set(references.map(ref => ref.source)).size === source.glyph.medians.length ? source.bridges : []};
+        templates.push({...template, sha256: hash(JSON.stringify([source.revision, template]))});
+      }
+    }
     return templates;
   }
   function saveAutomatic(c) {

@@ -14,6 +14,7 @@ import {applyComponentBridge,outerContour} from './left-ren-template.mjs';
 import {componentScope,refineScope} from './component-scope.mjs';
 import {hasMisassignedCrossing} from './crossing-ownership.mjs';
 import {applyThreeWayCrossing} from './three-way-crossing.mjs';
+import {applyDerivedTemplate} from './derived-template.mjs';
 import {applyFallingHook} from './falling-hook-template.mjs';
 import {applyPixelPatches} from '../../../scripts/technical-validation/pixel-patches.mjs';
 
@@ -108,9 +109,11 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   }
  }
  let component_template, reusedRen;
+ const componentTemplateInput=componentTemplate;
  const appliedComponents=[];
  const usedSlots=new Set();
  for(const selectedTemplate of (Array.isArray(componentTemplate)?componentTemplate:[componentTemplate])){
+ if(selectedTemplate?.references)continue;
  componentTemplate=selectedTemplate;
  const componentSlot=componentTemplate?.slot===null?null:componentTemplate?.slot??0;
  const leftSlots=atoms?.flatMap((atom,slot)=>componentSlot===null||atom.path.includes(`${input.char}[${componentSlot}]`)?[slot]:[]);
@@ -155,6 +158,21 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    if(refined){bridges=refined.bridges;result=refined;preserve_bridges=refined.preserve_bridges;recovery=null;search=null;}
   }
  }
+ let derived=null;
+ if(!draft&&atoms){
+  const sources=Array.isArray(componentTemplateInput)?componentTemplateInput:[componentTemplateInput];
+  for(const template of sources){
+   if(!template?.references)continue;
+   const fitted=applyDerivedTemplate(input,result,bridges,template,guide,entry.sequence);
+   if(!fitted)continue;
+   derived={...fitted,template};
+   ({result,bridges}=derived);
+   preserve_bridges=result.preserve_bridges;
+   recovery=null;search=null;
+   component_template={char:template.char,component:template.component,slot:null,sourceSlot:null,sha256:template.sha256,kind:'derived'};
+   break;
+  }
+ }
  const n=result.raw.length;
  let order=Array.from({length:n},(_,i)=>i),reversed=Array(n).fill(false),scores=[];
  if(n!==entry.count)reasons.push('stroke_count_mismatch');
@@ -197,6 +215,14 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   });
   for(const [i,region] of reusedRen.order.entries())reversed[region]=reusedRen.reversed[i];
  }
+ if(derived){
+  ({guide,order,scores}=derived);
+  const referenced=new Set(derived.template.references.map(ref=>ref.target));
+  for(const [slot,region] of order.entries())reversed[region]=referenced.has(slot)?derived.reversed[slot]:
+   defaultReversed(entry.sequence[slot][0],result.medians[region],guide[slot]);
+  const uncertain=reasons.indexOf('uncertain_stroke_correspondence');
+  if(uncertain>=0)reasons.splice(uncertain,1);
+ }
  if(draft&&!recovery){
   if(draft.order!==undefined){if(!Array.isArray(draft.order)||draft.order.length!==n||new Set(draft.order).size!==n||draft.order.some(i=>!Number.isInteger(i)||i<0||i>=n))throw Error('修桥草稿顺序无效');order=draft.order;}
   if(draft.reversed!==undefined){if(!Array.isArray(draft.reversed)||draft.reversed.length!==n||draft.reversed.some(v=>typeof v!=='boolean'))throw Error('修桥草稿方向无效');reversed=draft.reversed;}
@@ -217,8 +243,8 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    :draft?.reference||referenceMatch,
   reasons:[...new Set(reasons)],review:'pending',status:reasons.length?'needs_review':'awaiting_geometry',method:recovery?(searchGuide==='reference'?'median_guided_bridge':'skeleton_guided_bridge'):draft?'saved_bridges':transfer?.strokes?'component_bridge_transfer':referenceMatch?'median_guided_correspondence':'native_vector',
   ...(pixel_patches.length?{pixel_patches}:{}),
-  ...(component_template?{component_template,component_templates:appliedComponents.map(({template})=>({
+  ...(component_template?{component_template,component_templates:[...(derived?[component_template]:[]),...appliedComponents.map(({template})=>({
    char:template.char,component:template.component,sourceSlot:template.sourceSlot,slot:template.slot,sha256:template.sha256
-  }))}:{}),
+  }))]}:{}),
   glyph};
 }

@@ -71,6 +71,14 @@ const [,grainHorizontal,,grainFalling]=grain.glyph.medians;
 assert.ok(grainHorizontal[0][0]<100&&grainHorizontal.at(-1)[0]>900,'禾的整横应贯穿交叉');
 assert.ok(grainFalling[0][0]>400&&grainFalling.at(-1)[0]<100,'禾的撇应从交叉处出发');
 const woodSource=generate(input('木'),catalog.characters['木'],catalog.models);
+const derivedGrain=generate(input('禾'),catalog.characters['禾'],catalog.models,null,null,null,[{
+ char:'木',component:'木',sourceSlot:null,slot:null,sha256:'reviewed-wood',
+ references:[0,1,2,3].map(source=>({target:source+1,source})),
+ medians:woodSource.glyph.medians,bridges:woodSource.bridges,
+}]);
+assert.deepEqual(derivedGrain.reasons,[]);
+assert.equal(derivedGrain.component_template?.kind,'derived');
+assert.deepEqual(derivedGrain.glyph.medians,grain.glyph.medians);
 const hanInput = input('汗');
 const offender=generate(input('犯'),catalog.characters['犯'],catalog.models);
 assert.equal(offender.raw.length,5);
