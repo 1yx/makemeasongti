@@ -91,6 +91,28 @@ const derivedGrain=generate(input('禾'),catalog.characters['禾'],catalog.model
 assert.deepEqual(derivedGrain.reasons,[]);
 assert.equal(derivedGrain.component_template?.kind,'derived');
 assert.deepEqual(derivedGrain.glyph.medians,grain.glyph.medians);
+const meter=generate(input('计'),catalog.characters['计'],catalog.models,null,null,
+ read('vendor/makemeahanzi-medians/计.json'));
+const reviewedMeter=read('data/reviewed/计.json');
+assert.equal(meter.glyph.strokes[1],reviewedMeter.strokes[1],'横折提的起横应自动接回');
+assert.equal(JSON.stringify(meter.glyph.medians[1]),JSON.stringify(reviewedMeter.medians[1]));
+// Generate from the font alone with the normal stroke-order reference.
+const abaloneReference=read('vendor/makemeahanzi-medians/鲍.json');
+const automaticAbalone=generate(input('鲍'),catalog.characters['鲍'],catalog.models,null,null,abaloneReference);
+const reviewedAbalone=read('data/reviewed/鲍.json');
+assert.deepEqual([...automaticAbalone.glyph.strokes],reviewedAbalone.strokes,'鲍全部十三笔的轮廓和笔序');
+assert.equal(JSON.stringify(automaticAbalone.glyph.medians),JSON.stringify(reviewedAbalone.medians),'鲍全部十三笔的有向中线');
+const abaloneDraft=read('data/bridges/wenjin-9c8d.json');
+assert.deepEqual(automaticAbalone.reasons,[]);
+assert.deepEqual(automaticAbalone.bridges.map(bridgeKey).sort(),abaloneDraft.bridges.map(bridgeKey).sort(),'鲍自动桥应与人工切口一致');
+const abalone=generate(input('鲍'),catalog.characters['鲍'],catalog.models,abaloneDraft,null,abaloneReference);
+assert.deepEqual(abalone.bridges,abaloneDraft.bridges);
+assert.deepEqual(abalone.order,abaloneDraft.order);
+assert.deepEqual(abalone.reversed,abaloneDraft.reversed);
+const abaloneFold=abalone.glyph.medians[3];
+assert.ok(abaloneFold[0][0]<200&&abaloneFold[0][1]>550);
+assert.ok(abaloneFold.some(([x,y])=>x>400&&y>540)&&abaloneFold.at(-1)[1]<190,
+ '鲍的第四笔中线应沿上横进入右侧竖段，再下行到末端');
 const hanInput = input('汗');
 const offender=generate(input('犯'),catalog.characters['犯'],catalog.models);
 assert.equal(offender.raw.length,5);

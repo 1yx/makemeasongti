@@ -44,6 +44,9 @@ for(const [ch,{glyph:g}] of Object.entries(models)){
   record(g.type+' 索引',ch,ok?'':'笔画索引不完整');
  }catch(e){record(g.type+' 索引',ch,e.message);}
 }
+// Keep the first reviewed ⿰ page as a fixed cohort even if the live queue changes.
+const foldPage=new Set('汁朽叶扎针亿玖纠圾计忆肌奶虹矾灯鲍趴邓犯');
+let pageStrokeCount=0;
 for(const [ch,final] of reviewed){
  const e=c.entry(ch),g=models[ch].glyph,input=extractGlyph(fonts,ch),ref=c.referenceFor(ch);
  const build=templates=>generate(input,e,models,null,c.confirmedBi(),ref,templates);
@@ -54,6 +57,19 @@ for(const [ch,final] of reviewed){
   const issues=[...(!used?['未采用来源']:[]),...(r.raw.length!==e.count?['笔数不符']:[]),
    ...(bad.length?['轮廓或有向中线不同，第 '+bad.map(i=>i+1).join('、')+' 笔']:[])];
   record(category,label,issues.join(' / '));
+ }
+ if(foldPage.delete(ch)){
+  const slots=e.sequence.flatMap(([feature],i)=>feature.startsWith('横折')?[i]:[]);
+  if(slots.length){
+   const automatic=build(c.automaticComponentsFor(ch));
+   const standalone=build([]);
+   for(const slot of slots){
+    const label=ch+' 第'+(slot+1)+'笔';
+    compare('首批横折逐笔',label,automatic,[slot]);
+    compare('首批横折逐笔（关闭部件迁移）',label,standalone,[slot]);
+   }
+   pageStrokeCount+=slots.length;
+  }
  }
  const folds=e.sequence.flatMap(([feature],i)=>['横折','横折钩'].includes(feature)?[i]:[]);
  if(folds.length)compare('横折（无人工模板）',ch,build([]),folds);
@@ -74,6 +90,10 @@ for(const [ch,final] of reviewed){
   const templates=c.automaticComponentsFor(ch);
   compare(g.type+' 整字',ch,build(templates),all);
  }
+}
+if(foldPage.size||pageStrokeCount!==16){
+ console.error('首批横折回归样本不完整', [...foldPage], pageStrokeCount);
+ failures++;unexpected++;
 }
 console.table(Object.fromEntries(counts));
 const required=['横折（无人工模板） 贝','横折（无人工模板） 页','横折（无人工模板） 口',

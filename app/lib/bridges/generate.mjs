@@ -15,6 +15,8 @@ import {componentScope,refineScope} from './component-scope.mjs';
 import {hasMisassignedCrossing} from './crossing-ownership.mjs';
 import {applyThreeWayCrossing} from './three-way-crossing.mjs';
 import {applyDerivedTemplate} from './derived-template.mjs';
+import {refineHorizontalFolds,isHorizontalFold,recoverFoldComponents} from './horizontal-fold-template.mjs';
+import {recoverFoldMedian} from './fold-median.mjs';
 import {applyFallingHook} from './falling-hook-template.mjs';
 import {applyPixelPatches} from '../../../scripts/technical-validation/pixel-patches.mjs';
 
@@ -73,6 +75,11 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  }
  const layout=models[input.char]?.glyph;
  if(!draft&&layout?.operator==='⿰'&&atoms){
+  // The two components can have opposite count errors that cancel in the
+  // whole glyph. Resolve each against its own stroke sequence. Confirmed
+  // component transfers below retain priority when a source is available.
+  const hasComponentSource=Array.isArray(componentTemplate)?componentTemplate.some(Boolean):!!componentTemplate;
+  const recoverFoldScopes=!hasComponentSource&&entry.sequence.some(([feature])=>isHorizontalFold(feature));
   const needsLocalRecovery=result.log.some(l=>l.cls==='error');
   const outers=[outerContour(input,0),outerContour(input,1)];
   const scopes=outers.map((outer,slot)=>componentScope(input,outer,outers[1-slot]));
@@ -95,6 +102,13 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
     recovery=null;search=null;
    }
   }
+  if(recoverFoldScopes&&!overlap&&scopes.every(Boolean)){
+   const trial=recoverFoldComponents(input,bridges,entry,scopes,atoms,guide,reference);
+   if(trial){
+    result=trial;bridges=result.bridges;preserve_bridges=result.preserve_bridges;
+    recovery=null;search=null;
+   }
+  }
  }else if(!draft){
   const refined=refineTemplates(input,bridges,entry,result,guide);
   bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;
@@ -106,6 +120,14 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    result=extract(input,bridges);
    preserve_bridges=result.preserve_bridges;
    recovery=null;
+  }
+ }
+ if(!draft){
+  const folded=refineHorizontalFolds(input,bridges,result,entry,reference,guide);
+  if(folded){
+   ({bridges,result}=folded);
+   preserve_bridges=result.preserve_bridges;
+   recovery=null;search=null;
   }
  }
  let component_template, reusedRen;
@@ -340,6 +362,11 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    if(cost[i][j]>192)continue;
    const regionExtent=extentOf(tool.svg.convertSVGPathToPaths(result.raw[j]).flat().flatMap(s=>[s.start,s.end]));
    if(regionExtent>8*extentOf(result.medians[j])){
+    const fold=entry.sequence[i][0]==='横折'&&recoverFoldMedian(result.raw[j],result.medians[j]);
+    if(fold){
+     result.medians[j]=reversed[j]?[...fold].reverse():fold;
+     continue;
+    }
     const segments=outlineSegments(result.raw[j]);
     result.medians[j]=snapToOutline(snapToOutline(referenceGuide[i],segments),segments);
     reversed[j]=false;
