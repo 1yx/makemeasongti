@@ -1,22 +1,22 @@
 {
   "schema": 2,
-  "algorithm_hash": "6aeff9649664e6d3f6bd0ecd6f8e1eabc88c0c43e4eb2aa2ec18de3829508d1b",
+  "algorithm_hash": "840ba0c6a9e11dfe1f64fadbf51b724d468b15edf926ba2f680d2ec136d00e66",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "a6efd128d71534abce177f1d9b1c99af94d73543432dfad676887daa46acc79f",
-  "generated_at": "2026-11-21T09:35:25.110Z",
+  "generated_at": "2026-11-21T09:44:33.948Z",
   "counts": {
     "statuses": {
-      "machine_pass": 1468,
-      "needs_review": 12,
+      "machine_pass": 1469,
+      "needs_review": 11,
       "stale": 6651
     },
     "reviews": {
-      "automatic_pass": 1449,
+      "automatic_pass": 1450,
       "reviewed_pass": 21,
-      "pending": 6653,
+      "pending": 6652,
       "needs_review": 8
     },
-    "accepted": 1470
+    "accepted": 1471
   },
   "rows": {
     "一": {
@@ -9757,23 +9757,19 @@
       "meth": "native_vector"
     },
     "驮": {
-      "s": "needs_review",
-      "r": [
-        "stroke_count_mismatch",
-        "extraction_error",
-        "composite_difference"
-      ],
-      "v": "pending",
-      "a": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
       "c": false,
-      "ok": false,
-      "n": 7,
+      "ok": true,
+      "n": 6,
       "e": 6,
       "m": [
-        49611,
+        1,
         3
       ],
-      "meth": "native_vector"
+      "meth": "median_guided_correspondence"
     },
     "纤": {
       "s": "stale",
