@@ -1,5 +1,4 @@
 {
-  "id": "production-9ad3",
   "char": "髓",
   "font": "WenJin",
   "hash": "99323f69c82b90b0430a98ae9992fe987f83ef522effd406a5d64d9a7957f05e",
@@ -467,7 +466,9 @@
       ]
     ]
   ],
-  "auto_recovery": true,
+  "cap_precision": "native",
+  "cut_style": "straight",
+  "auto_recovery": false,
   "order": [
     11,
     14,
@@ -478,15 +479,15 @@
     10,
     9,
     7,
-    20,
-    17,
     19,
+    20,
     16,
+    17,
     18,
-    4,
-    5,
     3,
+    5,
     6,
+    4,
     0,
     1,
     2
@@ -496,23 +497,23 @@
     true,
     true,
     true,
-    true,
-    true,
-    false,
-    false,
-    true,
-    false,
-    true,
-    true,
-    true,
-    true,
-    true,
-    true,
     false,
     true,
     false,
     false,
-    false
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    false,
+    false,
+    true
   ],
   "reference": {
     "source": "makemeahanzi-medians",
@@ -522,5 +523,71 @@
     "score": 30.751257296860103,
     "attempts": 107
   },
-  "updated_at": "2026-11-21T12:53:23.676Z"
+  "pixel_patches": [
+    {
+      "stroke": 0,
+      "x": 437,
+      "y": 100
+    },
+    {
+      "stroke": 0,
+      "x": 456,
+      "y": 105
+    },
+    {
+      "stroke": 14,
+      "x": 188,
+      "y": 108
+    },
+    {
+      "stroke": 18,
+      "x": 925,
+      "y": 333
+    },
+    {
+      "stroke": 18,
+      "x": 929,
+      "y": 336
+    },
+    {
+      "stroke": 20,
+      "x": 534,
+      "y": 346
+    },
+    {
+      "stroke": 17,
+      "x": 749,
+      "y": 372
+    },
+    {
+      "stroke": 5,
+      "x": 682,
+      "y": 491
+    },
+    {
+      "stroke": 5,
+      "x": 770,
+      "y": 777
+    },
+    {
+      "stroke": 2,
+      "x": 576,
+      "y": 844
+    },
+    {
+      "stroke": 10,
+      "x": 230,
+      "y": 904
+    }
+  ],
+  "repair": {
+    "method": "pixel_boundary_correction",
+    "previous_revision": "aa2f8c76939fe8bc2b8e9a9b673936963a0fa7ee383eff6a181a8ea2103af5bc",
+    "before": {
+      "missing_px": 6,
+      "overflow_px": 5,
+      "fragmented_strokes": []
+    }
+  },
+  "updated_at": "2026-11-21T14:11:48.805Z"
 }

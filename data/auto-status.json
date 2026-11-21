@@ -1,23 +1,22 @@
 {
   "schema": 2,
-  "algorithm_hash": "fd40d014924bf06977b4e945e6d7f0536723beb4460d879e47a1444cd2ca44de",
+  "algorithm_hash": "35dd4c8c5a4ec3a169911521b11c2a72c433b5ef72e2ad4275e2e8a0b540f5cb",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "a6efd128d71534abce177f1d9b1c99af94d73543432dfad676887daa46acc79f",
-  "generated_at": "2026-11-21T13:10:51.211Z",
+  "generated_at": "2026-11-21T14:15:56.035Z",
   "counts": {
     "statuses": {
-      "machine_pass": 1599,
-      "needs_review": 6,
-      "stale": 6525,
-      "awaiting_geometry": 1
+      "machine_pass": 1601,
+      "needs_review": 7,
+      "stale": 6523
     },
     "reviews": {
-      "automatic_pass": 1577,
+      "automatic_pass": 1579,
       "reviewed_pass": 28,
-      "pending": 6525,
+      "pending": 6523,
       "needs_review": 1
     },
-    "accepted": 1605
+    "accepted": 1607
   },
   "rows": {
     "一": {
@@ -37925,20 +37924,17 @@
       "meth": "median_guided_bridge"
     },
     "勒": {
-      "s": "stale",
-      "r": [
-        "composite_difference",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 11,
       "e": 11,
       "m": [
-        1,
-        4
+        0,
+        2
       ],
       "meth": "saved_bridges"
     },
@@ -52047,15 +52043,21 @@
       "meth": "median_guided_bridge"
     },
     "鲍": {
-      "s": "awaiting_geometry",
-      "r": [],
+      "s": "needs_review",
+      "r": [
+        "composite_difference",
+        "median_points_outside"
+      ],
       "v": "pending",
       "a": false,
       "c": false,
       "ok": false,
       "n": 13,
       "e": 13,
-      "m": null,
+      "m": [
+        897,
+        2
+      ],
       "meth": "saved_bridges"
     },
     "猿": {
@@ -61639,20 +61641,17 @@
       "meth": "median_guided_bridge"
     },
     "髓": {
-      "s": "stale",
-      "r": [
-        "composite_difference",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 21,
       "e": 21,
       "m": [
-        6,
-        5
+        0,
+        3
       ],
       "meth": "saved_bridges"
     },
