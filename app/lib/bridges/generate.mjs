@@ -160,16 +160,73 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  }
  let derived=null;
  if(!draft&&atoms){
-  const sources=Array.isArray(componentTemplateInput)?componentTemplateInput:[componentTemplateInput];
+  const available=Array.isArray(componentTemplateInput)?componentTemplateInput:[componentTemplateInput];
+  // When direct endpoint mapping fails, verify the same component against the
+  // target segmentation using the confirmed stroke order and directions.
+  const equivalent=available.filter(t=>t&&!t.references&&(t.sourceSlot===null||t.slot===null))
+   .map(t=>({...t,references:t.medians.map((_,index)=>({target:index,source:index})),kind:'correspondence'}));
+  const parts=[...new Map(available.filter(t=>t?.kind==='spliced'&&!usedSlots.has(t.slot)).map(t=>[t.slot,t])).values()];
+  const sources=[...equivalent,...available.filter(t=>t?.kind!=='spliced')];
+  if(parts.length){
+   const targetBox=bounds(endpointsFor(input).endpoints.map(e=>e.point));
+   const ref=reference?.medians.length===entry.count?reference.medians:null;
+   const seed=ref?ref.map(m=>fit(m,bounds(ref.flat()),targetBox)):guide;
+   const medians=[],references=[],cuts=[];
+   for(const part of parts){
+    const from=bounds(part.medians.flat()),to=bounds(part.references.flatMap(r=>seed[r.target]));
+    for(const r of part.references){
+     references.push({source:medians.length,target:r.target});
+     medians.push(fit(part.medians[r.source],from,to));
+    }
+    cuts.push(...part.bridges.map(b=>fit(b,from,to)));
+   }
+   sources.unshift({...parts[0],slot:null,parts,seed,medians,references,bridges:cuts});
+  }
   for(const template of sources){
-   if(!template?.references)continue;
-   const fitted=applyDerivedTemplate(input,result,bridges,template,guide,entry.sequence);
+   if(!template?.references||usedSlots.has(template.slot))continue;
+   let fitted;
+   if(template.slot===null){
+    let seed=template.seed??guide;
+    if(['correspondence','spliced_reverse'].includes(template.kind)&&reference?.medians.length===entry.count){
+     const sourceBox=bounds(reference.medians.flat());
+     const targetBox=bounds(endpointsFor(input).endpoints.map(e=>e.point));
+     seed=reference.medians.map(line=>fit(line,sourceBox,targetBox));
+    }
+    fitted=applyDerivedTemplate(input,result,bridges,{...template,alignStrokeBounds:seed!==guide},seed,entry.sequence);
+   }else{
+    const scope=componentScope(input,outerContour(input,template.slot),outerContour(input,1-template.slot));
+    const slots=atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${template.slot}]`)?[i]:[]);
+    if(!scope||!slots.length)continue;
+    const localSequence=slots.map(i=>entry.sequence[i]);
+    let localFit;
+    const refined=refineScope(input,scope,bridges,localSequence,slots.map(i=>guide[i]),
+     (local,cuts,_,current,localGuide)=>{
+      const localReference=reference?.medians.length===entry.count?slots.map(i=>reference.medians[i]):null;
+      const localBox=bounds(localGuide.flat());
+      const seed=localReference?.map(m=>fit(m,bounds(localReference.flat()),localBox))??localGuide;
+      localFit=applyDerivedTemplate(local,current,cuts,template,seed,localSequence);
+      return localFit?{...localFit.result,bridges:localFit.bridges}:{...current,bridges:cuts};
+     });
+    if(!localFit)continue;
+    const wholeTemplate={...template,references:template.references.map(ref=>({...ref,target:slots[ref.target]}))};
+    const referenceLines=reference?.medians.length===entry.count?reference.medians:null;
+    const referenceBox=referenceLines&&bounds(referenceLines.flat());
+    const targetBox=bounds(endpointsFor(input).endpoints.map(e=>e.point));
+    const wholeGuide=guide.map((line,i)=>{
+     const localIndex=slots.indexOf(i);
+     if(localIndex>=0)return localFit.guide[localIndex];
+     return referenceLines?fit(referenceLines[i],referenceBox,targetBox):line;
+    });
+    fitted=applyDerivedTemplate(input,refined??result,refined?.bridges??bridges,wholeTemplate,wholeGuide,entry.sequence,false);
+    if(fitted)fitted.references=wholeTemplate.references;
+   }
    if(!fitted)continue;
    derived={...fitted,template};
    ({result,bridges}=derived);
    preserve_bridges=result.preserve_bridges;
    recovery=null;search=null;
-   component_template={char:template.char,component:template.component,slot:null,sourceSlot:null,sha256:template.sha256,kind:'derived'};
+   component_template={char:template.char,component:template.component,slot:template.slot,sourceSlot:template.sourceSlot,sha256:template.sha256,kind:template.kind??'derived'};
+   if(template.parts)component_template={...component_template,slot:template.parts[0].slot};
    break;
   }
  }
@@ -204,6 +261,14 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   const index=reasons.indexOf('uncertain_stroke_correspondence');if(index>=0)reasons.splice(index,1);
   if(Math.max(...scores)>128)reasons.push('uncertain_stroke_correspondence');
  }
+ if(derived){
+  ({guide,order,scores}=derived);
+  const referenced=new Set((derived.references??derived.template.references).map(ref=>ref.target));
+  for(const [slot,region] of order.entries())reversed[region]=referenced.has(slot)?derived.reversed[slot]:
+   defaultReversed(entry.sequence[slot][0],result.medians[region],guide[slot]);
+  const uncertain=reasons.indexOf('uncertain_stroke_correspondence');
+  if(uncertain>=0)reasons.splice(uncertain,1);
+ }
  for(const applied of appliedComponents){
   const reusedRen=applyComponentBridge(input,bridges,applied.template,result);
   if(!reusedRen)continue;
@@ -214,14 +279,6 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    return i<0?remaining.shift():reusedRen.order[i];
   });
   for(const [i,region] of reusedRen.order.entries())reversed[region]=reusedRen.reversed[i];
- }
- if(derived){
-  ({guide,order,scores}=derived);
-  const referenced=new Set(derived.template.references.map(ref=>ref.target));
-  for(const [slot,region] of order.entries())reversed[region]=referenced.has(slot)?derived.reversed[slot]:
-   defaultReversed(entry.sequence[slot][0],result.medians[region],guide[slot]);
-  const uncertain=reasons.indexOf('uncertain_stroke_correspondence');
-  if(uncertain>=0)reasons.splice(uncertain,1);
  }
  if(draft&&!recovery){
   if(draft.order!==undefined){if(!Array.isArray(draft.order)||draft.order.length!==n||new Set(draft.order).size!==n||draft.order.some(i=>!Number.isInteger(i)||i<0||i>=n))throw Error('修桥草稿顺序无效');order=draft.order;}
@@ -243,7 +300,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    :draft?.reference||referenceMatch,
   reasons:[...new Set(reasons)],review:'pending',status:reasons.length?'needs_review':'awaiting_geometry',method:recovery?(searchGuide==='reference'?'median_guided_bridge':'skeleton_guided_bridge'):draft?'saved_bridges':transfer?.strokes?'component_bridge_transfer':referenceMatch?'median_guided_correspondence':'native_vector',
   ...(pixel_patches.length?{pixel_patches}:{}),
-  ...(component_template?{component_template,component_templates:[...(derived?[component_template]:[]),...appliedComponents.map(({template})=>({
+  ...(component_template?{component_template,component_templates:[...(derived?.template.parts?.map(({char,component,slot,sourceSlot,sha256,kind})=>({char,component,slot,sourceSlot,sha256,kind}))??(derived?[component_template]:[])),...appliedComponents.map(({template})=>({
    char:template.char,component:template.component,sourceSlot:template.sourceSlot,slot:template.slot,sha256:template.sha256
   }))]}:{}),
   glyph};

@@ -64,6 +64,18 @@ const [horseFold,horseHook,horseLift]=loadHorse.glyph.medians;
 assert.ok(horseFold[0][0]<100&&horseFold.some(([x,y])=>x>330&&y>740)&&horseFold.at(-1)[1]<450);
 assert.ok(horseHook[0][1]>620&&horseHook.some(([x,y])=>x>375&&y>350)&&horseHook.at(-1)[1]<50);
 assert.ok(horseLift[0][0]<100&&horseLift.at(-1)[0]>280&&horseLift.at(-1)[1]>horseLift[0][1]);
+const shell=generate(input('贝'),catalog.characters['贝'],catalog.models);
+assert.equal(shell.raw.length,4);
+const [leftWall,fold]=shell.glyph.medians;
+assert.ok(leftWall.every(([x])=>x<300)&&leftWall[0][1]>750&&leftWall.at(-1)[1]<250);
+assert.ok(fold[0][0]<300&&fold.some(([x,y])=>x>750&&y>730)&&fold.at(-1)[0]>750&&fold.at(-1)[1]<250,
+ '贝的横折应从左上起笔，经右上角向下');
+const page=generate(input('页'),catalog.characters['页'],catalog.models);
+assert.equal(page.raw.length,6);
+const [, ,pageWall,pageFold]=page.glyph.medians;
+assert.ok(pageWall.every(([x])=>x<280)&&pageWall[0][1]>550&&pageWall.at(-1)[1]<200);
+assert.ok(pageFold[0][0]<330&&pageFold.some(([x,y])=>x>740&&y>540)&&pageFold.at(-1)[0]>700&&pageFold.at(-1)[1]<200,
+ '页的第三笔左竖独立，第四笔横折保留右上转角');
 const grain=generate(input('禾'),catalog.characters['禾'],catalog.models);
 assert.deepEqual(grain.reasons,[]);
 assert.equal(grain.raw.length,5);

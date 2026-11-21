@@ -49,6 +49,7 @@ export function createCandidates(ctx, {generate, canApprove}) {
     return review && ['reviewed_pass', 'automatic_pass'].includes(review.decision) && glyph && JSON.stringify(glyph) === JSON.stringify(c.glyph) ? review : null;
   }
   function confirmedComponentSource(char) {
+    if (read(files(char, 'reviews'))?.confirmed !== true) return null;
     const candidate = read(files(char, 'auto'));
     const review = accepted(candidate);
     return review?.confirmed === true && review.revision === candidate.revision &&
@@ -82,13 +83,69 @@ export function createCandidates(ctx, {generate, canApprove}) {
     return confirmedRen;
   }
   const leftRenFor = char => char !== '亿' && hasLeftRen(catalog.models[char]) ? confirmedLeftRen() : null;
+  // Index immediate operands, including private-use variants that have no standalone entry.
+  const occurrences = new Map(), derivedChildren = new Map(), splicedParents = new Map();
+  function append(map, key, value) {
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(value);
+  }
+  for (const [char, {glyph}] of Object.entries(catalog.models)) {
+    if (glyph?.type === 'spliced_component' && catalog.characters[char])
+      glyph.operandList.forEach((part, slot) => append(splicedParents, part, {char, slot}));
+    if (glyph?.type === 'derived_component') append(derivedChildren, glyph.source, char);
+    if (glyph?.operator === '⿰' && catalog.characters[char])
+      glyph.operandList.forEach((component, slot) => append(occurrences, component, {char, slot}));
+  }
+  function relation(from, to) {
+    const forward = catalog.models[to]?.glyph;
+    const reverse = catalog.models[from]?.glyph;
+    const invert = !(forward?.type === 'derived_component' && forward.source === from);
+    const derived = invert ? reverse : forward;
+    if (derived?.type !== 'derived_component' || derived.source !== (invert ? to : from)) return [];
+    const refs = derived.strokes.flatMap((stroke, index) => stroke.feature !== 'reference' ? [] :
+      [invert ? {target: stroke.index, source: index} : {target: index, source: stroke.index}]);
+    return new Set(refs.map(ref => ref.target)).size === refs.length ? refs : [];
+  }
+    function spliceTemplate(source, whole, slot, reverse) {
+      const candidate=confirmedComponentSource(source);
+      if(!candidate)return;
+      const slots=skeleton(whole,catalog.models).flatMap((atom,i)=>atom.path.includes(`${whole}[${slot}]`)?[i]:[]);
+      const medians=reverse?slots.map(i=>candidate.glyph.medians[i]):candidate.glyph.medians;
+      if(!slots.length||slots.length!==medians.length||medians.some(m=>!m?.length))return;
+      const component=catalog.models[whole].glyph.operandList[slot];
+      const template={kind:reverse?'spliced_reverse':'spliced',char:source,component,sourceSlot:reverse?slot:null,
+        slot:reverse?null:slot,medians,bridges:reverse?[]:candidate.bridges,
+        references:slots.map((target,source)=>({target:reverse?source:target,source}))};
+      return {...template,sha256:hash(JSON.stringify([candidate.revision,template]))};
+    }
   function componentFor(target, source, slot, targetSlot = slot) {
     entry(source);
     const from = catalog.models[source]?.glyph, to = catalog.models[target]?.glyph;
+    if(slot===null && to?.type==='spliced_component' && to.operandList[targetSlot]===source ||
+       targetSlot===null && from?.type==='spliced_component' && from.operandList[slot]===target){
+      const reverse=targetSlot===null;
+      const template=spliceTemplate(source,reverse?source:target,reverse?slot:targetSlot,reverse);
+      if(template)return template;
+      throw Error('拼接部件缺少可用的人工确认来源');
+    }
     const local = (glyph, index) => glyph?.operator === '⿰' && [0, 1].includes(index) && glyph.operandList?.[index];
     const component = slot === null ? source : local(from, slot);
-    if (!component || (slot === null && targetSlot === null) ||
-        (targetSlot === null ? target : local(to, targetSlot)) !== component) throw Error('部件或位置不匹配');
+    const destination = targetSlot === null ? target : local(to, targetSlot);
+    if (!component || !destination || (slot === null && targetSlot === null && component === destination)) throw Error('部件或位置不匹配');
+    if (component !== destination) {
+      const references = relation(component, destination);
+      const candidate = references.length && confirmedComponentSource(source);
+      if (!candidate) throw Error('派生关系无可用的人工确认来源');
+      const slots = skeleton(source, catalog.models).flatMap((atom, i) =>
+        slot === null || atom.path.includes(`${source}[${slot}]`) ? [i] : []);
+      const localSource = slot === null ? {medians:candidate.glyph.medians, bridges:candidate.bridges}
+        : componentBridgeTemplate(candidate, slot, slots);
+      if (!localSource || !references.every(ref => localSource.medians[ref.source]?.length >= 2))
+        throw Error('派生来源笔画不完整');
+      const template = {char:source, component:destination, sourceSlot:slot, slot:targetSlot,
+        references, medians:localSource.medians, bridges:localSource.bridges};
+      return {...template, sha256:hash(JSON.stringify([candidate.revision, template]))};
+    }
     const defaultRen = slot === 0 && targetSlot === 0 && component === '亻' ? confirmedLeftRen() : null;
     if (defaultRen) return defaultRen;
     const candidate = confirmedComponentSource(source);
@@ -138,18 +195,27 @@ export function createCandidates(ctx, {generate, canApprove}) {
         try {templates.push(componentFor(target, char, sourceSlot, slot));} catch {}
       }
     }
-    if (glyph?.type === 'derived_component') {
-      const source = confirmedComponentSource(glyph.source);
-      const references = glyph.strokes.flatMap((stroke, target) =>
-        stroke.feature === 'reference' ? [{target, source: stroke.index}] : []);
-      if (source && references.length && references.every(ref => source.glyph.medians[ref.source]?.length >= 2)) {
-        const template = {char: glyph.source, component: glyph.source, slot: null, sourceSlot: null,
-          references, medians: source.glyph.medians,
-          // A subset cannot safely inherit bridges shared with unreferenced strokes.
-          bridges: new Set(references.map(ref => ref.source)).size === source.glyph.medians.length ? source.bridges : []};
-        templates.push({...template, sha256: hash(JSON.stringify([source.revision, template]))});
+    for (const {component, slot} of positions) {
+      const model = catalog.models[component]?.glyph;
+      const related = [...(derivedChildren.get(component) || [])];
+      if (model?.type === 'derived_component') related.unshift(model.source);
+      for (const part of related) {
+        const sources = [...(occurrences.get(part) || [])];
+        if (catalog.characters[part]) sources.unshift({char:part, slot:null});
+        for (const source of sources) {
+          if (source.char === target || (slot !== null && source.slot !== null && slot !== source.slot)) continue;
+          if (!confirmedComponentSource(source.char)) continue;
+          try {templates.push(componentFor(target,source.char,source.slot,slot));} catch {}
+        }
       }
     }
+    function addSplice(source,whole,slot,reverse) {
+      const template=spliceTemplate(source,whole,slot,reverse);
+      if(template)templates.push(template);
+    }
+    if(glyph?.type==='spliced_component')
+      glyph.operandList.forEach((part,slot)=>addSplice(part,target,slot,false));
+    for(const parent of splicedParents.get(target)||[])addSplice(parent.char,parent.char,parent.slot,true);
     return templates;
   }
   function saveAutomatic(c) {

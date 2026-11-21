@@ -27,6 +27,33 @@ function isContactPair(a,b,minHeight,maxHeight,maxSlope,minWidth=0){
  return (a.corner||b.corner)&&dy>=minHeight&&dy<=maxHeight&&dx<=Math.max(minWidth,dy*maxSlope);
 }
 
+// Find the open frame within its own vertical band. A preceding stroke can
+// sit above the frame and must keep its own cuts.
+function applyStraightLeftFrame(input,bridges,entry,endpoints){
+ const [left,bottom,right,top]=bounds(endpoints.map(e=>e.point));
+ const width=right-left,height=top-bottom;
+ const corners=endpoints.filter(e=>e.corner&&e.point[0]<left+width*.42);
+ for(const a of corners)for(const b of corners){
+  if(a.index[0]!==b.index[0]||a.point[1]<=b.point[1]||!isContactPair(a,b,18,55,.6))continue;
+  const [x,y]=b.point;
+  const foldCuts=bridges.filter(cut=>cut.every(([px,py])=>px>x+width*.35&&Math.abs(py-y)<55)
+   &&Math.abs(cut[0][0]-cut[1][0])>2*Math.abs(cut[0][1]-cut[1][1]));
+  if(!foldCuts.length)continue;
+  const cut=[a.point,b.point];
+  const combined=[...bridges.filter(b=>!foldCuts.includes(b)&&bridgeKey(b)!==bridgeKey(cut)),cut];
+  const result=extractFrame(input,combined,entry.count);
+  if(!result)continue;
+  const oriented=result.medians.map(m=>m[0][1]>=m.at(-1)[1]?m:[...m].reverse());
+  const startsNear=([px,py])=>Math.abs(px-x)<width*.13&&Math.abs(py-y)<height*.12;
+  const descends=m=>m.at(-1)[1]<y-height*.22;
+  const leftWall=oriented.some(m=>startsNear(m[0])&&descends(m)&&m.every(([px])=>Math.abs(px-x)<width*.13));
+  const fold=oriented.some(m=>startsNear(m[0])&&descends(m)&&m.at(-1)[0]>x+width*.35&&
+   m.some(([px,py])=>px>x+width*.35&&Math.abs(py-y)<height*.1));
+  if(leftWall&&fold)return {bridges:combined,result,openFrame:true};
+ }
+ return null;
+}
+
 function applyOpenFrame(input,bridges,entry,endpoints){
  const [left,bottom,right,top]=bounds(endpoints.map(e=>e.point));
  const width=right-left,height=top-bottom;
@@ -36,7 +63,7 @@ function applyOpenFrame(input,bridges,entry,endpoints){
   const dx=a.point[0]-b.point[0];
   if(!a.corner||!b.corner||dx<0||dx>30||a.point[1]<=b.point[1]||!isContactPair(a,b,18,55,1))continue;
   const cut=[a.point,b.point];
-  const combined=[...kept,cut];
+  const combined=[...kept.filter(b=>bridgeKey(b)!==bridgeKey(cut)),cut];
   const result=extractFrame(input,combined,entry.count);
   if(!result)continue;
   const hook=result.medians.findIndex(m=>[m,[...m].reverse()].some(p=>
@@ -79,10 +106,12 @@ export function apply(input,bridges,entry){
  const seq=entry.sequence;
  const frameStart=seq.findIndex(([feature],i)=>feature==='竖'&&isHorizontalFold(seq[i+1]?.[0])&&
   seq.slice(i+2).some(([later])=>later==='横'));
- if(!open&&frameStart<0)return null;
+ const straightLeft=seq.some(([feature],i)=>feature==='竖'&&isHorizontalFold(seq[i+1]?.[0]));
+ if(!open&&!straightLeft&&frameStart<0)return null;
  // 允许笔数不符时尝试加桥，最终须正确
  const {endpoints}=endpointsFor(input);
  if(open)return applyOpenFrame(input,bridges,entry,endpoints);
+ if(frameStart<0)return applyStraightLeftFrame(input,bridges,entry,endpoints);
  const enclosures=findEnclosureBridges(endpoints,seq,frameStart);
  if(!enclosures)return null;
  const key=bridgeKey;

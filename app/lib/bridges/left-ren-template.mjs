@@ -105,7 +105,7 @@ function gridGroups(bridges) {
   return groups.values();
 }
 
-function mapGrid(bridges, points, scale, owners, pinned, acrossContours) {
+function mapGrid(bridges, points, scale, owners, pinned, acrossContours, tolerance = 0.06) {
   const corners = [...new Map(bridges.flat().map(point => [point.join(','), point])).values()];
   const edges = bridges.map(bridge => bridge.map(point => corners.findIndex(corner => corner.join(',') === point.join(','))));
   if (bridges.length !== 4 || corners.length !== 4 ||
@@ -114,7 +114,7 @@ function mapGrid(bridges, points, scale, owners, pinned, acrossContours) {
   // 四桥井字格的每个角点最多搜索八个邻近端点，控制搜索量。
   const choices = corners.map(corner => (pinned.has(corner.join(',')) ? [pinned.get(corner.join(','))] : points)
     .map(point => ({point, cost: distance(corner, point)}))
-    .filter(({cost}) => cost <= scale * 0.06).sort((a, b) => a.cost - b.cost).slice(0, 8));
+    .filter(({cost}) => cost <= scale * tolerance).sort((a, b) => a.cost - b.cost).slice(0, 8));
   let best = Infinity, second = Infinity, mapping;
   const visit = (assigned, score) => {
     if (score >= second) return;
@@ -149,6 +149,19 @@ function mapGrid(bridges, points, scale, owners, pinned, acrossContours) {
   visit([], 0);
   if (!mapping || second - best < scale * 0.005) throw Error('Uncertain grid corners');
   return edges.map(edge => edge.map(i => mapping[i]));
+}
+
+export function mapComponentGrids(input, projected) {
+  const {endpoints} = endpointsFor(input);
+  const points = [...new Map(endpoints.filter(e=>e.corner).map(e=>[e.point.join(','),e.point])).values()];
+  const box = bounds(endpoints.map(e=>e.point));
+  const scale = Math.hypot(box[2]-box[0],box[3]-box[1]);
+  const owners = contourOwners(input);
+  return [...gridGroups(projected)].flatMap(indices=>{
+    try {
+      return mapGrid(indices.map(i=>projected[i]),points,scale,owners,new Map(),indices.map(()=>false),0.11)??[];
+    } catch {return [];}
+  });
 }
 
 export function applyComponentBridge(input, bridges, template, result) {
