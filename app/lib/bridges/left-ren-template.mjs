@@ -76,7 +76,8 @@ export function componentBridgeTemplate(source, slot = 0, slots) {
   const acrossContours = bridges.map(([a, b]) => owners.get(a.join(',')) !== owners.get(b.join(',')));
   const cornerKeys = new Set(contour.endpoints.filter(e=>e.corner).map(e=>e.point.join(',')));
   const cornerPairs = bridges.map(bridge => bridge.map(point => cornerKeys.has(point.join(','))));
-  return {box: contour.box, bridges, medians, cornerPairs, ...(acrossContours.some(Boolean) && {acrossContours})};
+  const hookCrossing=slots?.length===2&&source.sequence?.[slots[0]]?.[0]==='横折钩'&&source.sequence?.[slots[1]]?.[0]==='撇';
+  return {box: contour.box, bridges, medians, cornerPairs, ...(hookCrossing && {hookCrossing}), ...(acrossContours.some(Boolean) && {acrossContours})};
 }
 
 export const leftRenTemplate = componentBridgeTemplate;
@@ -164,6 +165,27 @@ export function mapComponentGrids(input, projected) {
   });
 }
 
+// A single vertical cut can leave the horizontal head of a hook attached to
+// the falling stroke. Two parallel top/bottom edges on each side identify
+// the four walls of the crossing in the target outline.
+function completeHookCrossing(contour,mapped){
+  if(mapped.length!==1)return mapped;
+  const [bottom,top]=[...mapped[0]].sort((a,b)=>a[1]-b[1]);
+  const height=top[1]-bottom[1];
+  if(height<=0||Math.abs(top[0]-bottom[0])>height/2)return mapped;
+  const rails=tool.svg.convertSVGPathToPaths(contour.input.path).flat()
+    .filter(s=>!s.control&&Math.abs(s.start[1]-s.end[1])<1&&Math.abs(s.start[0]-s.end[0])>=height)
+    .map(s=>[s.start,s.end].sort((a,b)=>a[0]-b[0]));
+  function opposite(point){
+    if(!rails.some(([left])=>distance(left,point)<1))return [];
+    return rails.map(([,right])=>right).filter(p=>Math.abs(p[1]-point[1])<1&&
+      point[0]-p[0]>=height/2&&point[0]-p[0]<=height*4);
+  }
+  const lows=opposite(bottom),highs=opposite(top);
+  if(lows.length!==1||highs.length!==1||Math.abs(lows[0][0]-highs[0][0])>height/2)return mapped;
+  return [...mapped,[highs[0],lows[0]],[bottom,lows[0]],[top,highs[0]]];
+}
+
 export function applyComponentBridge(input, bridges, template, result) {
   try {
     const contour = transferContour(input, template.slot === null ? null : template.slot ?? 0);
@@ -187,7 +209,7 @@ export function applyComponentBridge(input, bridges, template, result) {
         }
       }
     }
-    const mapped = fitted.map(([start, end], index) => {
+    const projectedCuts = fitted.map(([start, end], index) => {
       if (gridBridges.has(index)) return gridBridges.get(index);
       const nearby = point => (mappedPoints.has(point.join(',')) ? [mappedPoints.get(point.join(','))] : uniquePoints)
         .map(candidate => ({point: candidate, distance: distance(candidate, point)}))
@@ -216,6 +238,7 @@ export function applyComponentBridge(input, bridges, template, result) {
       mappedPoints.set(end.join(','), pairs[0].bridge[1]);
       return pairs[0].bridge;
     });
+    const mapped=template.hookCrossing?completeHookCrossing(contour,projectedCuts):projectedCuts;
     validateBridges(mapped, endpoints);
     const local = splitComponent(contour, mapped, template.medians.length);
     if (!local) return null;

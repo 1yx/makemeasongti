@@ -73,3 +73,14 @@ const [wall,fold]=top.glyph.medians.slice(4,6);
 assert.ok(wall.every(([x])=>x<520)&&wall[0][1]>580&&wall.at(-1)[1]<180);
 assert.ok(fold[0][0]<580&&fold.some(([x,y])=>x>820&&y>550)&&fold.at(-1)[1]<180);
 console.log('PASS: 页 → 顶 retains detached strokes and the full fold');
+
+confirm(read(ctx.files('劝','auto')));
+const checkedLi=read(ctx.files('勒','auto'));
+const liTemplate=candidates.componentFor('勒','劝',1);
+const li=await build('勒',[liTemplate]);
+for(const slot of [9,10]){
+ // Pixel patches in the approved whole glyph are applied after bridge extraction.
+ assert.equal(li.glyph.strokes[slot],checkedLi.raw[checkedLi.order[slot]]);
+ assert.equal(JSON.stringify(li.glyph.medians[slot]),JSON.stringify(checkedLi.glyph.medians[slot]));
+}
+console.log('PASS: 劝 → 勒 transfers both crossing strokes and their ordered medians');
