@@ -56,6 +56,14 @@ const automaticJi = generate(input('圾'),catalog.characters['圾'],catalog.mode
 assert.equal(automaticJi.component_template?.component,'及');
 assert.deepEqual(automaticJi.reasons,[]);
 assert.deepEqual(JSON.parse(JSON.stringify(automaticJi.glyph)),JSON.parse(JSON.stringify(rub.glyph)));
+const loadHorse=generate(input('驮'),catalog.characters['驮'],catalog.models,null,null,
+ {...read('vendor/makemeahanzi-medians/驮.json'),sha256:'test'});
+assert.deepEqual(loadHorse.reasons,[]);
+assert.equal(loadHorse.raw.length,6);
+const [horseFold,horseHook,horseLift]=loadHorse.glyph.medians;
+assert.ok(horseFold[0][0]<100&&horseFold.some(([x,y])=>x>330&&y>740)&&horseFold.at(-1)[1]<450);
+assert.ok(horseHook[0][1]>620&&horseHook.some(([x,y])=>x>375&&y>350)&&horseHook.at(-1)[1]<50);
+assert.ok(horseLift[0][0]<100&&horseLift.at(-1)[0]>280&&horseLift.at(-1)[1]>horseLift[0][1]);
 const hanInput = input('汗');
 const plough=generate(input('耕'),catalog.characters['耕'],catalog.models,null,null,
  {...read('vendor/makemeahanzi-medians/耕.json'),sha256:'test'});

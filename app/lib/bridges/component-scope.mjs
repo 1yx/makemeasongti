@@ -13,7 +13,7 @@ export function componentScope(input, outer, opposite) {
     if (path === outer.path) return true;
     const points = endpointsFor({path}).endpoints.map(e => e.point);
     return points.length > 0 && points.every(point => tool.svg.polygonContainsPoint(polygon, point) ||
-      point[0]>=outer.box[0]&&point[0]<=outer.box[2]&&point[1]>=outer.box[1]&&point[1]<=outer.box[3]);
+      point[0]>=outer.box[0]-(outer.box[0]<opposite.box[0]?32:0)&&point[0]<=outer.box[2]+(outer.box[2]>opposite.box[2]?32:0)&&point[1]>=outer.box[1]&&point[1]<=outer.box[3]);
   });
   return {...outer, input: {...input, contours, path: contours.map(path => path.replace(/\s+Z$/, '')).join(' ') + ' Z'}};
 }

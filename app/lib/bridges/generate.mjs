@@ -22,7 +22,7 @@ function refineTemplates(input,bridges,entry,result,guide){
  if(junction)return {bridges:junction.bridges,result:{...junction.result,bridges:junction.bridges}};
  const grid=gridTemplate.apply(input,bridges,entry,result,guide);
  if(grid){bridges=grid.bridges;result=grid.result;}
- const enclosure=enclosureTemplate.apply(input,bridges,entry,result);
+ const enclosure=enclosureTemplate.apply(input,bridges,entry);
  if(enclosure){bridges=enclosure.bridges;result=enclosure.result;}
  const wall=wallSeparator.apply(input,bridges,entry,result,enclosure?.enclosureBridges);
  if(wall){bridges=wall.bridges;result=wall.result;}
@@ -71,6 +71,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  }
  const layout=models[input.char]?.glyph;
  if(!draft&&layout?.operator==='⿰'&&atoms){
+  const needsLocalRecovery=result.log.some(l=>l.cls==='error');
   const outers=[outerContour(input,0),outerContour(input,1)];
   const scopes=outers.map((outer,slot)=>componentScope(input,outer,outers[1-slot]));
   const overlap=scopes[0]&&scopes[1]&&scopes[0].input.contours.some(path=>scopes[1].input.contours.includes(path));
@@ -79,8 +80,14 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    const slots=atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${slot}]`)?[i]:[]);
    if(!scope||!slots.length)continue;
    const refined=refineScope(input,scope,bridges,slots.map(i=>entry.sequence[i]),slots.map(i=>guide[i]),
-     (local,localBridges,localEntry,localResult,localGuide)=>
-      refineTemplates(local,localBridges,localEntry,localResult,localGuide).result);
+     (local,localBridges,localEntry,localResult,localGuide)=>{
+      const refined=refineTemplates(local,localBridges,localEntry,localResult,localGuide).result;
+      if(refined.raw.length===localEntry.count&&refined.medians.every(Boolean)&&!refined.log.some(l=>l.cls==='error'))return refined;
+      if(!needsLocalRecovery)return refined;
+      const localReference=reference?.medians.length===entry.count?{medians:slots.map(i=>reference.medians[i])}:null;
+      const repaired=recoverBridge(local,localBridges,localReference,localEntry.count,localResult.preserve_bridges,localReference?null:localGuide);
+      return repaired?.resolved?{...extract(local,repaired.bridges),bridges:repaired.bridges}:refined;
+     });
    if(refined){
     bridges=refined.bridges;preserve_bridges=refined.preserve_bridges;result=refined;
     recovery=null;search=null;

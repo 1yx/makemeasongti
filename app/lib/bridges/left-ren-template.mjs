@@ -16,7 +16,14 @@ export function outerContour(input, slot) {
   });
   const edge = slot === 0 ? 0 : 2;
   contours.sort((a, b) => slot === 0 ? a.box[edge] - b.box[edge] : b.box[edge] - a.box[edge]);
-  const first = contours[0], opposite = slot === 0 ? 2 : 0;
+  const extreme = contours[0], opposite = slot === 0 ? 2 : 0;
+  if (!extreme) return null;
+  // The outermost contour can be a detached stroke protruding sideways.
+  const span = box => box[3] - box[1];
+  const first = contours.filter(({box}) => box[0] <= extreme.box[2] && box[2] >= extreme.box[0] &&
+    (slot === 0 ? box[2] >= extreme.box[2] : box[0] <= extreme.box[0]) &&
+    Math.abs(box[edge] - extreme.box[edge]) <= 32)
+    .sort((a,b) => span(b.box) - span(a.box))[0];
   return first && contours.slice(1).some(c => slot === 0 ? c.box[opposite] > first.box[opposite] : c.box[opposite] < first.box[opposite])
     ? first : null;
 }
