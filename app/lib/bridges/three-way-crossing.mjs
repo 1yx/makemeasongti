@@ -3,11 +3,12 @@ import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {bridgeKey, cloudCost} from './shared.mjs';
 import * as gridTemplate from './grid-template.mjs';
 
-// 横、竖/竖钩、撇，其后可选捺；前方还可有同一竖贯穿的其他横画。
+// 横、竖/竖钩、撇，其后可选捺。前方允许已单独切分的笔画，如禾的平撇。
 // 其他交叉形态继续走原有模板。
 export function applyThreeWayCrossing(input, bridges, entry, guide) {
   const features=entry.sequence.map(([feature])=>feature);
-  const offset=features.findIndex(feature=>feature!=='横')-1;
+  const offset=features.findIndex((feature,i)=>feature==='横'&&
+    ['竖','竖钩'].includes(features[i+1])&&features[i+2]==='撇');
   if(offset<0)return null;
   const [h, v, p, n] = features.slice(offset);
   if (h !== '横' || !['竖', '竖钩'].includes(v) || p !== '撇' ||
