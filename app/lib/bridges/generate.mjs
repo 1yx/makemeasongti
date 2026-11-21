@@ -305,17 +305,43 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   if(draft.order&&draft.reversed){const i=reasons.indexOf('uncertain_stroke_correspondence');if(i>=0)reasons.splice(i,1);}
  }
  if(!recovery&&reference?.medians.length===n&&result.medians.every(Boolean)){
-  // 提取中线覆盖不足的笔画（如 L 形折笔的薄横头未被追踪）改用参考中线，逐笔动画才能按实际笔迹揭示。
+  // 提取中线覆盖不足的笔画（如 L 形折笔的薄横头未被追踪）改用参考中线，并沿垂直方向贴附到区域轮廓，
+  // 消除参考字体与文津形状差异带来的偏移，逐笔动画才能按实际笔迹揭示。
   const target=bounds(tool.svg.convertSVGPathToPaths(input.path).flat().flatMap(s=>[s.start,s.end]));
   const referenceGuide=reference.medians.map(m=>resample(fit(m,bounds(reference.medians.flat()),target)));
   const cost=referenceGuide.map(a=>result.medians.map(b=>cloudCost(a,resample(b))));
   const extentOf=points=>{const b=bounds(points);return (b[2]-b[0])*(b[3]-b[1]);};
+  const outlineSegments=path=>tool.svg.convertSVGPathToPaths(path)
+   .map(p=>tool.svg.getPolygonApproximation(p,8)).flat().flatMap((poly,k,arr)=>k?[[arr[k-1],poly]]:[]);
+  const snapToOutline=(points,segments)=>points.map((pt,i)=>{
+   const prev=points[Math.max(0,i-1)],next=points[Math.min(points.length-1,i+1)];
+   let tx=next[0]-prev[0],ty=next[1]-prev[1];const norm=Math.hypot(tx,ty)||1;tx/=norm;ty/=norm;
+   const px=-ty,py=tx,R=160;
+   const distance=side=>{
+    let best=Infinity;
+    for(const [a,b] of segments){
+     const ex=b[0]-a[0],ey=b[1]-a[1],den=px*ey-py*ex;
+     if(Math.abs(den)<1e-9)continue;
+     const t=((a[0]-pt[0])*ey-(a[1]-pt[1])*ex)/den;
+     if(t*side<=0||Math.abs(t)>R)continue;
+     const u=((a[0]-pt[0])*py-(a[1]-pt[1])*px)/den;
+     if(u<0||u>1)continue;
+     if(Math.abs(t)<best)best=Math.abs(t);
+    }
+    return best===Infinity?null:best;
+   };
+   const dPos=distance(1),dNeg=distance(-1);
+   if(dPos==null||dNeg==null)return [...pt];
+   const shift=Math.max(-40,Math.min(40,(dPos-dNeg)/2));
+   return [pt[0]+px*shift,pt[1]+py*shift];
+  });
   for(let i=0;i<n;i++){
    const j=order[i];
    if(cost[i][j]>192)continue;
    const regionExtent=extentOf(tool.svg.convertSVGPathToPaths(result.raw[j]).flat().flatMap(s=>[s.start,s.end]));
    if(regionExtent>8*extentOf(result.medians[j])){
-    result.medians[j]=referenceGuide[i].map(p=>[...p]);
+    const segments=outlineSegments(result.raw[j]);
+    result.medians[j]=snapToOutline(snapToOutline(referenceGuide[i],segments),segments);
     reversed[j]=false;
    }
   }
