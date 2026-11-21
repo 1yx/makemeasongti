@@ -13,6 +13,7 @@ import {createContext} from './context.mjs';
 import {createCandidates} from './candidates.mjs';
 import {applyThreeWayCrossing} from '../lib/bridges/three-way-crossing.mjs';
 import {createBridgeStore} from './bridge-store.mjs';
+import {createTransferSample,sampleChars} from './transfer-sample.mjs';
 import {createStatusIndex} from './status-index.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -22,6 +23,7 @@ const hash = s => crypto.createHash('sha256').update(s).digest('hex');
 
 const ctx = createContext(root, dir);
 const cand = createCandidates(ctx, {generate, canApprove});
+const transferSample = createTransferSample(ctx,cand);
 const bridge = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
 const index = createStatusIndex(ctx, {stored: cand.stored, summary: cand.summary, confirmedLeftRen: cand.confirmedLeftRen, canApprove});
 
@@ -72,6 +74,7 @@ const server = http.createServer(async (req, res) => {
       if (target.startsWith(root) && fs.existsSync(target) && fs.statSync(target).isFile() && !target.includes('..')) {serveFile(res, target); return;}
       send(res, {error: 'Not found'}, 404); return;
     }
+    if (url.pathname === '/api/transfer-sample') {send(res,await transferSample.list(url.searchParams.get('round'))); return;}
     if (url.pathname === '/api/catalog') {
       const q = url.searchParams.get('q') || '', component = url.searchParams.get('component') || '', filter = url.searchParams.get('status') || '', batch = url.searchParams.get('batch') || '';
       if (batch && batch !== 'bi31') throw Error('未知回归组');
@@ -80,12 +83,7 @@ const server = http.createServer(async (req, res) => {
       const slot = url.searchParams.get('slot');
       const sampleQueue = operator === '⿰' && slot === null && !component;
       const positional = !sampleQueue && (operator !== null || slot !== null);
-      const samples = sampleQueue ? fs.readFileSync(path.join(root, 'GLYPHS.md'), 'utf8')
-        .split('## 左右结构前 50 个部件组')[1]?.split(/\n## /)[0]
-        .split(/\r?\n/).filter(line => /^\| \d+ \|/.test(line))
-        .map(line => line.split('|').at(-2).trim()) : null;
-      if (sampleQueue && (samples?.length !== 50 || new Set(samples).size !== 50 ||
-          samples.some(char => !catalog.characters[char]?.tier))) throw Error('GLYPHS.md 的左右结构样本清单无效');
+      const samples = sampleQueue ? sampleChars(url.searchParams.get('round')) : null;
       if (positional && (!component || !operator || slot === null || !/^\d+$/.test(slot))) throw Error('部件位置参数无效');
       const matchesComponent = e => {
         if (!positional) return !component || e.components.includes(component);
@@ -153,6 +151,7 @@ const server = http.createServer(async (req, res) => {
     for await (const chunk of req) {size += chunk.length; if (size > 16 * 1024 * 1024) throw Error('请求过大'); chunks.push(chunk);}
     const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
 
+    if (url.pathname === '/api/transfer-sample') {send(res,transferSample.save(body)); return;}
     if (url.pathname === '/api/generate') {
       const e = cand.entry(body.char), char = e.char, saved = cand.stored(char);
       if (cand.accepted(saved) && (body.componentSource !== undefined || body.force !== true)) {send(res, {...saved, accepted: true}); return;}

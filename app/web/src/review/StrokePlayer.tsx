@@ -8,12 +8,13 @@ interface Props {
   onAutoRepair?: () => void;
   onForceRegenerate?: () => void;
   title?: string;
+  componentOnly?: boolean;
 }
 
 // 逐笔动画：与修桥区左画布一致的循环播放（600ms／笔），
 // 收尾停顿 900ms 展示完整字形与差异图层；每完成一轮回调 onPlayed(true)
 // 作为人工验收的“完整播放”依据（替代原手动播放/勾选流程）。
-export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepair, onForceRegenerate, title}: Props) {
+export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepair, onForceRegenerate, title, componentOnly}: Props) {
   const [phase, setPhase] = useState(1);
   const [showDifference, setShowDifference] = useState(true);
   const [showMedians, setShowMedians] = useState(true);
@@ -46,7 +47,7 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
   });
 
   useEffect(() => {
-    if (!candidate || !showDifference) return;
+    if (!candidate || !showDifference || componentOnly) return;
     let cancelled = false;
     (async () => {
       const {rasterize} = await import('@scripts/technical-validation/geometry');
@@ -66,7 +67,7 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
       if (!cancelled) setDifference({exact: exact.toDataURL(), enlarged: enlarged.toDataURL()});
     })();
     return () => {cancelled = true;};
-  }, [candidate?.revision, showDifference]);
+  }, [candidate?.revision, showDifference, componentOnly]);
 
   const body = useMemo(() => {
     const c = candidate;
@@ -100,6 +101,7 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
     <svg className="glyph" viewBox="0 0 1024 1024" aria-label="逐笔动画"
          dangerouslySetInnerHTML={{__html: (mediansReady ? body : (candidate ? `<g transform="translate(0 900) scale(1 -1)"><path fill="#eee" d="${esc(candidate.path || '')}"/></g>` : '')) + titleTag}}/>
     <label><input type="checkbox" checked={showMedians} onChange={e => setShowMedians(e.target.checked)}/>显示中线与方向</label>
+    {!componentOnly && <>
     <label><input type="checkbox" checked={showDifference} onChange={e => setShowDifference(e.target.checked)}/>显示合成差异：粉红为缺失，青蓝为溢出</label>
     <label><input type="checkbox" checked={enlarge} onChange={e => setEnlarge(e.target.checked)}/>放大差异标记（5×5）</label>
     <button disabled={disabled || !candidate?.geometry || ['stale', 'failed'].includes(candidate.status)
@@ -107,5 +109,6 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
       || !(candidate.geometry.missing_px || candidate.geometry.overflow_px || candidate.geometry.fragmented_strokes.length) || !candidate.bridges.length}
             onClick={onAutoRepair}>抹平合成差异</button>
     <button disabled={disabled || !candidate} onClick={onForceRegenerate} title="丢弃当前候选，用最新算法强制重新生成并检查">强制重新生成</button>
+    </>}
   </>;
 }
