@@ -133,16 +133,18 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     if (!chars.length) return;
     setProgress({done: 0, total: chars.length});
     let failures = 0;
+    const failed: string[] = [];
     for (const [i, ch] of chars.entries()) {
       try {
         const c = await api<Candidate>('/api/generate', {char: ch});
         if (!c.accepted) await check(c);
-      } catch { failures++; }
+      } catch (e: any) { failures++; failed.push(`${ch}：${e.message || e}`); }
       setProgress({done: i + 1, total: chars.length});
       setMessage(`${label}：已处理 ${i + 1} / ${chars.length} 字`);
     }
     await list(); await char && load(char);
-    setMessage(`${label}已处理 ${chars.length} 字，生成失败 ${failures} 字；合格结果已落盘；异常继续人工审查。`);
+    const detail = failed.length ? `失败明细：${failed.join('；')}。` : '';
+    setMessage(`${label}已处理 ${chars.length} 字，生成失败 ${failures} 字；${detail}合格结果已落盘；异常继续人工审查。`);
   }, [list, load, check, char]);
 
   const forceRegenerate = async () => {
@@ -152,6 +154,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
   };
 
   const autoKey = useRef('');
+  const checkKey = useRef('');
   // 翻页／筛选后自动生成本页需要重建的候选（算法更新后 stale、失败重试、未生成）
   useEffect(() => {
     if (initializing || pendingReads || position?.operator === '⿰' || !rows.length) return;
@@ -408,6 +411,19 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
       task(() => generate(char, true));
     }
   }, [candidate?.status, char, busy, initializing, pendingReads]);
+
+  // 停在 awaiting_geometry 的当前字自动补一次浏览器端几何检查；失败原因直接显示，同一版本只试一次。
+  useEffect(() => {
+    if (candidate?.status !== 'awaiting_geometry' || !char || busy || initializing || pendingReads) return;
+    const key = `${char}|${candidate.revision}`;
+    if (checkKey.current === key) return;
+    checkKey.current = key;
+    void task(async () => {
+      const checked = await check(candidate);
+      await load(char);
+      setMessage(`已补齐「${char}」几何检查：缺失 ${checked.geometry?.missing_px ?? '?'}／溢出 ${checked.geometry?.overflow_px ?? '?'} 像素。`);
+    });
+  }, [candidate, char, busy, initializing, pendingReads]);
 
   const structure = char ? models[char]?.glyph : null;
   const structureNames = {'⿰': '左右结构', '⿱': '上下结构', '⿲': '左中右结构', '⿳': '上中下结构'};
