@@ -63,13 +63,52 @@ function regionIndices(local, whole) {
   return indices.every(i => i >= 0) && new Set(indices).size === indices.length ? indices : null;
 }
 
+function reviewedScope(source, slots) {
+  if (!source.contours?.length) return null;
+  const selected = new Set(slots.map(slot => source.order[slot]));
+  const sides = new Map();
+  const segmentKey = s => bridgeKey([s.start, s.end]) + '/' + (s.control ?? '');
+  for (const [index, path] of source.raw.entries()) {
+    for (const segment of tool.svg.convertSVGPathToPaths(path).flat()) {
+      const key = segmentKey(segment);
+      sides.set(key, (sides.get(key) ?? 0) | (selected.has(index) ? 1 : 2));
+    }
+  }
+
+  // Cut only the seams shared by the two components, leaving internal cuts for replay.
+  const seams = source.bridges.filter(b => sides.get(bridgeKey(b) + '/') === 3);
+  const split = seams.length ? tool.stroke_extractor.getStrokes(source.path, seams) : null;
+  if (split?.log.some(entry => entry.cls === 'error')) return null;
+  const contours = [];
+  for (const path of split?.strokes ?? source.contours) {
+    // A shared seam supplies no evidence for either side.
+    const membership = tool.svg.convertSVGPathToPaths(path).flat().reduce((mask, segment) => {
+      const side = sides.get(segmentKey(segment));
+      return side === 3 ? mask : mask | (side ?? 0);
+    }, 0);
+    if (membership !== 1 && membership !== 2) return null;
+    if (membership === 1) contours.push(path);
+  }
+  if (!contours.length) return null;
+  const input = {...source, contours, path: contours.map(p => p.replace(/\s+Z$/, '')).join(' ') + ' Z'};
+  const {endpoints} = endpointsFor(input);
+  return {input, endpoints, box: bounds(endpoints.map(e => e.point)), seams};
+}
+
 export function componentBridgeTemplate(source, slot = 0, slots) {
-  const contour = transferContour(source, slot);
-  if (!contour) return null;
-  const bridges = source.bridges.filter(bridge => belongs(bridge, contour).every(Boolean));
-  const local = splitComponent(contour, bridges, slots?.length);
-  const indices = local && regionIndices(local, source);
-  if (!indices || (slots && slots.some(slot => !indices.includes(source.order[slot])))) return null;
+  function replay(contour) {
+    if (!contour) return null;
+    const seams = new Set(contour.seams?.map(bridgeKey));
+    const bridges = source.bridges.filter(b => !seams.has(bridgeKey(b)) && belongs(b, contour).every(Boolean));
+    const local = splitComponent(contour, bridges, slots?.length);
+    const indices = local && regionIndices(local, source);
+    if (!indices || slots?.some(i => !indices.includes(source.order[i]))) return null;
+    return {contour, bridges, indices};
+  }
+  let verified = replay(transferContour(source, slot));
+  if (!verified && slot !== null && slots?.length) verified = replay(reviewedScope(source, slots));
+  if (!verified) return null;
+  const {contour, bridges, indices} = verified;
   const medians = source.order.flatMap((region, slot) => indices.includes(region) ? [source.glyph.medians[slot]] : []);
   if (medians.length !== indices.length || medians.some(m => m?.length < 2 || !m)) return null;
   const owners = contourOwners(contour.input);
