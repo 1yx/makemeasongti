@@ -13,6 +13,7 @@ interface BridgeState {
   bridges: number[][][]; preserve_bridges: number[][][]; endpoints: {point: number[]; corner: boolean}[];
   order: number[]; reversed: boolean[]; automatic_bridges: number[][][];
   auto_recovery: boolean; cap_precision: string; cut_style: string;
+  bridgeJunctions?: {point: number[]}[];
   geometry?: any; log?: {message: string}[]; reference?: any;
 }
 
@@ -22,6 +23,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
   const [state, setState] = useState<BridgeState | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [endpoint, setEndpoint] = useState<number[] | null>(null);
+  const [constructing, setConstructing] = useState<number[][] | null>(null);
   const [history_, setHistory] = useState<any[]>([]);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
@@ -94,14 +96,51 @@ export default function BridgeEditor({char, onSaved}: Props) {
     });
   };
 
-  const activate = (target: HTMLElement) => {
+  const activate = (target: HTMLElement, event?: React.MouseEvent) => {
     if (busy || !state) return;
+    const pointEl = target.closest('[data-point]') as HTMLElement | null;
+    let p = pointEl?.dataset.point?.split(',').map(Number) ?? null;
+    // Endpoints can overlap visually. Resolve a pointer hit by its distance
+    // in SVG coordinates, including zoom and the flipped glyph axis.
+    if (event && (constructing || pointEl)) {
+      const svg = event.currentTarget as unknown as SVGSVGElement;
+      const transform = svg.getScreenCTM();
+      if (transform) {
+        const {x,y} = new DOMPoint(event.clientX,event.clientY).matrixTransform(transform.inverse());
+        let nearest = 30;
+        for (const e of points) {
+          const distance = Math.hypot(e.point[0]-x,e.point[1]-(900-y));
+          if (distance < nearest) { nearest = distance; p = e.point; }
+        }
+      }
+    }
+    if (constructing) {
+      if (!p) return;
+      if (constructing.some(q => q.join(',') === p!.join(','))) return;
+      const next = [...constructing, p];
+      if (next.length < 4) { setConstructing(next); return; }
+      const [a1, a2, b1, b2] = next;
+      const d1 = [a2[0] - a1[0], a2[1] - a1[1]], d2 = [b2[0] - b1[0], b2[1] - b1[1]];
+      const den = d1[0] * d2[1] - d1[1] * d2[0];
+      if (!den) { setStatus('两条构造线平行，无交点'); setConstructing(null); return; }
+      const t = ((b1[0] - a1[0]) * d2[1] - (b1[1] - a1[1]) * d2[0]) / den;
+      const cross = [a1[0] + t * d1[0], a1[1] + t * d1[1]];
+      setConstructing(null);
+      task(async () => {
+        const s = await api<BridgeState>('/api/edit', {id: state.id, action: 'add_endpoint', point: cross, lines: next,
+          bridges: state.bridges, preserve_bridges: state.preserve_bridges, cap_precision: state.cap_precision,
+          cut_style: state.cut_style, auto_recovery: state.auto_recovery, order: state.order, reversed: state.reversed});
+        setState(s);
+        setSaved('已在交点处新增端点');
+      });
+      return;
+    }
     const bridge = target.closest('[data-bridge]') as HTMLElement | null;
-    const point = target.closest('[data-point]') as HTMLElement | null;
-    if (bridge) {
+    const point = p;
+    if (bridge && !pointEl) {
       task(() => edit({action: 'remove_bridge', bridges: state.bridges.filter((_, i) => i !== Number(bridge.dataset.bridge)), order: undefined, reversed: undefined}));
     } else if (point) {
-      const p = point.dataset.point!.split(',').map(Number);
+      const p = point;
       if (!endpoint) { setEndpoint(p); return; }
       if (endpoint.join(',') === p.join(',')) { setEndpoint(null); return; }
       const a = endpoint;
@@ -181,10 +220,22 @@ export default function BridgeEditor({char, onSaved}: Props) {
   const duration = Math.max(1, state.order.length) * 600;
   const inkP = ((inkProgress - inkAnchor.current) % duration) / duration;
   const bridgesSvg = `<g transform="translate(0 900) scale(1 -1)">`
+    + (constructing || []).map((p, i) => {
+      // 已选构造点连成线并延伸到画布边缘
+      if (i % 2) return '';
+      const a = constructing![i], b = constructing![i + 1];
+      if (!b) return `<circle cx="${a[0]}" cy="${a[1]}" r="14" fill="#0a0"/>`;
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const far = 2000 / (Math.hypot(dx, dy) || 1);
+      return `<line x1="${a[0] - dx * far}" y1="${a[1] - dy * far}" x2="${a[0] + dx * far}" y2="${a[1] + dy * far}" stroke="#0a0" stroke-width="5" stroke-dasharray="14 10"/>`;
+    }).join('')
     + state.bridges.map((b, i) =>
       `<line data-bridge="${i}" x1="${b[0][0]}" y1="${b[0][1]}" x2="${b[1][0]}" y2="${b[1][1]}" stroke="transparent" stroke-width="22"/>` +
       `<line data-bridge="${i}" x1="${b[0][0]}" y1="${b[0][1]}" x2="${b[1][0]}" y2="${b[1][1]}" stroke="#e22" stroke-width="4"/>`).join('')
-    + points.map((e, pi) => `<circle data-point="${e.point.join(',')}" cx="${e.point[0]}" cy="${e.point[1]}" r="22" fill="${e.point.join(',') === activeKey ? '#8623be' : e.corner ? '#e22' : '#555'}" fill-opacity="${e.point.join(',') === activeKey ? 0.6 : 0.3}" stroke="${e.point.join(',') === activeKey ? '#8623be' : e.corner ? '#e22' : '#555'}" stroke-width="3"/><text transform="translate(${e.point[0]},${e.point[1]}) scale(1,-1)" font-size="22" text-anchor="middle" dominant-baseline="central" pointer-events="none" fill="${e.point.join(',') === activeKey ? '#fff' : '#222'}" font-weight="700"${pi >= 36 ? ' font-size="18"' : ''}>${pi.toString(36).toUpperCase()}</text>`).join('')
+    + points.map((e, pi) => {
+      const junction = state.bridgeJunctions?.some(({point}) => point.join(',') === e.point.join(','));
+      return `<circle data-point="${e.point.join(',')}" cx="${e.point[0]}" cy="${e.point[1]}" r="${junction ? 6 : 22}" fill="${e.point.join(',') === activeKey ? '#8623be' : e.corner ? '#e22' : '#555'}" fill-opacity="${e.point.join(',') === activeKey ? 0.6 : 0.3}" stroke="${e.point.join(',') === activeKey ? '#8623be' : e.corner ? '#e22' : '#555'}" stroke-width="3"/><text transform="translate(${e.point[0] - (junction ? 20 : 0)},${e.point[1] + (junction ? 20 : 0)}) scale(1,-1)" font-size="22" text-anchor="middle" dominant-baseline="central" pointer-events="none" fill="${e.point.join(',') === activeKey ? '#fff' : '#222'}" font-weight="700"${pi >= 36 ? ' font-size="18"' : ''}>${pi.toString(36).toUpperCase()}</text>`;
+    }).join('')
     + `</g>`;
 
   const missingMedians = state.medians.map((m, i) => m ? null : i + 1).filter(Boolean);
@@ -199,15 +250,19 @@ export default function BridgeEditor({char, onSaved}: Props) {
       <h3>切分桥 · {state.char}</h3>
       <div className="bridge-scroll">
         <svg viewBox="0 0 1024 1024" style={{width: `${zoom * 100}%`}} aria-label="切分桥编辑区"
-             onClick={e => activate(e.target as HTMLElement)}>
+             onClick={e => activate(e.target as HTMLElement, e)}>
           <g transform="translate(0 900) scale(1 -1)" pointerEvents="none"
              dangerouslySetInnerHTML={{__html: strokesInner(inkP, false, true)}}/>
           <BridgeHitLayer markup={bridgesSvg}/>
         </svg>
       </div>
-      <label>放大 <input type="range" min={1} max={3} step={0.5} value={zoom}
+      <label>放大 <input type="range" min={1} max={6} step={0.5} value={zoom}
                           onInput={e => setZoom(Number((e.target as HTMLInputElement).value))}/></label>
       <label><input type="checkbox" checked={showAllPoints} onChange={e => setShowAllPoints(e.target.checked)}/>显示所有端点</label>
+      <button onClick={() => { setConstructing(constructing ? null : []); setEndpoint(null); }}
+              style={constructing ? {background: '#dfd', borderColor: '#0a0'} : undefined}>
+        {constructing ? `取消构造（已选 ${(constructing).length}/4 点）` : '新增端点'}
+      </button>
       <button onClick={() => setEndpoint(null)} disabled={!endpoint}>取消选点</button>
       <button onClick={undo} disabled={busy || !history_.length}>撤销加桥</button>
     </section>

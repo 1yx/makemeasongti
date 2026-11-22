@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {generate} from '../lib/production-core.mjs';
 import {canApprove} from '../lib/review-policy.mjs';
 import {applyPixelPatches} from '../../scripts/technical-validation/pixel-patches.mjs';
-import {extract, endpointsFor, validateBridges, mergePieces, crossingBridge} from '../lib/bridge-core.mjs';
+import {extract, endpointsFor, validateBridges, mergePieces, crossingBridge, splitPathAtPoint, lineContourCrossings, applyExtraEndpoints} from '../lib/bridge-core.mjs';
 import {validateManual} from '../lib/manual-core.mjs';
 import {createContext} from './context.mjs';
 import {createCandidates} from './candidates.mjs';
@@ -165,9 +165,11 @@ const server = http.createServer(async (req, res) => {
         input = await cand.inputFor(char);
         const draft = read(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`));
         if (body.componentSource !== undefined && draft) {send(res, {char, skipped: 'manual_draft'}); return;}
+        if (Array.isArray(draft?.extra_endpoints) && draft.extra_endpoints.length) input = applyExtraEndpoints(input, draft.extra_endpoints);
         const templates = body.componentSource === undefined && !draft
           ? [component, ...cand.automaticComponentsFor(char)].filter(Boolean) : component;
         candidate = generate(input, e, catalog.models, draft, cand.confirmedBi(), cand.referenceFor(char), templates);
+        if(draft?.extra_endpoints?.length)candidate.extra_endpoints=draft.extra_endpoints;
         if (body.componentSource !== undefined && !candidate.component_template) {send(res, {char, skipped: 'no_match'}); return;}
       } catch (error) {
         candidate = {char, expected_count: e.count, path: input?.path || '', hash: input?.hash || null, glyph: {char, strokes: [], medians: []}, bridges: [], order: [], reversed: [], review: 'pending', status: 'failed', reasons: ['generation_failed'], error: (error?.message) || String(error).slice(0, 300)};
@@ -238,7 +240,7 @@ const server = http.createServer(async (req, res) => {
       next.status = next.reasons.length ? 'needs_review' : 'machine_pass';
       next.repair = {method: pixel_patches.length?'pixel_boundary_correction':'preserve_native_cuts', previous_revision: candidate.revision, before: {missing_px: before.missing_px, overflow_px: before.overflow_px,fragmented_strokes:before.fragmented_strokes}};
       next.revision = revisionFor(next);
-      write(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`), {char, font: next.font, hash: next.hash, bridges: next.bridges, preserve_bridges: next.preserve_bridges, cap_precision: next.cap_precision, cut_style: next.cut_style, auto_recovery: false, order: next.order, reversed: next.reversed, reference: next.reference, pixel_patches, median_endpoints:[...endpointUpdates.values()], repair: next.repair, updated_at: new Date().toISOString()});
+      write(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`), {char, font: next.font, hash: next.hash, bridges: next.bridges, preserve_bridges: next.preserve_bridges, cap_precision: next.cap_precision, cut_style: next.cut_style, auto_recovery: false, order: next.order, reversed: next.reversed, reference: next.reference, pixel_patches, extra_endpoints: bridge.bridgeRead(candidate)?.extra_endpoints, median_endpoints:[...endpointUpdates.values()], repair: next.repair, updated_at: new Date().toISOString()});
       write(files(char, 'auto'), next);
       cand.saveAutomatic(next);
       index.updateStatusIndex(char);
@@ -284,6 +286,43 @@ const server = http.createServer(async (req, res) => {
       validateBridges(body.bridges, bridge.endpoints.get(input.id).endpoints);
       const previous = bridge.bridgeState(input, bridge.bridgeRead(input));
       let saved = body;
+      if (body.action === 'add_endpoint') {
+        // 两构造线的交点：优先贴到某条线与轮廓的穿交点，否则投影到最近轮廓点。
+        const point = body.point, lines = body.lines;
+        if (!Array.isArray(point) || point.length !== 2 || !point.every(Number.isFinite) ||
+            !Array.isArray(lines) || lines.length !== 4 || !lines.every(p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)))
+          throw Error('构造线参数无效');
+        const [a,b,c,d]=lines;
+        const u=[b[0]-a[0],b[1]-a[1]], v=[d[0]-c[0],d[1]-c[1]];
+        const cross=(p,q)=>p[0]*q[1]-p[1]*q[0];
+        const denominator=cross(u,v);
+        if(!denominator)throw Error('两条构造线平行，无交点');
+        const t=cross([c[0]-a[0],c[1]-a[1]],v)/denominator;
+        const intersection=a.map((value,i)=>value+t*u[i]);
+        if(!intersection.every(Number.isFinite))throw Error('构造线参数无效');
+        if(bridge.endpoints.get(input.id).endpoints.some(e=>Math.hypot(e.point[0]-intersection[0],e.point[1]-intersection[1])<0.5))
+          throw Error('交点已有端点');
+        const support=previous.bridges.find(([p,q])=>{
+          const axis=[q[0]-p[0],q[1]-p[1]], delta=[intersection[0]-p[0],intersection[1]-p[1]];
+          return Math.abs(cross(axis,delta))/Math.hypot(...axis)<0.001 &&
+            delta[0]*(intersection[0]-q[0])+delta[1]*(intersection[1]-q[1])<0;
+        });
+        let target = intersection;
+        let best = null;
+        for (const [a, b] of [[lines[0], lines[1]], [lines[2], lines[3]]]) {
+          for (const crossing of lineContourCrossings(input.path, a, b)) {
+            const d = Math.hypot(crossing.p[0] - intersection[0], crossing.p[1] - intersection[1]);
+            if (d <= 40 && (!best || d < best.d)) best = {d, p: crossing.p};
+          }
+        }
+        if (best) target = best.p;
+        const split = support ? {point: intersection, distance: 0} : splitPathAtPoint(input.path, target);
+        if (!split || split.distance > 48) throw Error('交点距轮廓过远或过于既有端点，无法新增');
+        const extra = [...(previous.extra_endpoints || []), support ? {point: split.point, bridge: support} : split.point];
+        write(path.join(dir, 'bridges', `wenjin-${code}.json`), {...bridge.bridgeRead(input), extra_endpoints: extra, updated_at: new Date().toISOString()});
+        const freshInput = bridge.bridgeInput(cand.entry(String.fromCodePoint(parseInt(code, 16))).char);
+        send(res, bridge.bridgeState(freshInput, bridge.bridgeRead(freshInput))); return;
+      }
       if (body.action === 'add_bridge') {
         const key = b => b.map(p => p.join(',')).sort().join('|');
         const old = previous.bridges;
@@ -335,7 +374,7 @@ const server = http.createServer(async (req, res) => {
           throw e;
         }
       }
-      const result = bridge.bridgeState(input, {...saved, reference: previous.reference || null});
+      const result = bridge.bridgeState(input, {...saved, extra_endpoints: previous.extra_endpoints, reference: previous.reference || null});
       bridge.bridgeWrite(input, result);
       bridge.logEdit(input, body, previous, result);
       send(res, result); return;

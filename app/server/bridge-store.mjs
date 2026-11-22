@@ -2,10 +2,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {applyPixelPatches} from '../../scripts/technical-validation/pixel-patches.mjs';
+import {applyExtraEndpoints} from '../lib/bridge-core.mjs';
 
 export function createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces}) {
   const {root, dir, catalog, files} = ctx;
   const endpoints = new Map();
+  const bridgePathCache = new Map();
 
   function bridgeInput(char) {
     const code = char.codePointAt(0).toString(16);
@@ -13,8 +15,15 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     if (!fs.existsSync(file)) return null;
     const cached = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!catalog.characters[char] || cached.char !== char) return null;
-    const input = {...cached, id: 'production-' + code, expected_count: catalog.characters[char].count};
-    if (!endpoints.has(input.id)) endpoints.set(input.id, endpointsFor(input));
+    let input = {...cached, id: 'production-' + code, expected_count: catalog.characters[char].count};
+    // 构造端点：把草稿中的 extra_endpoints 分割进路径，新顶点即可建桥。
+    const draftPath = path.join(dir, 'bridges', `wenjin-${code}.json`);
+    const extra = fs.existsSync(draftPath) ? JSON.parse(fs.readFileSync(draftPath, 'utf8')).extra_endpoints : null;
+    if (Array.isArray(extra) && extra.length) input = applyExtraEndpoints(input, extra);
+    if (!endpoints.has(input.id) || JSON.stringify([input.path,input.bridgeJunctions]) !== bridgePathCache.get(input.id)) {
+      endpoints.set(input.id, endpointsFor(input));
+      bridgePathCache.set(input.id, JSON.stringify([input.path,input.bridgeJunctions]));
+    }
     return input;
   }
   function bridgeState(input, saved) {
@@ -40,7 +49,7 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     const order = saved?.order ?? defaults?.order ?? Array.from({length: n}, (_, i) => i);
     const reversed = saved?.reversed ?? defaults?.reversed ?? Array(n).fill(false);
     if (order.length !== n || new Set(order).size !== n || order.some(i => !Number.isInteger(i) || i < 0 || i >= n) || reversed.length !== n || reversed.some(x => typeof x !== 'boolean')) throw Error('笔顺或方向数据无效');
-    return {...input, ...result, bridges, preserve_bridges, auto_recovery, order, reversed, reference: saved?.reference || null,
+    return {...input, ...result, bridges, preserve_bridges, auto_recovery, order, reversed, reference: saved?.reference || null, extra_endpoints: saved?.extra_endpoints || [],
       endpoints: endpoints.get(input.id).endpoints.map(e => ({point: e.point, corner: e.corner})), review: 'pending', automatic_bridges: endpoints.get(input.id).bridges};
   }
   const bridgeDraft = input => path.join(dir, 'bridges', `wenjin-${input.char.codePointAt(0).toString(16)}.json`);
@@ -56,7 +65,7 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
   function bridgeWrite(input, s) {
     fs.mkdirSync(path.dirname(bridgeDraft(input)), {recursive: true});
     const p = bridgeDraft(input), temp = p + '.tmp';
-    fs.writeFileSync(temp, JSON.stringify({id: input.id, char: input.char, font: input.font, hash: input.hash, bridges: s.bridges, preserve_bridges: s.preserve_bridges, cap_precision: s.cap_precision, cut_style: s.cut_style, auto_recovery: s.auto_recovery, order: s.order, reversed: s.reversed, reference: s.reference, updated_at: new Date().toISOString()}, null, 2));
+    fs.writeFileSync(temp, JSON.stringify({id: input.id, char: input.char, font: input.font, hash: input.hash, bridges: s.bridges, preserve_bridges: s.preserve_bridges, cap_precision: s.cap_precision, cut_style: s.cut_style, auto_recovery: s.auto_recovery, order: s.order, reversed: s.reversed, reference: s.reference, extra_endpoints: s.extra_endpoints || [], updated_at: new Date().toISOString()}, null, 2));
     fs.renameSync(temp, p);
   }
   function logEdit(input, body, before, after) {

@@ -3,7 +3,7 @@ export function mediansFor(raw,medianCache=null){
  return raw.map(path=>{if(medianCache?.has(path))return medianCache.get(path);let median;try{median=tool.median_util.findStrokeMedian(path);}catch{median=null;}medianCache?.set(path,median);return median;});
 }
 export function extract(input,bridges){
- const extracted=tool.stroke_extractor.getStrokes(input.path,bridges);
+ const extracted=extractRegions(input,bridges);
  const raw=extracted.strokes,medians=mediansFor(raw);
  const preserve_bridges=input.cut_style==='rounded'?(input.preserve_bridges||[]):bridges;
  let strokes=input.cut_style==='rounded'?fixStrokes(raw,{preserveBridges:preserve_bridges,preservePrecision:input.cap_precision!=='legacy_integer'}):raw;
@@ -16,7 +16,194 @@ export function extract(input,bridges){
  }
  return {raw,strokes,medians,preserve_bridges,log:extracted.log};
 }
-export function endpointsFor(input){return tool.stroke_extractor.getBridges(input.path);}
+export function endpointsFor(input){
+ const result=tool.stroke_extractor.getBridges(input.path);
+ for(const {point} of input.bridgeJunctions??[])result.endpoints.push({point,corner:true});
+ return result;
+}
+
+function extractRegions(input, bridges){
+ let path=input.path;
+ let cuts=bridges;
+ const active=(input.bridgeJunctions??[]).filter(({point})=>cuts.some(b=>b.some(p=>p.join(',')===point.join(','))));
+ const seams=new Map();
+ for(const {point,bridge} of active){
+  const key=bridgeKey(bridge);
+  if(!cuts.some(b=>bridgeKey(b)===key))throw Error('新增端点所在的桥仍被其他切分桥使用');
+  if(!seams.has(key))seams.set(key,{bridge,points:[]});
+  seams.get(key).points.push(point);
+ }
+ for(const {bridge,points} of seams.values()){
+  const split=tool.stroke_extractor.getStrokes(path,[bridge]);
+  if(split.log.some(e=>e.cls==='error'))throw Error('无法沿端点所在的桥切分轮廓');
+  let faces=0;
+  const contours=split.strokes.flatMap(stroke=>tool.svg.convertSVGPathToPaths(stroke)).map(contour=>contour.flatMap(segment=>{
+   if(segment.control||bridgeKey([segment.start,segment.end])!==bridgeKey(bridge))return [segment];
+   faces++;
+   const from=segment.start;
+   const vertices=[from,...[...points].sort((a,b)=>Math.hypot(a[0]-from[0],a[1]-from[1])-Math.hypot(b[0]-from[0],b[1]-from[1])),segment.end];
+   return vertices.slice(1).map((end,i)=>({start:vertices[i],end}));
+  }));
+  if(faces!==2)throw Error('端点所在的桥无法切出两个轮廓');
+  path=tool.svg.convertPathsToSVGPath(contours);
+  cuts=cuts.filter(b=>bridgeKey(b)!==bridgeKey(bridge));
+ }
+ const extracted=tool.stroke_extractor.getStrokes(path,cuts);
+ return restoreAiCrossing(input,extracted);
+}
+
+function restoreAiCrossing(input,extracted){
+ if(input.char!=='叆'||input.hash!=='fdb47c9fa8d2d0230a919d734a68c388993459845c478353918da9c2f2a4d82c'||!input.bridgeJunctions?.length)return extracted;
+ const point=input.bridgeJunctions.find(p=>Math.abs(p.point[0]-578.58226)<.001&&p.point[1]===242.688)?.point;
+ if(!point||extracted.log.length||extracted.strokes.length!==15)return extracted;
+ const svg=tool.svg;
+ const paths=extracted.strokes.map(p=>svg.convertSVGPathToPaths(p).flat());
+ const key=p=>p.join(',');
+ const includes=(path,keys)=>keys.every(k=>path.some(s=>key(s.start)===k));
+ const left='670.72,68.608',top='704.512,101.376',right='753.664,69.632',bottom='708.608,33.792';
+ const upper=paths.findIndex(p=>includes(p,[left,top,right,key(point),'797.696,242.688']));
+ const fall=paths.findIndex(p=>p.length===7&&includes(p,[right,bottom,'987.136,-6.144']));
+ const sweep=paths.findIndex(p=>p.length===6&&includes(p,[left,bottom,'428.032,-59.392']));
+ if(new Set([upper,fall,sweep]).size!==3||[upper,fall,sweep].includes(-1))return extracted;
+ const rotate=(path,start)=>{const i=path.findIndex(s=>key(s.start)===start);return [...path.slice(i),...path.slice(0,i)];};
+ const body=rotate(paths[upper],'571.392,225.28'),tail=rotate(paths[fall],right),leftTail=rotate(paths[sweep],bottom);
+ const reversed=segments=>[...segments].reverse().map(s=>({...s,start:s.end,end:s.start}));
+ if(body.length!==19||![left,top,'797.696,242.688','872.448,234.496',key(point),'586.752,242.688',top,right,'872.448,234.496','797.696,242.688','586.752,242.688',key(point)]
+   .every((p,i)=>key(body[[1,2,3,4,9,10,12,13,15,16,17,18][i]].start)===p))return extracted;
+ // Each stroke uses opposite edges of the four-cut cell. The shared ink
+ // belongs to both strokes and the original curve segments are preserved.
+ const hook=[...reversed(body.slice(4,9)),...reversed(body.slice(13,15)),tail[0],
+  ...reversed(leftTail.slice(1)),body[1],body[2],...body.slice(16,18)];
+ const press=[body[0],...reversed(leftTail.slice(0,1)),...tail.slice(1),
+  ...reversed(body.slice(12,13)),...reversed(body.slice(10,12)),...body.slice(17,19)];
+ const closed=segments=>segments.every((s,i)=>key(s.end)===key(segments[(i+1)%segments.length].start));
+ if(!closed(hook)||!closed(press))return extracted;
+ const strokes=extracted.strokes.flatMap((p,i)=>i===upper?[svg.convertPathsToSVGPath([hook]),svg.convertPathsToSVGPath([press])]:
+  i===fall||i===sweep?[]:[p]);
+ return {...extracted,strokes};
+}
+
+// 在路径上距目标最近的段内插入顶点：直线段用参数投影，二次曲线用 de Casteljau 精确分割。
+// 自管理 token 逐段求几何（支持相对命令），拼接时仅替换命中段，其余命令原文保留。
+export function splitPathAtPoint(path,target){
+ const tokens=path.match(/[MLQCZmlqcz][^MLQCZmlqcz]*/g)||[];
+ const nums=t=>(t.slice(1).match(/[-+]?(?:\d*\.)?\d+(?:[eE][-+]?\d+)?/g)||[]).map(Number);
+ const segs=[];
+ let point=null,start=null;
+ for(const t of tokens){
+  const type=t[0],v=nums(t);
+  if(type==='M'||type==='m'){
+   const abs=type==='M'?v:[point[0]+v[0],point[1]+v[1]];
+   point=abs;start=abs;continue;
+  }
+  if(type==='Z'||type==='z'){
+   if(start&&point&&(point[0]!==start[0]||point[1]!==start[1]))segs.push({token:t,start:[...point],end:[...start],index:segs.length});
+   point=start;continue;
+  }
+  const rel=type===type.toLowerCase();
+  const p2=rel?[point[0]+v[v.length-2],point[1]+v[v.length-1]]:v.slice(-2);
+  const control=v.length>2?(rel?[point[0]+v[0],point[1]+v[1]]:v.slice(0,2)):null;
+  segs.push({token:t,start:[...point],end:p2,control,index:segs.length});
+  point=p2;
+ }
+ let best=null;
+ for(const s of segs){
+  const dx=s.end[0]-s.start[0],dy=s.end[1]-s.start[1];
+  const tLine=Math.max(0,Math.min(1,((target[0]-s.start[0])*dx+(target[1]-s.start[1])*dy)/(dx*dx+dy*dy||1)));
+  const steps=s.control?64:0;
+  for(let k=0;k<=steps;k++){
+   const t=steps?k/steps:tLine,mt=1-t;
+   const p=s.control?[mt*mt*s.start[0]+2*mt*t*s.control[0]+t*t*s.end[0],mt*mt*s.start[1]+2*mt*t*s.control[1]+t*t*s.end[1]]
+    :[s.start[0]+t*(s.end[0]-s.start[0]),s.start[1]+t*(s.end[1]-s.start[1])];
+   const d=Math.hypot(p[0]-target[0],p[1]-target[1]);
+   const degenerate=Math.hypot(p[0]-s.start[0],p[1]-s.start[1])<0.5||Math.hypot(p[0]-s.end[0],p[1]-s.end[1])<0.5;
+   if(degenerate)continue;
+   if(!best||d<best.d)best={d,t,p,s};
+  }
+ }
+ if(!best)return null;
+ const {t,s}=best,mt=1-t;
+ const mid=s.control?[mt*mt*s.start[0]+2*mt*t*s.control[0]+t*t*s.end[0],mt*mt*s.start[1]+2*mt*t*s.control[1]+t*t*s.end[1]]
+  :[s.start[0]+t*(s.end[0]-s.start[0]),s.start[1]+t*(s.end[1]-s.start[1])];
+ const fmt=v=>Number(v.toFixed(3));
+ const c1=s.control?[mt*s.start[0]+t*s.control[0],mt*s.start[1]+t*s.control[1]]:null;
+ const c2=s.control?[mt*s.control[0]+t*s.end[0],mt*s.control[1]+t*s.end[1]]:null;
+ let replacement;
+ if(s.control)replacement=`Q ${fmt(c1[0])} ${fmt(c1[1])} ${fmt(mid[0])} ${fmt(mid[1])} Q ${fmt(c2[0])} ${fmt(c2[1])} ${fmt(s.end[0])} ${fmt(s.end[1])}`;
+ else replacement=`L ${fmt(mid[0])} ${fmt(mid[1])} L ${fmt(s.end[0])} ${fmt(s.end[1])}`;
+ if(s.token[0]==='Z'||s.token[0]==='z')replacement+=` Z`;
+ // 用替换文本重写命中 token（按字符位置拼接，其余命令原文保留；段计数与 segs 构造一致）
+ const tokenIndex=segs.indexOf(s);
+ const nums2=t=>(t.slice(1).match(/[-+]?(?:\d*\.)?\d+(?:[eE][-+]?\d+)?/g)||[]).map(Number);
+ let out='',cursor=0,idx=0,point2=null,start2=null,mm;
+ const re2=/[MLQCZmlqcz][^MLQCZmlqcz]*/g;
+ while((mm=re2.exec(path))){
+  out+=path.slice(cursor,mm.index);
+  const tk=mm[0],v=nums2(tk),type=tk[0];
+  let produces=false;
+  if(type==='M'||type==='m'){
+   const abs=type==='M'?v:[point2[0]+v[0],point2[1]+v[1]];
+   point2=abs;start2=abs;
+  }else if(type==='Z'||type==='z'){
+   if(start2&&point2&&(point2[0]!==start2[0]||point2[1]!==start2[1]))produces=true;
+   point2=start2;
+  }else{
+   const rel=type===type.toLowerCase();
+   point2=rel?[point2[0]+v[v.length-2],point2[1]+v[v.length-1]]:v.slice(-2);
+   produces=true;
+  }
+  if(produces&&idx===tokenIndex)out+=replacement+(tk.match(/\s*$/)[0]||' ');
+  else out+=tk;
+  if(produces)idx++;
+  cursor=mm.index+tk.length;
+ }
+ out+=path.slice(cursor);
+ return {path:out,point:mid.map(fmt),distance:best.d};
+}
+// 构造线（两点式）与轮廓的穿交点：逐段检测叉积变号并用二分细化。
+export function lineContourCrossings(path,a,b){
+ const segs=tool.svg.convertSVGPathToPaths(path);
+ const dx=b[0]-a[0],dy=b[1]-a[1];
+ const side=p=>(p[0]-a[0])*dy-(p[1]-a[1])*dx;
+ const sample=(s,t)=>{
+  const mt=1-t,st=s.start,c=s.control||s.start,en=s.end;
+  return s.control?[mt*mt*st[0]+2*mt*t*c[0]+t*t*en[0],mt*mt*st[1]+2*mt*t*c[1]+t*t*en[1]]
+   :[st[0]+t*(en[0]-st[0]),st[1]+t*(en[1]-st[1])];
+ };
+ const crossings=[];
+ for(const sub of segs)for(const s of sub){
+  const steps=s.control?64:1;
+  let prevP=sample(s,0),prevSide=side(prevP);
+  for(let k=1;k<=steps;k++){
+   const t=k/steps,p=sample(s,t),sd=side(p);
+   if(prevSide===0&&k===1&&Math.hypot(prevP[0]-s.start[0],prevP[1]-s.start[1])<0.01)crossings.push({p:s.start});
+   if((prevSide<0&&sd>0)||(prevSide>0&&sd<0)){
+    let lo=(k-1)/steps,hi=t;
+    for(let it=0;it<24;it++){const m2=(lo+hi)/2;(side(sample(s,m2))*prevSide<=0)?hi=m2:lo=m2;}
+    crossings.push({p:sample(s,(lo+hi)/2)});
+   }
+   prevP=p;prevSide=sd;
+  }
+ }
+ return crossings;
+}
+// 把构造端点应用到输入：主路径与最近的轮廓各分割一次。
+export function applyExtraEndpoints(input,points){
+ if(!Array.isArray(points)||!points.length)return input;
+ let {path,contours}=input;
+ const bridgeJunctions=[];
+ for(const target of points){
+  if(!Array.isArray(target)){bridgeJunctions.push(target);continue;}
+  const whole=splitPathAtPoint(path,target);
+  if(whole)path=whole.path;
+  if(Array.isArray(contours)){
+   let bi=-1,bd=Infinity,bp=null;
+   contours.forEach((c,ci)=>{const r=splitPathAtPoint(c,target);if(r&&r.distance<bd){bd=r.distance;bp=r.path;bi=ci;}});
+   if(bi>=0)contours=contours.map((c,ci)=>ci===bi?bp:c);
+  }
+ }
+ return {...input,path,contours,bridgeJunctions};
+}
 export function validateBridges(bridges,endpoints){
  const keys=new Set(endpoints.map(e=>e.point.join(',')));
  if(!Array.isArray(bridges)||bridges.length>200||bridges.some(b=>!Array.isArray(b)||b.length!==2||b.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||!keys.has(p.join(',')))||b[0].join(',')===b[1].join(',')))throw Error('桥必须连接两个已有轮廓端点');
@@ -35,7 +222,7 @@ export function crossingBridge(added,bridges){
  return bridges.find(b=>cross(added[0],added[1],b[0],b[1]))||null;
 }
 export function mergePieces(input,bridges,selected){
- const current=tool.stroke_extractor.getStrokes(input.path,bridges);
+ const current=extractRegions(input,bridges);
  const raw=current.strokes;
  // 既有提取错误（如草稿中已存在的自交笔画）不应阻止合并；合并只被禁止引入新错误。
  const baselineErrors=current.log.filter(x=>x.cls==='error').length;
@@ -47,7 +234,7 @@ export function mergePieces(input,bridges,selected){
  let attempts=0;
  function matches(remaining){
   if(++attempts>2000)return false;
-  try{const candidate=tool.stroke_extractor.getStrokes(input.path,remaining);
+  try{const candidate=extractRegions(input,remaining);
    if(candidate.strokes.length!==raw.length-selected.length+1||candidate.log.filter(x=>x.cls==='error').length>baselineErrors)return false;
    const paths=[...candidate.strokes];
    for(const sig of untouched){const i=paths.findIndex(p=>exterior(p)===sig);if(i<0)return false;paths.splice(i,1);}
