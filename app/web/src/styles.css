@@ -69,4 +69,10 @@ canvas.trace{width:100%;max-width:680px;height:auto;display:block;touch-action:n
 .manual-cards .card.selected{outline:2px solid #369}
 .manual-cards textarea{width:100%;height:52px;font:11px/1.4 monospace}
 .manual-cards .pts{font:11px/1.4 monospace;color:#666;white-space:nowrap;overflow-x:auto}
+@media(min-width:2000px){
+ main.review{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #order-panel{grid-area:1/4}
+ #review-panel{grid-area:2/1/3/3}
+ #bridge-tools-panel{grid-area:2/3/3/5}
+}
 @media(max-width:950px){main.review{grid-template-columns:1fr;grid-template-rows:none}main.review>:is(#player-panel,#bridge-panel,#strokes-panel,#review-panel,#bridge-tools-panel,#order-panel){grid-area:auto}}
