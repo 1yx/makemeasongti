@@ -162,7 +162,8 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    }
   }
  }
- if(reusedRen){appliedComponents.push({template:componentTemplate,slots:leftSlots});usedSlots.add(componentSlot);reusedRen=null;}
+ if(reusedRen){appliedComponents.push({template:componentTemplate,slots:leftSlots,
+   paths:reusedRen.order.map(i=>reusedRen.result.raw[i]),reversed:reusedRen.reversed});usedSlots.add(componentSlot);reusedRen=null;}
  }
  if(appliedComponents.length&&layout?.operator==='⿰'&&result.raw.length!==entry.count){
   const outers=[outerContour(input,0),outerContour(input,1)];
@@ -215,6 +216,13 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
      seed=reference.medians.map(line=>fit(line,sourceBox,targetBox));
     }
     fitted=applyDerivedTemplate(input,result,bridges,{...template,alignStrokeBounds:seed!==guide},seed,entry.sequence);
+    if(!fitted&&template.sourceSlot!=null&&seed===guide&&reference?.medians.length===entry.count){
+     const targetBox=bounds(endpointsFor(input).endpoints.map(e=>e.point));
+     const sourceBox=bounds(reference.medians.flat());
+     const referenced=new Set(template.references.map(ref=>ref.target));
+     const referenceGuide=reference.medians.map((line,i)=>referenced.has(i)?fit(line,sourceBox,targetBox):guide[i]);
+     fitted=applyDerivedTemplate(input,result,bridges,{...template,alignStrokeBounds:true},referenceGuide,entry.sequence,false);
+    }
    }else{
     const scope=componentScope(input,outerContour(input,template.slot),outerContour(input,1-template.slot));
     const slots=atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${template.slot}]`)?[i]:[]);
@@ -311,15 +319,14 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   if(uncertain>=0)reasons.splice(uncertain,1);
  }
  for(const applied of appliedComponents){
-  const reusedRen=applyComponentBridge(input,bridges,applied.template,result);
-  if(!reusedRen)continue;
-  const leftSlots=applied.slots;
-  const remaining=order.filter(i=>!reusedRen.order.includes(i));
+  const regions=applied.paths.map(path=>result.raw.indexOf(path));
+  if(regions.some(i=>i<0))continue;
+  const remaining=order.filter(i=>!regions.includes(i));
   order=order.map((_,slot)=>{
-   const i=leftSlots.indexOf(slot);
-   return i<0?remaining.shift():reusedRen.order[i];
+   const i=applied.slots.indexOf(slot);
+   return i<0?remaining.shift():regions[i];
   });
-  for(const [i,region] of reusedRen.order.entries())reversed[region]=reusedRen.reversed[i];
+  for(const [i,region] of regions.entries())reversed[region]=applied.reversed[i];
  }
  if(draft&&!recovery){
   if(draft.order!==undefined){if(!Array.isArray(draft.order)||draft.order.length!==n||new Set(draft.order).size!==n||draft.order.some(i=>!Number.isInteger(i)||i<0||i>=n))throw Error('修桥草稿顺序无效');order=draft.order;}

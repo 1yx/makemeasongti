@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "drive": "node scripts/production/drive.mjs",
-    "test:templates": "node app/test/component-roundtrip.test.mjs && node app/lib/production.test.mjs && node scripts/production/audit-templates.mjs --regression"
+    "test:templates": "node app/test/component-roundtrip.test.mjs && node app/lib/production.test.mjs && node scripts/production/check-transfer-targets.mjs && node scripts/production/audit-templates.mjs --regression"
   },
   "devDependencies": {
     "playwright": "^1.49.0"

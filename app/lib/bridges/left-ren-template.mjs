@@ -63,9 +63,8 @@ function regionIndices(local, whole) {
   return indices.every(i => i >= 0) && new Set(indices).size === indices.length ? indices : null;
 }
 
-function reviewedScope(source, slots) {
+function regionScope(source, selected) {
   if (!source.contours?.length) return null;
-  const selected = new Set(slots.map(slot => source.order[slot]));
   const sides = new Map();
   const segmentKey = s => bridgeKey([s.start, s.end]) + '/' + (s.control ?? '');
   for (const [index, path] of source.raw.entries()) {
@@ -106,7 +105,7 @@ export function componentBridgeTemplate(source, slot = 0, slots) {
     return {contour, bridges, indices};
   }
   let verified = replay(transferContour(source, slot));
-  if (!verified && slot !== null && slots?.length) verified = replay(reviewedScope(source, slots));
+  if (!verified && slot !== null && slots?.length) verified = replay(regionScope(source, new Set(slots.map(i => source.order[i]))));
   if (!verified) return null;
   const {contour, bridges, indices} = verified;
   const medians = source.order.flatMap((region, slot) => indices.includes(region) ? [source.glyph.medians[slot]] : []);
@@ -225,9 +224,8 @@ function completeHookCrossing(contour,mapped){
   return [...mapped,[highs[0],lows[0]],[bottom,lows[0]],[top,highs[0]]];
 }
 
-export function applyComponentBridge(input, bridges, template, result) {
+function applyToScope(input, bridges, template, result, contour, allowDetached = false) {
   try {
-    const contour = transferContour(input, template.slot === null ? null : template.slot ?? 0);
     if (!contour || !template) return null;
     const fitted = template.bridges.map(bridge => fit(bridge, template.box, contour.box));
     const {box, endpoints} = contour;
@@ -281,22 +279,37 @@ export function applyComponentBridge(input, bridges, template, result) {
       const ordinary = candidates.filter(pair => !pair.scaledGap);
       const pairs = ordinary.length ? ordinary : candidates;
       const alternative = pairs.find(pair => bridgeKey(pair.bridge) !== bridgeKey(pairs[0].bridge));
+      // A tiny join in a source contour disappears when its two strokes
+      // have separate outlines in the target. The exact local count and
+      // the subsequent region/median match must still verify the split.
+      if (allowDetached && !pairs.length && Math.hypot(...vector) < scale * .025 &&
+          contour.input.contours.length > 1) return null;
       if (!pairs.length || alternative?.score - pairs[0].score < scale * 0.005)
         throw Error('Uncertain bridge endpoints');
       mappedPoints.set(start.join(','), pairs[0].bridge[0]);
       mappedPoints.set(end.join(','), pairs[0].bridge[1]);
       return pairs[0].bridge;
-    });
-    const mapped=template.hookCrossing?completeHookCrossing(contour,projectedCuts):projectedCuts;
+    }).filter(Boolean);
+    let mapped=template.hookCrossing?completeHookCrossing(contour,projectedCuts):projectedCuts;
     validateBridges(mapped, endpoints);
-    const local = splitComponent(contour, mapped, template.medians.length);
+    let local = splitComponent(contour, mapped, template.medians.length);
+    if (!local && allowDetached) {
+      const existing = new Set(mapped.map(bridgeKey));
+      const candidates = endpointsFor(contour.input).bridges.filter(b=>distance(...b)<=8&&!existing.has(bridgeKey(b)));
+      const verified = candidates.map(b=>({b,split:splitComponent(contour,[...mapped,b],template.medians.length)})).filter(v=>v.split);
+      if(verified.length===1){mapped=[...mapped,verified[0].b];local=verified[0].split;}
+    }
     if (!local) return null;
+    const seamKeys = new Set(contour.seams?.map(bridgeKey));
     const retained = bridges.filter(bridge => {
+      if (seamKeys.has(bridgeKey(bridge))) return true;
       const [a, b] = belongs(bridge, contour);
       if (a !== b) throw Error('Connected component boundary');
       return !a;
     });
-    const combined = [...retained, ...mapped];
+    const retainedKeys=new Set(retained.map(bridgeKey));
+    const missingSeams=(contour.seams??[]).filter(b=>!retainedKeys.has(bridgeKey(b)));
+    const combined = [...retained, ...missingSeams, ...mapped];
     const next = extract(input, combined);
     const errors = extraction => extraction.log.filter(entry => entry.cls === 'error').map(entry => entry.message);
     const previousErrors = errors(result);
@@ -328,6 +341,90 @@ export function applyComponentBridge(input, bridges, template, result) {
       const [start, end] = [guide[slot][0], guide[slot].at(-1)];
       return distance(start, a) + distance(end, b) > distance(start, b) + distance(end, a);
     });
+    if (allowDetached && order.some((region,i) => {
+      const line=final.medians[region], start=reversed[i]?line.at(-1):line[0], end=reversed[i]?line[0]:line.at(-1);
+      return Math.max(distance(start,guide[i][0]),distance(end,guide[i].at(-1)))>scale*.15;
+    })) return null;
     return {bridges: unchanged ? bridges : combined, result: final, unchanged, order, reversed, protectedPoints: new Set(uniquePoints.map(p => p.join(',')))};
   } catch { return null; }
+}
+
+export function applyComponentBridge(input, bridges, template, result) {
+  // The upstream extractor can reject an invalid subpath while probing a
+  // possible boundary. A failed transfer leaves the caller's cuts intact.
+  try {return matchComponent(input, bridges, template, result);}
+  catch {return null;}
+}
+
+function matchComponent(input, bridges, template, result) {
+  if (!template) return null;
+  const slot = template.slot === undefined ? 0 : template.slot;
+  const ordinary = transferContour(input, slot);
+  const direct = applyToScope(input, bridges, template, result, ordinary);
+  if (direct || slot === null || template.sourceSlot !== slot || !input.contours?.length) return direct;
+  const scoped = matchSideRegions(input, bridges, template, result, slot);
+  if (scoped) return scoped;
+
+  // Whole-glyph count repair can remove a native seam and join a dot to
+  // its neighbour. Recover the scope from the unmodified outline, then
+  // replay it against the current whole glyph, preserving external edits.
+  const native=endpointsFor(input).bridges;
+  const keys=new Set(bridges.map(bridgeKey));
+  if(native.length!==bridges.length||native.some(b=>!keys.has(bridgeKey(b)))){
+    const nativeResult=extract(input,native);
+    const restored=matchSideRegions(input,bridges,template,result,slot,null,nativeResult,native);
+    if(restored)return restored;
+  }
+
+  // Two components can touch at the tip of a serif without a native cut.
+  // Only split a narrow neck inside one raw region when replay identifies
+  // that cut as the actual boundary between the matched and remaining ink.
+  const nativePoints = new Map(endpointsFor(input).endpoints.map(e=>[e.point.join(','), e]));
+  const existing = new Set(bridges.map(bridgeKey));
+  const whole = bounds([...nativePoints.values()].map(e=>e.point));
+  let resolved = null;
+  for (const path of result.raw) {
+    for (const segments of tool.svg.convertSVGPathToPaths(path)) {
+      const vertices = segments.map(s=>s.start);
+      for (let i=0;i<vertices.length;i++) for (let j=i+3;j<vertices.length;j++) {
+        if (vertices.length-j+i<3) continue;
+        const cut=[vertices[i],vertices[j]], [a,b]=cut;
+        const x=(a[0]+b[0]-2*whole[0])/(2*(whole[2]-whole[0]));
+        if (x<.25||x>.75||distance(a,b)>8||distance(a,b)===0||existing.has(bridgeKey(cut))) continue;
+        const ends=cut.map(p=>nativePoints.get(p.join(',')));
+        if (!ends.every(Boolean)||!ends.some(e=>e.corner)) continue;
+        const trial=[...bridges,cut];
+        let next;
+        try {next=extract(input,trial);} catch {continue;}
+        if(next.raw.length!==result.raw.length+1||next.log.some(e=>e.cls==='error')) continue;
+        const matched=matchSideRegions(input,trial,template,next,slot,cut);
+        if(!matched)continue;
+        if(resolved)return null;
+        resolved={...matched, unchanged:false};
+      }
+    }
+  }
+  return resolved;
+}
+
+function matchSideRegions(input, bridges, template, result, slot, requiredSeam, scopeResult=result, scopeBridges=bridges) {
+  // Native regions include detached strokes and the two faces of an existing
+  // inter-component seam. Try adjacent regions on the requested side, then
+  // replay the source bridges against that outline and verify the whole glyph.
+  const ranked = scopeResult.raw.map((path, index) => {
+    const box = bounds(tool.svg.convertSVGPathToPaths(path).flat().map(s => s.start));
+    return {index, center: (box[0] + box[2]) / 2};
+  }).sort((a,b) => slot === 0 ? a.center-b.center : b.center-a.center);
+  const count = template.medians.length;
+  for (const delta of [0, 1, -1, 2, -2, 3]) {
+    const n = count + delta;
+    if (n < 1 || n >= ranked.length) continue;
+    let scope;
+    try {scope = regionScope({...input, raw: scopeResult.raw, bridges:scopeBridges}, new Set(ranked.slice(0,n).map(r=>r.index)));}
+    catch {continue;} // A partial subset can form an invalid polygon.
+    if (!scope || requiredSeam && !scope.seams.some(b=>bridgeKey(b)===bridgeKey(requiredSeam))) continue;
+    const match = applyToScope(input, bridges, template, result, scope, true);
+    if (match) return match;
+  }
+  return null;
 }

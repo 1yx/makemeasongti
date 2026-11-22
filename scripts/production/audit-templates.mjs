@@ -97,7 +97,7 @@ if(foldPage.size||pageStrokeCount!==16){
 }
 console.table(Object.fromEntries(counts));
 const required=['横折（无人工模板） 贝','横折（无人工模板） 页','横折（无人工模板） 口',
- '拼接 贝→页','拼接 口→言',...['回','建','盯','秉'].map(ch=>'人工草稿复现 '+ch),'派生 车→轧','派生 轧→车','局部到整体 利→禾','派生 木→禾'];
+ '拼接 贝→页','拼接 口→言',...['回','建','盯','秉'].map(ch=>'人工草稿复现 '+ch),'派生 车→轧','派生 轧→车','局部到整体 利→禾','派生 木→禾','派生 柑→禾'];
 for(const key of required)if(!exercised.has(key)){
  console.error('缺少预期样本或模板来源',key);
  failures++;unexpected++;

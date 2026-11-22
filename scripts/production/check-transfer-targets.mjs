@@ -1,0 +1,61 @@
+// Replay each positional transfer from the original font, without reading a target draft.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createContext} from '../../app/server/context.mjs';
+import {createCandidates} from '../../app/server/candidates.mjs';
+import {loadFonts,extractGlyph} from '../../app/lib/font-extract.mjs';
+import {endpointsFor,extract} from '../../app/lib/bridge-core.mjs';
+import {applyComponentBridge} from '../../app/lib/bridges/left-ren-template.mjs';
+import {bounds,fit,distance} from '../../app/lib/bridges/shared.mjs';
+import {generate} from '../../app/lib/production-core.mjs';
+
+const root=fileURLToPath(new URL('../../',import.meta.url));
+const ctx=createContext(root,path.join(root,'data')), candidates=createCandidates(ctx,{});
+const fonts=loadFonts(path.join(root,'vendor/wenjin/ttf'));
+const report=JSON.parse(fs.readFileSync(new URL('./left-right-second-pass.json',import.meta.url)));
+const {characters,models}=ctx.catalog;
+const fullGeneration=process.argv.includes('--production');
+const failures=[];
+for(const [source,cohort,count] of [['忆','noTemplate',148],['则','noTemplate',31],['针','rejected',173]]){
+ const template=candidates.componentFor(source,source,0);
+ const targets=Object.keys(characters).filter(ch=>ch!==source&&characters[ch].tier&&
+  models[ch]?.glyph.operator==='⿰'&&models[ch].glyph.operandList[0]===template.component);
+ const historical=targets.filter(ch=>report.outcomes[cohort].includes(ch));
+ assert.equal(historical.length,count);
+ let passed=0;
+ for(const [index,char] of targets.entries()){
+  try{
+   const input={...extractGlyph(fonts,char),cut_style:'straight'};
+   const bridges=endpointsFor(input).bridges;
+   const match=applyComponentBridge(input,bridges,template,extract(input,bridges));
+   assert.ok(match,'目标迁移被拒绝');
+   assert.equal(new Set(match.order).size,template.medians.length);
+   const box=bounds([...match.protectedPoints].map(key=>key.split(',').map(Number)));
+   const tolerance=.15*Math.hypot(box[2]-box[0],box[3]-box[1]);
+   const strokes=match.order.map(r=>match.result.strokes[r]);
+   const lines=match.order.map((r,i)=>match.reversed[i]?[...match.result.medians[r]].reverse():match.result.medians[r]);
+   for(const [i,line] of lines.entries()){
+    const guide=fit(template.medians[i],template.box,box);
+    assert.ok(distance(guide[0],line[0])<=tolerance&&distance(guide.at(-1),line.at(-1))<=tolerance,'第 '+(i+1)+' 笔起收点偏离');
+   }
+   if(ctx.read(ctx.files(char,'reviews'))?.confirmed){
+    const final=ctx.read(path.join(ctx.dir,'reviewed',char+'.json'));
+    assert.deepEqual(strokes,final.strokes.slice(0,lines.length));
+    assert.deepEqual(structuredClone(lines),final.medians.slice(0,lines.length));
+   }
+   // Include cases where a later whole-glyph count repair can reorder raw regions.
+   if(fullGeneration||['快','悃','㥄','赋','铰','镯','钙'].includes(char)){
+    const actual=generate(input,candidates.entry(char),models,null,null,candidates.referenceFor(char),[template]);
+    assert.ok(actual.component_templates?.some(t=>t.sha256===template.sha256),'整字未采用来源');
+    assert.deepEqual(actual.glyph.strokes.slice(0,lines.length),strokes);
+    assert.deepEqual(structuredClone(actual.glyph.medians.slice(0,lines.length)),structuredClone(lines));
+   }
+   passed++;
+  }catch(error){failures.push(char);console.error(source+' → '+char,error.message.slice(0,200));}
+  if(fullGeneration&&(index+1)%50===0)console.log(source,index+1+'/'+targets.length);
+ }
+ console.log(source+' · '+template.component,passed+'/'+targets.length,'其中历史问题样本 '+historical.length);
+}
+assert.equal(failures.length,0,failures.join(''));
