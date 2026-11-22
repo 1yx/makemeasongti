@@ -1,0 +1,226 @@
+{
+  "char": "鼢",
+  "font": "WenJin",
+  "hash": "8582b5038fce6319da3baf4ff6e7afacf19a80dd559724802a722a1eef662c29",
+  "bridges": [
+    [
+      [
+        659.456,
+        394.24
+      ],
+      [
+        727.04,
+        394.24
+      ]
+    ],
+    [
+      [
+        150.528,
+        657.408
+      ],
+      [
+        150.528,
+        627.712
+      ]
+    ],
+    [
+      [
+        150.528,
+        492.544
+      ],
+      [
+        150.528,
+        522.24
+      ]
+    ],
+    [
+      [
+        429.056,
+        492.544
+      ],
+      [
+        429.056,
+        522.24
+      ]
+    ],
+    [
+      [
+        429.056,
+        658.432
+      ],
+      [
+        429.056,
+        627.712
+      ]
+    ],
+    [
+      [
+        161.792,
+        788.48
+      ],
+      [
+        150.528,
+        752.64
+      ]
+    ]
+  ],
+  "preserve_bridges": [
+    [
+      [
+        659.456,
+        394.24
+      ],
+      [
+        727.04,
+        394.24
+      ]
+    ],
+    [
+      [
+        150.528,
+        657.408
+      ],
+      [
+        150.528,
+        627.712
+      ]
+    ],
+    [
+      [
+        150.528,
+        492.544
+      ],
+      [
+        150.528,
+        522.24
+      ]
+    ],
+    [
+      [
+        429.056,
+        492.544
+      ],
+      [
+        429.056,
+        522.24
+      ]
+    ],
+    [
+      [
+        429.056,
+        658.432
+      ],
+      [
+        429.056,
+        627.712
+      ]
+    ],
+    [
+      [
+        161.792,
+        788.48
+      ],
+      [
+        150.528,
+        752.64
+      ]
+    ]
+  ],
+  "cap_precision": "native",
+  "cut_style": "straight",
+  "auto_recovery": false,
+  "order": [
+    13,
+    12,
+    11,
+    15,
+    16,
+    14,
+    10,
+    4,
+    3,
+    9,
+    2,
+    1,
+    0,
+    5,
+    6,
+    7,
+    8
+  ],
+  "reversed": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    false,
+    true,
+    true
+  ],
+  "reference": {
+    "source": "makemeahanzi-medians",
+    "sha256": "4cd4a825bd6f09a1ee0d30e733db98625f4c577271c678c29b8e224926293c78",
+    "role": "bridge_search",
+    "resolved": false,
+    "attempts": 256,
+    "reason": "search_budget_exhausted"
+  },
+  "pixel_patches": [
+    {
+      "stroke": 5,
+      "x": 533,
+      "y": 411
+    },
+    {
+      "stroke": 5,
+      "x": 526,
+      "y": 426
+    },
+    {
+      "stroke": 9,
+      "x": 304,
+      "y": 491
+    },
+    {
+      "stroke": 8,
+      "x": 658,
+      "y": 523
+    },
+    {
+      "stroke": 7,
+      "x": 831,
+      "y": 736
+    },
+    {
+      "stroke": 7,
+      "x": 889,
+      "y": 796
+    },
+    {
+      "stroke": 10,
+      "x": 112,
+      "y": 957
+    }
+  ],
+  "median_endpoints": [],
+  "repair": {
+    "method": "pixel_boundary_correction",
+    "previous_revision": "a1b4ef894d33b78c021c651c285a76e92341c2cb998b023569664d9f4a583f4f",
+    "before": {
+      "missing_px": 1,
+      "overflow_px": 6,
+      "fragmented_strokes": []
+    }
+  },
+  "updated_at": "2026-11-22T08:53:42.724Z"
+}
