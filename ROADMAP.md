@@ -279,6 +279,7 @@ Phase 1 的 1.1～1.7 已完成基础流程与回归验收；余 4 个“必”�
   - [x] 「柑 → 禾」能用人工确认的木旁指导「禾」第 2 至 5 笔。五笔轮廓、笔顺和有向中线与已验收整字一致，指定来源列入模板回归必测项。
   - 横折回归新增「施、的」。关闭部件迁移后逐笔比对整个字，覆盖「施」第 3、7 笔横折钩及「的」第 3 笔横折、第 7 笔横折钩。两字的整笔轮廓与有向中线均已复现，见[回归测试](app/test/component-roundtrip.test.mjs)。
   - 第三次全量试跑沿用原 50 个代表字，覆盖全部 5,520 个左右结构模型。4,808 字生成 4,833 份局部候选，较第二轮新增 1,376 字和 1,384 份局部候选。第二轮的 3,449 份候选复跑后桥、轮廓、笔顺和有向中线一致。GSC 5,371 字中，4,773 字生成局部候选、122 字迁移被拒、431 字未匹配原分组、45 字仅匹配自身来源。复跑 `node scripts/production/audit-left-right.mjs --third-pass`，见[第三轮统计](scripts/production/left-right-third-pass.json)。
+  - 第四轮扩展到所有可用的人工确认同位置来源及独体字来源。5,371 个 GSC 左右结构字中，4,988 字生成 5,289 份局部候选，较第三轮新增 215 字、492 份候选。另有 23 字已有人工产物，剩余 360 字，其中 221 字缺同位置或独体字来源，139 字有来源但迁移被拒。复跑 `node scripts/production/audit-left-right.mjs --fourth-pass`。见[第四轮统计](scripts/production/left-right-fourth-pass.json)和[待覆盖清单](scripts/production/left-right-fourth-pending.md)。
 - [ ] 3.3 审查异常并抽检程序通过字；共性修复后重跑受影响候选
   - [x] 机器侧分层抽检：90 字（每层 2%、至少 30）独立重测几何与结构，零问题（[spot-check](scripts/production/spot-check-report.json)）
   - [ ] 异常共性分析与修复循环、人工抽检确认（需用户参与）

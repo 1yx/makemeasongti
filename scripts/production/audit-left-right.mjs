@@ -8,7 +8,9 @@ import {createCandidates} from '../../app/server/candidates.mjs';
 import {loadFonts,extractGlyph} from '../../app/lib/font-extract.mjs';
 import {extract,endpointsFor} from '../../app/lib/bridge-core.mjs';
 import {applyComponentBridge} from '../../app/lib/bridges/left-ren-template.mjs';
-import {skeleton} from '../../app/lib/production-core.mjs';
+import {tool} from '../upstream-vector-validation/tool.mjs';
+import {bridgeKey} from '../../app/lib/bridges/shared.mjs';
+import {generate,skeleton} from '../../app/lib/production-core.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const ctx=createContext(root,path.join(root,'data'));
@@ -45,7 +47,7 @@ function confirmedGlyph(char){
 }
 
 const args=process.argv.slice(2);
-assert.ok(!args.length||args.length===1&&['--second-pass','--retry-rejected','--third-pass'].includes(args[0]),'用法：node scripts/production/audit-left-right.mjs [--second-pass | --retry-rejected | --third-pass]');
+assert.ok(!args.length||args.length===1&&['--second-pass','--retry-rejected','--third-pass','--fourth-pass'].includes(args[0]),'用法：node scripts/production/audit-left-right.mjs [--second-pass | --retry-rejected | --third-pass | --fourth-pass]');
 const retryRejected=args.includes('--retry-rejected');
 if(retryRejected){
  const previous=JSON.parse(fs.readFileSync(new URL('./left-right-second-pass.json',import.meta.url)));
@@ -55,8 +57,34 @@ if(retryRejected){
  const previousGroups=new Set(previous.groups.filter(g=>g.source_sha256).map(g=>g.source));
  groups=groups.filter(g=>previousGroups.has(g.source));
 }
+const fourthPass=args.includes('--fourth-pass');
+const manual=new Set();
+if(fourthPass){
+ const seen=new Set(groups.filter(g=>g.template).map(g=>g.slot+' '+g.template.sha256));
+ const add=(source,sourceSlot,target,slot)=>{
+  const component=models[target].glyph.operandList[slot];
+  let template;
+  try{template=candidates.componentFor(target,source,sourceSlot,slot);}catch{return;}
+  if(!template.box&&template.kind!=='correspondence')return;
+  const key=slot+' '+template.sha256;
+  if(seen.has(key))return;
+  seen.add(key);
+  groups.push({source:template.char??source,sourceSlot,slot,component,template,applied:'',rejected:'',unavailable:'',inputErrors:'',exact:'',different:''});
+ };
+ const example=new Map();
+ for(const target of targets)models[target].glyph.operandList.forEach((part,slot)=>example.set(slot+' '+part,target));
+ for(const source of Object.keys(characters)){
+  if(!confirmedGlyph(source))continue;
+  manual.add(source);
+  for(const slot of [0,1]){
+   if(models[source]?.glyph.operator==='⿰')add(source,slot,source,slot);
+   const target=example.get(slot+' '+source);
+   if(target)add(source,null,target,slot);
+  }
+ }
+}
 const secondPass=args.includes('--second-pass');
-const candidateFile=fileURLToPath(new URL(thirdPass?'./left-right-third-pass-candidates.jsonl':retryRejected?'./left-right-gsc-retry-candidates.jsonl':secondPass?'./left-right-gsc-second-pass-candidates.jsonl':'./left-right-gsc-candidates.jsonl',import.meta.url));
+const candidateFile=fileURLToPath(new URL(fourthPass?'./left-right-fourth-pass-candidates.jsonl':thirdPass?'./left-right-third-pass-candidates.jsonl':retryRejected?'./left-right-gsc-retry-candidates.jsonl':secondPass?'./left-right-gsc-second-pass-candidates.jsonl':'./left-right-gsc-candidates.jsonl',import.meta.url));
 const candidateTemp=candidateFile+'.'+process.pid+'.tmp';
 fs.writeFileSync(candidateTemp,'');
 let candidateCount=0;
@@ -79,18 +107,36 @@ for(const [index,char] of targets.entries()){
   }catch(error){errors[char]=error.message;}
   const final=confirmedGlyph(char);
   status=current?'rejected':'inputError';
+  const completedSlots=new Set();
   for(const g of trials){
+   if(fourthPass&&completedSlots.has(g.slot))continue;
    if(!current){g.inputErrors+=char;continue;}
-   const result=applyComponentBridge(input,bridges,g.template,current);
-   if(!result){g.rejected+=char;continue;}
+   const slots=skeleton(char,models).flatMap((atom,i)=>atom.path.includes(char+'['+g.slot+']')?[i]:[]);
+   let strokes,medians,localBridges;
+   if(g.template.kind==='correspondence'){
+    // A reviewed whole glyph may supply directed medians only. Use the
+    // production correspondence matcher and export only the adopted slot.
+    const candidate=generate(input,characters[char],models,null,null,candidates.referenceFor(char),[g.template]);
+    if(!candidate.component_templates?.some(t=>t.sha256===g.template.sha256)){
+     g.rejected+=char;continue;
+    }
+    strokes=slots.map(i=>candidate.glyph.strokes[i]);
+    medians=slots.map(i=>candidate.glyph.medians[i]);
+    const edges=new Set(slots.flatMap(i=>tool.svg.convertSVGPathToPaths(candidate.raw[candidate.order[i]]).flat()
+     .filter(s=>!s.control).map(s=>bridgeKey([s.start,s.end]))));
+    localBridges=candidate.bridges.filter(b=>edges.has(bridgeKey(b)));
+   }else{
+    const result=applyComponentBridge(input,bridges,g.template,current);
+    if(!result){g.rejected+=char;continue;}
+    assert.equal(slots.length,result.order.length,'迁移笔数与目标部件不符 '+char);
+    strokes=result.order.map(region=>result.result.strokes[region]);
+    medians=result.order.map((region,j)=>result.reversed[j]?
+     [...result.result.medians[region]].reverse():result.result.medians[region]);
+    localBridges=result.bridges.filter(b=>b.every(p=>result.protectedPoints.has(p.join(','))));
+   }
+   completedSlots.add(g.slot);
    status='applied';
    g.applied+=char;
-   const slots=skeleton(char,models).flatMap((atom,i)=>atom.path.includes(char+'['+g.slot+']')?[i]:[]);
-   assert.equal(slots.length,result.order.length,'迁移笔数与目标部件不符 '+char);
-   const strokes=result.order.map(region=>result.result.strokes[region]);
-   const medians=result.order.map((region,j)=>result.reversed[j]?
-    [...result.result.medians[region]].reverse():result.result.medians[region]);
-   const localBridges=result.bridges.filter(b=>b.every(p=>result.protectedPoints.has(p.join(','))));
    const record={char,slot:g.slot,component:g.component,source:g.source,source_sha256:g.template.sha256,
     outline_hash:input.hash,stroke_numbers:slots.map(i=>i+1),bridges:localBridges,strokes,medians};
    fs.appendFileSync(candidateTemp,JSON.stringify(record)+'\n');
@@ -113,8 +159,9 @@ const report={candidates:{file:path.basename(candidateFile),count:candidateCount
  gsc:targets.filter(ch=>characters[ch]?.tier).length,sources:groups.length,usable:groups.filter(g=>g.template).length,
  reached:targets.length-counts.noGroup,counts,
  expanded:[...outcomes.applied].filter(ch=>!representatives.has(ch)).length,
+ ...(fourthPass&&{manualOnly:targets.filter(ch=>manual.has(ch)&&!outcomes.applied.includes(ch)).join('')}),
  outcomes,errors,groups:groups.map(({template,...g})=>({...g,source_sha256:template?.sha256??null}))};
-const file=new URL(thirdPass?'./left-right-third-pass.json':retryRejected?'./left-right-gsc-retry.json':secondPass?'./left-right-gsc-second-pass.json':'./left-right-gsc-pass.json',import.meta.url);
+const file=new URL(fourthPass?'./left-right-fourth-pass.json':thirdPass?'./left-right-third-pass.json':retryRejected?'./left-right-gsc-retry.json':secondPass?'./left-right-gsc-second-pass.json':'./left-right-gsc-pass.json',import.meta.url);
 fs.renameSync(candidateTemp,candidateFile);
 fs.writeFileSync(fileURLToPath(file)+'.'+process.pid+'.tmp',JSON.stringify(report,null,2)+'\n');
 fs.renameSync(fileURLToPath(file)+'.'+process.pid+'.tmp',file);

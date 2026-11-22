@@ -63,7 +63,7 @@ function regionIndices(local, whole) {
   return indices.every(i => i >= 0) && new Set(indices).size === indices.length ? indices : null;
 }
 
-function regionScope(source, selected) {
+function regionScope(source, selected, includeCrossings = false) {
   if (!source.contours?.length) return null;
   const sides = new Map();
   const segmentKey = s => bridgeKey([s.start, s.end]) + '/' + (s.control ?? '');
@@ -76,6 +76,16 @@ function regionScope(source, selected) {
 
   // Cut only the seams shared by the two components, leaving internal cuts for replay.
   const seams = source.bridges.filter(b => sides.get(bridgeKey(b) + '/') === 3);
+  if (includeCrossings) {
+    // At a crossing each component owns two opposite sides of the cell.
+    // Replay all four cuts to recover both overlapping component outlines.
+    for (const indices of gridGroups(source.bridges)) {
+      const edges = indices.map(i=>source.bridges[i]);
+      const owned = side => edges.filter(b=>sides.get(bridgeKey(b) + '/') === side);
+      const opposite = pair => pair.length===2 && new Set(pair.flat().map(p=>p.join(','))).size===4;
+      if (opposite(owned(1)) && opposite(owned(2))) seams.push(...edges);
+    }
+  }
   const split = seams.length ? tool.stroke_extractor.getStrokes(source.path, seams) : null;
   if (split?.log.some(entry => entry.cls === 'error')) return null;
   const contours = [];
@@ -106,6 +116,7 @@ export function componentBridgeTemplate(source, slot = 0, slots) {
   }
   let verified = replay(transferContour(source, slot));
   if (!verified && slot !== null && slots?.length) verified = replay(regionScope(source, new Set(slots.map(i => source.order[i]))));
+  if (!verified && slot !== null && slots?.length) verified = replay(regionScope(source, new Set(slots.map(i => source.order[i])), true));
   if (!verified) return null;
   const {contour, bridges, indices} = verified;
   const medians = source.order.flatMap((region, slot) => indices.includes(region) ? [source.glyph.medians[slot]] : []);

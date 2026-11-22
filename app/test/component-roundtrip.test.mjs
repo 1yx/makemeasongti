@@ -91,7 +91,7 @@ console.log('PASS: 劝 → 勒 transfers both crossing strokes and their ordered
 // These sources include detached strokes, holes and a seam between components.
 for (const [source, slot, count, cutCount] of [
  ['汁',0,3,0], ['忆',0,3,0], ['盯',0,5,7], ['刊',1,2,0], ['饥',0,3,1], ['则',0,4,1],
- ['翔',1,6,2], ['纹',0,3,1], ['柑',0,4,5], ['押',0,3,8],
+ ['翔',1,6,2], ['纹',0,3,1], ['柑',0,4,5], ['押',0,3,8], ['雉',0,5,7], ['雉',1,8,15],
 ]) {
  const candidate=read(ctx.files(source,'auto'));
  confirm(candidate);
@@ -101,7 +101,7 @@ for (const [source, slot, count, cutCount] of [
  assert.equal(part.bridges.length,cutCount,source);
  assert.equal(part.component,ctx.catalog.models[source].glyph.operandList[slot]);
 }
-console.log('PASS: reviewed component extraction preserves ten sources’ stroke order and direction');
+console.log('PASS: reviewed component extraction preserves stroke order and direction across disconnected and crossing components');
 
 for(const [source,target,count] of [['针','钓',5],['酌','酗',7]]){
  confirm(read(ctx.files(source,'auto')));

@@ -65,8 +65,12 @@ export function mergePieces(input,bridges,selected){
  // A through-stroke can be split on both sides of another stroke. Keep the old cuts and add crossing bridges.
  const points=new Map();
  const selectedSegments=selected.flatMap(i=>tool.svg.convertSVGPathToPaths(raw[i]).flat());
- const boundaryEdges=new Set(selectedSegments.filter(s=>!s.control).map(s=>bridgeKey([s.start,s.end])));
- for(const b of bridges)if(boundaryEdges.has(bridgeKey(b)))for(const p of b)points.set(p.join(','),p);
+ // Another cut may truncate a bridge at their intersection. Keep the
+ // original endpoint that still lies on the selected region boundary.
+ const boundaryVertices=new Set(selectedSegments.map(s=>s.start.join(',')));
+ for(const b of bridges)for(const p of b){
+  if(boundaryVertices.has(p.join(',')))points.set(p.join(','),p);
+ }
  const vertices=[...points.values()],existing=new Set(bridges.map(bridgeKey)),options=[];
  for(let i=0;i<vertices.length;i++)for(let j=i+1;j<vertices.length;j++){
   const b=[vertices[i],vertices[j]],length=Math.hypot(b[0][0]-b[1][0],b[0][1]-b[1][1]);

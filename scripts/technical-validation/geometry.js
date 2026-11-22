@@ -199,7 +199,13 @@ function repairBoundary(paths, original, medians) {
     let strokes=masks.flatMap((mask,stroke)=>mask[pixel]?[stroke]:[]);
     if(original[pixel]){
       let best=Infinity,chosen=-1;
+      // Attach missing edge pixels to a stroke touching them on the raster.
+      // At a junction the nearest median can belong to a disconnected stroke.
+      const neighbors=[x>0?pixel-1:-1,x<1023?pixel+1:-1,y>0?pixel-1024:-1,y<1023?pixel+1024:-1];
+      const touching=masks.map(mask=>neighbors.some(i=>i>=0&&mask[i]));
+      const hasContact=touching.includes(true);
       medians.forEach((line,stroke)=>{
+        if(hasContact&&!touching[stroke])return;
         for(let j=1;j<line.length;j++){
           const distance=segmentDistanceSquared(x+.5,900-y-.5,line[j-1],line[j]);
           if(distance<best){best=distance;chosen=stroke;}
