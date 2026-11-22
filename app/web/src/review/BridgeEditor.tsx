@@ -65,6 +65,8 @@ export default function BridgeEditor({char, onSaved}: Props) {
   const edit = async (changes: any) => {
     const before = editState()!;
     const next = await api<BridgeState>('/api/edit', {...before, ...changes});
+    if (changes.action === 'add_bridge' && next.bridges.length > before.bridges.length + 1)
+      setStatus('已加入新桥，并补齐交叉处的配对桥');
     setHistory(h => [...h.slice(-49), before]);
     setState(next); setEndpoint(null); setSelected(new Set()); setProgress(1);
     return next;

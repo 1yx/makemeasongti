@@ -11,7 +11,6 @@ import {extract, endpointsFor, validateBridges, mergePieces, crossingBridge} fro
 import {validateManual} from '../lib/manual-core.mjs';
 import {createContext} from './context.mjs';
 import {createCandidates} from './candidates.mjs';
-import {applyThreeWayCrossing} from '../lib/bridges/three-way-crossing.mjs';
 import {createBridgeStore} from './bridge-store.mjs';
 import {createTransferSample,sampleChars} from './transfer-sample.mjs';
 import {createStatusIndex} from './status-index.mjs';
@@ -212,11 +211,24 @@ const server = http.createServer(async (req, res) => {
       const pixel_patches = (body.patches || []).map(patch=>({...patch,stroke:candidate.order[patch.stroke]}));
       if(pixel_patches.length && candidate.geometry.missing_px+candidate.geometry.overflow_px>64)throw Error('差异超出边缘修正范围');
       result.strokes=applyPixelPatches(pixel_patches.length?result.raw:result.strokes,pixel_patches);
-      const next = {...candidate, ...result, cut_style: 'straight', preserve_bridges: candidate.bridges, glyph: {char, strokes: candidate.order.map(i => result.strokes[i]), medians: candidate.glyph.medians}};
+      const originalMedians=candidate.glyph.medians;
+      const medians=body.medians??originalMedians;
+      if(!Array.isArray(medians)||medians.length!==originalMedians.length||medians.some((line,i)=>
+        !Array.isArray(line)||line.length!==originalMedians[i]?.length||line.some((point,j)=>{
+          const old=originalMedians[i][j];
+          return !Array.isArray(point)||point.length!==2||!point.every(Number.isFinite)||
+            (j===0||j===line.length-1?Math.hypot(point[0]-old[0],point[1]-old[1])>5:point.some((v,d)=>v!==old[d]));
+        })))throw Error('仅可微调中线端点');
+      const median_endpoints=medians.flatMap((line,i)=>[0,line.length-1].flatMap(j=>
+        line[j].some((v,d)=>v!==originalMedians[i][j][d])?[{stroke:i,point:j,xy:line[j]}]:[]));
+      const savedEndpoints=bridge.bridgeRead(candidate)?.median_endpoints??[];
+      const endpointUpdates=new Map([...savedEndpoints,...median_endpoints].map(p=>[p.stroke+':'+p.point,p]));
+      const next = {...candidate, ...result, cut_style: 'straight', preserve_bridges: candidate.bridges, glyph: {char, strokes: candidate.order.map(i => result.strokes[i]), medians}};
       next.pixel_patches=pixel_patches;
       const flags = cand.checked(body.metrics, next), before = candidate.geometry;
       const improved=body.metrics.missing_px+body.metrics.overflow_px<before.missing_px+before.overflow_px||
-        body.metrics.fragmented_strokes.length<before.fragmented_strokes.length;
+        body.metrics.fragmented_strokes.length<before.fragmented_strokes.length||
+        body.metrics.strokes.some((s,i)=>s.median_points_outside<before.strokes[i].median_points_outside);
       if (flags.length || body.metrics.missing_px > before.missing_px || body.metrics.overflow_px > before.overflow_px || !improved)
         throw Error('恢复原生切口未通过检查或没有改善，原候选已保留');
       next.geometry = body.metrics;
@@ -224,7 +236,7 @@ const server = http.createServer(async (req, res) => {
       next.status = next.reasons.length ? 'needs_review' : 'machine_pass';
       next.repair = {method: pixel_patches.length?'pixel_boundary_correction':'preserve_native_cuts', previous_revision: candidate.revision, before: {missing_px: before.missing_px, overflow_px: before.overflow_px,fragmented_strokes:before.fragmented_strokes}};
       next.revision = revisionFor(next);
-      write(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`), {char, font: next.font, hash: next.hash, bridges: next.bridges, preserve_bridges: next.preserve_bridges, cap_precision: next.cap_precision, cut_style: next.cut_style, auto_recovery: false, order: next.order, reversed: next.reversed, reference: next.reference, pixel_patches, repair: next.repair, updated_at: new Date().toISOString()});
+      write(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`), {char, font: next.font, hash: next.hash, bridges: next.bridges, preserve_bridges: next.preserve_bridges, cap_precision: next.cap_precision, cut_style: next.cut_style, auto_recovery: false, order: next.order, reversed: next.reversed, reference: next.reference, pixel_patches, median_endpoints:[...endpointUpdates.values()], repair: next.repair, updated_at: new Date().toISOString()});
       write(files(char, 'auto'), next);
       cand.saveAutomatic(next);
       index.updateStatusIndex(char);
@@ -275,17 +287,42 @@ const server = http.createServer(async (req, res) => {
         const old = previous.bridges;
         const keys = new Set(old.map(key));
         const added = body.bridges.filter(b => !keys.has(key(b)));
-        if (added.length !== 1 || body.bridges.length !== old.length + 1) throw Error('切分桥已变化，请重新加载后添加');
-        const clash = crossingBridge(added[0], old);
-        if (clash) {
-          const guide=cand.referenceFor(input.char)?.medians??cand.stored(input.char)?.guide??[];
-          const proposal=applyThreeWayCrossing(input,old,cand.entry(input.char),guide,false);
-          const requested=new Set(body.bridges.map(key));
-          if(proposal?.bridges.length!==requested.size||!proposal.bridges.every(b=>requested.has(key(b))))
-            throw Error('新桥与现有桥相交，当前切分未通过横竖交叉出撇检查');
+        if (added.length !== 1 || body.bridges.length !== old.length + 1 || !old.every(b=>body.bridges.some(next=>key(next)===key(b)))) throw Error('切分桥已变化，请重新加载后添加');
+        const clashes = old.filter(b => crossingBridge(added[0], [b]));
+        const usable = cuts => {
+          try {
+            const result = extract({...input, cut_style: 'straight'}, cuts);
+            return result.raw.length && result.medians.every(Boolean) &&
+              !result.log.some(item => item.cls === 'error');
+          } catch { return false; }
+        };
+        let bridges = body.bridges;
+        if (clashes.length && !usable(bridges)) {
+          // A crossing can be valid once the upper edge closes the junction,
+          // as in 木. Derive that edge from the active right-hand cut.
+          const closures = clashes.flatMap(clash => {
+            const axis = b => Math.abs(b[0][0]-b[1][0]) >= Math.abs(b[0][1]-b[1][1]);
+            if (axis(clash) === axis(added[0])) return [];
+            const [horizontal, vertical] = axis(clash) ? [clash, added[0]] : [added[0], clash];
+            const right = [...horizontal].sort((a,b) => b[0]-a[0])[0];
+            const upper = [...vertical].sort((a,b) => b[1]-a[1])[0];
+            return old.filter(axisCut => !axis(axisCut) && axisCut.some(p => p.join(',') === right.join(',')))
+              .map(axisCut => axisCut.find(p => p.join(',') !== right.join(',')))
+              .filter(p => p[0]>upper[0] && p[1]>right[1] && Math.abs(p[1]-upper[1])<=8)
+              .map(p => [upper,p]);
+          });
+          const options = [...new Map(closures.map(b=>[key(b),b])).values()]
+            .filter(b=>!bridges.some(c=>key(c)===key(b))&&!crossingBridge(b,bridges)&&usable([...bridges,b]));
+          if (options.length === 1) {
+            bridges = [...bridges, options[0]];
+          } else {
+            throw Error('这组相交桥还缺少可配对的切口，请先补齐交叉处的其他桥');
+          }
         }
-        const pb = body.preserve_bridges || [];
-        saved = {...body, preserve_bridges: pb.some(b => key(b) === key(added[0])) ? pb : [...pb, added[0]]};
+        const active = new Set(bridges.map(key));
+        const preserved = (body.preserve_bridges || []).filter(b => active.has(key(b)));
+        const preserveKeys=new Set(preserved.map(key));
+        saved = {...body, bridges, preserve_bridges: [...preserved,...bridges.filter(b=>!keys.has(key(b))&&!preserveKeys.has(key(b)))]};
       }
       if (body.action === 'merge') {
         try {

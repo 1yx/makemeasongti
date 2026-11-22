@@ -377,6 +377,10 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  result.strokes=applyPixelPatches(pixel_patches.length?result.raw:result.strokes,pixel_patches);
  const glyph={char:input.char,strokes:order.map(i=>result.strokes[i]),
   medians:order.map(i=>result.medians[i]&&(reversed[i]?[...result.medians[i]].reverse():result.medians[i]))};
+ if(!recovery)for(const {stroke,point,xy} of draft?.median_endpoints??[]){
+  const line=glyph.medians[stroke];
+  if(line&&(point===0||point===line.length-1))line[point]=xy;
+ }
  if(hasMisassignedCrossing(glyph,entry.sequence))reasons.push('crossing_misassigned');
  return {...input,...result,preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
   stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},

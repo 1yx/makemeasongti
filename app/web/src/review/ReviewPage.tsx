@@ -326,24 +326,25 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
       setMessage(regenerated.accepted || regenerated.status === 'machine_pass'
         ? '候选已过期，重建后通过检查，无需抹平'
         : `候选已过期，已重建；当前缺失 ${regenerated.geometry?.missing_px ?? '?'} / 溢出 ${regenerated.geometry?.overflow_px ?? '?'} 像素`);
-      if(regenerated.accepted || regenerated.status==='machine_pass')return;
+      if(regenerated.status==='failed')return;
       c=regenerated;
     }
     if (!c?.geometry) return;
     setProgress('running');
-    const {measure, rasterize, repairBoundary} = await import('@scripts/technical-validation/geometry');
+    const {measure, rasterize, repairBoundary, repairMedianEndpoints} = await import('@scripts/technical-validation/geometry');
     const original=rasterize([c.path],1024), paths=c.order.map((i: number)=>c.raw[i]);
-    const medians=c.glyph.medians.map((m: any)=>m||[]);
+    const medians=repairMedianEndpoints(paths,c.glyph.medians.map((m: any)=>m||[]));
     let metrics = measure(paths,original,medians,1024);
     const boundary=repairBoundary(paths,original,medians);
     if(boundary)metrics=boundary.metrics;
     if (metrics.missing_px > c.geometry.missing_px || metrics.overflow_px > c.geometry.overflow_px ||
         metrics.missing_px+metrics.overflow_px>=c.geometry.missing_px+c.geometry.overflow_px&&
-        metrics.fragmented_strokes.length>=c.geometry.fragmented_strokes.length) {
+        metrics.fragmented_strokes.length>=c.geometry.fragmented_strokes.length &&
+        !metrics.strokes.some((s: any,i: number)=>s.median_points_outside<c.geometry.strokes[i].median_points_outside)) {
       setMessage(`算法未改动：当前差异无法通过原生切口恢复或边缘像素修正消除。`);
       return;
     }
-    const repaired = await api('/api/repair', {char: c.char, revision: c.revision, metrics,patches:boundary?.patches});
+    const repaired = await api('/api/repair', {char: c.char, revision: c.revision, metrics,medians,patches:boundary?.patches});
     await load(c.char);
     setMessage(`抹平完成：缺失 ${c.geometry.missing_px} → ${repaired.geometry.missing_px}，溢出 ${c.geometry.overflow_px} → ${repaired.geometry.overflow_px} 像素，碎片笔画 ${c.geometry.fragmented_strokes.length} → ${repaired.geometry.fragmented_strokes.length}；请重新播放验收。`);
   };

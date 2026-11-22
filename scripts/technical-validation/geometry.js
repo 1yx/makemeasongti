@@ -128,6 +128,25 @@ function smallFragments(mask) {
   }
   return count>1&&large===1?small:[];
 }
+function repairMedianEndpoints(paths, medians) {
+  return medians.map((line, stroke) => {
+    if (line.length < 2) return line;
+    const mask = rasterize([paths[stroke]], 1024);
+    const inside = ([x,y]) => x >= 0 && x < 1024 && y <= 900 && y > -124 &&
+      mask[Math.floor(900-y)*1024+Math.floor(x)];
+    return line.map((point,i) => {
+      if ((i!==0 && i!==line.length-1) || inside(point)) return point;
+      const next=line[i===0?1:i-1];
+      const distance=Math.hypot(next[0]-point[0],next[1]-point[1]);
+      for(let step=1;step<=Math.min(4,distance/2);step++){
+        const moved=point.map((v,d)=>Math.round(v+(next[d]-v)*step/distance));
+        if(inside(moved))return moved;
+      }
+      return point;
+    });
+  });
+}
+
 function repairBoundary(paths, original, medians) {
   let union = rasterize(paths,1024);
   const difference = [];
@@ -135,9 +154,9 @@ function repairBoundary(paths, original, medians) {
   if (difference.length>64 || !validMedians(medians,paths.length)) return null;
   const initialMissing=difference.filter(pixel=>original[pixel]).length;
   const initialOverflow=difference.length-initialMissing;
-  // 已在验收阈值内（无碎片／空笔画）则无需修复，重复执行返回空。
+  // 主动抹平也处理验收阈值内的差异。完全重合时重复执行返回空。
   const initial=measure(paths,original,medians,1024);
-  if(initial.missing_px<=3&&initial.overflow_px<=3&&!initial.fragmented_strokes.length&&!initial.empty_strokes.length)return null;
+  if(difference.length===0&&!initial.fragmented_strokes.length&&!initial.empty_strokes.length)return null;
   let movedFragments=false;
   let masks=paths.map(path=>rasterize([path],1024));
   const changes=new Map();
@@ -166,7 +185,7 @@ function repairBoundary(paths, original, medians) {
       }
     }
   }
-  if(changes.size>128)return null;
+  if(changes.size>64)return null;
   if(changes.size){
     const intermediate=applyPixelPatches(paths,[...changes.values()]);
     union=rasterize(intermediate,1024);
@@ -191,13 +210,15 @@ function repairBoundary(paths, original, medians) {
     for(const stroke of strokes)toggle(stroke,pixel);
   }
   const patches=[...changes.values()];
-  if(!patches.length || patches.length>128)return null;
+  if(!patches.length||patches.length>64)return null;
   const strokes=applyPixelPatches(paths,patches),metrics=measure(strokes,original,medians,1024);
   // 与验收阈值对齐：残留缺失／溢出各不超过 3 像素且不高于初始值即可。
   const missingLimit=Math.min(3,initialMissing);
   const overflowLimit=Math.min(3,initialOverflow);
   if(metrics.missing_px>missingLimit||metrics.overflow_px>overflowLimit||metrics.empty_strokes.length||metrics.fragmented_strokes.length||
       metrics.strokes.some(stroke=>stroke.median_points_outside))return null;
+  if(metrics.missing_px+metrics.overflow_px>=initialMissing+initialOverflow&&
+     metrics.fragmented_strokes.length>=initial.fragmented_strokes.length)return null;
   return {strokes,patches,metrics};
 }
 function experiment(sample,medians=sample.medians,override=null) {
@@ -245,4 +266,4 @@ function selfCheck() {
 function svgPath(path,color,extra='') { return `<path d="${path}" fill="${color}" fill-rule="evenodd" ${extra}/>`; }
 function medianPath(points) { return points.map((p,i)=>`${i?'L':'M'}${p[0]} ${p[1]}`).join(''); }
 
-export { assert, validMedians, rasterize, segmentDistanceSquared, assign, components, vectorize, measure, repairBoundary, experiment, selfCheck, svgPath, medianPath };
+export { assert, validMedians, rasterize, segmentDistanceSquared, assign, components, vectorize, measure, repairBoundary, repairMedianEndpoints, experiment, selfCheck, svgPath, medianPath };
