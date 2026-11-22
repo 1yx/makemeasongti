@@ -108,11 +108,14 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
 
   const check = useCallback(async (cand: Candidate) => {
     if (cand.status === 'failed') return cand;
-    const {measure, rasterize} = await import('@scripts/technical-validation/geometry');
+    const {measure, rasterize, transferBoundary} = await import('@scripts/technical-validation/geometry');
     const original = rasterize([cand.path], 1024);
     const medians = cand.glyph.medians.map(m => m || []);
     const metrics = measure(cand.glyph.strokes, original, medians, 1024);
     let checked = await api<Candidate>('/api/check', {char: cand.char, revision: cand.revision, metrics});
+    const boundary=transferBoundary(cand,original,metrics);
+    if(boundary)return api<Candidate>('/api/repair',{char:cand.char,revision:cand.revision,
+      metrics:boundary.metrics,patches:boundary.patches,automaticTransfer:true});
     if ((metrics.missing_px > 3 || metrics.overflow_px > 3) && cand.raw?.length === cand.expected_count && cand.bridges.length) {
       const restored = measure(cand.order.map(i => cand.raw![i]), original, medians, 1024);
       const improved = restored.missing_px <= metrics.missing_px && restored.overflow_px <= metrics.overflow_px

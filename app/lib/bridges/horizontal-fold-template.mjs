@@ -70,16 +70,8 @@ export function refineHorizontalFolds(input, bridges, result, entry, reference, 
   const {order,scores}=score(candidate.medians);
   const baseline=best?.scores??original;
   const gain=baseline.reduce((sum,v,i)=>sum+v-scores[i],0);
-  const followsFold=line=>{
-   const [x,y]=head[0],width=elbow[0][0]-x,thickness=head[1][1]-y;
-   const atHead=p=>Math.abs(p[0]-x)<Math.min(width/3,thickness*1.5)&&Math.abs(p[1]-y)<thickness*1.5;
-   const oriented=atHead(line[0])?line:atHead(line.at(-1))?[...line].reverse():null;
-   if(!oriented)return false;
-   const turn=oriented.findIndex(p=>p[0]>=elbow[0][0]-thickness&&Math.abs(p[1]-y)<thickness*1.5);
-   return turn>0&&oriented.slice(turn+1).some(p=>p[1]<y-thickness*2);
-  };
-  const ownsHead=folds.some(i=>followsFold(candidate.medians[order[i]]))&&
-   !(best?.result??result).medians.some(followsFold);
+  const ownsHead=folds.some(i=>followsFold(candidate.medians[order[i]],head,elbow))&&
+   !(best?.result??result).medians.some(line=>followsFold(line,head,elbow));
   const previous=best?.result??result;
   const changed=order.flatMap((region,i)=>previous.raw.includes(candidate.raw[region])?[]:[i]);
   const fallingHead=changed.length===2&&changed.some(i=>entry.sequence[i][0]==='撇')&&
@@ -89,7 +81,7 @@ export function refineHorizontalFolds(input, bridges, result, entry, reference, 
   // between fitted medians. Keep the fit of both affected strokes close.
   const tolerance=(head[1][1]-head[0][1])/4;
   const fallingHook=ownsHead&&changed.length===2&&changed.some(i=>entry.sequence[i][0]==='撇')&&
-   changed.some(i=>entry.sequence[i][0]==='横折钩'&&followsFold(candidate.medians[order[i]]));
+   changed.some(i=>entry.sequence[i][0]==='横折钩'&&followsFold(candidate.medians[order[i]],head,elbow));
   if((gain>6&&ownsHead)||(fallingHook&&gain>=-tolerance)||(fallingHead&&changed.every(i=>scores[i]<=baseline[i]+tolerance)))
    best={bridges:cuts,result:candidate,gain,scores};
  }
@@ -296,4 +288,41 @@ export function recoverFoldComponents(input,bridges,entry,scopes,atoms,guide,ref
  }
  if(trial?.raw.length===entry.count&&trial.medians.every(Boolean)&&!trial.log.some(l=>l.cls==='error'))return trial;
  return null;
+}
+
+function followsFold(line,head,elbow){
+   const [x,y]=head[0],width=elbow[0][0]-x,thickness=head[1][1]-y;
+   const atHead=p=>Math.abs(p[0]-x)<Math.min(width/3,thickness*1.5)&&Math.abs(p[1]-y)<thickness*1.5;
+   const oriented=atHead(line[0])?line:atHead(line.at(-1))?[...line].reverse():null;
+   if(!oriented)return false;
+   const turn=oriented.findIndex(p=>p[0]>=elbow[0][0]-thickness&&Math.abs(p[1]-y)<thickness*1.5);
+   return turn>0&&oriented.slice(turn+1).some(p=>p[1]<y-thickness*2);
+}
+
+// Multiple disconnected elbows can each have a valid local repair even
+// though none of the individual repairs reaches the whole glyph count.
+export function recoverMultipleFolds(input,bridges,entry,guide){
+ const segments=tool.svg.convertSVGPathToPaths(input.path).flat();
+ const edges=new Set(segments.filter(s=>!s.control).map(s=>bridgeKey([s.start,s.end])));
+ const repaired=[];
+ let current=bridges,result;
+ for(const {head,elbow} of foldContacts(horizontalRails(segments,bridges))){
+  const adjacent=current.filter(b=>b.some(p=>elbow.some(q=>samePoint(p,q)))&&
+   b.every(p=>Math.abs(p[0]-elbow[0][0])<=85&&Math.abs(p[1]-elbow[0][1])<=58));
+  if(!adjacent.length)continue;
+  const cuts=current.filter(b=>!adjacent.includes(b));
+  if(!edges.has(bridgeKey(head))&&!cuts.some(b=>bridgeKey(b)===bridgeKey(head)))cuts.push(head);
+  let trial;
+  try{trial=extract(input,cuts);}catch{continue;}
+  if(trial.medians.some(m=>!m)||trial.log.some(l=>l.cls==='error'))continue;
+  const owns=(m,f)=>f==='横撇'?followsFallingTurn(m,head,elbow):isHorizontalFold(f)&&followsFold(m,head,elbow);
+  if(!trial.medians.some(m=>owns(m,'横折')||owns(m,'横撇')))continue;
+  current=cuts;result=trial;repaired.push(owns);
+ }
+ if(repaired.length<2||result.raw.length!==entry.count||guide.length!==entry.count)return null;
+ const samples=result.medians.map(resample);
+ const costs=guide.map(line=>samples.map(m=>-cloudCost(resample(line),m)));
+ const order=new tool.Hungarian(costs).x_match;
+ if(!repaired.every(owns=>entry.sequence.some(([feature],i)=>owns(result.medians[order[i]],feature))))return null;
+ return {bridges:current,result};
 }

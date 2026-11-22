@@ -240,7 +240,10 @@ const server = http.createServer(async (req, res) => {
       next.status = next.reasons.length ? 'needs_review' : 'machine_pass';
       next.repair = {method: pixel_patches.length?'pixel_boundary_correction':'preserve_native_cuts', previous_revision: candidate.revision, before: {missing_px: before.missing_px, overflow_px: before.overflow_px,fragmented_strokes:before.fragmented_strokes}};
       next.revision = revisionFor(next);
-      write(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`), {char, font: next.font, hash: next.hash, bridges: next.bridges, preserve_bridges: next.preserve_bridges, cap_precision: next.cap_precision, cut_style: next.cut_style, auto_recovery: false, order: next.order, reversed: next.reversed, reference: next.reference, pixel_patches, extra_endpoints: bridge.bridgeRead(candidate)?.extra_endpoints, median_endpoints:[...endpointUpdates.values()], repair: next.repair, updated_at: new Date().toISOString()});
+      // Automatic transfer repairs belong to the generated candidate. Creating
+      // a manual draft here would block future updates from the source.
+      if(body.automaticTransfer && !candidate.component_templates?.length)throw Error('当前候选没有部件迁移来源');
+      if(!body.automaticTransfer)write(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`), {char, font: next.font, hash: next.hash, bridges: next.bridges, preserve_bridges: next.preserve_bridges, cap_precision: next.cap_precision, cut_style: next.cut_style, auto_recovery: false, order: next.order, reversed: next.reversed, reference: next.reference, pixel_patches, extra_endpoints: bridge.bridgeRead(candidate)?.extra_endpoints, median_endpoints:[...endpointUpdates.values()], repair: next.repair, updated_at: new Date().toISOString()});
       write(files(char, 'auto'), next);
       cand.saveAutomatic(next);
       index.updateStatusIndex(char);

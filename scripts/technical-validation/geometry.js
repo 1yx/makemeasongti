@@ -227,6 +227,18 @@ function repairBoundary(paths, original, medians) {
      metrics.fragmented_strokes.length>=initial.fragmented_strokes.length)return null;
   return {strokes,patches,metrics};
 }
+// Complete a transfer on the target font's own pixel grid. The same
+// decision is used by the review page, batch driver and read-only verifier.
+export function transferBoundary(candidate,original,metrics){
+  if(!candidate.component_templates?.length||candidate.raw?.length!==candidate.expected_count||
+     !candidate.bridges.length||!candidate.glyph.medians.every(m=>m?.length>=2)||
+     Math.max(metrics.missing_px,metrics.overflow_px)<=3||metrics.missing_px+metrics.overflow_px>64)return null;
+  const paths=candidate.order.map(i=>candidate.raw[i]);
+  const repaired=repairBoundary(paths,original,candidate.glyph.medians);
+  if(!repaired||repaired.metrics.missing_px>metrics.missing_px||repaired.metrics.overflow_px>metrics.overflow_px||
+     repaired.metrics.missing_px+repaired.metrics.overflow_px>=metrics.missing_px+metrics.overflow_px)return null;
+  return repaired;
+}
 function experiment(sample,medians=sample.medians,override=null) {
   const size=1024;
   const started=performance.now(), base={char:sample.char,tier:sample.tier,tags:sample.tags,size,

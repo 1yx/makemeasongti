@@ -15,7 +15,7 @@ import {componentScope,refineScope} from './component-scope.mjs';
 import {hasMisassignedCrossing} from './crossing-ownership.mjs';
 import {applyThreeWayCrossing} from './three-way-crossing.mjs';
 import {applyDerivedTemplate} from './derived-template.mjs';
-import {refineHorizontalFolds,isHorizontalFold,recoverFoldComponents} from './horizontal-fold-template.mjs';
+import {refineHorizontalFolds,isHorizontalFold,recoverFoldComponents,recoverMultipleFolds} from './horizontal-fold-template.mjs';
 import {recoverFoldMedian} from './fold-median.mjs';
 import {applyFallingHook} from './falling-hook-template.mjs';
 import {applyPixelPatches} from '../../../scripts/technical-validation/pixel-patches.mjs';
@@ -40,7 +40,8 @@ function refineTemplates(input,bridges,entry,result,guide){
 export function generate(input,entry,models,draft=null,template=null,reference=null,componentTemplate=null){
  input={...input,cap_precision:draft?.cap_precision||'native',cut_style:draft?.cut_style||'straight'};
  if(!['straight','rounded'].includes(input.cut_style))throw Error('切口样式无效');
- let bridges=endpointsFor(input).bridges,transfer=null;
+ const nativeBridges=endpointsFor(input).bridges;
+ let bridges=nativeBridges,transfer=null;
  const reasons=[];
  if(draft){if(draft.hash!==input.hash)throw Error('修桥草稿来源已变化');bridges=draft.bridges;}
  else if(template&&models[input.char]?.glyph.operandList?.at(-1)==='必'){
@@ -60,6 +61,19 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   const target=bounds(tool.svg.convertSVGPathToPaths(input.path).flat().flatMap(s=>[s.start,s.end])),box=bounds(atoms.flatMap(a=>a.points));
   guide=atoms.map(a=>fit(a.points,box,[target[0],target[3],target[2],target[1]]));
  }catch(e){reasons.push('skeleton_layout_failed');atoms=null;}
+ const layout=models[input.char]?.glyph;
+ const outers=!draft&&layout?.operator==='⿰'&&atoms
+  ?[outerContour(input,0),outerContour(input,1)]:null;
+ const scopes=outers?.map((outer,slot)=>componentScope(input,outer,outers[1-slot]));
+ const overlap=scopes?.[0]&&scopes[1]&&scopes[0].input.contours.some(path=>scopes[1].input.contours.includes(path));
+ // Connected ink can span both operands. Try all guided crossings together
+ // on the native cuts before a count-only search moves either operand's cuts.
+ if(scopes&&(overlap||!scopes.every(Boolean))&&result.raw.length!==entry.count){
+  const grid=gridTemplate.apply(input,bridges,entry,result,guide);
+  if(grid?.result.raw.length===entry.count){
+   bridges=grid.bridges;result=grid.result;preserve_bridges=result.preserve_bridges;
+  }
+ }
  // 桥搜索恢复（笔数不符时）
  if(result.raw.length!==entry.count&&draft?.auto_recovery!==false){
   const referenceUsable=reference&&reference.medians.length===entry.count;
@@ -73,17 +87,13 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    if(recovery){bridges=recovery.bridges;preserve_bridges=recovery.preserve_bridges;result=extract({...input,preserve_bridges},bridges);preserve_bridges=result.preserve_bridges;}
   }
  }
- const layout=models[input.char]?.glyph;
- if(!draft&&layout?.operator==='⿰'&&atoms){
+ if(scopes){
   // The two components can have opposite count errors that cancel in the
   // whole glyph. Resolve each against its own stroke sequence. Confirmed
   // component transfers below retain priority when a source is available.
   const hasComponentSource=Array.isArray(componentTemplate)?componentTemplate.some(Boolean):!!componentTemplate;
   const recoverFoldScopes=!hasComponentSource&&entry.sequence.some(([feature])=>isHorizontalFold(feature));
   const needsLocalRecovery=result.log.some(l=>l.cls==='error');
-  const outers=[outerContour(input,0),outerContour(input,1)];
-  const scopes=outers.map((outer,slot)=>componentScope(input,outer,outers[1-slot]));
-  const overlap=scopes[0]&&scopes[1]&&scopes[0].input.contours.some(path=>scopes[1].input.contours.includes(path));
   for(const [slot] of layout.operandList.entries()){
    const scope=overlap?null:scopes[slot];
    const slots=atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${slot}]`)?[i]:[]);
@@ -122,11 +132,26 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    recovery=null;
   }
  }
+ if(!draft&&result.raw.length!==entry.count&&guide.length===entry.count&&entry.sequence.filter(([f])=>isHorizontalFold(f)).length>=2){
+  const grid=gridTemplate.apply(input,bridges,entry,result,guide,true);
+  const folded=recoverMultipleFolds(input,grid?.bridges??bridges,entry,guide);
+  if(folded){
+   ({bridges,result}=folded);preserve_bridges=result.preserve_bridges;
+   recovery=null;search=null;
+  }
+ }
  if(!draft){
   const folded=refineHorizontalFolds(input,bridges,result,entry,reference,guide);
   if(folded){
    ({bridges,result}=folded);
    preserve_bridges=result.preserve_bridges;
+   recovery=null;search=null;
+  }
+ }
+ if(!draft){
+  const row=gridTemplate.restoreHorizontalRow(input,bridges,nativeBridges,entry);
+  if(row){
+   ({bridges,result}=row);preserve_bridges=result.preserve_bridges;
    recovery=null;search=null;
   }
  }
@@ -318,6 +343,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   const uncertain=reasons.indexOf('uncertain_stroke_correspondence');
   if(uncertain>=0)reasons.splice(uncertain,1);
  }
+ const transferredSlots=new Set();
  for(const applied of appliedComponents){
   const regions=applied.paths.map(path=>result.raw.indexOf(path));
   if(regions.some(i=>i<0))continue;
@@ -326,8 +352,13 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    const i=applied.slots.indexOf(slot);
    return i<0?remaining.shift():regions[i];
   });
-  for(const [i,region] of regions.entries())reversed[region]=applied.reversed[i];
+  for(const [i,region] of regions.entries()){
+   reversed[region]=applied.reversed[i];
+   transferredSlots.add(applied.slots[i]);
+  }
  }
+ const uncertainty=reasons.indexOf('uncertain_stroke_correspondence');
+ if(uncertainty>=0&&transferredSlots.size===entry.count)reasons.splice(uncertainty,1);
  if(draft&&!recovery){
   if(draft.order!==undefined){if(!Array.isArray(draft.order)||draft.order.length!==n||new Set(draft.order).size!==n||draft.order.some(i=>!Number.isInteger(i)||i<0||i>=n))throw Error('修桥草稿顺序无效');order=draft.order;}
   if(draft.reversed!==undefined){if(!Array.isArray(draft.reversed)||draft.reversed.length!==n||draft.reversed.some(v=>typeof v!=='boolean'))throw Error('修桥草稿方向无效');reversed=draft.reversed;}

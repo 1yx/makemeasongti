@@ -249,6 +249,24 @@ export function mergePieces(input,bridges,selected){
   return null;
  }
  const removed=removeSearch(0,[]);if(removed)return removed;
+ // Two selected pieces may only meet at a vertex. Replace their adjoining
+ // cuts with the native chord across the other two endpoints of the triangle.
+ if(selected.length===2){
+  const native=new Set(endpointsFor(input).bridges.map(bridgeKey));
+  const active=new Set(bridges.map(bridgeKey));
+  const sides=selected.map(index=>new Set(tool.svg.convertSVGPathToPaths(raw[index]).flat()
+   .filter(s=>!s.control).map(s=>bridgeKey([s.start,s.end]))));
+  for(const [i,a] of bridges.entries())for(const [j,b] of bridges.entries()){
+   if(i===j||!sides[0].has(bridgeKey(a))||!sides[1].has(bridgeKey(b)))continue;
+   const pivot=a.find(p=>b.some(q=>p.join(',')===q.join(',')));
+   if(!pivot)continue;
+   const chord=[a,b].map(edge=>edge.find(p=>p.join(',')!==pivot.join(',')));
+   const key=bridgeKey(chord);
+   if(!native.has(key)||active.has(key))continue;
+   const remaining=[...bridges.filter((_,k)=>k!==i&&k!==j),chord];
+   if(matches(remaining))return {bridges:remaining,removed:[i,j],added:[chord]};
+  }
+ }
  // A through-stroke can be split on both sides of another stroke. Keep the old cuts and add crossing bridges.
  const points=new Map();
  const selectedSegments=selected.flatMap(i=>tool.svg.convertSVGPathToPaths(raw[i]).flat());

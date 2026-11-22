@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {extractGlyph,loadFonts} from './font-extract.mjs';
 import {fixStrokes} from '../../scripts/upstream-vector-validation/tool.mjs';
 import {extract,endpointsFor,validateBridges,mergePieces} from './bridge-core.mjs';
 const input=JSON.parse(fs.readFileSync(new URL('../../scripts/upstream-vector-validation/inputs.json',import.meta.url))).find(x=>x.char==='十'&&x.font==='WenJin');
@@ -36,3 +37,22 @@ assert.equal(JSON.stringify(preserved.strokes),JSON.stringify(preserved.raw),'Ex
 assert.deepEqual(normal.strokes,fixStrokes(normal.raw,{preservePrecision:true}),'Unprotected strokes retain caps without rounding native coordinates');
 assert.deepEqual(preserved.medians,normal.medians,'Cut preservation must not change middle-line ordering');
 console.log('Explicit bridge cut: native flat start preserved; default caps and medians unchanged.');
+
+// 嚭: the cap of the vertical and its stem meet at a single point.
+{
+ const input=extractGlyph(loadFonts('vendor/wenjin/ttf'),'嚭');
+ const path=input.contours.find(p=>p.includes('814.08 632.832'));
+ const local={path};
+ const key=b=>b.map(p=>p.join(',')).sort().join('|');
+ const chord=[[718.848,540.672],[792.576,641.024]];
+ const cuts=endpointsFor(local).bridges.filter(b=>key(b)!==key(chord));
+ const pieces=extract(local,cuts).raw;
+ const selected=['814.08 632.832','783.36 319.488'].map(vertex=>pieces.findIndex(p=>p.includes(vertex)));
+ const merged=mergePieces(local,cuts,selected);
+ assert.equal(merged.removed.length,2);
+ assert.deepEqual(merged.added.map(key),[key(chord)]);
+ const result=extract(local,merged.bridges);
+ assert.equal(result.raw.length,pieces.length-1);
+ assert.ok(result.raw.some(p=>p.includes('814.08 632.832')&&p.includes('783.36 319.488')));
+ assert.ok(result.medians.every(Boolean));
+}

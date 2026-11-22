@@ -103,3 +103,70 @@ export function apply(input,bridges,entry,result,guide,allowIncomplete=false){
   return {bridges:cleaned,result:refined,order,scores};
  }catch{return null;}
 }
+
+// A horizontal inside a frame can cross several verticals. Its visible
+// spans have two continuous ink edges; the gaps between spans are crossings.
+// Restore the two frame contacts and all crossing walls as a single proposal.
+export function restoreHorizontalRow(input,bridges,native,entry){
+ if(!entry.sequence.some(([f])=>f==='横')||entry.sequence.filter(([f])=>f==='竖').length<2)return null;
+ const rows=new Map();
+ for(const cut of native){
+  const [low,high]=[...cut].sort((a,b)=>a[1]-b[1]);
+  if(low[0]!==high[0]||high[1]-low[1]<10||high[1]-low[1]>75)continue;
+  const key=[low[1],high[1]].join(',');
+  if(!rows.has(key))rows.set(key,[]);
+  rows.get(key).push([low,high]);
+ }
+ const eligible=[...rows.values()].filter(row=>row.length>=6);
+ if(!eligible.length)return null;
+ const rails=new Set(tool.svg.convertSVGPathToPaths(input.path).flat()
+  .filter(s=>!s.control&&s.start[1]===s.end[1]).map(s=>bridgeKey([s.start,s.end])));
+ let best=null;
+ for(const row of eligible){
+  row.sort((a,b)=>a[0][0]-b[0][0]);
+  const groups=[];
+  for(let i=1;i<row.length;i++){
+   const left=row[i-1],right=row[i];
+   if(!left.every((p,k)=>rails.has(bridgeKey([p,right[k]]))))continue;
+   const previous=groups.at(-1)?.at(-1);
+   if(!previous||previous.endIndex!==i-2||left[0][0]-previous.right[0][0]>100)groups.push([]);
+   groups.at(-1).push({left,right,endIndex:i});
+  }
+  for(const spans of groups){
+   if(spans.length<3)continue;
+   const additions=spans.flatMap(s=>[s.left,s.right]);
+   for(let j=1;j<spans.length;j++){
+    const left=spans[j-1].right,right=spans[j].left;
+    for(const k of [0,1])additions.push([left[k],right[k]]);
+   }
+   const current=best?.bridges??bridges;
+   const combined=[...new Map([...current,...additions].map(cut=>[bridgeKey(cut),cut])).values()];
+   if(combined.length===current.length)continue;
+   const start=spans[0].left,end=spans.at(-1).right;
+   try{
+    const result=extract(input,combined);
+    if(result.raw.length!==entry.count||result.medians.some(m=>!m)||result.log.some(e=>e.cls==='error'))continue;
+    const thickness=start[1][1]-start[0][1];
+    const complete=result.medians.some(line=>{
+     const [x0,y0,x1,y1]=bounds(line);
+     return y0>=start[0][1]&&y1<=start[1][1]&&x0<=start[0][0]+thickness&&x1>=end[0][0]-thickness;
+    });
+    if(!complete)continue;
+    const midY=(start[0][1]+start[1][1])/2;
+    const verticals=new Set();
+    for(let j=1;j<spans.length;j++){
+     const x0=spans[j-1].right[0][0],x1=spans[j].left[0][0];
+     const index=result.medians.findIndex(line=>line.slice(1).some(([x,y],k)=>{
+      const [px,py]=line[k];
+      if((py-midY)*(y-midY)>0||Math.abs(y-py)<=Math.abs(x-px))return false;
+      const crossingX=px+(x-px)*(midY-py)/(y-py);
+      return x0<crossingX&&crossingX<x1;
+     }));
+     if(index>=0)verticals.add(index);
+    }
+    if(verticals.size===spans.length-1)best={bridges:combined,result};
+   }catch{}
+  }
+ }
+ return best;
+}

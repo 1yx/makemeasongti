@@ -162,7 +162,7 @@ export function createCandidates(ctx, {generate, canApprove}) {
     if (candidate) {
       const slots = skeleton(source, catalog.models).flatMap((atom, i) =>
         slot === null || atom.path.includes(`${source}[${slot}]`) ? [i] : []);
-      const template = componentBridgeTemplate(candidate, slot, slots);
+      const template = componentBridgeTemplate(candidate, slot, slots, slot===null || targetSlot===null);
       if (template) {
         const identity = [candidate.hash, template, slot];
         if (targetSlot !== slot) identity.push(targetSlot);

@@ -104,7 +104,7 @@ function regionScope(source, selected, includeCrossings = false) {
   return {input, endpoints, box: bounds(endpoints.map(e => e.point)), seams};
 }
 
-export function componentBridgeTemplate(source, slot = 0, slots) {
+export function componentBridgeTemplate(source, slot = 0, slots, includeContours = false) {
   function replay(contour) {
     if (!contour) return null;
     const seams = new Set(contour.seams?.map(bridgeKey));
@@ -126,7 +126,7 @@ export function componentBridgeTemplate(source, slot = 0, slots) {
   const cornerKeys = new Set(contour.endpoints.filter(e=>e.corner).map(e=>e.point.join(',')));
   const cornerPairs = bridges.map(bridge => bridge.map(point => cornerKeys.has(point.join(','))));
   const hookCrossing=slots?.length===2&&source.sequence?.[slots[0]]?.[0]==='横折钩'&&source.sequence?.[slots[1]]?.[0]==='撇';
-  return {box: contour.box, bridges, medians, cornerPairs, ...(hookCrossing && {hookCrossing}), ...(acrossContours.some(Boolean) && {acrossContours})};
+  return {box: contour.box, ...(includeContours && {contours:contour.input.contours}), bridges, medians, cornerPairs, ...(hookCrossing && {hookCrossing}), ...(acrossContours.some(Boolean) && {acrossContours})};
 }
 
 export const leftRenTemplate = componentBridgeTemplate;
@@ -235,7 +235,45 @@ function completeHookCrossing(contour,mapped){
   return [...mapped,[highs[0],lows[0]],[bottom,lows[0]],[top,highs[0]]];
 }
 
-function applyToScope(input, bridges, template, result, contour, allowDetached = false) {
+// Match cyclic runs of straight segments and Bézier curves. Font variants
+// may subdivide a curve without changing the junction at either end.
+function contourLandmarks(path){
+  const [segments]=tool.svg.convertSVGPathToPaths(path);
+  const kind=s=>s.control?'curve':s.start[0]===s.end[0]?'vertical':s.start[1]===s.end[1]?'horizontal':'oblique';
+  return segments.flatMap((s,i)=>kind(s)===kind(segments[(i+segments.length-1)%segments.length])?[]:
+    [{point:s.start,kind:kind(s)}]);
+}
+
+function correspondingCuts(template,contour){
+  if(!template.contours||template.contours.length!==contour.input.contours?.length)return null;
+  const target=contour.input.contours.map(contourLandmarks);
+  const mapped=new Map(),used=new Set();
+  const scale=distance(contour.box.slice(0,2),contour.box.slice(2));
+  for(const path of template.contours){
+    const source=contourLandmarks(path);
+    if(!source.length)return null;
+    const projected=fit(source.map(v=>v.point),template.box,contour.box);
+    const options=[];
+    for(const [index,vertices] of target.entries()){
+      if(vertices.length!==source.length)continue;
+      for(let offset=0;offset<vertices.length;offset++){
+        const ordered=source.map((_,i)=>vertices[(offset+i)%vertices.length]);
+        if(!source.every((v,i)=>v.kind===ordered[i].kind))continue;
+        const errors=ordered.map((v,i)=>distance(v.point,projected[i]));
+        if(Math.max(...errors)>scale*.19)continue;
+        options.push({index,ordered,cost:errors.reduce((a,b)=>a+b,0)/errors.length});
+      }
+    }
+    options.sort((a,b)=>a.cost-b.cost);
+    if(!options.length||used.has(options[0].index)||options[1]?.cost-options[0].cost<scale*.01)return null;
+    used.add(options[0].index);
+    source.forEach((v,i)=>mapped.set(v.point.join(','),options[0].ordered[i].point));
+  }
+  const cuts=template.bridges.map(b=>b.map(p=>mapped.get(p.join(','))));
+  return cuts.every(b=>b.every(Boolean))?cuts:null;
+}
+
+function applyToScope(input, bridges, template, result, contour, allowDetached = false, corresponding = null) {
   try {
     if (!contour || !template) return null;
     const fitted = template.bridges.map(bridge => fit(bridge, template.box, contour.box));
@@ -246,7 +284,7 @@ function applyToScope(input, bridges, template, result, contour, allowDetached =
     const cornerKeys = new Set(endpoints.filter(e=>e.corner).map(e=>e.point.join(',')));
     const owners = contour.input.contours?.length > 1 ? contourOwners(contour.input) : null;
     const gridBridges = new Map(), mappedPoints = new Map();
-    for (const indices of gridGroups(fitted)) {
+    for (const indices of corresponding ? [] : gridGroups(fitted)) {
       const group = indices.map(index => fitted[index]);
       const mapped = mapGrid(group, uniquePoints, scale, owners, mappedPoints, indices.map(index=>!!template.acrossContours?.[index]));
       for (const [i, index] of indices.entries()) {
@@ -258,7 +296,7 @@ function applyToScope(input, bridges, template, result, contour, allowDetached =
       }
     }
     let nativeCuts;
-    const projectedCuts = fitted.map(([start, end], index) => {
+    const projectedCuts = corresponding ?? fitted.map(([start, end], index) => {
       if (gridBridges.has(index)) return gridBridges.get(index);
       const nearby = point => (mappedPoints.has(point.join(',')) ? [mappedPoints.get(point.join(','))] : uniquePoints)
         .map(candidate => ({point: candidate, distance: distance(candidate, point)}))
@@ -371,7 +409,12 @@ function matchComponent(input, bridges, template, result) {
   if (!template) return null;
   const slot = template.slot === undefined ? 0 : template.slot;
   const ordinary = transferContour(input, slot);
-  const direct = applyToScope(input, bridges, template, result, ordinary);
+  if(ordinary && (slot===null||template.sourceSlot===null)){
+    const cuts=correspondingCuts(template,ordinary);
+    const match=cuts && applyToScope(input,bridges,template,result,ordinary,false,cuts);
+    if(match)return match;
+  }
+  const direct=applyToScope(input,bridges,template,result,ordinary);
   if (direct || slot === null || template.sourceSlot !== slot || !input.contours?.length) return direct;
   const scoped = matchSideRegions(input, bridges, template, result, slot);
   if (scoped) return scoped;

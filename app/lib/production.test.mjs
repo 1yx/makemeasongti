@@ -311,3 +311,61 @@ for(const target of pilot.targets){
  assert.equal(row.status,old.status);assert.deepEqual(JSON.parse(JSON.stringify(row.strokes??null)),old.strokes??null);assert.deepEqual(JSON.parse(JSON.stringify(row.medians??null)),old.medians??null);
 }
 console.log('PASS: full catalog, inverse index, interleaved order, native generation, exact accepted glyph, failure routing, and all 31 transfer regressions');
+
+// The two upper crosses share one ink contour, while each lower frame
+// needs its native upper-right cut moved to the start of the fold.
+{
+ const char='喆', outline=input(char);
+ const automatic=generate(outline,catalog.characters[char],catalog.models,null,null,
+  read('vendor/makemeahanzi-medians/喆.json'));
+ assert.equal(automatic.glyph.strokes.length,12);
+ const cuts=new Set(automatic.bridges.map(bridgeKey));
+ for(const [left,right] of [[236.544,303.104],[690.176,755.712]]){
+  for(const y of [637.952,667.648])assert.ok(cuts.has(bridgeKey([[left,y],[right,y]])));
+  for(const x of [left,right])assert.ok(cuts.has(bridgeKey([[x,637.952],[x,667.648]])));
+ }
+ for(const [index,start,innerLeft,innerRight,outerRight] of [
+  [4,171.008,165.888,372.736,437.248],[10,620.544,615.424,843.776,910.336],
+ ]){
+  assert.ok(cuts.has(bridgeKey([[start,310.272],[innerLeft,280.576]])));
+  assert.ok(!cuts.has(bridgeKey([[innerRight,280.576],[outerRight,267.264]])));
+  const median=automatic.glyph.medians[index];
+  assert.ok(median[0][0]<innerLeft+20 && median.at(-1)[1]<0);
+  assert.ok(median.some(([x,y])=>x>innerRight && y>280));
+ }
+}
+
+// A correct count can hide a short middle horizontal between two verticals.
+{
+ const char='嗣';
+ const automatic=generate(input(char),catalog.characters[char],catalog.models,null,null,
+  read('vendor/makemeahanzi-medians/嗣.json'));
+ assert.equal(automatic.glyph.strokes.length,13);
+ const cuts=new Set(automatic.bridges.map(bridgeKey));
+ for(const x of [129.024,194.56,244.736,307.2,357.376,418.816])
+  assert.ok(cuts.has(bridgeKey([[x,231.424],[x,262.144]])));
+ for(const [left,right] of [[194.56,244.736],[307.2,357.376]])
+  for(const y of [231.424,262.144])assert.ok(cuts.has(bridgeKey([[left,y],[right,y]])));
+ const horizontal=automatic.glyph.medians[5];
+ assert.ok(horizontal[0][0]<145&&horizontal.at(-1)[0]>400);
+ for(const median of automatic.glyph.medians.slice(6,8))assert.ok(median[0][1]>400&&median.at(-1)[1]<30);
+}
+
+// The cross and four turns must be repaired together from native cuts.
+{
+ const char='嘏';
+ const automatic=generate(input(char),catalog.characters[char],catalog.models,null,null,
+  read('vendor/makemeahanzi-medians/嘏.json'));
+ assert.equal(automatic.glyph.strokes.length,14);
+ const lines=automatic.glyph.medians;
+ assert.ok(lines[0][0][0]<100&&lines[0].at(-1)[0]>350);
+ assert.ok(lines[1][0][1]>800&&lines[1].at(-1)[1]<400);
+ for(const [i,left,right,top,bottom] of [[3,160,270,340,20],[5,480,580,750,515],
+  [10,725,850,750,510],[12,690,855,375,0]]){
+  const m=lines[i];
+  assert.ok(m[0][0]<left&&m[0][1]>=top);
+  assert.ok(m.some(([x,y])=>x>right&&y>=top));
+  assert.ok(m.at(-1)[1]<bottom);
+ }
+ assert.ok(lines[12].at(-1)[0]<lines[12][0][0]);
+}
