@@ -40,7 +40,7 @@ export default function TransferSample({initialChar, round}: {initialChar: strin
     history.replaceState(null,'',route(next.char, round));
   }
   async function save(decision: Decision) {
-    if (!row || busy || (decision === 'pass' && !played)) return;
+    if (!row || busy) return;
     setBusy(true); setError('');
     try {
       const review = await api<Review>('/api/transfer-sample',{char,revision:row.revision,decision,note});
@@ -76,10 +76,10 @@ export default function TransferSample({initialChar, round}: {initialChar: strin
       <p>请核对第 {row.stroke_numbers.join('、')} 笔的轮廓、接点和播放方向。</p>
       <StrokePlayer key={row.revision} componentOnly candidate={{revision:row.revision,path:row.path,glyph:row}} onPlayed={setPlayed}/>
       <p><label>抽查备注 <input value={note} disabled={busy} maxLength={2000} onChange={e=>setNote(e.target.value)} placeholder="例如：第 3 笔起点错接"/></label></p>
-      <button disabled={busy||!played} onClick={()=>save('pass')}>局部通过</button>
+      <button disabled={busy} onClick={()=>save('pass')}>局部通过</button>
       <button disabled={busy} onClick={()=>save('needs_repair')}>局部需修复</button>
       <span role="status">{busy ? '保存中…' : row.review ? '已保存 · '+labels[row.review.decision] : '待抽查'}</span>
-      <p>完整播放后可按 y 或 Enter 通过，按 n 标记修复。</p>
+      <p>可按 y 或 Enter 通过，按 n 标记修复；动画仅作核对，无需播完。</p>
       <a href={'#/review?char='+encodeURIComponent(row.char)}>打开「{row.char}」整字修桥</a>
     </>}
   </main>;

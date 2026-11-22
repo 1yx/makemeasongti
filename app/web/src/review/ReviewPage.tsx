@@ -246,11 +246,10 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
   }, [candidate]);
 
   const approvalReason = () => {
-    if (accepted) return reviewConfirmed ? '已验收 ✓ 已人工确认' : '已自动验收 ✓（观看一轮后可追认）';
+    if (accepted) return reviewConfirmed ? '已验收 ✓ 已人工确认' : '已自动验收 ✓（可追认人工确认）';
     if (!candidate) return '请先生成候选。';
     if (candidate.status === 'stale') return '候选已过期，翻页或重新进入本页会自动重建。';
     if (candidate.status === 'failed') return '生成失败：' + (candidate.error || '未知原因') + '。';
-    if (!played) return '等待自动播放完成一轮…';
     if (!canApprove) {
       const issues: string[] = [];
       const g = candidate.geometry;
@@ -269,17 +268,17 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
         issues.push('部分笔画中线未生成');
       const blocking = candidate.reasons?.filter((r: string) => r !== 'uncertain_stroke_correspondence') || [];
       for (const r of blocking) issues.push(labels[r] || r);
-      if (!issues.length) issues.push('存在对应不确定提示，完整观看一轮后可验收。');
+      if (!issues.length) issues.push('存在对应不确定提示，建议完整播放核对笔顺后验收。');
       return issues.join('；') + '。';
     }
-    return '完整观看一轮后可验收。';
+    return '几何与笔数检查通过，可验收。';
   };
 
   const review_ = async (decision: 'reviewed_pass' | 'needs_review' | 'skipped') => {
     if (!candidate || !char) return;
     await api('/api/review', {
       char, revision: candidate.revision, decision,
-      confirmed: stateRef.current.played,
+      confirmed: true,
       reason: reviewReason.trim() || (decision === 'needs_review' ? '人工审查需修复' : ''),
     });
     await Promise.all([load(char), list()]);
@@ -310,7 +309,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
       if (key === 'n') { taskRef.current(() => review_('needs_review')); return; }
       if (key === 'y' || key === 'enter') {
         const s = stateRef.current;
-        if (!s.played || !s.canApprove) { setMessage(approvalReason()); return; }
+        if (!s.canApprove) { setMessage(approvalReason()); return; }
         taskRef.current(() => review_('reviewed_pass'));
       }
     };
@@ -388,23 +387,28 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     : 't-new';
 
   useEffect(() => {
-    let ro: ResizeObserver | null = null, stopped = false;
+    let ro: ResizeObserver | null = null, stopped = false, wideList: MediaQueryList | null = null, wideSync: (() => void) | null = null;
     const attach = () => {
       if (stopped) return;
       const a = document.getElementById('review-panel'), b = document.getElementById('order-panel');
       if (!a || !b) { requestAnimationFrame(attach); return; }
+      // ≥2000px 时 order-panel 移到第一行，与 review-panel 不再同列对齐，高度同步跳过。
+      const wide = matchMedia('(min-width:2000px)');
       const sync = () => {
+        if (wide.matches) { a.style.height = b.style.height = ''; return; }
         if (a.style.height && a.style.height === b.style.height) return;  // 已收敛
         a.style.height = b.style.height = '';
         const h = Math.max(a.offsetHeight, b.offsetHeight);
         a.style.height = b.style.height = h + 'px';
       };
       sync();
+      wide.addEventListener('change', sync);
+      wideList = wide; wideSync = sync;
       ro = new ResizeObserver(sync);
       ro.observe(a); ro.observe(b);
     };
     attach();
-    return () => {stopped = true; ro?.disconnect();};
+    return () => {stopped = true; ro?.disconnect(); wideList?.removeEventListener('change', wideSync!);};
   }, [char, candidate?.revision]);
 
   useEffect(() => {if (initialChar && initialChar !== char) task(() => load(initialChar));}, [initialChar]);
@@ -524,7 +528,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
       </div>
     </div>
     </div>
-    <p>快捷键：j 上一个字 · k 下一个字 · y／Enter 验收通过（完整循环后可用）· n 需要修复 · 输入时不触发</p>
+    <p>快捷键：j 上一个字 · k 下一个字 · y／Enter 验收通过 · n 需要修复 · 输入时不触发</p>
     <p id="message" role="status">{message}</p>
     <main className="review">
       <section id="player-panel">
@@ -540,7 +544,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
             <li key={i}>{feature} · 来源 {source} 第 {index + 1} 笔</li>
           ))}
         </ol>
-        <button disabled={busy || !played || !canApprove || (accepted && reviewConfirmed)} title={approvalReason()}
+        <button disabled={busy || !canApprove || (accepted && reviewConfirmed)} title={approvalReason()}
                 onClick={() => task(() => review_('reviewed_pass'))}>验收通过</button>
         <p className="approval-reason" role="status">{approvalReason()}</p>
         <label>修复／跳过原因 <input value={reviewReason} maxLength={2000}

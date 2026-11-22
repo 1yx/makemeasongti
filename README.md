@@ -41,7 +41,7 @@ node scripts/build/validate.mjs             # build/validation.json
 
 ## 质量规则
 
-- 自动检查完全通过即落盘 `automatic_pass`；仅有"笔画对应不确定"提示时仍须人工完整播放确认（`reviewed_pass`）。两者分开记录，人工记录不被自动验收覆盖。
+- 自动检查完全通过即落盘 `automatic_pass`；仅有“笔画对应不确定”提示时仍须人工确认（`reviewed_pass`）。两者分开记录，人工记录不被自动验收覆盖。人工验收不再要求先完整播放一轮：点击验收（或 y／Enter）即视为人工确认，动画仅作核对手段。
 - 已验收结果按最终内容冻结；算法或来源变化使未验收候选过期，重新生成后才可审查。
 - 几何检查：1024 栅格合成缺失／溢出各 ≤3 像素、无空笔画／碎片、中线采样点位于对应笔画内（试运行参数，校准见 `scripts/tolerance-calibration/`）。
 - 笔数与五类笔顺码以 TSV／hanzi-chai 展开为准（两者 8,105 字全量一致，并经 GF 0023-2020 原件抽样核对）；不采用 makemeahanzi medians 的笔数。

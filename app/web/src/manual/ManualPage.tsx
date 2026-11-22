@@ -65,7 +65,7 @@ export default function ManualPage({initialChar}: Props) {
     const {measure, rasterize} = await import('@scripts/technical-validation/geometry');
     try {
       const m = measure(strokes, rasterize([path], 1024), medians.map(x => x || []), 1024);
-      setMetricsText(`实际 ${strokes.length} 笔 · 合成缺失 ${m.missing_px} / 溢出 ${m.overflow_px} 像素 · 空笔画 ${m.empty_strokes.join('、') || '无'} · 碎片 ${m.fragmented_strokes.join('、') || '无'} · 中线越界 ${m.strokes.filter((s: any) => s.median_points_outside).length} 笔\n几何合格不等于笔顺正确；保存后仍需完整播放验收。`);
+      setMetricsText(`实际 ${strokes.length} 笔 · 合成缺失 ${m.missing_px} / 溢出 ${m.overflow_px} 像素 · 空笔画 ${m.empty_strokes.join('、') || '无'} · 碎片 ${m.fragmented_strokes.join('、') || '无'} · 中线越界 ${m.strokes.filter((s: any) => s.median_points_outside).length} 笔\n几何合格不等于笔顺正确；保存后可在审查页播放核对并验收。`);
     } catch (e: any) { setMetricsText('几何检查失败：' + e.message); }
   }, [strokes, medians, path]);
 
