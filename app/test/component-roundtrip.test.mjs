@@ -127,3 +127,17 @@ for(const char of ['施','的']){
  assert.deepEqual(structuredClone(actual.glyph),final,char+' 的完整轮廓、笔序与有向中线');
 }
 console.log('PASS: 针 → 钓、酌 → 酗 preserve reviewed cuts and ordered strokes; 施、的 reproduce both complete glyphs');
+
+// The horizontal head of right 卩 belongs to the hook, not the vertical.
+confirm(read(ctx.files('卯','auto')));
+const sealReview=read(path.join(dir,'reviewed','卯.json'));
+assert.deepEqual(structuredClone((await build('卯',[])).glyph),sealReview);
+for(const char of '卬印即却卸叩'){
+ const source=candidates.componentFor(char,'卯',1);
+ const actual=await build(char,[source]);
+ assert.ok(actual.component_templates?.some(t=>t.sha256===source.sha256),char);
+ const [hook,vertical]=actual.glyph.medians.slice(-2);
+ const head=hook.findIndex(([x,y])=>x-hook[0][0]>100&&Math.abs(y-hook[0][1])<35);
+ assert.ok(head>0&&hook.slice(head+1).some(([,y])=>hook[head][1]-y>300),char+' 横折钩');
+ assert.ok(vertical[0][1]-vertical.at(-1)[1]>600&&Math.abs(vertical[0][0]-vertical.at(-1)[0])<20,char+' 竖');
+}
