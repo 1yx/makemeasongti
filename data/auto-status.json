@@ -1,22 +1,22 @@
 {
   "schema": 2,
-  "algorithm_hash": "4f1bc8512fcdb8c834d94c0af445517b8ddff69781ce580518dbb9e5e348b4a9",
+  "algorithm_hash": "fd8f5a794fda8945cdc5232729de136b0f18b68df9d95df4b9fddbb7564b48e4",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "a6efd128d71534abce177f1d9b1c99af94d73543432dfad676887daa46acc79f",
-  "generated_at": "2026-11-22T06:57:54.703Z",
+  "generated_at": "2026-11-22T08:27:34.068Z",
   "counts": {
     "statuses": {
-      "machine_pass": 1607,
+      "machine_pass": 1611,
       "needs_review": 6,
-      "stale": 6518
+      "stale": 6514
     },
     "reviews": {
-      "automatic_pass": 1585,
+      "automatic_pass": 1589,
       "reviewed_pass": 28,
-      "pending": 6517,
+      "pending": 6513,
       "needs_review": 1
     },
-    "accepted": 1613
+    "accepted": 1617
   },
   "rows": {
     "一": {
@@ -17737,7 +17737,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -17745,7 +17745,7 @@
         0,
         2
       ],
-      "meth": "median_guided_bridge"
+      "meth": "saved_bridges"
     },
     "垄": {
       "s": "stale",
@@ -58962,23 +58962,19 @@
       "meth": "native_vector"
     },
     "默": {
-      "s": "stale",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "composite_difference",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 16,
       "e": 16,
       "m": [
-        419,
-        4
+        3,
+        1
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "黔": {
       "s": "stale",
@@ -90148,22 +90144,19 @@
       "meth": "native_vector"
     },
     "戟": {
-      "s": "stale",
-      "r": [
-        "composite_difference",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 12,
       "e": 12,
       "m": [
-        5,
-        4
+        0,
+        1
       ],
-      "meth": "median_guided_bridge"
+      "meth": "saved_bridges"
     },
     "葭": {
       "s": "stale",
@@ -92972,24 +92965,19 @@
       "meth": "native_vector"
     },
     "觚": {
-      "s": "stale",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "composite_difference",
-        "fragmented_strokes",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 12,
       "e": 12,
       "m": [
-        1445,
-        1
+        1,
+        0
       ],
-      "meth": "median_guided_bridge"
+      "meth": "saved_bridges"
     },
     "猱": {
       "s": "stale",
@@ -97621,24 +97609,19 @@
       "meth": "median_guided_bridge"
     },
     "雉": {
-      "s": "stale",
-      "r": [
-        "stroke_count_mismatch",
-        "composite_difference",
-        "median_points_outside",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
-      "n": 14,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
+      "n": 13,
       "e": 13,
       "m": [
-        838,
-        3
+        1,
+        1
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "氲": {
       "s": "stale",
