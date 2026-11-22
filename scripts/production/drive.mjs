@@ -29,7 +29,7 @@ function findChromium() {
 
 const CHECK_JS = `
 async (chars) => {
-  const {rasterize, measure} = await import('/geometry.js');
+  const {rasterize, measure, transferBoundary} = await import('/geometry.js');
   const request = async (route, body) => {
     const r = await fetch(route, body === undefined ? undefined : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
     const value = await r.json();
@@ -59,7 +59,11 @@ async (chars) => {
       const medians = candidate.glyph.medians.map(m => m || []);
       const metrics = measure(candidate.glyph.strokes, original, medians, 1024);
       let checked = await request('/api/check', {char, revision: candidate.revision, metrics});
-      if ((metrics.missing_px > 3 || metrics.overflow_px > 3) && candidate.raw?.length === candidate.expected_count && candidate.bridges.length) {
+      const boundary=transferBoundary(candidate,original,metrics);
+      if(boundary){
+        checked=await request('/api/repair',{char,revision:candidate.revision,metrics:boundary.metrics,
+          patches:boundary.patches,automaticTransfer:true});
+      }else if ((metrics.missing_px > 3 || metrics.overflow_px > 3) && candidate.raw?.length === candidate.expected_count && candidate.bridges.length) {
         const restored = measure(candidate.order.map(i => candidate.raw[i]), original, medians, 1024);
         const improved = restored.missing_px <= metrics.missing_px && restored.overflow_px <= metrics.overflow_px
           && restored.missing_px + restored.overflow_px < metrics.missing_px + metrics.overflow_px;

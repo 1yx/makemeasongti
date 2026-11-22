@@ -3,6 +3,7 @@ import {fileURLToPath} from 'node:url';
 import {createContext} from '../../app/server/context.mjs';
 import {createCandidates} from '../../app/server/candidates.mjs';
 import {generate} from '../../app/lib/production-core.mjs';
+import {transferGlyphs} from './measure-transfer.mjs';
 
 try {
   const [char, ...extra] = process.argv.slice(2);
@@ -26,7 +27,8 @@ try {
   const saved=candidates.stored(char);
   const templates=[candidates.previousComponentFor(char,saved?.component_template)??candidates.leftRenFor(char),
     ...candidates.automaticComponentsFor(char)].filter(Boolean);
-  const {glyph} = generate(input, entry, ctx.catalog.models, null, candidates.confirmedBi(), candidates.referenceFor(char), templates);
+  const candidate = generate(input, entry, ctx.catalog.models, null, candidates.confirmedBi(), candidates.referenceFor(char), templates);
+  const [glyph]=candidate.component_templates?.length?await transferGlyphs([candidate]):[candidate.glyph];
   const equalPoints = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const problems = [];
   if (glyph.strokes.length !== final.strokes.length || glyph.medians.length !== final.medians.length) {

@@ -6,7 +6,7 @@ import {createCandidates} from '../server/candidates.mjs';
 import {extract,endpointsFor} from '../lib/bridge-core.mjs';
 import {applyComponentBridge} from '../lib/bridges/left-ren-template.mjs';
 import {bridgeKey} from '../lib/bridges/shared.mjs';
-import {generate} from '../lib/production-core.mjs';
+import {generate,skeleton} from '../lib/production-core.mjs';
 
 // Keep both confirmations in memory. Only the source under test is available.
 const root=fileURLToPath(new URL('../../',import.meta.url)),dir=path.join(root,'data');
@@ -140,4 +140,35 @@ for(const char of '卬印即却卸叩'){
  const head=hook.findIndex(([x,y])=>x-hook[0][0]>100&&Math.abs(y-hook[0][1])<35);
  assert.ok(head>0&&hook.slice(head+1).some(([,y])=>hook[head][1]-y>300),char+' 横折钩');
  assert.ok(vertical[0][1]-vertical.at(-1)[1]>600&&Math.abs(vertical[0][0]-vertical.at(-1)[0])<20,char+' 竖');
+}
+
+// Rebuild without a target draft. Verify both explicit selection and the
+// default source list, including the pixel corrections of the real browser.
+{
+ const {transferGlyphs}=await import('../../scripts/production/measure-transfer.mjs');
+ for(const char of '嚭喜否')confirm(read(ctx.files(char,'auto')));
+ const cases=[];
+ for(const char of '喜否嚭'){
+  const sources=char==='嚭'?['喜','否']:['嚭'];
+  const defaults=candidates.automaticComponentsFor(char);
+  for(const source of sources){
+   const template=defaults.find(t=>t.char===source);
+   assert.ok(template,source+' → '+char);
+   cases.push({char,sources:[template],candidate:await build(char,[template]),whole:char!=='嚭'});
+  }
+  const candidate=await build(char,defaults);
+  assert.deepEqual(candidate.reasons,[],char);
+  cases.push({char,sources:sources.map(s=>defaults.find(t=>t.char===s)),candidate,whole:true});
+ }
+ const glyphs=await transferGlyphs(cases.map(v=>v.candidate));
+ for(const [i,{char,sources,candidate,whole}] of cases.entries()){
+  const final=read(path.join(dir,'reviewed',char+'.json'));
+  for(const t of sources)assert.ok(candidate.component_templates?.some(used=>used.sha256===t.sha256),t.char+' → '+char);
+  const slots=skeleton(char,ctx.catalog.models).flatMap((atom,j)=>whole||atom.path.includes(`${char}[${sources[0].slot}]`)?[j]:[]);
+  for(const j of slots){
+   assert.equal(glyphs[i].strokes[j],final.strokes[j],char+' stroke '+(j+1));
+   assert.deepEqual(glyphs[i].medians[j],final.medians[j],char+' median '+(j+1));
+  }
+ }
+ console.log('PASS: 嚭 ⇄ 喜、否, explicit and default sources, geometry and ordered medians');
 }

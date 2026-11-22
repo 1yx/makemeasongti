@@ -1,5 +1,6 @@
 // Read-only. Exit nonzero when a reviewed sample cannot be reproduced.
 import fs from 'node:fs';
+import {transferGlyphs} from './measure-transfer.mjs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createContext} from '../../app/server/context.mjs';
@@ -79,7 +80,15 @@ for(const [ch,final] of reviewed){
   const category=t.kind?.startsWith('spliced')?'拼接':t.references&&t.kind!=='correspondence'?'派生':
    t.slot===null?'局部到整体':'整体到局部';
   const targetSlots=t.slot==null?all:skeleton(ch,models).flatMap((a,i)=>a.path.includes(ch+'['+t.slot+']')?[i]:[]);
-  compare(category,t.char+'→'+ch,build([t]),targetSlots,t);
+  const generated=build([t]);
+  // Compare raster-corrected finals at the same stage of production. Only
+  // invoke the browser if the source was used and outlines need checking.
+  if(generated.component_templates?.some(used=>used.sha256===t.sha256)&&
+     targetSlots.every(i=>JSON.stringify(generated.glyph.medians[i])===JSON.stringify(final?.medians[i]))&&
+     targetSlots.some(i=>generated.glyph.strokes[i]!==final?.strokes[i])){
+   [generated.glyph]=await transferGlyphs([generated]);
+  }
+  compare(category,t.char+'→'+ch,generated,targetSlots,t);
  }
  if(['回','建','盯','秉'].includes(ch)){
   const draft=ctx.read(path.join(dir,'bridges',`wenjin-${ch.codePointAt(0).toString(16)}.json`));
@@ -96,7 +105,8 @@ if(foldPage.size||pageStrokeCount!==16){
  failures++;unexpected++;
 }
 console.table(Object.fromEntries(counts));
-const required=['横折（无人工模板） 贝','横折（无人工模板） 页','横折（无人工模板） 口',
+const required=['局部到整体 嚭→喜','局部到整体 嚭→否','整体到局部 喜→嚭','整体到局部 否→嚭',
+ '横折（无人工模板） 贝','横折（无人工模板） 页','横折（无人工模板） 口',
  '拼接 贝→页','拼接 口→言',...['回','建','盯','秉'].map(ch=>'人工草稿复现 '+ch),'派生 车→轧','派生 轧→车','局部到整体 利→禾','派生 木→禾','派生 柑→禾'];
 for(const key of required)if(!exercised.has(key)){
  console.error('缺少预期样本或模板来源',key);
