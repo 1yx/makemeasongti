@@ -3,6 +3,9 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createContext} from '../server/context.mjs';
 import {createCandidates} from '../server/candidates.mjs';
+import {extract,endpointsFor} from '../lib/bridge-core.mjs';
+import {applyComponentBridge} from '../lib/bridges/left-ren-template.mjs';
+import {bridgeKey} from '../lib/bridges/shared.mjs';
 import {generate} from '../lib/production-core.mjs';
 
 // Keep both confirmations in memory. Only the source under test is available.
@@ -99,3 +102,28 @@ for (const [source, slot, count, cutCount] of [
  assert.equal(part.component,ctx.catalog.models[source].glyph.operandList[slot]);
 }
 console.log('PASS: reviewed component extraction preserves ten sources’ stroke order and direction');
+
+for(const [source,target,count] of [['针','钓',5],['酌','酗',7]]){
+ confirm(read(ctx.files(source,'auto')));
+ const targetInput={...await candidates.inputFor(target),cut_style:'straight'};
+ const native=endpointsFor(targetInput).bridges;
+ const template=candidates.componentFor(target,source,0);
+ const match=applyComponentBridge(targetInput,native,template,extract(targetInput,native));
+ assert.ok(match,source+' → '+target);
+ const confirmed=read(ctx.files(target,'auto'));
+ const final=read(path.join(dir,'reviewed',target+'.json'));
+ const local=cuts=>cuts.filter(b=>b.every(p=>match.protectedPoints.has(p.join(',')))).map(bridgeKey).sort();
+ assert.deepEqual(local(match.bridges),local(confirmed.bridges));
+ assert.equal(match.order.length,count);
+ for(const [i,region] of match.order.entries()){
+  assert.equal(match.result.strokes[region],final.strokes[i]);
+  const line=match.result.medians[region];
+  assert.deepEqual(structuredClone(match.reversed[i]?[...line].reverse():line),final.medians[i]);
+ }
+}
+for(const char of ['施','的']){
+ const actual=await build(char,[]);
+ const final=read(path.join(dir,'reviewed',char+'.json'));
+ assert.deepEqual(structuredClone(actual.glyph),final,char+' 的完整轮廓、笔序与有向中线');
+}
+console.log('PASS: 针 → 钓、酌 → 酗 preserve reviewed cuts and ordered strokes; 施、的 reproduce both complete glyphs');

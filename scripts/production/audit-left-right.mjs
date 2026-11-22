@@ -16,7 +16,7 @@ const candidates=createCandidates(ctx,{});
 const {models,characters}=ctx.catalog;
 const fonts=loadFonts(path.join(root,'vendor/wenjin/ttf'));
 const table=fs.readFileSync(path.join(root,'GLYPHS.md'),'utf8').split('## 左右结构前 50 个部件组')[1].split(/\n## /)[0];
-const groups=table.split('\n').filter(s=>/^\| \d+ \|/.test(s)).map(row=>{
+let groups=table.split('\n').filter(s=>/^\| \d+ \|/.test(s)).map(row=>{
  const [, ,position, , , ,source]=row.split('|').map(s=>s.trim());
  const [side,component]=position.split(' · ');
  assert.ok(side==='左'||side==='右');
@@ -31,7 +31,7 @@ assert.equal(groups.length,50);
 assert.equal(new Set(groups.map(g=>g.source)).size,50);
 assert.equal(new Set(groups.map(g=>g.slot+' '+g.component)).size,50);
 const representatives=new Set(groups.map(g=>g.source));
-const targets=Object.keys(models).filter(ch=>characters[ch]?.tier&&models[ch].glyph.operator==='⿰');
+let targets=Object.keys(models).filter(ch=>characters[ch]?.tier&&models[ch].glyph.operator==='⿰');
 assert.equal(targets.length,5371);
 const outcomes={noGroup:'',sourceOnly:'',noTemplate:'',inputError:'',rejected:'',applied:''};
 const errors={};
@@ -44,9 +44,18 @@ function confirmedGlyph(char){
 }
 
 const args=process.argv.slice(2);
-assert.ok(!args.length||args.length===1&&args[0]==='--second-pass','用法：node scripts/production/audit-left-right.mjs [--second-pass]');
+assert.ok(!args.length||args.length===1&&['--second-pass','--retry-rejected'].includes(args[0]),'用法：node scripts/production/audit-left-right.mjs [--second-pass | --retry-rejected]');
+const retryRejected=args.includes('--retry-rejected');
+if(retryRejected){
+ const previous=JSON.parse(fs.readFileSync(new URL('./left-right-second-pass.json',import.meta.url)));
+ const rejected=new Set(previous.outcomes.rejected);
+ targets=targets.filter(ch=>rejected.has(ch));
+ assert.equal(targets.length,683);
+ const previousGroups=new Set(previous.groups.filter(g=>g.source_sha256).map(g=>g.source));
+ groups=groups.filter(g=>previousGroups.has(g.source));
+}
 const secondPass=args.includes('--second-pass');
-const candidateFile=fileURLToPath(new URL(secondPass?'./left-right-gsc-second-pass-candidates.jsonl':'./left-right-gsc-candidates.jsonl',import.meta.url));
+const candidateFile=fileURLToPath(new URL(retryRejected?'./left-right-gsc-retry-candidates.jsonl':secondPass?'./left-right-gsc-second-pass-candidates.jsonl':'./left-right-gsc-candidates.jsonl',import.meta.url));
 const candidateTemp=candidateFile+'.'+process.pid+'.tmp';
 fs.writeFileSync(candidateTemp,'');
 let candidateCount=0;
@@ -104,7 +113,7 @@ const report={candidates:{file:path.basename(candidateFile),count:candidateCount
  reached:targets.length-counts.noGroup,counts,
  expanded:[...outcomes.applied].filter(ch=>!representatives.has(ch)).length,
  outcomes,errors,groups:groups.map(({template,...g})=>({...g,source_sha256:template?.sha256??null}))};
-const file=new URL(secondPass?'./left-right-gsc-second-pass.json':'./left-right-gsc-pass.json',import.meta.url);
+const file=new URL(retryRejected?'./left-right-gsc-retry.json':secondPass?'./left-right-gsc-second-pass.json':'./left-right-gsc-pass.json',import.meta.url);
 fs.renameSync(candidateTemp,candidateFile);
 fs.writeFileSync(fileURLToPath(file)+'.'+process.pid+'.tmp',JSON.stringify(report,null,2)+'\n');
 fs.renameSync(fileURLToPath(file)+'.'+process.pid+'.tmp',file);

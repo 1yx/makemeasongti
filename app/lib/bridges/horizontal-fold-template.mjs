@@ -1,5 +1,5 @@
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
-import {extract} from '../bridge-core.mjs';
+import {endpointsFor, extract} from '../bridge-core.mjs';
 import {refineScope} from './component-scope.mjs';
 import {recoverBridge} from './recovery.mjs';
 import {bounds, bridgeKey, cloudCost, fit, resample} from './shared.mjs';
@@ -88,7 +88,9 @@ export function refineHorizontalFolds(input, bridges, result, entry, reference, 
   // For a 横撇, direct evidence of both arms can resolve a near tie
   // between fitted medians. Keep the fit of both affected strokes close.
   const tolerance=(head[1][1]-head[0][1])/4;
-  if((gain>6&&ownsHead)||(fallingHead&&changed.every(i=>scores[i]<=baseline[i]+tolerance)))
+  const fallingHook=ownsHead&&changed.length===2&&changed.some(i=>entry.sequence[i][0]==='撇')&&
+   changed.some(i=>entry.sequence[i][0]==='横折钩'&&followsFold(candidate.medians[order[i]]));
+  if((gain>6&&ownsHead)||(fallingHook&&gain>=-tolerance)||(fallingHead&&changed.every(i=>scores[i]<=baseline[i]+tolerance)))
    best={bridges:cuts,result:candidate,gain,scores};
  }
  for(const {head} of contacts){
@@ -108,7 +110,87 @@ export function refineHorizontalFolds(input, bridges, result, entry, reference, 
   if(Math.hypot(start[0]-head[1][0],start[1]-head[1][1])>=head[1][1]-head[0][1])continue;
   best={bridges:corrected,result:candidate,scores};
  }
+ // A count repair may have discarded a native contact elsewhere in the
+ // same contour. Rebuild the contour as a unit and verify the full hook.
+ if(entry.sequence.some(([feature])=>feature==='横折钩')){
+  for(const path of input.contours??[]){
+   const current=best?.bridges??bridges;
+   for(const proposal of nativeHookProposals(path,current)){
+    let candidate;
+    try{candidate=extract(input,proposal.cuts);}catch{continue;}
+    if(candidate.raw.length!==entry.count||candidate.medians.some(m=>!m)||candidate.log.some(l=>l.cls==='error'))continue;
+    const {order,scores}=score(candidate.medians);
+    const previous=best?.result??result;
+    const ownsHook=line=>[line,[...line].reverse()].some(points=>{
+     const first=points[0];
+     const turn=points.findIndex(([x,y])=>Math.abs(x-proposal.end[0])<55&&Math.abs(y-proposal.end[1])<48);
+     return turn>0&&Math.abs(first[0]-proposal.start[0])<45&&proposal.end[0]-first[0]>80&&Math.abs(first[1]-proposal.end[1]-
+       proposal.slope*(first[0]-proposal.end[0]))<42&&points.slice(turn+1).some(p=>p[1]<proposal.end[1]-80);
+    });
+    if(previous.medians.some(ownsHook)||!folds.some(i=>entry.sequence[i][0]==='横折钩'&&ownsHook(candidate.medians[order[i]])))continue;
+    const baseline=best?.scores??original;
+    if(!proposal.restoresCap&&scores.reduce((sum,v,i)=>sum+v-baseline[i],0)>8)continue;
+    best={bridges:proposal.cuts,result:candidate,scores};
+    break;
+   }
+  }
+ }
  return best;
+}
+
+// Trace both sides of a rising horizontal across vertical stems. A gap
+// is internal only when both rails continue collinearly on the far side.
+function nativeHookProposals(path,current){
+ const {bridges:native,endpoints}=endpointsFor({path});
+ const points=new Set(endpoints.map(e=>e.point.join(',')));
+ if(current.some(b=>b.filter(p=>points.has(p.join(','))).length===1))return [];
+ const local=current.filter(b=>points.has(b[0].join(',')));
+ const rails=tool.svg.convertSVGPathToPaths(path).flat().filter(s=>!s.control)
+  .map(s=>[s.start,s.end].sort((a,b)=>a[0]-b[0]))
+  .filter(([a,b])=>b[0]-a[0]>30&&Math.abs(b[1]-a[1])<(b[0]-a[0])*.55);
+ const slope=([a,b])=>(b[1]-a[1])/(b[0]-a[0]);
+ const walls=native.filter(([a,b])=>a[0]===b[0]&&Math.abs(a[1]-b[1])>=16&&Math.abs(a[1]-b[1])<=50)
+  .map(b=>[...b].sort((a,b)=>a[1]-b[1]));
+ const joins=[];
+ for(const left of walls)for(const right of walls){
+  const width=right[0][0]-left[0][0];
+  if(width<20||width>100)continue;
+  const edges=left.map((p,i)=>[p,right[i]]);
+  if(edges.every(edge=>rails.some(r=>samePoint(r[1],edge[0])&&Math.abs(slope(r)-slope(edge))<.025)&&
+   rails.some(r=>samePoint(r[0],edge[1])&&Math.abs(slope(r)-slope(edge))<.025)))joins.push(...edges);
+ }
+ const proposals=[];
+ for(const elbow of native){
+  if(!joins.length&&!local.some(b=>bridgeKey(b)===bridgeKey(elbow)))continue;
+  const rail=rails.find(r=>elbow.some(p=>samePoint(p,r[1]))&&elbow.every(p=>p[0]>=r[1][0])&&
+   Math.abs(elbow[1][0]-elbow[0][0])>=30);
+  if(!rail)continue;
+  // Require evidence for an interior crossing or an existing cut at the head.
+  if(!joins.length&&!local.some(b=>b.some(p=>samePoint(p,rail[0]))))continue;
+  let start=rail[0];
+  for(let edge; (edge=joins.find(e=>samePoint(e[1],start))); ){
+   const preceding=rails.find(r=>samePoint(r[1],edge[0])&&Math.abs(slope(r)-slope(rail))<.025);
+   if(!preceding)break;
+   start=preceding[0];
+  }
+  const cap=native.find(([a,b])=>{
+   const [left,right]=[a,b].sort((p,q)=>p[0]-q[0]);
+   return left[1]===right[1]&&left[1]>start[1]&&left[0]<start[0]&&right[0]>start[0]&&
+    !local.some(c=>bridgeKey(c)===bridgeKey([a,b]))&&
+    rails.some(r=>samePoint(r[1],left)&&Math.abs(slope(r))<.025)&&
+    rails.some(r=>samePoint(r[0],right)&&Math.abs(slope(r))<.025);
+  });
+  const crossed=joins.filter(edge=>edge[0][0]>=start[0]&&edge[1][0]<=rail[1][0]&&
+   Math.abs(slope(edge)-slope(rail))<.025&&Math.abs(edge[0][1]-start[1]-slope(rail)*(edge[0][0]-start[0]))<=50);
+  const corners=new Set(crossed.flat().map(p=>p.join(',')));
+  const additions=[...crossed,...walls.filter(b=>b.every(p=>corners.has(p.join(','))))];
+  if(cap)additions.push(cap);
+  if(!additions.length)continue;
+  const remaining=current.filter(b=>bridgeKey(b)!==bridgeKey(elbow));
+  const cuts=[...new Map([...remaining,...additions].map(b=>[bridgeKey(b),b])).values()];
+  proposals.push({cuts,start,end:rail[1],slope:slope(rail),restoresCap:!!cap});
+ }
+ return proposals;
 }
 
 const samePoint=(a,b)=>a[0]===b[0]&&a[1]===b[1];

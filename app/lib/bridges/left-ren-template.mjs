@@ -248,13 +248,14 @@ export function applyComponentBridge(input, bridges, template, result) {
         }
       }
     }
+    let nativeCuts;
     const projectedCuts = fitted.map(([start, end], index) => {
       if (gridBridges.has(index)) return gridBridges.get(index);
       const nearby = point => (mappedPoints.has(point.join(',')) ? [mappedPoints.get(point.join(','))] : uniquePoints)
         .map(candidate => ({point: candidate, distance: distance(candidate, point)}))
         .filter(entry => entry.distance <= scale * 0.1);
       const vector = [end[0] - start[0], end[1] - start[1]];
-      const pairs = nearby(start).flatMap(a => nearby(end).flatMap(b => {
+      const candidates = nearby(start).flatMap(a => nearby(end).flatMap(b => {
         if (a.point === b.point) return [];
         for (const [source, target] of mappedPoints) {
           if ((target === a.point && source !== start.join(',')) ||
@@ -266,10 +267,19 @@ export function applyComponentBridge(input, bridges, template, result) {
         if (crossesContour !== !!template.acrossContours?.[index]) return [];
         const delta = [b.point[0] - a.point[0], b.point[1] - a.point[1]];
         const length = Math.hypot(...vector), targetLength = Math.hypot(...delta);
-        if (targetLength < length / 4 || targetLength > length * 4 ||
-            vector[0] * delta[0] + vector[1] * delta[1] < length * targetLength * 0.5) return [];
-        return [{bridge: [a.point, b.point], score: a.distance + b.distance + distance(vector, delta)}];
+        // At a near-touching serif the gap may grow by several multiples
+        // in another glyph. Require an independently detected target bridge.
+        if (vector[0] * delta[0] + vector[1] * delta[1] < length * targetLength * 0.5) return [];
+        const scaledGap = targetLength < length / 4 || targetLength > length * 4;
+        if (scaledGap) {
+          if (length >= scale * .01 || targetLength >= scale * .04) return [];
+          nativeCuts ??= new Set(endpointsFor(contour.input).bridges.map(bridgeKey));
+          if (!nativeCuts.has(bridgeKey([a.point, b.point]))) return [];
+        }
+        return [{bridge: [a.point, b.point], scaledGap, score: a.distance + b.distance + distance(vector, delta)}];
       })).sort((a, b) => a.score - b.score);
+      const ordinary = candidates.filter(pair => !pair.scaledGap);
+      const pairs = ordinary.length ? ordinary : candidates;
       const alternative = pairs.find(pair => bridgeKey(pair.bridge) !== bridgeKey(pairs[0].bridge));
       if (!pairs.length || alternative?.score - pairs[0].score < scale * 0.005)
         throw Error('Uncertain bridge endpoints');
