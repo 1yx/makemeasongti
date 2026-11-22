@@ -14,7 +14,8 @@ interface Candidate {
 export default function ReviewPage({initialChar, initialParams}: {initialChar?: string; initialParams: URLSearchParams}) {
   const [q, setQ] = useState(initialParams.get('q') || '');
   const [status, setStatus] = useState(initialParams.get('status') || '');
-  const sampleQueue = initialParams.get('operator') === '⿰' && !initialParams.has('component');
+  const sampleQueue = initialParams.get('operator') === '⿰' && !initialParams.has('component') && !initialParams.has('charList');
+  const charList = initialParams.get('charList') || '';
   const [position, setPosition] = useState<{operator: string; slot: number; component: string; source: string} | null>(() => {
     const operator = initialParams.get('operator'), component = initialParams.get('component');
     const source = initialParams.get('source') || initialChar, slot = initialParams.get('slot');
@@ -63,7 +64,8 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
 
   const list = useCallback(async () => {
     const params = new URLSearchParams({q, status, offset: String(offset)});
-    if (position) {
+    if (charList) params.set('chars', charList);
+    else if (position) {
       params.set('operator', position.operator);
       params.set('slot', String(position.slot));
       params.set('component', position.component);
@@ -74,7 +76,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     setRows(data.rows); setTotal(data.total); setGscCount(data.gsc_count);
     return data.rows as Row[];
     } finally {setPendingReads(n => n - 1); setCompletedReads(n => n + 1);}
-  }, [q, status, offset, position, sampleQueue]);
+  }, [q, status, offset, position, sampleQueue, charList]);
 
   const load = useCallback(async (next: string) => {
     setPendingReads(n => n + 1);
@@ -93,7 +95,8 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     if (char) params.set('char', char);
     if (q) params.set('q', q);
     if (status) params.set('status', status);
-    if (position) {
+    if (charList) params.set('charList', charList);
+    else if (position) {
       params.set('operator', position.operator);
       params.set('slot', String(position.slot));
       params.set('component', position.component);
@@ -101,7 +104,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     } else if (sampleQueue) params.set('operator', '⿰');
     params.set('page', String(offset / 20 + 1));
     history.replaceState(null, '', '#/review?' + params);
-  }, [char, q, status, position, offset, sampleQueue]);
+  }, [char, q, status, position, offset, sampleQueue, charList]);
 
   const check = useCallback(async (cand: Candidate) => {
     if (cand.status === 'failed') return cand;

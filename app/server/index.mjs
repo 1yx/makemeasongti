@@ -75,21 +75,23 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/transfer-sample') {send(res,await transferSample.list(url.searchParams.get('round'))); return;}
     if (url.pathname === '/api/catalog') {
-      const q = url.searchParams.get('q') || '', component = url.searchParams.get('component') || '', filter = url.searchParams.get('status') || '', batch = url.searchParams.get('batch') || '';
+      const q = url.searchParams.get('q') || '', component = url.searchParams.get('component') || '', filter = url.searchParams.get('status') || '', batch = url.searchParams.get('batch') || '', charsParam = url.searchParams.get('chars') || '';
       if (batch && batch !== 'bi31') throw Error('未知回归组');
       const idx = index.loadStatusIndex();
       const operator = url.searchParams.get('operator');
       const slot = url.searchParams.get('slot');
-      const sampleQueue = operator === '⿰' && slot === null && !component;
-      const positional = !sampleQueue && (operator !== null || slot !== null);
+      const sampleQueue = !charsParam && operator === '⿰' && slot === null && !component;
+      const positional = !charsParam && !sampleQueue && (operator !== null || slot !== null);
       const samples = sampleQueue ? sampleChars(url.searchParams.get('round')) : null;
+      const charsList = charsParam ? [...new Set([...charsParam])].filter(ch => charsParam.includes(ch)) : null;
+      if (charsList && (!charsList.length || charsList.length > 500 || charsList.some(ch => !catalog.characters[ch]))) throw Error('候选字清单无效');
       if (positional && (!component || !operator || slot === null || !/^\d+$/.test(slot))) throw Error('部件位置参数无效');
       const matchesComponent = e => {
         if (!positional) return !component || e.components.includes(component);
         const glyph = catalog.models[e.char]?.glyph;
         return glyph?.operator === operator && glyph.operandList?.[Number(slot)] === component;
       };
-      const list = (samples ? samples.map(char => catalog.characters[char]) : Object.values(catalog.characters)).filter(e => (e.tier || component || batch) && (!batch || biTargetSet.has(e.char)) && (!q || q.includes(e.char) || e.char.includes(q) || e.components.some(c => catalog.models[c]?.name?.includes(q))) && matchesComponent(e));
+      const list = (charsList ? charsList.map(char => catalog.characters[char]) : samples ? samples.map(char => catalog.characters[char]) : Object.values(catalog.characters)).filter(e => (e.tier || component || batch || charsList) && (!batch || biTargetSet.has(e.char)) && (!q || q.includes(e.char) || e.char.includes(q) || e.components.some(c => catalog.models[c]?.name?.includes(q))) && matchesComponent(e));
       if (batch) list.sort((a, b) => biTargets.indexOf(a.char) - biTargets.indexOf(b.char));
       const rows = list.map(e => {
         const row = idx.rows[e.char] || {};

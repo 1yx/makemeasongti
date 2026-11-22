@@ -41,7 +41,7 @@ export default function App() {
     </nav>
     {route.name === 'trace' ? <TracePage initialChar={route.params.get('char') || undefined}/> :
      route.name === 'manual' ? <ManualPage initialChar={route.params.get('char') || undefined}/> :
-     route.name==='review' && route.params.get('operator')==='⿰' && !route.params.has('component') &&
+     route.name==='review' && route.params.get('operator')==='⿰' && !route.params.has('component') && !route.params.has('charList') &&
        (!route.params.has('char') || sample.some(([ch])=>ch===route.params.get('char'))) ?
        <TransferSample key={round} initialChar={sampleChar} round={round}/> :
      <ReviewPage key={route.params.toString()} initialChar={route.params.get('char') || undefined} initialParams={route.params}/>}
