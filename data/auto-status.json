@@ -1,22 +1,22 @@
 {
   "schema": 2,
-  "algorithm_hash": "84f281d160b9cfebc674fdf1b5b7e38c3d07c336624c632cd223081f2cbef66d",
+  "algorithm_hash": "e7775d7dd15573abcacb4dc1a8c301d41e0701168838bbda8b72c6f26c0c2042",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "a6efd128d71534abce177f1d9b1c99af94d73543432dfad676887daa46acc79f",
-  "generated_at": "2026-11-23T14:54:18.862Z",
+  "generated_at": "2026-11-23T16:18:40.879Z",
   "counts": {
     "statuses": {
-      "machine_pass": 1406,
-      "needs_review": 77,
-      "stale": 6648
+      "machine_pass": 1408,
+      "needs_review": 73,
+      "stale": 6650
     },
     "reviews": {
       "automatic_pass": 1345,
-      "reviewed_pass": 95,
+      "reviewed_pass": 97,
       "pending": 6649,
-      "needs_review": 42
+      "needs_review": 40
     },
-    "accepted": 1440
+    "accepted": 1442
   },
   "rows": {
     "一": {
@@ -47323,12 +47323,10 @@
       "meth": "native_vector"
     },
     "牌": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence"
-      ],
-      "v": "needs_review",
-      "a": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "reviewed_pass",
+      "a": true,
       "c": true,
       "ok": true,
       "n": 12,
@@ -47337,7 +47335,7 @@
         0,
         0
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "堡": {
       "s": "stale",
@@ -93760,13 +93758,10 @@
       "meth": "skeleton_guided_bridge"
     },
     "飧": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review"
-      ],
-      "v": "needs_review",
-      "a": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "reviewed_pass",
+      "a": true,
       "c": true,
       "ok": true,
       "n": 12,
@@ -115221,15 +115216,16 @@
       "meth": "native_vector"
     },
     "齁": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "pending",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 19,
       "e": 19,
       "m": [
@@ -147302,15 +147298,16 @@
       "meth": "native_vector"
     },
     "齇": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "pending",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 25,
       "e": 25,
       "m": [
