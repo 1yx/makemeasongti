@@ -369,3 +369,31 @@ console.log('PASS: full catalog, inverse index, interleaved order, native genera
  }
  assert.ok(lines[12].at(-1)[0]<lines[12][0][0]);
 }
+
+// Check both arms of each turn in writing order. Count alone passed on
+// these glyphs even when the horizontal head was a separate region.
+for(const char of '孙孩孺就弱'){
+ const entry=catalog.characters[char];
+ const generated=generate(input(char),entry,catalog.models,null,null,read('vendor/makemeahanzi-medians/'+char+'.json'));
+ assert.equal(generated.raw.length,entry.count,char);
+ const lines=generated.glyph.medians;
+ if('孙孩孺'.includes(char)){
+  const head=lines[0][0],tip=lines[0].at(-1),right=Math.max(...lines[0].map(p=>p[0]));
+  assert.ok(right>head[0]+220&&right>tip[0]+70&&head[1]-tip[1]>150,char+' 子的横撇');
+ }
+ if(char==='孺'||char==='就'){
+  const m=lines[char==='就'?3:14],start=m[0],end=m.at(-1);
+  assert.ok(m.some(p=>p[0]>start[0]+180&&Math.abs(p[1]-start[1])<50)&&end[1]<start[1]-180,char+' 完整折笔');
+ }
+ if(char==='孺'){
+  const rain=lines[5];
+  assert.ok(rain[0][0]<450&&rain.some(p=>p[0]>900&&p[1]>650)&&rain.at(-1)[1]<600);
+  assert.ok(lines[12][0][1]>lines[12].at(-1)[1]&&lines[12][0][0]>lines[12].at(-1)[0]);
+ }
+ if(char==='弱')for(const i of [0,5]){
+  const fold=lines[i],middle=lines[i+1],hook=lines[i+2];
+  assert.ok(fold[0][0]+250<fold.at(-1)[0]&&fold[0][1]-fold.at(-1)[1]>220);
+  assert.ok(middle.at(-1)[0]-middle[0][0]>150&&Math.abs(middle.at(-1)[1]-middle[0][1])<40);
+  assert.ok(hook[0][1]>620&&hook.at(-1)[1]<30);
+ }
+}

@@ -15,7 +15,7 @@ import {componentScope,refineScope} from './component-scope.mjs';
 import {hasMisassignedCrossing} from './crossing-ownership.mjs';
 import {applyThreeWayCrossing} from './three-way-crossing.mjs';
 import {applyDerivedTemplate} from './derived-template.mjs';
-import {refineHorizontalFolds,isHorizontalFold,recoverFoldComponents,recoverMultipleFolds} from './horizontal-fold-template.mjs';
+import {refineHorizontalFolds,isHorizontalTurn,refineNativeTurnGroups,recoverFoldComponents,recoverMultipleFolds} from './horizontal-fold-template.mjs';
 import {recoverFoldMedian} from './fold-median.mjs';
 import {applyFallingHook} from './falling-hook-template.mjs';
 import {applyPixelPatches} from '../../../scripts/technical-validation/pixel-patches.mjs';
@@ -91,8 +91,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   // The two components can have opposite count errors that cancel in the
   // whole glyph. Resolve each against its own stroke sequence. Confirmed
   // component transfers below retain priority when a source is available.
-  const hasComponentSource=Array.isArray(componentTemplate)?componentTemplate.some(Boolean):!!componentTemplate;
-  const recoverFoldScopes=!hasComponentSource&&entry.sequence.some(([feature])=>isHorizontalFold(feature));
+  const recoverFoldScopes=entry.sequence.some(([feature])=>isHorizontalTurn(feature));
   const needsLocalRecovery=result.log.some(l=>l.cls==='error');
   for(const [slot] of layout.operandList.entries()){
    const scope=overlap?null:scopes[slot];
@@ -132,7 +131,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    recovery=null;
   }
  }
- if(!draft&&result.raw.length!==entry.count&&guide.length===entry.count&&entry.sequence.filter(([f])=>isHorizontalFold(f)).length>=2){
+ if(!draft&&result.raw.length!==entry.count&&guide.length===entry.count&&entry.sequence.filter(([f])=>isHorizontalTurn(f)).length>=2){
   const grid=gridTemplate.apply(input,bridges,entry,result,guide,true);
   const folded=recoverMultipleFolds(input,grid?.bridges??bridges,entry,guide);
   if(folded){
@@ -154,6 +153,10 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    ({bridges,result}=row);preserve_bridges=result.preserve_bridges;
    recovery=null;search=null;
   }
+ }
+ if(!draft){
+  const grouped=refineNativeTurnGroups(input,bridges,entry);
+  if(grouped){({bridges,result}=grouped);preserve_bridges=result.preserve_bridges;recovery=null;search=null;}
  }
  let component_template, reusedRen;
  const componentTemplateInput=componentTemplate;

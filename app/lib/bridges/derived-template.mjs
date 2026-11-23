@@ -5,6 +5,23 @@ import {hasMisassignedCrossing} from './crossing-ownership.mjs';
 import {mapComponentGrids} from './left-ren-template.mjs';
 import {recoverBridge} from './recovery.mjs';
 
+// A hook crossing a vertical has ink on both sides of the vertical.
+// A short right-hand fragment can still get a low average cloud distance.
+function crossesOnHead(hook,stem){
+ const line=hook[0][1]>hook.at(-1)[1]?hook:[...hook].reverse();
+ const start=line[0],right=Math.max(...line.map(p=>p[0])),width=right-start[0];
+ if(width<=0)return false;
+ const elbow=line.find(p=>p[0]>right-width*.12&&Math.abs(p[1]-start[1])<width*.2);
+ if(!elbow||line.at(-1)[1]>=elbow[1]-width*.25)return false;
+ const y=(start[1]+elbow[1])/2;
+ return stem.slice(1).some(([x1,y1],k)=>{
+  const [x0,y0]=stem[k];
+  if((y-y0)*(y-y1)>0||Math.abs(y1-y0)<=Math.abs(x1-x0))return false;
+  const x=x0+(x1-x0)*(y-y0)/(y1-y0);
+  return x>start[0]+width*.1&&x<elbow[0]-width*.1;
+ });
+}
+
 export function applyDerivedTemplate(input, result, bridges, template, guide, sequence, allowSearch = true, establishedOrder = null) {
  const {references, medians} = template;
  if (!references.length || references.some(({target, source}) => !guide[target]?.length || !medians[source]?.length)) return null;
@@ -28,6 +45,12 @@ export function applyDerivedTemplate(input, result, bridges, template, guide, se
   const checkedScores = establishedOrder ? references.map(ref=>scores[ref.target]) : scores;
   if (Math.max(...checkedScores) > 96) return null;
   const glyph = {char:input.char, strokes:order.map(region=>candidate.strokes[region]), medians:order.map(region=>candidate.medians[region])};
+  for(const {target,source} of references){
+   if(sequence[target]?.[0]!=='横折钩'||sequence[target+1]?.[0]!=='竖')continue;
+   const stem=references.find(ref=>ref.target===target+1);
+   if(stem&&crossesOnHead(medians[source],medians[stem.source])&&
+      !crossesOnHead(glyph.medians[target],glyph.medians[target+1]))return null;
+  }
   if (hasMisassignedCrossing(glyph, sequence)) return null;
   const reversed = order.map((region, slot) => {
    const [a, b] = [candidate.medians[region][0], candidate.medians[region].at(-1)];

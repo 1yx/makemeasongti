@@ -172,3 +172,57 @@ for(const char of '卬印即却卸叩'){
  }
  console.log('PASS: 嚭 ⇄ 喜、否, explicit and default sources, geometry and ordered medians');
 }
+
+// Two stacked 夕 share a narrow contact. Both 横撇 must keep their own
+// horizontal head and falling tail when the confirmed source is available.
+{
+ const char='夥';
+ confirm(read(ctx.files('够','auto')));
+ const template=candidates.componentFor(char,'够',1,1);
+ const baseline=await build(char,[]);
+ const defaults=candidates.automaticComponentsFor(char);
+ assert.ok(defaults.some(t=>t.sha256===template.sha256));
+ for(const sources of [[],[template],defaults]){
+  const candidate=sources.length?await build(char,sources):baseline;
+  assert.equal(candidate.raw.length,14);
+  if(sources.length)assert.ok(candidate.component_templates?.some(t=>t.sha256===template.sha256));
+  assert.deepEqual(candidate.glyph.strokes.slice(0,8),baseline.glyph.strokes.slice(0,8));
+  assert.deepEqual(candidate.glyph.medians.slice(0,8),baseline.glyph.medians.slice(0,8));
+  const frame=candidate.glyph.medians[1];
+  assert.ok(frame[0][0]<180&&frame.some(([x,y])=>x>420&&y>750)&&frame.at(-1)[1]<450);
+  for(const [i,top] of [[9,720],[12,325]]){
+   const line=candidate.glyph.medians[i],start=line[0],end=line.at(-1);
+   assert.ok(Math.abs(start[1]-top)<20);
+   assert.ok(line.some(([x,y])=>x>start[0]+130&&Math.abs(y-start[1])<32));
+   assert.ok(end[0]<start[0]-130&&end[1]<start[1]-320);
+  }
+ }
+ // An unusable source must leave the independent recovery available.
+ const rejected={...template,bridges:[],sha256:'unusable-source'};
+ const fallback=await build(char,[rejected]);
+ assert.equal(fallback.component_templates?.some(t=>t.sha256===rejected.sha256)??false,false);
+ assert.deepEqual(fallback.glyph,baseline.glyph);
+
+}
+
+// 帀 adds a separate horizontal above 巾; it shares the entire hooked
+// stroke across the central vertical, including its left-hand head.
+{
+ const char='师',source='帅';
+ confirm(read(ctx.files(source,'auto')));
+ const final=read(path.join(dir,'reviewed',source+'.json'));
+ assert.deepEqual(structuredClone((await build(source,[])).glyph),final);
+ const both=candidates.automaticComponentsFor(char).filter(t=>t.char===source);
+ assert.deepEqual(both.map(t=>t.slot).sort(),[0,1]);
+ for(const templates of [[],both.filter(t=>t.slot===1),both]){
+  const r=await build(char,templates);
+  assert.equal(r.raw.length,6);
+  assert.deepEqual(r.reasons,[]);
+  for(const t of templates)assert.ok(r.component_templates.some(used=>used.sha256===t.sha256));
+  const [top,left,hook,stem]=r.glyph.medians.slice(2);
+  assert.ok(top.at(-1)[0]-top[0][0]>500&&top.every(p=>p[1]>730));
+  assert.ok(left.every(p=>p[0]<500)&&left[0][1]-left.at(-1)[1]>450);
+  assert.ok(hook[0][0]<500&&hook.some(([x,y])=>x>845&&y>550)&&hook.at(-1)[1]<150);
+  assert.ok(stem[0][1]>700&&stem.at(-1)[1]<0);
+ }
+}

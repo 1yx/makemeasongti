@@ -126,7 +126,8 @@ export function componentBridgeTemplate(source, slot = 0, slots, includeContours
   const cornerKeys = new Set(contour.endpoints.filter(e=>e.corner).map(e=>e.point.join(',')));
   const cornerPairs = bridges.map(bridge => bridge.map(point => cornerKeys.has(point.join(','))));
   const hookCrossing=slots?.length===2&&source.sequence?.[slots[0]]?.[0]==='横折钩'&&source.sequence?.[slots[1]]?.[0]==='撇';
-  return {box: contour.box, ...(includeContours && {contours:contour.input.contours}), bridges, medians, cornerPairs, ...(hookCrossing && {hookCrossing}), ...(acrossContours.some(Boolean) && {acrossContours})};
+  const fallingTurns=slots?.flatMap((i,j)=>source.sequence?.[i]?.[0]==='横撇'?[j]:[])??[];
+  return {box: contour.box, ...(fallingTurns.length && {fallingTurns}), ...(includeContours && {contours:contour.input.contours}), bridges, medians, cornerPairs, ...(hookCrossing && {hookCrossing}), ...(acrossContours.some(Boolean) && {acrossContours})};
 }
 
 export const leftRenTemplate = componentBridgeTemplate;
@@ -273,6 +274,43 @@ function correspondingCuts(template,contour){
   return cuts.every(b=>b.every(Boolean))?cuts:null;
 }
 
+// A narrowed contact may move much closer to its opposite endpoint in the
+// target. Verify the independently recovered cuts against the source as a set.
+function recoveredCuts(template,contour,bridges){
+  const points=new Set(contour.endpoints.map(e=>e.point.join(',')));
+  const local=bridges.filter(b=>b.every(p=>points.has(p.join(','))));
+  if(!local.length||local.length!==template.bridges.length)return null;
+  const native=new Set(endpointsFor(contour.input).bridges.map(bridgeKey));
+  const limit=distance(contour.box.slice(0,2),contour.box.slice(2))*.055;
+  const used=new Set(),mapping=new Map(),result=[];
+  for(const bridge of template.bridges){
+    const [a,b]=fit(bridge,template.box,contour.box);
+    const options=local.flatMap(cut=>[cut,[cut[1],cut[0]]]).filter(([p,q])=>{
+      const dot=(b[0]-a[0])*(q[0]-p[0])+(b[1]-a[1])*(q[1]-p[1]);
+      return native.has(bridgeKey([p,q]))&&dot>.7*distance(a,b)*distance(p,q)&&
+        Math.max(distance(a,p),distance(b,q))<=limit;
+    });
+    if(options.length!==1||used.has(bridgeKey(options[0])))return null;
+    const cut=options[0];
+    for(const [i,p] of bridge.entries()){
+      const key=p.join(','),target=cut[i].join(',');
+      if(mapping.has(key)&&mapping.get(key)!==target)return null;
+      mapping.set(key,target);
+    }
+    used.add(bridgeKey(cut));result.push(cut);
+  }
+  return new Set(mapping.values()).size===mapping.size?result:null;
+}
+
+function matchesFallingTurn(line,guide){
+  const turn=guide.reduce((best,p)=>p[0]>best[0]?p:best);
+  const start=guide[0],head=turn[0]-start[0],drop=turn[1]-guide.at(-1)[1];
+  if(head<=0||drop<=0)return false;
+  const elbow=line.findIndex(p=>p[0]-line[0][0]>=head*.65&&distance(p,turn)<head*.45);
+  return distance(start,line[0])<head*.45&&elbow>0&&
+    line[elbow][0]-line.at(-1)[0]>head*.5&&line[elbow][1]-line.at(-1)[1]>drop*.6;
+}
+
 function applyToScope(input, bridges, template, result, contour, allowDetached = false, corresponding = null) {
   try {
     if (!contour || !template) return null;
@@ -390,6 +428,10 @@ function applyToScope(input, bridges, template, result, contour, allowDetached =
       const [start, end] = [guide[slot][0], guide[slot].at(-1)];
       return distance(start, a) + distance(end, b) > distance(start, b) + distance(end, a);
     });
+    if(template.fallingTurns?.some(i=>{
+      const line=final.medians[order[i]];
+      return !matchesFallingTurn(reversed[i]?[...line].reverse():line,guide[i]);
+    }))return null;
     if (allowDetached && order.some((region,i) => {
       const line=final.medians[region], start=reversed[i]?line.at(-1):line[0], end=reversed[i]?line[0]:line.at(-1);
       return Math.max(distance(start,guide[i][0]),distance(end,guide[i].at(-1)))>scale*.15;
@@ -415,6 +457,11 @@ function matchComponent(input, bridges, template, result) {
     if(match)return match;
   }
   const direct=applyToScope(input,bridges,template,result,ordinary);
+  if(!direct&&ordinary&&template.fallingTurns?.length){
+    const cuts=recoveredCuts(template,ordinary,bridges);
+    const match=cuts&&applyToScope(input,bridges,template,result,ordinary,true,cuts);
+    if(match)return match;
+  }
   if (direct || slot === null || template.sourceSlot !== slot || !input.contours?.length) return direct;
   const scoped = matchSideRegions(input, bridges, template, result, slot);
   if (scoped) return scoped;

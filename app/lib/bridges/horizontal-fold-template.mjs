@@ -5,6 +5,7 @@ import {recoverBridge} from './recovery.mjs';
 import {bounds, bridgeKey, cloudCost, fit, resample} from './shared.mjs';
 
 export const isHorizontalFold = feature => feature.startsWith('横折');
+export const isHorizontalTurn = feature => isHorizontalFold(feature)||feature==='横撇';
 
 // A closed group of three cuts at a fold can isolate or hide the head
 // while leaving the overall stroke count unchanged.
@@ -191,7 +192,9 @@ function followsFallingTurn(line,head,elbow){
  const oriented=line[0][1]>line.at(-1)[1]?line:[...line].reverse();
  const [x,y]=head[0],width=elbow[0][0]-x,thickness=head[1][1]-y;
  if(Math.abs(oriented[0][0]-x)>thickness||Math.abs(oriented[0][1]-y)>thickness)return false;
- const turn=oriented.findIndex(p=>p[0]>=elbow[0][0]-thickness/2&&Math.abs(p[1]-y)<=thickness);
+ const turn=oriented.reduce((best,p,i)=>Math.abs(p[1]-y)<=thickness*1.5&&
+  (best<0||p[0]>oriented[best][0])?i:best,-1);
+ if(turn<1||oriented[turn][0]<elbow[0][0]-thickness/2)return false;
  const end=oriented.at(-1);
  return turn>0&&end[0]<oriented[turn][0]-width/3&&end[1]<y-2*thickness;
 }
@@ -325,4 +328,128 @@ export function recoverMultipleFolds(input,bridges,entry,guide){
  const order=new tool.Hungarian(costs).x_match;
  if(!repaired.every(owns=>entry.sequence.some(([feature],i)=>owns(result.medians[order[i]],feature))))return null;
  return {bridges:current,result};
+}
+
+// Group connected contours by their native cuts so a frame and its hole
+// are replayed together, without replacing bridges on neighbouring strokes.
+function nativeGroups(input,native){
+ const paths=tool.svg.convertSVGPathToPaths(input.path);
+ const owner=new Map(paths.flatMap((segments,i)=>segments.map(s=>[s.start.join(','),i])));
+ const groups=paths.map((_,i)=>i);
+ for(const [a,b] of native){
+  const from=groups[owner.get(a.join(','))],to=groups[owner.get(b.join(','))];
+  if(from!==to)groups.forEach((g,i)=>{if(g===from)groups[i]=to;});
+ }
+ return [...new Set(groups)].map(g=>paths.filter((_,i)=>groups[i]===g));
+}
+
+function crossWalls(segments,cuts){
+ const rails=horizontalRails(segments,[]);
+ const upright=cuts.filter(([a,b])=>Math.abs(a[0]-b[0])<=3&&Math.abs(a[1]-b[1])>=16)
+  .map(b=>[...b].sort((a,b)=>a[1]-b[1]));
+ for(const left of upright)for(const right of upright){
+  const width=right[0][0]-left[0][0];
+  if(width<20||width>110||left.some((p,i)=>Math.abs(p[1]-right[i][1])>3))continue;
+  if(left.every(p=>rails.some(r=>samePoint(r[1],p)))&&right.every(p=>rails.some(r=>samePoint(r[0],p))))
+   return left.map((p,i)=>[p,right[i]]);
+ }
+ return [];
+}
+
+// Restore a whole turn at once: a free horizontal start stays on its
+// original contour, while a start attached to another stroke needs a cut.
+function nativeTurnGroup(segments,native,features){
+ const grid=crossWalls(segments,native);
+ const gridHook=grid.length&&features.some((f,i)=>f==='横折钩'&&features[i-1]==='竖'&&features[i+1]==='竖');
+ // Follow the two horizontal edges through the crossing before locating
+ // the head and elbow. Starting at the far wall loses half of the hook.
+ const contacts=foldContacts(horizontalRails(segments,gridHook?[...native,...grid]:native));
+ const has=f=>features.includes(f);
+ const key=bridgeKey,active=new Map(native.map(b=>[key(b),b]));
+ const remove=b=>active.delete(key(b)),add=b=>active.set(key(b),b);
+ const touches=(b,p)=>b.some(q=>samePoint(q,p));
+ const edgeKeys=new Set(segments.map(s=>key([s.start,s.end])));
+ const forms=[];
+ for(const {head,elbow} of contacts){
+  const [inner,top]=head,free=edgeKeys.has(key(head));
+  const thickness=top[1]-inner[1];
+  const cap=native.find(b=>touches(b,elbow[0])&&
+   b.every(p=>Math.abs(p[1]-elbow[0][1])<thickness*1.2)&&!touches(b,elbow[1]));
+  if(!cap||!active.has(key(cap)))continue;
+  const shoulder=native.find(b=>touches(b,top)&&b.some(p=>p[0]<top[0]-thickness&&Math.abs(p[1]-top[1])<thickness));
+  if(shoulder&&has('竖折折钩')){
+   remove(shoulder);remove(cap);forms.push({kind:'弓',head,elbow});
+  }else if(!free&&(has('横折')||has('横折钩'))&&!native.some(b=>key(b)===key(head))){
+   remove(cap);add(head);forms.push({kind:'横折',head,elbow});
+  }else if(free&&(has('竖折折钩')||has('横撇'))){
+   remove(cap);forms.push({kind:'free',head,elbow});
+  }
+ }
+ if(has('竖折折钩')&&forms.some(f=>f.kind==='弓')){
+  // The middle horizontal touches the descending leg at its left end.
+  for(const {head,elbow} of contacts)if(native.some(b=>key(b)===key(elbow))&&!edgeKeys.has(key(head)))add(head);
+ }
+ if(has('横撇')&&has('竖钩')){
+  // At the tip of 横撇 three native cuts form a small triangle above
+  // the hook's stem. Keep the upper edge shared by the two strokes.
+  for(const {head,elbow} of contacts){
+   if(!edgeKeys.has(key(head)))continue;
+   const cap=native.find(b=>key(b)===key(elbow));
+   if(!cap)continue;
+   for(const base of native){
+    const [a,b]=base,thickness=head[1][1]-head[0][1];
+    if(Math.abs(a[1]-b[1])>thickness/3||Math.abs(a[0]-b[0])>thickness*2||
+      a[0]<=head[0][0]||a[0]>=elbow[0][0]||a[1]>=head[0][1]-thickness)continue;
+    const leg=native.find(c=>touches(c,a)&&c.some(p=>p[1]<Math.min(a[1],b[1])-thickness/2&&
+       p[0]>=Math.min(a[0],b[0])-thickness/2&&p[0]<=Math.max(a[0],b[0])+thickness/2));
+    const tip=leg?.find(p=>!samePoint(p,a));
+    const other=tip&&native.find(c=>touches(c,b)&&touches(c,tip));
+    if(leg&&other){remove(cap);remove(leg);remove(other);forms.push({kind:'横撇',head,elbow});}
+   }
+  }
+ }
+ if(grid.length&&(forms.length||has('竖弯钩')||has('横钩'))){
+  grid.forEach(add);
+  if(has('横钩'))for(const {elbow} of contacts){
+   // A short downward hook at the far right of the rain cover.
+   for(const b of native)if(touches(b,elbow[0])&&b.every(p=>Math.abs(p[1]-elbow[0][1])<20)&&
+      elbow[0][0]>grid[0][1][0])remove(b);
+  }
+ }
+ if(!forms.length&&!grid.length)return null;
+ if(active.size===native.length&&native.every(b=>active.has(key(b))))return null;
+ return {cuts:[...active.values()],forms,grid};
+}
+
+export function refineNativeTurnGroups(input,bridges,entry){
+ const features=entry.sequence.map(([f])=>f);
+ const sequence=features.join('/');
+ // These compound joins have independent evidence in the normative
+ // sequence. A simple three-stroke frame already has its own template.
+ const compoundJoin=['横撇/竖钩','横折/横/竖折折钩','竖/横折/横/竖钩','竖/横折钩/竖/竖'].some(pattern=>sequence.includes(pattern));
+ if(!compoundJoin&&!sequence.includes('竖/横折钩/竖'))return null;
+ const native=endpointsFor(input).bridges;
+ let current=bridges;
+ for(const paths of nativeGroups(input,native)){
+  const segments=paths.flat(),points=new Set(segments.map(s=>s.start.join(',')));
+  const belongs=b=>b.every(p=>points.has(p.join(',')));
+  const local=native.filter(belongs);
+  if(local.length<2)continue;
+  const plan=nativeTurnGroup(segments,local,features);
+  if(!plan||current.some(b=>!belongs(b)&&b.some(p=>points.has(p.join(',')))))continue;
+  if(!compoundJoin&&!plan.forms.some(({head,elbow})=>plan.grid.some(([a,b])=>
+    head[0][0]<a[0]&&b[0]<elbow[0][0]&&Math.abs(a[1]-head[0][1])<3)))continue;
+  const old=current.filter(belongs),keys=new Set(old.map(bridgeKey));
+  if(keys.size===plan.cuts.length&&plan.cuts.every(b=>keys.has(bridgeKey(b))))continue;
+  const outline={path:tool.svg.convertPathsToSVGPath(paths)};
+  const split=extract(outline,plan.cuts);
+  if(split.log.some(e=>e.cls==='error')||split.medians.some(m=>!m))continue;
+  if(!plan.forms.every(({kind,head,elbow})=>split.medians.some(line=>kind==='横撇'?followsFallingTurn(line,head,elbow):
+    kind==='弓'?line.some(p=>p[1]>head[1][1]+60)&&line.some(p=>p[1]<head[0][1]-60)&&line.some(p=>p[0]>=elbow[0][0]-15&&Math.abs(p[1]-head[0][1])<50):
+    followsFold(line,head,elbow))))continue;
+  current=[...current.filter(b=>!belongs(b)),...plan.cuts];
+ }
+ if(current===bridges)return null;
+ const next=extract(input,current);
+ return next.raw.length===entry.count&&next.medians.every(Boolean)&&!next.log.some(e=>e.cls==='error')?{bridges:current,result:next}:null;
 }
