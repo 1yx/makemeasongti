@@ -7,8 +7,8 @@ interface Row {char: string; tier: number; count: number; status: string; review
 interface Candidate {
   char: string; status: string; reasons: string[]; method?: string; error?: string;
   expected_count: number; glyph: {char: string; strokes: string[]; medians: (number[][] | null)[]};
-  raw?: string[]; bridges: any[]; order: number[]; reversed: boolean[]; path: string; revision: string;
-  geometry?: any; reference?: any; accepted?: boolean; skipped?: string;
+  deep_recovery?: boolean; raster_verify_tails?: boolean; raw?: string[]; bridges: any[]; order: number[]; reversed: boolean[]; path: string; revision: string;
+  automatic_review?: {uncovered:number;limit:number;suspect_strokes:number[];requires_review:boolean}; geometry?: any; reference?: any; accepted?: boolean; skipped?: string;
 }
 
 export default function ReviewPage({initialChar, initialParams}: {initialChar?: string; initialParams: URLSearchParams}) {
@@ -106,7 +106,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     history.replaceState(null, '', '#/review?' + params);
   }, [char, q, status, position, offset, sampleQueue, charList]);
 
-  const check = useCallback(async (cand: Candidate) => {
+  const check = useCallback(async function checkCandidate(cand: Candidate, retry=true): Promise<Candidate> {
     if (cand.status === 'failed') return cand;
     const {measure, rasterize, transferBoundary} = await import('@scripts/technical-validation/geometry');
     const original = rasterize([cand.path], 1024);
@@ -115,7 +115,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     let checked = await api<Candidate>('/api/check', {char: cand.char, revision: cand.revision, metrics});
     const boundary=transferBoundary(cand,original,metrics);
     if(boundary)return api<Candidate>('/api/repair',{char:cand.char,revision:cand.revision,
-      metrics:boundary.metrics,patches:boundary.patches,automaticTransfer:true});
+      metrics:boundary.metrics,patches:boundary.patches,medians:boundary.medians,automaticBoundary:true});
     if ((metrics.missing_px > 3 || metrics.overflow_px > 3) && cand.raw?.length === cand.expected_count && cand.bridges.length) {
       const restored = measure(cand.order.map(i => cand.raw![i]), original, medians, 1024);
       const improved = restored.missing_px <= metrics.missing_px && restored.overflow_px <= metrics.overflow_px
@@ -124,6 +124,13 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
         && !restored.fragmented_strokes.length && restored.strokes.every((s: any) => !s.median_points_outside)) {
         try { checked = await api<Candidate>('/api/repair', {char: cand.char, revision: cand.revision, metrics: restored}); } catch {}
       }
+    }
+    const retryTails=checked.deep_recovery&&!checked.raster_verify_tails&&
+      checked.reasons.some(r=>r==='fragmented_strokes'||r==='stroke_count_mismatch');
+    if(retry&&(!checked.deep_recovery||retryTails)&&checked.reasons.some(reason=>
+      ['stroke_count_mismatch','extraction_error','crossing_misassigned','composite_difference','fragmented_strokes','median_points_outside'].includes(reason))){
+      const rebuilt=await api<Candidate>('/api/generate',{char:checked.char,previousRevision:checked.revision,retry:true});
+      if(!rebuilt.accepted&&rebuilt.deep_recovery)return checkCandidate(rebuilt,!checked.deep_recovery);
     }
     return checked;
   }, []);
@@ -222,7 +229,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
           }
           else if (candidate.status === 'failed') failed++;
           else {
-            await check(candidate);
+            await check(candidate,false);
             synced++;
             if (row.char === char) refreshCurrent = true;
           }
@@ -240,7 +247,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
   const canApprove = useMemo(() => {
     const c: any = candidate;
     if (!c?.geometry || !['machine_pass', 'needs_review'].includes(c.status)) return false;
-    if (!c.reasons.every((r: string) => r === 'uncertain_stroke_correspondence')) return false;
+    if (!c.reasons.every((r: string) => ['uncertain_stroke_correspondence','stroke_playback_review'].includes(r))) return false;
     if (c.glyph.strokes.length !== c.expected_count || c.glyph.medians.length !== c.expected_count) return false;
     if (!c.glyph.medians.every((m: any) => m?.length >= 2)) return false;
     const g = c.geometry;
@@ -269,10 +276,17 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
         issues.push(`笔数不符：实际 ${candidate.glyph.strokes.length} / 预期 ${candidate.expected_count}`);
       if (!candidate.glyph.medians.every((m: any) => m?.length >= 2))
         issues.push('部分笔画中线未生成');
-      const blocking = candidate.reasons?.filter((r: string) => r !== 'uncertain_stroke_correspondence') || [];
+      const blocking = candidate.reasons?.filter((r: string) => !['uncertain_stroke_correspondence','stroke_playback_review'].includes(r)) || [];
       for (const r of blocking) issues.push(labels[r] || r);
       if (!issues.length) issues.push('存在对应不确定提示，建议完整播放核对笔顺后验收。');
       return issues.join('；') + '。';
+    }
+    const gate=candidate.automatic_review;
+    if(gate?.requires_review){
+      const notes=[];
+      if(gate.uncovered>gate.limit)notes.push(`加粗中线未覆盖 ${gate.uncovered} 像素（上限 ${gate.limit}）`);
+      if(gate.suspect_strokes.length)notes.push(`请复看第 ${gate.suspect_strokes.join('、')} 笔的归属与运笔`);
+      return notes.join('；')+'。';
     }
     return '几何与笔数检查通过，可验收。';
   };
@@ -447,7 +461,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
       : result.skipped === 'no_match' ? '轮廓无法可靠匹配' : '';
     if (reason) {setMessage(`「${source}」→「${target}」跳过：${reason}`); return;}
     if (result.status === 'failed') {setMessage(`「${source}」→「${target}」生成失败`); return;}
-    await check(result);
+    await check(result,false);
     await list();
     if (target === char) await load(target);
     setMessage(`已同步「${source}」→「${target}」，可打开「${target}」检查播放效果。`);

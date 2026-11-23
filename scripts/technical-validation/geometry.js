@@ -13,7 +13,9 @@ function rasterize(paths, size) {
   ctx.fillStyle = 'black';
   for (const path of paths) if (path) ctx.fill(new Path2D(path), 'evenodd');
   const rgba = ctx.getImageData(0, 0, size, size).data;
-  return Uint8Array.from({length: size*size}, (_, i) => rgba[i*4+3] >= 128 ? 1 : 0);
+  const mask=new Uint8Array(size*size);
+  for(let i=0;i<mask.length;i++)mask[i]=rgba[4*i+3]>=128?1:0;
+  return mask;
 }
 function segmentDistanceSquared(x, y, a, b) {
   const dx = b[0]-a[0], dy = b[1]-a[1], length = dx*dx+dy*dy;
@@ -92,12 +94,41 @@ function vectorize(labels, size, count) {
     return loops.join('');
   });
 }
+function uncoveredByMedians(original,medians,size){
+  raster.width=raster.height=size;
+  const ctx=raster.getContext('2d');
+  ctx.setTransform(size/1024,0,0,-size/1024,0,900*size/1024);
+  ctx.lineWidth=80;ctx.lineCap='butt';ctx.lineJoin='miter';
+  ctx.beginPath();
+  for(const line of medians){
+    if(!line||line.length<2)continue;
+    ctx.moveTo(...line[0]);
+    for(let i=1;i<line.length;i++)ctx.lineTo(...line[i]);
+  }
+  ctx.stroke();
+  const pixels=ctx.getImageData(0,0,size,size).data;
+  let uncovered=0;
+  for(let i=0;i<original.length;i++)if(original[i]&&pixels[4*i+3]<128)uncovered++;
+  return uncovered;
+}
 function measure(paths, original, medians, size) {
   const union=rasterize(paths,size); let missing=0, overflow=0, ink=0;
   for(let i=0;i<union.length;i++) { ink+=original[i]; missing+=original[i]&&!union[i]?1:0; overflow+=union[i]&&!original[i]?1:0; }
+  const queue=new Int32Array(union.length);
   const strokes=paths.map((path,s)=>{
-    const mask=rasterize([path],size), labels=Int16Array.from(mask,v=>v?s:-1);
-    const areas=components(labels,size,paths.length)[s];
+    const mask=rasterize([path],size), areas=[];
+    for(let i=0;i<mask.length;i++){
+      if(mask[i]!==1)continue;
+      let head=0,tail=1;queue[0]=i;mask[i]=2;
+      while(head<tail){
+        const p=queue[head++],x=p%size;
+        if(x&&mask[p-1]===1){mask[p-1]=2;queue[tail++]=p-1;}
+        if(x+1<size&&mask[p+1]===1){mask[p+1]=2;queue[tail++]=p+1;}
+        if(p>=size&&mask[p-size]===1){mask[p-size]=2;queue[tail++]=p-size;}
+        if(p+size<mask.length&&mask[p+size]===1){mask[p+size]=2;queue[tail++]=p+size;}
+      }
+      areas.push(tail);
+    }
     const median=medians[s] || [];
     const outside=median.filter(([x,y])=>{
       const px=Math.floor(x*size/1024),py=Math.floor((900-y)*size/1024);
@@ -107,7 +138,7 @@ function measure(paths, original, medians, size) {
       small_components:areas.filter(a=>a*(1024/size)**2<20).length,
       median_points_outside:outside, median_points:median.length};
   });
-  return {ink_px:ink, missing_px:missing, overflow_px:overflow, missing_ratio:missing/(ink||1), overflow_ratio:overflow/(ink||1),
+  return {median_uncovered_px:uncoveredByMedians(original,medians,size),ink_px:ink, missing_px:missing, overflow_px:overflow, missing_ratio:missing/(ink||1), overflow_ratio:overflow/(ink||1),
     empty_strokes:strokes.filter(s=>s.area_px===0).map(s=>s.stroke),
     fragmented_strokes:strokes.filter(s=>s.components_4>1).map(s=>s.stroke), strokes};
 }
@@ -147,7 +178,7 @@ function repairMedianEndpoints(paths, medians) {
   });
 }
 
-function repairBoundary(paths, original, medians) {
+function repairBoundary(paths, original, medians, {minimizeResidual=true}={}) {
   let union = rasterize(paths,1024);
   const difference = [];
   for (let i=0;i<union.length;i++) if(union[i]!==original[i]) difference.push(i);
@@ -166,7 +197,17 @@ function repairBoundary(paths, original, medians) {
     else changes.set(key,{stroke,x:pixel%1024,y:Math.floor(pixel/1024)});
   };
   for(const [stroke,mask] of masks.entries()){
-    for(const fragment of smallFragments(mask)){
+    const fragments=smallFragments(mask);
+    const loose=new Set(fragments.flat());
+    for(const fragment of fragments){
+      // At a one-pixel diagonal contact the neighbouring stroke may
+      // already cover the joining pixel. Restore overlap in the original ink.
+      const neighbors=p=>[p%1024?p-1:-1,p%1024<1023?p+1:-1,p-1024,p+1024];
+      const joint=fragment.flatMap(neighbors).find(p=>p>=0&&original[p]&&!mask[p]&&
+        masks.some(other=>other[p])&&neighbors(p).some(q=>q>=0&&mask[q]&&!loose.has(q)));
+      if(joint!==undefined){
+        movedFragments=true;toggle(stroke,joint);continue;
+      }
       const contacts=masks.map(()=>0);
       for(const pixel of fragment){
         const x=pixel%1024,y=Math.floor(pixel/1024);
@@ -215,9 +256,35 @@ function repairBoundary(paths, original, medians) {
     }
     for(const stroke of strokes)toggle(stroke,pixel);
   }
-  const patches=[...changes.values()];
+  let patches=[...changes.values()];
   if(!patches.length||patches.length>64)return null;
-  const strokes=applyPixelPatches(paths,patches),metrics=measure(strokes,original,medians,1024);
+  let strokes=applyPixelPatches(paths,patches),metrics=measure(strokes,original,medians,1024);
+  // A whole-cell XOR barely changes a half-covered edge. Toggle only
+  // the occupied (overflow) or vacant (missing) portion of that cell.
+  if(!movedFragments&&Math.max(metrics.missing_px,metrics.overflow_px)>(minimizeResidual&&Math.max(initialMissing,initialOverflow)>3?0:3)){
+    const context=document.createElement('canvas').getContext('2d');
+    const shapes=paths.map(path=>new Path2D(path));
+    const refined=[];
+    for(const pixel of difference){
+      const x=pixel%1024,y=Math.floor(pixel/1024),adding=!!original[pixel];
+      const owners=adding?[...changes.values()].filter(p=>p.x===x&&p.y===y).map(p=>p.stroke):shapes.keys();
+      for(const stroke of owners){
+        let cells=0;
+        for(let i=0;i<16;i++){
+          const inside=context.isPointInPath(shapes[stroke],x+(i%4+.5)/4,900-y-(Math.floor(i/4)+.5)/4,'evenodd');
+          if(inside!==adding)cells|=1<<i;
+        }
+        if(cells)refined.push({stroke,x,y,cells});
+      }
+    }
+    if(refined.length&&refined.length<=64){
+      const refinedStrokes=applyPixelPatches(paths,refined);
+      const measured=measure(refinedStrokes,original,medians,1024);
+      if(measured.missing_px<=metrics.missing_px&&measured.overflow_px<=metrics.overflow_px){
+        strokes=refinedStrokes;metrics=measured;patches=refined;
+      }
+    }
+  }
   // 与验收阈值对齐：残留缺失／溢出各不超过 3 像素且不高于初始值即可。
   const missingLimit=Math.min(3,initialMissing);
   const overflowLimit=Math.min(3,initialOverflow);
@@ -230,14 +297,15 @@ function repairBoundary(paths, original, medians) {
 // Complete a transfer on the target font's own pixel grid. The same
 // decision is used by the review page, batch driver and read-only verifier.
 export function transferBoundary(candidate,original,metrics){
-  if(!candidate.component_templates?.length||candidate.raw?.length!==candidate.expected_count||
+  if(candidate.raw?.length!==candidate.expected_count||
      !candidate.bridges.length||!candidate.glyph.medians.every(m=>m?.length>=2)||
-     Math.max(metrics.missing_px,metrics.overflow_px)<=3||metrics.missing_px+metrics.overflow_px>64)return null;
+     (Math.max(metrics.missing_px,metrics.overflow_px)<=3&&!metrics.fragmented_strokes.length)||metrics.missing_px+metrics.overflow_px>64)return null;
   const paths=candidate.order.map(i=>candidate.raw[i]);
-  const repaired=repairBoundary(paths,original,candidate.glyph.medians);
+  const medians=metrics.strokes.some(s=>s.median_points_outside)?repairMedianEndpoints(paths,candidate.glyph.medians):candidate.glyph.medians;
+  const repaired=repairBoundary(paths,original,medians,{minimizeResidual:false});
   if(!repaired||repaired.metrics.missing_px>metrics.missing_px||repaired.metrics.overflow_px>metrics.overflow_px||
-     repaired.metrics.missing_px+repaired.metrics.overflow_px>=metrics.missing_px+metrics.overflow_px)return null;
-  return repaired;
+     repaired.metrics.missing_px+repaired.metrics.overflow_px>=metrics.missing_px+metrics.overflow_px&&repaired.metrics.fragmented_strokes.length>=metrics.fragmented_strokes.length)return null;
+  return {...repaired,medians};
 }
 function experiment(sample,medians=sample.medians,override=null) {
   const size=1024;
@@ -284,4 +352,4 @@ function selfCheck() {
 function svgPath(path,color,extra='') { return `<path d="${path}" fill="${color}" fill-rule="evenodd" ${extra}/>`; }
 function medianPath(points) { return points.map((p,i)=>`${i?'L':'M'}${p[0]} ${p[1]}`).join(''); }
 
-export { assert, validMedians, rasterize, segmentDistanceSquared, assign, components, vectorize, measure, repairBoundary, repairMedianEndpoints, experiment, selfCheck, svgPath, medianPath };
+export { uncoveredByMedians, assert, validMedians, rasterize, segmentDistanceSquared, assign, components, vectorize, measure, repairBoundary, repairMedianEndpoints, experiment, selfCheck, svgPath, medianPath };

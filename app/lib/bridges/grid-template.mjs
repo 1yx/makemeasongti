@@ -170,3 +170,82 @@ export function restoreHorizontalRow(input,bridges,native,entry){
  }
  return best;
 }
+
+// Restore the four sides of an actual junction in the target outline.
+// A correction must recover both pens and reproduce every other native region.
+export function repairCrossing(input, result, bridges, order, crossing){
+ const {x,y,horizontal,vertical}=crossing;
+ const points=endpointsFor(input).endpoints.filter(e=>e.corner).map(e=>e.point);
+ const quadrant=(dx,dy)=>points.filter(p=>(p[0]-x)*dx>0&&(p[1]-y)*dy>0&&Math.abs(p[0]-x)<96&&Math.abs(p[1]-y)<64)
+  .sort((a,b)=>Math.hypot(a[0]-x,a[1]-y)-Math.hypot(b[0]-x,b[1]-y)).slice(0,4);
+ const rectangles=[];
+ for(const tl of quadrant(-1,1))for(const tr of quadrant(1,1))
+  for(const bl of quadrant(-1,-1))for(const br of quadrant(1,-1)){
+   const skew=Math.abs(tl[1]-tr[1])+Math.abs(bl[1]-br[1])+Math.abs(tl[0]-bl[0])+Math.abs(tr[0]-br[0]);
+   if(skew>48||tr[0]-tl[0]<10||tl[1]-bl[1]<8)continue;
+   rectangles.push({cuts:[[tl,bl],[tr,br],[tl,tr],[bl,br]],skew});
+  }
+ const signature=cuts=>cuts.map(bridgeKey).sort().join(';');
+ const seen=new Set([signature(bridges)]);
+ const lineBounds=line=>bounds(line);
+ for(const {cuts} of rectangles.sort((a,b)=>a.skew-b.skew)){
+  const keys=new Set(cuts.flat().map(p=>p.join(',')));
+  for(const retained of [bridges,bridges.filter(b=>!b.every(p=>keys.has(p.join(',')))),bridges.filter(b=>!b.some(p=>keys.has(p.join(','))))]){
+   const amended=[...new Map([...retained,...cuts].map(b=>[bridgeKey(b),b])).values()];
+   const key=signature(amended);
+   if(seen.has(key))continue;
+   seen.add(key);
+   const next=extract(input,amended);
+   if(next.raw.length!==result.raw.length||next.medians.some(m=>!m)||next.log.some(e=>e.cls==='error'))continue;
+   const nextOrder=order.map((j,i)=>i===horizontal||i===vertical?-1:next.raw.indexOf(result.raw[j]));
+   if(nextOrder.filter(i=>i<0).length!==2)continue;
+   const changed=next.raw.map((_,i)=>i).filter(i=>!nextOrder.includes(i));
+   const h=changed.find(i=>{
+    const [l,b,r,t]=lineBounds(next.medians[i]);
+    if(l>=x-42||r<=x+42)return false;
+    if(b>=y-44&&t<=y+44)return true;
+    return crossing.sharedCut&&next.medians[i].some((p,k,line)=>k>0&&
+      Math.min(line[k-1][0],p[0])<x-42&&Math.max(line[k-1][0],p[0])>x+42&&
+      Math.abs(line[k-1][1]-y)<32&&Math.abs(p[1]-y)<32);
+   });
+   if(h===undefined)continue;
+   const v=changed.find(i=>i!==h),vb=lineBounds(next.medians[v]);
+   if(vb[1]>=y-32||vb[3]<=y+32)continue;
+   nextOrder[horizontal]=h;nextOrder[vertical]=v;
+   return {bridges:amended,result:next,order:nextOrder};
+  }
+ }
+ return null;
+}
+
+
+// Four concave corners, ink along all four arms and empty outer quadrants
+// distinguish a solid crossing from a rectangular hole or two nearby stems.
+export function nativeCrossingGrid(input,bridges,slanted=false){
+ const paths=tool.svg.convertSVGPathToPaths(input.path),ends=endpointsFor(input).endpoints;
+ const vertices=ends.filter(e=>e.corner).map(e=>e.point),corners=new Set(vertices.map(p=>p.join(',')));
+ const outlines=paths.map(path=>tool.svg.getPolygonApproximation(path,4));
+ const contains=p=>outlines.filter(poly=>tool.svg.polygonContainsPoint(poly,p)).length%2===1;
+ let cuts=[...bridges];
+ for(const tl of vertices)for(const tr of vertices){
+  const w=tr[0]-tl[0];if(tl[1]!==tr[1]||w<10||w>120)continue;
+  for(const bl of vertices){
+   const h=tl[1]-bl[1],shift=bl[0]-tl[0];
+   if(h<8||h>65||Math.abs(shift)>(slanted?h*.45:0))continue;
+   let br=[tr[0]+shift,bl[1]];
+   if(!corners.has(br.join(','))){
+    if(!slanted)continue;
+    const matches=vertices.filter(p=>p[1]===bl[1]&&Math.abs(p[0]-br[0])<=3);
+    if(matches.length!==1)continue;
+    br=matches[0];
+   }
+   const cx=(tl[0]+tr[0])/2,cy=(tl[1]+br[1])/2;
+   if(![[cx,cy],[(tl[0]+bl[0])/2-4,cy],[(tr[0]+br[0])/2+4,cy],[cx,tl[1]+4],[cx,bl[1]-4]].every(contains))continue;
+   if([[tl,-1,1],[tr,1,1],[bl,-1,-1],[br,1,-1]].some(([p,x,y])=>contains([p[0]+3*x,p[1]+3*y])))continue;
+   const walls=[[tl,bl],[tr,br],[tl,tr],[bl,br]],keys=new Set([tl,tr,br,bl].map(p=>p.join(',')));
+   cuts=[...new Map([...cuts.filter(b=>!b.every(p=>keys.has(p.join(',')))),...walls].map(b=>[bridgeKey(b),b])).values()];
+  }
+ }
+ const original=new Set(bridges.map(bridgeKey));
+ return cuts.length===original.size&&cuts.every(b=>original.has(bridgeKey(b)))?null:cuts;
+}

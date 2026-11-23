@@ -1,6 +1,6 @@
 // 无头批量驱动：生成 → 浏览器几何检查 → 安全抹平，镜像 production.js check()。
 // 用法：node scripts/production/drive.mjs --gsc | --chars 一二三 | --file chars.txt | --all
-// 选项：--port 4410 | --limit N
+// 选项：--port 4410 | --limit N | --retry（重跑已检查但未验收的字）
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,7 +28,7 @@ function findChromium() {
 }
 
 const CHECK_JS = `
-async (chars) => {
+async ({chars,retry}) => {
   const {rasterize, measure, transferBoundary} = await import('/geometry.js');
   const request = async (route, body) => {
     const r = await fetch(route, body === undefined ? undefined : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
@@ -36,6 +36,27 @@ async (chars) => {
     if (!r.ok || value?.ok === false) throw new Error(value?.error || ('HTTP ' + r.status));
     return value;
   };
+  async function checkCandidate(candidate){
+    const {char}=candidate;
+    const original = rasterize([candidate.path], 1024);
+    const medians = candidate.glyph.medians.map(m => m || []);
+    const metrics = measure(candidate.glyph.strokes, original, medians, 1024);
+    let checked = await request('/api/check', {char, revision: candidate.revision, metrics});
+    const boundary=transferBoundary(candidate,original,metrics);
+    if(boundary){
+      checked=await request('/api/repair',{char,revision:candidate.revision,metrics:boundary.metrics,
+        patches:boundary.patches,medians:boundary.medians,automaticBoundary:true});
+    }else if ((metrics.missing_px > 3 || metrics.overflow_px > 3) && candidate.raw?.length === candidate.expected_count && candidate.bridges.length) {
+      const restored = measure(candidate.order.map(i => candidate.raw[i]), original, medians, 1024);
+      const improved = restored.missing_px <= metrics.missing_px && restored.overflow_px <= metrics.overflow_px
+        && restored.missing_px + restored.overflow_px < metrics.missing_px + metrics.overflow_px;
+      if (improved && restored.missing_px <= 3 && restored.overflow_px <= 3 && !restored.empty_strokes.length
+          && !restored.fragmented_strokes.length && restored.strokes.every(s => !s.median_points_outside)) {
+        try { checked = await request('/api/repair', {char, revision: candidate.revision, metrics: restored}); } catch (e) {}
+      }
+    }
+    return checked;
+  }
   const out = [];
   for (const char of chars) {
     const t0 = performance.now();
@@ -44,33 +65,26 @@ async (chars) => {
     catch (e) { out.push({char, error: 'load: ' + e.message}); continue; }
     if (before.accepted) { out.push({char, skipped: 'accepted'}); continue; }
     const prior = before.candidate;
-    if (prior && prior.geometry && !['stale', 'failed'].includes(prior.status)) {
+    if (!retry && prior && prior.geometry && !['stale', 'failed'].includes(prior.status)) {
       out.push({char, skipped: 'already_checked', status: prior.status, reasons: prior.reasons,
         count: prior.glyph.strokes.length, expected: prior.expected_count,
         missing_px: prior.geometry.missing_px, overflow_px: prior.geometry.overflow_px}); continue;
     }
     let candidate;
-    try { candidate = await request('/api/generate', {char}); }
+    try { candidate = await request('/api/generate', {char,retry}); }
     catch (e) { out.push({char, error: 'generate: ' + e.message}); continue; }
     if (candidate.accepted) { out.push({char, skipped: 'accepted'}); continue; }
     if (candidate.status === 'failed') { out.push({char, status: 'failed', reasons: candidate.reasons, error: candidate.error}); continue; }
     try {
-      const original = rasterize([candidate.path], 1024);
-      const medians = candidate.glyph.medians.map(m => m || []);
-      const metrics = measure(candidate.glyph.strokes, original, medians, 1024);
-      let checked = await request('/api/check', {char, revision: candidate.revision, metrics});
-      const boundary=transferBoundary(candidate,original,metrics);
-      if(boundary){
-        checked=await request('/api/repair',{char,revision:candidate.revision,metrics:boundary.metrics,
-          patches:boundary.patches,automaticTransfer:true});
-      }else if ((metrics.missing_px > 3 || metrics.overflow_px > 3) && candidate.raw?.length === candidate.expected_count && candidate.bridges.length) {
-        const restored = measure(candidate.order.map(i => candidate.raw[i]), original, medians, 1024);
-        const improved = restored.missing_px <= metrics.missing_px && restored.overflow_px <= metrics.overflow_px
-          && restored.missing_px + restored.overflow_px < metrics.missing_px + metrics.overflow_px;
-        if (improved && restored.missing_px <= 3 && restored.overflow_px <= 3 && !restored.empty_strokes.length
-            && !restored.fragmented_strokes.length && restored.strokes.every(s => !s.median_points_outside)) {
-          try { checked = await request('/api/repair', {char, revision: candidate.revision, metrics: restored}); } catch (e) {}
-        }
+      let checked=await checkCandidate(candidate);
+      for(let attempt=0;attempt<2;attempt++){
+        const retryTails=checked.deep_recovery&&!checked.raster_verify_tails&&
+          checked.reasons.some(r=>r==='fragmented_strokes'||r==='stroke_count_mismatch');
+        if((checked.deep_recovery&&!retryTails)||!checked.reasons.some(reason=>
+        ['stroke_count_mismatch','extraction_error','crossing_misassigned','composite_difference','fragmented_strokes','median_points_outside'].includes(reason)))break;
+        const rebuilt=await request('/api/generate',{char,previousRevision:checked.revision,retry:true});
+        if(rebuilt.accepted||!rebuilt.deep_recovery)break;
+        checked=await checkCandidate(rebuilt);
       }
       out.push({char, status: checked.status, reasons: checked.reasons, count: checked.glyph.strokes.length,
         expected: checked.expected_count, missing_px: checked.geometry.missing_px, overflow_px: checked.geometry.overflow_px,
@@ -139,9 +153,10 @@ async function main() {
   const started = Date.now();
   for (let i = 0; i < chars.length; i += 5) {
     const batch = chars.slice(i, i + 5);
+    const input={chars:batch,retry:args.includes('--retry')};
     let rows;
-    try { rows = await page.evaluate(`(${CHECK_JS})(${JSON.stringify(batch)})`); }
-    catch (e) { try { rows = await page.evaluate(`(${CHECK_JS})(${JSON.stringify(batch)})`); } catch (e2) { rows = batch.map(c => ({char: c, error: `batch: ${e2.message}`})); } }
+    try { rows = await page.evaluate(`(${CHECK_JS})(${JSON.stringify(input)})`); }
+    catch (e) { try { rows = await page.evaluate(`(${CHECK_JS})(${JSON.stringify(input)})`); } catch (e2) { rows = batch.map(c => ({char: c, error: `batch: ${e2.message}`})); } }
     for (const row of rows) {
       row.ts = new Date().toISOString();
       fs.appendFileSync(LOG, JSON.stringify(row) + '\n');

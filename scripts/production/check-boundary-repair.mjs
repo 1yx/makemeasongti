@@ -49,7 +49,9 @@ try{
  assert.ok(metrics.overflow_px<=(char==='玖'?1:fragmentRepair||char==='默'?Math.min(3,repair.before.overflow_px):0));
  assert.ok(metrics.strokes.every(stroke=>stroke.median_points_outside===0));
  const pixel_patches=patches.map(patch=>({...patch,stroke:candidate.order[patch.stroke]}));
- const draft={...candidate,pixel_patches,auto_recovery:false};
+ const draftFile=new URL('../../data/bridges/wenjin-'+code+'.json',import.meta.url);
+ const saved=fs.existsSync(draftFile)?JSON.parse(fs.readFileSync(draftFile)):null;
+ const draft={...candidate,pixel_patches,auto_recovery:false,median_endpoints:candidate.median_endpoints??saved?.median_endpoints};
  const regenerated=generate(read('data/font-inputs/'+code+'.json'),read('data/catalog.json').characters[char],
   read('data/catalog.json').models,draft);
  assert.equal(JSON.stringify(regenerated.glyph.strokes),JSON.stringify(repair.result.strokes));

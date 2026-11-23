@@ -76,6 +76,8 @@ try{
  assert.equal((await call('/api/check',{...body,revision:'stale',metrics:{}})).status,400);
  assert.equal((await call('/api/check',{...body,metrics:{ink_px:-1,strokes:[]}})).status,400);
  const measured=JSON.parse(fs.readFileSync('data/auto/4e00.json')).geometry;
+ assert.equal((await call('/api/check',{...body,metrics:{...measured,median_uncovered_px:undefined}})).value.status,'needs_review');
+ measured.median_uncovered_px=1491;
  assert.ok(measured,'First run the browser pilot to obtain real measurements');
  assert.equal((await call('/api/check',{...body,metrics:measured})).value.status,'machine_pass');
  assert.equal((await call('/api/character?char=一')).value.review,'automatic_pass');
@@ -163,7 +165,7 @@ try{
  const initialRen=(await call('/api/generate',{char:'人'})).value;
  fs.writeFileSync(path.join(dir,'bridges/wenjin-4eba.json'),JSON.stringify({...initialRen,preserve_bridges:[],cut_style:'rounded'}));
  const ren=(await call('/api/generate',{char:'人',force:true})).value;
- const renMetrics={ink_px:111393,missing_px:68,overflow_px:0,empty_strokes:[],fragmented_strokes:[],strokes:[{stroke:1,area_px:60522,components_4:1,median_points_outside:0,median_points:13},{stroke:2,area_px:50931,components_4:1,median_points_outside:0,median_points:15}]};
+ const renMetrics={median_uncovered_px:2251,ink_px:111393,missing_px:68,overflow_px:0,empty_strokes:[],fragmented_strokes:[],strokes:[{stroke:1,area_px:60522,components_4:1,median_points_outside:0,median_points:13},{stroke:2,area_px:50931,components_4:1,median_points_outside:0,median_points:15}]};
  assert.equal((await call('/api/check',{char:'人',revision:ren.revision,metrics:renMetrics})).status,200);
  assert.equal((await call('/api/repair',{char:'人',revision:'old',metrics:renMetrics})).status,400);
  assert.equal((await call('/api/repair',{char:'人',revision:ren.revision,metrics:renMetrics})).status,400,'No improvement must preserve the existing candidate');

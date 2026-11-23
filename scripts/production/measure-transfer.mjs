@@ -16,7 +16,7 @@ export async function transferGlyphs(candidates){
      const original=rasterize([c.path],1024),glyph=c.glyph;
      const metrics=measure(glyph.strokes,original,glyph.medians,1024);
      const repair=transferBoundary(c,original,metrics);
-     return repair?{...glyph,strokes:repair.strokes}:glyph;
+     return repair?{...glyph,strokes:repair.strokes,medians:repair.medians}:glyph;
     });
    },candidates);
   }finally{await browser.close();}

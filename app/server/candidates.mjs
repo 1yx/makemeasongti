@@ -1,6 +1,7 @@
 // 候选管理：referenceFor / entry / inputFor / accepted / saveAutomatic / stored / summary / checked。
 import fs from 'node:fs';
 import path from 'node:path';
+import {strokeReview} from '../lib/bridges/stroke-review.mjs';
 import {hasMisassignedCrossing} from '../lib/bridges/crossing-ownership.mjs';
 import {loadFonts, extractGlyph} from '../lib/font-extract.mjs';
 import {skeleton} from '../lib/production-core.mjs';
@@ -45,7 +46,7 @@ export function createCandidates(ctx, {generate, canApprove}) {
     const glyph = read(path.join(dir, 'reviewed', c.char + '.json'));
     if (review?.glyph_sha256 && review.glyph_sha256 !== hash(JSON.stringify(c.glyph))) return null;
     if (review?.decision === 'automatic_pass' && !review.confirmed &&
-        hasMisassignedCrossing(c.glyph, catalog.characters[c.char]?.sequence)) return null;
+        (c.reasons?.includes('stroke_playback_review') || hasMisassignedCrossing(c.glyph, catalog.characters[c.char]?.sequence))) return null;
     return review && ['reviewed_pass', 'automatic_pass'].includes(review.decision) && glyph && JSON.stringify(glyph) === JSON.stringify(c.glyph) ? review : null;
   }
   function confirmedComponentSource(char) {
@@ -228,6 +229,16 @@ export function createCandidates(ctx, {generate, canApprove}) {
     for(const parent of splicedParents.get(target)||[])addSplice(parent.char,parent.char,parent.slot,true);
     return templates;
   }
+  function applyReviewGate(c) {
+    const tau=c.geometry?.median_uncovered_px;
+    if(!c.geometry)return;
+    if(tau!==undefined&&(!Number.isSafeInteger(tau)||tau<0||tau>c.geometry.ink_px))throw Error('加粗中线未覆盖面积无效');
+    const signal=tau===undefined?null:strokeReview(c.glyph,entry(c.char).sequence,referenceFor(c.char)?.medians,c.guide,tau);
+    c.automatic_review=signal;
+    c.reasons=c.reasons.filter(r=>r!=='stroke_playback_review');
+    if(!signal||signal.requires_review)c.reasons.push('stroke_playback_review');
+    c.status=c.reasons.length?'needs_review':'machine_pass';
+  }
   function saveAutomatic(c) {
     if (c.status !== 'machine_pass' || !canApprove(c) || accepted(c)) return;
     const previous = read(files(c.char, 'reviews'));
@@ -267,7 +278,7 @@ export function createCandidates(ctx, {generate, canApprove}) {
     const c = stored(char);
     const saved = read(files(char, 'reviews'));
     const approval = accepted(c);
-    const invalidAutomatic=saved?.decision==='automatic_pass'&&!saved.confirmed&&c?.reasons.includes('crossing_misassigned');
+    const invalidAutomatic=saved?.decision==='automatic_pass'&&!saved.confirmed&&c?.reasons.some(r=>['stroke_playback_review','crossing_misassigned'].includes(r));
     // needs_review／skipped 是人工决定，与候选版本无关：重建后仍需展示，避免被当成“检查通过”。
     const review = approval || (!invalidAutomatic&&saved && (['needs_review', 'skipped'].includes(saved.decision) || (c && c.status !== 'stale' && saved.revision === c.revision)) ? saved : null);
     return {status: c?.status || 'not_generated', review: review?.decision || 'pending', accepted: !!approval, confirmed: !!review?.confirmed, reviewable: !approval && review?.decision !== 'needs_review' && review?.decision !== 'skipped' && canApprove(c), reason: review?.reason || '', reasons: c?.reasons || []};
@@ -291,5 +302,5 @@ export function createCandidates(ctx, {generate, canApprove}) {
     if (metrics.strokes.some(s => s.median_points_outside)) reasons.push('median_points_outside');
     return reasons;
   }
-  return {confirmedBi, componentFor, automaticComponentsFor, componentVersion, refreshComponentStatus, previousComponentFor, confirmedLeftRen, leftRenFor, referenceFor, entry, inputFor, accepted, saveAutomatic, stored, summary, checked};
+  return {applyReviewGate,confirmedBi, componentFor, automaticComponentsFor, componentVersion, refreshComponentStatus, previousComponentFor, confirmedLeftRen, leftRenFor, referenceFor, entry, inputFor, accepted, saveAutomatic, stored, summary, checked};
 }

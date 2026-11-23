@@ -2,7 +2,7 @@ import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {endpointsFor, extract} from '../bridge-core.mjs';
 import {refineScope} from './component-scope.mjs';
 import {recoverBridge} from './recovery.mjs';
-import {bounds, bridgeKey, cloudCost, fit, resample} from './shared.mjs';
+import {bounds, bridgeKey, distance, cloudCost, fit, resample} from './shared.mjs';
 
 export const isHorizontalFold = feature => feature.startsWith('横折');
 export const isHorizontalTurn = feature => isHorizontalFold(feature)||feature==='横撇';
@@ -241,6 +241,24 @@ function foldContacts(rails){
   pairs.push({head:[left,topLeft],elbow:[right,topRight]});
  }
  return pairs.sort((a,b)=>(b.elbow[0][0]-b.head[0][0])-(a.elbow[0][0]-a.head[0][0]));
+}
+
+// A slanted hook shares its horizontal head with the neighbouring falling
+// stroke. Move the cut from the elbow to the head nearest the reference start.
+export function slantedHookCuts(input,cuts,line){
+ const segments=tool.svg.convertSVGPathToPaths(input.path).flat();
+ const edges=new Set(segments.map(s=>bridgeKey([s.start,s.end])));
+ const contacts=foldContacts(horizontalRails(segments,cuts))
+  .sort((a,b)=>distance(a.head[0],line[0])-distance(b.head[0],line[0]));
+ for(const {head,elbow} of contacts){
+  const thickness=head[1][1]-head[0][1];
+  if(distance(head[0],line[0])>3*thickness||edges.has(bridgeKey(head))||
+     cuts.some(b=>bridgeKey(b)===bridgeKey(head)))continue;
+  const cap=cuts.find(b=>b.some(p=>samePoint(p,elbow[0]))&&
+   b.some(p=>p[0]>elbow[0][0]+thickness&&Math.abs(p[1]-elbow[0][1])<thickness));
+  if(cap)return [...cuts.filter(b=>b!==cap),head];
+ }
+ return cuts;
 }
 
 function completeInnerCross(input,cuts,rails,head,elbow,count){

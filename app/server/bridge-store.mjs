@@ -27,6 +27,7 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     return input;
   }
   function bridgeState(input, saved) {
+    if(saved?.recover_junctions)input={...input,recover_junctions:true};
     const bridges = saved?.bridges || endpoints.get(input.id).bridges;
     validateBridges(bridges, endpoints.get(input.id).endpoints);
     const cap_precision = saved?.cap_precision || 'native';
@@ -65,7 +66,7 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
   function bridgeWrite(input, s) {
     fs.mkdirSync(path.dirname(bridgeDraft(input)), {recursive: true});
     const p = bridgeDraft(input), temp = p + '.tmp';
-    fs.writeFileSync(temp, JSON.stringify({id: input.id, char: input.char, font: input.font, hash: input.hash, bridges: s.bridges, preserve_bridges: s.preserve_bridges, cap_precision: s.cap_precision, cut_style: s.cut_style, auto_recovery: s.auto_recovery, order: s.order, reversed: s.reversed, reference: s.reference, extra_endpoints: s.extra_endpoints || [], updated_at: new Date().toISOString()}, null, 2));
+    fs.writeFileSync(temp, JSON.stringify({id: input.id, char: input.char, font: input.font, hash: input.hash, bridges: s.bridges, recover_junctions: s.recover_junctions, preserve_bridges: s.preserve_bridges, cap_precision: s.cap_precision, cut_style: s.cut_style, auto_recovery: s.auto_recovery, order: s.order, reversed: s.reversed, reference: s.reference, extra_endpoints: s.extra_endpoints || [], updated_at: new Date().toISOString()}, null, 2));
     fs.renameSync(temp, p);
   }
   function logEdit(input, body, before, after) {

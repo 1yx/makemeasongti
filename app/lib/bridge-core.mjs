@@ -1,10 +1,11 @@
 import {tool,fixStrokes} from '../../scripts/upstream-vector-validation/tool.mjs';
+import {fillJunctionFaces} from './bridges/junction-faces.mjs';
 export function mediansFor(raw,medianCache=null){
  return raw.map(path=>{if(medianCache?.has(path))return medianCache.get(path);let median;try{median=tool.median_util.findStrokeMedian(path);}catch{median=null;}medianCache?.set(path,median);return median;});
 }
 export function extract(input,bridges){
  const extracted=extractRegions(input,bridges);
- const raw=extracted.strokes,medians=mediansFor(raw);
+ const raw=input.recover_junctions?fillJunctionFaces(input,bridges,extracted.strokes):extracted.strokes,medians=mediansFor(raw);
  const preserve_bridges=input.cut_style==='rounded'?(input.preserve_bridges||[]):bridges;
  let strokes=input.cut_style==='rounded'?fixStrokes(raw,{preserveBridges:preserve_bridges,preservePrecision:input.cap_precision!=='legacy_integer'}):raw;
  if(input.cut_style!=='rounded'&&input.contours?.length){

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import TransferSample from './review/TransferSample';
 import sample from '../../lib/transfer-sample.json';
 import ReviewPage from './review/ReviewPage';
@@ -10,7 +10,7 @@ type Route = {name: string; params: URLSearchParams};
 function parseHash(): Route {
   const [path, query] = location.hash.slice(2).split('?');
   const name = path || 'review';
-  return {name, params: new URLSearchParams(query || '')};
+  return {name, params: new URLSearchParams(location.hash ? query : location.search)};
 }
 
 const tabs = [
@@ -21,8 +21,13 @@ const tabs = [
 
 export default function App() {
   const [route, setRoute] = useState(parseHash());
+  const lastReview = useRef('#/review');
   useEffect(() => {
-    const onChange = () => setRoute(parseHash());
+    const onChange = (event: HashChangeEvent) => {
+      const previous = new URL(event.oldURL);
+      if (previous.hash.startsWith('#/review?')) lastReview.current = previous.hash;
+      setRoute(parseHash());
+    };
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
@@ -32,7 +37,7 @@ export default function App() {
   return <>
     <nav className="tabs">
       {tabs.map(t => (
-        <a key={t.name} href={`#/${t.name}`}
+        <a key={t.name} href={t.name === 'review' && route.name !== 'review' ? lastReview.current : `#/${t.name}`}
            className={route.name === t.name ? 'active' : ''}>{t.label}</a>
       ))}
       <span style={{marginLeft: 'auto', alignSelf: 'center', color: '#888', fontSize: 14}}>

@@ -156,6 +156,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/generate') {
       const e = cand.entry(body.char), char = e.char, saved = cand.stored(char);
       if (cand.accepted(saved) && (body.componentSource !== undefined || body.force !== true)) {send(res, {...saved, accepted: true}); return;}
+      if(body.previousRevision!==undefined&&body.previousRevision!==saved?.revision)throw Error('候选已更新，请重新加载');
       const leftRen = cand.leftRenFor(char);
       const component = body.componentSource === undefined
         ? cand.previousComponentFor(char, saved?.component_template) ?? leftRen
@@ -164,8 +165,17 @@ const server = http.createServer(async (req, res) => {
       try {
         input = await cand.inputFor(char);
         const draft = read(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`));
+        if (body.previousRevision!==undefined&&draft) {send(res,saved);return;}
         if (body.componentSource !== undefined && draft) {send(res, {char, skipped: 'manual_draft'}); return;}
         if (Array.isArray(draft?.extra_endpoints) && draft.extra_endpoints.length) input = applyExtraEndpoints(input, draft.extra_endpoints);
+        if(!draft&&(saved?.deep_recovery||body.retry===true||saved?.geometry&&saved.reasons?.some(r=>
+          ['stroke_count_mismatch','extraction_error','crossing_misassigned','composite_difference','fragmented_strokes','median_points_outside'].includes(r))))
+          input={...input,deep_recovery:true};
+        // Sliver screening is an approximation. If the screened candidate has
+        // already failed the real raster check, try the other original cuts.
+        if(input.deep_recovery&&(saved?.raster_verify_tails||saved?.deep_recovery&&saved.geometry&&
+          saved.reasons.some(r=>['fragmented_strokes','stroke_count_mismatch'].includes(r))))
+          input={...input,raster_verify_tails:true};
         const templates = body.componentSource === undefined && !draft
           ? [component, ...cand.automaticComponentsFor(char)].filter(Boolean) : component;
         candidate = generate(input, e, catalog.models, draft, cand.confirmedBi(), cand.referenceFor(char), templates);
@@ -183,6 +193,7 @@ const server = http.createServer(async (req, res) => {
         candidate.reasons = [...new Set([...candidate.reasons, ...cand.checked(previous.geometry, candidate)])];
         candidate.status = candidate.reasons.length ? 'needs_review' : 'machine_pass';
       }
+      cand.applyReviewGate(candidate);
       write(files(char, 'auto'), candidate);
       cand.saveAutomatic(candidate);
       index.updateStatusIndex(char);
@@ -229,6 +240,7 @@ const server = http.createServer(async (req, res) => {
       const endpointUpdates=new Map([...savedEndpoints,...median_endpoints].map(p=>[p.stroke+':'+p.point,p]));
       const next = {...candidate, ...result, cut_style: 'straight', preserve_bridges: candidate.bridges, glyph: {char, strokes: candidate.order.map(i => result.strokes[i]), medians}};
       next.pixel_patches=pixel_patches;
+      next.median_endpoints=[...endpointUpdates.values()];
       const flags = cand.checked(body.metrics, next), before = candidate.geometry;
       const improved=body.metrics.missing_px+body.metrics.overflow_px<before.missing_px+before.overflow_px||
         body.metrics.fragmented_strokes.length<before.fragmented_strokes.length||
@@ -243,7 +255,8 @@ const server = http.createServer(async (req, res) => {
       // Automatic transfer repairs belong to the generated candidate. Creating
       // a manual draft here would block future updates from the source.
       if(body.automaticTransfer && !candidate.component_templates?.length)throw Error('当前候选没有部件迁移来源');
-      if(!body.automaticTransfer)write(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`), {char, font: next.font, hash: next.hash, bridges: next.bridges, preserve_bridges: next.preserve_bridges, cap_precision: next.cap_precision, cut_style: next.cut_style, auto_recovery: false, order: next.order, reversed: next.reversed, reference: next.reference, pixel_patches, extra_endpoints: bridge.bridgeRead(candidate)?.extra_endpoints, median_endpoints:[...endpointUpdates.values()], repair: next.repair, updated_at: new Date().toISOString()});
+      if(!body.automaticTransfer && !body.automaticBoundary)write(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`), {char, font: next.font, hash: next.hash, recover_junctions: next.recover_junctions, bridges: next.bridges, preserve_bridges: next.preserve_bridges, cap_precision: next.cap_precision, cut_style: next.cut_style, auto_recovery: false, order: next.order, reversed: next.reversed, reference: next.reference, pixel_patches, extra_endpoints: bridge.bridgeRead(candidate)?.extra_endpoints, median_endpoints:[...endpointUpdates.values()], repair: next.repair, updated_at: new Date().toISOString()});
+      cand.applyReviewGate(next);
       write(files(char, 'auto'), next);
       cand.saveAutomatic(next);
       index.updateStatusIndex(char);
@@ -257,6 +270,7 @@ const server = http.createServer(async (req, res) => {
       const gf = ['composite_difference', 'empty_strokes', 'fragmented_strokes', 'median_points_outside'];
       candidate.reasons = [...new Set([...candidate.reasons.filter(r => !gf.includes(r)), ...flags])];
       candidate.status = candidate.reasons.length ? 'needs_review' : 'machine_pass';
+      cand.applyReviewGate(candidate);
       write(files(char, 'auto'), candidate);
       cand.saveAutomatic(candidate);
       index.updateStatusIndex(char);

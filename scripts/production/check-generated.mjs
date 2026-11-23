@@ -3,12 +3,14 @@ import {fileURLToPath} from 'node:url';
 import {createContext} from '../../app/server/context.mjs';
 import {createCandidates} from '../../app/server/candidates.mjs';
 import {generate} from '../../app/lib/production-core.mjs';
+import {bridgeKey} from '../../app/lib/bridges/shared.mjs';
 import {transferGlyphs} from './measure-transfer.mjs';
 
 try {
   const [char, ...extra] = process.argv.slice(2);
-  if (!char || !/^\p{Unified_Ideograph}$/u.test(char) || extra.length) {
-    throw Error('用法：node scripts/production/check-generated.mjs 要验证的字');
+  const checkBridges=extra.length===1&&extra[0]==='--bridges';
+  if (!char || !/^\p{Unified_Ideograph}$/u.test(char) || (extra.length && !checkBridges)) {
+    throw Error('用法：node scripts/production/check-generated.mjs 要验证的字 [--bridges]');
   }
 
   const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -27,10 +29,19 @@ try {
   const saved=candidates.stored(char);
   const templates=[candidates.previousComponentFor(char,saved?.component_template)??candidates.leftRenFor(char),
     ...candidates.automaticComponentsFor(char)].filter(Boolean);
-  const candidate = generate(input, entry, ctx.catalog.models, null, candidates.confirmedBi(), candidates.referenceFor(char), templates);
-  const [glyph]=candidate.component_templates?.length?await transferGlyphs([candidate]):[candidate.glyph];
+  const candidate = generate(saved?.deep_recovery?{...input,deep_recovery:true,raster_verify_tails:saved.raster_verify_tails}:input, entry, ctx.catalog.models, null, candidates.confirmedBi(), candidates.referenceFor(char), templates);
+  let glyph=candidate.glyph;
+  if(candidate.component_templates?.length || saved?.repair && JSON.stringify(glyph)!==JSON.stringify(final)){
+    [glyph]=await transferGlyphs([candidate]);
+  }
   const equalPoints = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const problems = [];
+  if(checkBridges){
+    const draft=ctx.read(path.join(dir,'bridges','wenjin-'+char.codePointAt(0).toString(16)+'.json'));
+    if(!draft)throw Error('缺少人工桥草稿');
+    const keys=cuts=>cuts.map(bridgeKey).sort();
+    if(JSON.stringify(keys(draft.bridges))!==JSON.stringify(keys(candidate.bridges)))problems.push('自动桥与人工桥不同');
+  }
   if (glyph.strokes.length !== final.strokes.length || glyph.medians.length !== final.medians.length) {
     problems.push(`笔数不同，自动轮廓／中线 ${glyph.strokes.length}／${glyph.medians.length}，最终 ${entry.count} 笔`);
   }

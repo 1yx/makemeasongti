@@ -36,7 +36,7 @@ for (const ch of chars) {
   console.log(`参考: ${ref ? ref.medians.length + ' 笔' : '无'}`);
 
   // 纯自动生成（不用草稿）
-  const auto = generate(input, entry, catalog.models, null, null, ref);
+  const auto = generate({...input, deep_recovery:true}, entry, catalog.models, null, null, ref);
   console.log(`\n[自动]`);
   console.log(`  状态: ${auto.status}  方法: ${auto.method}`);
   console.log(`  笔数: ${auto.glyph.strokes.length}/${auto.expected_count}`);
