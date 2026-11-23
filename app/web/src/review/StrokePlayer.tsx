@@ -19,6 +19,7 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
   const [showDifference, setShowDifference] = useState(true);
   const [showMedians, setShowMedians] = useState(true);
   const [enlarge, setEnlarge] = useState(true);
+  const [thicken, setThicken] = useState(false);
   const [difference, setDifference] = useState<{exact: string; enlarged: string} | null>(null);
   const start = useRef(0);
   const last = useRef(0);
@@ -82,6 +83,14 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
       out += partial ? `<defs>${revealMask(m, p)}</defs>` : '';
       out += `<path d="${esc(c.glyph.strokes[i])}" fill="${colors[i % colors.length]}" ${partial ? 'mask="url(#reveal)"' : ''}/>`;
     }
+    if (thicken) {
+      // 加粗中线（τ 门禁可视化）：固定宽 80、方头方角、半透明叠加。
+      // 未覆盖的墨保持原色——对应 τ = 原字面积 − 交集面积 的目视检查；宽/阈值优化归主 Agent。
+      for (const median of c.glyph.medians) {
+        if (!median?.length) continue;
+        out+=`<g data-thick-median="true" pointer-events="none"><path d="${medianPath(median)}" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="80" stroke-linecap="butt" stroke-linejoin="miter"/></g>`;
+      }
+    }
     if(showMedians){
       out+='<defs><marker id="median-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#111"/></marker></defs>';
       for(const median of c.glyph.medians){
@@ -93,7 +102,7 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
       out += `<image href="${enlarge ? difference.enlarged : difference.exact}" width="1024" height="1024" pointer-events="none" opacity="1"/>`;
     }
     return `<g transform="translate(0 900) scale(1 -1)">${out}</g>`;
-  }, [candidate, phase, showDifference, showMedians, enlarge, difference]);
+  }, [candidate, phase, showDifference, showMedians, enlarge, thicken, difference]);
 
   const mediansReady = candidate?.glyph?.medians?.length && candidate.glyph.medians.every(Boolean);
   const titleTag = title ? `<title>${esc(title)}</title>` : '';
@@ -104,6 +113,7 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
     {!componentOnly && <>
     <label><input type="checkbox" checked={showDifference} onChange={e => setShowDifference(e.target.checked)}/>显示合成差异：粉红为缺失，青蓝为溢出</label>
     <label><input type="checkbox" checked={enlarge} onChange={e => setEnlarge(e.target.checked)}/>放大差异标记（5×5）</label>
+    <label><input type="checkbox" checked={thicken} onChange={e => setThicken(e.target.checked)}/>显示加粗中线（宽80，τ 门禁）</label>
     <button disabled={disabled || !candidate?.geometry || ['stale', 'failed'].includes(candidate.status)
       || candidate.raw?.length !== candidate.expected_count
       || !(candidate.geometry.missing_px || candidate.geometry.overflow_px || candidate.geometry.fragmented_strokes.length) || !candidate.bridges.length}
