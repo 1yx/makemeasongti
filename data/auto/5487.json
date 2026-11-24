@@ -850,9 +850,11 @@
     "manual_override": true
   },
   "reference": null,
-  "reasons": [],
+  "reasons": [
+    "stroke_playback_review"
+  ],
   "review": "pending",
-  "status": "machine_pass",
+  "status": "needs_review",
   "method": "saved_bridges",
   "glyph": {
     "char": "咇",
@@ -1124,10 +1126,13 @@
       "classifier_sha256": "b799af2e94b3af9cab47abd7153ebcdc866394ba7e477033763c2daaf91fd782"
     },
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-    "algorithm_hash": "6857042feff073da2cbe753989145401f283d8e1c60d4d94d036619167fcc5ac"
+    "algorithm_hash": "cc2ac246e794deb9e2c68307a6a08a1328ea5abae3ece197aefb5a606337a969",
+    "left_ren_template": null,
+    "component_templates": "c93b1eadcfe89ce013fe2787adf6e6e8cfb12080a2367b3b245710b31aaba0d3"
   },
-  "revision": "4b92de8a41b2c4916469e6f7022de6f233481dd78b983bc1c4164693a6275f6e",
+  "revision": "55d824d92f1a1b44006d564e93c07423020ea7cc9dda44aef69012aceab0fb1a",
   "geometry": {
+    "median_uncovered_px": 5297,
     "ink_px": 259272,
     "missing_px": 0,
     "overflow_px": 0,
@@ -1204,8 +1209,16 @@
   },
   "geometry_policy": {
     "size": 1024,
-    "missing_max": 2,
-    "overflow_max": 2,
-    "scope": "pilot_screening"
+    "missing_max": 3,
+    "overflow_max": 3,
+    "scope": "calibrated"
+  },
+  "automatic_review": {
+    "uncovered": 5297,
+    "limit": 8000,
+    "suspect_strokes": [
+      3
+    ],
+    "requires_review": true
   }
 }
