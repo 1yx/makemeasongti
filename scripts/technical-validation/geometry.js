@@ -178,7 +178,7 @@ function repairMedianEndpoints(paths, medians) {
   });
 }
 
-function repairBoundary(paths, original, medians, {minimizeResidual=true}={}) {
+function repairBoundaryEdges(paths, original, medians, {minimizeResidual=true}={}) {
   let union = rasterize(paths,1024);
   const difference = [];
   for (let i=0;i<union.length;i++) if(union[i]!==original[i]) difference.push(i);
@@ -293,6 +293,71 @@ function repairBoundary(paths, original, medians, {minimizeResidual=true}={}) {
   if(metrics.missing_px+metrics.overflow_px>=initialMissing+initialOverflow&&
      metrics.fragmented_strokes.length>=initial.fragmented_strokes.length)return null;
   return {strokes,patches,metrics};
+}
+// A taper can cross several pixel cells below the raster threshold. Keep
+// its thin islands on the same stroke if its vector ink connects them.
+function repairBoundary(paths, original, medians, options) {
+  const direct=repairBoundaryEdges(paths,original,medians,options);
+  if(direct||!validMedians(medians,paths.length))return direct;
+  const before=measure(paths,original,medians,1024);
+  if(!before.fragmented_strokes.length||before.missing_px+before.overflow_px>64)return null;
+  const ctx=document.createElement('canvas').getContext('2d');
+  const patches=[];
+  const neighbors=p=>[p%1024?p-1:-1,p%1024<1023?p+1:-1,p-1024,p+1024];
+  for(const number of before.fragmented_strokes){
+    const stroke=number-1,mask=rasterize([paths[stroke]],1024),islands=smallFragments(mask);
+    if(!islands.length)return null;
+    const main=mask.slice(),shape=new Path2D(paths[stroke]);
+    for(const p of islands.flat())main[p]=0;
+    const coverage=new Map();
+    function cells(p){
+      if(!coverage.has(p)){
+        let bits=0;
+        for(let k=0;k<16;k++)if(ctx.isPointInPath(shape,p%1024+(k%4+.5)/4,
+          900-(p>>10)-(Math.floor(k/4)+.5)/4,'evenodd'))bits|=1<<k;
+        coverage.set(p,bits);
+      }
+      return coverage.get(p);
+    }
+    const remaining=new Set(islands);
+    while(remaining.size){
+      let joined=false;
+      for(const island of remaining){
+        const queue=[...island],parent=new Map(queue.map(p=>[p,-1]));
+        let end;
+        for(let i=0;i<queue.length&&end===undefined;i++){
+          const p=queue[i];
+          for(const q of neighbors(p)){
+            if(!original[q]||parent.has(q))continue;
+            if(main[q]){end=p;break;}
+            if(mask[q]||queue.length>=island.length+64)continue;
+            const bits=cells(q);
+            if(!bits||bits===65535)continue;
+            parent.set(q,p);queue.push(q);
+          }
+        }
+        if(end===undefined)continue;
+        const gap=[];
+        for(let p=end;parent.get(p)!==-1;p=parent.get(p))gap.push(p);
+        if(gap.length>8)continue;
+        for(const p of gap){
+          patches.push({stroke,x:p%1024,y:p>>10,cells:65535^cells(p)});
+          main[p]=1;
+        }
+        for(const p of island)main[p]=1;
+        remaining.delete(island);joined=true;
+      }
+      if(!joined||patches.length>64)return null;
+    }
+  }
+  const joined=applyPixelPatches(paths,patches);
+  const extra=repairBoundaryEdges(joined,original,medians,options);
+  const all=patches.concat(extra?.patches??[]);
+  if(all.length>64||new Set(all.map(p=>[p.stroke,p.x,p.y].join(','))).size!==all.length)return null;
+  const strokes=applyPixelPatches(paths,all),metrics=measure(strokes,original,medians,1024);
+  if(metrics.fragmented_strokes.length||metrics.empty_strokes.length||metrics.strokes.some(s=>s.median_points_outside)||
+     metrics.missing_px>Math.min(3,before.missing_px)||metrics.overflow_px>Math.min(3,before.overflow_px))return null;
+  return {strokes,patches:all,metrics};
 }
 // Complete a transfer on the target font's own pixel grid. The same
 // decision is used by the review page, batch driver and read-only verifier.

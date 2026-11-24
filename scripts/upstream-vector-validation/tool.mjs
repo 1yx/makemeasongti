@@ -9,7 +9,20 @@ const context=vm.createContext({console:{...console,error(...args){
   if(args.length!==1||args[0]!==undefined)console.error(...args);
 }},Math,Number,Meteor:{isServer:false,startup:fn=>fn()},_:{range:n=>Array.from({length:n},(_,i)=>i)}});
 const files=['lib/base.js','lib/hungarian.js','lib/svg.js','lib/external/convnet/1.1.0/convnet.js','lib/net.js','lib/stroke_extractor.js','lib/classifier.js','lib/external/voronoi/0.98/rhill-voronoi-core.js','lib/external/simplify/1.2.2/simplify.js','lib/median_util.js'];
-for(const file of files){const code=fs.readFileSync(path.join(upstream,file),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/^export\s+\{[^}]*\};?\s*$/gm,'');vm.runInContext(code,context,{filename:file,timeout:10000});}
+for(const file of files){let code=fs.readFileSync(path.join(upstream,file),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/^export\s+\{[^}]*\};?\s*$/gm,'');if(file==='lib/svg.js'){
+  // Two exterior contours may overlap at their starting vertices. A containing
+  // polygon must also enclose the entire candidate's extent on both axes.
+  const setup='const polygons = paths.map(svg.getPolygonApproximation);';
+  const probe='svg.polygonContainsPoint(polygons[j], path[0].start)';
+  if(!code.includes(setup)||!code.includes(probe))throw Error('Upstream contour orientation changed');
+  code=code.replace(setup,setup+`
+    const boxes=polygons.map(poly=>poly.reduce(([l,b,r,t],[x,y])=>
+      [Math.min(l,x),Math.min(b,y),Math.max(r,x),Math.max(t,y)], [Infinity,Infinity,-Infinity,-Infinity]));
+    const containsBounds=(outer,inner)=>outer[0]<=inner[0]&&outer[1]<=inner[1]&&
+      outer[2]>=inner[2]&&outer[3]>=inner[3];
+  `).replace(probe,'containsBounds(boxes[j],boxes[i]) && '+probe);
+}
+vm.runInContext(code,context,{filename:file,timeout:10000});}
 // Normalize only Voronoi samples: floating-point noise can break closeCells().
 vm.runInContext(`
 const computeVoronoi = Voronoi.prototype.compute;

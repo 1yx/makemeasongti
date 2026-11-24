@@ -35,6 +35,13 @@ try{
  assert.ok(repair.result,'边缘差异应能修正');
  assert.ok((['玖','默'].includes(char)||repair.noOp)&&repair.largeRejected,'重复执行和大范围差异应保留原结果');
  const {metrics,patches}=repair.result;
+ if(char==='黻'){
+  assert.deepEqual(repair.before.fragmented_strokes,[15]);
+  assert.equal(repair.before.strokes[14].components_4,3);
+  assert.ok(patches.some(p=>p.stroke===14&&p.cells),'横撇的细边应在本笔内接回');
+  assert.equal(metrics.strokes[14].components_4,1);
+  assert.deepEqual([metrics.missing_px,metrics.overflow_px],[0,0]);
+ }
  if(char==='次'){
   const keys=new Set(patches.map(({stroke,x,y})=>[stroke,x,y].join(',')));
   for(let y=411;y<=415;y++){

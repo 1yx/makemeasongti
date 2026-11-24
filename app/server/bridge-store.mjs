@@ -1,3 +1,6 @@
+import {skeleton} from '../lib/bridges/skeleton.mjs';
+import {birdShoulders,applyBirdShoulders} from '../lib/bridges/short-tailed-bird.mjs';
+import {horizontalMedian} from '../lib/bridges/horizontal-median.mjs';
 // 修桥状态：bridgeInput / bridgeState / bridgeRead / bridgeWrite（含操作日志）。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,15 +24,20 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     const extra = fs.existsSync(draftPath) ? JSON.parse(fs.readFileSync(draftPath, 'utf8')).extra_endpoints : null;
     if (Array.isArray(extra) && extra.length) input = applyExtraEndpoints(input, extra);
     if (!endpoints.has(input.id) || JSON.stringify([input.path,input.bridgeJunctions]) !== bridgePathCache.get(input.id)) {
-      endpoints.set(input.id, endpointsFor(input));
+      const native=endpointsFor(input);
+      if (catalog.characters[char].dependencies?.includes('隹') || char==='隹') {
+        const plans=birdShoulders(input,skeleton(char,catalog.models),native.bridges);
+        native.bridges=applyBirdShoulders(native.bridges,plans);
+      }
+      endpoints.set(input.id, native);
       bridgePathCache.set(input.id, JSON.stringify([input.path,input.bridgeJunctions]));
     }
     return input;
   }
-  function bridgeState(input, saved) {
+  function bridgeState(input, saved, points = endpoints.get(input.id)) {
     if(saved?.recover_junctions)input={...input,recover_junctions:true};
-    const bridges = saved?.bridges || endpoints.get(input.id).bridges;
-    validateBridges(bridges, endpoints.get(input.id).endpoints);
+    const bridges = saved?.bridges || points.bridges;
+    validateBridges(bridges, points.endpoints);
     const cap_precision = saved?.cap_precision || 'native';
     if (!['native', 'legacy_integer'].includes(cap_precision)) throw Error('笔端精度设置无效');
     const cut_style = saved?.cut_style || 'straight';
@@ -38,7 +46,7 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     if (typeof auto_recovery !== 'boolean') throw Error('自动切分设置无效');
     const key = b => b.map(p => p.join(',')).sort().join('|');
     const preserved = cut_style === 'straight' ? bridges : (saved?.preserve_bridges || []);
-    validateBridges(preserved, endpoints.get(input.id).endpoints);
+    validateBridges(preserved, points.endpoints);
     const active = new Set(bridges.map(key));
     const preserve_bridges = preserved.filter(b => active.has(key(b)));
     const result = extract({...input, cap_precision, cut_style, preserve_bridges}, bridges);
@@ -50,8 +58,16 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     const order = saved?.order ?? defaults?.order ?? Array.from({length: n}, (_, i) => i);
     const reversed = saved?.reversed ?? defaults?.reversed ?? Array(n).fill(false);
     if (order.length !== n || new Set(order).size !== n || order.some(i => !Number.isInteger(i) || i < 0 || i >= n) || reversed.length !== n || reversed.some(x => typeof x !== 'boolean')) throw Error('笔顺或方向数据无效');
+    if (n === entry_?.count) {
+      const medians = [...result.medians];
+      order.forEach((region, slot) => {
+        if (saved?.median_endpoints?.some(p => p.stroke === slot)) return;
+        medians[region] = horizontalMedian(entry_.sequence[slot][0], result.raw[region], medians[region]);
+      });
+      result.medians = medians;
+    }
     return {...input, ...result, bridges, preserve_bridges, auto_recovery, order, reversed, reference: saved?.reference || null, extra_endpoints: saved?.extra_endpoints || [],
-      endpoints: endpoints.get(input.id).endpoints.map(e => ({point: e.point, corner: e.corner})), review: 'pending', automatic_bridges: endpoints.get(input.id).bridges};
+      endpoints: points.endpoints.map(e => ({point: e.point, corner: e.corner})), review: 'pending', automatic_bridges: points.bridges};
   }
   const bridgeDraft = input => path.join(dir, 'bridges', `wenjin-${input.char.codePointAt(0).toString(16)}.json`);
   function bridgeRead(input) {

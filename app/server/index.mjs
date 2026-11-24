@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {generate} from '../lib/production-core.mjs';
 import {canApprove} from '../lib/review-policy.mjs';
 import {applyPixelPatches} from '../../scripts/technical-validation/pixel-patches.mjs';
-import {extract, endpointsFor, validateBridges, mergePieces, crossingBridge, splitPathAtPoint, lineContourCrossings, applyExtraEndpoints} from '../lib/bridge-core.mjs';
+import {bridgeAbove, extract, endpointsFor, validateBridges, mergePieces, crossingBridge, splitPathAtPoint, lineContourCrossings, applyExtraEndpoints} from '../lib/bridge-core.mjs';
 import {validateManual} from '../lib/manual-core.mjs';
 import {createContext} from './context.mjs';
 import {createCandidates} from './candidates.mjs';
@@ -241,6 +241,12 @@ const server = http.createServer(async (req, res) => {
       const savedEndpoints=bridge.bridgeRead(candidate)?.median_endpoints??[];
       const endpointUpdates=new Map([...savedEndpoints,...median_endpoints].map(p=>[p.stroke+':'+p.point,p]));
       const next = {...candidate, ...result, cut_style: 'straight', preserve_bridges: candidate.bridges, glyph: {char, strokes: candidate.order.map(i => result.strokes[i]), medians}};
+      // The repair re-extracts outlines. Keep the editor's region-indexed
+      // medians in sync with the ordered lines that were actually measured.
+      next.medians = [...next.medians];
+      candidate.order.forEach((region, slot) => {
+        next.medians[region] = candidate.reversed[region] ? [...medians[slot]].reverse() : medians[slot];
+      });
       next.pixel_patches=pixel_patches;
       next.median_endpoints=[...endpointUpdates.values()];
       const flags = cand.checked(body.metrics, next), before = candidate.geometry;
@@ -305,6 +311,25 @@ const server = http.createServer(async (req, res) => {
       validateBridges(body.bridges, bridge.endpoints.get(input.id).endpoints);
       const previous = bridge.bridgeState(input, bridge.bridgeRead(input));
       let saved = body;
+      if (body.action === 'project_up') {
+        if(JSON.stringify(body.bridges)!==JSON.stringify(previous.bridges))throw Error('切分桥已变化，请重新加载');
+        const source=previous.endpoints.find(e=>String(e.point)===String(body.point))?.point;
+        if(!source)throw Error('请选择一个已有端点');
+        const hit=bridgeAbove(source,previous.bridges);
+        const existing=previous.endpoints.find(e=>Math.hypot(e.point[0]-hit.point[0],e.point[1]-hit.point[1])<0.001);
+        const cut=[source,existing?.point??hit.point];
+        if(previous.bridges.some(b=>b.every(p=>cut.some(q=>String(p)===String(q)))))throw Error('这条桥已经存在');
+        const junction={...hit,projection:'up'};
+        const nextInput=existing?input:{...input,bridgeJunctions:[...(input.bridgeJunctions??[]),junction]};
+        const result=bridge.bridgeState(nextInput,{...body,bridges:[...previous.bridges,cut],
+          preserve_bridges:[...previous.preserve_bridges,cut],order:undefined,reversed:undefined,
+          auto_recovery:false,extra_endpoints:existing?previous.extra_endpoints:[...previous.extra_endpoints,junction]},
+          endpointsFor(nextInput));
+        if(result.raw.length!==previous.raw.length+1||result.log.some(l=>l.cls==='error'))throw Error('投影桥无法单独切开所选区域');
+        bridge.bridgeWrite(input,result);
+        bridge.logEdit(input,body,previous,result);
+        send(res,result);return;
+      }
       if (body.action === 'add_endpoint') {
         // 两构造线的交点：优先贴到某条线与轮廓的穿交点，否则投影到最近轮廓点。
         const point = body.point, lines = body.lines;

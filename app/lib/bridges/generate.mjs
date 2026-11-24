@@ -1,3 +1,5 @@
+import {birdShoulders,applyBirdShoulders,birdStrokeSlots} from './short-tailed-bird.mjs';
+import {horizontalMedian} from './horizontal-median.mjs';
 import {restoreBranchContact,restoreHookContact,restoreDividedFrame,restorePiercedFrame} from './stroke-contacts.mjs';
 import {repairRectangularCounters,repairStackedCounters} from './rectangular-counter.mjs';
 import {recoverOperandCounts} from './operand-counts.mjs';
@@ -10,7 +12,7 @@ import {hasRetracedSeam,inkDifference} from './ink-coverage.mjs';
 import {fillJunctionFaces,singleStrokeTriangles} from './junction-faces.mjs';
 import {extract,endpointsFor,mediansFor} from '../bridge-core.mjs';
 import {transferBi} from '../../../scripts/radical-transfer-validation/run.mjs';
-import {distance,bounds,fit,cloudCost,resample,strokeOrderRules,defaultReversed} from './shared.mjs';
+import {distance,bounds,fit,cloudCost,resample,bridgeKey,strokeOrderRules,defaultReversed} from './shared.mjs';
 import {skeleton} from './skeleton.mjs';
 import {recoverContours} from './contour-recovery.mjs';
 import {recoverBridge} from './recovery.mjs';
@@ -71,6 +73,16 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   const target=bounds(tool.svg.convertSVGPathToPaths(input.path).flat().flatMap(s=>[s.start,s.end])),box=bounds(atoms.flatMap(a=>a.points));
   guide=atoms.map(a=>fit(a.points,box,[target[0],target[3],target[2],target[1]]));
  }catch(e){reasons.push('skeleton_layout_failed');atoms=null;}
+ const birdPlans=draft?[]:birdShoulders(input,atoms,nativeBridges);
+ let birdPaths=new Map();
+ if(birdPlans.length&&!transfer){
+  const cuts=applyBirdShoulders(bridges,birdPlans);
+  const trial=extract(input,cuts);
+  const slots=birdStrokeSlots(trial,birdPlans);
+  if(slots.size===2*birdPlans.length){
+   birdPaths=slots;bridges=cuts;result=trial;preserve_bridges=trial.preserve_bridges;
+  }
+ }
  const layout=models[input.char]?.glyph;
  const outers=!draft&&layout?.operator==='⿰'&&atoms
   ?[outerContour(input,0),outerContour(input,1)]:null;
@@ -402,6 +414,23 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   const frame=restoreStackedFrame(input,entry,bridges,appliedComponents.flatMap(a=>a.paths));
   if(frame){({bridges,result}=frame);preserve_bridges=result.preserve_bridges;recovery=null;search=null;}
  }
+ if(birdPaths.size&&!derived){
+  let cuts=applyBirdShoulders(bridges,birdPlans),next=extract(input,cuts);
+  const locked=new Map(birdPaths);
+  for(const a of appliedComponents)a.paths.forEach((p,i)=>locked.set(p,a.slots[i]));
+  const retained=r=>[...locked.keys()].every(p=>r.raw.includes(p));
+  if(retained(next)&&next.raw.length!==entry.count&&guide.length===entry.count){
+   const alternative=recoverContours(input,cuts,entry.count,guide,reference,locked);
+   if(alternative&&retained(alternative.result)){
+    cuts=alternative.bridges;next=alternative.result;
+   }
+  }
+  if(retained(next)&&!next.log.some(e=>e.cls==='error')&&next.medians.every(Boolean)&&
+     Math.abs(next.raw.length-entry.count)<=Math.abs(result.raw.length-entry.count)){
+   bridges=cuts;result=next;preserve_bridges=next.preserve_bridges;
+   recovery=null;search=null;
+  }
+ }
  const n=result.raw.length;
  let order=Array.from({length:n},(_,i)=>i),reversed=Array(n).fill(false),scores=[];
  if(n!==entry.count)reasons.push('stroke_count_mismatch');
@@ -480,6 +509,20 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   for(const [i,region] of regions.entries()){
    reversed[region]=applied.reversed[i];
    transferredSlots.add(applied.slots[i]);
+  }
+ }
+ if(!derived&&birdPaths.size){
+  const assignments=new Map();
+  for(const [path,slot] of birdPaths){
+   const region=result.raw.indexOf(path);
+   if(region>=0&&slot<n&&!transferredSlots.has(slot)&&!transferredSlots.has(order.indexOf(region)))assignments.set(slot,region);
+  }
+  const assignedRegions=new Set(assignments.values());
+  const movable=order.filter((region,slot)=>!transferredSlots.has(slot)&&!assignedRegions.has(region));
+  order=order.map((region,slot)=>transferredSlots.has(slot)?region:assignments.get(slot)??movable.shift());
+  for(const [slot,region] of assignments){
+   reversed[region]=defaultReversed(entry.sequence[slot][0],result.medians[region],guide[slot]);
+   transferredSlots.add(slot);
   }
  }
  const uncertainty=reasons.indexOf('uncertain_stroke_correspondence');
@@ -585,7 +628,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   });
   for(let i=0;i<n;i++){
    const j=order[i];
-   if(cost[i][j]>192)continue;
+   if(cost[i][j]>192||birdPaths.has(result.raw[j]))continue;
    const regionExtent=extentOf(tool.svg.convertSVGPathToPaths(result.raw[j]).flat().flatMap(s=>[s.start,s.end]));
    if(regionExtent>8*extentOf(result.medians[j])){
     const fold=entry.sequence[i][0]==='横折'&&recoverFoldMedian(result.raw[j],result.medians[j]);
@@ -655,6 +698,18 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
       appliedComponents.every(a=>previous.component_templates?.some(t=>t.sha256===a.template.sha256)))return previous;
   }
   reasons.push('crossing_misassigned');
+ }
+ if(n===entry.count){
+  const medians=[...result.medians];
+  for(const [slot,region] of order.entries()){
+   if(transferredSlots.has(slot)||draft?.median_endpoints?.some(p=>p.stroke===slot))continue;
+   const line=glyph.medians[slot];
+   const corrected=horizontalMedian(entry.sequence[slot][0],result.raw[region],line);
+   if(corrected===line)continue;
+   glyph.medians[slot]=corrected;
+   medians[region]=reversed[region]?[...corrected].reverse():corrected;
+  }
+  result={...result,medians};
  }
  if(recoveredContours)reasons.push('uncertain_stroke_correspondence');
  return {...input,...result,...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,

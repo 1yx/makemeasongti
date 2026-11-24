@@ -263,6 +263,10 @@ export default function BridgeEditor({char, onSaved}: Props) {
               style={constructing ? {background: '#dfd', borderColor: '#0a0'} : undefined}>
         {constructing ? `取消构造（已选 ${(constructing).length}/4 点）` : '新增端点'}
       </button>
+      <button disabled={busy || !endpoint} onClick={() => task(async () => {
+        await edit({action: 'project_up', point: endpoint});
+        setStatus('已连接到正上方最近的切分桥');
+      })}>向上建桥</button>
       <button onClick={() => setEndpoint(null)} disabled={!endpoint}>取消选点</button>
       <button onClick={undo} disabled={busy || !history_.length}>撤销加桥</button>
     </section>

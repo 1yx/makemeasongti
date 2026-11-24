@@ -3,8 +3,39 @@ import {fillJunctionFaces} from './bridges/junction-faces.mjs';
 export function mediansFor(raw,medianCache=null){
  return raw.map(path=>{if(medianCache?.has(path))return medianCache.get(path);let median;try{median=tool.median_util.findStrokeMedian(path);}catch{median=null;}medianCache?.set(path,median);return median;});
 }
+// The upstream tracer can exit early when two cuts cross inside ink.
+// Close a single unvisited run along its two existing cuts to their intersection.
+function recoverMissedRun(input, bridges, result){
+ const errors=result.log.filter(e=>e.cls==='error');
+ if(errors.length!==1||errors[0].message!=='Stroke extraction missed some path segments.')return result;
+ const svg=tool.svg, key=s=>bridgeKey([s.start,s.end])+'|'+String(s.control??'');
+ const used=new Set(result.strokes.flatMap(path=>svg.convertSVGPathToPaths(path).flat().map(key)));
+ let run;
+ for(const path of svg.convertSVGPathToPaths(input.path)){
+  const starts=path.flatMap((s,i)=>!used.has(key(s))&&used.has(key(path[(i+path.length-1)%path.length]))?[i]:[]);
+  if(path.every(s=>!used.has(key(s)))||starts.length>1||(run&&starts.length))return result;
+  if(!starts.length)continue;
+  run=[];
+  for(let i=starts[0];!used.has(key(path[i]));i=(i+1)%path.length)run.push(path[i]);
+ }
+ if(!run)return result;
+ const start=run[0].start,end=run.at(-1).end;
+ const arms=p=>bridges.filter(b=>b.some(q=>String(q)===String(p))).map(b=>b.find(q=>String(q)!==String(p)));
+ const cross=(a,b)=>a[0]*b[1]-a[1]*b[0],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+ const corners=[];
+ for(const a of arms(start))for(const b of arms(end)){
+  const u=sub(a,start),v=sub(b,end),den=cross(u,v);
+  if(!den)continue;
+  const delta=sub(end,start),t=cross(delta,v)/den,h=cross(delta,u)/den;
+  if(t>0&&t<1&&h>0&&h<1)corners.push(start.map((x,i)=>x+t*u[i]));
+ }
+ if(corners.length!==1)return result;
+ const corner=corners[0],path=svg.convertPathsToSVGPath([[...run,{start:end,end:corner},{start:corner,end:start}]]);
+ if(!mediansFor([path])[0])return result;
+ return {strokes:[...result.strokes,path],log:result.log.filter(e=>e!==errors[0])};
+}
 export function extract(input,bridges){
- const extracted=extractRegions(input,bridges);
+ const extracted=recoverMissedRun(input,bridges,extractRegions(input,bridges));
  const raw=input.recover_junctions?fillJunctionFaces(input,bridges,extracted.strokes):extracted.strokes,medians=mediansFor(raw);
  const preserve_bridges=input.cut_style==='rounded'?(input.preserve_bridges||[]):bridges;
  let strokes=input.cut_style==='rounded'?fixStrokes(raw,{preserveBridges:preserve_bridges,preservePrecision:input.cap_precision!=='legacy_integer'}):raw;
@@ -23,10 +54,57 @@ export function endpointsFor(input){
  return result;
 }
 
+// Cast a ray in glyph coordinates (positive y is up).
+export function bridgeAbove(point, bridges) {
+ const hits=[];
+ for(const bridge of bridges){
+  const [a,b]=bridge;
+  if(a[0]===b[0])continue;
+  const t=(point[0]-a[0])/(b[0]-a[0]);
+  if(t<0||t>1)continue;
+  const y=a[1]+t*(b[1]-a[1]);
+  if(y<=point[1]+0.001)continue;
+  hits.push({point:[point[0],y],bridge});
+ }
+ hits.sort((a,b)=>a.point[1]-b.point[1]);
+ if(!hits.length)throw Error('端点正上方没有切分桥');
+ if(hits[1]&&Math.abs(hits[0].point[1]-hits[1].point[1])<0.001)
+  throw Error('交点同时位于多条桥上，请手工选择端点');
+ return hits[0];
+}
+
+function splitProjectedFace(input,cuts,junction,cut){
+ const same=(a,b)=>String(a)===String(b);
+ const source=cut.find(p=>!same(p,junction.point));
+ const base=extractRegions(input,cuts.filter(b=>b!==cut));
+ const key=bridgeKey(junction.bridge);
+ const matches=[];
+ for(const [i,stroke] of base.strokes.entries()){
+  const paths=tool.svg.convertSVGPathToPaths(stroke);
+  if(!paths.some(p=>p.some(s=>same(s.start,source))))continue;
+  let found=false;
+  const divided=paths.map(p=>p.flatMap(s=>{
+   if(s.control||bridgeKey([s.start,s.end])!==key)return [s];
+   found=true;
+   return [{start:s.start,end:junction.point},{start:junction.point,end:s.end}];
+  }));
+  if(found)matches.push({i,divided});
+ }
+ if(matches.length!==1)throw Error('无法唯一确定向上建桥要切分的笔画区域');
+ const {i,divided}=matches[0];
+ const split=tool.stroke_extractor.getStrokes(tool.svg.convertPathsToSVGPath(divided),[cut]);
+ if(split.strokes.length!==2||split.log.some(l=>l.cls==='error'))throw Error('向上投影未将所选区域切为两块');
+ return {...base,strokes:base.strokes.flatMap((s,k)=>k===i?split.strokes:[s])};
+}
+
 function extractRegions(input, bridges){
  let path=input.path;
  let cuts=bridges;
  const active=(input.bridgeJunctions??[]).filter(({point})=>cuts.some(b=>b.some(p=>p.join(',')===point.join(','))));
+ for(const j of active.filter(j=>j.projection==='up')){
+  const cut=cuts.find(b=>b.some(p=>String(p)===String(j.point)));
+  return splitProjectedFace(input,cuts,j,cut);
+ }
  const seams=new Map();
  for(const {point,bridge} of active){
   const key=bridgeKey(bridge);
