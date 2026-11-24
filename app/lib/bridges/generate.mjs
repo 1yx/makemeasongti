@@ -1,3 +1,9 @@
+import {restoreBranchContact,restoreHookContact,restoreDividedFrame,restorePiercedFrame} from './stroke-contacts.mjs';
+import {repairRectangularCounters,repairStackedCounters} from './rectangular-counter.mjs';
+import {recoverOperandCounts} from './operand-counts.mjs';
+import {restoreStackedFrame} from './stacked-frame.mjs';
+import {compareCorrespondence,refineLocalCuts,undirectedTrajectory} from './local-cut-repair.mjs';
+import {refineCorrespondence} from './stroke-correspondence.mjs';
 // 主生成流程：骨架 → 提取 → 桥搜索恢复 → 井字格精化 → 围栏精化 → 对应匹配 → 输出。
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {hasRetracedSeam,inkDifference} from './ink-coverage.mjs';
@@ -41,7 +47,7 @@ function refineTemplates(input,bridges,entry,result,guide){
  return {bridges,result:{...result,bridges}};
 }
 
-export function generate(input,entry,models,draft=null,template=null,reference=null,componentTemplate=null,gridSeed=null){
+export function generate(input,entry,models,draft=null,template=null,reference=null,componentTemplate=null,gridSeed=null,allowLocalRepair=true){
  input={...input,cap_precision:draft?.cap_precision||'native',cut_style:draft?.cut_style||'straight'};
  if(!['straight','rounded'].includes(input.cut_style))throw Error('切口样式无效');
  const nativeBridges=endpointsFor(input).bridges;
@@ -161,6 +167,10 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  if(!draft){
   const grouped=refineNativeTurnGroups(input,bridges,entry);
   if(grouped){({bridges,result}=grouped);preserve_bridges=result.preserve_bridges;recovery=null;search=null;}
+ }
+ if(!draft&&!gridSeed){
+  const rows=gridTemplate.restoreFramedRows(input,bridges,entry);
+  if(rows){({bridges,result}=rows);preserve_bridges=result.preserve_bridges;recovery=null;search=null;}
  }
  if(gridSeed){
   bridges=gridSeed;result=extract(input,bridges);preserve_bridges=result.preserve_bridges;
@@ -388,6 +398,10 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    reasons.push('uncertain_stroke_correspondence');
   }
  }
+ if(!draft&&!gridSeed&&!derived){
+  const frame=restoreStackedFrame(input,entry,bridges,appliedComponents.flatMap(a=>a.paths));
+  if(frame){({bridges,result}=frame);preserve_bridges=result.preserve_bridges;recovery=null;search=null;}
+ }
  const n=result.raw.length;
  let order=Array.from({length:n},(_,i)=>i),reversed=Array(n).fill(false),scores=[];
  if(n!==entry.count)reasons.push('stroke_count_mismatch');
@@ -418,6 +432,19 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   for(let i=0;i<n;i++){const j=order[i];reversed[j]=defaultReversed(entry.sequence[i][0],result.medians[j],guide[i]);}
   const index=reasons.indexOf('uncertain_stroke_correspondence');if(index>=0)reasons.splice(index,1);
   if(Math.max(...scores)>128)reasons.push('uncertain_stroke_correspondence');
+ }
+ if(input.deep_recovery&&!draft&&!derived&&!pendingSplice&&!appliedComponents.length&&
+    reasons.includes('uncertain_stroke_correspondence')&&n===entry.count&&
+    guide.length===n&&result.medians.every(m=>m?.length)){
+  const referenceLines=reference?.medians;
+  const outlineBox=bounds(tool.svg.convertSVGPathToPaths(input.path).flat().map(s=>s.start));
+  const sourceBox=referenceLines?.length===n&&bounds(referenceLines.flat());
+  const comparison=sourceBox?referenceLines.map(m=>fit(m,sourceBox,outlineBox)):guide;
+  const refined=refineCorrespondence(order,reversed,result.medians,comparison,entry.sequence);
+  if(refined.order.some((j,i)=>j!==order[i])){
+   order=refined.order;reversed=refined.reversed;
+   scores=order.map((j,i)=>cloudCost(resample(comparison[i]),resample(result.medians[j])));
+  }
  }
  if(!derived&&pendingSplice&&!reasons.length&&n===entry.count){
   // Reuse correspondence on an already validated target split. Other
@@ -457,6 +484,69 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  }
  const uncertainty=reasons.indexOf('uncertain_stroke_correspondence');
  if(uncertainty>=0&&transferredSlots.size===entry.count)reasons.splice(uncertainty,1);
+ let editedLocally=false;
+ if(allowLocalRepair&&input.deep_recovery&&!gridSeed&&!draft&&!derived&&n===entry.count&&result.medians.every(m=>m?.length)&&
+    (uncertainty>=0||recoveredContours)){
+  const better=refineLocalCuts(input,entry,{result,bridges,order,reversed},reference,guide,transferredSlots);
+  if(better){
+   editedLocally=true;
+   ({result,bridges,order,reversed}=better);preserve_bridges=result.preserve_bridges;
+   scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
+  }
+ }
+ if(allowLocalRepair&&input.semantic_recovery&&!draft&&!gridSeed&&!derived&&n===entry.count&&guide.length===n&&result.medians.every(m=>m?.length)){
+  const source=reference?.medians.length===n?reference.medians:guide;
+  const target=bounds(tool.svg.convertSVGPathToPaths(input.path).flat().map(s=>s.start)),from=bounds(source.flat());
+  const semanticGuide=source.map(m=>resample(fit(m,from,target)));
+  const locked=new Map([...transferredSlots].map(i=>[i,result.raw[order[i]]]));
+  const before=compareCorrespondence(entry,result,semanticGuide,locked,{order,reversed});
+  if(before.scores.some(v=>v>110)){
+   const protectedPaths=new Map([...locked].map(([i,p])=>[p,i]));
+   const slots=layout?.operator==='⿰'&&atoms?atoms.map(a=>a.path.includes(input.char+'[0]')?0:1):null;
+   const other=recoverContours(input,bridges,n,guide,reference,protectedPaths,slots,undirectedTrajectory);
+   if(other){
+    const next=compareCorrespondence(entry,other.result,semanticGuide,locked);
+    const gains=next.scores.map((v,i)=>before.scores[i]-v);
+    if(Math.max(...gains)>40&&gains.reduce((s,v)=>s+v,0)>60&&Math.min(...gains)>-32&&
+       inkDifference(input.path,other.result.raw)<=inkDifference(input.path,result.raw)+2){
+     editedLocally=true;
+     ({result,bridges}=other);preserve_bridges=result.preserve_bridges;
+     for(const i of locked.keys())next.reversed[next.order[i]]=reversed[order[i]];
+     ({order,reversed,scores}=next);guide=semanticGuide;recovery=null;search=null;
+     input={...input,recover_junctions:true};
+     if(!reasons.includes('uncertain_stroke_correspondence'))reasons.push('uncertain_stroke_correspondence');
+    }
+   }
+  }
+ }
+ if(allowLocalRepair&&input.semantic_recovery&&!draft&&!gridSeed&&!derived&&n===entry.count&&result.medians.every(m=>m?.length)&&guide.length===n){
+  const source=reference?.medians.length===n?reference.medians:guide;
+  const paired=recoverOperandCounts(input,entry,{result,bridges,order,reversed},scopes,atoms,source,transferredSlots);
+  if(paired){
+   editedLocally=true;
+   ({result,bridges,order,reversed,scores,guide}=paired);preserve_bridges=result.preserve_bridges;
+   recovery=null;search=null;
+   if(!reasons.includes('uncertain_stroke_correspondence'))reasons.push('uncertain_stroke_correspondence');
+  }
+ }
+ if(input.semantic_recovery&&!draft&&!gridSeed&&!derived&&n===entry.count){
+  for(const refine of [repairRectangularCounters,repairStackedCounters,gridTemplate.restoreFoldHead,restoreDividedFrame,restorePiercedFrame]){
+   const refined=refine(input,entry,{result,bridges,order,reversed},transferredSlots);
+   if(!refined)continue;
+   ({result,bridges,order,reversed}=refined);preserve_bridges=result.preserve_bridges;
+   recovery=null;search=null;
+   if(guide.length===n)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
+  }
+ }
+ if(!draft&&!gridSeed&&!derived&&n===entry.count){
+  for(const refine of [restoreBranchContact,restoreHookContact]){
+   const contact=refine(input,entry,{result,bridges,order,reversed},transferredSlots);
+   if(!contact)continue;
+   ({result,bridges,order,reversed}=contact);preserve_bridges=result.preserve_bridges;
+   recovery=null;search=null;
+   if(guide.length===n)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
+  }
+ }
  if(draft&&!recovery){
   if(draft.order!==undefined){if(!Array.isArray(draft.order)||draft.order.length!==n||new Set(draft.order).size!==n||draft.order.some(i=>!Number.isInteger(i)||i<0||i>=n))throw Error('修桥草稿顺序无效');order=draft.order;}
   if(draft.reversed!==undefined){if(!Array.isArray(draft.reversed)||draft.reversed.length!==n||draft.reversed.some(v=>typeof v!=='boolean'))throw Error('修桥草稿方向无效');reversed=draft.reversed;}
@@ -540,11 +630,13 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    }
   }
  }
- if(crossing&&input.deep_recovery&&!gridSeed&&!draft&&!derived&&!appliedComponents.length&&
+ if((crossing||appliedComponents.length)&&input.deep_recovery&&!gridSeed&&!draft&&!derived&&
     reference?.medians.length===entry.count&&glyph.medians.length===entry.count&&glyph.medians.every(m=>m?.length)){
   const trial=repairCrossingGroup(input,entry,bridges,glyph,reference,cuts=>
    generate(input,entry,models,null,template,reference,componentTemplateInput,cuts));
-  if(trial)return trial;
+  if(trial&&appliedComponents.every(a=>trial.component_templates?.some(t=>t.sha256===a.template.sha256))&&
+     [...transferredSlots].every(i=>trial.glyph.strokes[i]===glyph.strokes[i]&&
+       JSON.stringify(trial.glyph.medians[i])===JSON.stringify(glyph.medians[i])))return trial;
  }
  if(hasMisassignedCrossing(glyph,entry.sequence)){
   if(input.deep_recovery&&!draft&&!gridSeed){
@@ -554,6 +646,13 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
     if(trial.raw.length===entry.count&&trial.medians.every(Boolean)&&!trial.log.some(e=>e.cls==='error')&&
        !trial.reasons.includes('crossing_misassigned')&&appliedComponents.every(a=>trial.component_templates?.some(t=>t.sha256===a.template.sha256)))return trial;
    }
+  }
+  // An improved trajectory score alone cannot justify a newly broken crossing.
+  if(editedLocally&&!gridSeed){
+   const previous=generate(input,entry,models,null,template,reference,componentTemplateInput,null,false);
+   if(previous.raw.length===entry.count&&!previous.log.some(e=>e.cls==='error')&&
+      !previous.reasons.includes('crossing_misassigned')&&
+      appliedComponents.every(a=>previous.component_templates?.some(t=>t.sha256===a.template.sha256)))return previous;
   }
   reasons.push('crossing_misassigned');
  }

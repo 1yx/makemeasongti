@@ -1,5 +1,7 @@
 // Read-only browser verification of B20261123, including retained approvals.
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {launchBrowser,withStaticServer} from '../validation-browser.mjs';
 import {hasMisassignedCrossing} from '../../app/lib/bridges/crossing-ownership.mjs';
@@ -14,6 +16,22 @@ const groups=[
  ['边缘差异','懿棘毵牌牖甑皲繇缺罅翀融赣赧赪赫辉辞野靛飙飨馥鬷鹾黻齇'],
  ['待人工复看','懿朔毓毫牍瓶甄畅疆疑皱皲繇罅耀舐舔舛艳虓衄豌豫赣赪辉辟釉飘飙鼽鼾'],
 ];
+// Freeze the human decisions at handoff. Later reviews may change on disk.
+const handoff='bbe80661';
+const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'});
+const decisions=git('diff','--name-only',handoff+'^',handoff,'--','data/reviews')
+ .trim().split('\n').map(file=>JSON.parse(git('show',handoff+':'+file)))
+ .filter(r=>r.confirmed&&r.decision==='needs_review');
+if(decisions.length!==41)throw Error('第二轮退回记录数不符');
+groups.push(['第二轮人工退回',decisions.map(r=>r.char).join('')]);
+const changed=[],unchanged=[];
+for(const review of decisions){
+ const file='data/auto/'+review.char.codePointAt(0).toString(16)+'.json';
+ const candidate=JSON.parse(fs.readFileSync(root+file));
+ const hash=createHash('sha256').update(JSON.stringify(candidate.glyph)).digest('hex');
+ (hash===review.glyph_sha256?unchanged:changed).push(review.char);
+}
+console.log('第二轮与人工退回时的轮廓及有向中线对照，变化',changed.length,changed.join(''),'相同',unchanged.length,unchanged.join(''));
 const catalog=JSON.parse(fs.readFileSync(root+'data/catalog.json'));
 const failures=new Set();
 await withStaticServer(0,async origin=>{
