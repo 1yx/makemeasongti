@@ -249,3 +249,69 @@ export function nativeCrossingGrid(input,bridges,slanted=false){
  const original=new Set(bridges.map(bridgeKey));
  return cuts.length===original.size&&cuts.every(b=>original.has(bridgeKey(b)))?null:cuts;
 }
+
+// Two rows across the same frame can both have split horizontals. Closing
+// just one row can change the region count until its neighbour is closed.
+export function restoreFramedRows(input,bridges,entry){
+ if(!entry.sequence.some(([f])=>f==='横折')||entry.sequence.filter(([f])=>f==='横').length<2)return null;
+ const edges=tool.svg.convertSVGPathToPaths(input.path).flat()
+  .filter(s=>!s.control&&s.start[1]===s.end[1]&&Math.abs(s.start[0]-s.end[0])>=28)
+  .map(s=>[s.start,s.end].sort((a,b)=>a[0]-b[0]));
+ const groups=new Map();
+ for(const [left,right] of edges)for(const [upperLeft,upperRight] of edges){
+  const height=upperLeft[1]-left[1];
+  if(height<12||height>52||Math.abs(upperLeft[0]-left[0])>height*.45||Math.abs(upperRight[0]-right[0])>height*.45)continue;
+  for(const [next,end] of edges){
+   if(next[1]!==left[1]||next[0]-right[0]<12||next[0]-right[0]>110)continue;
+   const upper=edges.find(([a,b])=>a[1]===upperLeft[1]&&Math.abs(a[0]-next[0])<=height*.45&&b[0]===end[0]);
+   if(!upper||upperLeft[0]!==left[0]||Math.abs((upper[0][0]-upperRight[0])-(next[0]-right[0]))>4)continue;
+   const key=left[0]+','+end[0];
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push({left,end,height,cuts:[[left,upperLeft],[right,upperRight],[next,upper[0]],[end,upper[1]],[right,next],[upperRight,upper[0]]]});
+  }
+ }
+ let best=null;
+ for(const rows of groups.values()){
+  if(rows.length<2)continue;
+  const active=best?.bridges??bridges;
+  const cuts=[...new Map([...active,...rows.flatMap(r=>r.cuts)].map(c=>[bridgeKey(c),c])).values()];
+  if(cuts.length===active.length)continue;
+  const result=extract(input,cuts);
+  if(result.raw.length!==entry.count||result.log.some(l=>l.cls==='error')||!result.medians.every(Boolean))continue;
+  if(rows.every(({left,end,height})=>result.medians.some(line=>{
+   const [x,y,r,t]=bounds(line);
+   return Math.abs(x-left[0])<=height&&Math.abs(r-end[0])<=height&&y>=left[1]-2&&t<=left[1]+height+2;
+  })))best={bridges:cuts,result};
+ }
+ return best;
+}
+
+// A crossing can lose the horizontal head of a fold while the intersecting
+// upright's median remains intact. Require exactly those two outlines to move.
+export function restoreFoldHead(input,entry,state,locked){
+ const cuts=nativeCrossingGrid(input,state.bridges,true);
+ if(!cuts)return null;
+ const split=extract(input,cuts);
+ if(split.raw.length!==entry.count||split.log.some(e=>e.cls==='error')||!split.medians.every(Boolean))return null;
+ const order=state.order.map(j=>split.raw.indexOf(state.result.raw[j]));
+ const changed=order.flatMap((j,i)=>j<0?[i]:[]);
+ if(changed.length!==2||changed.some(i=>locked.has(i)))return null;
+ const fold=changed.find(i=>entry.sequence[i][0].startsWith('横折')),stem=changed.find(i=>['竖','撇','竖钩'].includes(entry.sequence[i][0]));
+ if(fold===undefined||stem===undefined)return null;
+ const available=split.raw.flatMap((_,i)=>order.includes(i)?[]:[i]);
+ const oriented=i=>state.reversed[state.order[i]]?[...state.result.medians[state.order[i]]].reverse():state.result.medians[state.order[i]];
+ const original=oriented(fold),line=oriented(stem);
+ const same=(a,b)=>a.length===b.length&&a.every((p,k)=>String(p)===String(b[k]));
+ const upright=available.find(j=>same(split.medians[j],line)||same([...split.medians[j]].reverse(),line));
+ if(upright===undefined)return null;
+ const turn=available.find(j=>j!==upright),m=split.medians[turn],tip=original.at(-1);
+ const next=String(m.at(-1))===String(tip)?m:[...m].reverse();
+ if(String(next.at(-1))!==String(tip)||next[0][0]>=original[0][0]-48||Math.abs(next[0][1]-original[0][1])>32)return null;
+ const crossed=line.some((p,k)=>k>0&&(p[1]-next[0][1])*(line[k-1][1]-next[0][1])<=0&&
+  p[0]>next[0][0]&&p[0]<original[0][0]);
+ if(!crossed)return null;
+ order[fold]=turn;order[stem]=upright;
+ const reversed=[];
+ order.forEach((j,i)=>{reversed[j]=i===fold?next!==m:i===stem?!same(split.medians[j],line):state.reversed[state.order[i]];});
+ return {result:split,bridges:cuts,order,reversed};
+}

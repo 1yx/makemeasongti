@@ -57,7 +57,7 @@ function retain(list,choice){
  if(list.length>12)list.pop();
 }
 
-function alternatives(group,guides,protectedSlots,screenTails){
+function alternatives(group,guides,protectedSlots,screenTails,trajectory){
  const path=svg.convertPathsToSVGPath(group.paths);
  const options=new Map(),seen=new Set(),cache=new Map();
  const medianCosts=new Map(),thinTails=new Map();
@@ -101,7 +101,7 @@ function alternatives(group,guides,protectedSlots,screenTails){
    if(protectedSlots.has(strokes[i]))return guides.map((_,slot)=>slot===protectedSlots.get(strokes[i])?0:1e4);
    if(!medianCosts.has(median)){
     const line=resample(median);
-    medianCosts.set(median,guides.map(g=>cloudCost(line,g)));
+    medianCosts.set(median,guides.map(g=>trajectory?trajectory(line,g):cloudCost(line,g)));
    }
    return medianCosts.get(median);
   });
@@ -181,7 +181,7 @@ function operandGuides(groups,guides,slots){
  return guides.map((g,i)=>fit(g,source[slots[i]],best.boxes[slots[i]]));
 }
 
-export function recoverContours(input,bridges,count,guide,reference,protectedSlots=new Map(),slots=null){
+export function recoverContours(input,bridges,count,guide,reference,protectedSlots=new Map(),slots=null,trajectory=null){
  if(guide.length!==count)return null;
  const box=bounds(svg.convertSVGPathToPaths(input.path).flat().map(s=>s.start));
  const ref=reference?.medians;
@@ -200,7 +200,7 @@ export function recoverContours(input,bridges,count,guide,reference,protectedSlo
   const key=JSON.stringify(guides);
   if(tried.has(key))continue;
   tried.add(key);
-  choice=matchGroups(groups,guides,protectedSlots,count,!input.raster_verify_tails);
+  choice=matchGroups(groups,guides,protectedSlots,count,!input.raster_verify_tails,trajectory);
   if(choice?.worst<=128)break;
   if(choice&&choice.matched>=Math.ceil(count*.75)&&(!reviewChoice||choice.cost<reviewChoice.cost))reviewChoice=choice;
   choice=null;
@@ -213,10 +213,10 @@ export function recoverContours(input,bridges,count,guide,reference,protectedSlo
  return {result,bridges:choice.cuts,matched:choice.matched,maximum_distance:choice.worst};
 }
 
-function matchGroups(groups,guides,protectedSlots,count,screenTails){
+function matchGroups(groups,guides,protectedSlots,count,screenTails,trajectory){
  let states=new Map([[0,[{cost:0,cuts:[],rows:[]}]]]);
  for(const group of groups){
-  const options=alternatives(group,guides,protectedSlots,screenTails),next=new Map();
+  const options=alternatives(group,guides,protectedSlots,screenTails,trajectory),next=new Map();
   for(const [n,list] of options)for(const option of list)for(const [previous,prior] of states){
    const total=n+previous;
    if(total>count)continue;

@@ -1,10 +1,13 @@
 {
   "char": "翀",
-  "glyph_sha256": "739c58f026fde65879dc64b46c2b32120287722afd1aff6663d9ec6e8c2aab31",
-  "confirmed_warnings": [],
-  "revision": "2f8d809d1abee8948498883c3cadfdd6e93d67f39a16cae623d273c8994f369a",
-  "decision": "needs_review",
+  "glyph_sha256": "ab0cf268c4a7dfd9e5d52331f76efa209d45c05d35369ca7d8f4e1cb04643ced",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence",
+    "stroke_playback_review"
+  ],
+  "revision": "19de096b265e5f99a6fed3d71fb6fb70e638420d79aede0a865ad967c9069f35",
+  "decision": "reviewed_pass",
   "reason": "人工审查需修复",
   "confirmed": true,
-  "updated_at": "2026-11-23T14:38:10.392Z"
+  "updated_at": "2026-11-24T00:46:38.878Z"
 }

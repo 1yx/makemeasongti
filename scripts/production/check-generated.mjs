@@ -8,9 +8,11 @@ import {transferGlyphs} from './measure-transfer.mjs';
 
 try {
   const [char, ...extra] = process.argv.slice(2);
-  const checkBridges=extra.length===1&&extra[0]==='--bridges';
-  if (!char || !/^\p{Unified_Ideograph}$/u.test(char) || (extra.length && !checkBridges)) {
-    throw Error('用法：node scripts/production/check-generated.mjs 要验证的字 [--bridges]');
+  const checkBridges = extra.includes('--bridges');
+  const retry = extra.includes('--retry');
+  const invalidFlags = extra.some(flag => !['--bridges', '--retry'].includes(flag)) || new Set(extra).size !== extra.length;
+  if (!char || !/^\p{Unified_Ideograph}$/u.test(char) || invalidFlags) {
+    throw Error('用法：node scripts/production/check-generated.mjs 要验证的字 [--bridges] [--retry]');
   }
 
   const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -29,7 +31,13 @@ try {
   const saved=candidates.stored(char);
   const templates=[candidates.previousComponentFor(char,saved?.component_template)??candidates.leftRenFor(char),
     ...candidates.automaticComponentsFor(char)].filter(Boolean);
-  const candidate = generate(saved?.deep_recovery?{...input,deep_recovery:true,raster_verify_tails:saved.raster_verify_tails}:input, entry, ctx.catalog.models, null, candidates.confirmedBi(), candidates.referenceFor(char), templates);
+  const generationInput = retry || saved?.deep_recovery ? {
+    ...input,
+    deep_recovery: true,
+    semantic_recovery: retry || saved?.semantic_recovery,
+    raster_verify_tails: saved?.raster_verify_tails,
+  } : input;
+  const candidate = generate(generationInput, entry, ctx.catalog.models, null, candidates.confirmedBi(), candidates.referenceFor(char), templates);
   let glyph=candidate.glyph;
   if(candidate.component_templates?.length || saved?.repair && JSON.stringify(glyph)!==JSON.stringify(final)){
     [glyph]=await transferGlyphs([candidate]);
@@ -57,7 +65,8 @@ try {
     }
   }
   if (problems.length) throw Error(`「${char}」与最终产物不一致\n${problems.join('\n')}`);
-  console.log(`「${char}」${entry.count} 笔的轮廓、笔顺与有序中线均与最终产物一致`);
+  const details = [retry && '退回重跑', checkBridges && `${candidate.bridges.length} 条桥一致`].filter(Boolean);
+  console.log(`「${char}」${entry.count} 笔的轮廓、笔顺与有序中线均与最终产物一致${details.length ? '（'+details.join('，')+'）' : ''}`);
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

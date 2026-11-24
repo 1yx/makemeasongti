@@ -171,6 +171,8 @@ const server = http.createServer(async (req, res) => {
         if(!draft&&(saved?.deep_recovery||body.retry===true||saved?.geometry&&saved.reasons?.some(r=>
           ['stroke_count_mismatch','extraction_error','crossing_misassigned','composite_difference','fragmented_strokes','median_points_outside'].includes(r))))
           input={...input,deep_recovery:true};
+        if(!draft&&input.deep_recovery&&read(files(char,'reviews'))?.decision==='needs_review')
+          input={...input,semantic_recovery:true};
         // Sliver screening is an approximation. If the screened candidate has
         // already failed the real raster check, try the other original cuts.
         if(input.deep_recovery&&(saved?.raster_verify_tails||saved?.deep_recovery&&saved.geometry&&

@@ -1,10 +1,13 @@
 {
   "char": "牁",
-  "glyph_sha256": "2a96ce541fc8619e5f761ca5c042faa7a7ae0586746ff4726342ab17cd531af4",
-  "confirmed_warnings": [],
-  "revision": "44bb343f293ef4d3498cdab8d65739190bc46cfe407df05ea2f5d4238c595f6b",
-  "decision": "needs_review",
+  "glyph_sha256": "f37a38a9b6678f08153b75aa9d031a89dcd3d73e891f286cc3985a6df1cbffbc",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence",
+    "stroke_playback_review"
+  ],
+  "revision": "f99fce71655d983f61d32aea5eac013c541915b460f99cd4a1b9d61db64c2c75",
+  "decision": "reviewed_pass",
   "reason": "人工审查需修复",
   "confirmed": true,
-  "updated_at": "2026-11-23T14:36:09.858Z"
+  "updated_at": "2026-11-23T16:47:38.493Z"
 }
