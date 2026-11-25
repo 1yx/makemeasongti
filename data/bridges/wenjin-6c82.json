@@ -1,0 +1,118 @@
+{
+  "char": "沂",
+  "font": "WenJin",
+  "hash": "4ffa94829d89d37df7492090eff8f59069cb3e1b54c539798cd862615bd7382e",
+  "bridges": [
+    [
+      [
+        502.784,
+        503.808
+      ],
+      [
+        502.784,
+        474.112
+      ]
+    ],
+    [
+      [
+        776.192,
+        474.112
+      ],
+      [
+        846.848,
+        503.808
+      ]
+    ],
+    [
+      [
+        502.784,
+        709.632
+      ],
+      [
+        524.288,
+        738.304
+      ]
+    ]
+  ],
+  "preserve_bridges": [
+    [
+      [
+        502.784,
+        503.808
+      ],
+      [
+        502.784,
+        474.112
+      ]
+    ],
+    [
+      [
+        776.192,
+        474.112
+      ],
+      [
+        846.848,
+        503.808
+      ]
+    ],
+    [
+      [
+        502.784,
+        709.632
+      ],
+      [
+        524.288,
+        738.304
+      ]
+    ]
+  ],
+  "cap_precision": "native",
+  "cut_style": "straight",
+  "auto_recovery": false,
+  "order": [
+    0,
+    1,
+    2,
+    6,
+    3,
+    5,
+    4
+  ],
+  "reversed": [
+    true,
+    true,
+    false,
+    true,
+    true,
+    false,
+    true
+  ],
+  "reference": null,
+  "pixel_patches": [
+    {
+      "stroke": 0,
+      "x": 230,
+      "y": 190
+    }
+  ],
+  "median_endpoints": [
+    {
+      "stroke": 3,
+      "point": 4,
+      "xy": [
+        511,
+        712
+      ]
+    }
+  ],
+  "repair": {
+    "method": "pixel_boundary_correction",
+    "previous_revision": "8091bb10baebf6d9bae9cd901f780435d4f3450cb6d281535dfe3bedde78dd1a",
+    "before": {
+      "missing_px": 0,
+      "overflow_px": 1,
+      "fragmented_strokes": []
+    }
+  },
+  "updated_at": "2026-11-25T07:34:51.567Z"
+}

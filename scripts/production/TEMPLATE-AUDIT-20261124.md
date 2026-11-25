@@ -115,3 +115,7 @@
 - 代码归因：在提交 `f48a2dae` 的独立工作树上挂接当前 data/（auto、reviews、reviewed、bridges、components、font-inputs、catalog）运行同一审计，136 条差异与工作区（含未提交的 `stroke-contacts.mjs` 与判定模块改动）逐条相同，基线外同样为 79。未提交的代码改动没有引入模板回归；79 条基线外差异全部来自基线冻结（11-23 08:06）之后人工库的增长。
 - 构成：57 条原有已知差异逐字不变；新增 79 条中 68 条为「横折（无人工模板）」（48 字带人工桥草稿，无草稿重建与手修产物不同属预期；20 字无草稿、依赖共享规则：斓牒甑缺群翀肄肆胡融衃辞静靛飘飧馥馧鬷鼽，其中 笔数不符 的 多为需要人工来源模板的字），11 条为派生／整体到局部的「未采用来源」。
 - 处置：`node scripts/production/audit-templates.mjs --update-baseline`（新增开关，不能与 `--regression` 同用）把 136 条差异写成新基线；随后 `--regression` 报「基线之外的差异 0」、退出码 0，`pnpm run test:templates` 恢复通过。20 字无草稿共享规则缺口与 11 条未采用来源作为已知缺口保留在基线中，修复后应按 TEMPLATE-AUDIT.md 的约定从基线移除。
+
+## 第二次归因与刷新（2026-11-25 20:10）
+
+全量清扫后 `--regression` 报基线外 3 条：横折（无人工模板）坋（第 6 笔）、鼫（第 4、17 笔），整体到局部 石→鼫（第 15 笔）。两字均为用户 2026-11-25 上午在审查页人工验收（reviewed_pass、confirmed）后新进入人工来源库，无草稿重建与手修产物不同，与 11-24 的 79 条同属人工库增长，不是代码回归（代码侧仅新增判据 .3 的接缝规则，不涉及横折模板）。处置：`node scripts/production/audit-templates.mjs --update-baseline` 后 `--regression` 归零。

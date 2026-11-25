@@ -18,7 +18,7 @@ for(let i=0;i<args.length;i++){const a=args[i];if(['--scope','--out'].includes(a
 const scopePath=path.resolve(root,option('--scope','scripts/production/left-right-frozen-20261124.json'));
 const out=path.resolve(root,option('--out',`scripts/production/coverage-${new Date().toISOString().slice(0,10).replace(/-/g,'')}.json`));
 const scope=JSON.parse(fs.readFileSync(scopePath,'utf8')).rows.map(r=>r.char);
-const charsOf=file=>{const m=JSON.parse(fs.readFileSync(file,'utf8'));return m.chars??(m.rows?m.rows.map(r=>r.char):null)??throw Error(file+' 无 chars/rows');};
+const charsOf=file=>{const m=JSON.parse(fs.readFileSync(file,'utf8'));const chars=m.chars??(m.rows?m.rows.map(r=>r.char):null);if(!chars)throw Error(file+' 无 chars/rows');return chars;};
 const manual=new Set(list('--manual').flatMap(charsOf)),script=new Set(list('--script').flatMap(charsOf));
 const verified=new Map();
 for(const file of list('--verify'))for(const r of JSON.parse(fs.readFileSync(file,'utf8')).rows)verified.set(r.char,{file:path.relative(root,file),...r});
@@ -54,7 +54,7 @@ for(const c of [...manual,...script])if(!scope.includes(c))result.not_in_scope.p
 const n=k=>result.categories[k].chars.length;
 const total=n('retained')+n('technical')+n('manual')+n('script');
 result.totals={retained:n('retained'),retained_human:result.categories.retained.human.length,retained_automatic:result.categories.retained.automatic.length,technical:n('technical'),manual:n('manual'),script:n('script'),unprocessed:n('unprocessed'),classified_total:total,scope:scope.length,
-  missing:scope.length-total-result.categories.unprocessed.filter(x=>typeof x==='object').length};
+  missing:scope.length-total-result.categories.unprocessed.chars.filter(x=>typeof x==='object').length};
 fs.writeFileSync(out,JSON.stringify(result,null,1));
 const t=result.totals;
 console.log(`范围 ${t.scope}：沿用已验收 ${t.retained}（人工 ${t.retained_human}、自动 ${t.retained_automatic}）、本批技术验证完成 ${t.technical}、已定位须人工 ${t.manual}、待主 Agent 修复 ${t.script}；四类之和 ${t.classified_total}，未归档 ${t.unprocessed}，重复 ${result.duplicates}，清单外 ${result.not_in_scope.length}`);

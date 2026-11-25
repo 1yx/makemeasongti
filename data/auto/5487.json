@@ -1126,11 +1126,11 @@
       "classifier_sha256": "b799af2e94b3af9cab47abd7153ebcdc866394ba7e477033763c2daaf91fd782"
     },
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-    "algorithm_hash": "cc2ac246e794deb9e2c68307a6a08a1328ea5abae3ece197aefb5a606337a969",
+    "algorithm_hash": "7bf11a1d7ea74e877b88b97c24b60591bbf2500b04bc494655fa6a7e829f5579",
     "left_ren_template": null,
     "component_templates": "c93b1eadcfe89ce013fe2787adf6e6e8cfb12080a2367b3b245710b31aaba0d3"
   },
-  "revision": "55d824d92f1a1b44006d564e93c07423020ea7cc9dda44aef69012aceab0fb1a",
+  "revision": "1aecb84649f03e6ca28471d79832d467991fbf54798132d9a6a88a5c8bb17ddf",
   "geometry": {
     "median_uncovered_px": 5297,
     "ink_px": 259272,
@@ -1214,11 +1214,27 @@
     "scope": "calibrated"
   },
   "automatic_review": {
-    "uncovered": 5297,
-    "limit": 8000,
+    "criterion": "2026-11-25.3",
+    "char": "咇",
+    "revision": "1aecb84649f03e6ca28471d79832d467991fbf54798132d9a6a88a5c8bb17ddf",
+    "glyph_sha256": "a5eb021820d9fe39877232fbba1bcacf1263026c094768c73da4c8798b9b6373",
+    "blocking": [],
+    "soft": [
+      "stroke_playback_review"
+    ],
     "suspect_strokes": [
       3
     ],
-    "requires_review": true
+    "stroke_checks": [],
+    "shoulder_checks": [],
+    "crossing": null,
+    "uncovered": 5297,
+    "limit": 8000,
+    "missing_evidence": [],
+    "requires_review": true,
+    "verdict": "needs_review",
+    "reasons": [
+      "stroke_playback_review"
+    ]
   }
 }

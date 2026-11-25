@@ -1,28 +1,10 @@
 {
   "char": "瞑",
-  "revision": "2c892ec077ddead1434951ca07971c8eb4825dd15442e154a85cf2114cf8daf2",
-  "glyph_sha256": "fabcde477733257082c6ff5bbff558a755beac76ea33d1fda95dc6bcc0f37442",
-  "decision": "needs_review",
+  "revision": "1aeeb685086c60b779ee47a2ca2ff1d8d2c8291c8ce627c91dfd0f422282a62a",
+  "glyph_sha256": "0bc139fe5ee0319b179d48bef68243f2960c4cf22211328f664dcb0fd4a62ca6",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、8",
-  "updated_at": "2026-11-24T18:03:19.430Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      1,
-      8
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 8,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 97.67"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.430Z"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-11-25T10:47:44.487Z"
 }

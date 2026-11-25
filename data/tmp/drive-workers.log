@@ -1,45 +1,109 @@
-[08:36:01] worker 0 start shard 01
-[08:36:01] worker 1 start shard 02
-[08:36:01] worker 2 start shard 03
-[09:04:16] worker 0 done shard 01 exit=0
-[09:04:16] worker 0 start shard 04
-[09:05:02] worker 2 done shard 03 exit=0
-[09:05:02] worker 2 start shard 06
-[09:05:17] worker 1 done shard 02 exit=0
-[09:05:17] worker 1 start shard 05
-[09:33:45] worker 0 done shard 04 exit=0
-[09:33:45] worker 0 start shard 07
-[09:34:27] worker 2 done shard 06 exit=0
-[09:34:27] worker 2 start shard 09
-[09:35:07] worker 1 done shard 05 exit=0
-[09:35:07] worker 1 start shard 08
-[10:06:49] in-flight drives finished; single runner starts
-[10:06:49] single runner start shard 10
-[10:14:03] single runner done shard 10 exit=0
-[10:14:03] single runner start shard 11
-[10:23:31] single runner done shard 11 exit=0
-[10:23:31] single runner start shard 12
-[10:32:19] single runner done shard 12 exit=0
-[10:32:19] single runner start shard 13
-[10:42:31] single runner done shard 13 exit=0
-[10:42:31] single runner start shard 14
-[10:53:16] single runner done shard 14 exit=0
-[10:53:16] single runner start shard 15
-[11:04:36] single runner done shard 15 exit=0
-[11:04:36] single runner start shard 16
-[11:12:28] single runner done shard 16 exit=0
-[11:12:28] single runner start shard 17
-[11:23:30] single runner done shard 17 exit=0
-[11:23:30] single runner start shard 18
-[11:35:01] single runner done shard 18 exit=0
-[11:35:01] single runner start shard 19
-[11:42:52] single runner done shard 19 exit=0
-[11:42:52] single runner start shard 20
-[11:46:34] single runner done shard 20 exit=0
-[11:46:34] single runner start shard 21
-[11:50:53] single runner done shard 21 exit=0
-[11:50:53] single runner start shard 22
-[11:54:56] single runner done shard 22 exit=0
-[11:54:56] single runner start shard 23
-[11:59:05] single runner done shard 23 exit=0
-[11:59:05] single runner start shard 24
+[15:28:22] sweep start shard 01
+[15:34:42] sweep drive done shard 01 exit=0
+[15:34:56] sweep post-drive done shard 01 exit=0 lr-shard-01-20261125：{"hard_failure":62,"accepted":6,"playback_review":31}；抹平 2/25，自动验收 6；记录 scripts/production/verify-l
+[15:34:56] sweep start shard 02
+[15:44:18] sweep drive done shard 02 exit=0
+[15:44:45] sweep post-drive done shard 02 exit=0 lr-shard-02-20261125：{"playback_review":24,"accepted":6,"hard_failure":69}；抹平 30/55，自动验收 6；记录 scripts/production/verify-
+[15:44:45] sweep start shard 03
+[15:52:07] sweep drive done shard 03 exit=0
+[15:52:09] sweep post-drive done shard 03 exit=0 lr-shard-03-20261125：{"hard_failure":9,"playback_review":89,"accepted":1}；抹平 0/0，自动验收 1；记录 scripts/production/verify-lr-
+[15:52:09] sweep start shard 04
+[16:02:34] sweep drive done shard 04 exit=0
+[16:02:37] sweep post-drive done shard 04 exit=0 lr-shard-04-20261125：{"playback_review":97,"accepted":2}；抹平 0/0，自动验收 2；记录 scripts/production/verify-lr-shard-04-20261125
+[16:02:37] sweep start shard 05
+[16:10:34] sweep drive done shard 05 exit=0
+[16:10:36] sweep post-drive done shard 05 exit=0 lr-shard-05-20261125：{"playback_review":99}；抹平 0/0，自动验收 0；记录 scripts/production/verify-lr-shard-05-20261125-20261125.jso
+[16:10:36] sweep start shard 06
+[16:20:12] sweep drive done shard 06 exit=0
+[16:20:15] sweep post-drive done shard 06 exit=0 lr-shard-06-20261125：{"playback_review":96,"accepted":3}；抹平 0/0，自动验收 3；记录 scripts/production/verify-lr-shard-06-20261125
+[16:20:15] sweep start shard 07
+[16:29:55] sweep drive done shard 07 exit=0
+[16:30:01] sweep post-drive done shard 07 exit=0 lr-shard-07-20261125：{"playback_review":93,"accepted":5,"hard_failure":1}；抹平 0/1，自动验收 5；记录 scripts/production/verify-lr-
+[16:30:01] sweep start shard 08
+[16:38:22] sweep drive done shard 08 exit=0
+[16:38:26] sweep post-drive done shard 08 exit=0 lr-shard-08-20261125：{"playback_review":93,"accepted":6}；抹平 0/0，自动验收 6；记录 scripts/production/verify-lr-shard-08-20261125
+[16:38:27] sweep start shard 09
+[16:47:29] sweep drive done shard 09 exit=0
+[16:47:37] sweep post-drive done shard 09 exit=0 lr-shard-09-20261125：{"playback_review":98,"accepted":1}；抹平 0/0，自动验收 1；记录 scripts/production/verify-lr-shard-09-20261125
+[16:47:37] sweep start shard 10
+[16:54:52] sweep drive done shard 10 exit=0
+[16:54:55] sweep post-drive done shard 10 exit=0 lr-shard-10-20261125：{"playback_review":96,"accepted":3}；抹平 0/0，自动验收 3；记录 scripts/production/verify-lr-shard-10-20261125
+[16:54:55] sweep start shard 11
+[17:04:38] sweep drive done shard 11 exit=0
+[17:04:44] sweep post-drive done shard 11 exit=0 lr-shard-11-20261125：{"playback_review":99}；抹平 1/1，自动验收 0；记录 scripts/production/verify-lr-shard-11-20261125-20261125.jso
+[17:04:44] sweep start shard 12
+[17:13:22] sweep drive done shard 12 exit=0
+[17:13:25] sweep post-drive done shard 12 exit=0 lr-shard-12-20261125：{"accepted":4,"playback_review":95}；抹平 0/0，自动验收 4；记录 scripts/production/verify-lr-shard-12-20261125
+[17:13:25] sweep start shard 13
+[17:23:32] sweep drive done shard 13 exit=0
+[17:23:37] sweep post-drive done shard 13 exit=0 lr-shard-13-20261125：{"playback_review":97,"accepted":2}；抹平 0/0，自动验收 2；记录 scripts/production/verify-lr-shard-13-20261125
+[17:23:37] sweep start shard 14
+[17:34:21] sweep drive done shard 14 exit=0
+[17:34:25] sweep post-drive done shard 14 exit=0 lr-shard-14-20261125：{"playback_review":98,"accepted":1}；抹平 0/0，自动验收 1；记录 scripts/production/verify-lr-shard-14-20261125
+[17:34:25] sweep start shard 15
+[17:45:40] sweep drive done shard 15 exit=0
+[17:45:42] sweep post-drive done shard 15 exit=0 lr-shard-15-20261125：{"playback_review":94,"accepted":5}；抹平 0/0，自动验收 5；记录 scripts/production/verify-lr-shard-15-20261125
+[17:45:42] sweep start shard 16
+[17:53:36] sweep drive done shard 16 exit=0
+[17:53:39] sweep post-drive done shard 16 exit=0 lr-shard-16-20261125：{"playback_review":98,"accepted":1}；抹平 0/0，自动验收 1；记录 scripts/production/verify-lr-shard-16-20261125
+[17:53:39] sweep start shard 17
+[18:04:36] sweep drive done shard 17 exit=0
+[18:04:44] sweep post-drive done shard 17 exit=0 lr-shard-17-20261125：{"playback_review":95,"accepted":4}；抹平 1/1，自动验收 4；记录 scripts/production/verify-lr-shard-17-20261125
+[18:04:44] sweep start shard 18
+[18:16:12] sweep drive done shard 18 exit=0
+[18:16:15] sweep post-drive done shard 18 exit=0 lr-shard-18-20261125：{"playback_review":97,"accepted":2}；抹平 0/0，自动验收 2；记录 scripts/production/verify-lr-shard-18-20261125
+[18:16:15] sweep start shard 19
+[18:23:57] sweep drive done shard 19 exit=0
+[18:23:59] sweep post-drive done shard 19 exit=0 lr-shard-19-20261125：{"playback_review":93,"accepted":6}；抹平 0/0，自动验收 6；记录 scripts/production/verify-lr-shard-19-20261125
+[18:23:59] sweep start shard 20
+[18:27:24] sweep drive done shard 20 exit=0
+[18:27:26] sweep post-drive done shard 20 exit=0 lr-shard-20-20261125：{"playback_review":84,"accepted":15}；抹平 0/0，自动验收 15；记录 scripts/production/verify-lr-shard-20-202611
+[18:27:26] sweep start shard 21
+[18:31:38] sweep drive done shard 21 exit=0
+[18:31:41] sweep post-drive done shard 21 exit=0 lr-shard-21-20261125：{"playback_review":94,"accepted":5}；抹平 0/0，自动验收 5；记录 scripts/production/verify-lr-shard-21-20261125
+[18:31:41] sweep start shard 22
+[18:35:20] sweep drive done shard 22 exit=0
+[18:35:22] sweep post-drive done shard 22 exit=0 lr-shard-22-20261125：{"playback_review":78,"accepted":21}；抹平 0/0，自动验收 21；记录 scripts/production/verify-lr-shard-22-202611
+[18:35:22] sweep start shard 23
+[18:38:50] sweep drive done shard 23 exit=0
+[18:38:53] sweep post-drive done shard 23 exit=0 lr-shard-23-20261125：{"accepted":23,"playback_review":75,"hard_failure":1}；抹平 0/0，自动验收 23；记录 scripts/production/verify-l
+[18:38:53] sweep start shard 24
+[18:43:35] sweep drive done shard 24 exit=0
+[18:43:41] sweep post-drive done shard 24 exit=0 lr-shard-24-20261125：{"playback_review":90,"accepted":9}；抹平 0/0，自动验收 9；记录 scripts/production/verify-lr-shard-24-20261125
+[18:43:41] sweep start shard 25
+[18:48:26] sweep drive done shard 25 exit=0
+[18:48:29] sweep post-drive done shard 25 exit=0 lr-shard-25-20261125：{"accepted":23,"playback_review":76}；抹平 0/0，自动验收 23；记录 scripts/production/verify-lr-shard-25-202611
+[18:48:29] sweep start shard 26
+[18:53:25] sweep drive done shard 26 exit=0
+[18:53:28] sweep post-drive done shard 26 exit=0 lr-shard-26-20261125：{"playback_review":90,"accepted":9}；抹平 0/0，自动验收 9；记录 scripts/production/verify-lr-shard-26-20261125
+[18:53:28] sweep start shard 27
+[18:58:55] sweep drive done shard 27 exit=0
+[18:58:58] sweep post-drive done shard 27 exit=0 lr-shard-27-20261125：{"playback_review":84,"accepted":15}；抹平 0/0，自动验收 15；记录 scripts/production/verify-lr-shard-27-202611
+[18:58:58] sweep start shard 28
+[19:02:26] sweep drive done shard 28 exit=0
+[19:02:28] sweep post-drive done shard 28 exit=0 lr-shard-28-20261125：{"playback_review":90,"accepted":9}；抹平 0/0，自动验收 9；记录 scripts/production/verify-lr-shard-28-20261125
+[19:02:28] sweep start shard 29
+[19:08:31] sweep drive done shard 29 exit=0
+[19:08:34] sweep post-drive done shard 29 exit=0 lr-shard-29-20261125：{"playback_review":85,"accepted":14}；抹平 0/0，自动验收 14；记录 scripts/production/verify-lr-shard-29-202611
+[19:08:34] sweep start shard 30
+[19:14:17] sweep drive done shard 30 exit=0
+[19:14:23] sweep post-drive done shard 30 exit=0 lr-shard-30-20261125：{"playback_review":89,"hard_failure":1,"accepted":9}；抹平 0/1，自动验收 9；记录 scripts/production/verify-lr-
+[19:14:23] sweep start shard 31
+[19:18:55] sweep drive done shard 31 exit=0
+[19:18:59] sweep post-drive done shard 31 exit=0 lr-shard-31-20261125：{"playback_review":96,"accepted":3}；抹平 0/0，自动验收 3；记录 scripts/production/verify-lr-shard-31-20261125
+[19:18:59] sweep start shard 32
+[19:24:56] sweep drive done shard 32 exit=0
+[19:24:59] sweep post-drive done shard 32 exit=0 lr-shard-32-20261125：{"playback_review":84,"accepted":15}；抹平 0/0，自动验收 15；记录 scripts/production/verify-lr-shard-32-202611
+[19:24:59] sweep start shard 33
+[19:29:44] sweep drive done shard 33 exit=0
+[19:29:49] sweep post-drive done shard 33 exit=0 lr-shard-33-20261125：{"playback_review":94,"accepted":5}；抹平 0/0，自动验收 5；记录 scripts/production/verify-lr-shard-33-20261125
+[19:29:49] sweep start shard 34
+[19:35:45] sweep drive done shard 34 exit=0
+[19:35:50] sweep post-drive done shard 34 exit=0 lr-shard-34-20261125：{"playback_review":94,"accepted":4,"hard_failure":1}；抹平 0/0，自动验收 4；记录 scripts/production/verify-lr-
+[19:35:50] sweep start shard 35
+[19:41:04] sweep drive done shard 35 exit=0
+[19:41:07] sweep post-drive done shard 35 exit=0 lr-shard-35-20261125：{"accepted":10,"playback_review":89}；抹平 0/0，自动验收 10；记录 scripts/production/verify-lr-shard-35-202611
+[19:41:07] sweep start shard 36
+[19:47:04] sweep drive done shard 36 exit=0
+[19:47:07] sweep post-drive done shard 36 exit=0 lr-shard-36-20261125：{"playback_review":72,"accepted":6}；抹平 0/0，自动验收 6；记录 scripts/production/verify-lr-shard-36-20261125
+[19:47:07] sweep finished all shards

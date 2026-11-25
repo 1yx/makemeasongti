@@ -24,7 +24,7 @@ const before=new Map((beforeFile.rows||[]).map(r=>[r.char,r]));
 const rejudged=new Map();
 const rj=option('--rejudge','scripts/production/rejudge-20261125.jsonl');
 if(fs.existsSync(path.resolve(root,rj)))for(const line of fs.readFileSync(path.resolve(root,rj),'utf8').split('\n')){if(!line.trim())continue;const r=JSON.parse(line);rejudged.set(r.char,r);}
-const HARD=['stroke_count_mismatch','medians_incomplete','extraction_error','composite_difference','empty_strokes','fragmented_strokes','median_points_outside','crossing_misassigned'];
+const HARD=['stroke_count_mismatch','medians_incomplete','extraction_error','composite_difference','empty_strokes','fragmented_strokes','median_points_outside','crossing_misassigned','shoulder_sharp_fold','shoulder_insufficient'];
 const SOFT=['uncertain_stroke_correspondence','stroke_playback_review'];
 const rows=[];
 for(const char of chars){

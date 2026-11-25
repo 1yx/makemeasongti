@@ -38,10 +38,13 @@ test('27 个已确认版本不误拦',()=>{
  for(const char of '所斜斟斯新棘歧氓瓴瓻甑甗甥疏皕胡虤融谿豨赧赫靛韧韫韬鸵')assert.deepEqual(review(char,gitShow(`d48c31b9:data/reviewed/${char}.json`)),[],char);
 });
 
-test('未参与标定的自动产物：并入相邻笔画的横、竖被定位',()=>{
- for(const [char,strokes_] of [['贩',[1]],['泓',[5]],['钵',[6]],['颌',[4,6]]]){
-  const hits=review(char,read('data/reviewed/'+char+'.json'));
-  for(const n of strokes_)assert.ok(strokes(hits).includes(n),`${char} 第 ${n} 笔应命中，实际 ${strokes(hits)}`);
+test('未参与标定的自动产物：并入相邻笔画的横、竖被定位（冻结于 f48a2dae 的旧产物）',()=>{
+ // 这些字在 2026-11-25 的全量清扫中被重新生成并自动验收，旧错例不再落盘，故冻结为固定样本。
+ const frozen=read('app/test/fixtures/independent-merges-20261125.json');
+ for(const [char,expected] of Object.entries(frozen.expected)){
+  const sample=frozen.glyphs[char];
+  const hits=strokeGeometryReview({strokes:sample.strokes,medians:sample.medians},sample.sequence.map(f=>[f]),{atoms:skeleton(char,catalog.models)}).hits.map(h=>h.stroke);
+  for(const n of expected)assert.ok(hits.includes(n),`${char} 第 ${n} 笔应命中，实际 ${hits}`);
  }
 });
 
