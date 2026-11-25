@@ -303,6 +303,19 @@ Phase 1 的 1.1～1.7 已完成基础流程与回归验收；余 4 个“必”�
   - [ ] 异常共性分析与修复循环、人工抽检确认（需用户参与）
 - [ ] 3.4 确认 8,105 字完整三字段、整字笔顺与播放验收记录齐备，零未决字（当前组装 1,614／8,105 字，见 [coverage](build/coverage.json)）
 
+### 自动验收加固、历史复判与首批 60 字（2026-11-25，OpenSpec `harden-auto-pass-and-review-gsc-left-right`）
+
+- 冻结字表与对照：`node scripts/production/freeze-left-right.mjs` 冻结 GSC 左右结构 5,371 字的候选修订、产物与验收标识（`left-right-frozen-<日期>.json`）；`freeze-miscut-samples.mjs` 为 13 类错切冻结 44 个同字修前／修后样本（`miscut-samples-20261124.json`），18 个修前版本可从退回提交或 Git 原产物复现。
+- 共享判定 `app/lib/bridges/acceptance-judgment.mjs`（判据 `2026-11-25.2`）：新候选（生成／检查／修复后）、旧记录读取与历史复判共用同一计算，输出判据版本、产物哈希、阻断原因、可疑笔号、规则明细与缺证据项；缺证据永不自动落盘，人工退回优先，历史复判写入的待修在候选重新生成并通过判据后可再次自动落盘。新增 `stroke-geometry.mjs` 四条可定位规则（横画倾斜、竖画倾斜、折笔尾部反向、重复部件形状不一致），报告见 `check-stroke-geometry.mjs`：冻结修前 18/18 被拦、修后 0/44、27 个已确认版本误拦 0、32 个退回版本 32/32；144 个未参与标定的 automatic_pass 字命中 23，抽看均为横／竖中线并入相邻笔画的真实错切。
+- 历史复判 `rejudge.mjs`（只读、断点续跑、运行前后哈希校验、`--apply`／`--rollback`）：2,175 个自动验收产物 → 仍通过 1,628、需复核 547、证据不足 0，人工确认过的 119 条单列；正式应用改写 536 条为 needs_review（`rejudge-apply-20261125.jsonl` 可回滚），状态索引重建后验收 2,879 → 2,343。左右结构当前：人工 129、自动 1,639、待审 3,603（`data/tmp/lr-remaining-after-rejudge.json`）。`assemble.mjs` 改为只组装有效验收（此前人工退回的产物文件也会被组装）。
+- 测试入口：`pnpm run test`（基础，48 例）、`pnpm run test:specialized`（模板、浏览器几何、播放、验收标定四组，单组失败不中断）、`pnpm run test:all`；`rejected-splits` 按故障机制拆为 12 个独立用例并支持隔离故障注入；新增审查页端到端、几何门槛 3／4 像素边界、小字表分片演练、历史复判演练。`audit-templates --update-baseline` 在代码归因（HEAD 与工作区 136 条差异逐条相同）后刷新已知差异基线，`--regression` 归零。
+- 首批 60 字（`select-batch.mjs` 分层 A12／B8／C20／D12／E8，复判改写字 40）：驱动 249s，验收 28（24 字为旧自动退回在新判据下复现通过），仅播放复核 22，人工草稿 1（叇），待修脚本 9（鹤龢矮献颙殊觐耧 横并入竖画，勃 碎片溢出），见 SCRIPT-ISSUES.md。审查页「抹平合成差异」脚本版 `smooth-boundary.mjs` 会生成像素修正草稿（10 字）。
+### 单人旁撇竖接缝（2026-11-25，OpenSpec `fix-ren-shoulder-bridges`）
+
+- 琟 的隹肩错桥 1–4 来自 雉→隹 迁移把来源的肩部切法映射到目标：迁移锁定后不再按目标轮廓复核。新增 `ren-shoulder.mjs`（共边定位、原生曲线切线转角、试切、判定阈值 12°／40°）与 `ren-shoulder-apply.mjs`（普通亻与隹肩实例定位、迁移后的复核试切、最终候选逐处判定）；生成在笔序分配后、锁定前逐处复核，唯一合格才换桥。琟 两种切口 1–4 上端 108°、2–4 4°，第 5、6 笔各 1,049 像素改变归属而并集不变，冻结在 `app/test/fixtures/ren-shoulder-741f*.json`。
+- 验收判据 `2026-11-25.3` 对接 `shoulder_checks`：尖折与证据不足阻断 automatic_pass，歧义进复看。修桥页「恢复自动桥」改为生产默认切分（候选桥集或草稿记录的自动桥集），不再回到只含原生桥的切法。
+- 影响评估（`check-ren-shoulder.mjs`、`scan-ren-shoulder.mjs`，样本 `ren-shoulder-samples-20261125.json`）：GSC 左右结构 5,371 字含接缝实例 381 字 387 处，原本正确 316、实际纠正 15（谁 唯 惟 锥 骓 碓 等旧门禁放过的竖顶短切口）、轮廓未识别 53、仍尖折 2（靴 曜）、无法唯一选桥 1（拊）；人工确认版本误拦 0。仍需人工辨认 56 处见 `ren-shoulder-scan-20261125.json`。
+
 ## Phase 4：来源、许可与发布
 
 - [ ] 4.1 按需获取 `hanzi-chai/strokes` 索引中的官方规范原件，完成转载 TSV 的转录与疑难笔顺核对；不将字库一致性替代原件校勘

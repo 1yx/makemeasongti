@@ -22,6 +22,7 @@ import * as wallSeparator from './wall-separator-template.mjs';
 import * as finalCleanup from './final-cleanup.mjs';
 import {applyVerifiedBridgeTemplate} from './verified-bridge-template.mjs';
 import {applyComponentBridge,outerContour} from './left-ren-template.mjs';
+import {shoulderInstances,refineShoulders,shoulderChecks} from './ren-shoulder-apply.mjs';
 import {componentScope,refineScope} from './component-scope.mjs';
 import {hasMisassignedCrossing,misplacedCrossing} from './crossing-ownership.mjs';
 import {applyThreeWayCrossing} from './three-way-crossing.mjs';
@@ -74,6 +75,9 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   guide=atoms.map(a=>fit(a.points,box,[target[0],target[3],target[2],target[1]]));
  }catch(e){reasons.push('skeleton_layout_failed');atoms=null;}
  const birdPlans=draft?[]:birdShoulders(input,atoms,nativeBridges);
+ // 单人旁撇竖接缝的实例（隹肩计划槽位与普通亻），用于迁移锁定后的复核试切与最终判定。
+ const shoulders=draft?[]:shoulderInstances(atoms,input.char,birdPlans);
+ let shoulderReviews=[];
  let birdPaths=new Map();
  if(birdPlans.length&&!transfer){
   const cuts=applyBirdShoulders(bridges,birdPlans);
@@ -525,6 +529,17 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    transferredSlots.add(slot);
   }
  }
+ // 部件迁移可能带入来源的肩部切法；在锁定前按目标轮廓复核每处接缝，只在唯一合格时换成平顺切口。
+ if(!draft&&shoulders.length&&n===entry.count){
+  const refined=refineShoulders(input,entry,{bridges,result,order,reversed},shoulders);
+  if(refined){
+   shoulderReviews=refined.reviews;
+   if(refined.result){
+    ({bridges,result,order,reversed}=refined);preserve_bridges=result.preserve_bridges;
+    if(guide.length===n&&result.medians.every(m=>m?.length))scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
+   }
+  }
+ }
  const uncertainty=reasons.indexOf('uncertain_stroke_correspondence');
  if(uncertainty>=0&&transferredSlots.size===entry.count)reasons.splice(uncertainty,1);
  let editedLocally=false;
@@ -720,6 +735,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
     ?{source:'makemeahanzi-medians',sha256:reference.sha256,role:'bridge_search',resolved:search.resolved,score:search.score,attempts:search.attempts,...(search.reason?{reason:search.reason}:{})}
     :{source:'hanzi-chai-skeleton',role:'bridge_search',resolved:search.resolved,score:search.score,attempts:search.attempts,...(search.reason?{reason:search.reason}:{})}
    :draft?.reference||referenceMatch,
+  ...(!draft&&shoulders.length?{shoulder_checks:shoulderChecks({raw:result.raw,order,medians:result.medians},bridges,shoulders),shoulder_reviews:shoulderReviews}:{}) ,
   reasons:[...new Set(reasons)],review:'pending',status:reasons.length?'needs_review':'awaiting_geometry',method:recovery?(searchGuide==='reference'?'median_guided_bridge':'skeleton_guided_bridge'):draft?'saved_bridges':transfer?.strokes?'component_bridge_transfer':referenceMatch?'median_guided_correspondence':'native_vector',
   ...(pixel_patches.length?{pixel_patches}:{}),
   ...(component_template?{component_template,component_templates:[...(derived?.template.parts?.map(({char,component,slot,sourceSlot,sha256,kind})=>({char,component,slot,sourceSlot,sha256,kind}))??(derived?[component_template]:[])),...appliedComponents.map(({template})=>({

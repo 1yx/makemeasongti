@@ -1,0 +1,314 @@
+{
+ "schema": 1,
+ "char": "琟",
+ "recorded_at": "2026-11-25T04:59:24.295Z",
+ "labels": {
+  "low": "端点 23 (461.824,572.416) 竖左缘下端",
+  "upper": "端点 11 (537.6,661.504) 第一横左端 = 1–4 的上端",
+  "top": "端点 12 (520.192,668.672) 撇右缘 = 2–4 的上端",
+  "row": "端点 66 (525.312,631.808) 第一横左端下角"
+ },
+ "native_cut": {
+  "regions": 13,
+  "shoulder": [
+   "top–low",
+   "low–row",
+   "row–top"
+  ],
+  "note": "原生桥不含 upper；经 row 的两段缝"
+ },
+ "stages": {
+  "plain": {
+   "method": "native_vector",
+   "bridges": 15,
+   "regions": 12,
+   "strokes": 12,
+   "shoulder": [
+    "low–top",
+    "row–upper"
+   ],
+   "seam_1_4": false,
+   "seam_2_4": true,
+   "templates": [],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "crossing_misassigned"
+   ],
+   "pie_median_start": [
+    610,
+    817
+   ],
+   "stem_median_start": [
+    531,
+    658
+   ]
+  },
+  "deep": {
+   "method": "native_vector",
+   "bridges": 18,
+   "regions": 12,
+   "strokes": 12,
+   "shoulder": [
+    "low–top",
+    "row–upper"
+   ],
+   "seam_1_4": false,
+   "seam_2_4": true,
+   "templates": [],
+   "reasons": [
+    "uncertain_stroke_correspondence"
+   ],
+   "pie_median_start": [
+    610,
+    817
+   ],
+   "stem_median_start": [
+    531,
+    658
+   ]
+  },
+  "single_玖": {
+   "method": "native_vector",
+   "bridges": 15,
+   "regions": 12,
+   "strokes": 12,
+   "shoulder": [
+    "low–top",
+    "row–upper"
+   ],
+   "seam_1_4": false,
+   "seam_2_4": true,
+   "templates": [
+    "玖→王@0"
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence"
+   ],
+   "pie_median_start": [
+    610,
+    817
+   ],
+   "stem_median_start": [
+    531,
+    658
+   ]
+  },
+  "single_玫": {
+   "method": "native_vector",
+   "bridges": 15,
+   "regions": 12,
+   "strokes": 12,
+   "shoulder": [
+    "low–top",
+    "row–upper"
+   ],
+   "seam_1_4": false,
+   "seam_2_4": true,
+   "templates": [
+    "玫→王@0"
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence"
+   ],
+   "pie_median_start": [
+    610,
+    817
+   ],
+   "stem_median_start": [
+    531,
+    658
+   ]
+  },
+  "single_玙": {
+   "method": "native_vector",
+   "bridges": 15,
+   "regions": 12,
+   "strokes": 12,
+   "shoulder": [
+    "low–top",
+    "row–upper"
+   ],
+   "seam_1_4": false,
+   "seam_2_4": true,
+   "templates": [
+    "玙→王@0"
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence"
+   ],
+   "pie_median_start": [
+    610,
+    817
+   ],
+   "stem_median_start": [
+    531,
+    658
+   ]
+  },
+  "single_玢": {
+   "method": "native_vector",
+   "bridges": 15,
+   "regions": 12,
+   "strokes": 12,
+   "shoulder": [
+    "low–top",
+    "row–upper"
+   ],
+   "seam_1_4": false,
+   "seam_2_4": true,
+   "templates": [
+    "玢→王@0"
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence"
+   ],
+   "pie_median_start": [
+    610,
+    817
+   ],
+   "stem_median_start": [
+    531,
+    658
+   ]
+  },
+  "single_珌": {
+   "method": "native_vector",
+   "bridges": 15,
+   "regions": 12,
+   "strokes": 12,
+   "shoulder": [
+    "low–top",
+    "row–upper"
+   ],
+   "seam_1_4": false,
+   "seam_2_4": true,
+   "templates": [
+    "珌→王@0"
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence"
+   ],
+   "pie_median_start": [
+    610,
+    817
+   ],
+   "stem_median_start": [
+    531,
+    658
+   ]
+  },
+  "single_雉": {
+   "method": "native_vector",
+   "bridges": 21,
+   "regions": 12,
+   "strokes": 12,
+   "shoulder": [
+    "upper–low",
+    "row–upper"
+   ],
+   "seam_1_4": true,
+   "seam_2_4": false,
+   "templates": [
+    "雉→隹@1"
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence"
+   ],
+   "pie_median_start": [
+    610,
+    817
+   ],
+   "stem_median_start": [
+    525,
+    638
+   ]
+  },
+  "default": {
+   "method": "native_vector",
+   "bridges": 21,
+   "regions": 12,
+   "strokes": 12,
+   "shoulder": [
+    "upper–low",
+    "row–upper"
+   ],
+   "seam_1_4": true,
+   "seam_2_4": false,
+   "templates": [
+    "玖→王@0",
+    "雉→隹@1"
+   ],
+   "reasons": [],
+   "pie_median_start": [
+    610,
+    817
+   ],
+   "stem_median_start": [
+    525,
+    638
+   ]
+  },
+  "retry": {
+   "method": "native_vector",
+   "bridges": 21,
+   "regions": 12,
+   "strokes": 12,
+   "shoulder": [
+    "upper–low",
+    "row–upper"
+   ],
+   "seam_1_4": true,
+   "seam_2_4": false,
+   "templates": [
+    "玖→王@0",
+    "雉→隹@1"
+   ],
+   "reasons": [],
+   "pie_median_start": [
+    610,
+    817
+   ],
+   "stem_median_start": [
+    525,
+    638
+   ]
+  },
+  "retryTails": {
+   "method": "native_vector",
+   "bridges": 21,
+   "regions": 12,
+   "strokes": 12,
+   "shoulder": [
+    "upper–low",
+    "row–upper"
+   ],
+   "seam_1_4": true,
+   "seam_2_4": false,
+   "templates": [
+    "玖→王@0",
+    "雉→隹@1"
+   ],
+   "reasons": [],
+   "pie_median_start": [
+    610,
+    817
+   ],
+   "stem_median_start": [
+    525,
+    638
+   ]
+  }
+ },
+ "stored": {
+  "method": "native_vector",
+  "bridges": 21,
+  "shoulder": [
+   "upper–low",
+   "row–upper"
+  ],
+  "seam_1_4": true,
+  "seam_2_4": false
+ },
+ "first_stage_adopting_1_4": "single source 雉→隹@1（部件迁移把 雉 已验收的肩部切法映射到 琟 的端点 11–23）；默认组装与各深度重试沿用。无模板时隹肩计划（low–top + row–upper）正确。",
+ "cause_hypothesis": "generate.mjs 在部件迁移锁定后（applyComponentBridge）不再用目标轮廓的隹肩计划复核；迁移结果用来源的肩部切法，之后 applyBirdShoulders 的重放因 birdPaths（迁移前试切的撇／竖区域路径）已变化而被 retained() 拒绝。"
+}

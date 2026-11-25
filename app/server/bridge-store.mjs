@@ -8,7 +8,7 @@ import {applyPixelPatches} from '../../scripts/technical-validation/pixel-patche
 import {applyExtraEndpoints} from '../lib/bridge-core.mjs';
 
 export function createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces}) {
-  const {root, dir, catalog, files} = ctx;
+  const {root, dir, catalog, files, algorithmHash} = ctx;
   const endpoints = new Map();
   const bridgePathCache = new Map();
 
@@ -66,8 +66,14 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
       });
       result.medians = medians;
     }
+    // 「恢复自动桥」的目标：无草稿时就是生产默认切分（候选自带的桥集），有草稿时沿用草稿首次保存时记录的自动桥集；都没有才退回原生桥。
+    // 原生桥只含字体自身的切口与隹肩计划，不含生产流程补出的桥，与页面初始显示的候选不一致。
+    let automatic_bridges = points.bridges;
+    if (saved?.method && Array.isArray(saved.bridges) && saved.bridges.length) automatic_bridges = saved.bridges;
+    else if (Array.isArray(saved?.automatic_bridges) && saved.automatic_bridges.length) automatic_bridges = saved.automatic_bridges;
+    try { validateBridges(automatic_bridges, points.endpoints); } catch { automatic_bridges = points.bridges; }
     return {...input, ...result, bridges, preserve_bridges, auto_recovery, order, reversed, reference: saved?.reference || null, extra_endpoints: saved?.extra_endpoints || [],
-      endpoints: points.endpoints.map(e => ({point: e.point, corner: e.corner})), review: 'pending', automatic_bridges: points.bridges};
+      endpoints: points.endpoints.map(e => ({point: e.point, corner: e.corner})), review: 'pending', automatic_bridges};
   }
   const bridgeDraft = input => path.join(dir, 'bridges', `wenjin-${input.char.codePointAt(0).toString(16)}.json`);
   function bridgeRead(input) {
@@ -76,13 +82,14 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     if (record && record.hash !== input.hash) throw Error('字形来源已变化，请先备份旧草稿');
     const candidateFile = files(input.char, 'auto');
     const candidate = fs.existsSync(candidateFile) ? JSON.parse(fs.readFileSync(candidateFile, 'utf8')) : null;
-    if (candidate?.hash === input.hash && candidate.status !== 'failed' && (!record || candidate.method === 'median_guided_bridge' && 'recovery_from_draft' in candidate && candidate.recovery_from_draft === (record.updated_at || null))) return candidate;
+    // 过期候选（算法或来源已变）不代表当前默认切分，页面会先重建它；此时不作为编辑器的保存状态。
+    if (candidate?.hash === input.hash && candidate.status !== 'failed' && candidate.status !== 'stale' && candidate.source?.algorithm_hash === algorithmHash && (!record || candidate.method === 'median_guided_bridge' && 'recovery_from_draft' in candidate && candidate.recovery_from_draft === (record.updated_at || null))) return candidate;
     return record;
   }
   function bridgeWrite(input, s) {
     fs.mkdirSync(path.dirname(bridgeDraft(input)), {recursive: true});
     const p = bridgeDraft(input), temp = p + '.tmp';
-    fs.writeFileSync(temp, JSON.stringify({id: input.id, char: input.char, font: input.font, hash: input.hash, bridges: s.bridges, recover_junctions: s.recover_junctions, preserve_bridges: s.preserve_bridges, cap_precision: s.cap_precision, cut_style: s.cut_style, auto_recovery: s.auto_recovery, order: s.order, reversed: s.reversed, reference: s.reference, extra_endpoints: s.extra_endpoints || [], updated_at: new Date().toISOString()}, null, 2));
+    fs.writeFileSync(temp, JSON.stringify({id: input.id, char: input.char, font: input.font, hash: input.hash, bridges: s.bridges, automatic_bridges: s.automatic_bridges, recover_junctions: s.recover_junctions, preserve_bridges: s.preserve_bridges, cap_precision: s.cap_precision, cut_style: s.cut_style, auto_recovery: s.auto_recovery, order: s.order, reversed: s.reversed, reference: s.reference, extra_endpoints: s.extra_endpoints || [], updated_at: new Date().toISOString()}, null, 2));
     fs.renameSync(temp, p);
   }
   function logEdit(input, body, before, after) {
