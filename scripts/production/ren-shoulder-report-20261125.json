@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated_at": "2026-11-25T06:26:06.731Z",
+ "generated_at": "2026-11-25T14:55:38.139Z",
  "samples": "scripts/production/ren-shoulder-samples-20261125.json",
  "groups": {
   "human": {
@@ -4807,7 +4807,7 @@
     "sharp_fold": 1
    },
    "accepted_verdicts": {
-    "ok": 14,
+    "ok": 15,
     "sharp_fold": 7
    },
    "adopted": 7,
@@ -4816,7 +4816,7 @@
     "觿"
    ],
    "matches_accepted": {
-    "different": 13,
+    "different": 14,
     "same": 8
    },
    "rows": [
@@ -9486,6 +9486,36 @@
      "char": "鹳",
      "instances": 1,
      "strokes": 22,
+     "accepted": {
+      "decision": "automatic_pass",
+      "confirmed": false,
+      "checks": [
+       {
+        "kind": "隹",
+        "slot": 9,
+        "strokes": [
+         10,
+         11
+        ],
+        "seam": [
+         [
+          114.688,
+          246.784
+         ],
+         [
+          181.248,
+          353.28
+         ]
+        ],
+        "angles": {
+         "upper": 4.5978077702649935,
+         "lower": 4.864514437760379
+        },
+        "status": "ok",
+        "reason": "共边两端转折 4.6°／4.9°"
+       }
+      ]
+     },
      "generated": {
       "strokes": 22,
       "bridges": 34,
@@ -9543,7 +9573,14 @@
        }
       ],
       "reasons": []
-     }
+     },
+     "matches_accepted": [
+      {
+       "slot": 9,
+       "strokesEqual": false
+      }
+     ],
+     "accepted_sharp": []
     },
     {
      "char": "攫",
