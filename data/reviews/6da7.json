@@ -2,9 +2,26 @@
   "char": "涧",
   "revision": "047afa401150bb422a04cd12c11a7125b3af5642df49eb6bb1d6ddd9e7ff7996",
   "glyph_sha256": "6bf7a645ede2c9c519c097b13166a948519d0193a3b82a83f71c28c6b58d6a17",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T18:25:23.122Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 7",
+  "updated_at": "2026-11-24T18:03:19.056Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      7
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 7,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 37.75"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.056Z"
+  }
 }

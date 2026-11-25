@@ -2,9 +2,27 @@
   "char": "垣",
   "revision": "21127a1f2212107ae1b50024e57d39cb99708aededfb6f24ba2bfd1eb9fd1c9c",
   "glyph_sha256": "7b4f5c8ec10edd984ce394f6b413938c1837c58437f4e8b7bfd8fbc5f041c8e7",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:39:52.395Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3、5",
+  "updated_at": "2026-11-24T18:03:19.264Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      3,
+      5
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 5,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 100.00"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.264Z"
+  }
 }

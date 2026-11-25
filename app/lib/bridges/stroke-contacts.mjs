@@ -68,14 +68,17 @@ export function restoreHookContact(input,entry,state,locked){
  const polygons=paths.map(path=>tool.svg.getPolygonApproximation(path,4));
  for(const bridge of state.bridges){
   const [a,far]=[...bridge].sort((p,q)=>q[1]-p[1]);
-  if(a[1]-far[1]<54||Math.abs(a[0]-far[0])>(a[1]-far[1])*.45)continue;
+  // A previous split can end at the first corner below the contact.
+  // Compare with the local edge continuation, independent of glyph scale.
+  const drop=a[1]-far[1];
+  if(drop<=0||Math.abs(a[0]-far[0])>drop*.45)continue;
   for(const s of edges){
    if(s.control||!equal(s.start,a)&&!equal(s.end,a))continue;
    const origin=equal(s.start,a)?s.end:s.start,dx=a[0]-origin[0],dy=a[1]-origin[1];
    if(dx<16||Math.abs(dy)>dx*.35)continue;
    for(const b of vertices){
     const length=b[0]-a[0];
-    if(length<8||length>dx||length*2>a[1]-far[1]||Math.abs(b[1]-a[1]-length*dy/dx)>2)continue;
+    if(length<8||length>dx||length>drop||Math.abs(b[1]-a[1]-length*dy/dx)>2)continue;
     if(![.2,.5,.8].every(t=>polygons.filter(p=>tool.svg.polygonContainsPoint(p,a.map((v,k)=>v+t*(b[k]-v)))).length%2))continue;
     const cuts=[...state.bridges.filter(c=>c!==bridge),[a,b]];
     for(const i of slots){

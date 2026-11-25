@@ -2,9 +2,26 @@
   "char": "驭",
   "revision": "f404d04e0dc272cc3968b9801413f4efbc4cef47054f7590f235bdc6aaad979f",
   "glyph_sha256": "d010f611a1e4ca866bd16b933b543b5afa54b495d08ac75e602eaa1c291abba3",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:29:15.522Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1",
+  "updated_at": "2026-11-24T18:03:19.175Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      1
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 1,
+        "rule": "折笔尾部反向",
+        "detail": "拐点后反向行程 61"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.175Z"
+  }
 }

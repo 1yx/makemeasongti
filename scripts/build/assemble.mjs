@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {hasMisassignedCrossing} from '../../app/lib/bridges/crossing-ownership.mjs';
+import {judgeAcceptance} from '../../app/lib/bridges/acceptance-judgment.mjs';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));
@@ -22,7 +22,12 @@ for(const f of fs.readdirSync(reviewedDir)){
  const g=read(path.join('data/reviewed',f));
  const reviewPath=path.join('data/reviews',g.char.codePointAt(0).toString(16)+'.json');
  const review=fs.existsSync(path.join(root,reviewPath))?read(reviewPath):null;
- if(!review?.confirmed&&hasMisassignedCrossing(g,characters[g.char]?.sequence))continue;
+ // 只组装有效验收：决定为 reviewed_pass／automatic_pass、验收哈希与产物一致；未人工确认的自动产物再用共享判定重算交叉归属。
+ // 人工退回或历史复判改写为 needs_review 的产物文件保留作对照，但不发布。几何与日志证据不在此处补测。
+ if(!review||!['reviewed_pass','automatic_pass'].includes(review.decision))continue;
+ if(review.glyph_sha256!==crypto.createHash('sha256').update(JSON.stringify(g)).digest('hex'))continue;
+ const crossing=judgeAcceptance({char:g.char,glyph:g,sequence:characters[g.char]?.sequence??[]}).crossing;
+ if(!review.confirmed&&crossing)continue;
  accepted.set(g.char,g);
 }
 const lines={1:[],2:[],3:[]},missing={1:[],2:[],3:[]};

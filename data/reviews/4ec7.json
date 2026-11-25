@@ -2,9 +2,18 @@
   "char": "仇",
   "revision": "6e390fb59f80f4cb4581a26d7b989bf9b65bcca942c330ccc127531b7c76b54a",
   "glyph_sha256": "1f9138e729ae37f9437d259fff422a9f8aff09514fcbf8e0646fe0bef42e7aed",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-19T17:37:00.668Z"
+  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 11716（上限 8000）",
+  "updated_at": "2026-11-24T18:03:18.953Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:18.953Z"
+  }
 }

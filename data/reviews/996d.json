@@ -2,9 +2,20 @@
   "char": "饭",
   "revision": "1930fbe3c4de1731e6aef52f87f62bdae76d154fc43c0a9c11f7aef29afd7f53",
   "glyph_sha256": "c3c30ddc4a479f97a01522a997b250b4a393f2e1f09fe407cdb012e1d6599b94",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T17:55:26.054Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2；加粗中线未覆盖 29045（上限 8000）",
+  "updated_at": "2026-11-24T18:03:18.985Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      2
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:18.985Z"
+  }
 }

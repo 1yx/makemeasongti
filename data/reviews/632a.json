@@ -2,9 +2,20 @@
   "char": "挪",
   "revision": "32a610bac45f2c95b2ecc37c66f9a32d020c7f6a5bae664e1d00ca6556bfbb40",
   "glyph_sha256": "a673cdba30bbb9b04901465bf4a2ace095b8b1cce1c7b68593fa6f2b216d84f2",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:17:20.692Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 9；加粗中线未覆盖 9413（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.019Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      9
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.019Z"
+  }
 }

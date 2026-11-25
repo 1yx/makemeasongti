@@ -2,9 +2,27 @@
   "char": "淯",
   "revision": "60211146033db22e4af4b2927023e025048cff9ce97ec591f067206f0c93ef99",
   "glyph_sha256": "2c0a0750c7d0148d56d2a091bf0664293433979b79f28c78a434a1760fb9971c",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:28:53.056Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 5、8；加粗中线未覆盖 12626（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.501Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      5,
+      8
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 8,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 105.33"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.501Z"
+  }
 }

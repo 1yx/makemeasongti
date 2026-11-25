@@ -2,9 +2,33 @@
   "char": "璐",
   "revision": "06aa76e7b92edd146ecfaf068cedba5e5d2e981bffa69a6d4bcf50e8505002a5",
   "glyph_sha256": "e035b05b029cdc47195db36090bf595f94947f1100d23f8e2fa03545371e0971",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:35:36.774Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4、5、15；加粗中线未覆盖 14266（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.449Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      4,
+      5,
+      15
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 5,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 34.50"
+      },
+      {
+        "stroke": 15,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 85.00"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.449Z"
+  }
 }

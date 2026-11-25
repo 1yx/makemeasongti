@@ -2,9 +2,27 @@
   "char": "啪",
   "revision": "b09dd99675e68ae8a1cdc66ea7c3b085fab0a1fd927a9a7a001cc89132f953f9",
   "glyph_sha256": "2b435544d43553624297cca3f2c3e63effd4caefa1b1344781795a9f56b44348",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:40:57.154Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、8",
+  "updated_at": "2026-11-24T18:03:19.069Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      1,
+      8
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 8,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 215.00"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.069Z"
+  }
 }

@@ -2,9 +2,32 @@
   "char": "剐",
   "revision": "ada7538fba73ef0b3bc9532bb4f3eaba9fa8f7a1fd006447c39f74a4168a27ec",
   "glyph_sha256": "791a5d6f519fd9c41fcebbf37db8b00f63d30712043830755b9508d095cc4105",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:50:56.665Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、4",
+  "updated_at": "2026-11-24T18:03:19.283Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      1,
+      4
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 1,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 148.50"
+      },
+      {
+        "stroke": 4,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 48.67"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.283Z"
+  }
 }

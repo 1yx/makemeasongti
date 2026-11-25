@@ -1,8 +1,8 @@
 // 候选管理：referenceFor / entry / inputFor / accepted / saveAutomatic / stored / summary / checked。
 import fs from 'node:fs';
 import path from 'node:path';
-import {strokeReview} from '../lib/bridges/stroke-review.mjs';
 import {hasMisassignedCrossing} from '../lib/bridges/crossing-ownership.mjs';
+import {CRITERION_VERSION,judgeAcceptance,validateCoverage} from '../lib/bridges/acceptance-judgment.mjs';
 import {loadFonts, extractGlyph} from '../lib/font-extract.mjs';
 import {skeleton} from '../lib/production-core.mjs';
 import {hasLeftRen, leftRenTemplate, componentBridgeTemplate} from '../lib/bridges/left-ren-template.mjs';
@@ -45,8 +45,12 @@ export function createCandidates(ctx, {generate, canApprove}) {
     const review = read(files(c.char, 'reviews'));
     const glyph = read(path.join(dir, 'reviewed', c.char + '.json'));
     if (review?.glyph_sha256 && review.glyph_sha256 !== hash(JSON.stringify(c.glyph))) return null;
-    if (review?.decision === 'automatic_pass' && !review.confirmed &&
-        (c.reasons?.includes('stroke_playback_review') || hasMisassignedCrossing(c.glyph, catalog.characters[c.char]?.sequence))) return null;
+    if (review?.decision === 'automatic_pass' && !review.confirmed) {
+      // 当前判据版本的记录以写入时的共享判定为准；旧记录沿用读取时的播放告警与交叉检查，由历史复判按版本重新分类。
+      if (c.automatic_review?.criterion === CRITERION_VERSION) {
+        if (c.automatic_review.glyph_sha256 !== hash(JSON.stringify(c.glyph)) || c.automatic_review.requires_review || c.automatic_review.blocking.length) return null;
+      } else if (c.reasons?.includes('stroke_playback_review') || hasMisassignedCrossing(c.glyph, catalog.characters[c.char]?.sequence)) return null;
+    }
     return review && ['reviewed_pass', 'automatic_pass'].includes(review.decision) && glyph && JSON.stringify(glyph) === JSON.stringify(c.glyph) ? review : null;
   }
   function confirmedComponentSource(char) {
@@ -230,19 +234,22 @@ export function createCandidates(ctx, {generate, canApprove}) {
     return templates;
   }
   function applyReviewGate(c) {
-    const tau=c.geometry?.median_uncovered_px;
     if(!c.geometry)return;
-    if(tau!==undefined&&(!Number.isSafeInteger(tau)||tau<0||tau>c.geometry.ink_px))throw Error('加粗中线未覆盖面积无效');
-    const signal=tau===undefined?null:strokeReview(c.glyph,entry(c.char).sequence,referenceFor(c.char)?.medians,c.guide,tau);
-    c.automatic_review=signal;
-    c.reasons=c.reasons.filter(r=>r!=='stroke_playback_review');
-    if(!signal||signal.requires_review)c.reasons.push('stroke_playback_review');
+    validateCoverage(c.geometry);
+    let atoms=null;
+    try{atoms=skeleton(c.char,catalog.models);}catch{}
+    c.automatic_review=judgeAcceptance({char:c.char,glyph:c.glyph,sequence:entry(c.char).sequence,geometry:c.geometry,reasons:c.reasons,log:c.log,
+      reference:referenceFor(c.char)?.medians,guide:c.guide,revision:c.revision,atoms,shoulder_checks:c.shoulder_checks});
+    c.reasons=c.automatic_review.reasons;
     c.status=c.reasons.length?'needs_review':'machine_pass';
   }
   function saveAutomatic(c) {
     if (c.status !== 'machine_pass' || !canApprove(c) || accepted(c)) return;
     const previous = read(files(c.char, 'reviews'));
-    if (previous && ['needs_review', 'skipped', 'reviewed_pass'].includes(previous.decision)) return;
+    if (previous && ['needs_review', 'skipped', 'reviewed_pass'].includes(previous.decision)) {
+      // 历史复判写入的待修（rejudged、未经人工确认）在候选重新生成并通过当前判据后允许再次自动落盘；人工决定仍受保护。
+      if (!(previous.decision === 'needs_review' && previous.rejudged && previous.confirmed === false)) return;
+    }
     write(path.join(dir, 'reviewed', c.char + '.json'), c.glyph);
     write(files(c.char, 'reviews'), {char: c.char, revision: c.revision, glyph_sha256: hash(JSON.stringify(c.glyph)), decision: 'automatic_pass', confirmed: false, confirmed_warnings: [], reason: '自动检查完全通过', updated_at: new Date().toISOString()});
   }

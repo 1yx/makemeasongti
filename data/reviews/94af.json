@@ -2,9 +2,18 @@
   "char": "钯",
   "revision": "1dc71fb572ca0c6073406fc54a3333264af9f22aff3bf141ff854d3e7de2c2f9",
   "glyph_sha256": "eaab2d6f82504abcfebc15af53bc4da6980437053fe0bf74e6310b1eb9ee76c6",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:51:38.187Z"
+  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 13207（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.290Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.290Z"
+  }
 }

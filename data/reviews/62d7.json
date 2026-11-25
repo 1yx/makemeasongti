@@ -2,9 +2,18 @@
   "char": "拗",
   "revision": "44a5ffc59de76c31122daa4b201ec8067e61271530028c659ef6c5ef63f3894c",
   "glyph_sha256": "9214486e7e16adf02d4296ee37bf56ea55a3674cafe90130724e82d3dd3188f1",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T17:58:48.764Z"
+  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 16440（上限 8000）",
+  "updated_at": "2026-11-24T18:03:18.996Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:18.996Z"
+  }
 }

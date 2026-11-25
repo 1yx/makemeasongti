@@ -2,9 +2,26 @@
   "char": "沼",
   "revision": "d344a1a881b33b12841fd9d748dc5924c39a938b5730d2951cd14e3d9eb0e371",
   "glyph_sha256": "7e092803fe5d48b0392c2020618bb500c694bde470738208d17592e616fb1117",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:14:10.907Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 6",
+  "updated_at": "2026-11-24T18:03:19.009Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      6
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 6,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 83.25"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.009Z"
+  }
 }

@@ -2,9 +2,55 @@
   "char": "鄙",
   "revision": "396f1e046ea1bbf9f031d404a1719e3770a6fb97a3b505c375e5623e24f9d2b6",
   "glyph_sha256": "1433de302ddff830cf12ce3848339928665239d66483d5a3d9865d4b95cf6687",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:03:57.446Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、2、4、5、6、8、9、10、11、13；加粗中线未覆盖 8782（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.114Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      13
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 1,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 166.50"
+      },
+      {
+        "stroke": 5,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 226.00"
+      },
+      {
+        "stroke": 6,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 356.00"
+      },
+      {
+        "stroke": 8,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 115.00"
+      },
+      {
+        "stroke": 10,
+        "rule": "横画倾斜",
+        "detail": "主体段横向与纵向行程之比 50.00"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.114Z"
+  }
 }

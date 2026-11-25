@@ -2,9 +2,28 @@
   "char": "琼",
   "revision": "bce8150362110c99e5b405a8f8bd8f1c43c4fad24b3e4164a03c754a8dc9fa9c",
   "glyph_sha256": "1c17e69f187ce950382951b0bf8ca949ff2283f6f4a28cf319bd70d2f6ceae64",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:49:12.398Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4、7、8",
+  "updated_at": "2026-11-24T18:03:19.086Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      4,
+      7,
+      8
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 7,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 107.33"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.086Z"
+  }
 }

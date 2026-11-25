@@ -2,9 +2,32 @@
   "char": "贻",
   "revision": "f4b1d039c71109c0d31a27e2756a816414f349bf299ba088d5bec78ba8dab502",
   "glyph_sha256": "feb3853428b11a14d715e9d964d0c57550638f56ed94f128dfbdfba191ee5594",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T18:10:27.011Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、7",
+  "updated_at": "2026-11-24T18:03:19.025Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      1,
+      7
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 1,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 237.00"
+      },
+      {
+        "stroke": 7,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 69.75"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.025Z"
+  }
 }

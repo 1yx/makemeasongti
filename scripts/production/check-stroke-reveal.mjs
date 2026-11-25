@@ -7,7 +7,8 @@ const require=createRequire(new URL('../../app/web/package.json',import.meta.url
 const ts=require('typescript');
 const shared=fs.readFileSync(new URL('../../app/web/src/shared.ts',import.meta.url),'utf8');
 const source=ts.transpileModule(shared,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-const samples=[...'礼冯列次龄'].map(char=>JSON.parse(fs.readFileSync(
+// 礼冯列次龄为历史对照；议训论订为 2026-11-24 左右结构批次新生成的候选。
+const samples=[...'礼冯列次龄议训论订'].map(char=>JSON.parse(fs.readFileSync(
  new URL('../../data/auto/'+char.codePointAt(0).toString(16)+'.json',import.meta.url))));
 const browser=await chromium.launch();
 try{

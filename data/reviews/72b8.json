@@ -2,9 +2,26 @@
   "char": "犸",
   "revision": "9119a95dce307dd6aefaff01322910ed52fb6a10106b9c79d7707e1bee3c7a73",
   "glyph_sha256": "b37421a1a9fc7e99565643d01d5f45e987fe32257a06615dc3a8e1e053081ab7",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:30:05.367Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4",
+  "updated_at": "2026-11-24T18:03:19.183Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      4
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 4,
+        "rule": "折笔尾部反向",
+        "detail": "拐点后反向行程 66"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.183Z"
+  }
 }

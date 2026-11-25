@@ -8,6 +8,8 @@ import {createHash} from 'node:crypto';
 import {generate} from '../lib/production-core.mjs';
 import {endpointsFor} from '../lib/bridge-core.mjs';
 import {bridgeKey} from '../lib/bridges/shared.mjs';
+import {CRITERION_VERSION,judgeAcceptance} from '../lib/bridges/acceptance-judgment.mjs';
+import {skeleton} from '../lib/bridges/skeleton.mjs';
 async function freePort(){const probe=net.createServer();await new Promise((resolve,reject)=>{probe.once('error',reject);probe.listen(0,'127.0.0.1',resolve);});const port=probe.address().port;await new Promise(resolve=>probe.close(resolve));return port;}
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'songti-production-')),port=Number(process.env.PRODUCTION_TEST_PORT)||await freePort(),base='http://127.0.0.1:'+port;
 const child=spawn(process.execPath,['app/server/index.mjs'],{env:{...process.env,PORT:String(port),DATA_DIR:dir},stdio:['ignore','pipe','pipe']});
@@ -76,12 +78,33 @@ try{
  assert.equal((await call('/api/check',{...body,revision:'stale',metrics:{}})).status,400);
  assert.equal((await call('/api/check',{...body,metrics:{ink_px:-1,strokes:[]}})).status,400);
  const measured=JSON.parse(fs.readFileSync('data/auto/4e00.json')).geometry;
- assert.equal((await call('/api/check',{...body,metrics:{...measured,median_uncovered_px:undefined}})).value.status,'needs_review');
+ const insufficient=(await call('/api/check',{...body,metrics:{...measured,median_uncovered_px:undefined}})).value;
+ assert.equal(insufficient.status,'needs_review');
+ assert.equal(insufficient.automatic_review.verdict,'insufficient');
+ assert.deepEqual(insufficient.automatic_review.missing_evidence,['uncovered']);
+ assert.equal((await call('/api/character?char=一')).value.review,'pending','Evidence gaps never save an automatic approval');
  measured.median_uncovered_px=1491;
  assert.ok(measured,'First run the browser pilot to obtain real measurements');
  assert.equal((await call('/api/check',{...body,metrics:measured})).value.status,'machine_pass');
  assert.equal((await call('/api/character?char=一')).value.review,'automatic_pass');
  assert.ok(fs.existsSync(path.join(dir,'reviewed/一.json')),'Automatic checks must write the final glyph immediately');
+ // 共享判定：接口回读的判定与用同一输入直接计算的结果逐字段相同，并带判据版本、修订和产物哈希。
+ const judged=(await call('/api/character?char=一')).value.candidate;
+ assert.deepEqual(judged.automatic_review,judgeAcceptance({char:'一',glyph:judged.glyph,sequence:catalogData.characters['一'].sequence,geometry:judged.geometry,
+  reasons:judged.reasons,log:judged.log,reference:JSON.parse(fs.readFileSync('vendor/makemeahanzi-medians/一.json')).medians,guide:judged.guide,revision:judged.revision,atoms:skeleton('一',catalogData.models)}));
+ assert.equal(judged.automatic_review.criterion,CRITERION_VERSION);
+ assert.equal(judged.automatic_review.glyph_sha256,createHash('sha256').update(JSON.stringify(judged.glyph)).digest('hex'));
+ // 人工退回优先于自动落盘：退回后即使几何与判定全部通过也不写自动产物、不改人工记录。
+ const san=(await call('/api/generate',{char:'三'})).value;
+ assert.equal(san.glyph.strokes.length,3);
+ assert.equal((await call('/api/review',{char:'三',revision:san.revision,decision:'needs_review',confirmed:true,reason:'人工审查需修复'})).status,200);
+ const sanMetrics={...JSON.parse(fs.readFileSync('data/auto/4e09.json')).geometry,median_uncovered_px:500};
+ assert.equal((await call('/api/check',{char:'三',revision:san.revision,metrics:sanMetrics})).value.status,'machine_pass');
+ const sanAfter=(await call('/api/character?char=三')).value;
+ assert.equal(sanAfter.candidate.status,'machine_pass');
+ assert.equal(sanAfter.accepted,false);
+ assert.equal(sanAfter.review,'needs_review','A human rejection outranks a passing automatic check');
+ assert.ok(!fs.existsSync(path.join(dir,'reviewed','三.json')),'No automatic product after a human rejection');
  assert.equal((await call('/api/generate',{char:'一'})).value.accepted,true,'Accepted candidates skip generation');
  const frozenFile=path.join(dir,'auto/4e00.json'),frozen=JSON.parse(fs.readFileSync(frozenFile));frozen.source.algorithm_hash='old';fs.writeFileSync(frozenFile,JSON.stringify(frozen));
  assert.notEqual((await call('/api/character?char=一')).value.status,'stale','An accepted artifact stays accepted after algorithm changes');
@@ -174,7 +197,29 @@ try{
  const filled=(await call('/api/repair',{char:'人',revision:ren.revision,metrics:filledMetrics})).value;
  assert.equal(filled.status,'machine_pass');assert.equal(filled.geometry.missing_px,0);assert.notEqual(filled.revision,ren.revision);
  assert.deepEqual(filled.preserve_bridges,filled.bridges);
- assert.equal((await call('/api/generate',{char:'人'})).value.revision,filled.revision,'Regeneration retains the repaired boundaries and candidate version');
+ // 边缘修复后的判定同样带判据版本，并与用回读输入直接计算的结果逐字段相同。
+ const assertJudged=async char=>{
+  const candidate=(await call('/api/character?char='+char)).value.candidate;
+  assert.equal(candidate.automatic_review?.criterion,CRITERION_VERSION,char+' 判据版本');
+  assert.deepEqual(candidate.automatic_review,judgeAcceptance({char,glyph:candidate.glyph,sequence:catalogData.characters[char].sequence,geometry:candidate.geometry,
+   reasons:candidate.reasons,log:candidate.log,reference:JSON.parse(fs.readFileSync('vendor/makemeahanzi-medians/'+char+'.json')).medians,guide:candidate.guide,
+   revision:candidate.revision,atoms:skeleton(char,catalogData.models)}),char+' 回读判定');
+  return candidate;
+ };
+ const repairedJudged=await assertJudged('人');
+ assert.equal(repairedJudged.automatic_review.verdict,'machine_pass');
+ assert.equal(repairedJudged.automatic_review.blocking.length,0);
+ // 修补保存并刷新回读：落盘几何与提交的指标相同，笔序、方向与中线与修补前一致。
+ assert.deepEqual(repairedJudged.geometry,filled.geometry);
+ assert.deepEqual(repairedJudged.order,filled.order);
+ assert.deepEqual(repairedJudged.reversed,filled.reversed);
+ assert.deepEqual(repairedJudged.glyph.medians,filled.glyph.medians);
+ assert.deepEqual(filled.glyph.medians,ren.glyph.medians,'边缘修正不改中线');
+ assert.deepEqual(filled.order,ren.order);
+ assert.deepEqual(filled.reversed,ren.reversed);
+ const regenerated=(await call('/api/generate',{char:'人'})).value;
+ assert.equal(regenerated.revision,filled.revision,'Regeneration retains the repaired boundaries and candidate version');
+ assert.deepEqual(regenerated.automatic_review,filled.automatic_review,'Regeneration with previous geometry reproduces the same judgment');
  assert.equal((await call('/api/character?char=人')).value.review,'automatic_pass','A fully checked repair saves an automatic approval, never a human approval');
  await call('/api/generate',{char:'几'});
  const jiId='production-'+'几'.codePointAt(0).toString(16);
@@ -189,7 +234,10 @@ try{
  // A merge may ADD crossing bridges; log the returned result, never the request's unchanged bridges.
  await call('/api/generate',{char:'珌'});
  const biState=(await call('/api/state?id=production-73cc')).value;
- const biStart=await call('/api/edit',{id:biState.id,bridges:biState.automatic_bridges,auto_recovery:false});assert.equal(biStart.status,200);assert.equal(biStart.value.raw.length,11);
+ // 「恢复自动桥」现在等于生产默认切分（隔离目录里已有珌的候选时即为候选桥集）；下面演练合并时改用字体原生桥（11 区域）。
+ const biNative=endpointsFor(JSON.parse(fs.readFileSync('data/font-inputs/73cc.json'))).bridges;
+ if(fs.existsSync(path.join(dir,'auto/73cc.json')))assert.deepEqual([...biState.automatic_bridges].map(bridgeKey).sort(),[...JSON.parse(fs.readFileSync(path.join(dir,'auto/73cc.json'),'utf8')).bridges].map(bridgeKey).sort(),'自动桥集等于候选桥集');
+ const biStart=await call('/api/edit',{id:biState.id,bridges:biNative,auto_recovery:false});assert.equal(biStart.status,200);assert.equal(biStart.value.raw.length,11);
  const biMerge=await call('/api/edit',{id:biState.id,action:'merge',bridges:biStart.value.bridges,selected:[9,10],auto_recovery:false});assert.equal(biMerge.status,200);assert.equal(biMerge.value.raw.length,10);
  const mergeLog=editLogs('珌').at(-1);assert.equal(mergeLog.action,'merge');assert.equal(mergeLog.added.length,2);assert.equal(mergeLog.removed.length,0);assert.deepEqual(mergeLog.selected,[9,10]);
  assert.deepEqual(mergeLog.before.bridges,biStart.value.bridges);assert.deepEqual(mergeLog.after.bridges,biMerge.value.bridges);assert.equal(mergeLog.before.region_count,11);assert.equal(mergeLog.after.region_count,10);assert.equal(mergeLog.bridge_count,biMerge.value.bridges.length);

@@ -2,9 +2,20 @@
   "char": "隧",
   "revision": "17c62aff0fe6098dfb4e71c9cf9154dab539b6e62eb32c566cfe4d66eb727b4d",
   "glyph_sha256": "b2989af49a2a6fc6a06088a3a26a2acf4e483e866e4308e19c2fb60a1f0f6770",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:08:45.278Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2",
+  "updated_at": "2026-11-24T18:03:19.151Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      2
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.151Z"
+  }
 }

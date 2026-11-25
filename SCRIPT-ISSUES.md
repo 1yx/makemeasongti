@@ -220,3 +220,34 @@
 - **预期与实测**　预期：仅打印结果行。实测：多处 `console.log(undefined)` 类调用。
 - **修复验收条件**　上述脚本输出无 `undefined` 行，退出码与断言不变。
 - **主 Agent 回填**　**已修复并复验**。上游 assert 在抛出前打印可选消息，未传消息时产生空日志。仅在加载上游代码的 VM 中滤除单参数 undefined 的 console.error；异常继续抛出。对照 `pnpm run test:templates` 及冻结字核验日志，独立 undefined 行为 0。
+
+## 2026-11-25 首批 60 字复跑入口（harden-auto-pass-and-review-gsc-left-right 4.3／4.4）
+
+字表 `data/tmp/lr-batch60-20261125.txt`（冻结清单 `scripts/production/batch-20261125-60.json`），生产驱动 `node scripts/production/drive.mjs --retry --file data/tmp/lr-batch60-20261125.txt`（249s，0 failed），逐字回读 `node scripts/production/verify-batch.mjs --chars data/tmp/lr-batch60-20261125.txt`。复判改写的 536 条 needs_review（`scripts/production/rejudge-apply-20261125.jsonl`）在候选重新生成并通过当前判据后允许再次自动落盘。
+
+### B20261125-60 / 鹤龢矮献颙殊觐耧 / 横并入竖画：交叉归属错切（crossing_misassigned）
+
+- **状态与影响**　待主 Agent 修复。首批 60 字中 8 字被阻断（B 组「交叉归属」全组）。全部笔数正确、几何 ≤3/3，仅 `crossing_misassigned`（6 字伴随对应不确定或播放复核）。
+- **复现入口**　Git `f48a2dae` + 工作区（`app/lib/bridges/acceptance-judgment.mjs`、`stroke-geometry.mjs`、`candidates.mjs` 判定接线、未提交的 `stroke-contacts.mjs`）。候选 revision：鹤 701c14a4、龢 81deefad、矮 2650aecb、献 e9e2f7e8、颙 bb3d0597、殊 aba7eb9f、觐 52f8e6e1、耧 8b4c3665。`node scripts/inspect-char.mjs 鹤 龢 矮 献 颙 殊 觐 耧`，或 `curl 'http://127.0.0.1:4410/api/character?char=殊'`。
+- **预期与实测**　预期：横在交点两侧完整、竖连续，`misplacedCrossing` 不触发。实测（括号为横笔号×竖笔号）：鹤(10×9) 竖轮廓在交点处带横臂；龢(19×20)、矮(7×8)、献(1×2)、殊(6×8)、耧(9×10) 为 sharedCut，其中矮、献、殊、耧、颙(3×7) 的竖轮廓横向宽 270–511 单位（正常竖约 60），即竖画区域吞并了相邻长横，横在竖的边缘被截断；觐(4×10) 横轮廓从竖的左缘起、左臂缺失。4 字带同槽位模板（矮 雉→矢@0、殊 列→歹@0、颙 顶→页@1、耧 耕→耒@0、觐 舰→见@1），鹤、龢、献 无模板。
+- **已排查事项**　生产驱动已含 deep_recovery 的 `repairCrossing`／`nativeCrossingGrid` 重试，仍触发；这些字的 `transferBoundary` 与审查页「抹平合成差异」（`node scripts/production/smooth-boundary.mjs`）均无改善（差异不在边缘像素）。推测：竖区域吞并横段属于切分桥缺失（交叉处四条桥只补了两条或配对错位），需在 `crossing-group`／`grid-template.repairCrossing` 中按「竖轮廓宽度 ≫ 竖中线宽度」定位并重建四桥。
+- **修复验收条件**　8 字 `crossing_misassigned` 消失、几何 ≤3/3、笔数正确；`什`（反例）、`十`、辉、飙、朔、衄 的交叉回归不变；同模板来源字（雉、列、顶、耕、舰）的已验收结果不受影响。
+- **主 Agent 回填**　（待填）
+
+### B20261125-60 / 勃 / 右力碎片与溢出（fragmented_strokes、composite_difference）
+
+- **状态与影响**　待主 Agent 修复。1 字被阻断：第 5、6 笔碎片，缺失 2／溢出 5，采用 劝→力@1 模板，可疑笔 5。
+- **复现入口**　revision 905693dd；`node scripts/production/inspect-char.mjs 勃`；`node scripts/production/smooth-boundary.mjs 勃` 报「算法未改动」。
+- **预期与实测**　预期：右力两笔完整（对照：勃 的右力曾作为迁移样本人工复查通过）。实测：碎片段属第 5、6 笔（左孛的横折与竖钩一带），边缘修正无法在 ≤64 像素预算内消除。
+- **已排查事项**　drive 深度重试与抹平均无改善；未改代码。
+- **修复验收条件**　勃 无碎片、≤3/3；勒、勤、幼 的右力回归不变。
+- **主 Agent 回填**　（待填）
+
+### B20261125-60 / 叇 / 人工草稿 22 区域对 15 笔（非脚本缺陷，交人工）
+
+- **状态与影响**　`data/bridges/wenjin-53c7.json` 为 2026-11-22 保存的人工草稿（18 条桥、22 区域、auto_recovery），`saved_bridges` 生成 22/15 笔，缺失 7／溢出 3。属用户手修未完成，保留草稿，列入人工操作表。
+- **复现入口**　`http://localhost:5174/#/review?char=叇`。
+
+### 知悉项 / 审查页「抹平合成差异」脚本版会生成草稿
+
+- `scripts/production/smooth-boundary.mjs` 与页面按钮同流程，成功的 10 字（颎欺歃规雄鸸攻羚翈孜）在 `data/bridges/` 生成 `pixel_boundary_correction`（孜 为 `preserve_native_cuts`）草稿：候选随之固定为 `saved_bridges`，在草稿删除前不再接受来源模板更新。其中 欺、规、雄、鸸 自动验收，其余 6 字进入播放复核。主 Agent 若希望纯像素修正不生成草稿，可让页面与脚本改走 `automaticBoundary` 路径（需放宽「当前候选没有部件迁移来源」的限制）。

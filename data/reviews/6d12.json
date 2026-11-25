@@ -2,9 +2,20 @@
   "char": "洒",
   "revision": "a8dbb1940a5b38fe04e8d37db19acc955702153e37934c054622b89a884dacb5",
   "glyph_sha256": "0557bc6fafc294e357db26101b308b9997602c8c45195cdc2cd4bc8dbd74c175",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:23:33.180Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 5；加粗中线未覆盖 13363（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.032Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      5
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.032Z"
+  }
 }

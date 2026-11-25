@@ -2,9 +2,27 @@
   "char": "腰",
   "revision": "e87ea950541a65124de0a620af289ef90ddc80e2a7a9b9307b27736ca6b5bfbb",
   "glyph_sha256": "394bd047408cf8d1970409074bf988d921d84b208a555b75be3b472eb389591c",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:06:47.324Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 6、7；加粗中线未覆盖 9099（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.124Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      6,
+      7
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 6,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 98.25"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.124Z"
+  }
 }

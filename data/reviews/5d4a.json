@@ -2,9 +2,21 @@
   "char": "嵊",
   "revision": "8f03adecd4b33e59db54e0d7e0124128f2f2c0475052d67b352b4f10387f55b2",
   "glyph_sha256": "535e0d20c80b9904893b508d3117f126578557bf10d9fd79c597531677bb8772",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T10:58:26.936Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 6、7；加粗中线未覆盖 26596（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.395Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      6,
+      7
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.395Z"
+  }
 }

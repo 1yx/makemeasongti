@@ -8,7 +8,7 @@ interface Candidate {
   char: string; status: string; reasons: string[]; method?: string; error?: string;
   expected_count: number; glyph: {char: string; strokes: string[]; medians: (number[][] | null)[]};
   deep_recovery?: boolean; raster_verify_tails?: boolean; raw?: string[]; bridges: any[]; order: number[]; reversed: boolean[]; path: string; revision: string;
-  automatic_review?: {uncovered:number;limit:number;suspect_strokes:number[];requires_review:boolean}; geometry?: any; reference?: any; accepted?: boolean; skipped?: string;
+  automatic_review?: {criterion?:string;revision?:string|null;glyph_sha256?:string;uncovered:number|null;limit:number|null;suspect_strokes:number[];stroke_checks?:{stroke:number;rule:string;detail:string}[];crossing?:{horizontal:number;vertical:number}|null;blocking:string[];missing_evidence:string[];requires_review:boolean;verdict:string}; geometry?: any; reference?: any; accepted?: boolean; skipped?: string;
 }
 
 export default function ReviewPage({initialChar, initialParams}: {initialChar?: string; initialParams: URLSearchParams}) {
@@ -284,7 +284,9 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     const gate=candidate.automatic_review;
     if(gate?.requires_review){
       const notes=[];
-      if(gate.uncovered>gate.limit)notes.push(`加粗中线未覆盖 ${gate.uncovered} 像素（上限 ${gate.limit}）`);
+      if(gate.uncovered!=null&&gate.limit!=null&&gate.uncovered>gate.limit)notes.push(`加粗中线未覆盖 ${gate.uncovered} 像素（上限 ${gate.limit}）`);
+      if(gate.crossing)notes.push(`第 ${gate.crossing.horizontal}、${gate.crossing.vertical} 笔横竖交叉归属待核`);
+      if(gate.missing_evidence?.length)notes.push(`判定证据不足：${gate.missing_evidence.join('、')}`);
       if(gate.suspect_strokes.length)notes.push(`请复看第 ${gate.suspect_strokes.join('、')} 笔的归属与运笔`);
       return notes.join('；')+'。';
     }

@@ -2,9 +2,27 @@
   "char": "玛",
   "revision": "9ddfc6bcb787b7eebf74cde7e7e452be8138e6d4cc6b664ba1ff3dea782631ee",
   "glyph_sha256": "64e33890a8cb8a4ea5ed21e5197180fb61081e824b6f798025811b22da1b06d0",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T17:51:33.613Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4、5；加粗中线未覆盖 8091（上限 8000）",
+  "updated_at": "2026-11-24T18:03:18.970Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      4,
+      5
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 5,
+        "rule": "折笔尾部反向",
+        "detail": "拐点后反向行程 69"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:18.970Z"
+  }
 }

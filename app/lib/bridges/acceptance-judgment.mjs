@@ -1,0 +1,80 @@
+// 自动验收的共享只读判定。新候选（applyReviewGate）、旧记录读取（accepted）和历史复判
+// 都把同一组输入交给这里，输出判据版本、候选修订、产物哈希、阻断原因、可疑笔号和缺测项。
+// 1024 栅格几何仍是前置条件；没有几何或加粗中线覆盖面积时只能给出「证据不足」。
+import crypto from 'node:crypto';
+import {strokeReview} from './stroke-review.mjs';
+import {misplacedCrossing} from './crossing-ownership.mjs';
+import {strokeGeometryReview} from './stroke-geometry.mjs';
+
+export const CRITERION_VERSION='2026-11-25.3';
+// 阻断原因存在时不能自动放行，也不能由人工直接验收。
+// 接缝：撇竖共边尖折或适用接缝证据不足时阻断；歧义只提示复看。
+export const BLOCKING=['stroke_count_mismatch','medians_incomplete','extraction_error','composite_difference','empty_strokes','fragmented_strokes','median_points_outside','crossing_misassigned','shoulder_sharp_fold','shoulder_insufficient'];
+// 软性原因只要求人工播放确认。
+export const SOFT=['uncertain_stroke_correspondence','stroke_playback_review'];
+export const GEOMETRY_FLAGS=['composite_difference','empty_strokes','fragmented_strokes','median_points_outside'];
+
+const sha256=value=>crypto.createHash('sha256').update(value).digest('hex');
+
+export function judgeAcceptance({char,glyph,sequence,geometry=null,reasons=[],log=null,reference=null,guide=null,uncovered,revision=null,atoms=null,shoulder_checks=null}){
+ if(!glyph||!Array.isArray(glyph.strokes)||!Array.isArray(glyph.medians)||!Array.isArray(sequence))throw Error('判定输入不完整');
+ const blocking=new Set(),carried=new Set();
+ // 几何、交叉、笔数和提取错误由当前输入重新计算；其余生成阶段的原因随候选携带并视为阻断。
+ const recomputed=[...GEOMETRY_FLAGS,'crossing_misassigned','stroke_count_mismatch','extraction_error'];
+ for(const reason of reasons){
+  if(recomputed.includes(reason)||reason==='stroke_playback_review')continue;
+  if(reason==='uncertain_stroke_correspondence')carried.add(reason);
+  else blocking.add(reason);
+ }
+ if(glyph.strokes.length!==sequence.length||glyph.medians.length!==sequence.length)blocking.add('stroke_count_mismatch');
+ else if(glyph.medians.some(m=>!Array.isArray(m)||m.length<2))blocking.add('medians_incomplete');
+ const missing=[];
+ if(!log)missing.push('log');
+ else if(log.some(e=>e.cls==='error'))blocking.add('extraction_error');
+ if(!geometry)missing.push('geometry');
+ else{
+  if(geometry.missing_px>3||geometry.overflow_px>3)blocking.add('composite_difference');
+  if(geometry.empty_strokes?.length)blocking.add('empty_strokes');
+  if(geometry.fragmented_strokes?.length)blocking.add('fragmented_strokes');
+  if(geometry.strokes?.some(s=>s.median_points_outside>0))blocking.add('median_points_outside');
+ }
+ const hit=misplacedCrossing(glyph,sequence);
+ if(hit)blocking.add('crossing_misassigned');
+ const crossing=hit?{horizontal:hit.horizontal+1,vertical:hit.vertical+1}:null;
+ // 单人旁撇竖接缝：最终候选的逐处判定（补像素前的原生区域上测得）。尖折与证据不足阻断并给出两笔笔号，歧义进入复看。
+ const shoulder=[];
+ for(const check of shoulder_checks??[]){
+  const strokes=(check.strokes??[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=sequence.length);
+  if(check.status==='sharp_fold'){blocking.add('shoulder_sharp_fold');shoulder.push({strokes,rule:'撇竖接缝尖折',detail:check.reason});}
+  else if(check.status==='insufficient'){blocking.add('shoulder_insufficient');shoulder.push({strokes,rule:'撇竖接缝证据不足',detail:check.reason});}
+  else if(check.status==='ambiguous')shoulder.push({strokes,rule:'撇竖接缝歧义',detail:check.reason,suspect:true});
+ }
+ const tau=uncovered??geometry?.median_uncovered_px;
+ if(!Number.isSafeInteger(tau))missing.push('uncovered');
+ const signal=strokeReview(glyph,sequence,reference,guide,tau);
+ if(!signal){
+  if(Number.isSafeInteger(tau)&&!blocking.has('stroke_count_mismatch'))missing.push('reference_or_guide');
+ }
+ const suspect=signal?.suspect_strokes??[];
+ const limit=signal?.limit??null;
+ // 按笔名的中线形状与重复部件检查：命中笔号并入可疑笔，规则与度量单独记录。
+ const geometryReview=strokeGeometryReview(glyph,sequence,{atoms});
+ const stroke_checks=[...geometryReview.hits,...shoulder.flatMap(({strokes,rule,detail})=>strokes.map(stroke=>({stroke,rule,detail})))];
+ for(const {stroke} of stroke_checks)if(!suspect.includes(stroke))suspect.push(stroke);
+ for(const {strokes} of shoulder)for(const stroke of strokes)if(!suspect.includes(stroke))suspect.push(stroke);
+ suspect.sort((a,b)=>a-b);
+ const exceeds=Number.isSafeInteger(tau)&&Number.isSafeInteger(limit)&&tau>limit;
+ const requires_review=suspect.length>0||exceeds||missing.length>0;
+ const soft=[...carried];
+ if(requires_review&&!soft.includes('stroke_playback_review'))soft.push('stroke_playback_review');
+ const verdict=blocking.size?'needs_review':missing.length?'insufficient':requires_review?'needs_review':'machine_pass';
+ return {criterion:CRITERION_VERSION,char,revision,glyph_sha256:sha256(JSON.stringify(glyph)),
+  blocking:[...BLOCKING.filter(r=>blocking.has(r)),...[...blocking].filter(r=>!BLOCKING.includes(r))],soft,suspect_strokes:suspect,stroke_checks,shoulder_checks:shoulder_checks??[],crossing,uncovered:Number.isSafeInteger(tau)?tau:null,limit,
+  missing_evidence:missing,requires_review,verdict,reasons:[...BLOCKING.filter(r=>blocking.has(r)),...[...blocking].filter(r=>!BLOCKING.includes(r)),...soft]};
+}
+
+// 写入候选时的合法性校验：加粗中线覆盖面积若存在必须是 ink 以内的整数。
+export function validateCoverage(geometry){
+ const tau=geometry?.median_uncovered_px;
+ if(tau!==undefined&&(!Number.isSafeInteger(tau)||tau<0||tau>geometry.ink_px))throw Error('加粗中线未覆盖面积无效');
+}

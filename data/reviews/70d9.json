@@ -2,9 +2,28 @@
   "char": "烙",
   "revision": "66e87ad80b2dbfebc55f8b64d6722600b5f224c0415ff831405524272318c6f8",
   "glyph_sha256": "62d1897638c3afdfd8c0c5533265d9579b57b8c5c4295d0d698702184677b773",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:34:35.220Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 8、9、10；加粗中线未覆盖 16993（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.052Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      8,
+      9,
+      10
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 9,
+        "rule": "折笔尾部反向",
+        "detail": "拐点后反向行程 357"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.052Z"
+  }
 }

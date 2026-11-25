@@ -2,9 +2,18 @@
   "char": "骁",
   "revision": "85f1e923cfb360d9a933aaa19ec7f8b6e50e4dc2552b4d8d3f83c90a71828f01",
   "glyph_sha256": "6f3f8f99bf5661090f9f5f90a872e37dadaa6df0f63760d9132a800dd8175cf6",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:47:34.746Z"
+  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 9716（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.313Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.313Z"
+  }
 }

@@ -2,9 +2,18 @@
   "char": "钞",
   "revision": "823297fe87fae9375a7f03cbb15a735fe085163f7a01585a056941a9d3c700ec",
   "glyph_sha256": "e324b9ad6054681d6b6ad5250946b57a9103ae21f5a873b9f32b487c6aad435d",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:20:33.132Z"
+  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 9870（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.026Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.026Z"
+  }
 }

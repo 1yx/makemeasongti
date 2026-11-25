@@ -2,9 +2,26 @@
   "char": "殿",
   "revision": "be903adeb21b43ff565772a76e7e64b92fe9c71a44c42b100f658b21198d55af",
   "glyph_sha256": "efd6bc2d7f76f6d6fda0d7f3ff4de767e198e4bd3aed9aabccf2b4d04f1b33c1",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-24T09:21:22.124Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2",
+  "updated_at": "2026-11-24T18:03:19.138Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      2
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 2,
+        "rule": "横画倾斜",
+        "detail": "主体段横向与纵向行程之比 117.00"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.138Z"
+  }
 }

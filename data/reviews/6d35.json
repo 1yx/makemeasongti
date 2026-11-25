@@ -2,9 +2,26 @@
   "char": "洵",
   "revision": "34ce4b4dd6673564347c92e34130738cca3f5589587982991bfbbb4ec2f75fc2",
   "glyph_sha256": "0fb358c3adfcc9ad9a55d3bf2649964978ecb8e53795cb6e6c82ed6192a69512",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:46:16.606Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 6",
+  "updated_at": "2026-11-24T18:03:19.305Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      6
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 6,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 66.00"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.305Z"
+  }
 }

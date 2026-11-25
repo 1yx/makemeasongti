@@ -2,9 +2,26 @@
   "char": "缘",
   "revision": "bde780072db4a9d8f3fd7677e3d3aafb419c14110f621a3e87ee3726272078f3",
   "glyph_sha256": "f5c6c85e10ab1e4592b9b938ec731718ceb271b068c4b86a0e1743d1e68a8ad2",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-24T09:12:51.205Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 5",
+  "updated_at": "2026-11-24T18:03:19.107Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      5
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 5,
+        "rule": "折笔尾部反向",
+        "detail": "拐点后反向行程 289"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.107Z"
+  }
 }

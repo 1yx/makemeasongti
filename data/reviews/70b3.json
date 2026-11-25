@@ -2,9 +2,27 @@
   "char": "炳",
   "revision": "d49a5be549e441bfcd94c43987096617118e0d8245f86146bbb5982ce64ef1a2",
   "glyph_sha256": "ed14c1c20f5f2a60b2059b61765807d0f1ed831a3005d2fb4e3ab8ec3df43b4d",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:45:52.066Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 6、8；加粗中线未覆盖 11654（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.303Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      6,
+      8
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 6,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 51.67"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.303Z"
+  }
 }

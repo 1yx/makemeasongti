@@ -2,9 +2,26 @@
   "char": "煊",
   "revision": "5cbba6cc216d53fcb3666758a4156b45ce4c8f4bd5dcf7474d1916e6afb5a720",
   "glyph_sha256": "df04fbd754658a5761ce34e4c9a59662ada66ff0e18a2e765fee1aa3c93ac27f",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:33:25.196Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 9",
+  "updated_at": "2026-11-24T18:03:19.400Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      9
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 9,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 302.00"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.400Z"
+  }
 }

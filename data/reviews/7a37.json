@@ -2,9 +2,26 @@
   "char": "稷",
   "revision": "801d3d3cbc110aea54f9d2b799f7c85287b90e2833a6ec36a760d8f0c2b36874",
   "glyph_sha256": "31712e65131aa3352f80054934f873283c348686ad97c24d4498c08e5de08128",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-24T11:06:17.960Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 7",
+  "updated_at": "2026-11-24T18:03:19.435Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      7
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 7,
+        "rule": "折笔尾部反向",
+        "detail": "拐点后反向行程 389"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.435Z"
+  }
 }

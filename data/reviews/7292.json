@@ -2,9 +2,41 @@
   "char": "犒",
   "revision": "a27281117f2450b42332a72d5e511f148036d036e10dca3c49abbf439114fe6c",
   "glyph_sha256": "3a86b9721332a9341a54e625ab2ee9e464b49d954dd4458d294b0813286a843d",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:10:00.827Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 7、8、10、11、12、13",
+  "updated_at": "2026-11-24T18:03:19.420Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      7,
+      8,
+      10,
+      11,
+      12,
+      13
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 7,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 281.00"
+      },
+      {
+        "stroke": 10,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 145.00"
+      },
+      {
+        "stroke": 12,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 176.00"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.420Z"
+  }
 }

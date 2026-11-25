@@ -2,9 +2,32 @@
   "char": "矿",
   "revision": "b8a8bd5c70c45f1ea3e6b7a2c75571d2b5df6afdb6cc7fe727d36896ffb15623",
   "glyph_sha256": "9a98662ca3ad531fe9505593d6037111be594ee8a83fb2bd76059585dae60b05",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T17:59:57.397Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3、5",
+  "updated_at": "2026-11-24T18:03:18.996Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      3,
+      5
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 3,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 151.00"
+      },
+      {
+        "stroke": 5,
+        "rule": "横画倾斜",
+        "detail": "主体段横向与纵向行程之比 331.00"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:18.996Z"
+  }
 }

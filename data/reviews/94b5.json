@@ -2,9 +2,26 @@
   "char": "钵",
   "revision": "42b618f11920bb0eb9dc4b7f6d5e0a471212c0c336e7825e25c2ecbbac664f02",
   "glyph_sha256": "71b0f989e5f123af01362620e529604073862104c6556c76fd7d1f8d4d65ff9e",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-24T10:03:39.206Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 6",
+  "updated_at": "2026-11-24T18:03:19.333Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      6
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 6,
+        "rule": "横画倾斜",
+        "detail": "主体段横向与纵向行程之比 5.30"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.333Z"
+  }
 }

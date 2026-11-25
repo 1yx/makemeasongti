@@ -2,9 +2,20 @@
   "char": "盼",
   "revision": "4983d7d78cdc0d2fa889babb6b430fc1be97d22dfdd679283f5bd09f21292e21",
   "glyph_sha256": "5d8809f72169ac3685b3968c84c4e72c3cc08d3aeed3d58232ad31de0d80f5ea",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T18:09:32.905Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1",
+  "updated_at": "2026-11-24T18:03:19.022Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      1
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.022Z"
+  }
 }

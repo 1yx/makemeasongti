@@ -2,9 +2,26 @@
   "char": "骗",
   "revision": "a8b209da2dd496dd0d0028a7e7c3b39831275403161472a3778c300f0f114a46",
   "glyph_sha256": "5b4b37755402f05118af697f7fda239017deecbebbf9a51fc9213c911a0a0d30",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-24T09:12:39.242Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1",
+  "updated_at": "2026-11-24T18:03:19.106Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      1
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 1,
+        "rule": "折笔尾部反向",
+        "detail": "拐点后反向行程 62"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.106Z"
+  }
 }

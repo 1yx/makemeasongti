@@ -2,9 +2,20 @@
   "char": "饺",
   "revision": "d7b9122eb8e9476a0fd23991ebe90f526996522f57e4b5b68fa3af0846fbca83",
   "glyph_sha256": "d43a3c2cda123172c28deb057b9ff08a9a735b3b575dbaf15846c8b32813d886",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T18:12:46.684Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2；加粗中线未覆盖 17389（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.031Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      2
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.031Z"
+  }
 }

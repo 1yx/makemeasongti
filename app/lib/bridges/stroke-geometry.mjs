@@ -1,0 +1,108 @@
+// 逐笔几何复核：按笔名检查中线自身的形状，并核对左右重复部件各占自己的笔序槽位。
+// 只读、可定位：每条命中给出一基笔号、规则名和度量值。参考楷体与目标宋体的合法差异不在这里判定。
+import {bounds,resample,fit,distance} from './shared.mjs';
+
+// 横折下行后允许向左回勾的宽度；宋体收笔的回勾约 20–40。
+export const FOLD_TAIL_LIMIT=60;
+
+// 主体段（不短于最长段四分之一）的横纵行程之比上限。宋体短横可斜到接近 45°，竖的主体一般不超过 45°；
+// 横折、竖撇等折笔的中线并进相邻笔画后会明显超过这个比例。
+export const SLOPE_LIMIT={横:1,竖:2,竖钩:2};
+
+// 折笔的拐点：横折取「离起点的横向距离 + 离终点的纵向距离」最大的点，竖折对调两轴。
+const turnIndex=(points,feature)=>{
+ const [h,v]=feature==='竖折'?[1,0]:[0,1];
+ let best=0;
+ for(let k=1;k<points.length-1;k++){
+  const score=Math.abs(points[k][h]-points[0][h])+Math.abs(points[k][v]-points.at(-1)[v]);
+  if(score>Math.abs(points[best][h]-points[0][h])+Math.abs(points[best][v]-points.at(-1)[v]))best=k;
+ }
+ return best;
+};
+const ratio=(a,b,axis)=>Math.abs(b[1-axis]-a[1-axis])/Math.max(1,Math.abs(b[axis]-a[axis]));
+const seg=(a,b)=>({len:Math.hypot(b[0]-a[0],b[1]-a[1]),cross:Math.abs(feature=>0)});
+// 起笔衬线区域：宋体竖、横的入笔是一段约 60 单位的斜切，累计不超过此长度时不参与主体判定。
+export const ENTRY_LIMIT=70;
+// 主体段：起笔区域之后、长度不短于最长段四分之一的线段。收笔的短段也不参与判定。
+const bodySegments=(points,until=points.length-1)=>{
+ const all=[];
+ for(let k=0;k<until;k++)all.push({k,len:Math.hypot(points[k+1][0]-points[k][0],points[k+1][1]-points[k][1]),dx:points[k+1][0]-points[k][0],dy:points[k+1][1]-points[k][1]});
+ const longest=Math.max(...all.map(s=>s.len),1);
+ let start=0,cumulative=0;
+ while(start<all.length&&cumulative+all[start].len<=ENTRY_LIMIT){cumulative+=all[start].len;start++;}
+ return all.slice(start).filter(s=>s.len>=longest/4);
+};
+// 竖钩的钩从最低点开始，主体只取到最低点。
+const lowest=points=>points.reduce((best,p,k)=>p[1]<points[best][1]?k:best,0);
+const meanDistance=(line,points)=>{
+ const a=resample(line),b=resample(fit(points,bounds(points),bounds(line)));
+ return a.length===b.length?a.reduce((sum,p,k)=>sum+distance(p,b[k]),0)/a.length:Infinity;
+};
+
+export function medianShapeChecks(glyph,sequence){
+ const hits=[];
+ for(const [i,[feature]] of sequence.entries()){
+  const m=glyph.medians?.[i];
+  if(!m||m.length<3)continue;
+  if(feature==='横'||feature==='竖'||feature==='竖钩'){
+   const until=feature==='竖钩'?lowest(m):m.length-1;
+   const cross=feature==='横'?'dy':'dx',along=feature==='横'?'dx':'dy';
+   const worst=bodySegments(m,until).map(s=>({s,r:Math.abs(s[cross])/Math.max(1,Math.abs(s[along]))})).sort((a,b)=>b.r-a.r)[0];
+   if(worst&&worst.r>SLOPE_LIMIT[feature])hits.push({stroke:i+1,rule:feature==='横'?'横画倾斜':'竖画倾斜',detail:`主体段横向与纵向行程之比 ${worst.r.toFixed(2)}`});
+  }else if(feature==='横折'||feature==='竖折'){
+   const turn=turnIndex(m,feature),axis=feature==='竖折'?1:0,sign=feature==='竖折'?-1:1;
+   let back=0;
+   for(let k=turn+1;k<m.length;k++)back=Math.max(back,sign*(m[turn][axis]-m[k][axis]));
+   if(back>FOLD_TAIL_LIMIT)hits.push({stroke:i+1,rule:'折笔尾部反向',detail:`拐点后反向行程 ${Math.round(back)}`});
+  }
+ }
+ return hits;
+}
+
+// 骨架路径是数组：[「字[槽位]」, 子部件, …]。左右槽位去掉槽位后逐项相同，才算重复部件。
+export function repeatedOperandAtoms(atoms){
+ const first=atoms?.[0]?.path;
+ if(!Array.isArray(first))return null;
+ const root=String(first[0]).replace(/\[\d\]$/,'');
+ const inSlot=slot=>atoms.flatMap((a,i)=>Array.isArray(a.path)&&String(a.path[0])===`${root}[${slot}]`?[i]:[]);
+ const slots=[inSlot(0),inSlot(1)];
+ if(!slots[0].length||!slots[1].length||slots[0].length!==slots[1].length)return null;
+ const suffix=i=>atoms[i].path.slice(1).join(',');
+ if(!slots[0].every((a,k)=>suffix(a)===suffix(slots[1][k])&&atoms[a].feature===atoms[slots[1][k]].feature))return null;
+ return slots;
+}
+// 重复部件两处同名笔画按各自中线包围盒对齐后的平均距离上限。
+export const REPEAT_SHAPE_LIMIT=100;
+
+// 左右两个操作数相同时，按笔名逐笔配对；右侧笔画按包围盒对齐到左侧后比较形状。
+// 任一侧缺中线或点数不同则只记录，不做形状判定。
+export function repeatComponentChecks(glyph,sequence,atoms,slots=repeatedOperandAtoms(atoms)){
+ const hits=[];
+ if(!slots)return hits;
+ const medians=slots.map(s=>s.flatMap(i=>glyph.medians?.[i]??[]));
+ if(medians.some(m=>!m.length))return hits;
+ const left=bounds(medians[0]),right=bounds(medians[1]);
+ // 左部部件的捺在宋体里写作点，骨架虽标为捺，两处形状本就不同，不比较。
+ slots[0].forEach((a,k)=>{
+  const b=slots[1][k],p=glyph.medians?.[a],q=glyph.medians?.[b];
+  if(atoms[a].feature==="捺")return;
+  if(!p||!q||p.length<2||q.length<2)return;
+  const u=resample(p),v=resample(fit(q,right,left));
+  if(u.length!==v.length){hits.push({stroke:b+1,rule:'重复部件形状不一致',detail:`与第 ${a+1} 笔点数不同`});return;}
+  const mean=u.reduce((sum,point,j)=>sum+distance(point,v[j]),0)/u.length;
+  if(mean>REPEAT_SHAPE_LIMIT){
+   const own=[a,b].map(i=>({i,d:meanDistance(glyph.medians[i],atoms[i].points)})).sort((x,y)=>y.d-x.d)[0];
+   hits.push({stroke:own.i+1,rule:'重复部件形状不一致',detail:`左右${atoms[a].feature}对齐后平均距离 ${Math.round(mean)}，第 ${own.i+1} 笔偏离骨架更多`});
+  }
+ });
+ return hits;
+}
+
+export function strokeGeometryReview(glyph,sequence,{atoms=null}={}){
+ if(!glyph?.medians||!Array.isArray(sequence))return {hits:[],missing:[]};
+ const hits=medianShapeChecks(glyph,sequence);
+ if(!atoms?.length)return {hits,missing:['skeleton']};
+ const slots=repeatedOperandAtoms(atoms);
+ if(!slots)return {hits,missing:[]};
+ return {hits:[...hits,...repeatComponentChecks(glyph,sequence,atoms,slots)],missing:[]};
+}

@@ -2,9 +2,30 @@
   "char": "鸻",
   "revision": "3225752fa1f1f87591b6a315b0c9a1a8cad7240c28a06eab03da5ab8ff57ae5f",
   "glyph_sha256": "cb4f6232a117ccbba395792830fc0f94af952b31dc5c0120c6b4c46ba38871fe",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:07:24.182Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2、5、6、7、8；加粗中线未覆盖 13943（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.359Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      2,
+      5,
+      6,
+      7,
+      8
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 6,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 65.00"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.359Z"
+  }
 }

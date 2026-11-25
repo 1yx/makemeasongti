@@ -2,9 +2,32 @@
   "char": "踢",
   "revision": "7e982a3b0406275ca3ad3c54a80d3cdb619cf1dc09b540b68859213e40750a9d",
   "glyph_sha256": "0558bc7d520673cff23aa792b4eaa9a03c1613fbeb4197bedfc2d79bb604f2bd",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:12:16.222Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、8",
+  "updated_at": "2026-11-24T18:03:19.155Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      1,
+      8
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 1,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 38.60"
+      },
+      {
+        "stroke": 8,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 88.33"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.155Z"
+  }
 }

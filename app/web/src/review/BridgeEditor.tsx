@@ -5,7 +5,8 @@ const BridgeHitLayer = React.memo(({markup}: {markup: string}) =>
   <g dangerouslySetInnerHTML={{__html: markup}}/>
 );
 
-interface Props {char: string; onSaved?: (char: string) => void}
+// onSaved 返回上方重新生成与检查的 Promise；候选修订未变时编辑器不会重挂载，保存后据此重新读取状态。
+interface Props {char: string; onSaved?: (char: string) => Promise<unknown>}
 
 interface BridgeState {
   id: string; char: string; path: string; expected_count: number;
@@ -162,7 +163,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
     setState(next);
     setSaved('修桥草稿已保存到项目 data/bridges/');
     setStatus('已保存，正在同步上方候选…');
-    onSaved?.(state.char);
+    try { await onSaved?.(state.char); } finally { await load(); }
   });
 
   const undo = () => task(async () => {

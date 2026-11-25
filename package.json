@@ -4,6 +4,9 @@
   "type": "module",
   "scripts": {
     "drive": "node scripts/production/drive.mjs",
+    "test": "node --test app/test/*.test.mjs app/lib/*.test.mjs",
+    "test:specialized": "node scripts/production/test-specialized.mjs",
+    "test:all": "pnpm run test; s=$?; pnpm run test:specialized; t=$?; [ $s -eq 0 ] && [ $t -eq 0 ]",
     "test:templates": "node app/test/component-roundtrip.test.mjs && node app/lib/production.test.mjs && node scripts/production/check-transfer-targets.mjs && node scripts/production/audit-templates.mjs --regression"
   },
   "devDependencies": {

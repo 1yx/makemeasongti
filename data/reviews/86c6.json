@@ -2,9 +2,33 @@
   "char": "蛆",
   "revision": "996be6923e9149dc7e2090d452f7c10f2df134ee2e1f286cafbd91017e06fa86",
   "glyph_sha256": "69d2964a52b5cb3c7530d138249be26716f1d0e65eed3c7229fcdc6796b05c2d",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:04:41.672Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、2、7",
+  "updated_at": "2026-11-24T18:03:19.353Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      1,
+      2,
+      7
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 1,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 118.50"
+      },
+      {
+        "stroke": 7,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 61.00"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.353Z"
+  }
 }

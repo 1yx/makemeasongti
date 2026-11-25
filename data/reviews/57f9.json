@@ -2,9 +2,27 @@
   "char": "培",
   "revision": "c9b789873de750d2b62cf3c045b157b739f346478ebef37d9efe73266d64c37e",
   "glyph_sha256": "4ebc13cc34f44668f0570e4609c0271a695313fbd660b724b99551de2578c355",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:37:52.229Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3、9",
+  "updated_at": "2026-11-24T18:03:19.066Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      3,
+      9
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 9,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 116.33"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.066Z"
+  }
 }

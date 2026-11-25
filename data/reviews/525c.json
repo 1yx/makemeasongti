@@ -2,9 +2,18 @@
   "char": "剜",
   "revision": "a0e3640201032b88767524849d5f3ed97994cd98e20caadf12d36df370cb73cc",
   "glyph_sha256": "7d4ea71193c757c1161c8004dffc43bc13f91ff2e9c13c807302d5efa5a1827e",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T18:58:35.402Z"
+  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 12474（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.343Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.343Z"
+  }
 }

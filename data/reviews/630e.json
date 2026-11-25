@@ -2,9 +2,18 @@
   "char": "挎",
   "revision": "06d694346477f8414aea11b80fe93674cece775b75ccc0f3cda92378b1f2eedb",
   "glyph_sha256": "71fd691ccf4591c03f927349a9d184745e07b40d06bf702ed35f3fa7c21b2860",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T18:06:34.662Z"
+  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 13946（上限 12500）",
+  "updated_at": "2026-11-24T18:03:19.018Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.018Z"
+  }
 }

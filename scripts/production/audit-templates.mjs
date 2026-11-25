@@ -18,7 +18,11 @@ for(const file of fs.readdirSync(path.join(dir,'reviews')).sort()){
   reviewed.set(review.char,ctx.read(path.join(dir,'reviewed',review.char+'.json')));
 }
 const ratchet=process.argv.includes('--regression');
+// --update-baseline：把当前全部差异写成新的已知差异基线（核对过归因后使用），然后以 --regression 复验应为 0。
+const update=process.argv.includes('--update-baseline');
+if(ratchet&&update)throw Error('--update-baseline 不能与 --regression 同时使用');
 const known=ratchet?JSON.parse(fs.readFileSync(new URL('./template-audit-baseline.json',import.meta.url))):{};
+const collected={};
 let failures=0, unexpected=0;
 const counts=new Map(), exercised=new Set();
 function record(category,label,problem){
@@ -27,6 +31,7 @@ function record(category,label,problem){
  if(problem){
    row.failed++;failures++;
    if(known[category+' '+label]!==problem)unexpected++;
+   if(update)collected[category+' '+label]=problem;
    console.log(category,label,problem);
   }
  else row.passed++;
@@ -113,4 +118,9 @@ for(const key of required)if(!exercised.has(key)){
  failures++;unexpected++;
 }
 if(ratchet)console.log('基线之外的差异',unexpected);
+if(update){
+ const file=new URL('./template-audit-baseline.json',import.meta.url);
+ fs.writeFileSync(file,JSON.stringify(Object.fromEntries(Object.entries(collected).sort(([a],[b])=>a.localeCompare(b))),null,2)+'\n');
+ console.log('已更新已知差异基线',Object.keys(collected).length,'项');
+}
 process.exitCode=(ratchet?unexpected:failures)?1:0;

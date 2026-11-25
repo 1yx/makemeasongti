@@ -2,9 +2,20 @@
   "char": "坂",
   "revision": "f8805692f1f5e6c0d83b545f500698e30f4e10b58eebfd2f352df82902d31748",
   "glyph_sha256": "19d21c622e10de377cfef6427c2ba38aacb603e80031532f4fece8930cbfff8b",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:30:38.309Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3",
+  "updated_at": "2026-11-24T18:03:19.192Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      3
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.192Z"
+  }
 }

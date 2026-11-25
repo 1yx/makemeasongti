@@ -2,9 +2,20 @@
   "char": "圳",
   "revision": "577cdc2bd9520ccc9b182a871c40b765973deed21cb57dfbebde086b3fbaa94b",
   "glyph_sha256": "60834576d4c67cc821a73076a04f72c8eb980b3795a4d41f310abce27b4550d2",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:29:26.132Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3",
+  "updated_at": "2026-11-24T18:03:19.180Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      3
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.180Z"
+  }
 }

@@ -2,9 +2,20 @@
   "char": "琮",
   "revision": "efbcae6fa637baf658b6bc858192f146db266c6399131abd5808bcc9390397ba",
   "glyph_sha256": "0d8388e130603af96901b32c0abf6851a71abd289a290e20525822d3651900c4",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:12:06.117Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4；加粗中线未覆盖 8921（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.366Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      4
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.366Z"
+  }
 }

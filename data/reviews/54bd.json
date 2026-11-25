@@ -2,9 +2,27 @@
   "char": "咽",
   "revision": "5a51037225cc7b9488e0a3bc026e23745397b57fbc725ca7839dc8b8d735ef9f",
   "glyph_sha256": "21aab4449210eefde8fbf797fa922123c66e22bd89f15d0bb9dd492b96121e54",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:19:57.639Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、4",
+  "updated_at": "2026-11-24T18:03:19.024Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      1,
+      4
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 4,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 137.00"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.024Z"
+  }
 }

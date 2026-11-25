@@ -2,9 +2,32 @@
   "char": "跆",
   "revision": "08e35159b0bc3f064ef169392b23e55b0e7ed5d78b1203d46d615b4c07bf8225",
   "glyph_sha256": "5bf3190d7342803cf0af389e28a2a4c90295753c39b0b5f72c932f3dfd4e6426",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:15:44.074Z"
+  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、10",
+  "updated_at": "2026-11-24T18:03:19.375Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      1,
+      10
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 1,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 40.40"
+      },
+      {
+        "stroke": 10,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 154.00"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.375Z"
+  }
 }

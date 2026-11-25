@@ -62,6 +62,12 @@
 
 **转交人工的依据。** 若仍有两种切法都满足几何条件，写出对应笔号、两种切法在播放中可见的差别，以及已有人工来源为何无法判定。若缺来源，列出查过的同位置部件和独体字，以及验收哪个代表字后能重试哪些目标。若只剩播放确认，给出应观察的起点、转折或接缝。把这些动作记入批末清单，继续处理余字。
 
+## 自动判定的记录与回读
+
+生成、几何检查和边缘修复后的候选都带 `automatic_review`（`app/lib/bridges/acceptance-judgment.mjs`，`criterion` 为判据版本）。`glyph_sha256` 与 `revision` 绑定当前产物；`blocking` 是既不能自动放行也不能人工直接验收的原因（几何四项、`crossing_misassigned` 带横竖笔对、笔数、提取错误、中线不全）；`suspect_strokes` 是从 1 起的复看笔号，含参考形状偏离和 `stroke_checks` 的笔名形状规则（横画倾斜、竖画倾斜、折笔尾部反向、重复部件形状不一致，各带度量）；`missing_evidence` 列出缺几何、覆盖面积、参考或日志等证据，判为 `insufficient`，永不自动落盘；`verdict` 为 `machine_pass`、`needs_review` 或 `insufficient`。
+
+回读方法：`GET /api/character?char=字` 取 `candidate.automatic_review`，用同一组输入（glyph、geometry、sequence、reasons、log、参考中线、guide、骨架）直接调用 `judgeAcceptance`，结果应逐字段相同；`criterion` 不是当前版本的记录属于旧记录，按读取时的播放告警与交叉检查处理，由历史复判按版本重新分类。人工退回（`needs_review`）后即使几何与判定全部通过也不写自动产物。批处理 Agent 报告可疑笔号时引用 `suspect_strokes` 和 `stroke_checks` 的规则名与度量，不自行改写判定。
+
 ## 从已处理的字选择回归对照
 
 按本次改动涉及的机制选择下表中的对照。表中笔号按播放顺序从 1 计；区域号与端点标签来自当时的草稿，复现时先核对版本和几何位置。这些案例用于检验通用规则，不扩大本批待处理字集。

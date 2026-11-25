@@ -2,9 +2,18 @@
   "char": "泳",
   "revision": "f66f5b985b73f5eb1a3bdca506eece78d11b0f5b60ac2a5e9c68921a75103b15",
   "glyph_sha256": "5c9d5c6bbc003f000ddd66a17fcdb88528a1b6555f69ac47f2d3e964ecfde182",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:14:05.680Z"
+  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 8949（上限 8000）",
+  "updated_at": "2026-11-24T18:03:19.008Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:19.008Z"
+  }
 }

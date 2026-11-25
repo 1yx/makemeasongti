@@ -2,9 +2,18 @@
   "char": "拎",
   "revision": "ba22b5ffb710a6ffb06628b2464dacf1cf07ee4d3a2e143ae274ebdc86066959",
   "glyph_sha256": "fbbf368a2be4cf4cc540304c6f7a7c435df893b31eb78e10196f2bdd8d5e05be",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T17:58:12.494Z"
+  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 13972（上限 12500）",
+  "updated_at": "2026-11-24T18:03:18.992Z",
+  "rejudged": {
+    "criterion": "2026-11-25.2",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-11-24T18:03:18.992Z"
+  }
 }
