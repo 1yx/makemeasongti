@@ -1,10 +1,12 @@
 {
   "char": "代",
-  "glyph_sha256": "372a9b984f4d903f4999bc9acfc16faeb571c1dfbba6d4ad581e7cd92eaf28e0",
-  "confirmed_warnings": [],
-  "revision": "8244b6e3d2d0903ceb8e660a07945b3ff12ee460e844a73b0bb57374c9d26c5d",
-  "decision": "needs_review",
+  "glyph_sha256": "9c6826039b23804844f6611c7a28fff6146449be8144936c8d867e4e74e322fc",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "6960c649e9d4d178ffa1c3522be3421c851d8e7cbf17c0534e9175bd96e8b8ca",
+  "decision": "reviewed_pass",
   "reason": "第三笔和第四笔的切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-26T02:18:14.308Z"
+  "updated_at": "2026-11-26T13:21:29.940Z"
 }
