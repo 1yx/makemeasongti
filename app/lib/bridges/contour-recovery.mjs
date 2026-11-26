@@ -1,5 +1,9 @@
 // Search disconnected ink independently. Each option still consists of real
 // cuts between native contour vertices and is replayed by the usual extractor.
+// 原生切刀是追踪器在真实凹角上给出的，参考中线来自另一种字形：同等笔数的方案里，改动原生桥越少越可信，
+// 每改一条桥按 NATIVE_DEVIATION_PENALTY 计入排序代价（仍以原始代价判定 128 的匹配上限）。
+const NATIVE_DEVIATION_PENALTY=12;
+const ranked=option=>option.cost+(option.deviation||0)*NATIVE_DEVIATION_PENALTY;
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {nativeCrossingGrid} from './grid-template.mjs';
 import {hasRetracedSeam,hasThinTail,inkDifference} from './ink-coverage.mjs';
@@ -49,11 +53,11 @@ function retain(list,choice){
  const same=list.filter(other=>other.slots===choice.slots);
  if(same.length>=3){
   const last=same.at(-1);
-  if(last.cost<=choice.cost)return;
+  if(ranked(last)<=ranked(choice))return;
   list.splice(list.indexOf(last),1);
  }
  list.push(choice);
- list.sort((a,b)=>a.cost-b.cost);
+ list.sort((a,b)=>ranked(a)-ranked(b));
  if(list.length>12)list.pop();
 }
 
@@ -62,6 +66,7 @@ function alternatives(group,guides,protectedSlots,screenTails,trajectory){
  const options=new Map(),seen=new Set(),cache=new Map();
  const medianCosts=new Map(),thinTails=new Map();
  const native=extractor.getStrokes(path,group.bridges).strokes;
+ const nativeKeys=new Set(group.bridges.map(bridgeKey));
  const locked=native.filter(p=>protectedSlots.has(p));
  const poly=group.paths.map(p=>svg.getPolygonApproximation(p,4));
  const box=bounds(poly.flat());
@@ -107,7 +112,9 @@ function alternatives(group,guides,protectedSlots,screenTails,trajectory){
   });
   const ranked=assignment(rows,guides.length);
   const n=strokes.length,list=options.get(n)??[];
-  retain(list,{cuts,rows,...ranked});
+  const kept=new Set(cuts.map(bridgeKey));
+  const deviation=cuts.filter(b=>!nativeKeys.has(bridgeKey(b))).length+group.bridges.filter(b=>!kept.has(bridgeKey(b))).length;
+  retain(list,{cuts,rows,...ranked,deviation});
   options.set(n,list);
  }
  consider(group.bridges);
@@ -141,7 +148,6 @@ function alternatives(group,guides,protectedSlots,screenTails,trajectory){
   const axisError=Math.min(Math.abs(dx),Math.abs(dy))/length;
   candidates.push({cut,score:length*(1+3*Math.min(tangentError,axisError))});
  }
- const nativeKeys=new Set(group.bridges.map(bridgeKey));
  for(const {cut} of candidates.sort((a,b)=>a.score-b.score).slice(0,32)){
   if(nativeKeys.has(bridgeKey(cut)))continue;
   const keys=new Set(cut.map(p=>p.join(',')));
@@ -202,7 +208,7 @@ export function recoverContours(input,bridges,count,guide,reference,protectedSlo
   tried.add(key);
   choice=matchGroups(groups,guides,protectedSlots,count,!input.raster_verify_tails,trajectory);
   if(choice?.worst<=128)break;
-  if(choice&&choice.matched>=Math.ceil(count*.75)&&(!reviewChoice||choice.cost<reviewChoice.cost))reviewChoice=choice;
+  if(choice&&choice.matched>=Math.ceil(count*.75)&&(!reviewChoice||ranked(choice)<ranked(reviewChoice)))reviewChoice=choice;
   choice=null;
  }
  choice??=reviewChoice;
@@ -214,7 +220,7 @@ export function recoverContours(input,bridges,count,guide,reference,protectedSlo
 }
 
 function matchGroups(groups,guides,protectedSlots,count,screenTails,trajectory){
- let states=new Map([[0,[{cost:0,cuts:[],rows:[]}]]]);
+ let states=new Map([[0,[{cost:0,deviation:0,cuts:[],rows:[]}]]]);
  for(const group of groups){
   const options=alternatives(group,guides,protectedSlots,screenTails,trajectory),next=new Map();
   for(const [n,list] of options)for(const option of list)for(const [previous,prior] of states){
@@ -226,7 +232,7 @@ function matchGroups(groups,guides,protectedSlots,count,screenTails,trajectory){
     // vector extractor and raster gates still have to verify every outline.
     if(ranked.worst>=10000||rows.length-ranked.matched>Math.floor(count/4))continue;
     const choices=next.get(total)??[];
-    retain(choices,{...ranked,cuts:[...state.cuts,...option.cuts],rows});
+    retain(choices,{...ranked,cuts:[...state.cuts,...option.cuts],rows,deviation:state.deviation+(option.deviation||0)});
     next.set(total,choices);
    }
   }
