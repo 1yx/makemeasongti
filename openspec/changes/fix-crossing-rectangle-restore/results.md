@@ -26,4 +26,4 @@
 
 ## 𬣡 交付
 
-经生产入口重生成 → aee849c2616b（13 桥，几何 2/2）；页面随后因 线→戋@1 来源上线再次自动重建为 985b830b982b（13 桥，几何 2/2），用户 17:18 完整播放后 reviewed_pass、confirmed，记录 rev／哈希／产物一致，已入包（三级 266→267，合计 2685，problem_count 0）。两批退回字中 𬣡 直接由本修复修正；线 栈 贱 已由 repair-jian-component-crossings 交付。
+经生产入口重生成 → aee849c2616b（13 桥，几何 2/2）；页面 17:18 再次重建为 985b830b982b（native_vector，13 桥，几何 2/2；模板仅 计→讠@0，线→戋@1 因轮廓变体未匹配，右戋的两处矩形由本修复给出），用户 17:18 完整播放后 reviewed_pass、confirmed，记录 rev／哈希／产物一致，已入包（三级 266→267，合计 2685，problem_count 0）。两批退回字中 𬣡 直接由本修复修正；线 栈 贱 已由 repair-jian-component-crossings 交付。
