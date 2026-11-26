@@ -1,6 +1,7 @@
 import {birdShoulders,applyBirdShoulders,birdStrokeSlots} from './short-tailed-bird.mjs';
 import {horizontalMedian} from './horizontal-median.mjs';
 import {restoreBranchContact,restoreHookContact,restoreDividedFrame,restorePiercedFrame} from './stroke-contacts.mjs';
+import {restoreCrossingRectangles} from './crossing-rectangle.mjs';
 import {repairRectangularCounters,repairStackedCounters} from './rectangular-counter.mjs';
 import {recoverOperandCounts} from './operand-counts.mjs';
 import {restoreStackedFrame} from './stacked-frame.mjs';
@@ -597,7 +598,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   }
  }
  if(!draft&&!gridSeed&&!derived&&n===entry.count){
-  for(const refine of [restoreBranchContact,restoreHookContact]){
+  for(const refine of [restoreBranchContact,restoreHookContact,restoreCrossingRectangles]){
    const contact=refine(input,entry,{result,bridges,order,reversed},transferredSlots);
    if(!contact)continue;
    ({result,bridges,order,reversed}=contact);preserve_bridges=result.preserve_bridges;
