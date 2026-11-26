@@ -171,7 +171,8 @@ const server = http.createServer(async (req, res) => {
         if(!draft&&(saved?.deep_recovery||body.retry===true||saved?.geometry&&saved.reasons?.some(r=>
           ['stroke_count_mismatch','extraction_error','crossing_misassigned','composite_difference','fragmented_strokes','median_points_outside'].includes(r))))
           input={...input,deep_recovery:true};
-        if(!draft&&input.deep_recovery&&read(files(char,'reviews'))?.decision==='needs_review')
+        // 未验收字默认启用语义恢复：此前只在人工退回后才启用，首次候选恒为默认路径，人工得先退回再强制重生成才能看到修正版（决 纳 深 等）。
+        if(!draft&&input.deep_recovery&&!cand.accepted(saved))
           input={...input,semantic_recovery:true};
         // Sliver screening is an approximation. If the screened candidate has
         // already failed the real raster check, try the other original cuts.
