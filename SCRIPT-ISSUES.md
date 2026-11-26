@@ -270,3 +270,34 @@
 - **已排查事项**　全部字已经生产驱动的深度重试、84 字执行抹平（修好 34、无改善 47、服务端拒绝 3），抹平产生 82 份像素修正草稿；未改代码。
 - **修复验收条件**　各组字在修复后 `crossing_misassigned`／相应阻断消失、几何 ≤3/3、笔数正确；人工表 3,132 字的对应关系告警按 2.2 规则复核；现有回归（基础入口、专项四组、check-review-gates、check-ren-shoulder）不劣化。
 - **主 Agent 回填**　（待填）
+
+## 2026-11-26 一级「仅播放复核」首批 30 字入口（review-tier-one-playback-first-30）
+
+字表 `openspec/changes/review-tier-one-playback-first-30/chars.txt`（人工表「仅播放复核（几何达标）」426 字∩一级 168 字的表序前 30 字），审查页队列 `#/review?char=化&charList=…`，逐字表 `openspec/changes/review-tier-one-playback-first-30/batch-results.md`，批初／批末回读 `verify-start.json`／`verify-end.json`。本批未改代码。
+
+### B20261126-一级30 / 决（及全部 review≠needs_review 的待审字） / 语义恢复只在人工退回后启用，首次候选恒为默认路径
+
+- **状态与影响**　待主 Agent 修复（非阻断，本批按现有流程人工审完）。影响「仅播放复核」426 字及所有决定不是 `needs_review` 的待审字：页面进入或直接「强制重新生成」看到的都是默认路径候选（有 deep_recovery、无 semantic_recovery）；人工必须先按 `n` 退回再强制重新生成，才得到语义恢复候选。本批 决 即此例；批初 16 个 pending 字同属此类。
+- **复现入口**　Git `97b031b8`，工作区无 `app/lib`、`app/server` 改动。`app/server/index.mjs:171-175`：`semantic_recovery` 仅在 `data/reviews/<码点>.json`.decision===`needs_review` 时启用。决 批初候选 8a8c8102b324（method median_guided_bridge；清扫 `data/tmp/drive-sweep-31-20261125.log` 第 8 行，当时 review 为 2026-11-16 的 automatic_pass）→ 页面按 n → 「强制重新生成」→ e6c081b80f81（method native_vector，deep_recovery=true，semantic_recovery=true，reasons uncertain_stroke_correspondence，automatic_review verdict machine_pass），人工判后者正确并验收。
+- **预期与实测**　预期：页面进入或强制重新生成给出当前算法可产出的候选，不取决于人工是否先退回。实测：伍（10:00:22）、伪（10:00:36）强制重新生成 rev 不变（同输入确定性，未退回的 伍 走默认路径）；伪 退回后重生成 rev 亦不变（语义路径在 `generate.mjs:555-597` 的增益阈值未触发）。
+- **已排查事项**　未改代码。semantic_recovery 自 `2636bc6e`（2026-11-24）引入，ROADMAP／PROMPT／README 未记载该门控。可改位置：`index.mjs:174` 的门控条件；或 `drive.mjs` 对未验收字统一启用 semantic_recovery（需评估 426 字的重跑耗时）。
+- **修复验收条件**　review≠needs_review 的未验收字，页面进入（stale 重建）或强制重新生成得到的候选与「先 n 再重生成」一致，或差异被明确记录并给出取舍；决 的两条路径候选（8a8c／e6c0）加入回归；基础入口与专项四组不劣化。
+- **主 Agent 回填**　（待填）
+
+### B20261126-一级30 / 全部已验收字 / 「强制重新生成」对已验收字不作保护（按代码路径推断，未在真实数据上触发）
+
+- **状态与影响**　待主 Agent 修复。已验收字点「强制重新生成」：`/api/generate` 的早退条件 `accepted && force!==true` 不命中 → 重新生成并 `write(data/auto)`；`accepted()` 以 review.glyph_sha256 比对新候选 → 不一致 → 页面与 `/api/catalog` 索引视为未验收。`data/reviewed` 产物暂不被覆盖（`saveAutomatic` 对 reviewed_pass 受保护），组装仍含旧产物，但再按 y 即以新候选覆盖；对经语义恢复通过的字（决），review 为 reviewed_pass 时不再启用 semantic_recovery，重生成会退回默认路径候选。
+- **复现入口**　`app/server/index.mjs:157`（早退条件）、`:287-305`（/api/review 覆盖产物）、`app/server/candidates.mjs` `accepted()`；`app/web/src/review/StrokePlayer.tsx:121` 按钮仅 `disabled={busy}`。隔离 DATA_DIR 下对一 reviewed_pass 字 `POST /api/generate {char, force:true}` → `GET /api/character` 应返回 accepted=false。
+- **预期与实测**　预期：已验收字禁止强制重新生成，或重生成后保留验收并提示「新版本待审」，索引与组装不分叉。实测：推断如上。
+- **已排查事项**　页面 stale 自动重建已排除已验收字（`stored()`／`refreshComponentStatus` 先判 accepted），只有按钮路径绕过。未改代码。
+- **修复验收条件**　已验收字点「强制重新生成」被拒绝或需二次确认；若允许，`/api/catalog`、`/api/character` 与 `assemble.mjs` 结果一致；`production-api.test` 增加断言。
+- **主 Agent 回填**　（待填）
+
+### B20261126-一级30 / 代划伪驰低饮沥沃忱纳 / 审查页退回原因预填旧机器文案，`n` 不改即落盘无笔号的退回记录
+
+- **状态与影响**　待主 Agent 修复（流程工具）。`n` 退回时原因输入框预填 `data.reason`（复判文案或空），不改即写入。本批 10 个退回记录：代 划 驰 沥 忱 为复判旧文案，伪 低 饮 沃 纳 为默认「人工审查需修复」，均无笔号／预期／实见现象，不能满足「退回项核对笔号、预期和实见现象」与按可见现象归并的要求。
+- **复现入口**　`app/web/src/review/ReviewPage.tsx`：`setReviewReason(data.review==='automatic_pass'?'':(data.reason||''))`；`review_()` 的 `reason: reviewReason.trim()||'人工审查需修复'`。记录：`data/reviews/4ee3.json`（代）、`5212.json`（划）、`4f2a.json`（伪）等。
+- **预期与实测**　预期：退回记录含人工填写的笔号与现象，机器旧文案不作为人工退回原因落盘。实测：如上。
+- **已排查事项**　未改代码。可选修法：按 n 时要求原因非空且与预填文案不同（或清空预填）；复判文案改为只读提示，不进入输入框。
+- **修复验收条件**　按 n 不填原因时被阻止或记录为明确的「未描述」标记；复判文案不再被当作人工原因；`review-page.test` 与 check-review 系列不受影响。
+- **主 Agent 回填**　（待填）

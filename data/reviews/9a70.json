@@ -1,21 +1,10 @@
 {
   "char": "驰",
-  "revision": "f28712849868b7d51c67470d755e59d8ad3284098df1280895a395bb8481adba",
   "glyph_sha256": "073563ff84a4122832b8efcd2fccebab2ba1d61eee77b0c6ddadd69b1f84e5f9",
-  "decision": "needs_review",
-  "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4；加粗中线未覆盖 17524（上限 8000）",
-  "updated_at": "2026-11-24T18:03:18.970Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      4
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:18.970Z"
-  }
+  "revision": "6e152e87deb32f9fcb0739d430b18f36d8aa876820deb342293ef1c7779ea078",
+  "decision": "needs_review",
+  "reason": "第四笔和第五笔&第六笔的切分桥不对",
+  "confirmed": true,
+  "updated_at": "2026-11-26T02:19:26.695Z"
 }

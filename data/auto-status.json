@@ -3,7 +3,7 @@
   "algorithm_hash": "7bf11a1d7ea74e877b88b97c24b60591bbf2500b04bc494655fa6a7e829f5579",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "a6efd128d71534abce177f1d9b1c99af94d73543432dfad676887daa46acc79f",
-  "generated_at": "2026-11-25T11:57:33.141Z",
+  "generated_at": "2026-11-26T02:29:07.408Z",
   "counts": {
     "statuses": {
       "machine_pass": 2573,
@@ -12,11 +12,11 @@
     },
     "reviews": {
       "automatic_pass": 2485,
-      "reviewed_pass": 142,
-      "pending": 5226,
-      "needs_review": 278
+      "reviewed_pass": 161,
+      "pending": 5210,
+      "needs_review": 275
     },
-    "accepted": 2627
+    "accepted": 2646
   },
   "rows": {
     "一": {
@@ -2082,7 +2082,7 @@
       ],
       "v": "needs_review",
       "a": false,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 4,
       "e": 4,
@@ -2820,9 +2820,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 4,
       "e": 4,
@@ -4339,7 +4339,7 @@
       ],
       "v": "needs_review",
       "a": false,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 5,
       "e": 5,
@@ -5817,9 +5817,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -5915,9 +5915,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -6600,7 +6600,7 @@
       ],
       "v": "needs_review",
       "a": false,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -7452,9 +7452,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -7730,9 +7730,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -8507,11 +8507,11 @@
     "决": {
       "s": "needs_review",
       "r": [
-        "stroke_playback_review"
+        "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -8519,7 +8519,7 @@
         0,
         2
       ],
-      "meth": "median_guided_bridge"
+      "meth": "native_vector"
     },
     "亥": {
       "s": "stale",
@@ -8822,9 +8822,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -9699,7 +9699,7 @@
       ],
       "v": "needs_review",
       "a": false,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -10030,9 +10030,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -10421,9 +10421,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -10488,9 +10488,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -10505,9 +10505,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -10537,9 +10537,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -11250,9 +11250,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -11759,9 +11759,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -12268,9 +12268,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -12785,9 +12785,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -13205,9 +13205,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -13488,9 +13488,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -13724,9 +13724,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -14071,7 +14071,7 @@
       ],
       "v": "needs_review",
       "a": false,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -14116,9 +14116,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -14320,7 +14320,7 @@
       ],
       "v": "needs_review",
       "a": false,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -14703,9 +14703,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -15280,9 +15280,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -15445,9 +15445,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -15630,9 +15630,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
