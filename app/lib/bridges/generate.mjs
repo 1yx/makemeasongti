@@ -658,7 +658,8 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
     const segments=outlineSegments(result.raw[j]);
     const snapped=snapToOutline(snapToOutline(referenceGuide[i],segments),segments);
     const polygons=tool.svg.convertSVGPathToPaths(result.raw[j]).map(path=>tool.svg.getPolygonApproximation(path,4));
-    if(input.deep_recovery&&!snapped.every(point=>polygons.filter(poly=>tool.svg.polygonContainsPoint(poly,point)).length%2===1))continue;
+    // 贴附后的参考中线必须整体落在区域内才替换，否则宁可保留追踪中线（灾 草稿路径曾把捺换成大半在区外的参考中线）。
+    if(!snapped.every(point=>polygons.filter(poly=>tool.svg.polygonContainsPoint(poly,point)).length%2===1))continue;
     result.medians[j]=snapped;
     reversed[j]=false;
    }
@@ -742,6 +743,33 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   }
   result={...result,medians};
  }
+ // 中线采样点落在区域外（捺脚、撇折拐角等处，经 系 灾 的 1 点越界）时，沿中线向内收进本笔轮廓并再多收 5px，
+ // 使栅格化后边缘像素也在填充内；只动真正出区的点，区域内的中线不变（已验收字的中线不受影响）。
+ try{
+  const polygonsOf=path=>tool.svg.convertSVGPathToPaths(path).map(p=>tool.svg.getPolygonApproximation(p,4));
+  const outside=(polys,pt)=>polys.filter(poly=>tool.svg.polygonContainsPoint(poly,pt)).length%2!==1;
+  const medians=glyph.medians.map((line,i)=>{
+   if(!line||!glyph.strokes[i])return line;
+   const polys=polygonsOf(glyph.strokes[i]);
+   // 出区或离边界不足 3px 的采样点都要收：收点目标按 3px 边距判定，再向内多收 4px。
+   const settled=q=>!outside(polys,q)&&[[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,2],[2,-2],[-2,-2]].every(d=>!outside(polys,[q[0]+d[0],q[1]+d[1]]));
+   // 笔端两点本来就贴着轮廓，不动；只收中间出区或贴边的采样点。
+   // 只收真正出区的中间采样点；贴边但未出区的点不动（已验收字的中线保持不变）。
+   const interior=pt=>outside(polys,pt);
+   if(!line.some((pt,k)=>k>0&&k<line.length-1&&interior(pt)))return line;
+   return line.map((pt,k)=>{
+    if(k===0||k===line.length-1||!interior(pt))return pt;
+    // 以线上离它最近、离边界够远的采样点为锚点，沿连线收进区域。
+    const anchor=line.map((a,j)=>({a,d:Math.abs(j-k)})).filter(x=>settled(x.a)).sort((x,y)=>x.d-y.d)[0]?.a;
+    if(!anchor)return pt;
+    let lo=0,hi=1;
+    for(let t=0;t<14;t++){const mid=(lo+hi)/2;if(settled([anchor[0]+(pt[0]-anchor[0])*mid,anchor[1]+(pt[1]-anchor[1])*mid]))lo=mid;else hi=mid;}
+    const span=Math.hypot(pt[0]-anchor[0],pt[1]-anchor[1])||1,pull=Math.max(0,lo-4/span);
+    return [anchor[0]+(pt[0]-anchor[0])*pull,anchor[1]+(pt[1]-anchor[1])*pull];
+   });
+  });
+  glyph={...glyph,medians};
+ }catch{}
  if(recoveredContours)reasons.push('uncertain_stroke_correspondence');
  return {...input,...result,...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
   stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},

@@ -49,7 +49,7 @@ const state = store.bridgeState({...input, ...(saved?.recover_junctions ? {recov
   ...saved, bridges, order: options.order ? options.order.split(',').map(Number) : undefined, reversed: options.reversed ? options.reversed.split(',').map(Number).map(Boolean) : undefined, auto_recovery: false,
 });
 const entry = candidates.entry(char);
-console.log(`\n新切分：桥 ${bridges.length}，区域 ${state.raw.length}／${entry.count} 笔${state.raw.length === entry.count ? '' : ' ✗ 笔数不符'}；log ${state.log.map(l => l.cls).join(',') || '无'}`);
+console.log(`\n新切分：桥 ${bridges.length}，区域 ${state.raw.length}／${entry.count} 笔${state.raw.length === entry.count ? '' : ' ✗ 笔数不符'}；log ${state.log.map(l => l.cls + (l.message || l.reason ? ":" + (l.message || l.reason) : "")).join("，") || "无"}`);
 state.raw.forEach((p, i) => {
   const slot = state.order.indexOf(i), m = state.medians[i];
   const name = slot >= 0 && slot < entry.count ? entry.sequence[slot][0] : '?';
