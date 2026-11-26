@@ -649,7 +649,9 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    // 中线采样点落在区域外（撇折等折笔的追踪中线切了拐角）时，也改用贴附到轮廓的参考中线。
    const regionPolygons=tool.svg.convertSVGPathToPaths(result.raw[j]).map(path=>tool.svg.getPolygonApproximation(path,4));
    const medianOutside=result.medians[j].some(point=>regionPolygons.filter(poly=>tool.svg.polygonContainsPoint(poly,point)).length%2!==1);
-   if(regionExtent>8*extentOf(result.medians[j])||medianOutside){
+   // 中间采样点贴边不足 1.5px（撇折拐角，栅格化后常落在填充外）在 deep 路径下也触发替换。
+   const nearEdge=input.semantic_recovery&&result.medians[j].some((point,k)=>k>0&&k<result.medians[j].length-1&&[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].some(d=>regionPolygons.filter(poly=>tool.svg.polygonContainsPoint(poly,[point[0]+d[0],point[1]+d[1]])).length%2!==1));
+   if(regionExtent>8*extentOf(result.medians[j])||medianOutside||nearEdge){
     const fold=entry.sequence[i][0]==='横折'&&recoverFoldMedian(result.raw[j],result.medians[j]);
     if(fold){
      result.medians[j]=reversed[j]?[...fold].reverse():fold;
@@ -658,8 +660,9 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
     const segments=outlineSegments(result.raw[j]);
     const snapped=snapToOutline(snapToOutline(referenceGuide[i],segments),segments);
     const polygons=tool.svg.convertSVGPathToPaths(result.raw[j]).map(path=>tool.svg.getPolygonApproximation(path,4));
-    // 贴附后的参考中线必须整体落在区域内才替换，否则宁可保留追踪中线（灾 草稿路径曾把捺换成大半在区外的参考中线）。
-    if(!snapped.every(point=>polygons.filter(poly=>tool.svg.polygonContainsPoint(poly,point)).length%2===1))continue;
+    // 草稿与 deep 路径下，贴附后的参考中线必须整体落在区域内才替换，否则宁可保留追踪中线（灾 草稿曾把捺换成大半在区外的参考中线）；默认路径沿用原行为。
+    const inside=(point,margin)=>(!margin||[[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,2],[2,-2],[-2,-2]].every(d=>polygons.filter(poly=>tool.svg.polygonContainsPoint(poly,[point[0]+d[0],point[1]+d[1]])).length%2===1))&&polygons.filter(poly=>tool.svg.polygonContainsPoint(poly,point)).length%2===1;
+    if((draft||input.deep_recovery)&&!snapped.every(point=>inside(point,nearEdge&&!medianOutside)))continue;
     result.medians[j]=snapped;
     reversed[j]=false;
    }
@@ -755,7 +758,9 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    const settled=q=>!outside(polys,q)&&[[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,2],[2,-2],[-2,-2]].every(d=>!outside(polys,[q[0]+d[0],q[1]+d[1]]));
    // 笔端两点本来就贴着轮廓，不动；只收中间出区或贴边的采样点。
    // 只收真正出区的中间采样点；贴边但未出区的点不动（已验收字的中线保持不变）。
-   const interior=pt=>outside(polys,pt);
+   // 语义恢复路径下，贴边不足 1.5px 的中间采样点也收（撇折拐角栅格化后常落在填充外）；默认与草稿路径不动已验收字的中线。
+   const margin=input.semantic_recovery?1.5:0;
+   const interior=pt=>outside(polys,pt)||margin>0&&[[margin,0],[-margin,0],[0,margin],[0,-margin]].some(d=>outside(polys,[pt[0]+d[0],pt[1]+d[1]]));
    if(!line.some((pt,k)=>k>0&&k<line.length-1&&interior(pt)))return line;
    return line.map((pt,k)=>{
     if(k===0||k===line.length-1||!interior(pt))return pt;
