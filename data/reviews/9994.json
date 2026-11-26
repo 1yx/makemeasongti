@@ -1,36 +1,10 @@
 {
   "char": "馔",
-  "revision": "7ee40c74a27e06efa30d03d909bdb1599246106891bd62d47e6c455a459259f0",
-  "glyph_sha256": "9d158ca909438f0d428eb76f2a14fc866607b579d04a20386e4d86aef6e40d87",
-  "decision": "needs_review",
-  "confirmed": false,
+  "glyph_sha256": "1856661bb0d85f57624f37261aedecb5df848963270aa13449e312060682992e",
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2、6、9、11、13；加粗中线未覆盖 25225（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.438Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      2,
-      6,
-      9,
-      11,
-      13
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 11,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 117.00"
-      },
-      {
-        "stroke": 13,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 76.00"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.438Z"
-  }
+  "revision": "76e5ca39a5e564aee8b8d8fdb3db0ee2a4ad4cdcb719b49c9939fa3d08f56a2f",
+  "decision": "needs_review",
+  "reason": "用户确认：左侧饣部验收通过，右侧部件不正确。",
+  "confirmed": true,
+  "updated_at": "2026-11-26T09:21:16.319Z"
 }

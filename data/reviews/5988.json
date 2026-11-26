@@ -1,27 +1,12 @@
 {
   "char": "妈",
-  "revision": "a3ca7450fe832be2e342766b0399ae0a433c75d5f7b52c3d10647f72dbcbbe55",
   "glyph_sha256": "f686cba087a9d88de469f3f54d09b4f1087d633f35e1af451ff35d14cbb0d502",
-  "decision": "needs_review",
-  "confirmed": false,
-  "confirmed_warnings": [],
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "619b175e3f7d761dcaeaa78c10280bc0fcb6cd3589b3c6c59e67f9b683b1fbfa",
+  "decision": "reviewed_pass",
   "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4",
-  "updated_at": "2026-11-24T18:03:18.968Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      4
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 4,
-        "rule": "折笔尾部反向",
-        "detail": "拐点后反向行程 66"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:18.968Z"
-  }
+  "confirmed": true,
+  "updated_at": "2026-11-26T10:03:46.348Z"
 }

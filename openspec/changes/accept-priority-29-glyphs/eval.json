@@ -1,29 +1,22 @@
 {
- "generated_at": "2026-11-26T09:46:02.552Z",
+ "generated_at": "2026-11-26T12:32:11.658Z",
  "summary": {
   "total": 172,
-  "accepted": 38,
-  "human": 0,
-  "auto": 38,
-  "humanReturned": 3,
+  "accepted": 70,
+  "human": 15,
+  "auto": 55,
+  "humanReturned": 2,
   "blocking": [
-   "深:crossing_misassigned",
-   "妹:crossing_misassigned",
-   "楼:crossing_misassigned",
-   "蛛:crossing_misassigned",
-   "磨:composite_difference/fragmented_strokes",
-   "献:crossing_misassigned",
-   "猴:shoulder_insufficient",
-   "珠:crossing_misassigned",
+   "跪:composite_difference/fragmented_strokes",
    "经:median_points_outside",
    "系:composite_difference/median_points_outside"
   ],
   "geometry": [
-   "磨:4/3",
+   "跪:3/4",
    "经:1/0",
    "系:0/5"
   ],
-  "suspectCount": 69
+  "suspectCount": 42
  },
  "rows": [
   {
@@ -36,9 +29,9 @@
    "rev": "95297b65d551",
    "method": "median_guided_correspondence",
    "status": "needs_review",
-   "review": "needs_review",
-   "confirmed": false,
-   "accepted": false,
+   "review": "reviewed_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     1,
     2
@@ -56,10 +49,10 @@
    "strokeChecks": [],
    "crossing": null,
    "reviewRecord": {
-    "decision": "needs_review",
-    "confirmed": false,
+    "decision": "reviewed_pass",
+    "confirmed": true,
     "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 6；加粗中线未覆盖 24308（上限 8000）",
-    "updated": "2026-11-24T18:03:19.055Z"
+    "updated": "2026-11-26T09:57:51.340Z"
    },
    "draft": false
   },
@@ -70,12 +63,12 @@
    "tier": 1,
    "count": 11,
    "structure": "⿰",
-   "rev": "aeb0363f17a3",
-   "method": "native_vector",
+   "rev": "594a13e879a5",
+   "method": "saved_bridges",
    "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "review": "reviewed_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     1,
     3
@@ -83,28 +76,20 @@
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "crossing_misassigned",
-    "uncertain_stroke_correspondence",
     "stroke_playback_review"
    ],
-   "blockers": [
-    "crossing_misassigned"
-   ],
-   "templates": [
-    "汁→氵@0"
-   ],
-   "suspect": [
-    9
-   ],
-   "strokeChecks": [
-    "9:竖画倾斜"
-   ],
-   "crossing": {
-    "horizontal": 8,
-    "vertical": 9
+   "blockers": [],
+   "templates": [],
+   "suspect": [],
+   "strokeChecks": [],
+   "crossing": null,
+   "reviewRecord": {
+    "decision": "reviewed_pass",
+    "confirmed": true,
+    "reason": "",
+    "updated": "2026-11-26T09:58:50.090Z"
    },
-   "reviewRecord": null,
-   "draft": false
+   "draft": true
   },
   {
    "group": "氵",
@@ -113,37 +98,31 @@
    "tier": 1,
    "count": 9,
    "structure": "⿰",
-   "rev": "eced136d3557",
-   "method": "median_guided_correspondence",
-   "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "rev": "d63ba53b8bb1",
+   "method": "saved_bridges",
+   "status": "machine_pass",
+   "review": "automatic_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
-    2,
-    1
+    1,
+    0
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "stroke_playback_review"
-   ],
+   "reasons": [],
    "blockers": [],
-   "templates": [
-    "汁→氵@0"
-   ],
-   "suspect": [
-    7
-   ],
+   "templates": [],
+   "suspect": [],
    "strokeChecks": [],
    "crossing": null,
    "reviewRecord": {
     "decision": "automatic_pass",
-    "confirmed": false,
+    "confirmed": true,
     "reason": "自动检查完全通过",
-    "updated": "2026-11-16T11:23:38.749Z"
+    "updated": "2026-11-26T09:59:22.757Z"
    },
-   "draft": false
+   "draft": true
   },
   {
    "group": "氵",
@@ -152,30 +131,31 @@
    "tier": 1,
    "count": 12,
    "structure": "⿰",
-   "rev": "50be45d43499",
-   "method": "native_vector",
-   "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "rev": "eb5dfe9e01d8",
+   "method": "saved_bridges",
+   "status": "machine_pass",
+   "review": "automatic_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     2,
     0
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "uncertain_stroke_correspondence"
-   ],
+   "reasons": [],
    "blockers": [],
-   "templates": [
-    "汁→氵@0"
-   ],
+   "templates": [],
    "suspect": [],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
-   "draft": false
+   "reviewRecord": {
+    "decision": "automatic_pass",
+    "confirmed": true,
+    "reason": "自动检查完全通过",
+    "updated": "2026-11-26T09:59:53.335Z"
+   },
+   "draft": true
   },
   {
    "group": "氵",
@@ -184,28 +164,31 @@
    "tier": 1,
    "count": 7,
    "structure": "derived_component",
-   "rev": "d1684dc58943",
-   "method": "native_vector",
-   "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "rev": "a960971081e9",
+   "method": "saved_bridges",
+   "status": "machine_pass",
+   "review": "automatic_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     1,
     0
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "uncertain_stroke_correspondence"
-   ],
+   "reasons": [],
    "blockers": [],
    "templates": [],
    "suspect": [],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
-   "draft": false
+   "reviewRecord": {
+    "decision": "automatic_pass",
+    "confirmed": true,
+    "reason": "自动检查完全通过",
+    "updated": "2026-11-26T10:08:04.055Z"
+   },
+   "draft": true
   },
   {
    "group": "氵",
@@ -214,39 +197,31 @@
    "tier": 1,
    "count": 13,
    "structure": "⿰",
-   "rev": "1a1ff7a4208f",
-   "method": "median_guided_correspondence",
-   "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "rev": "d4307a823bd7",
+   "method": "median_guided_bridge",
+   "status": "machine_pass",
+   "review": "automatic_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     1,
     2
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "stroke_playback_review"
-   ],
+   "reasons": [],
    "blockers": [],
-   "templates": [
-    "汁→氵@0"
-   ],
-   "suspect": [
-    8
-   ],
-   "strokeChecks": [
-    "8:竖画倾斜"
-   ],
+   "templates": [],
+   "suspect": [],
+   "strokeChecks": [],
    "crossing": null,
    "reviewRecord": {
     "decision": "automatic_pass",
-    "confirmed": false,
+    "confirmed": true,
     "reason": "自动检查完全通过",
-    "updated": "2026-11-15T18:59:55.170Z"
+    "updated": "2026-11-26T10:08:38.904Z"
    },
-   "draft": false
+   "draft": true
   },
   {
    "group": "氵",
@@ -255,7 +230,7 @@
    "tier": 1,
    "count": 9,
    "structure": "⿰",
-   "rev": "eba0fb0bb2ba",
+   "rev": "ee9727b81c8f",
    "method": "median_guided_bridge",
    "status": "needs_review",
    "review": "needs_review",
@@ -271,9 +246,7 @@
     "stroke_playback_review"
    ],
    "blockers": [],
-   "templates": [
-    "汁→氵@0"
-   ],
+   "templates": [],
    "suspect": [
     8
    ],
@@ -285,7 +258,7 @@
     "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 8232（上限 8000）",
     "updated": "2026-11-24T18:03:19.033Z"
    },
-   "draft": false
+   "draft": true
   },
   {
    "group": "氵",
@@ -294,7 +267,7 @@
    "tier": 1,
    "count": 16,
    "structure": "⿰",
-   "rev": "c5b6313f51f5",
+   "rev": "fc9758dd4404",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -302,7 +275,7 @@
    "accepted": false,
    "geometry": [
     0,
-    1
+    0
    ],
    "frag": 0,
    "outside": 0,
@@ -315,15 +288,14 @@
     "汁→氵@0"
    ],
    "suspect": [
-    8,
-    9
+    14
    ],
    "strokeChecks": [
-    "8:横画倾斜"
+    "14:横画倾斜"
    ],
    "crossing": null,
    "reviewRecord": null,
-   "draft": false
+   "draft": true
   },
   {
    "group": "钅",
@@ -335,9 +307,9 @@
    "rev": "848f13ef3bf6",
    "method": "native_vector",
    "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "review": "reviewed_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     0,
     0
@@ -355,7 +327,12 @@
    "suspect": [],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
+   "reviewRecord": {
+    "decision": "reviewed_pass",
+    "confirmed": true,
+    "reason": "",
+    "updated": "2026-11-26T10:00:03.405Z"
+   },
    "draft": false
   },
   {
@@ -365,38 +342,31 @@
    "tier": 1,
    "count": 10,
    "structure": "⿰",
-   "rev": "70e362044284",
-   "method": "native_vector",
-   "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "rev": "926f2165d469",
+   "method": "saved_bridges",
+   "status": "machine_pass",
+   "review": "automatic_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     0,
-    2
+    1
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "uncertain_stroke_correspondence",
-    "stroke_playback_review"
-   ],
+   "reasons": [],
    "blockers": [],
-   "templates": [
-    "针→钅@0"
-   ],
-   "suspect": [
-    6,
-    7,
-    9,
-    10
-   ],
-   "strokeChecks": [
-    "7:横画倾斜"
-   ],
+   "templates": [],
+   "suspect": [],
+   "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
-   "draft": false
+   "reviewRecord": {
+    "decision": "automatic_pass",
+    "confirmed": true,
+    "reason": "自动检查完全通过",
+    "updated": "2026-11-26T10:00:55.837Z"
+   },
+   "draft": true
   },
   {
    "group": "钅",
@@ -408,9 +378,9 @@
    "rev": "27184209c775",
    "method": "native_vector",
    "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "review": "reviewed_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     3,
     1
@@ -427,7 +397,12 @@
    "suspect": [],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
+   "reviewRecord": {
+    "decision": "reviewed_pass",
+    "confirmed": true,
+    "reason": "",
+    "updated": "2026-11-26T10:01:05.602Z"
+   },
    "draft": false
   },
   {
@@ -473,9 +448,9 @@
    "rev": "ea0c403dd36b",
    "method": "native_vector",
    "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "review": "reviewed_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     1,
     0
@@ -492,7 +467,12 @@
    "suspect": [],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
+   "reviewRecord": {
+    "decision": "reviewed_pass",
+    "confirmed": true,
+    "reason": "",
+    "updated": "2026-11-26T12:28:02.008Z"
+   },
    "draft": false
   },
   {
@@ -502,7 +482,7 @@
    "tier": 1,
    "count": 15,
    "structure": "⿰",
-   "rev": "c18844b5a496",
+   "rev": "68deb671830b",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -522,15 +502,8 @@
    "templates": [
     "针→钅@0"
    ],
-   "suspect": [
-    7,
-    10,
-    14
-   ],
-   "strokeChecks": [
-    "7:竖画倾斜",
-    "10:横画倾斜"
-   ],
+   "suspect": [],
+   "strokeChecks": [],
    "crossing": null,
    "reviewRecord": {
     "decision": "automatic_pass",
@@ -627,9 +600,9 @@
    "rev": "ce3d45221b8b",
    "method": "native_vector",
    "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "review": "reviewed_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     0,
     1
@@ -646,7 +619,12 @@
    "suspect": [],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
+   "reviewRecord": {
+    "decision": "reviewed_pass",
+    "confirmed": true,
+    "reason": "",
+    "updated": "2026-11-26T10:01:12.805Z"
+   },
    "draft": false
   },
   {
@@ -659,9 +637,9 @@
    "rev": "58eebad3cc67",
    "method": "median_guided_correspondence",
    "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "review": "reviewed_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     0,
     1
@@ -678,7 +656,12 @@
    "suspect": [],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
+   "reviewRecord": {
+    "decision": "reviewed_pass",
+    "confirmed": true,
+    "reason": "",
+    "updated": "2026-11-26T10:01:22.955Z"
+   },
    "draft": false
   },
   {
@@ -691,9 +674,9 @@
    "rev": "4c44c15baeab",
    "method": "native_vector",
    "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "review": "reviewed_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     1,
     0
@@ -710,7 +693,12 @@
    "suspect": [],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
+   "reviewRecord": {
+    "decision": "reviewed_pass",
+    "confirmed": true,
+    "reason": "",
+    "updated": "2026-11-26T10:01:28.219Z"
+   },
    "draft": false
   },
   {
@@ -753,7 +741,7 @@
    "tier": 1,
    "count": 8,
    "structure": "⿰",
-   "rev": "7f2ece4c96d2",
+   "rev": "32bd30d1e828",
    "method": "median_guided_correspondence",
    "status": "needs_review",
    "review": "pending",
@@ -761,11 +749,12 @@
    "accepted": false,
    "geometry": [
     1,
-    1
+    0
    ],
    "frag": 0,
    "outside": 0,
    "reasons": [
+    "uncertain_stroke_correspondence",
     "stroke_playback_review"
    ],
    "blockers": [],
@@ -773,11 +762,10 @@
     "undefined→undefined@undefined"
    ],
    "suspect": [
-    4,
-    6
+    4
    ],
    "strokeChecks": [
-    "6:横画倾斜"
+    "4:竖画倾斜"
    ],
    "crossing": null,
    "reviewRecord": null,
@@ -859,7 +847,7 @@
    "tier": 1,
    "count": 9,
    "structure": "⿰",
-   "rev": "247b546dd47d",
+   "rev": "6d7dca3f3f5d",
    "method": "median_guided_correspondence",
    "status": "needs_review",
    "review": "pending",
@@ -872,18 +860,14 @@
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "stroke_playback_review"
+    "uncertain_stroke_correspondence"
    ],
    "blockers": [],
    "templates": [
     "undefined→undefined@undefined"
    ],
-   "suspect": [
-    4
-   ],
-   "strokeChecks": [
-    "4:竖画倾斜"
-   ],
+   "suspect": [],
+   "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
    "draft": false
@@ -898,9 +882,9 @@
    "rev": "a5df77bfadf0",
    "method": "native_vector",
    "status": "needs_review",
-   "review": "needs_review",
-   "confirmed": false,
-   "accepted": false,
+   "review": "reviewed_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     1,
     2
@@ -921,10 +905,10 @@
    "strokeChecks": [],
    "crossing": null,
    "reviewRecord": {
-    "decision": "needs_review",
-    "confirmed": false,
+    "decision": "reviewed_pass",
+    "confirmed": true,
     "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3、4；加粗中线未覆盖 18824（上限 8000）",
-    "updated": "2026-11-24T18:03:18.959Z"
+    "updated": "2026-11-26T10:01:33.534Z"
    },
    "draft": false
   },
@@ -935,37 +919,35 @@
    "tier": 1,
    "count": 9,
    "structure": "⿰",
-   "rev": "b1156f8dcfc7",
-   "method": "native_vector",
+   "rev": "f131a3bbf879",
+   "method": "saved_bridges",
    "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "review": "reviewed_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
-    1,
+    2,
     3
    ],
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "uncertain_stroke_correspondence",
     "stroke_playback_review"
    ],
    "blockers": [],
-   "templates": [
-    "圾→土@0"
-   ],
+   "templates": [],
    "suspect": [
-    3,
-    4,
-    6
+    3
    ],
-   "strokeChecks": [
-    "4:横画倾斜"
-   ],
+   "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
-   "draft": false
+   "reviewRecord": {
+    "decision": "reviewed_pass",
+    "confirmed": true,
+    "reason": "",
+    "updated": "2026-11-26T10:01:53.190Z"
+   },
+   "draft": true
   },
   {
    "group": "土",
@@ -1067,7 +1049,7 @@
    "tier": 1,
    "count": 14,
    "structure": "⿰",
-   "rev": "771e1083bcb9",
+   "rev": "a7c2e1feea87",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -1089,19 +1071,12 @@
    ],
    "suspect": [
     3,
-    4,
-    5,
-    6,
-    8,
     9,
-    11,
-    13
+    10
    ],
    "strokeChecks": [
-    "5:横画倾斜",
-    "8:横画倾斜",
     "9:竖画倾斜",
-    "11:横画倾斜"
+    "10:折笔尾部反向"
    ],
    "crossing": null,
    "reviewRecord": null,
@@ -1180,32 +1155,33 @@
    "tier": 1,
    "count": 6,
    "structure": "⿰",
-   "rev": "8096803a84d9",
+   "rev": "d68b91b15cbd",
    "method": "native_vector",
-   "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "status": "machine_pass",
+   "review": "automatic_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
-    2,
+    0,
     0
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "uncertain_stroke_correspondence",
-    "stroke_playback_review"
-   ],
+   "reasons": [],
    "blockers": [],
    "templates": [
-    "女→女@0"
+    "女→女@0",
+    "地→也@1"
    ],
-   "suspect": [
-    4
-   ],
+   "suspect": [],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
+   "reviewRecord": {
+    "decision": "automatic_pass",
+    "confirmed": true,
+    "reason": "自动检查完全通过",
+    "updated": "2026-11-26T10:02:24.267Z"
+   },
    "draft": false
   },
   {
@@ -1219,7 +1195,7 @@
    "method": "native_vector",
    "status": "machine_pass",
    "review": "automatic_pass",
-   "confirmed": false,
+   "confirmed": true,
    "accepted": true,
    "geometry": [
     1,
@@ -1238,9 +1214,9 @@
    "crossing": null,
    "reviewRecord": {
     "decision": "automatic_pass",
-    "confirmed": false,
+    "confirmed": true,
     "reason": "自动检查完全通过",
-    "updated": "2026-11-26T09:27:50.624Z"
+    "updated": "2026-11-26T10:02:42.719Z"
    },
    "draft": false
   },
@@ -1251,12 +1227,12 @@
    "tier": 1,
    "count": 6,
    "structure": "⿰",
-   "rev": "5408cebb6095",
+   "rev": "619b175e3f7d",
    "method": "native_vector",
    "status": "needs_review",
-   "review": "needs_review",
-   "confirmed": false,
-   "accepted": false,
+   "review": "reviewed_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     1,
     1
@@ -1268,8 +1244,8 @@
    ],
    "blockers": [],
    "templates": [
-    "冯→马@1",
-    "女→女@0"
+    "女→女@0",
+    "冯→马@1"
    ],
    "suspect": [
     4
@@ -1279,10 +1255,10 @@
    ],
    "crossing": null,
    "reviewRecord": {
-    "decision": "needs_review",
-    "confirmed": false,
+    "decision": "reviewed_pass",
+    "confirmed": true,
     "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4",
-    "updated": "2026-11-24T18:03:18.968Z"
+    "updated": "2026-11-26T10:03:46.348Z"
    },
    "draft": false
   },
@@ -1293,37 +1269,31 @@
    "tier": 1,
    "count": 8,
    "structure": "⿰",
-   "rev": "2dbabbe689ba",
-   "method": "native_vector",
-   "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "rev": "ee570decac58",
+   "method": "saved_bridges",
+   "status": "machine_pass",
+   "review": "automatic_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     0,
     2
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "crossing_misassigned",
-    "uncertain_stroke_correspondence",
-    "stroke_playback_review"
-   ],
-   "blockers": [
-    "crossing_misassigned"
-   ],
-   "templates": [
-    "女→女@0"
-   ],
+   "reasons": [],
+   "blockers": [],
+   "templates": [],
    "suspect": [],
    "strokeChecks": [],
-   "crossing": {
-    "horizontal": 5,
-    "vertical": 6
+   "crossing": null,
+   "reviewRecord": {
+    "decision": "automatic_pass",
+    "confirmed": true,
+    "reason": "自动检查完全通过",
+    "updated": "2026-11-26T10:04:17.330Z"
    },
-   "reviewRecord": null,
-   "draft": false
+   "draft": true
   },
   {
    "group": "女",
@@ -1398,7 +1368,7 @@
    "tier": 1,
    "count": 9,
    "structure": "⿵",
-   "rev": "70405a76229b",
+   "rev": "87cbb5daacdf",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -1528,7 +1498,7 @@
    "method": "native_vector",
    "status": "machine_pass",
    "review": "automatic_pass",
-   "confirmed": false,
+   "confirmed": true,
    "accepted": true,
    "geometry": [
     0,
@@ -1547,9 +1517,9 @@
    "crossing": null,
    "reviewRecord": {
     "decision": "automatic_pass",
-    "confirmed": false,
+    "confirmed": true,
     "reason": "自动检查完全通过",
-    "updated": "2026-11-26T09:28:00.395Z"
+    "updated": "2026-11-26T10:04:28.383Z"
    },
    "draft": false
   },
@@ -1560,29 +1530,33 @@
    "tier": 1,
    "count": 13,
    "structure": "⿰",
-   "rev": "bdbb8d5b6551",
+   "rev": "1d2ad9f89022",
    "method": "native_vector",
-   "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "status": "machine_pass",
+   "review": "automatic_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     1,
     0
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "uncertain_stroke_correspondence"
-   ],
+   "reasons": [],
    "blockers": [],
    "templates": [
-    "趴→@0"
+    "趴→@0",
+    "银→艮@1"
    ],
    "suspect": [],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
+   "reviewRecord": {
+    "decision": "automatic_pass",
+    "confirmed": true,
+    "reason": "自动检查完全通过",
+    "updated": "2026-11-26T10:04:43.649Z"
+   },
    "draft": false
   },
   {
@@ -1622,7 +1596,7 @@
    "tier": 1,
    "count": 11,
    "structure": "⿰",
-   "rev": "cc4e6a434161",
+   "rev": "e5c3bba88bdf",
    "method": "median_guided_correspondence",
    "status": "needs_review",
    "review": "pending",
@@ -1635,18 +1609,14 @@
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "stroke_playback_review"
+    "uncertain_stroke_correspondence"
    ],
    "blockers": [],
    "templates": [
     "趴→@0"
    ],
-   "suspect": [
-    10
-   ],
-   "strokeChecks": [
-    "10:横画倾斜"
-   ],
+   "suspect": [],
+   "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
    "draft": false
@@ -1694,7 +1664,7 @@
    "tier": 1,
    "count": 12,
    "structure": "⿰",
-   "rev": "d96bfc059b7d",
+   "rev": "0108b9acfb31",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -1726,7 +1696,7 @@
    "tier": 1,
    "count": 13,
    "structure": "⿰",
-   "rev": "3933912f5308",
+   "rev": "dde9fab0fabe",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -1739,8 +1709,7 @@
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "uncertain_stroke_correspondence",
-    "stroke_playback_review"
+    "uncertain_stroke_correspondence"
    ],
    "blockers": [],
    "templates": [
@@ -1759,7 +1728,7 @@
    "tier": 1,
    "count": 13,
    "structure": "⿰",
-   "rev": "67b7f02c8f9f",
+   "rev": "b60414ef3eb2",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -1767,22 +1736,23 @@
    "accepted": false,
    "geometry": [
     3,
-    3
+    4
    ],
-   "frag": 0,
+   "frag": 1,
    "outside": 0,
    "reasons": [
-    "uncertain_stroke_correspondence",
-    "stroke_playback_review"
+    "composite_difference",
+    "fragmented_strokes",
+    "uncertain_stroke_correspondence"
    ],
-   "blockers": [],
+   "blockers": [
+    "composite_difference",
+    "fragmented_strokes"
+   ],
    "templates": [
     "趴→@0"
    ],
-   "suspect": [
-    8,
-    11
-   ],
+   "suspect": [],
    "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
@@ -1795,7 +1765,7 @@
    "tier": 1,
    "count": 20,
    "structure": "⿰",
-   "rev": "ce09ae615f28",
+   "rev": "60fdeeadbaa9",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -1803,7 +1773,7 @@
    "accepted": false,
    "geometry": [
     0,
-    3
+    0
    ],
    "frag": 0,
    "outside": 0,
@@ -1816,19 +1786,15 @@
     "趴→@0"
    ],
    "suspect": [
-    10,
-    11,
     13,
+    14,
     16,
-    17,
-    18
+    17
    ],
    "strokeChecks": [
-    "11:竖画倾斜",
     "13:横画倾斜",
-    "16:横画倾斜",
-    "17:横画倾斜",
-    "18:竖画倾斜"
+    "14:竖画倾斜",
+    "16:横画倾斜"
    ],
    "crossing": null,
    "reviewRecord": null,
@@ -1845,7 +1811,7 @@
    "method": "median_guided_correspondence",
    "status": "machine_pass",
    "review": "automatic_pass",
-   "confirmed": false,
+   "confirmed": true,
    "accepted": true,
    "geometry": [
     2,
@@ -1864,9 +1830,9 @@
    "crossing": null,
    "reviewRecord": {
     "decision": "automatic_pass",
-    "confirmed": false,
+    "confirmed": true,
     "reason": "自动检查完全通过",
-    "updated": "2026-11-26T09:28:02.412Z"
+    "updated": "2026-11-26T10:04:52.350Z"
    },
    "draft": false
   },
@@ -1877,30 +1843,31 @@
    "tier": 1,
    "count": 10,
    "structure": "⿰",
-   "rev": "59227d7c018d",
-   "method": "median_guided_bridge",
-   "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "rev": "7682920db3ed",
+   "method": "saved_bridges",
+   "status": "machine_pass",
+   "review": "automatic_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
-    2,
-    3
+    3,
+    1
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "stroke_playback_review"
-   ],
+   "reasons": [],
    "blockers": [],
-   "templates": [
-    "灯→火@0"
-   ],
+   "templates": [],
    "suspect": [],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
-   "draft": false
+   "reviewRecord": {
+    "decision": "automatic_pass",
+    "confirmed": true,
+    "reason": "自动检查完全通过",
+    "updated": "2026-11-26T10:05:20.032Z"
+   },
+   "draft": true
   },
   {
    "group": "火",
@@ -2009,7 +1976,7 @@
    "tier": 1,
    "count": 15,
    "structure": "⿱",
-   "rev": "e85d5383b1a0",
+   "rev": "30d1f1d120ea",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -2143,7 +2110,7 @@
    "tier": 1,
    "count": 16,
    "structure": "⿰",
-   "rev": "7084ea88ac6c",
+   "rev": "e61f1f314b37",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -2163,10 +2130,7 @@
    "templates": [
     "灯→火@0"
    ],
-   "suspect": [
-    6,
-    7
-   ],
+   "suspect": [],
    "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
@@ -2182,9 +2146,9 @@
    "rev": "ddf56a649124",
    "method": "median_guided_correspondence",
    "status": "needs_review",
-   "review": "needs_review",
+   "review": "reviewed_pass",
    "confirmed": true,
-   "accepted": false,
+   "accepted": true,
    "geometry": [
     3,
     3
@@ -2202,10 +2166,10 @@
    "strokeChecks": [],
    "crossing": null,
    "reviewRecord": {
-    "decision": "needs_review",
+    "decision": "reviewed_pass",
     "confirmed": true,
     "reason": "LFHG",
-    "updated": "2026-11-26T04:38:33.505Z"
+    "updated": "2026-11-26T10:06:06.836Z"
    },
    "draft": false
   },
@@ -2216,29 +2180,33 @@
    "tier": 1,
    "count": 10,
    "structure": "⿰",
-   "rev": "c1ce8b42c498",
+   "rev": "ffaa1b013183",
    "method": "native_vector",
-   "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "status": "machine_pass",
+   "review": "automatic_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     3,
     1
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "uncertain_stroke_correspondence"
-   ],
+   "reasons": [],
    "blockers": [],
    "templates": [
-    "朽→木@0"
+    "朽→木@0",
+    "银→艮@1"
    ],
    "suspect": [],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
+   "reviewRecord": {
+    "decision": "automatic_pass",
+    "confirmed": true,
+    "reason": "自动检查完全通过",
+    "updated": "2026-11-26T10:06:00.233Z"
+   },
    "draft": false
   },
   {
@@ -2248,40 +2216,31 @@
    "tier": 1,
    "count": 13,
    "structure": "⿰",
-   "rev": "85decf5a9b57",
-   "method": "median_guided_correspondence",
-   "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "rev": "1a03997b5e58",
+   "method": "saved_bridges",
+   "status": "machine_pass",
+   "review": "automatic_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     1,
     2
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "crossing_misassigned",
-    "stroke_playback_review"
-   ],
-   "blockers": [
-    "crossing_misassigned"
-   ],
-   "templates": [
-    "朽→木@0"
-   ],
-   "suspect": [
-    8
-   ],
-   "strokeChecks": [
-    "8:竖画倾斜"
-   ],
-   "crossing": {
-    "horizontal": 7,
-    "vertical": 8
+   "reasons": [],
+   "blockers": [],
+   "templates": [],
+   "suspect": [],
+   "strokeChecks": [],
+   "crossing": null,
+   "reviewRecord": {
+    "decision": "automatic_pass",
+    "confirmed": true,
+    "reason": "自动检查完全通过",
+    "updated": "2026-11-26T10:06:53.113Z"
    },
-   "reviewRecord": null,
-   "draft": false
+   "draft": true
   },
   {
    "group": "木",
@@ -2365,7 +2324,7 @@
    "tier": 1,
    "count": 8,
    "structure": "derived_component",
-   "rev": "886a616f8b41",
+   "rev": "9986555da28d",
    "method": "median_guided_correspondence",
    "status": "needs_review",
    "review": "pending",
@@ -2384,10 +2343,10 @@
    "blockers": [],
    "templates": [],
    "suspect": [
-    3
+    2
    ],
    "strokeChecks": [
-    "3:横画倾斜"
+    "2:折笔尾部反向"
    ],
    "crossing": null,
    "reviewRecord": null,
@@ -2537,9 +2496,9 @@
    "rev": "64308e43ecf6",
    "method": "native_vector",
    "status": "needs_review",
-   "review": "needs_review",
-   "confirmed": false,
-   "accepted": false,
+   "review": "reviewed_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     0,
     0
@@ -2557,10 +2516,10 @@
    "strokeChecks": [],
    "crossing": null,
    "reviewRecord": {
-    "decision": "needs_review",
-    "confirmed": false,
+    "decision": "reviewed_pass",
+    "confirmed": true,
     "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4",
-    "updated": "2026-11-24T18:03:18.978Z"
+    "updated": "2026-11-26T10:07:07.258Z"
    },
    "draft": false
   },
@@ -2575,7 +2534,7 @@
    "method": "median_guided_correspondence",
    "status": "machine_pass",
    "review": "automatic_pass",
-   "confirmed": false,
+   "confirmed": true,
    "accepted": true,
    "geometry": [
     0,
@@ -2593,9 +2552,9 @@
    "crossing": null,
    "reviewRecord": {
     "decision": "automatic_pass",
-    "confirmed": false,
+    "confirmed": true,
     "reason": "自动检查完全通过",
-    "updated": "2026-11-26T09:28:15.920Z"
+    "updated": "2026-11-26T10:07:11.218Z"
    },
    "draft": false
   },
@@ -2610,7 +2569,7 @@
    "method": "native_vector",
    "status": "machine_pass",
    "review": "automatic_pass",
-   "confirmed": false,
+   "confirmed": true,
    "accepted": true,
    "geometry": [
     0,
@@ -2629,9 +2588,9 @@
    "crossing": null,
    "reviewRecord": {
     "decision": "automatic_pass",
-    "confirmed": false,
+    "confirmed": true,
     "reason": "自动检查完全通过",
-    "updated": "2026-11-26T09:28:17.071Z"
+    "updated": "2026-11-26T10:07:13.122Z"
    },
    "draft": false
   },
@@ -2677,8 +2636,8 @@
    "tier": 1,
    "count": 11,
    "structure": "⿰",
-   "rev": "d4c5b6736076",
-   "method": "median_guided_correspondence",
+   "rev": "b8d4fe82d2ea",
+   "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
    "confirmed": false,
@@ -2690,6 +2649,7 @@
    "frag": 0,
    "outside": 0,
    "reasons": [
+    "uncertain_stroke_correspondence",
     "stroke_playback_review"
    ],
    "blockers": [],
@@ -2697,10 +2657,11 @@
     "扎→扌@0"
    ],
    "suspect": [
-    11
+    8,
+    10
    ],
    "strokeChecks": [
-    "11:横画倾斜"
+    "10:竖画倾斜"
    ],
    "crossing": null,
    "reviewRecord": null,
@@ -2888,12 +2849,12 @@
    "tier": 1,
    "count": 6,
    "structure": "⿰",
-   "rev": "a66735275c34",
+   "rev": "348e086c6b70",
    "method": "native_vector",
    "status": "needs_review",
-   "review": "needs_review",
-   "confirmed": false,
-   "accepted": false,
+   "review": "reviewed_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     0,
     0
@@ -2905,8 +2866,8 @@
    ],
    "blockers": [],
    "templates": [
-    "冯→马@1",
-    "口→口@0"
+    "口→口@0",
+    "冯→马@1"
    ],
    "suspect": [
     4
@@ -2916,10 +2877,10 @@
    ],
    "crossing": null,
    "reviewRecord": {
-    "decision": "needs_review",
-    "confirmed": false,
+    "decision": "reviewed_pass",
+    "confirmed": true,
     "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4",
-    "updated": "2026-11-24T18:03:18.963Z"
+    "updated": "2026-11-26T10:07:16.770Z"
    },
    "draft": false
   },
@@ -2930,29 +2891,33 @@
    "tier": 1,
    "count": 7,
    "structure": "⿰",
-   "rev": "bb484ef1a69e",
+   "rev": "5ff0002b4e90",
    "method": "native_vector",
-   "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "status": "machine_pass",
+   "review": "automatic_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     0,
     0
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "uncertain_stroke_correspondence"
-   ],
+   "reasons": [],
    "blockers": [],
    "templates": [
-    "口→口@0"
+    "口→口@0",
+    "把→巴@1"
    ],
    "suspect": [],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
+   "reviewRecord": {
+    "decision": "automatic_pass",
+    "confirmed": true,
+    "reason": "自动检查完全通过",
+    "updated": "2026-11-26T10:07:18.619Z"
+   },
    "draft": false
   },
   {
@@ -2965,9 +2930,9 @@
    "rev": "87503d7f8f64",
    "method": "native_vector",
    "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "review": "reviewed_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     0,
     0
@@ -2989,7 +2954,12 @@
    ],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
+   "reviewRecord": {
+    "decision": "reviewed_pass",
+    "confirmed": true,
+    "reason": "",
+    "updated": "2026-11-26T10:07:24.066Z"
+   },
    "draft": false
   },
   {
@@ -3368,7 +3338,7 @@
    "tier": 1,
    "count": 13,
    "structure": "⿱",
-   "rev": "7bbb0ef32484",
+   "rev": "c9febad9242a",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -3668,7 +3638,7 @@
    "tier": 1,
    "count": 11,
    "structure": "⿰",
-   "rev": "cc8fc64e525f",
+   "rev": "9f56e987c80d",
    "method": "median_guided_correspondence",
    "status": "needs_review",
    "review": "pending",
@@ -3676,11 +3646,12 @@
    "accepted": false,
    "geometry": [
     0,
-    2
+    1
    ],
    "frag": 0,
    "outside": 0,
    "reasons": [
+    "uncertain_stroke_correspondence",
     "stroke_playback_review"
    ],
    "blockers": [],
@@ -3688,9 +3659,11 @@
     "肌→月@0"
    ],
    "suspect": [
-    7
+    8
    ],
-   "strokeChecks": [],
+   "strokeChecks": [
+    "8:折笔尾部反向"
+   ],
    "crossing": null,
    "reviewRecord": null,
    "draft": false
@@ -3702,29 +3675,33 @@
    "tier": 1,
    "count": 9,
    "structure": "⿰",
-   "rev": "90704f1b19d6",
+   "rev": "6fcbf4056653",
    "method": "native_vector",
-   "status": "needs_review",
-   "review": "pending",
+   "status": "machine_pass",
+   "review": "automatic_pass",
    "confirmed": false,
-   "accepted": false,
+   "accepted": true,
    "geometry": [
     3,
     0
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "uncertain_stroke_correspondence"
-   ],
+   "reasons": [],
    "blockers": [],
    "templates": [
-    "肌→月@0"
+    "肌→月@0",
+    "但→旦@1"
    ],
    "suspect": [],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
+   "reviewRecord": {
+    "decision": "automatic_pass",
+    "confirmed": false,
+    "reason": "自动检查完全通过",
+    "updated": "2026-11-26T12:25:40.225Z"
+   },
    "draft": false
   },
   {
@@ -3771,7 +3748,7 @@
    "tier": 1,
    "count": 8,
    "structure": "⿸",
-   "rev": "12aaf13ea4c6",
+   "rev": "e45aae83e5e5",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -3784,17 +3761,12 @@
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "uncertain_stroke_correspondence",
-    "stroke_playback_review"
+    "uncertain_stroke_correspondence"
    ],
    "blockers": [],
    "templates": [],
-   "suspect": [
-    5
-   ],
-   "strokeChecks": [
-    "5:竖画倾斜"
-   ],
+   "suspect": [],
+   "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
    "draft": false
@@ -3843,7 +3815,7 @@
    "tier": 1,
    "count": 13,
    "structure": "⿰",
-   "rev": "ce40bce335fd",
+   "rev": "2b6e38a54ece",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -3856,22 +3828,14 @@
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "uncertain_stroke_correspondence",
-    "stroke_playback_review"
+    "uncertain_stroke_correspondence"
    ],
    "blockers": [],
    "templates": [
     "虹→虫@0"
    ],
-   "suspect": [
-    11,
-    12,
-    13
-   ],
-   "strokeChecks": [
-    "11:横画倾斜",
-    "12:横画倾斜"
-   ],
+   "suspect": [],
+   "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
    "draft": false
@@ -3883,15 +3847,15 @@
    "tier": 1,
    "count": 21,
    "structure": "⿱",
-   "rev": "660f35217a28",
+   "rev": "d2ad231ae16a",
    "method": "median_guided_correspondence",
    "status": "needs_review",
    "review": "pending",
    "confirmed": false,
    "accepted": false,
    "geometry": [
-    1,
-    2
+    2,
+    1
    ],
    "frag": 0,
    "outside": 0,
@@ -3901,17 +3865,8 @@
    ],
    "blockers": [],
    "templates": [],
-   "suspect": [
-    3,
-    5,
-    6,
-    12
-   ],
-   "strokeChecks": [
-    "3:横画倾斜",
-    "6:竖画倾斜",
-    "12:横画倾斜"
-   ],
+   "suspect": [],
+   "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
    "draft": false
@@ -3923,7 +3878,7 @@
    "tier": 1,
    "count": 17,
    "structure": "⿰",
-   "rev": "29dde8afe015",
+   "rev": "8aec41cc5379",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -3944,11 +3899,11 @@
     "虹→虫@0"
    ],
    "suspect": [
-    11,
-    12,
-    13
+    9,
+    11
    ],
    "strokeChecks": [
+    "9:横画倾斜",
     "11:横画倾斜"
    ],
    "crossing": null,
@@ -4056,36 +4011,31 @@
    "tier": 1,
    "count": 12,
    "structure": "⿰",
-   "rev": "715b1c1f008f",
-   "method": "median_guided_correspondence",
-   "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "rev": "9924b1dd3ce6",
+   "method": "saved_bridges",
+   "status": "machine_pass",
+   "review": "automatic_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     0,
-    3
+    1
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "crossing_misassigned",
-    "stroke_playback_review"
-   ],
-   "blockers": [
-    "crossing_misassigned"
-   ],
-   "templates": [
-    "虹→虫@0"
-   ],
+   "reasons": [],
+   "blockers": [],
+   "templates": [],
    "suspect": [],
    "strokeChecks": [],
-   "crossing": {
-    "horizontal": 8,
-    "vertical": 10
+   "crossing": null,
+   "reviewRecord": {
+    "decision": "automatic_pass",
+    "confirmed": true,
+    "reason": "自动检查完全通过",
+    "updated": "2026-11-26T12:21:25.023Z"
    },
-   "reviewRecord": null,
-   "draft": false
+   "draft": true
   },
   {
    "group": "石",
@@ -4094,7 +4044,7 @@
    "tier": 1,
    "count": 12,
    "structure": "⿰",
-   "rev": "28d40a5c2494",
+   "rev": "50a613793b7b",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -4114,13 +4064,8 @@
    "templates": [
     "石→石@0"
    ],
-   "suspect": [
-    9,
-    11
-   ],
-   "strokeChecks": [
-    "11:横画倾斜"
-   ],
+   "suspect": [],
+   "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
    "draft": false
@@ -4200,7 +4145,7 @@
    "tier": 1,
    "count": 8,
    "structure": "⿰",
-   "rev": "95e4c9603647",
+   "rev": "b54e74371748",
    "method": "native_vector",
    "status": "needs_review",
    "review": "needs_review",
@@ -4217,8 +4162,8 @@
    ],
    "blockers": [],
    "templates": [
-    "石→石@0",
-    "冯→马@1"
+    "冯→马@1",
+    "石→石@0"
    ],
    "suspect": [
     6
@@ -4343,32 +4288,24 @@
    "tier": 1,
    "count": 16,
    "structure": "⿸",
-   "rev": "0b3094825319",
+   "rev": "552bc37096cf",
    "method": "median_guided_correspondence",
    "status": "needs_review",
    "review": "pending",
    "confirmed": false,
    "accepted": false,
    "geometry": [
-    4,
-    3
+    0,
+    0
    ],
-   "frag": 1,
+   "frag": 0,
    "outside": 0,
    "reasons": [
-    "composite_difference",
-    "fragmented_strokes",
-    "uncertain_stroke_correspondence",
-    "stroke_playback_review"
+    "uncertain_stroke_correspondence"
    ],
-   "blockers": [
-    "composite_difference",
-    "fragmented_strokes"
-   ],
+   "blockers": [],
    "templates": [],
-   "suspect": [
-    6
-   ],
+   "suspect": [],
    "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
@@ -4418,30 +4355,25 @@
    "tier": 1,
    "count": 12,
    "structure": "⿱",
-   "rev": "5ee0667c03a9",
+   "rev": "ef53416b1322",
    "method": "median_guided_correspondence",
    "status": "needs_review",
    "review": "pending",
    "confirmed": false,
    "accepted": false,
    "geometry": [
-    1,
+    0,
     0
    ],
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "stroke_playback_review"
+    "uncertain_stroke_correspondence"
    ],
    "blockers": [],
    "templates": [],
-   "suspect": [
-    2,
-    3
-   ],
-   "strokeChecks": [
-    "3:竖画倾斜"
-   ],
+   "suspect": [],
+   "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
    "draft": false
@@ -4487,7 +4419,7 @@
    "tier": 1,
    "count": 20,
    "structure": "⿰",
-   "rev": "cfa49f308ef9",
+   "rev": "b7cbafe1a7cf",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -4519,7 +4451,7 @@
    "tier": 1,
    "count": 18,
    "structure": "⿰",
-   "rev": "63c00cd3904d",
+   "rev": "72ede2a0444c",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -4527,25 +4459,19 @@
    "accepted": false,
    "geometry": [
     0,
-    2
+    1
    ],
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "uncertain_stroke_correspondence",
-    "stroke_playback_review"
+    "uncertain_stroke_correspondence"
    ],
    "blockers": [],
    "templates": [
     "鲍→鱼@0"
    ],
-   "suspect": [
-    14,
-    15
-   ],
-   "strokeChecks": [
-    "15:竖画倾斜"
-   ],
+   "suspect": [],
+   "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
    "draft": false
@@ -4596,8 +4522,8 @@
    "tier": 1,
    "count": 15,
    "structure": "⿱",
-   "rev": "9ccf095dd422",
-   "method": "median_guided_bridge",
+   "rev": "1130eea1c968",
+   "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
    "confirmed": false,
@@ -4609,19 +4535,13 @@
    "frag": 0,
    "outside": 0,
    "reasons": [
+    "uncertain_stroke_correspondence",
     "stroke_playback_review"
    ],
    "blockers": [],
    "templates": [],
-   "suspect": [
-    8,
-    9,
-    12,
-    13
-   ],
-   "strokeChecks": [
-    "13:竖画倾斜"
-   ],
+   "suspect": [],
+   "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
    "draft": false
@@ -4633,31 +4553,31 @@
    "tier": 1,
    "count": 19,
    "structure": "⿱",
-   "rev": "01ce4ab7eaee",
-   "method": "median_guided_bridge",
+   "rev": "b2fc4c43c9a5",
+   "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
    "confirmed": false,
    "accepted": false,
    "geometry": [
-    3,
+    2,
     1
    ],
    "frag": 0,
    "outside": 0,
    "reasons": [
+    "uncertain_stroke_correspondence",
     "stroke_playback_review"
    ],
    "blockers": [],
    "templates": [],
    "suspect": [
     9,
-    14,
-    17
+    15
    ],
    "strokeChecks": [
     "9:横画倾斜",
-    "14:竖画倾斜"
+    "15:折笔尾部反向"
    ],
    "crossing": null,
    "reviewRecord": null,
@@ -4670,7 +4590,7 @@
    "tier": 1,
    "count": 7,
    "structure": "⿰",
-   "rev": "a58a36fb101b",
+   "rev": "cd28d7193c95",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -4683,19 +4603,14 @@
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "uncertain_stroke_correspondence",
-    "stroke_playback_review"
+    "uncertain_stroke_correspondence"
    ],
    "blockers": [],
    "templates": [
     "犯→犭@0"
    ],
-   "suspect": [
-    4
-   ],
-   "strokeChecks": [
-    "4:横画倾斜"
-   ],
+   "suspect": [],
+   "strokeChecks": [],
    "crossing": null,
    "reviewRecord": {
     "decision": "automatic_pass",
@@ -4712,41 +4627,31 @@
    "tier": 1,
    "count": 13,
    "structure": "⿰",
-   "rev": "08e6a68d2b65",
-   "method": "native_vector",
-   "status": "needs_review",
-   "review": "pending",
-   "confirmed": false,
-   "accepted": false,
+   "rev": "7e4a78900ba5",
+   "method": "saved_bridges",
+   "status": "machine_pass",
+   "review": "automatic_pass",
+   "confirmed": true,
+   "accepted": true,
    "geometry": [
     0,
-    3
+    2
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "crossing_misassigned",
-    "uncertain_stroke_correspondence",
-    "stroke_playback_review"
-   ],
-   "blockers": [
-    "crossing_misassigned"
-   ],
+   "reasons": [],
+   "blockers": [],
    "templates": [],
-   "suspect": [
-    2,
-    7
-   ],
-   "strokeChecks": [
-    "2:竖画倾斜",
-    "7:横画倾斜"
-   ],
-   "crossing": {
-    "horizontal": 1,
-    "vertical": 2
+   "suspect": [],
+   "strokeChecks": [],
+   "crossing": null,
+   "reviewRecord": {
+    "decision": "automatic_pass",
+    "confirmed": true,
+    "reason": "自动检查完全通过",
+    "updated": "2026-11-26T12:20:03.571Z"
    },
-   "reviewRecord": null,
-   "draft": false
+   "draft": true
   },
   {
    "group": "犭",
@@ -4755,29 +4660,33 @@
    "tier": 1,
    "count": 9,
    "structure": "⿰",
-   "rev": "65aae6b6c8df",
+   "rev": "03a0d4cc8478",
    "method": "native_vector",
-   "status": "needs_review",
-   "review": "pending",
+   "status": "machine_pass",
+   "review": "automatic_pass",
    "confirmed": false,
-   "accepted": false,
+   "accepted": true,
    "geometry": [
     1,
     1
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "uncertain_stroke_correspondence"
-   ],
+   "reasons": [],
    "blockers": [],
    "templates": [
-    "犯→犭@0"
+    "犯→犭@0",
+    "根→艮@1"
    ],
    "suspect": [],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
+   "reviewRecord": {
+    "decision": "automatic_pass",
+    "confirmed": false,
+    "reason": "自动检查完全通过",
+    "updated": "2026-11-26T12:29:48.066Z"
+   },
    "draft": false
   },
   {
@@ -4826,7 +4735,7 @@
    "tier": 1,
    "count": 12,
    "structure": "⿰",
-   "rev": "1336a37c5c5b",
+   "rev": "35db70411045",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -4834,32 +4743,23 @@
    "accepted": false,
    "geometry": [
     0,
-    0
+    1
    ],
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "shoulder_insufficient",
     "uncertain_stroke_correspondence",
     "stroke_playback_review"
    ],
-   "blockers": [
-    "shoulder_insufficient"
-   ],
+   "blockers": [],
    "templates": [],
    "suspect": [
-    1,
-    3,
     4,
-    5,
-    8,
-    10,
-    11
+    5
    ],
    "strokeChecks": [
-    "10:横画倾斜",
-    "4:撇竖接缝证据不足",
-    "5:撇竖接缝证据不足"
+    "4:撇竖接缝歧义",
+    "5:撇竖接缝歧义"
    ],
    "crossing": null,
    "reviewRecord": null,
@@ -4934,7 +4834,7 @@
    "tier": 1,
    "count": 12,
    "structure": "⿰",
-   "rev": "c5cdbde3c230",
+   "rev": "ee05291174a9",
    "method": "median_guided_correspondence",
    "status": "needs_review",
    "review": "pending",
@@ -4947,6 +4847,7 @@
    "frag": 0,
    "outside": 0,
    "reasons": [
+    "uncertain_stroke_correspondence",
     "stroke_playback_review"
    ],
    "blockers": [],
@@ -5003,7 +4904,7 @@
    "tier": 1,
    "count": 8,
    "structure": "⿱",
-   "rev": "0528d40c4602",
+   "rev": "8e680040230d",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -5016,14 +4917,11 @@
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "uncertain_stroke_correspondence",
-    "stroke_playback_review"
+    "uncertain_stroke_correspondence"
    ],
    "blockers": [],
    "templates": [],
-   "suspect": [
-    6
-   ],
+   "suspect": [],
    "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
@@ -5104,7 +5002,7 @@
    "tier": 1,
    "count": 8,
    "structure": "⿱",
-   "rev": "70334d55f7cc",
+   "rev": "482576b43fb4",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -5198,29 +5096,26 @@
    "tier": 1,
    "count": 10,
    "structure": "⿰",
-   "rev": "738bc881e677",
-   "method": "median_guided_bridge",
+   "rev": "8243498fe6e4",
+   "method": "median_guided_correspondence",
    "status": "needs_review",
    "review": "pending",
    "confirmed": false,
    "accepted": false,
    "geometry": [
-    3,
+    2,
     0
    ],
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "stroke_playback_review"
+    "uncertain_stroke_correspondence"
    ],
    "blockers": [],
    "templates": [
     "屿→山@0"
    ],
-   "suspect": [
-    4,
-    5
-   ],
+   "suspect": [],
    "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
@@ -5233,14 +5128,14 @@
    "tier": 1,
    "count": 11,
    "structure": "⿰",
-   "rev": "bfce5c04aed7",
+   "rev": "e46bc3fd52c0",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
    "confirmed": false,
    "accepted": false,
    "geometry": [
-    0,
+    2,
     1
    ],
    "frag": 0,
@@ -5255,11 +5150,9 @@
    ],
    "suspect": [
     4,
-    5,
     6
    ],
    "strokeChecks": [
-    "5:竖画倾斜",
     "6:折笔尾部反向"
    ],
    "crossing": null,
@@ -5308,7 +5201,7 @@
    "tier": 1,
    "count": 11,
    "structure": "⿰",
-   "rev": "49dced623189",
+   "rev": "cd74da5d7b42",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -5321,12 +5214,12 @@
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "uncertain_stroke_correspondence",
     "stroke_playback_review"
    ],
    "blockers": [],
    "templates": [
-    "玖→王@0"
+    "玖→王@0",
+    "求→求@1"
    ],
    "suspect": [
     4
@@ -5343,7 +5236,7 @@
    "tier": 1,
    "count": 10,
    "structure": "⿲",
-   "rev": "2aebe24d272e",
+   "rev": "2460aade856d",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
@@ -5356,6 +5249,7 @@
    "frag": 0,
    "outside": 0,
    "reasons": [
+    "uncertain_stroke_correspondence",
     "stroke_playback_review"
    ],
    "blockers": [],
@@ -5375,8 +5269,8 @@
    "tier": 1,
    "count": 5,
    "structure": "derived_component",
-   "rev": "84555656a6db",
-   "method": "median_guided_bridge",
+   "rev": "df2eba977ac4",
+   "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
    "confirmed": false,
@@ -5388,18 +5282,12 @@
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "stroke_playback_review"
+    "uncertain_stroke_correspondence"
    ],
    "blockers": [],
    "templates": [],
-   "suspect": [
-    2,
-    3
-   ],
-   "strokeChecks": [
-    "2:横画倾斜",
-    "3:竖画倾斜"
-   ],
+   "suspect": [],
+   "strokeChecks": [],
    "crossing": null,
    "reviewRecord": {
     "decision": "automatic_pass",
@@ -5416,7 +5304,7 @@
    "tier": 1,
    "count": 7,
    "structure": "⿰",
-   "rev": "ab02e58f6362",
+   "rev": "5fdd1ad61ac6",
    "method": "median_guided_correspondence",
    "status": "needs_review",
    "review": "needs_review",
@@ -5433,8 +5321,8 @@
    ],
    "blockers": [],
    "templates": [
-    "玖→王@0",
-    "冯→马@1"
+    "冯→马@1",
+    "玖→王@0"
    ],
    "suspect": [
     4,
@@ -5459,38 +5347,31 @@
    "tier": 1,
    "count": 10,
    "structure": "⿰",
-   "rev": "ab91585f55e6",
+   "rev": "111886e66e2f",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
    "confirmed": false,
    "accepted": false,
    "geometry": [
-    3,
-    3
+    2,
+    2
    ],
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "crossing_misassigned",
-    "uncertain_stroke_correspondence",
     "stroke_playback_review"
    ],
-   "blockers": [
-    "crossing_misassigned"
-   ],
+   "blockers": [],
    "templates": [
-    "玖→王@0"
+    "玖→王@0",
+    "蛛→朱@1"
    ],
    "suspect": [
-    4,
-    8
+    4
    ],
    "strokeChecks": [],
-   "crossing": {
-    "horizontal": 6,
-    "vertical": 8
-   },
+   "crossing": null,
    "reviewRecord": null,
    "draft": false
   },
@@ -5638,30 +5519,26 @@
    "tier": 1,
    "count": 9,
    "structure": "⿰",
-   "rev": "db082f7cc1fe",
+   "rev": "1452b2f22d31",
    "method": "native_vector",
    "status": "needs_review",
    "review": "pending",
    "confirmed": false,
    "accepted": false,
    "geometry": [
-    1,
+    0,
     2
    ],
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "uncertain_stroke_correspondence",
-    "stroke_playback_review"
+    "uncertain_stroke_correspondence"
    ],
    "blockers": [],
    "templates": [
     "纠→纟@0"
    ],
-   "suspect": [
-    4,
-    6
-   ],
+   "suspect": [],
    "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
@@ -5713,8 +5590,8 @@
    "tier": 1,
    "count": 10,
    "structure": "⿱",
-   "rev": "c248c6140af8",
-   "method": "median_guided_bridge",
+   "rev": "5200ea0ec663",
+   "method": "median_guided_correspondence",
    "status": "needs_review",
    "review": "pending",
    "confirmed": false,
@@ -5726,13 +5603,12 @@
    "frag": 0,
    "outside": 0,
    "reasons": [
+    "uncertain_stroke_correspondence",
     "stroke_playback_review"
    ],
    "blockers": [],
    "templates": [],
-   "suspect": [
-    5
-   ],
+   "suspect": [],
    "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
@@ -5745,7 +5621,7 @@
    "tier": 1,
    "count": 12,
    "structure": "⿰",
-   "rev": "b8d8febc72ac",
+   "rev": "e0cc535e442f",
    "method": "median_guided_correspondence",
    "status": "needs_review",
    "review": "pending",
@@ -5758,19 +5634,14 @@
    "frag": 0,
    "outside": 0,
    "reasons": [
-    "stroke_playback_review"
+    "uncertain_stroke_correspondence"
    ],
    "blockers": [],
    "templates": [
     "纠→纟@0"
    ],
-   "suspect": [
-    5,
-    10
-   ],
-   "strokeChecks": [
-    "5:折笔尾部反向"
-   ],
+   "suspect": [],
+   "strokeChecks": [],
    "crossing": null,
    "reviewRecord": null,
    "draft": false
@@ -5817,29 +5688,33 @@
    "tier": 1,
    "count": 8,
    "structure": "⿰",
-   "rev": "c5fb0c9fcb66",
+   "rev": "869414c2cae3",
    "method": "native_vector",
-   "status": "needs_review",
-   "review": "pending",
+   "status": "machine_pass",
+   "review": "automatic_pass",
    "confirmed": false,
-   "accepted": false,
+   "accepted": true,
    "geometry": [
     1,
     1
    ],
    "frag": 0,
    "outside": 0,
-   "reasons": [
-    "uncertain_stroke_correspondence"
-   ],
+   "reasons": [],
    "blockers": [],
    "templates": [
-    "计→讠@0"
+    "计→讠@0",
+    "活→舌@1"
    ],
    "suspect": [],
    "strokeChecks": [],
    "crossing": null,
-   "reviewRecord": null,
+   "reviewRecord": {
+    "decision": "automatic_pass",
+    "confirmed": false,
+    "reason": "自动检查完全通过",
+    "updated": "2026-11-26T12:32:01.472Z"
+   },
    "draft": false
   },
   {
