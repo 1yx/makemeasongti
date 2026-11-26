@@ -40,8 +40,8 @@
   "accepted": 25,
   "humanPass": 16,
   "autoPass": 9,
-  "humanReturned": 17,
-  "pending": 5,
+  "humanReturned": 22,
+  "pending": 0,
   "keptFromStart": 1,
   "revChanged": 46
  },
@@ -748,9 +748,9 @@
     1
    ],
    "accepted": false,
-   "kind": "待人工播放",
-   "review": "none",
-   "revMatch": false,
+   "kind": "人工退回待修",
+   "review": "needs_review",
+   "revMatch": true,
    "hashMatch": null,
    "leftOk": true,
    "leftCosts": [
@@ -772,7 +772,8 @@
    "draft": false,
    "draftKind": "无",
    "batchStartRev": "d5e8b289a5af",
-   "batchStartReview": "none"
+   "batchStartReview": "none",
+   "confirmed": true
   },
   {
    "char": "馏",
@@ -1356,9 +1357,9 @@
     2
    ],
    "accepted": false,
-   "kind": "待人工播放",
-   "review": "none",
-   "revMatch": false,
+   "kind": "人工退回待修",
+   "review": "needs_review",
+   "revMatch": true,
    "hashMatch": null,
    "leftOk": true,
    "leftCosts": [
@@ -1384,7 +1385,8 @@
    "draft": false,
    "draftKind": "无",
    "batchStartRev": "e7f8c9a10e9a",
-   "batchStartReview": "none"
+   "batchStartReview": "none",
+   "confirmed": true
   },
   {
    "char": "馄",
@@ -1402,9 +1404,9 @@
     2
    ],
    "accepted": false,
-   "kind": "待人工播放",
-   "review": "none",
-   "revMatch": false,
+   "kind": "人工退回待修",
+   "review": "needs_review",
+   "revMatch": true,
    "hashMatch": null,
    "leftOk": true,
    "leftCosts": [
@@ -1428,7 +1430,8 @@
    "draft": false,
    "draftKind": "无",
    "batchStartRev": "5b1c00c4924d",
-   "batchStartReview": "none"
+   "batchStartReview": "none",
+   "confirmed": true
   },
   {
    "char": "馇",
@@ -1535,9 +1538,9 @@
     0
    ],
    "accepted": false,
-   "kind": "待人工播放",
-   "review": "none",
-   "revMatch": false,
+   "kind": "人工退回待修",
+   "review": "needs_review",
+   "revMatch": true,
    "hashMatch": null,
    "leftOk": true,
    "leftCosts": [
@@ -1565,7 +1568,8 @@
    "draft": false,
    "draftKind": "无",
    "batchStartRev": "e99b62a1b80b",
-   "batchStartReview": "none"
+   "batchStartReview": "none",
+   "confirmed": true
   },
   {
    "char": "馑",
@@ -1676,10 +1680,10 @@
     1
    ],
    "accepted": false,
-   "kind": "待人工播放",
+   "kind": "人工退回待修",
    "review": "needs_review",
-   "confirmed": false,
-   "revMatch": false,
+   "confirmed": true,
+   "revMatch": true,
    "hashMatch": true,
    "leftOk": true,
    "leftCosts": [
@@ -2027,5 +2031,6 @@
    "batchStartRev": "7281179d2d68",
    "batchStartReview": "none"
   }
- ]
+ ],
+ "review_updated_at": "2026-11-26T09:21:16.319Z"
 }
