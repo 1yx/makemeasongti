@@ -1,21 +1,12 @@
 {
   "char": "饫",
-  "revision": "d6012064f38e114661ab994b2bacac669ef32380597fa281dcf4d9c826724054",
-  "glyph_sha256": "a8dda56aaabf1fab503b9f2eaa49c73c9d2077108ef02255c0c9769f1bce85bc",
-  "decision": "needs_review",
-  "confirmed": false,
-  "confirmed_warnings": [],
+  "glyph_sha256": "58a259bf91b264f0473e35363bb0da060e65f8b78c3fad4a5f12b6cdfdb2b8f8",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "b9a24208f2aa6151badd15662732985472b907ec004bb536f4dbe358ded9556e",
+  "decision": "reviewed_pass",
   "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2；加粗中线未覆盖 15589（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.212Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      2
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.212Z"
-  }
+  "confirmed": true,
+  "updated_at": "2026-11-26T07:31:00.521Z"
 }

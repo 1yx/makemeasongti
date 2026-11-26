@@ -1,27 +1,10 @@
 {
   "char": "践",
-  "revision": "c872cf95ad98b7b6a0743001756abfd8c1b6430af12ef446d9d8509b28a0cbf0",
-  "glyph_sha256": "f17396d8fa445c90af05219cd649f2d991a2627d8af1e8e4843079caf260f4fc",
-  "decision": "needs_review",
+  "revision": "d191deb1badaf2b42f216b9450ca16d4584ecd04632b0d246795f798da65bc70",
+  "glyph_sha256": "45bf62851ab0463c6aff6dc9fa2530cd7e0e1d17646fe2827e9b1c74da6756d5",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1；加粗中线未覆盖 14808（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.087Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      1
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 1,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 36.40"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.087Z"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-11-26T05:51:09.783Z"
 }

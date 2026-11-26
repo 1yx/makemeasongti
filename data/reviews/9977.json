@@ -1,29 +1,10 @@
 {
   "char": "饷",
-  "revision": "330aecab7d8e09bbdc44f379172a40403983cb29e55f4eddad17cb99ac2efdb9",
-  "glyph_sha256": "9a8b91a1438e8331b80cbf2069edf486d11c61367ea0e87749cb46597098a697",
-  "decision": "needs_review",
-  "confirmed": false,
+  "glyph_sha256": "c74ca5b4fa77933525924fb2edf5aa366ba28dcab457314b99feea19fba5df19",
   "confirmed_warnings": [],
+  "revision": "a15d7995d5131208bf3ca42cc038394548d0dfe30c7eaa49736302775bcc4d45",
+  "decision": "needs_review",
   "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2、4、7；加粗中线未覆盖 16141（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.299Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      2,
-      4,
-      7
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 7,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 144.00"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.299Z"
-  }
+  "confirmed": true,
+  "updated_at": "2026-11-26T07:31:18.706Z"
 }
