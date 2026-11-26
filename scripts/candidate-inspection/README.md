@@ -1,0 +1,20 @@
+# 候选检查工具（只读）
+
+全部脚本从项目根目录运行，读取 `data/` 与本机服务（`:4410`）的回读接口，不写候选、草稿或验收记录（`generate-memory.mjs`／`stages.mjs` 的生成只在内存中完成）。命令行的字参数可以直接写成字串。
+
+| 脚本 | 用途 |
+|---|---|
+| `render.mjs 字 [字…] [--cand 候选.json] [--out 目录]` | 候选渲染成 PNG：各笔区域按笔号着色、切分桥红色、中线带起止点与笔号；同时打印有向中线 |
+| `render-raw.mjs 字 native\|桥集JSON out.png` | 渲染任意桥集的区域切分（不带笔序），看原生桥或试验桥集 |
+| `sheet.mjs 字串 [--out 目录]` | 多字缩略图表（每张 8 字），标题带自动判定摘要，用于快速浏览一组字 |
+| `geometry.mjs 字 候选.json…` | 审查页同一栅格器测量缺失／溢出／空笔／碎片／中线越界，并核对折钩撇笔的揭示单调性 |
+| `prescreen.mjs chars.txt [--out 结果.json]` | 字表全笔揭示单调性预检（不是裁决） |
+| `stages.mjs 字… [--bridges] [--deep] [--semantic] [--no-templates]` | 原生桥切分 → 生产同路径 generate（默认／deep／deep+semantic）→ 桥搜索单独重放 |
+| `generate-memory.mjs 字… [--deep-only] [--no-templates] [--out 目录]` | 内存重跑并与落盘候选比较桥集，输出候选 JSON 供渲染／测量 |
+| `decode-editor.mjs 字` | 解码修桥区当前显示的端点标签与桥（人工标记 `9AOM`、`+HD −EF` 的对照） |
+| `probe-regions.mjs 字 候选.json x,y …` / `rect:x0,x1,y0,y1` | 探测点的墨迹归属（哪些笔的区域包含它），核对交叉带、横外段 |
+| `radical-stats.mjs` | GSC ⿰ 字的部件统计：左右槽部件数、Unicode 编码分类、左部首字数与有效验收数 |
+| `simulate-semantic.mjs chars.txt` | 内存模拟「默认启用语义恢复」对未验收字阻断的解除情况 |
+| `replay-template.mjs 目标字… --template 来源字:来源槽:目标槽 [--strokes 起笔-止笔]` | 用已确认来源独立重放模板，与落盘候选比较受保护桥集合与逐笔轮廓／中线 |
+
+端点标签规则：修桥区默认只显示角端点，标签是角端点列表的 base-36 序号（0–9、A–Z、10…）；四码（如 `9AOM`）表示四个端点两两成矩形的四条桥，`+XY` 建桥、`−XY` 删桥。
