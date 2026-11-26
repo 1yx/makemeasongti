@@ -1,19 +1,10 @@
 {
   "char": "抵",
-  "revision": "ac2007e82ec4c8aa60712cfd42f1de6e2e1d6bbe5c16d83809cb1ab944c3bf11",
-  "glyph_sha256": "d4d7617bafb95cdbec1672615756ff653e6c6084e39ee2fb6120a7f1fc2a46c7",
-  "decision": "needs_review",
-  "confirmed": false,
+  "glyph_sha256": "33bc0dae44dd0cc200465a2ad3942e45f9df84b959a6e193b4af9013584fa0f1",
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 13898（上限 8000）",
-  "updated_at": "2026-11-24T18:03:18.993Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:18.993Z"
-  }
+  "revision": "93d5bd02bc786a5abee53a9042561ceb80331c47817bd5da34fd3dd7da90af9c",
+  "decision": "needs_review",
+  "reason": "第四笔被多余的切分桥切开了。4B D8 D1 8A 的切分桥没有建立。",
+  "confirmed": true,
+  "updated_at": "2026-11-26T04:00:48.706Z"
 }

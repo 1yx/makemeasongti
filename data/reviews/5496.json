@@ -1,22 +1,10 @@
 {
   "char": "咖",
-  "revision": "e1918473b88ea42d82abffb48971924719cf96bac900daa92302d11733465056",
-  "glyph_sha256": "a9bf8d41764f6d36a20afe0616532a5c25f9f2ce58f9615d45db4f370228cc4d",
-  "decision": "needs_review",
-  "confirmed": false,
+  "glyph_sha256": "309a12ca5f8efd50286c958c322dcc06582b90301b9af6b391df926270674419",
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、6；加粗中线未覆盖 11378（上限 8000）",
-  "updated_at": "2026-11-24T18:03:18.999Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      1,
-      6
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:18.999Z"
-  }
+  "revision": "851b1e295c12d391b0d63c0dca9654947f3fbee4b7626dac83081216bb845202",
+  "decision": "needs_review",
+  "reason": "0162 四点切分桥，34 切分桥多余",
+  "confirmed": true,
+  "updated_at": "2026-11-26T04:02:38.723Z"
 }
