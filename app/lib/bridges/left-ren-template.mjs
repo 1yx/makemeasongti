@@ -306,9 +306,12 @@ function matchesFallingTurn(line,guide){
   const turn=guide.reduce((best,p)=>p[0]>best[0]?p:best);
   const start=guide[0],head=turn[0]-start[0],drop=turn[1]-guide.at(-1)[1];
   if(head<=0||drop<=0)return false;
-  const elbow=line.findIndex(p=>p[0]-line[0][0]>=head*.65&&distance(p,turn)<head*.45);
-  return distance(start,line[0])<head*.45&&elbow>0&&
-    line[elbow][0]-line.at(-1)[0]>head*.5&&line[elbow][1]-line.at(-1)[1]>drop*.6;
+  // 目标横撇须到达与来源相同的横头右端（自身最右点靠近来源转折），再从转折向左下回落；
+  // 回落幅度按来源自身的转折→收笔衡量（饣 的横撇只回退约 0.4 个横头），不套用绝对比例。
+  const reach=line.reduce((best,p)=>p[0]>best[0]?p:best,line[0]);
+  if(distance(reach,turn)>=head*.45)return false;
+  return distance(start,line[0])<head*.45&&
+    reach[0]-line.at(-1)[0]>(turn[0]-guide.at(-1)[0])*.6&&reach[1]-line.at(-1)[1]>drop*.6;
 }
 
 function applyToScope(input, bridges, template, result, contour, allowDetached = false, corresponding = null) {

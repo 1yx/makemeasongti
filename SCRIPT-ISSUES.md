@@ -248,7 +248,7 @@
 - **状态与影响**　`data/bridges/wenjin-53c7.json` 为 2026-11-22 保存的人工草稿（18 条桥、22 区域、auto_recovery），`saved_bridges` 生成 22/15 笔，缺失 7／溢出 3。属用户手修未完成，保留草稿，列入人工操作表。
 - **复现入口**　`http://localhost:5174/#/review?char=叇`。
 
-### 知悉项 / 审查页「抹平合成差异」脚本版会生成草稿
+### 知悉项 / 审查页「抹平合成差异」脚本版会生成草稿（2026-11-26 追证：饶 馅 𫗴 的自动像素草稿冻结了桥搜索的错切并阻断饥→饣@0 模板；移除后重生成再抹平即正确。自动草稿应可被模板更新替换，或抹平时改走 automaticBoundary 路径）
 
 - `scripts/production/smooth-boundary.mjs` 与页面按钮同流程，成功的 10 字（颎欺歃规雄鸸攻羚翈孜）在 `data/bridges/` 生成 `pixel_boundary_correction`（孜 为 `preserve_native_cuts`）草稿：候选随之固定为 `saved_bridges`，在草稿删除前不再接受来源模板更新。其中 欺、规、雄、鸸 自动验收，其余 6 字进入播放复核。主 Agent 若希望纯像素修正不生成草稿，可让页面与脚本改走 `automaticBoundary` 路径（需放宽「当前候选没有部件迁移来源」的限制）。
 
@@ -332,3 +332,14 @@
 ### 测试 / stroke-junction-validation「样本冻结确定」依赖实时人工数据
 
 - `freeze-samples.mjs` 无条件重写 `scripts/stroke-junction-validation/samples.json`，测试比对提交哈希；每次新增人工确认字后的首次 `pnpm test` 必失败（本批实测 1 次），之后因文件已被重写而通过。建议测试在临时目录冻结比对，或在人工数据变化后同步刷新 samples.json／report.json。
+
+## 2026-11-26 左饣全组入口（repair-left-food-radical-transfer）
+
+47 字（一级 20、二级 21、三级 6，`openspec/changes/repair-left-food-radical-transfer/group.json`），来源 饥→饣@0（sha256 d188a503…）。逐字结果与构建见同目录 `results.md`、`group-eval.json`。
+
+### B20261126-饣 / 饮 饲 饴 饹 饳 𫗧 / 饥模板匹配被 componentScope 与 matchesFallingTurn 误拒（已修复并复验）
+
+- **状态与影响**　**已修复并复验**（2026-11-26 15:50）。饮／饥：`componentScope` 把饣的竖提轮廓排除在左部范围外（提尾伸到右部下方，与右部外框横向重叠 38% ＞ 30%），模板桥按范围框投影偏到 y≈775，端点配对「Uncertain bridge endpoints」；饭 饲 饴 饹 饳 𫗧：端点配对成功，但 `matchesFallingTurn` 以「肘点」＝横中段量收笔回落，饣 的横撇（含饥自身）只有 0.39 个横头，必被拒。结果：饮 第 1 笔吞并横段（人工退回），全组 46 字均无法采用饥来源。
+- **复现入口**　Git `631530a9` 之前：`node scripts/production/check-generated.mjs 饮 --bridges`；或在隔离脚本中 `candidates.componentFor('饮','饥',0,0)` 后 `applyComponentBridge(饮原生桥)` → null。
+- **修复**　`component-scope.mjs`：孤立轮廓归属改为「与左外框重叠 ≥0.7 宽 且 ≥2× 与右部重叠」；`left-ren-template.mjs` `matchesFallingTurn`：以目标横撇自身最右点对照来源转折→收笔回落×0.6 与落差×0.6。回归 `app/test/shi-template.test.mjs` 2/2；基础入口 74/75（既有样本冻结项）；component-roundtrip、crossing-group、check-review-gates（误拦 0／漏检 0）、check-transfer-targets（忻149 贝32 钅266）不变；audit-templates --regression 基线外差异 16，均为新增成功迁移，**基线待刷新**。
+- **主 Agent 回填**　修复后 饥 饭 饮 饲 饴 饹 饳 𫗧 饶 馅 模板均匹配；全组左饣 47/47 正确（用户确认「饣部验收全部通过」，未通过字均为右侧问题），饥→饣@0 采用 17、饮→饣@0（同一接缝）29；整字有效验收 25/47（人工 16、自动 9）。

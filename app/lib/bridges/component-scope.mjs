@@ -17,7 +17,8 @@ export function componentScope(input, outer, opposite) {
     // their horizontal span clearly belongs to one of the two components.
     const box=bounds(points), width=box[2]-box[0];
     const overlap=other=>Math.max(0,Math.min(box[2],other[2])-Math.max(box[0],other[0]));
-    if(width>0&&overlap(outer.box)>=width*.7&&overlap(opposite.box)<=width*.3)return true;
+    // 提、捺等收笔可伸到右部下方：按与左右外框的重叠之比归属，不再要求与右部几乎不重叠。
+    if(width>0&&overlap(outer.box)>=width*.7&&overlap(outer.box)>=2*overlap(opposite.box))return true;
     return points.every(point => tool.svg.polygonContainsPoint(polygon, point) ||
       point[0]>=outer.box[0]-(outer.box[0]<opposite.box[0]?32:0)&&point[0]<=outer.box[2]+(outer.box[2]>opposite.box[2]?32:0)&&point[1]>=outer.box[1]&&point[1]<=outer.box[3]);
   });
