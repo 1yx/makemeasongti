@@ -47,7 +47,8 @@ export function restoreCrossingRectangles(input,entry,state,locked,afterCrossing
  if(!afterCrossingRepair&&hasMisassignedCrossing(glyph,entry.sequence))return null;
  const ink=polygons(input.path);
  const native=endpointsFor(input).bridges.map(b=>{const [lo,hi]=[...b].sort((p,q)=>p[1]-q[1]);return {b,lo,hi,h:hi[1]-lo[1]};})
-  .filter(v=>v.h>=14&&v.h<=64&&Math.abs(v.hi[0]-v.lo[0])<=v.h/2);
+  // 竖桥可随笔画收笔略斜（想 的木竖左缘 24px／31px），上限放宽到 26px。
+  .filter(v=>v.h>=14&&v.h<=64&&Math.abs(v.hi[0]-v.lo[0])<=Math.max(v.h/2,26));
  let current=state,applied=0;
  for(let round=0;round<8;round++){
   const present=b=>current.bridges.some(c=>sameBridge(c,b));
@@ -75,6 +76,32 @@ export function restoreCrossingRectangles(input,entry,state,locked,afterCrossing
     if(!within(polygons(oldOther),above)||!within(polygons(oldOther),below))continue;
     const cuts=[...current.bridges,missing.b,[missing.lo,kept.lo],[missing.hi,kept.hi]];
     const next=replaceCrossing(input,current,entry,[i,j],cuts,beyond,above,below,[cx,cy],{x0:Math.min(missing.lo[0],kept.lo[0]),x1:Math.max(missing.lo[0],kept.lo[0]),cy:(top+bottom)/2,h:Math.max(missing.h,kept.h)});
+    if(next){trial=next;break search;}
+   }
+   // 穿过横的笔画只剩横带一侧的段落，另一侧的笔头并进了横（想、犬、蠢 的木竖笔头）时，原生两条竖桥都不在最终桥集里：
+   // 竖桥上端在横的轮廓、下端在那一笔的轮廓，按同样的交叉矩形补回，让这一笔带着笔头穿过横带，横保持完整。
+   for(const a of native)for(const b of native){
+    if(a===b||present(a.b)||present(b.b))continue;
+    const width=Math.abs(a.lo[0]-b.lo[0]);
+    if(width<20||width>160||Math.abs(a.h-b.h)>Math.max(6,a.h*.25))continue;
+    if(Math.abs(a.lo[1]-b.lo[1])>width*.45||Math.abs(a.hi[1]-b.hi[1])>width*.45)continue;
+    if(![a.hi,b.hi].every(p=>onOutline(oldBar,p)))continue;
+    const j=current.order.findIndex((region,k)=>k!==i&&!locked.has(k)&&current.result.medians[current.order[k]]&&[a.lo,b.lo].every(p=>onOutline(current.result.raw[region],p)));
+    if(j<0)continue;
+    const oldOther=current.result.raw[current.order[j]];
+    const top=Math.min(a.hi[1],b.hi[1]),bottom=Math.max(a.lo[1],b.lo[1]);
+    const cx=(a.lo[0]+b.lo[0])/2,cy=(top+bottom)/2;
+    if(top-bottom<8||!within(ink,[cx,cy]))continue;
+    const above=[cx,top+12],below=[cx,bottom-12];
+    // 笔头此刻在横的区域里，横带以下的一段在那穿过它的笔画里；横本身完整，取横中线延伸较长的一侧作 beyond。
+    if(!within(polygons(oldBar),above)||!within(polygons(oldOther),below))continue;
+    const line=current.result.medians[current.order[i]];
+    const outward=!line||Math.abs(line[0][0]-cx)>=Math.abs(line.at(-1)[0]-cx)?(line&&line[0][0]<cx?-1:1):(line.at(-1)[0]<cx?-1:1);
+    const beyond=[cx+outward*(width/2+12),cy];
+    if(!within(polygons(oldBar),beyond)||within(polygons(oldOther),beyond))continue;
+    const extra=[[a.hi,b.hi],[a.lo,b.lo]].filter(c=>!present(c));
+    const cuts=[...current.bridges,a.b,b.b,...extra];
+    const next=replaceCrossing(input,current,entry,[i,j],cuts,beyond,above,below,[cx,cy]);
     if(next){trial=next;break search;}
    }
   }

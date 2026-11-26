@@ -24,6 +24,8 @@ export function parseArgs(argv, {valueOptions = [], flagOptions = []} = {}) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a.startsWith('--')) {
+      const eq = a.indexOf('=');
+      if (eq > 0) { options[a.slice(2, eq)] = a.slice(eq + 1); continue; }
       if (valueOptions.includes(a)) options[a.slice(2)] = argv[++i];
       else if (flagOptions.includes(a)) options[a.slice(2)] = true;
       else throw Error('未知参数 ' + a);

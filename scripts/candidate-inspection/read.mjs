@@ -79,7 +79,7 @@ for (const char of chars) try {
   if (!candidate?.glyph) { console.log(`${char}：没有候选`); continue; }
   if (candidate.order.some(r => !candidate.raw[r]) || candidate.glyph.medians.length !== n) {
     const geometry = candidate.geometry ? `几何 ${candidate.geometry.missing_px}/${candidate.geometry.overflow_px}` : '无几何记录';
-    console.log(`\n== ${char} rev ${candidate.revision.slice(0, 8)} ${candidate.method}：笔数或区域不完整（${candidate.reasons?.join('／') || '-'}；${geometry}）→ ✗ ${char} 先补齐切分，再读笔`);
+    console.log(`\n== ${char} rev ${String(candidate.revision || '内存结果').slice(0, 8)} ${candidate.method}：笔数或区域不完整（${candidate.reasons?.join('／') || '-'}；${geometry}）→ ✗ ${char} 先补齐切分，再读笔`);
     continue;
   }
   const input = await candidates.inputFor(char);
@@ -169,7 +169,7 @@ for (const char of chars) try {
     if (flags.length || options.all || hints.length) lines.push([`${k + 1}`, f, cls, `${fmt(m[0])}→${fmt(m.at(-1))}`, [...flags, ...hints].join('；') || '✓']);
   }
   const geometryNote = candidate.geometry ? `几何 ${candidate.geometry.missing_px}/${candidate.geometry.overflow_px}` : '无几何记录（越界要另跑 geometry.mjs）';
-  console.log(`\n== ${char} rev ${candidate.revision.slice(0, 8)} ${candidate.method} 桥 ${candidate.bridges.length}（原生 ${native.length}，删 ${removedNative.length}，加 ${candidate.bridges.length - native.length + removedNative.length}；${geometryNote}）`);
+  console.log(`\n== ${char} rev ${String(candidate.revision || '内存结果').slice(0, 8)} ${candidate.method} 桥 ${candidate.bridges.length}（原生 ${native.length}，删 ${removedNative.length}，加 ${candidate.bridges.length - native.length + removedNative.length}；${geometryNote}）`);
   for (const [k, f, cls, span, note] of lines) console.log(`  ${k.padStart(2)} ${f.padEnd(3, '　')} ${cls}  ${span.padEnd(16)} ${note}`);
   console.log(wrong.length ? `  ✗ ${char} 错笔 ${wrong.join('、')} — ${[...mechanisms].join('／') || '机制待定'}` : `  ✓ ${char} 各笔名形一致${options.all ? '' : '（用 --all 看逐笔提示）'}`);
 } catch (error) { console.log(`  ✗ ${char} 读取失败：${error.message}`); if (process.env.READ_DEBUG) console.error(error.stack); }
