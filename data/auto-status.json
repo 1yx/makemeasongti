@@ -3,20 +3,20 @@
   "algorithm_hash": "6b847fb32c78fb067e5c5fdcc2a6c833d2edfbd78f0bfba6b596963b377d8c98",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "a6efd128d71534abce177f1d9b1c99af94d73543432dfad676887daa46acc79f",
-  "generated_at": "2026-11-26T07:37:41.916Z",
+  "generated_at": "2026-11-26T09:18:56.067Z",
   "counts": {
     "statuses": {
       "machine_pass": 2589,
-      "needs_review": 117,
-      "stale": 5425
+      "needs_review": 118,
+      "stale": 5424
     },
     "reviews": {
       "automatic_pass": 2495,
-      "reviewed_pass": 189,
-      "pending": 5163,
+      "reviewed_pass": 190,
+      "pending": 5162,
       "needs_review": 284
     },
-    "accepted": 2684
+    "accepted": 2685
   },
   "rows": {
     "一": {
@@ -78580,7 +78580,7 @@
       "n": 10,
       "e": 10,
       "m": [
-        3,
+        1,
         1
       ],
       "meth": "native_vector"
@@ -89792,8 +89792,7 @@
     "馇": {
       "s": "needs_review",
       "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "uncertain_stroke_correspondence"
       ],
       "v": "needs_review",
       "a": false,
@@ -89802,8 +89801,8 @@
       "n": 12,
       "e": 12,
       "m": [
-        3,
-        1
+        0,
+        0
       ],
       "meth": "native_vector"
     },
@@ -99102,8 +99101,8 @@
       "n": 14,
       "e": 14,
       "m": [
-        0,
-        0
+        3,
+        1
       ],
       "meth": "native_vector"
     },
@@ -102735,8 +102734,7 @@
     "馓": {
       "s": "needs_review",
       "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "uncertain_stroke_correspondence"
       ],
       "v": "needs_review",
       "a": false,
@@ -114337,16 +114335,15 @@
       "meth": "native_vector"
     },
     "𬣡": {
-      "s": "stale",
+      "s": "needs_review",
       "r": [
         "uncertain_stroke_correspondence",
-        "stroke_playback_review",
-        "candidate_outdated"
+        "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 7,
       "e": 7,
       "m": [
