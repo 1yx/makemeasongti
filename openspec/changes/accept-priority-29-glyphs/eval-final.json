@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-26T13:38:54.559Z",
+ "generated_at": "2026-11-26T16:09:20.142Z",
  "rows": [
   {
    "ch": "海",
@@ -1069,10 +1069,10 @@
    "ch": "熟",
    "group": "火",
    "tier": 1,
-   "rev": "b2d583e59440",
+   "rev": "1dd58b0c513b",
    "kind": "人工退回",
    "accepted": false,
-   "revMatch": true,
+   "revMatch": false,
    "hashMatch": true,
    "glyphMatch": true,
    "blockers": [],
@@ -1081,7 +1081,7 @@
     2
    ],
    "reason": "第5笔中线错误",
-   "updated": "2026-11-26T13:28:09.852Z",
+   "updated": "2026-11-26T13:52:28.423Z",
    "draft": true
   },
   {
@@ -1126,31 +1126,29 @@
    "ch": "灾",
    "group": "火",
    "tier": 1,
-   "rev": "5027203e9de5",
+   "rev": "531aac18e8b9",
    "kind": "人工退回",
    "accepted": false,
-   "revMatch": true,
+   "revMatch": false,
    "hashMatch": null,
    "glyphMatch": false,
-   "blockers": [
-    "median_points_outside"
-   ],
+   "blockers": [],
    "geometry": [
     0,
     0
    ],
    "reason": "中线越界 1 笔；中线采样点偏离。",
-   "updated": "2026-11-26T13:28:25.371Z",
+   "updated": "2026-11-26T13:52:42.286Z",
    "draft": true
   },
   {
    "ch": "燃",
    "group": "火",
    "tier": 1,
-   "rev": "553465ca3e0f",
+   "rev": "f6c01982a5ad",
    "kind": "人工退回",
    "accepted": false,
-   "revMatch": true,
+   "revMatch": false,
    "hashMatch": null,
    "glyphMatch": false,
    "blockers": [],
@@ -1159,7 +1157,7 @@
     1
    ],
    "reason": "笔顺不对",
-   "updated": "2026-11-26T13:29:02.750Z",
+   "updated": "2026-11-26T13:52:37.135Z",
    "draft": true
   },
   {
@@ -1432,7 +1430,7 @@
    "ch": "推",
    "group": "扌",
    "tier": 1,
-   "rev": "b8d4fe82d2ea",
+   "rev": "cd84fe4ce2aa",
    "kind": "待人工播放",
    "accepted": false,
    "revMatch": false,
@@ -1489,7 +1487,7 @@
    "ch": "按",
    "group": "扌",
    "tier": 1,
-   "rev": "39ee4701ee4b",
+   "rev": "4e8738767f34",
    "kind": "待人工播放",
    "accepted": false,
    "revMatch": false,
@@ -1717,7 +1715,7 @@
    "ch": "名",
    "group": "口",
    "tier": 1,
-   "rev": "0904fe79b814",
+   "rev": "38377557704e",
    "kind": "待人工播放",
    "accepted": false,
    "revMatch": false,
@@ -1774,7 +1772,7 @@
    "ch": "想",
    "group": "忄",
    "tier": 1,
-   "rev": "64e5eda588e8",
+   "rev": "b157722004e2",
    "kind": "待人工播放",
    "accepted": false,
    "revMatch": false,
@@ -1907,7 +1905,7 @@
    "ch": "有",
    "group": "月",
    "tier": 1,
-   "rev": "449b47c3c940",
+   "rev": "17cbf3d16a02",
    "kind": "待人工播放",
    "accepted": false,
    "revMatch": false,
@@ -2021,7 +2019,7 @@
    "ch": "胸",
    "group": "月",
    "tier": 1,
-   "rev": "794416b49c6c",
+   "rev": "4bc4c55cbdbc",
    "kind": "待人工播放",
    "accepted": false,
    "revMatch": false,
@@ -2059,20 +2057,20 @@
    "ch": "虽",
    "group": "虫",
    "tier": 1,
-   "rev": "9b780200fdcd",
-   "kind": "待人工播放",
-   "accepted": false,
-   "revMatch": false,
-   "hashMatch": null,
-   "glyphMatch": false,
+   "rev": "0a4b2931a359",
+   "kind": "自动通过",
+   "accepted": true,
+   "revMatch": true,
+   "hashMatch": true,
+   "glyphMatch": true,
    "blockers": [],
    "geometry": [
     1,
     0
    ],
-   "reason": "",
-   "updated": "",
-   "draft": false
+   "reason": "自动检查完全通过",
+   "updated": "2026-11-26T16:05:41.189Z",
+   "draft": true
   },
   {
    "ch": "蜂",
@@ -2097,7 +2095,7 @@
    "ch": "蠢",
    "group": "虫",
    "tier": 1,
-   "rev": "d2ad231ae16a",
+   "rev": "ba5896365c1a",
    "kind": "待人工播放",
    "accepted": false,
    "revMatch": false,
@@ -2116,7 +2114,7 @@
    "ch": "螺",
    "group": "虫",
    "tier": 1,
-   "rev": "8aec41cc5379",
+   "rev": "9d60e2674022",
    "kind": "待人工播放",
    "accepted": false,
    "revMatch": false,
@@ -2129,7 +2127,7 @@
    ],
    "reason": "",
    "updated": "",
-   "draft": false
+   "draft": true
   },
   {
    "ch": "蚁",
@@ -2173,7 +2171,7 @@
    "ch": "蜀",
    "group": "虫",
    "tier": 1,
-   "rev": "1955f501d65b",
+   "rev": "44e4ac3bd2f6",
    "kind": "待人工播放",
    "accepted": false,
    "revMatch": false,
@@ -2344,7 +2342,7 @@
    "ch": "磨",
    "group": "石",
    "tier": 1,
-   "rev": "552bc37096cf",
+   "rev": "d642ceac1c34",
    "kind": "待人工播放",
    "accepted": false,
    "revMatch": false,
@@ -2352,8 +2350,8 @@
    "glyphMatch": false,
    "blockers": [],
    "geometry": [
-    0,
-    0
+    3,
+    3
    ],
    "reason": "",
    "updated": "",
@@ -2363,7 +2361,7 @@
    "ch": "鱼",
    "group": "鱼",
    "tier": 1,
-   "rev": "1160a0dc49b7",
+   "rev": "236540589e1d",
    "kind": "待人工播放",
    "accepted": false,
    "revMatch": false,
@@ -2420,15 +2418,19 @@
    "ch": "鳞",
    "group": "鱼",
    "tier": 1,
-   "rev": "b7cbafe1a7cf",
+   "rev": "be56e928abde",
    "kind": "待人工播放",
    "accepted": false,
    "revMatch": false,
    "hashMatch": null,
    "glyphMatch": false,
-   "blockers": [],
+   "blockers": [
+    "stroke_count_mismatch",
+    "extraction_error",
+    "composite_difference"
+   ],
    "geometry": [
-    0,
+    39399,
     1
    ],
    "reason": "",
@@ -2629,7 +2631,7 @@
    "ch": "犬",
    "group": "犭",
    "tier": 1,
-   "rev": "f596e5ba373c",
+   "rev": "9fe2858bb00e",
    "kind": "待人工播放",
    "accepted": false,
    "revMatch": false,
@@ -2648,7 +2650,7 @@
    "ch": "猾",
    "group": "犭",
    "tier": 1,
-   "rev": "ee05291174a9",
+   "rev": "e0cd83ac8798",
    "kind": "待人工播放",
    "accepted": false,
    "revMatch": false,
@@ -2971,43 +2973,38 @@
    "ch": "经",
    "group": "纟",
    "tier": 1,
-   "rev": "bffbb699b040",
+   "rev": "8858cf4d508f",
    "kind": "人工退回",
    "accepted": false,
    "revMatch": false,
    "hashMatch": null,
    "glyphMatch": false,
-   "blockers": [
-    "median_points_outside"
-   ],
+   "blockers": [],
    "geometry": [
     1,
     0
    ],
    "reason": "中线越界 1 笔；中线采样点偏离。",
-   "updated": "2026-11-26T13:32:12.569Z",
+   "updated": "2026-11-26T13:52:55.460Z",
    "draft": false
   },
   {
    "ch": "系",
    "group": "纟",
    "tier": 1,
-   "rev": "b912a3626a91",
+   "rev": "28d2cc988687",
    "kind": "人工退回",
    "accepted": false,
    "revMatch": false,
    "hashMatch": null,
    "glyphMatch": false,
-   "blockers": [
-    "composite_difference",
-    "median_points_outside"
-   ],
+   "blockers": [],
    "geometry": [
     0,
-    5
+    0
    ],
    "reason": "合成溢出 5 像素（>3）；中线越界 1 笔；合成差异；中线采样点偏离。",
-   "updated": "2026-11-26T13:32:26.583Z",
+   "updated": "2026-11-26T13:53:02.369Z",
    "draft": false
   },
   {
@@ -3052,10 +3049,10 @@
    "ch": "素",
    "group": "纟",
    "tier": 1,
-   "rev": "2fd7b47b4d79",
+   "rev": "c5b7b7362187",
    "kind": "人工退回",
    "accepted": false,
-   "revMatch": true,
+   "revMatch": false,
    "hashMatch": null,
    "glyphMatch": false,
    "blockers": [],
@@ -3064,14 +3061,14 @@
     3
    ],
    "reason": "第五笔 第六笔 中线越界",
-   "updated": "2026-11-26T13:32:50.364Z",
+   "updated": "2026-11-26T13:52:49.337Z",
    "draft": true
   },
   {
    "ch": "索",
    "group": "纟",
    "tier": 1,
-   "rev": "5200ea0ec663",
+   "rev": "4ce6fab7712e",
    "kind": "待人工播放",
    "accepted": false,
    "revMatch": false,
@@ -3090,7 +3087,7 @@
    "ch": "编",
    "group": "纟",
    "tier": 1,
-   "rev": "e0cc535e442f",
+   "rev": "5dcc78e9e1fd",
    "kind": "待人工播放",
    "accepted": false,
    "revMatch": false,
