@@ -646,7 +646,10 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    const j=order[i];
    if(cost[i][j]>192||birdPaths.has(result.raw[j]))continue;
    const regionExtent=extentOf(tool.svg.convertSVGPathToPaths(result.raw[j]).flat().flatMap(s=>[s.start,s.end]));
-   if(regionExtent>8*extentOf(result.medians[j])){
+   // 中线采样点落在区域外（撇折等折笔的追踪中线切了拐角）时，也改用贴附到轮廓的参考中线。
+   const regionPolygons=tool.svg.convertSVGPathToPaths(result.raw[j]).map(path=>tool.svg.getPolygonApproximation(path,4));
+   const medianOutside=result.medians[j].some(point=>regionPolygons.filter(poly=>tool.svg.polygonContainsPoint(poly,point)).length%2!==1);
+   if(regionExtent>8*extentOf(result.medians[j])||medianOutside){
     const fold=entry.sequence[i][0]==='横折'&&recoverFoldMedian(result.raw[j],result.medians[j]);
     if(fold){
      result.medians[j]=reversed[j]?[...fold].reverse():fold;
