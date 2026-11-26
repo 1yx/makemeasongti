@@ -8,7 +8,7 @@ import {applyPixelPatches} from '../../scripts/technical-validation/pixel-patche
 import {applyExtraEndpoints} from '../lib/bridge-core.mjs';
 
 export function createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces}) {
-  const {root, dir, catalog, files, algorithmHash} = ctx;
+  const {root, dir, catalog, files, algorithmHash, hash, read} = ctx;
   const endpoints = new Map();
   const bridgePathCache = new Map();
 
@@ -83,7 +83,10 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     const candidateFile = files(input.char, 'auto');
     const candidate = fs.existsSync(candidateFile) ? JSON.parse(fs.readFileSync(candidateFile, 'utf8')) : null;
     // 过期候选（算法或来源已变）不代表当前默认切分，页面会先重建它；此时不作为编辑器的保存状态。
-    if (candidate?.hash === input.hash && candidate.status !== 'failed' && candidate.status !== 'stale' && candidate.source?.algorithm_hash === algorithmHash && (!record || candidate.method === 'median_guided_bridge' && 'recovery_from_draft' in candidate && candidate.recovery_from_draft === (record.updated_at || null))) return candidate;
+    // 已验收的候选不会被重建，算法版本变化后仍是最终切分：编辑器必须显示它自己的桥，而不是回退到原生桥。
+    const review = read(files(input.char, 'reviews'));
+    const frozen = candidate?.hash === input.hash && review && ['reviewed_pass', 'automatic_pass'].includes(review.decision) && review.glyph_sha256 === hash(JSON.stringify(candidate.glyph));
+    if (candidate?.hash === input.hash && candidate.status !== 'failed' && candidate.status !== 'stale' && (frozen || candidate.source?.algorithm_hash === algorithmHash) && (!record || candidate.method === 'median_guided_bridge' && 'recovery_from_draft' in candidate && candidate.recovery_from_draft === (record.updated_at || null))) return candidate;
     return record;
   }
   function bridgeWrite(input, s) {

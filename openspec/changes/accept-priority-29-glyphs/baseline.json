@@ -1,0 +1,1177 @@
+{
+ "generated_at": "2026-11-26T09:26:42.393Z",
+ "groups": {
+  "氵": "海深活游",
+  "钅": "钱铁银",
+  "亻": "你做但",
+  "土": "地城",
+  "女": "她好妈妹",
+  "足": "路跟",
+  "火": "烧烤",
+  "木": "树根楼",
+  "扌": "把接拉",
+  "口": "吗吧喝"
+ },
+ "package": {
+  "tier1": 1455
+ },
+ "rows": [
+  {
+   "group": "氵",
+   "char": "海",
+   "code": "6d77",
+   "tier": 1,
+   "count": 10,
+   "components": [
+    "氵",
+    "每"
+   ],
+   "sequence": "平点 平点 提 撇 横 竖折 横折钩 点 横 点",
+   "rev": "223725343bd6",
+   "method": "median_guided_correspondence",
+   "status": "stale",
+   "review": "needs_review",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    1,
+    2
+   ],
+   "reasons": [
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "汁→氵@0"
+   ],
+   "draft": null,
+   "reviewRecord": {
+    "decision": "needs_review",
+    "confirmed": false,
+    "revision": "3100b7e2fd66",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 6；加粗中线未覆盖 24308（上限 8000）",
+    "updated": "2026-11-24T18:03:19.055Z"
+   },
+   "artifactHash": "5d9b70d39178893d",
+   "reviewHash": "5d9b70d39178893d",
+   "notes": [
+    "人工退回「历史复判（判据 2026-11-25.2）：可疑笔号 6；加」",
+    "已过期"
+   ]
+  },
+  {
+   "group": "氵",
+   "char": "深",
+   "code": "6df1",
+   "tier": 1,
+   "count": 11,
+   "components": [
+    "氵",
+    "罙"
+   ],
+   "sequence": "平点 平点 提 点 横钩 撇 捺 横 竖 撇 捺",
+   "rev": "1363294b6585",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    1,
+    3
+   ],
+   "reasons": [
+    "crossing_misassigned",
+    "uncertain_stroke_correspondence",
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "汁→氵@0"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "氵",
+   "char": "活",
+   "code": "6d3b",
+   "tier": 1,
+   "count": 9,
+   "components": [
+    "氵",
+    "舌"
+   ],
+   "sequence": "平点 平点 提 平撇 横 竖 竖 横折 横",
+   "rev": "3ab554d490ae",
+   "method": "median_guided_correspondence",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    2,
+    1
+   ],
+   "reasons": [
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "汁→氵@0"
+   ],
+   "draft": null,
+   "reviewRecord": {
+    "decision": "automatic_pass",
+    "confirmed": false,
+    "revision": "59ec189585ff",
+    "reason": "自动检查完全通过",
+    "updated": "2026-11-16T11:23:38.749Z"
+   },
+   "artifactHash": "5eb2a8e24ca490c7",
+   "reviewHash": "5eb2a8e24ca490c7",
+   "notes": [
+    "旧 automatic_pass 已失效（修订已变）",
+    "已过期"
+   ]
+  },
+  {
+   "group": "氵",
+   "char": "游",
+   "code": "6e38",
+   "tier": 1,
+   "count": 12,
+   "components": [
+    "氵",
+    "斿"
+   ],
+   "sequence": "平点 平点 提 点 横 横折钩 撇 撇 横 横撇 竖钩 横",
+   "rev": "b197f60f29ed",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    2,
+    0
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "汁→氵@0"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "钅",
+   "char": "钱",
+   "code": "94b1",
+   "tier": 1,
+   "count": 10,
+   "components": [
+    "钅",
+    "戋"
+   ],
+   "sequence": "撇 横 横 横 竖提 横 横 斜钩 平撇 点",
+   "rev": "1121d19af7a4",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    0,
+    0
+   ],
+   "reasons": [
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "贱→戋@1",
+    "针→钅@0"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "钅",
+   "char": "铁",
+   "code": "94c1",
+   "tier": 1,
+   "count": 10,
+   "components": [
+    "钅",
+    "失"
+   ],
+   "sequence": "撇 横 横 横 竖提 撇 横 横 撇 捺",
+   "rev": "453eb5f6103e",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    0,
+    2
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "针→钅@0"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "钅",
+   "char": "银",
+   "code": "94f6",
+   "tier": 1,
+   "count": 11,
+   "components": [
+    "钅",
+    "艮"
+   ],
+   "sequence": "撇 横 横 横 竖提 横折 横 横 竖提 平撇 捺",
+   "rev": "8484e1cd6df9",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    3,
+    1
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "针→钅@0"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "亻",
+   "char": "你",
+   "code": "4f60",
+   "tier": 1,
+   "count": 7,
+   "components": [
+    "亻",
+    "尔"
+   ],
+   "sequence": "撇 竖 撇 横撇 竖钩 撇 点",
+   "rev": "edcc17bdc534",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    0,
+    1
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "undefined→undefined@undefined"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "亻",
+   "char": "做",
+   "code": "505a",
+   "tier": 1,
+   "count": 11,
+   "components": [
+    "亻",
+    "故"
+   ],
+   "sequence": "撇 竖 横 竖 竖 横折 横 撇 横 撇 捺",
+   "rev": "3171f9903616",
+   "method": "median_guided_correspondence",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    0,
+    1
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "undefined→undefined@undefined"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "亻",
+   "char": "但",
+   "code": "4f46",
+   "tier": 1,
+   "count": 7,
+   "components": [
+    "亻",
+    "旦"
+   ],
+   "sequence": "撇 竖 竖 横折 横 横 横",
+   "rev": "eb152663bb25",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    1,
+    0
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "undefined→undefined@undefined"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "土",
+   "char": "地",
+   "code": "5730",
+   "tier": 1,
+   "count": 6,
+   "components": [
+    "土",
+    "也"
+   ],
+   "sequence": "横 竖 横 横折钩 竖 竖弯钩",
+   "rev": "8ac1a7d768da",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "needs_review",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    1,
+    2
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "圾→土@0"
+   ],
+   "draft": null,
+   "reviewRecord": {
+    "decision": "needs_review",
+    "confirmed": false,
+    "revision": "1428cb7cdc47",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3、4；加粗中线未覆盖 18824（上限 8000）",
+    "updated": "2026-11-24T18:03:18.959Z"
+   },
+   "artifactHash": "1176361bd5c6c46d",
+   "reviewHash": "1176361bd5c6c46d",
+   "notes": [
+    "人工退回「历史复判（判据 2026-11-25.2）：可疑笔号 3、4」",
+    "已过期"
+   ]
+  },
+  {
+   "group": "土",
+   "char": "城",
+   "code": "57ce",
+   "tier": 1,
+   "count": 9,
+   "components": [
+    "土",
+    "成"
+   ],
+   "sequence": "横 竖 横 横 撇 横折钩 斜钩 平撇 点",
+   "rev": "e3133f257a31",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    1,
+    3
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "圾→土@0"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "女",
+   "char": "她",
+   "code": "5979",
+   "tier": 1,
+   "count": 6,
+   "components": [
+    "女",
+    "也"
+   ],
+   "sequence": "撇点 撇 横 横折钩 竖 竖弯钩",
+   "rev": "2e7695ac82ee",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    2,
+    0
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "女→女@0"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "女",
+   "char": "好",
+   "code": "597d",
+   "tier": 1,
+   "count": 6,
+   "components": [
+    "女",
+    "子"
+   ],
+   "sequence": "撇点 撇 横 横撇 竖钩 横",
+   "rev": "da9c1937af5a",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    1,
+    1
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "女→女@0"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "女",
+   "char": "妈",
+   "code": "5988",
+   "tier": 1,
+   "count": 6,
+   "components": [
+    "女",
+    "马"
+   ],
+   "sequence": "撇点 撇 横 横折 竖折折钩 横",
+   "rev": "a8efda3de3a5",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "needs_review",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    1,
+    1
+   ],
+   "reasons": [
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "女→女@0",
+    "冯→马@1"
+   ],
+   "draft": null,
+   "reviewRecord": {
+    "decision": "needs_review",
+    "confirmed": false,
+    "revision": "a3ca7450fe83",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4",
+    "updated": "2026-11-24T18:03:18.968Z"
+   },
+   "artifactHash": "f686cba087a9d88d",
+   "reviewHash": "f686cba087a9d88d",
+   "notes": [
+    "人工退回「历史复判（判据 2026-11-25.2）：可疑笔号 4」",
+    "已过期"
+   ]
+  },
+  {
+   "group": "女",
+   "char": "妹",
+   "code": "59b9",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "女",
+    "未"
+   ],
+   "sequence": "撇点 撇 横 横 横 竖 撇 捺",
+   "rev": "c618bc0d2bb7",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    0,
+    2
+   ],
+   "reasons": [
+    "crossing_misassigned",
+    "uncertain_stroke_correspondence",
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "女→女@0"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "足",
+   "char": "路",
+   "code": "8def",
+   "tier": 1,
+   "count": 13,
+   "components": [
+    "",
+    "各"
+   ],
+   "sequence": "竖 横折 横 竖 横 竖 提 撇 横撇 捺 竖 横折 横",
+   "rev": "e2ea95ecd0eb",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    0,
+    1
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "趴→@0"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "足",
+   "char": "跟",
+   "code": "8ddf",
+   "tier": 1,
+   "count": 13,
+   "components": [
+    "",
+    "艮"
+   ],
+   "sequence": "竖 横折 横 竖 横 竖 提 横折 横 横 竖提 平撇 捺",
+   "rev": "5e702f87c341",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    1,
+    0
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "趴→@0"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "火",
+   "char": "烧",
+   "code": "70e7",
+   "tier": 1,
+   "count": 10,
+   "components": [
+    "火",
+    "尧"
+   ],
+   "sequence": "点 撇 撇 捺 横 斜钩 平撇 横 撇 竖弯钩",
+   "rev": "9b7b24d3042a",
+   "method": "median_guided_bridge",
+   "status": "stale",
+   "review": "needs_review",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    2,
+    1
+   ],
+   "reasons": [
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "灯→火@0"
+   ],
+   "draft": null,
+   "reviewRecord": {
+    "decision": "needs_review",
+    "confirmed": false,
+    "revision": "5e8df1fd0825",
+    "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 8574（上限 8000）",
+    "updated": "2026-11-24T18:03:19.051Z"
+   },
+   "artifactHash": "713a25cc078a2a79",
+   "reviewHash": "713a25cc078a2a79",
+   "notes": [
+    "人工退回「历史复判（判据 2026-11-25.2）：加粗中线未覆盖 」",
+    "已过期"
+   ]
+  },
+  {
+   "group": "火",
+   "char": "烤",
+   "code": "70e4",
+   "tier": 1,
+   "count": 10,
+   "components": [
+    "火",
+    "考"
+   ],
+   "sequence": "点 撇 撇 捺 横 竖 横 撇 横 竖折折钩",
+   "rev": "af629fcc6f1f",
+   "method": "median_guided_bridge",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    2,
+    3
+   ],
+   "reasons": [
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "灯→火@0"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "木",
+   "char": "树",
+   "code": "6811",
+   "tier": 1,
+   "count": 9,
+   "components": [
+    "木",
+    "对"
+   ],
+   "sequence": "横 竖 撇 捺 横撇 捺 横 竖钩 点",
+   "rev": "e312c45f8700",
+   "method": "median_guided_correspondence",
+   "status": "stale",
+   "review": "needs_review",
+   "confirmed": true,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    3,
+    3
+   ],
+   "reasons": [
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "朽→木@0"
+   ],
+   "draft": null,
+   "reviewRecord": {
+    "decision": "needs_review",
+    "confirmed": true,
+    "revision": "e312c45f8700",
+    "reason": "LFHG",
+    "updated": "2026-11-26T04:38:33.505Z"
+   },
+   "artifactHash": null,
+   "reviewHash": "e2585243b7818485",
+   "notes": [
+    "人工退回「LFHG」",
+    "已过期"
+   ]
+  },
+  {
+   "group": "木",
+   "char": "根",
+   "code": "6839",
+   "tier": 1,
+   "count": 10,
+   "components": [
+    "木",
+    "艮"
+   ],
+   "sequence": "横 竖 撇 捺 横折 横 横 竖提 平撇 捺",
+   "rev": "fc807948bdce",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    3,
+    1
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "朽→木@0"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "木",
+   "char": "楼",
+   "code": "697c",
+   "tier": 1,
+   "count": 13,
+   "components": [
+    "木",
+    "娄"
+   ],
+   "sequence": "横 竖 撇 捺 点 撇 横 竖 撇 捺 撇点 撇 横",
+   "rev": "ac7ca8febbf8",
+   "method": "median_guided_correspondence",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    1,
+    2
+   ],
+   "reasons": [
+    "crossing_misassigned",
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "朽→木@0"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "扌",
+   "char": "把",
+   "code": "628a",
+   "tier": 1,
+   "count": 7,
+   "components": [
+    "扌",
+    "巴"
+   ],
+   "sequence": "横 竖钩 提 横折 竖 横 竖弯钩",
+   "rev": "69d79a0a6b49",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "needs_review",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    0,
+    0
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "扎→扌@0"
+   ],
+   "draft": null,
+   "reviewRecord": {
+    "decision": "needs_review",
+    "confirmed": false,
+    "revision": "3f641d4ab081",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4",
+    "updated": "2026-11-24T18:03:18.978Z"
+   },
+   "artifactHash": "d1d290a0e5460ad1",
+   "reviewHash": "d1d290a0e5460ad1",
+   "notes": [
+    "人工退回「历史复判（判据 2026-11-25.2）：可疑笔号 4」",
+    "已过期"
+   ]
+  },
+  {
+   "group": "扌",
+   "char": "接",
+   "code": "63a5",
+   "tier": 1,
+   "count": 11,
+   "components": [
+    "扌",
+    "妾"
+   ],
+   "sequence": "横 竖钩 提 点 横 点 撇 横 撇点 撇 横",
+   "rev": "d5f5fcba84ac",
+   "method": "median_guided_correspondence",
+   "status": "stale",
+   "review": "needs_review",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    0,
+    1
+   ],
+   "reasons": [
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "扎→扌@0"
+   ],
+   "draft": null,
+   "reviewRecord": {
+    "decision": "needs_review",
+    "confirmed": false,
+    "revision": "c3c1c1bd387a",
+    "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 25023（上限 8000）",
+    "updated": "2026-11-24T18:03:19.067Z"
+   },
+   "artifactHash": "907bd7dd4ff64063",
+   "reviewHash": "907bd7dd4ff64063",
+   "notes": [
+    "人工退回「历史复判（判据 2026-11-25.2）：加粗中线未覆盖 」",
+    "已过期"
+   ]
+  },
+  {
+   "group": "扌",
+   "char": "拉",
+   "code": "62c9",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "扌",
+    "立"
+   ],
+   "sequence": "横 竖钩 提 点 横 点 撇 横",
+   "rev": "f5c5934cd249",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "needs_review",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    0,
+    1
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "扎→扌@0"
+   ],
+   "draft": null,
+   "reviewRecord": {
+    "decision": "needs_review",
+    "confirmed": false,
+    "revision": "cc55d0f789a5",
+    "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 8615（上限 8000）",
+    "updated": "2026-11-24T18:03:18.994Z"
+   },
+   "artifactHash": "a74cce576ce7a48e",
+   "reviewHash": "a74cce576ce7a48e",
+   "notes": [
+    "人工退回「历史复判（判据 2026-11-25.2）：加粗中线未覆盖 」",
+    "已过期"
+   ]
+  },
+  {
+   "group": "口",
+   "char": "吗",
+   "code": "5417",
+   "tier": 1,
+   "count": 6,
+   "components": [
+    "口",
+    "马"
+   ],
+   "sequence": "竖 横折 横 横折 竖折折钩 横",
+   "rev": "6d7bc6d6edf8",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "needs_review",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    0,
+    0
+   ],
+   "reasons": [
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "口→口@0",
+    "冯→马@1"
+   ],
+   "draft": null,
+   "reviewRecord": {
+    "decision": "needs_review",
+    "confirmed": false,
+    "revision": "5879a7852f9c",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4",
+    "updated": "2026-11-24T18:03:18.963Z"
+   },
+   "artifactHash": "1f87ca36c6fcf765",
+   "reviewHash": "1f87ca36c6fcf765",
+   "notes": [
+    "人工退回「历史复判（判据 2026-11-25.2）：可疑笔号 4」",
+    "已过期"
+   ]
+  },
+  {
+   "group": "口",
+   "char": "吧",
+   "code": "5427",
+   "tier": 1,
+   "count": 7,
+   "components": [
+    "口",
+    "巴"
+   ],
+   "sequence": "竖 横折 横 横折 竖 横 竖弯钩",
+   "rev": "976ab236983d",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    0,
+    0
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "口→口@0"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  },
+  {
+   "group": "口",
+   "char": "喝",
+   "code": "559d",
+   "tier": 1,
+   "count": 12,
+   "components": [
+    "口",
+    "曷"
+   ],
+   "sequence": "竖 横折 横 竖 横折 横 横 撇 横折钩 撇 捺 竖折",
+   "rev": "ce6b24438cf4",
+   "method": "native_vector",
+   "status": "stale",
+   "review": "pending",
+   "confirmed": false,
+   "accepted": false,
+   "inPkg": false,
+   "geometry": [
+    0,
+    0
+   ],
+   "reasons": [
+    "uncertain_stroke_correspondence",
+    "stroke_playback_review",
+    "candidate_outdated"
+   ],
+   "templates": [
+    "口→口@0"
+   ],
+   "draft": null,
+   "reviewRecord": null,
+   "artifactHash": null,
+   "reviewHash": null,
+   "notes": [
+    "已过期"
+   ]
+  }
+ ]
+}

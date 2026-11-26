@@ -65,3 +65,11 @@ for(const char of ['施','的']){
   assert.deepEqual(structuredClone(out.glyph),final);
  });
 }
+
+test('深：木的横被竖穿过，语义恢复路径下补齐矩形后不再判 crossing_misassigned',async()=>{
+ const out=await build('深',{deep_recovery:true,semantic_recovery:true});
+ assert.ok(!out.reasons.includes('crossing_misassigned'),'交叉错切告警应解除，实为 '+out.reasons.join('|'));
+ const [feature]=out.sequence[7];assert.equal(feature,'横');
+ assert.ok(out.glyph.medians[7][0][0]<360&&out.glyph.medians[7].at(-1)[0]>940,'第 8 笔横应从左端到右端');
+ assert.ok(out.glyph.medians[8][0][1]>500,'第 9 笔竖应从交叉处上方起笔');
+});

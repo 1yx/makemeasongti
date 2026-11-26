@@ -41,10 +41,10 @@ function replaceCrossing(input,state,entry,slots,cuts,beyond,above,below,center)
  return {bridges:cuts,result:split,order,reversed};
 }
 
-export function restoreCrossingRectangles(input,entry,state,locked){
- // 横竖交叉错切已由后续 crossing 修复处理（结果相同，只是路径不同），这里只补它不覆盖的情形。
+export function restoreCrossingRectangles(input,entry,state,locked,afterCrossingRepair=false){
+ // 横竖交叉错切先交给后续 crossing 修复（结果相同，只是路径不同）；只有在它未能修好时（afterCrossingRepair）才在这里补。
  const glyph={char:input.char,strokes:state.order.map(i=>state.result.strokes[i]),medians:state.order.map(i=>state.result.medians[i]&&(state.reversed[i]?[...state.result.medians[i]].reverse():state.result.medians[i]))};
- if(hasMisassignedCrossing(glyph,entry.sequence))return null;
+ if(!afterCrossingRepair&&hasMisassignedCrossing(glyph,entry.sequence))return null;
  const ink=polygons(input.path);
  const native=endpointsFor(input).bridges.map(b=>{const [lo,hi]=[...b].sort((p,q)=>p[1]-q[1]);return {b,lo,hi,h:hi[1]-lo[1]};})
   .filter(v=>v.h>=14&&v.h<=64&&Math.abs(v.hi[0]-v.lo[0])<=v.h/2);

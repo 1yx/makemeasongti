@@ -715,6 +715,18 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   }
   reasons.push('crossing_misassigned');
  }
+ // 既有 crossing 修复未能解除错切时，再按几何补齐交叉矩形；只有新整字不再被判错切才采用。
+ if(reasons.includes('crossing_misassigned')&&n===entry.count&&!draft&&!gridSeed&&!derived){
+  const fix=restoreCrossingRectangles(input,entry,{result,bridges,order,reversed},transferredSlots,true);
+  if(fix){
+   const lines=fix.order.map(i=>fix.result.medians[i]&&(fix.reversed[i]?[...fix.result.medians[i]].reverse():fix.result.medians[i]));
+   const repaired={char:input.char,strokes:fix.order.map(i=>fix.result.strokes[i]),medians:lines};
+   if(lines.every(Boolean)&&!hasMisassignedCrossing(repaired,entry.sequence)){
+    ({result,bridges,order,reversed}=fix);preserve_bridges=result.preserve_bridges;glyph=repaired;
+    reasons.splice(reasons.indexOf('crossing_misassigned'),1);recovery=null;search=null;
+   }
+  }
+ }
  if(n===entry.count){
   const medians=[...result.medians];
   for(const [slot,region] of order.entries()){
