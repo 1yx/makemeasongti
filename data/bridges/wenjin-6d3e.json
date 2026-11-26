@@ -33,6 +33,16 @@
         578.56,
         594.944
       ]
+    ],
+    [
+      [
+        744.448,
+        373.76
+      ],
+      [
+        749.568,
+        351.232
+      ]
     ]
   ],
   "automatic_bridges": [
@@ -87,28 +97,40 @@
         578.56,
         594.944
       ]
+    ],
+    [
+      [
+        744.448,
+        373.76
+      ],
+      [
+        749.568,
+        351.232
+      ]
     ]
   ],
   "auto_recovery": true,
   "order": [
-    0,
-    1,
     2,
+    1,
+    0,
+    7,
+    8,
     3,
     4,
-    5,
     6,
-    7
+    5
   ],
   "reversed": [
     false,
-    false,
-    false,
-    false,
-    false,
-    false,
-    false,
-    false
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
   ],
   "reference": {
     "source": "makemeahanzi-medians",
@@ -119,5 +141,5 @@
     "attempts": 152
   },
   "extra_endpoints": [],
-  "updated_at": "2026-11-26T12:23:38.466Z"
+  "updated_at": "2026-11-26T12:37:28.609Z"
 }

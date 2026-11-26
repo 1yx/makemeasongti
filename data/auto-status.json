@@ -3,20 +3,20 @@
   "algorithm_hash": "beaa0076a7775cde7cd4ffde2b8024d18b56be03ddae4bf43be4a4da027a4923",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "a6efd128d71534abce177f1d9b1c99af94d73543432dfad676887daa46acc79f",
-  "generated_at": "2026-11-26T12:36:01.922Z",
+  "generated_at": "2026-11-26T13:18:12.230Z",
   "counts": {
     "statuses": {
-      "machine_pass": 2645,
-      "needs_review": 212,
+      "machine_pass": 2666,
+      "needs_review": 191,
       "stale": 5274
     },
     "reviews": {
-      "automatic_pass": 2550,
-      "reviewed_pass": 205,
-      "pending": 5097,
-      "needs_review": 279
+      "automatic_pass": 2568,
+      "reviewed_pass": 259,
+      "pending": 5034,
+      "needs_review": 270
     },
-    "accepted": 2755
+    "accepted": 2827
   },
   "rows": {
     "一": {
@@ -1180,7 +1180,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 4,
       "e": 4,
@@ -1902,7 +1902,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 4,
       "e": 4,
@@ -2730,7 +2730,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 4,
       "e": 4,
@@ -2981,9 +2981,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 5,
       "e": 5,
@@ -3013,7 +3013,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 5,
       "e": 5,
@@ -3309,9 +3309,9 @@
     "本": {
       "s": "machine_pass",
       "r": [],
-      "v": "automatic_pass",
+      "v": "reviewed_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 5,
       "e": 5,
@@ -3319,14 +3319,14 @@
         1,
         0
       ],
-      "meth": "median_guided_bridge"
+      "meth": "saved_bridges"
     },
     "术": {
       "s": "machine_pass",
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 5,
       "e": 5,
@@ -3341,7 +3341,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 5,
       "e": 5,
@@ -3905,9 +3905,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 5,
       "e": 5,
@@ -5059,9 +5059,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 5,
       "e": 5,
@@ -5105,13 +5105,11 @@
       "meth": "native_vector"
     },
     "议": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 5,
       "e": 5,
@@ -5126,7 +5124,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 5,
       "e": 5,
@@ -5159,9 +5157,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 5,
       "e": 5,
@@ -6252,21 +6250,19 @@
       "meth": "native_vector"
     },
     "在": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
       "m": [
         0,
-        1
+        0
       ],
-      "meth": "median_guided_correspondence"
+      "meth": "saved_bridges"
     },
     "百": {
       "s": "stale",
@@ -6412,9 +6408,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -6422,7 +6418,7 @@
         1,
         1
       ],
-      "meth": "median_guided_bridge"
+      "meth": "saved_bridges"
     },
     "达": {
       "s": "stale",
@@ -6911,7 +6907,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -7782,7 +7778,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -7878,7 +7874,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -7911,7 +7907,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -8203,7 +8199,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -8994,9 +8990,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -9030,9 +9026,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 6,
       "e": 6,
@@ -9792,9 +9788,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -10108,9 +10104,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -10555,9 +10551,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -10591,7 +10587,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -11526,13 +11522,11 @@
       "meth": "median_guided_correspondence"
     },
     "来": {
-      "s": "needs_review",
-      "r": [
-        "stroke_playback_review"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -11540,7 +11534,7 @@
         0,
         1
       ],
-      "meth": "median_guided_bridge"
+      "meth": "saved_bridges"
     },
     "连": {
       "s": "stale",
@@ -11938,9 +11932,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -12041,7 +12035,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -13254,13 +13248,11 @@
       "meth": "native_vector"
     },
     "狂": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -13268,7 +13260,7 @@
         2,
         2
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "犹": {
       "s": "machine_pass",
@@ -13338,7 +13330,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -14429,20 +14421,20 @@
     "灾": {
       "s": "needs_review",
       "r": [
-        "uncertain_stroke_correspondence",
+        "median_points_outside",
         "stroke_playback_review"
       ],
       "v": "pending",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 7,
       "e": 7,
       "m": [
         0,
         0
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "良": {
       "s": "stale",
@@ -14584,9 +14576,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -17141,9 +17133,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -17158,9 +17150,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -17509,7 +17501,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -17702,14 +17694,11 @@
       "meth": "native_vector"
     },
     "果": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -17717,7 +17706,7 @@
         0,
         0
       ],
-      "meth": "median_guided_correspondence"
+      "meth": "saved_bridges"
     },
     "昆": {
       "s": "stale",
@@ -18170,13 +18159,11 @@
       "meth": "median_guided_bridge"
     },
     "岩": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -18184,7 +18171,7 @@
         0,
         0
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "帖": {
       "s": "machine_pass",
@@ -18609,21 +18596,19 @@
       "meth": "median_guided_bridge"
     },
     "委": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
       "m": [
-        0,
-        0
+        3,
+        1
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "秉": {
       "s": "machine_pass",
@@ -18678,9 +18663,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -18706,14 +18691,11 @@
       "meth": "median_guided_correspondence"
     },
     "使": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -18721,7 +18703,7 @@
         1,
         0
       ],
-      "meth": "median_guided_correspondence"
+      "meth": "saved_bridges"
     },
     "例": {
       "s": "stale",
@@ -19160,7 +19142,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -20320,9 +20302,9 @@
         "uncertain_stroke_correspondence",
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -21162,9 +21144,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -21275,7 +21257,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -21347,9 +21329,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -21598,9 +21580,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -21762,9 +21744,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -21955,8 +21937,8 @@
     "练": {
       "s": "machine_pass",
       "r": [],
-      "v": "needs_review",
-      "a": false,
+      "v": "reviewed_pass",
+      "a": true,
       "c": true,
       "ok": true,
       "n": 8,
@@ -22303,9 +22285,9 @@
         "uncertain_stroke_correspondence",
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -23577,7 +23559,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -23800,9 +23782,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -23836,9 +23818,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -24197,7 +24179,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -24227,7 +24209,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -24728,9 +24710,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -24745,7 +24727,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -25680,9 +25662,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -25785,9 +25767,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -26288,7 +26270,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -26491,7 +26473,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -27610,17 +27592,17 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
       "m": [
         0,
-        0
+        1
       ],
-      "meth": "median_guided_bridge"
+      "meth": "saved_bridges"
     },
     "洽": {
       "s": "machine_pass",
@@ -29131,13 +29113,11 @@
       "meth": "native_vector"
     },
     "绝": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -29145,7 +29125,7 @@
         0,
         2
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "绞": {
       "s": "machine_pass",
@@ -29317,9 +29297,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 10,
       "e": 10,
@@ -29335,9 +29315,9 @@
         "uncertain_stroke_correspondence",
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 10,
       "e": 10,
@@ -29359,10 +29339,10 @@
       "n": 10,
       "e": 10,
       "m": [
-        1,
-        2
+        3,
+        3
       ],
-      "meth": "median_guided_bridge"
+      "meth": "saved_bridges"
     },
     "匿": {
       "s": "stale",
@@ -31040,7 +31020,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 10,
       "e": 10,
@@ -31883,12 +31863,11 @@
     "峰": {
       "s": "needs_review",
       "r": [
-        "uncertain_stroke_correspondence",
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 10,
       "e": 10,
@@ -31921,9 +31900,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 10,
       "e": 10,
@@ -32763,9 +32742,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 10,
       "e": 10,
@@ -32933,7 +32912,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 10,
       "e": 10,
@@ -35646,9 +35625,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 10,
       "e": 10,
@@ -35828,9 +35807,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -35838,7 +35817,7 @@
         1,
         0
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "琐": {
       "s": "machine_pass",
@@ -35858,12 +35837,11 @@
     "理": {
       "s": "needs_review",
       "r": [
-        "uncertain_stroke_correspondence",
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -35871,7 +35849,7 @@
         2,
         1
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "琉": {
       "s": "stale",
@@ -36485,13 +36463,11 @@
       "meth": "median_guided_correspondence"
     },
     "基": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -36499,7 +36475,7 @@
         3,
         1
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "聆": {
       "s": "machine_pass",
@@ -37900,9 +37876,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -37950,7 +37926,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -38214,14 +38190,11 @@
       "meth": "native_vector"
     },
     "崖": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -38229,7 +38202,7 @@
         3,
         1
       ],
-      "meth": "median_guided_correspondence"
+      "meth": "saved_bridges"
     },
     "崎": {
       "s": "stale",
@@ -38323,7 +38296,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -38338,7 +38311,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -39371,14 +39344,11 @@
       "meth": "median_guided_correspondence"
     },
     "脱": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -39386,7 +39356,7 @@
         0,
         1
       ],
-      "meth": "median_guided_correspondence"
+      "meth": "saved_bridges"
     },
     "象": {
       "s": "stale",
@@ -39457,14 +39427,11 @@
       "meth": "median_guided_correspondence"
     },
     "猪": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -39472,7 +39439,7 @@
         1,
         0
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "猎": {
       "s": "machine_pass",
@@ -39971,9 +39938,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -41479,9 +41446,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -41663,13 +41630,11 @@
       "meth": "median_guided_correspondence"
     },
     "维": {
-      "s": "needs_review",
-      "r": [
-        "stroke_playback_review"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -41677,7 +41642,7 @@
         1,
         1
       ],
-      "meth": "median_guided_correspondence"
+      "meth": "saved_bridges"
     },
     "绵": {
       "s": "stale",
@@ -43374,13 +43339,11 @@
       "meth": null
     },
     "硬": {
-      "s": "needs_review",
-      "r": [
-        "stroke_playback_review"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 12,
       "e": 12,
@@ -44095,9 +44058,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 12,
       "e": 12,
@@ -44598,9 +44561,9 @@
         "uncertain_stroke_correspondence",
         "stroke_playback_review"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 12,
       "e": 12,
@@ -45663,14 +45626,11 @@
       "meth": "median_guided_correspondence"
     },
     "猴": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 12,
       "e": 12,
@@ -45678,7 +45638,7 @@
         0,
         1
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "惫": {
       "s": "machine_pass",
@@ -48438,9 +48398,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 13,
       "e": 13,
@@ -48455,9 +48415,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 13,
       "e": 13,
@@ -49012,9 +48972,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 13,
       "e": 13,
@@ -49073,23 +49033,19 @@
       "meth": "native_vector"
     },
     "跪": {
-      "s": "needs_review",
-      "r": [
-        "composite_difference",
-        "fragmented_strokes",
-        "uncertain_stroke_correspondence"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 13,
       "e": 13,
       "m": [
-        3,
-        4
+        1,
+        1
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "路": {
       "s": "machine_pass",
@@ -49216,9 +49172,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 13,
       "e": 13,
@@ -50138,13 +50094,11 @@
       "meth": "saved_bridges"
     },
     "猿": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 13,
       "e": 13,
@@ -50152,7 +50106,7 @@
         0,
         1
       ],
-      "meth": "median_guided_correspondence"
+      "meth": "saved_bridges"
     },
     "颖": {
       "s": "machine_pass",
@@ -50460,7 +50414,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 13,
       "e": 13,
@@ -51612,20 +51566,20 @@
     "境": {
       "s": "needs_review",
       "r": [
-        "uncertain_stroke_correspondence",
+        "stroke_count_mismatch",
         "stroke_playback_review"
       ],
       "v": "pending",
       "a": false,
       "c": false,
-      "ok": true,
-      "n": 14,
+      "ok": false,
+      "n": 12,
       "e": 14,
       "m": [
         0,
         3
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "摘": {
       "s": "stale",
@@ -52411,9 +52365,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 14,
       "e": 14,
@@ -55058,12 +55012,11 @@
     "镇": {
       "s": "needs_review",
       "r": [
-        "uncertain_stroke_correspondence",
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 15,
       "e": 15,
@@ -55071,7 +55024,7 @@
         1,
         2
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "镐": {
       "s": "stale",
@@ -55718,12 +55671,11 @@
     "鲨": {
       "s": "needs_review",
       "r": [
-        "uncertain_stroke_correspondence",
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 15,
       "e": 15,
@@ -55731,7 +55683,7 @@
         1,
         1
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "澳": {
       "s": "stale",
@@ -56786,19 +56738,17 @@
       "meth": "native_vector"
     },
     "镜": {
-      "s": "needs_review",
-      "r": [
-        "stroke_playback_review"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 16,
       "e": 16,
       "m": [
-        1,
-        1
+        2,
+        2
       ],
       "meth": "saved_bridges"
     },
@@ -57229,22 +57179,19 @@
       "meth": "median_guided_correspondence"
     },
     "激": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 16,
       "e": 16,
       "m": [
         0,
-        0
+        1
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "懒": {
       "s": "stale",
@@ -58442,11 +58389,11 @@
     "鳍": {
       "s": "needs_review",
       "r": [
-        "uncertain_stroke_correspondence"
+        "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 18,
       "e": 18,
@@ -58454,7 +58401,7 @@
         0,
         1
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "鹰": {
       "s": "stale",
@@ -58880,14 +58827,11 @@
       "meth": "median_guided_bridge"
     },
     "鳖": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 19,
       "e": 19,
@@ -58895,7 +58839,7 @@
         2,
         1
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "爆": {
       "s": "machine_pass",
@@ -94422,9 +94366,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 13,
       "e": 13,
@@ -108446,17 +108390,17 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 18,
       "e": 18,
       "m": [
         0,
-        0
+        3
       ],
-      "meth": "median_guided_bridge"
+      "meth": "saved_bridges"
     },
     "鬈": {
       "s": "stale",
