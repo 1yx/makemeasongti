@@ -1,0 +1,1718 @@
+{
+ "schema": 1,
+ "generated_at": "2026-11-26T03:56:31.156Z",
+ "chars": "/Users/dontaire/Repositories/makemeasongti/openspec/changes/review-tier-one-playback-31-60/chars.txt",
+ "summary": {
+  "chars": 30,
+  "categories": {
+   "playback_review": 30
+  },
+  "rejudged_before": 7,
+  "rejudged_now_pass": 0,
+  "rejudged_still_flagged": 7,
+  "new_accepted": 0,
+  "suspect_by_rule": {},
+  "blocking_by_reason": {},
+  "elapsed_note": ""
+ },
+ "rows": [
+  {
+   "char": "拢",
+   "code": "62e2",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "扌",
+    "龙"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     0,
+     2
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "2513f4cdf23a",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 20395,
+    "limit": 12500,
+    "component_templates": [
+     "就→龙@1",
+     "扎→扌@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "拣",
+   "code": "62e3",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "扌",
+    ""
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     3,
+     1
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "7980c4cc7d90",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 25824,
+    "limit": 8000,
+    "component_templates": [
+     "扎→扌@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "抵",
+   "code": "62b5",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "扌",
+    "氐"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "needs_review",
+    "status": "stale",
+    "rejudged": "review",
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "needs_review",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": false,
+    "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 13898（上限 8000）",
+    "reasons": [
+     "stroke_playback_review"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     1,
+     0
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "93d5bd02bc78",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 14921,
+    "limit": 8000,
+    "component_templates": [
+     "舐→氐@1",
+     "扎→扌@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "垃",
+   "code": "5783",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "土",
+    "立"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     3,
+     1
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "08fc3dc12d1d",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+     3
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 3971,
+    "limit": 8000,
+    "component_templates": [
+     "圾→土@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "坡",
+   "code": "5761",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "土",
+    "皮"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "automatic_pass",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     0,
+     0
+    ],
+    "method": "native_vector",
+    "revision": "4d47e63e4fd4",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+     3
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 5364,
+    "limit": 8000,
+    "component_templates": [
+     "皱→皮@1",
+     "圾→土@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "咙",
+   "code": "5499",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "口",
+    "龙"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "automatic_pass",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     0,
+     1
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "64503a561f66",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 21189,
+    "limit": 8000,
+    "component_templates": [
+     "口→口@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "咖",
+   "code": "5496",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "口",
+    "加"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "needs_review",
+    "status": "stale",
+    "rejudged": "review",
+    "rejudgedSuspect": [
+     1,
+     6
+    ]
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "needs_review",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": false,
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、6；加粗中线未覆盖 11378（上限 8000）",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     0,
+     0
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "851b1e295c12",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 11882,
+    "limit": 8000,
+    "component_templates": [
+     "口→口@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "侥",
+   "code": "4fa5",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "亻",
+    "尧"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     0,
+     0
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "075b12a37a39",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 13821,
+    "limit": 8000,
+    "component_templates": [
+     "undefined→undefined@undefined"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "往",
+   "code": "5f80",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "彳",
+    "主"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     0,
+     0
+    ],
+    "method": "saved_bridges",
+    "revision": "eb82ba130579",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 16399,
+    "limit": 8000,
+    "component_templates": [],
+    "draft": true,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "乳",
+   "code": "4e73",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "孚",
+    "乚"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     1,
+     0
+    ],
+    "method": "median_guided_bridge",
+    "revision": "12271086ac78",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 10154,
+    "limit": 8000,
+    "component_templates": [
+     "扎→乚@1"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "饲",
+   "code": "9972",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "饣",
+    "司"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "needs_review",
+    "status": "stale",
+    "rejudged": "review",
+    "rejudgedSuspect": [
+     2,
+     6
+    ]
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "needs_review",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": false,
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2、6；加粗中线未覆盖 15708（上限 8000）",
+    "reasons": [
+     "stroke_playback_review"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     1,
+     0
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "7676a9bb2d49",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+     2
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 16350,
+    "limit": 8000,
+    "component_templates": [
+     "嗣→司@1"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "浅",
+   "code": "6d45",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "氵",
+    "戋"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     2,
+     0
+    ],
+    "method": "median_guided_bridge",
+    "revision": "ca60b1f41c70",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 27908,
+    "limit": 8000,
+    "component_templates": [
+     "汁→氵@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "泌",
+   "code": "6ccc",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "氵",
+    "必"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     0,
+     2
+    ],
+    "method": "component_bridge_transfer",
+    "revision": "5d2c64496e09",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 9200,
+    "limit": 8000,
+    "component_templates": [
+     "珌→必@1",
+     "汁→氵@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "泳",
+   "code": "6cf3",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "氵",
+    "永"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "needs_review",
+    "status": "stale",
+    "rejudged": "review",
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "needs_review",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": false,
+    "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 8949（上限 8000）",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     1,
+     0
+    ],
+    "method": "median_guided_bridge",
+    "revision": "8e922e4f5129",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 8949,
+    "limit": 8000,
+    "component_templates": [
+     "汁→氵@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "试",
+   "code": "8bd5",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "讠",
+    "式"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     1,
+     0
+    ],
+    "method": "native_vector",
+    "revision": "d71977dc208f",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 9403,
+    "limit": 8000,
+    "component_templates": [
+     "弑→式@1",
+     "计→讠@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "诚",
+   "code": "8bda",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "讠",
+    "成"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     1,
+     3
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "9c67f12cba0f",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 28899,
+    "limit": 12500,
+    "component_templates": [
+     "计→讠@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "线",
+   "code": "7ebf",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "纟",
+    "戋"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     2,
+     3
+    ],
+    "method": "median_guided_bridge",
+    "revision": "3b4df77aa9ac",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 23727,
+    "limit": 8000,
+    "component_templates": [
+     "纠→纟@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "练",
+   "code": "7ec3",
+   "tier": 1,
+   "count": 8,
+   "components": [
+    "纟",
+    ""
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 8,
+    "expected": 8,
+    "geometry": [
+     0,
+     3
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "4dd4782781d0",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 25093,
+    "limit": 8000,
+    "component_templates": [
+     "纠→纟@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "玷",
+   "code": "73b7",
+   "tier": 1,
+   "count": 9,
+   "components": [
+    "王",
+    "占"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "needs_review",
+    "status": "stale",
+    "rejudged": "review",
+    "rejudgedSuspect": [
+     4,
+     7,
+     8
+    ]
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "needs_review",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": false,
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4、7、8",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 9,
+    "expected": 9,
+    "geometry": [
+     1,
+     2
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "aece876438c7",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+     4
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 3127,
+    "limit": 8000,
+    "component_templates": [
+     "玖→王@0",
+     "站→占@1"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "珊",
+   "code": "73ca",
+   "tier": 1,
+   "count": 9,
+   "components": [
+    "王",
+    "册"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 9,
+    "expected": 9,
+    "geometry": [
+     3,
+     1
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "ec765c57f18e",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+     4
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 3534,
+    "limit": 8000,
+    "component_templates": [
+     "玖→王@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "拷",
+   "code": "62f7",
+   "tier": 1,
+   "count": 9,
+   "components": [
+    "扌",
+    "考"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 9,
+    "expected": 9,
+    "geometry": [
+     3,
+     3
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "d19b17beb738",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 13217,
+    "limit": 8000,
+    "component_templates": [
+     "扎→扌@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "挠",
+   "code": "6320",
+   "tier": 1,
+   "count": 9,
+   "components": [
+    "扌",
+    "尧"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "needs_review",
+    "status": "stale",
+    "rejudged": "review",
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "needs_review",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": false,
+    "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 12444（上限 8000）",
+    "reasons": [
+     "stroke_playback_review"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 9,
+    "expected": 9,
+    "geometry": [
+     1,
+     1
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "c7f8e9255d29",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 8576,
+    "limit": 8000,
+    "component_templates": [
+     "扎→扌@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "垛",
+   "code": "579b",
+   "tier": 1,
+   "count": 9,
+   "components": [
+    "土",
+    "朵"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 9,
+    "expected": 9,
+    "geometry": [
+     3,
+     0
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "9ee53d4ea72c",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+     3
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 3353,
+    "limit": 8000,
+    "component_templates": [
+     "圾→土@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "栈",
+   "code": "6808",
+   "tier": 1,
+   "count": 9,
+   "components": [
+    "木",
+    "戋"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 9,
+    "expected": 9,
+    "geometry": [
+     0,
+     1
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "3bcbdbaae0c8",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 23078,
+    "limit": 8000,
+    "component_templates": [
+     "朽→木@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "柳",
+   "code": "67f3",
+   "tier": 1,
+   "count": 9,
+   "components": [
+    "木",
+    "卯"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 9,
+    "expected": 9,
+    "geometry": [
+     1,
+     2
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "d6601cc27027",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+     9
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 3887,
+    "limit": 8000,
+    "component_templates": [
+     "朽→木@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "树",
+   "code": "6811",
+   "tier": 1,
+   "count": 9,
+   "components": [
+    "木",
+    "对"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 9,
+    "expected": 9,
+    "geometry": [
+     3,
+     3
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "e312c45f8700",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 9532,
+    "limit": 8000,
+    "component_templates": [
+     "朽→木@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "残",
+   "code": "6b8b",
+   "tier": 1,
+   "count": 9,
+   "components": [
+    "歹",
+    "戋"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "needs_review",
+    "status": "stale",
+    "rejudged": "review",
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "needs_review",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": false,
+    "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 20826（上限 8000）",
+    "reasons": [
+     "stroke_playback_review"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 9,
+    "expected": 9,
+    "geometry": [
+     2,
+     1
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "a830ee4f5b4d",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 14773,
+    "limit": 8000,
+    "component_templates": [
+     "列→歹@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "哟",
+   "code": "54df",
+   "tier": 1,
+   "count": 9,
+   "components": [
+    "口",
+    "约"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review",
+     "candidate_outdated"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 9,
+    "expected": 9,
+    "geometry": [
+     3,
+     2
+    ],
+    "method": "median_guided_correspondence",
+    "revision": "476daa68d4af",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 8131,
+    "limit": 8000,
+    "component_templates": [
+     "口→口@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "贱",
+   "code": "8d31",
+   "tier": 1,
+   "count": 9,
+   "components": [
+    "贝",
+    "戋"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 9,
+    "expected": 9,
+    "geometry": [
+     0,
+     3
+    ],
+    "method": "median_guided_bridge",
+    "revision": "72cc55426906",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 21622,
+    "limit": 8000,
+    "component_templates": [
+     "则→贝@0"
+    ],
+    "draft": false,
+    "log": []
+   },
+   "category": "playback_review"
+  },
+  {
+   "char": "饶",
+   "code": "9976",
+   "tier": 1,
+   "count": 9,
+   "components": [
+    "饣",
+    "尧"
+   ],
+   "before": {
+    "accepted": null,
+    "review": "pending",
+    "status": "stale",
+    "rejudged": null,
+    "rejudgedSuspect": []
+   },
+   "after": {
+    "status": "needs_review",
+    "review": "pending",
+    "accepted": false,
+    "confirmed": false,
+    "reviewable": true,
+    "reason": "",
+    "reasons": [
+     "stroke_playback_review"
+    ],
+    "hard": [],
+    "soft": [
+     "stroke_playback_review"
+    ],
+    "strokes": 9,
+    "expected": 9,
+    "geometry": [
+     0,
+     0
+    ],
+    "method": "median_guided_bridge",
+    "revision": "72e1096e8fcc",
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+     2
+    ],
+    "stroke_checks": [],
+    "blocking": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "uncovered": 18944,
+    "limit": 8000,
+    "component_templates": [],
+    "draft": true,
+    "log": []
+   },
+   "category": "playback_review"
+  }
+ ]
+}

@@ -1,0 +1,886 @@
+{
+ "generated_at": "2026-11-26T05:33:47.133Z",
+ "package": {
+  "tier1": 1438,
+  "validation": {
+   "generated_at": "2026-11-26T04:40:32.189Z",
+   "entries": 2655,
+   "unique": 2655,
+   "missing_by_tier": {
+    "1": 2062,
+    "2": 2047,
+    "3": 1341
+   },
+   "coverage_pct": 32.76,
+   "problems": [],
+   "problem_count": 0
+  }
+ },
+ "rows": [
+  {
+   "char": "线",
+   "code": "7ebf",
+   "revision": "3b4df77aa9ac6d1b306c0e48140dd945897b0bac75b8292b9f4c050bf7b909a3",
+   "method": "median_guided_bridge",
+   "status": "needs_review",
+   "reasons": [
+    "stroke_playback_review"
+   ],
+   "bridges": 7,
+   "order": [
+    2,
+    3,
+    0,
+    7,
+    5,
+    4,
+    6,
+    1
+   ],
+   "review": {
+    "decision": "needs_review",
+    "confirmed": true,
+    "revision": "3b4df77aa9ac6d1b306c0e48140dd945897b0bac75b8292b9f4c050bf7b909a3",
+    "reason": "9AOM BCLJ"
+   },
+   "inPackage": false,
+   "draft": false,
+   "sequence": [
+    "撇折",
+    "撇折",
+    "提",
+    "横",
+    "横",
+    "斜钩",
+    "平撇",
+    "点"
+   ],
+   "components": [
+    "纟",
+    "戋"
+   ],
+   "stateHash": "17950a0162caeab8278a5dba90291d48d4da0d6d29b066724e6667835b40c473",
+   "candidateHash": "17950a0162caeab8278a5dba90291d48d4da0d6d29b066724e6667835b40c473",
+   "items": [
+    {
+     "type": "四点交叉矩形",
+     "points": [
+      {
+       "label": "9",
+       "xy": "564.2,588.8",
+       "strokes": [
+        "5横"
+       ]
+      },
+      {
+       "label": "A",
+       "xy": "567.3,559.1",
+       "strokes": [
+        "5横"
+       ]
+      },
+      {
+       "label": "O",
+       "xy": "631.8,597",
+       "strokes": [
+        "3提",
+        "5横"
+       ]
+      },
+      {
+       "label": "M",
+       "xy": "633.9,567.3",
+       "strokes": [
+        "3提",
+        "5横"
+       ]
+      }
+     ],
+     "bridges": [
+      {
+       "a": "9",
+       "b": "A",
+       "xy": "564.2,588.8→567.3,559.1",
+       "exists": false,
+       "strokes": [
+        "5横"
+       ],
+       "exact": [
+        [
+         564.224,
+         588.8
+        ],
+        [
+         567.296,
+         559.104
+        ]
+       ],
+       "inCandidate": false
+      },
+      {
+       "a": "O",
+       "b": "M",
+       "xy": "631.8,597→633.9,567.3",
+       "exists": true,
+       "strokes": [
+        "3提",
+        "5横"
+       ],
+       "exact": [
+        [
+         631.808,
+         596.992
+        ],
+        [
+         633.856,
+         567.296
+        ]
+       ],
+       "inCandidate": true
+      },
+      {
+       "a": "9",
+       "b": "O",
+       "xy": "564.2,588.8→631.8,597",
+       "exists": false,
+       "strokes": [
+        "5横",
+        "3提"
+       ],
+       "exact": [
+        [
+         564.224,
+         588.8
+        ],
+        [
+         631.808,
+         596.992
+        ]
+       ],
+       "inCandidate": false
+      },
+      {
+       "a": "A",
+       "b": "M",
+       "xy": "567.3,559.1→633.9,567.3",
+       "exists": false,
+       "strokes": [
+        "5横",
+        "3提"
+       ],
+       "exact": [
+        [
+         567.296,
+         559.104
+        ],
+        [
+         633.856,
+         567.296
+        ]
+       ],
+       "inCandidate": false
+      }
+     ]
+    },
+    {
+     "type": "四点交叉矩形",
+     "points": [
+      {
+       "label": "B",
+       "xy": "596,384",
+       "strokes": [
+        "4横",
+        "5横"
+       ]
+      },
+      {
+       "label": "C",
+       "xy": "602.1,354.3",
+       "strokes": [
+        "4横",
+        "5横"
+       ]
+      },
+      {
+       "label": "L",
+       "xy": "660.5,393.2",
+       "strokes": [
+        "5横"
+       ]
+      },
+      {
+       "label": "J",
+       "xy": "667.6,363.5",
+       "strokes": [
+        "5横"
+       ]
+      }
+     ],
+     "bridges": [
+      {
+       "a": "B",
+       "b": "C",
+       "xy": "596,384→602.1,354.3",
+       "exists": true,
+       "strokes": [
+        "4横",
+        "5横"
+       ],
+       "exact": [
+        [
+         595.968,
+         384
+        ],
+        [
+         602.112,
+         354.304
+        ]
+       ],
+       "inCandidate": true
+      },
+      {
+       "a": "L",
+       "b": "J",
+       "xy": "660.5,393.2→667.6,363.5",
+       "exists": false,
+       "strokes": [
+        "5横"
+       ],
+       "exact": [
+        [
+         660.48,
+         393.216
+        ],
+        [
+         667.648,
+         363.52
+        ]
+       ],
+       "inCandidate": false
+      },
+      {
+       "a": "B",
+       "b": "L",
+       "xy": "596,384→660.5,393.2",
+       "exists": false,
+       "strokes": [
+        "4横",
+        "5横"
+       ],
+       "exact": [
+        [
+         595.968,
+         384
+        ],
+        [
+         660.48,
+         393.216
+        ]
+       ],
+       "inCandidate": false
+      },
+      {
+       "a": "C",
+       "b": "J",
+       "xy": "602.1,354.3→667.6,363.5",
+       "exists": false,
+       "strokes": [
+        "4横",
+        "5横"
+       ],
+       "exact": [
+        [
+         602.112,
+         354.304
+        ],
+        [
+         667.648,
+         363.52
+        ]
+       ],
+       "inCandidate": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "char": "栈",
+   "code": "6808",
+   "revision": "3bcbdbaae0c8272e70932152dfd9b9e423d2259bbdf413cb3da6f6d7236cb55c",
+   "method": "median_guided_correspondence",
+   "status": "needs_review",
+   "reasons": [
+    "stroke_playback_review"
+   ],
+   "bridges": 11,
+   "order": [
+    1,
+    2,
+    8,
+    3,
+    7,
+    5,
+    4,
+    6,
+    0
+   ],
+   "review": {
+    "decision": "needs_review",
+    "confirmed": true,
+    "revision": "3bcbdbaae0c8272e70932152dfd9b9e423d2259bbdf413cb3da6f6d7236cb55c",
+    "reason": "9AOM BCLJ"
+   },
+   "inPackage": false,
+   "draft": false,
+   "sequence": [
+    "横",
+    "竖",
+    "撇",
+    "捺",
+    "横",
+    "横",
+    "斜钩",
+    "平撇",
+    "点"
+   ],
+   "components": [
+    "木",
+    "戋"
+   ],
+   "stateHash": "441302919fdcb2c2d707a99f640ad592ec665fb311369bcccf50f424357074bb",
+   "candidateHash": "441302919fdcb2c2d707a99f640ad592ec665fb311369bcccf50f424357074bb",
+   "items": [
+    {
+     "type": "四点交叉矩形",
+     "points": [
+      {
+       "label": "9",
+       "xy": "566.3,580.6",
+       "strokes": [
+        "6横"
+       ]
+      },
+      {
+       "label": "A",
+       "xy": "569.3,550.9",
+       "strokes": [
+        "6横"
+       ]
+      },
+      {
+       "label": "O",
+       "xy": "632.8,589.8",
+       "strokes": [
+        "4捺",
+        "6横"
+       ]
+      },
+      {
+       "label": "M",
+       "xy": "635.9,560.1",
+       "strokes": [
+        "4捺",
+        "6横"
+       ]
+      }
+     ],
+     "bridges": [
+      {
+       "a": "9",
+       "b": "A",
+       "xy": "566.3,580.6→569.3,550.9",
+       "exists": false,
+       "strokes": [
+        "6横"
+       ],
+       "exact": [
+        [
+         566.272,
+         580.608
+        ],
+        [
+         569.344,
+         550.912
+        ]
+       ],
+       "inCandidate": false
+      },
+      {
+       "a": "O",
+       "b": "M",
+       "xy": "632.8,589.8→635.9,560.1",
+       "exists": true,
+       "strokes": [
+        "4捺",
+        "6横"
+       ],
+       "exact": [
+        [
+         632.832,
+         589.824
+        ],
+        [
+         635.904,
+         560.128
+        ]
+       ],
+       "inCandidate": true
+      },
+      {
+       "a": "9",
+       "b": "O",
+       "xy": "566.3,580.6→632.8,589.8",
+       "exists": false,
+       "strokes": [
+        "6横",
+        "4捺"
+       ],
+       "exact": [
+        [
+         566.272,
+         580.608
+        ],
+        [
+         632.832,
+         589.824
+        ]
+       ],
+       "inCandidate": false
+      },
+      {
+       "a": "A",
+       "b": "M",
+       "xy": "569.3,550.9→635.9,560.1",
+       "exists": false,
+       "strokes": [
+        "6横",
+        "4捺"
+       ],
+       "exact": [
+        [
+         569.344,
+         550.912
+        ],
+        [
+         635.904,
+         560.128
+        ]
+       ],
+       "inCandidate": false
+      }
+     ]
+    },
+    {
+     "type": "四点交叉矩形",
+     "points": [
+      {
+       "label": "B",
+       "xy": "593.9,383",
+       "strokes": [
+        "5横",
+        "6横"
+       ]
+      },
+      {
+       "label": "C",
+       "xy": "600.1,353.3",
+       "strokes": [
+        "5横",
+        "6横"
+       ]
+      },
+      {
+       "label": "L",
+       "xy": "659.5,393.2",
+       "strokes": [
+        "6横"
+       ]
+      },
+      {
+       "label": "J",
+       "xy": "665.6,363.5",
+       "strokes": [
+        "6横"
+       ]
+      }
+     ],
+     "bridges": [
+      {
+       "a": "B",
+       "b": "C",
+       "xy": "593.9,383→600.1,353.3",
+       "exists": true,
+       "strokes": [
+        "5横",
+        "6横"
+       ],
+       "exact": [
+        [
+         593.92,
+         382.976
+        ],
+        [
+         600.064,
+         353.28
+        ]
+       ],
+       "inCandidate": true
+      },
+      {
+       "a": "L",
+       "b": "J",
+       "xy": "659.5,393.2→665.6,363.5",
+       "exists": false,
+       "strokes": [
+        "6横"
+       ],
+       "exact": [
+        [
+         659.456,
+         393.216
+        ],
+        [
+         665.6,
+         363.52
+        ]
+       ],
+       "inCandidate": false
+      },
+      {
+       "a": "B",
+       "b": "L",
+       "xy": "593.9,383→659.5,393.2",
+       "exists": false,
+       "strokes": [
+        "5横",
+        "6横"
+       ],
+       "exact": [
+        [
+         593.92,
+         382.976
+        ],
+        [
+         659.456,
+         393.216
+        ]
+       ],
+       "inCandidate": false
+      },
+      {
+       "a": "C",
+       "b": "J",
+       "xy": "600.1,353.3→665.6,363.5",
+       "exists": false,
+       "strokes": [
+        "5横",
+        "6横"
+       ],
+       "exact": [
+        [
+         600.064,
+         353.28
+        ],
+        [
+         665.6,
+         363.52
+        ]
+       ],
+       "inCandidate": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "char": "贱",
+   "code": "8d31",
+   "revision": "72cc55426906a4f5fea1975205fa07d2dd4b2cefbf203462a1b4512cb5d4f4c2",
+   "method": "median_guided_bridge",
+   "status": "needs_review",
+   "reasons": [
+    "stroke_playback_review"
+   ],
+   "bridges": 7,
+   "order": [
+    2,
+    3,
+    0,
+    1,
+    8,
+    6,
+    5,
+    7,
+    4
+   ],
+   "review": {
+    "decision": "needs_review",
+    "confirmed": true,
+    "revision": "72cc55426906a4f5fea1975205fa07d2dd4b2cefbf203462a1b4512cb5d4f4c2",
+    "reason": "67LJ 89IG"
+   },
+   "inPackage": false,
+   "draft": false,
+   "sequence": [
+    "竖",
+    "横折",
+    "撇",
+    "捺",
+    "横",
+    "横",
+    "斜钩",
+    "平撇",
+    "点"
+   ],
+   "components": [
+    "贝",
+    "戋"
+   ],
+   "stateHash": "6ac46cca4ae3bbd9541d05bb5217da58c0b783f24a5c56c4e30d218e026ffa3b",
+   "candidateHash": "6ac46cca4ae3bbd9541d05bb5217da58c0b783f24a5c56c4e30d218e026ffa3b",
+   "items": [
+    {
+     "type": "四点交叉矩形",
+     "points": [
+      {
+       "label": "6",
+       "xy": "610.3,608.3",
+       "strokes": [
+        "6横"
+       ]
+      },
+      {
+       "label": "7",
+       "xy": "612.4,578.6",
+       "strokes": [
+        "6横"
+       ]
+      },
+      {
+       "label": "L",
+       "xy": "677.9,617.5",
+       "strokes": [
+        "4捺",
+        "6横"
+       ]
+      },
+      {
+       "label": "J",
+       "xy": "678.9,587.8",
+       "strokes": [
+        "4捺",
+        "6横"
+       ]
+      }
+     ],
+     "bridges": [
+      {
+       "a": "6",
+       "b": "7",
+       "xy": "610.3,608.3→612.4,578.6",
+       "exists": false,
+       "strokes": [
+        "6横"
+       ],
+       "exact": [
+        [
+         610.304,
+         608.256
+        ],
+        [
+         612.352,
+         578.56
+        ]
+       ],
+       "inCandidate": false
+      },
+      {
+       "a": "L",
+       "b": "J",
+       "xy": "677.9,617.5→678.9,587.8",
+       "exists": true,
+       "strokes": [
+        "4捺",
+        "6横"
+       ],
+       "exact": [
+        [
+         677.888,
+         617.472
+        ],
+        [
+         678.912,
+         587.776
+        ]
+       ],
+       "inCandidate": true
+      },
+      {
+       "a": "6",
+       "b": "L",
+       "xy": "610.3,608.3→677.9,617.5",
+       "exists": false,
+       "strokes": [
+        "6横",
+        "4捺"
+       ],
+       "exact": [
+        [
+         610.304,
+         608.256
+        ],
+        [
+         677.888,
+         617.472
+        ]
+       ],
+       "inCandidate": false
+      },
+      {
+       "a": "7",
+       "b": "J",
+       "xy": "612.4,578.6→678.9,587.8",
+       "exists": false,
+       "strokes": [
+        "6横",
+        "4捺"
+       ],
+       "exact": [
+        [
+         612.352,
+         578.56
+        ],
+        [
+         678.912,
+         587.776
+        ]
+       ],
+       "inCandidate": false
+      }
+     ]
+    },
+    {
+     "type": "四点交叉矩形",
+     "points": [
+      {
+       "label": "8",
+       "xy": "630.8,408.6",
+       "strokes": [
+        "5横",
+        "6横"
+       ]
+      },
+      {
+       "label": "9",
+       "xy": "634.9,378.9",
+       "strokes": [
+        "5横",
+        "6横"
+       ]
+      },
+      {
+       "label": "I",
+       "xy": "695.3,419.8",
+       "strokes": [
+        "6横"
+       ]
+      },
+      {
+       "label": "G",
+       "xy": "700.4,390.1",
+       "strokes": [
+        "6横"
+       ]
+      }
+     ],
+     "bridges": [
+      {
+       "a": "8",
+       "b": "9",
+       "xy": "630.8,408.6→634.9,378.9",
+       "exists": true,
+       "strokes": [
+        "5横",
+        "6横"
+       ],
+       "exact": [
+        [
+         630.784,
+         408.576
+        ],
+        [
+         634.88,
+         378.88
+        ]
+       ],
+       "inCandidate": true
+      },
+      {
+       "a": "I",
+       "b": "G",
+       "xy": "695.3,419.8→700.4,390.1",
+       "exists": false,
+       "strokes": [
+        "6横"
+       ],
+       "exact": [
+        [
+         695.296,
+         419.84
+        ],
+        [
+         700.416,
+         390.144
+        ]
+       ],
+       "inCandidate": false
+      },
+      {
+       "a": "8",
+       "b": "I",
+       "xy": "630.8,408.6→695.3,419.8",
+       "exists": false,
+       "strokes": [
+        "5横",
+        "6横"
+       ],
+       "exact": [
+        [
+         630.784,
+         408.576
+        ],
+        [
+         695.296,
+         419.84
+        ]
+       ],
+       "inCandidate": false
+      },
+      {
+       "a": "9",
+       "b": "G",
+       "xy": "634.9,378.9→700.4,390.1",
+       "exists": false,
+       "strokes": [
+        "5横",
+        "6横"
+       ],
+       "exact": [
+        [
+         634.88,
+         378.88
+        ],
+        [
+         700.416,
+         390.144
+        ]
+       ],
+       "inCandidate": false
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
