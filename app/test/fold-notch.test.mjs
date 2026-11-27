@@ -10,6 +10,8 @@ import {createCandidates} from '../server/candidates.mjs';
 import {generate} from '../lib/production-core.mjs';
 import {bridgeKey} from '../lib/bridges/shared.mjs';
 import {contains} from '../../scripts/stroke-junction-validation/lib.mjs';
+import {tool} from '../../scripts/upstream-vector-validation/tool.mjs';
+import {extract} from '../lib/bridge-core.mjs';
 
 // 不读实时人工记录：只用字体轮廓与参考中线生成（乳 的 乚 模板来自人工确认的来源，这里不用；已验收产物只作对照）。
 const root=fileURLToPath(new URL('../../',import.meta.url)),dir=path.join(root,'data');
@@ -52,4 +54,25 @@ test('乳：默认与 deep 路径不经过语义恢复时，折角切刀 B–C �
   const line=out.glyph.medians[4];
   assert.ok(line[0][0]<120&&line.at(-1)[0]<400&&line.at(-1)[1]<380,'第 5 笔横撇从横左端经折角到撇尾，实为 '+JSON.stringify(line.map(p=>p.map(Math.round))));
  }
+});
+
+// 撇折追踪中线「直角折进笔尖」（系 的第 3 笔：先竖直落到折段下沿、再水平伸到笔尖，最左采样点离笔尖 87px）时，
+// 原规则因折段中心线是弯的、整段直连穿出笔画而放弃；放宽规则在折尖 60px 以外按弦中点补点、弦上点出区时沿法向找回，
+// 中线走到笔尖帽中心再折回；追踪中线本身可用的字（练，区域最左是交叉矩形的共享部分）不动。
+test('系：第 3 笔撇折中线走到笔尖再沿弯的折段中心线折回；练 的撇折保持追踪中线',async()=>{
+ const out=await build('系',{deep_recovery:true,semantic_recovery:true});
+ const [feature]=out.sequence[2];assert.equal(feature,'撇折');
+ const line=out.glyph.medians[2];
+ const region=out.raw[out.order[2]];
+ const extreme=Math.min(...tool.svg.getPolygonApproximation(tool.svg.convertSVGPathToPaths(region)[0],2).map(p=>p[0]));
+ const tip=line.reduce((a,p)=>p[0]<a[0]?p:a,line[0]);
+ assert.ok(tip[0]-extreme<20,'第 3 笔中线应走到笔尖，实为离区域最左顶点 '+Math.round(tip[0]-extreme));
+ assert.ok(line.length>=12&&line.slice(1).every((p,k)=>Math.hypot(p[0]-line[k][0],p[1]-line[k][1])<120),'折段应补点，不应有 500px 的直线段');
+ const polys=tool.svg.convertSVGPathToPaths(region).map(p=>tool.svg.getPolygonApproximation(p,4));
+ assert.ok(line.every(pt=>polys.filter(poly=>tool.svg.polygonContainsPoint(poly,pt)).length%2===1),'中线所有点应在区域内');
+ const tips=line.map((p,k)=>k>0&&k<line.length-1?Math.abs(p[0]-tip[0])<60?k:null:null).filter(v=>v!==null);
+ assert.ok(tips.length>=2,'折尖处应是回头折（折尖前后的点都在折尖附近）');
+ const lian=await build('练',{deep_recovery:true,semantic_recovery:true});
+ const tracer=extract(await candidates.inputFor('练'),lian.bridges).medians[lian.order[4]];
+ assert.ok(JSON.stringify(lian.glyph.medians[4])===JSON.stringify(tracer)||JSON.stringify(lian.glyph.medians[4])===JSON.stringify([...tracer].reverse()),'练 第 5 笔撇折应保持追踪中线');
 });

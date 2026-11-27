@@ -7,6 +7,16 @@
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 
 export function acuteFoldMedian(feature, path, median, debug = null) {
+ // 先按原规则（紧挨折尖的整段直连、弦上点须在区域内）重建；失败时再用放宽规则（折尖 60px 以外按弦中点补点、弦上点出区时沿法向找回）。
+ const strict = buildFold(feature, path, median, null, false);
+ if (strict) return strict;
+ // 放宽规则只给「直角折进笔尖」的追踪中线用（系 的撇折：先竖直落到折段下沿、再水平伸到笔尖）；
+ // 追踪中线本身可用的字（已验收的 练，区域最左是交叉矩形的共享部分）保持原样。
+ if (!foldApproachDefect(median)) { if (debug) debug('tracer-kept'); return null; }
+ return buildFold(feature, path, median, debug, true);
+}
+
+function buildFold(feature, path, median, debug, relaxed) {
  const fail = reason => { if (debug) debug(reason); return null; };
  if (feature !== '撇折' || !path || !median || median.length < 3) return fail('not-fold');
  const paths = tool.svg.convertSVGPathToPaths(path);
@@ -48,9 +58,18 @@ export function acuteFoldMedian(feature, path, median, debug = null) {
     const t = j / pieces, axis = unit([b[0] - a[0], b[1] - a[1]]), normal = [-axis[1], axis[0]];
     // 从线段上的点沿法向两侧量到边界，取中点；线段上的点本身不在区域内时放弃补点（由出区检查兜底）。
     let base = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    // 放宽规则：弦上的点不在区域内（折段中心线是弯的，系 的撇折）时，沿法向找最近的区域内点再量两侧边。
+    if (!inside(base) && relaxed) {
+     let found = null;
+     for (let k = 1; k <= 200 && !found; k++) for (const sgn of [1, -1]) { const q = [base[0] + normal[0] * k * sgn, base[1] + normal[1] * k * sgn]; if (inside(q)) { found = q; break; } }
+     if (!found) { out.push(base); continue; }
+     base = found;
+    }
     if (!inside(base)) { out.push(base); continue; }
-    // 紧挨折尖的那一段不向两侧边的中点靠：折尖处斜段与折段相交，沿法向量到的「中点」会偏到折段一侧（哟 的撇折直角折进笔尖）。
-    if (a === fold || b === fold) { out.push(base); continue; }
+    // 紧挨折尖 60px 以内不向两侧边的中点靠：折尖处斜段与折段相交，沿法向量到的「中点」会偏到折段一侧（哟 的撇折直角折进笔尖）；
+    // 以外的部分照常补点（系 的撇折折段中心线是弯的，整段直连会穿出笔画）。
+    const nearFold = a === fold || b === fold;
+    if (nearFold && (!relaxed || Math.hypot(b[0] - a[0], b[1] - a[1]) * t <= 60)) { out.push(base); continue; }
     let lo = 0, hi = 0;
     while (lo < 200 && inside([base[0] - normal[0] * (lo + 1), base[1] - normal[1] * (lo + 1)])) lo++;
     while (hi < 200 && inside([base[0] + normal[0] * (hi + 1), base[1] + normal[1] * (hi + 1)])) hi++;
