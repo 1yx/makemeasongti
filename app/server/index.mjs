@@ -140,7 +140,10 @@ const server = http.createServer(async (req, res) => {
       const char = url.searchParams.get('char'), e = cand.entry(char);
       const input = await cand.inputFor(char);
       const record = read(traceFile(char));
-      send(res, {char, count: e.count, sequence: e.code, outline: input.path, medians: cand.referenceFor(char)?.medians || [], record}); return;
+      // 自动候选的现有中线：同字体坐标且已含人工修正，供描字页预填；无效或不足两点的笔画不填。
+      const candidate_medians = (read(files(char, 'auto'))?.glyph?.medians || [])
+        .filter(m => Array.isArray(m) && m.length >= 2 && m.every(p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)));
+      send(res, {char, count: e.count, sequence: e.code, outline: input.path, medians: cand.referenceFor(char)?.medians || [], candidate_medians, record}); return;
     }
     send(res, {error: 'Not found'}, 404); return;
   }
@@ -419,19 +422,19 @@ const server = http.createServer(async (req, res) => {
           throw e;
         }
       }
-      // 「恢复自动桥」：桥集与自动桥相同、且没有手改的笔序／方向／中线／像素补丁时，草稿已无内容，直接删掉，
-      // 之后重建走部件模板路径（有草稿时模板不参与，由草稿定桥）。
-      if (body.action === 'restore_auto' && body.order === undefined && body.reversed === undefined &&
-          !previous.median_overrides && !previous.median_endpoints?.length && !previous.pixel_patches?.length) {
-        const sameKey = b => b.map(p => p.join(',')).sort().join('|');
-        const automatic = (previous.automatic_bridges || []).map(sameKey).sort();
-        if (automatic.length === body.bridges.length && body.bridges.map(sameKey).sort().every((k, i) => k === automatic[i])) {
-          const draftFile = path.join(dir, 'bridges', `wenjin-${code}.json`);
-          if (fs.existsSync(draftFile)) fs.unlinkSync(draftFile);
-          bridge.logEdit(input, {...body, action: 'restore_auto_draft_removed'}, previous, previous);
-          const fresh = bridge.bridgeInput(input.char);
-          send(res, bridge.bridgeState(fresh, bridge.bridgeRead(fresh))); return;
+      // 「恢复自动桥」：无论有没有手改（笔序／方向／中线覆盖／像素补丁），一律删掉草稿，页面随即重建时走部件模板路径
+      // （有草稿时模板不参与、由草稿定桥）。被丢弃的草稿整份追加到 wenjin-<hex>-discarded.jsonl，需要时可找回。
+      if (body.action === 'restore_auto') {
+        const draftFile = path.join(dir, 'bridges', `wenjin-${code}.json`);
+        if (fs.existsSync(draftFile)) {
+          // 以草稿文件本身为准（bridgeRead 在候选不过期时返回的是候选，不含中线覆盖等草稿字段）。
+          let discarded=previous;try{discarded=JSON.parse(fs.readFileSync(draftFile,'utf8'));}catch{}
+          fs.appendFileSync(path.join(dir, 'bridges', `wenjin-${code}-discarded.jsonl`), JSON.stringify({ts: new Date().toISOString(), action: 'restore_auto', draft: discarded}) + '\n');
+          fs.unlinkSync(draftFile);
         }
+        bridge.logEdit(input, {...body, action: 'restore_auto_draft_removed'}, previous, previous);
+        const fresh = bridge.bridgeInput(input.char);
+        send(res, bridge.bridgeState(fresh, bridge.bridgeRead(fresh))); return;
       }
       const result = bridge.bridgeState(input, {...saved, extra_endpoints: previous.extra_endpoints, reference: previous.reference || null});
       bridge.bridgeWrite(input, result);

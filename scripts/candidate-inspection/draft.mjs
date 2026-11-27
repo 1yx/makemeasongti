@@ -66,7 +66,8 @@ state.raw.forEach((p, i) => {
 const file = path.join(root, 'data/bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`);
 if (state.raw.length === entry.count && options.apply) {
   store.bridgeWrite(input, state);
-  if (Object.keys(overrides).length) fs.writeFileSync(draftFile, JSON.stringify({...JSON.parse(fs.readFileSync(draftFile, 'utf8')), median_overrides: {...(JSON.parse(fs.readFileSync(draftFile, 'utf8')).median_overrides ?? {}), ...overrides}}, null, 2));
+  // bridgeWrite 只写固定字段，中线覆盖要从写入前的草稿里合并回来。
+  if (Object.keys(overrides).length) fs.writeFileSync(draftFile, JSON.stringify({...JSON.parse(fs.readFileSync(draftFile, 'utf8')), median_overrides: {...(saved?.median_overrides ?? {}), ...overrides}}, null, 2));
   console.log(`已写入草稿 ${file}`);
 } else if (options.apply) console.log('笔数不符，未写入');
 else console.log('预览完毕（加 --apply 写入草稿）');
