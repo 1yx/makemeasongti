@@ -25,7 +25,9 @@ const input = store.bridgeInput(char);
 if (!input) throw Error('没有字形输入');
 // 有草稿时以草稿文件为准（bridgeRead 在候选不过期时会返回候选，其笔序／方向数组与草稿的来源不同）。
 const draftFile = path.join(root, 'data/bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`);
-const saved = fs.existsSync(draftFile) ? JSON.parse(fs.readFileSync(draftFile, 'utf8')) : store.bridgeRead(input);
+// 无草稿时以落盘候选为基准（它的桥集、笔序、方向），而不是 bridgeRead 的回退（候选过期时回退到原生桥）。
+const candidateFile = path.join(root, 'data/auto', `${char.codePointAt(0).toString(16)}.json`);
+const saved = fs.existsSync(draftFile) ? JSON.parse(fs.readFileSync(draftFile, 'utf8')) : fs.existsSync(candidateFile) ? {...JSON.parse(fs.readFileSync(candidateFile, 'utf8')), hash: input.hash} : store.bridgeRead(input);
 const key = b => b.map(p => p.map(v => typeof v === 'number' ? +v.toFixed(3) : v).join(',')).sort().join('|');
 
 if (options.show !== undefined) {
@@ -52,9 +54,17 @@ const overrides = Object.fromEntries(medianSpecs.map(spec => { const m = spec.ma
 const changed = add.length || remove.size || options.order !== undefined || options.reversed !== undefined || Object.keys(overrides).length;
 if (!changed) process.exit(0);
 bridges = bridges.filter((b, i) => bridges.findIndex(x => key(x) === key(b)) === i);
-const state = store.bridgeState({...input, ...(saved?.recover_junctions ? {recover_junctions: true} : {})}, {
-  ...saved, bridges, order: options.order ? options.order.split(',').map(Number) : saved?.order, reversed: options.reversed ? options.reversed.split(',').map(Number).map(Boolean) : saved?.reversed, auto_recovery: false,
-});
+const stateInput = {...input, ...(saved?.recover_junctions ? {recover_junctions: true} : {})};
+const stateOptions = (keepOrder) => ({...saved, bridges, order: options.order ? options.order.split(',').map(Number) : keepOrder ? saved?.order : undefined, reversed: options.reversed ? options.reversed.split(',').map(Number).map(Boolean) : keepOrder ? saved?.reversed : undefined, auto_recovery: false});
+// 区域数变化时原笔序／方向不再适用，改为自动对应（除非用户显式给了 --order／--reversed）。
+let state;
+try { state = store.bridgeState(stateInput, stateOptions(true)); }
+catch (error) {
+    if (!error.message.includes('笔顺') || options.order || options.reversed) throw error;
+  const trial = extract({...stateInput, preserve_bridges: bridges}, bridges);
+  if (trial.raw.length !== candidates.entry(char).count) { console.log(`新切分：桥 ${bridges.length}，区域 ${trial.raw.length}／${candidates.entry(char).count} 笔 ✗ 笔数不符；log ${trial.log.map(l => l.cls).join(',') || '无'}`); process.exit(0); }
+  state = store.bridgeState(stateInput, stateOptions(false));
+}
 const entry = candidates.entry(char);
 console.log(`\n新切分：桥 ${bridges.length}，区域 ${state.raw.length}／${entry.count} 笔${state.raw.length === entry.count ? '' : ' ✗ 笔数不符'}；log ${state.log.map(l => l.cls + (l.message || l.reason ? ":" + (l.message || l.reason) : "")).join("，") || "无"}`);
 state.raw.forEach((p, i) => {
