@@ -8,6 +8,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {root, ctx, candidates, parseArgs, API} from './lib.mjs';
 import {createBridgeStore} from '../../app/server/bridge-store.mjs';
+import {mediansFor} from '../../app/lib/bridge-core.mjs';
 import {extract, endpointsFor, validateBridges} from '../../app/lib/bridge-core.mjs';
 import {generate} from '../../app/lib/production-core.mjs';
 import {mergePieces} from '../../app/lib/bridge-core.mjs';
@@ -40,7 +41,8 @@ if (options.show !== undefined) {
   console.log(`当前桥 ${bridges.length}：` + bridges.map(b => b.map(p => p.map(v => +v.toFixed(0)).join(',')).join('-')).join('  '));
   console.log(`当前状态：${saved?.order ? `笔序 ${JSON.stringify(saved.order)} 方向 ${JSON.stringify(saved.reversed.map?.(Number) ?? saved.reversed)}` : '笔序用默认'}；来源 ${saved?.method ? '候选 ' + saved.method : '草稿 ' + (saved?.updated_at ?? '无')}`);
 }
-const parse = spec => (spec || '').split(';').filter(Boolean).map(s => s.split('-').map(p => p.split(',').map(Number)));
+// 桥写成 x1,y1-x2,y2，分隔用前面是数字、后面是数字的 '-'（坐标本身可为负）。
+const parse = spec => (spec || '').split(';').filter(Boolean).map(s => s.split(/(?<=\d)-(?=\d)/).map(p => p.split(',').map(Number)));
 const snapTo = p => {
   const near = store.endpoints.get(input.id).endpoints.map(e => ({e, d: Math.hypot(e.point[0] - p[0], e.point[1] - p[1])})).sort((a, b) => a.d - b.d)[0];
   if (near && near.d < 0.6) return near.e.point;
@@ -62,7 +64,11 @@ try { state = store.bridgeState(stateInput, stateOptions(true)); }
 catch (error) {
     if (!error.message.includes('笔顺') || options.order || options.reversed) throw error;
   const trial = extract({...stateInput, preserve_bridges: bridges}, bridges);
-  if (trial.raw.length !== candidates.entry(char).count) { console.log(`新切分：桥 ${bridges.length}，区域 ${trial.raw.length}／${candidates.entry(char).count} 笔 ✗ 笔数不符；log ${trial.log.map(l => l.cls).join(',') || '无'}`); process.exit(0); }
+  if (trial.raw.length !== candidates.entry(char).count) {
+    console.log(`新切分：桥 ${bridges.length}，区域 ${trial.raw.length}／${candidates.entry(char).count} 笔 ✗ 笔数不符；log ${trial.log.map(l => l.cls).join(',') || '无'}`);
+    trial.raw.forEach((path, i) => { const m = trial.medians[i]; console.log(`  区${i}  ${m ? m[0].map(Math.round) + '→' + m.at(-1).map(Math.round) : '无中线'}`); });
+    process.exit(0);
+  }
   state = store.bridgeState(stateInput, stateOptions(false));
 }
 const entry = candidates.entry(char);
