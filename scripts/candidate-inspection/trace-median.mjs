@@ -1,5 +1,6 @@
-// 把手描中线（data/manual/<字>.json 的 trace）变成平滑的中线覆盖：按弧长重采样，找最大转折处（折笔的折尖），
-// 两段各自做滑动平均，折尖附近保持锐利，再按 2.5px 容差简化；区域外的点沿前一点收进笔画轮廓；起止点对齐候选的端点。
+// 把手描中线（data/manual/<字>.json 的 trace）变成平滑的中线覆盖：按弧长重采样，按最大转折分成两段，各自做滑动平均去手抖，
+// 再按 2.5px 容差简化；折尖不照抄手描（会绕圈或带钩），统一取区域笔尖帽的中心：中线走到笔尖区域的正中，再折回去。
+// 区域外的点沿前一点收进笔画轮廓；起止点对齐候选的端点。
 //   node scripts/candidate-inspection/trace-median.mjs 字 笔号=手描序号[ 笔号=手描序号…] [--apply] [--window 20]
 // 手描序号从 1 起；--apply 直接写入草稿的 median_overrides 并经服务重建候选；不带则只打印并写入 /tmp/mmasg/<字>-trace-medians.json。
 import fs from 'node:fs';
@@ -51,11 +52,23 @@ for (const [stroke, traceIndex] of manualMap) {
   const line = Math.hypot(trace[0][0] - current[0][0], trace[0][1] - current[0][1]) > Math.hypot(trace.at(-1)[0] - current[0][0], trace.at(-1)[1] - current[0][1]) ? [...trace].reverse() : trace;
   const fine = resampleBy(line, 3);
   const corner = cornerOf(fine, window_);
-  const leg1 = smooth(fine.slice(0, corner.i + 1), 6), leg2 = smooth(fine.slice(corner.i), 6);
-  // 折尖两侧各 30px 保留原轨迹的转折，不做滑动平均
-  const merged = [...leg1.slice(0, -10), ...fine.slice(corner.i - 10, corner.i + 10), ...leg2.slice(10)];
-  const simple = simplify(merged, 2.5);
   const poly = polygons(candidate.raw[candidate.order[k]]);
+  // 折尖：区域在折尖方向上最远的顶点往里 10px 处那条弦的中点（撇折的折尖在最左，横撇在最右）。
+  const {tool} = await import('../../scripts/upstream-vector-validation/tool.mjs');
+  const vertices = tool.svg.getPolygonApproximation(tool.svg.convertSVGPathToPaths(candidate.raw[candidate.order[k]])[0], 2);
+  const sign = candidate.sequence[k][0] === '横撇' ? 1 : -1;
+  const extreme = vertices.reduce((best, p) => sign * p[0] > sign * best[0] ? p : best, vertices[0]);
+  let fold = null;
+  for (const inset of [10, 14, 18, 24, 30]) {
+    const x = extreme[0] - sign * inset, ys = [];
+    for (let y = Math.min(...vertices.map(p => p[1])); y <= Math.max(...vertices.map(p => p[1])); y += 1) if (within(poly, [x, y])) ys.push(y);
+    if (ys.length >= 12) { fold = [x, (Math.min(...ys) + Math.max(...ys)) / 2]; break; }
+  }
+  if (!fold) throw Error(`笔${stroke}：找不到笔尖帽中心`);
+  // 两段各自平滑、简化，离折尖 25px 以内的点丢掉，由折尖顶点代替
+  const leg1 = simplify(smooth(fine.slice(0, corner.i + 1), 6), 2.5).filter(p => sign * p[0] < sign * fold[0] - 25);
+  const leg2 = simplify(smooth(fine.slice(corner.i), 6), 2.5).filter(p => sign * p[0] < sign * fold[0] - 25);
+  const simple = [line[0], ...leg1.slice(1, -1), fold, ...leg2.slice(1, -1), line.at(-1)];
   for (let i = 1; i < simple.length - 1; i++) if (!within(poly, simple[i])) {
     const anchor = simple[i - 1];
     let lo = 0, hi = 1;
@@ -65,7 +78,7 @@ for (const [stroke, traceIndex] of manualMap) {
   simple[0] = current[0];
   simple[simple.length - 1] = current.at(-1);
   const outside = simple.filter(p => !within(poly, p)).length;
-  console.log(`笔${stroke}${candidate.sequence[k][0]} ← 手描#${traceIndex}：${trace.length} 点 → ${simple.length} 点，折尖 ${fine[corner.i].map(Math.round)}（转角 ${(corner.a * 180 / Math.PI).toFixed(0)}°，候选折尖 ${current.reduce((b, p) => p[0] < b[0] ? p : b, current[0]).map(Math.round)}），区域外 ${outside}`);
+  console.log(`笔${stroke}${candidate.sequence[k][0]} ← 手描#${traceIndex}：${trace.length} 点 → ${simple.length} 点，折尖取笔尖帽中心 ${fold.map(Math.round)}（手描折尖 ${fine[corner.i].map(Math.round)}，候选折尖 ${current.reduce((b, p) => sign * p[0] > sign * b[0] ? p : b, current[0]).map(Math.round)}），区域外 ${outside}`);
   console.log('   ' + JSON.stringify(simple.map(p => p.map(v => +v.toFixed(1)))));
   overrides[k] = simple;
 }
