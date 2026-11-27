@@ -453,3 +453,4 @@
 
 - **已修 · audit-templates 输出 undefined→字（B20261123 / audit-templates 等）**　`7822d475` `f32db27e`：不是打印缺陷而是崩溃——亻 槽位的所有来源都返回同一个没有 char／slot 的共享默认模板，审计对每个来源各建一次，标签打成 undefined→字；按 sha256 去重、默认模板标「默认亻」。另修 `generate.mjs`：整字重切后区域数不等于笔数时作废桥搜索的笔序（承：搜索 8 区、重切 10 区，读 order[8] 崩溃）。`audit-templates --regression` 现可跑完。
 - **已修 · 强制重新生成对已验收字不作保护（B20261126-一级30）**　`861e8e0d`：`/api/generate` 对已验收且无草稿的字忽略 `force`（原样返回并带 `keptAccepted:true`）；有草稿（人工在修）或 `retry:true` 才重建。测试时曾把 版 的候选重建过（产物哈希不变、仍已验收，revision 由 85ebfbd1 变为 cc84512b，几何待页面重测）。
+- **已澄清 · 页面「新增端点」报「桥必须连接两个已有轮廓端点」（磨）**　不是工具缺陷：`/api/edit` 先校验请求体里的 `bridges`（页面会带上当前桥集），我用 curl 复现时漏传了 `bridges`，所以报错；补上后 `add_endpoint` 正常（返回 16 区、草稿多一个构造端点）。注意构造线交点会吸附到 40px 内最近的轮廓穿越点，再 `splitPathAtPoint` 贴到实际插入的顶点，坐标以返回值为准。此前记为「工具缺陷」有误。
