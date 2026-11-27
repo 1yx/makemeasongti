@@ -60,9 +60,15 @@ for (const [stroke, traceIndex] of manualMap) {
   const extreme = vertices.reduce((best, p) => sign * p[0] > sign * best[0] ? p : best, vertices[0]);
   let fold = null;
   for (const inset of [10, 14, 18, 24, 30]) {
-    const x = extreme[0] - sign * inset, ys = [];
-    for (let y = Math.min(...vertices.map(p => p[1])); y <= Math.max(...vertices.map(p => p[1])); y += 1) if (within(poly, [x, y])) ys.push(y);
-    if (ys.length >= 12) { fold = [x, (Math.min(...ys) + Math.max(...ys)) / 2]; break; }
+    const x = extreme[0] - sign * inset, runs = [];
+    let run = null;
+    for (let y = Math.min(...vertices.map(p => p[1])); y <= Math.max(...vertices.map(p => p[1])); y += 1) {
+      if (within(poly, [x, y])) { if (!run) run = [y, y]; else run[1] = y; }
+      else if (run) { runs.push(run); run = null; }
+    }
+    if (run) runs.push(run);
+    const hit = runs.filter(([lo, hi]) => hi - lo >= 12).sort((a, b) => Math.abs((a[0] + a[1]) / 2 - extreme[1]) - Math.abs((b[0] + b[1]) / 2 - extreme[1]))[0];
+    if (hit) { fold = [x, (hit[0] + hit[1]) / 2]; break; }
   }
   if (!fold) throw Error(`笔${stroke}：找不到笔尖帽中心`);
   // 两段各自平滑、简化，离折尖 25px 以内的点丢掉，由折尖顶点代替
