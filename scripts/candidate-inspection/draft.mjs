@@ -23,7 +23,9 @@ const char = chars[0];
 const store = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
 const input = store.bridgeInput(char);
 if (!input) throw Error('没有字形输入');
-const saved = store.bridgeRead(input);
+// 有草稿时以草稿文件为准（bridgeRead 在候选不过期时会返回候选，其笔序／方向数组与草稿的来源不同）。
+const draftFile = path.join(root, 'data/bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`);
+const saved = fs.existsSync(draftFile) ? JSON.parse(fs.readFileSync(draftFile, 'utf8')) : store.bridgeRead(input);
 const key = b => b.map(p => p.map(v => typeof v === 'number' ? +v.toFixed(3) : v).join(',')).sort().join('|');
 
 if (options.show !== undefined) {
@@ -51,7 +53,7 @@ const changed = add.length || remove.size || options.order !== undefined || opti
 if (!changed) process.exit(0);
 bridges = bridges.filter((b, i) => bridges.findIndex(x => key(x) === key(b)) === i);
 const state = store.bridgeState({...input, ...(saved?.recover_junctions ? {recover_junctions: true} : {})}, {
-  ...saved, bridges, order: options.order ? options.order.split(',').map(Number) : undefined, reversed: options.reversed ? options.reversed.split(',').map(Number).map(Boolean) : undefined, auto_recovery: false,
+  ...saved, bridges, order: options.order ? options.order.split(',').map(Number) : saved?.order, reversed: options.reversed ? options.reversed.split(',').map(Number).map(Boolean) : saved?.reversed, auto_recovery: false,
 });
 const entry = candidates.entry(char);
 console.log(`\n新切分：桥 ${bridges.length}，区域 ${state.raw.length}／${entry.count} 笔${state.raw.length === entry.count ? '' : ' ✗ 笔数不符'}；log ${state.log.map(l => l.cls + (l.message || l.reason ? ":" + (l.message || l.reason) : "")).join("，") || "无"}`);
@@ -64,7 +66,6 @@ state.raw.forEach((p, i) => {
 const file = path.join(root, 'data/bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`);
 if (state.raw.length === entry.count && options.apply) {
   store.bridgeWrite(input, state);
-  const draftFile = path.join(root, 'data/bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`);
   if (Object.keys(overrides).length) fs.writeFileSync(draftFile, JSON.stringify({...JSON.parse(fs.readFileSync(draftFile, 'utf8')), median_overrides: {...(JSON.parse(fs.readFileSync(draftFile, 'utf8')).median_overrides ?? {}), ...overrides}}, null, 2));
   console.log(`已写入草稿 ${file}`);
 } else if (options.apply) console.log('笔数不符，未写入');

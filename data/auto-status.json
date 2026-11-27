@@ -3,20 +3,20 @@
   "algorithm_hash": "02d1c7bf74bf6a5f079a2de362f2a23b981122f419de62666930411d0016faa3",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "a6efd128d71534abce177f1d9b1c99af94d73543432dfad676887daa46acc79f",
-  "generated_at": "2026-11-27T00:47:01.249Z",
+  "generated_at": "2026-11-27T01:09:22.367Z",
   "counts": {
     "statuses": {
-      "machine_pass": 2673,
-      "needs_review": 176,
-      "stale": 5282
+      "machine_pass": 2676,
+      "needs_review": 175,
+      "stale": 5280
     },
     "reviews": {
       "automatic_pass": 2574,
-      "reviewed_pass": 271,
+      "reviewed_pass": 272,
       "pending": 5012,
-      "needs_review": 274
+      "needs_review": 273
     },
-    "accepted": 2845
+    "accepted": 2846
   },
   "rows": {
     "一": {
@@ -13463,14 +13463,12 @@
       "meth": "native_vector"
     },
     "系": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
+      "s": "machine_pass",
+      "r": [],
       "v": "needs_review",
       "a": false,
       "c": true,
-      "ok": false,
+      "ok": true,
       "n": 7,
       "e": 7,
       "m": [
@@ -49312,22 +49310,19 @@
       "meth": "native_vector"
     },
     "蜀": {
-      "s": "stale",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "reviewed_pass",
+      "a": true,
       "c": true,
-      "ok": false,
+      "ok": true,
       "n": 13,
       "e": 13,
       "m": [
         1,
         0
       ],
-      "meth": "median_guided_correspondence"
+      "meth": "saved_bridges"
     },
     "幌": {
       "s": "stale",
@@ -55367,10 +55362,8 @@
       "meth": "native_vector"
     },
     "熟": {
-      "s": "needs_review",
-      "r": [
-        "stroke_playback_review"
-      ],
+      "s": "machine_pass",
+      "r": [],
       "v": "needs_review",
       "a": false,
       "c": true,
