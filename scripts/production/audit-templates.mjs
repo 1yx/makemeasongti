@@ -80,7 +80,14 @@ for(const [ch,final] of reviewed){
  const folds=e.sequence.flatMap(([feature],i)=>['横折','横折钩'].includes(feature)?[i]:[]);
  if(folds.length)compare('横折（无人工模板）',ch,build([]),folds);
  const all=e.sequence.map((_,i)=>i);
+ // 同一模板会被多个来源重复列出（亻 槽位的所有来源都返回共享的默认亻 模板，没有 char／slot 字段），按 sha256 去重后再审计。
+ const seenTemplates=new Set();
  for(const t of c.automaticComponentsFor(ch)){
+  if(t.slot===undefined||t.char===undefined&&!t.references){
+   if(t.slot===undefined||seenTemplates.has(t.sha256))continue;
+  }
+  if(seenTemplates.has(t.sha256))continue;
+  seenTemplates.add(t.sha256);
   if(t.slot!==null&&t.sourceSlot!==null&&t.sourceSlot!==undefined)continue;
   const category=t.kind?.startsWith('spliced')?'拼接':t.references&&t.kind!=='correspondence'?'派生':
    t.slot===null?'局部到整体':'整体到局部';
@@ -93,7 +100,7 @@ for(const [ch,final] of reviewed){
      targetSlots.some(i=>generated.glyph.strokes[i]!==final?.strokes[i])){
    [generated.glyph]=await transferGlyphs([generated]);
   }
-  compare(category,t.char+'→'+ch,generated,targetSlots,t);
+  compare(category,(t.char??'默认亻')+'→'+ch,generated,targetSlots,t);
  }
  if(['回','建','盯','秉'].includes(ch)){
   const draft=ctx.read(path.join(dir,'bridges',`wenjin-${ch.codePointAt(0).toString(16)}.json`));
