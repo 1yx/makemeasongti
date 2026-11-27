@@ -125,7 +125,7 @@ const cells=bridges=>{
 };
 const strokesOf=out=>Object.fromEntries(out.sequence.map(([f],k)=>[`${k+1}${f}`,out.raw[out.order[k]]]));
 const box=path=>bounds(tool.svg.convertSVGPathToPaths(path).flat().flatMap(s=>[s.start,s.end]));
-for(const [char,bar,crossing] of [['拷','6横','7撇'],['咖','4横折钩','5撇'],['伪','5横折钩','4撇'],['往','6横','7竖']]){
+for(const [char,bar,crossing] of [['拷','6横','7撇'],['咖','4横折钩','5撇'],['伪','5横折钩','4撇'],['往','6横','7竖'],['抛','5横折弯钩','4撇']]){
  test(`${char}：${crossing} 穿过 ${bar}，横的外段回到横，${crossing} 在横带上下连续`,async()=>{
   const input=await candidates.inputFor(char);
   const out=await build(char,{deep_recovery:true,semantic_recovery:true});

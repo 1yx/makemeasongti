@@ -231,7 +231,7 @@ export function restoreCrossingRectangles(input,entry,state,locked,afterCrossing
     const cuts=[...current.bridges,a.b,b.b,[a.lo,b.lo],[a.hi,b.hi]];
     // 桥搜索为凑笔数在横带里补的替代切刀（咖 的横折钩与撇之间的斜切）会把横的中段隔成单独一区，逐条试去掉。
     const barSide=-outward,barFar=barSide>0?barBox[2]:barBox[0];
-    const substitutes=current.bridges.filter(c=>c.every(p=>p[1]>bottom-12&&p[1]<top+12&&barSide*(p[0]-cx)>0&&barSide*(barFar-p[0])>=-12));
+    const substitutes=current.bridges.filter(c=>c.every(p=>p[1]>bottom-16&&p[1]<top+16&&barSide*(p[0]-cx)>0&&barSide*(barFar-p[0])>=-12));
     let next=replaceCrossing(input,current,entry,[i,j],cuts,beyond,above,below,[cx,cy]);
     for(const c of substitutes){if(next)break;next=replaceCrossing(input,current,entry,[i,j],cuts.filter(x=>x!==c),beyond,above,below,[cx,cy]);}
     if(next){trial=next;break search;}
