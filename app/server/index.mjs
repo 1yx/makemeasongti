@@ -174,7 +174,9 @@ const server = http.createServer(async (req, res) => {
         if (body.previousRevision!==undefined&&draft) {send(res,saved);return;}
         if (body.componentSource !== undefined && draft) {send(res, {char, skipped: 'manual_draft'}); return;}
         if (Array.isArray(draft?.extra_endpoints) && draft.extra_endpoints.length) input = applyExtraEndpoints(input, draft.extra_endpoints);
-        if(!draft&&(saved?.deep_recovery||body.retry===true||saved?.geometry&&saved.reasons?.some(r=>
+        // 人工退回（已确认的 needs_review）后重建一律走深度路径：默认路径的对应常在深度＋语义恢复下才正确（副 的田部）。
+        const returned=!draft&&read(files(char,'reviews'))?.decision==='needs_review'&&read(files(char,'reviews'))?.confirmed===true;
+        if(!draft&&(saved?.deep_recovery||body.retry===true||returned||saved?.geometry&&saved.reasons?.some(r=>
           ['stroke_count_mismatch','extraction_error','crossing_misassigned','composite_difference','fragmented_strokes','median_points_outside'].includes(r))))
           input={...input,deep_recovery:true};
         // 未验收字默认启用语义恢复：此前只在人工退回后才启用，首次候选恒为默认路径，人工得先退回再强制重生成才能看到修正版（决 纳 深 等）。
