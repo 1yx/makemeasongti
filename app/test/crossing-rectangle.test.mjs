@@ -5,6 +5,9 @@ import {fileURLToPath} from 'node:url';
 import {createContext} from '../server/context.mjs';
 import {createCandidates} from '../server/candidates.mjs';
 import {generate} from '../lib/production-core.mjs';
+import {extract,endpointsFor} from '../lib/bridge-core.mjs';
+import {restoreCrossingRectangles} from '../lib/bridges/crossing-rectangle.mjs';
+import {bridgeKey} from '../lib/bridges/shared.mjs';
 import {contains} from '../../scripts/stroke-junction-validation/lib.mjs';
 
 // 不读实时人工记录：只用字体轮廓与参考中线生成，结果与人工验收进度无关。
@@ -72,4 +75,31 @@ test('深：木的横被竖穿过，语义恢复路径下补齐矩形后不再�
  const [feature]=out.sequence[7];assert.equal(feature,'横');
  assert.ok(out.glyph.medians[7][0][0]<360&&out.glyph.medians[7].at(-1)[0]>940,'第 8 笔横应从左端到右端');
  assert.ok(out.glyph.medians[8][0][1]>500,'第 9 笔竖应从交叉处上方起笔');
+});
+
+// 竖被斜笔穿过：化 的匕撇穿过竖弯钩，原生切刀是竖左右两缘上的两条竖桥；桥搜索只保留右缘一条时撇尾并进了竖弯钩。
+// 补回左缘的切刀并沿撇的两侧边缘补连接桥后，撇从头到尾穿过交叉区，竖弯钩在交叉带上下连续，两笔在交叉矩形内重叠。
+// 亻 的切刀来自人工确认的模板，这里直接用同一条原生切刀搭出桥搜索留下的状态（其余笔不变）。
+const crossingProbes={center:[537,330],above:[537,420],below:[537,240],arm:[600,375],tail:[480,295]};
+const crossingOwners=out=>Object.fromEntries(Object.entries(crossingProbes).map(([name,point])=>[name,owners(out,point)]));
+test('化：撇穿过竖弯钩，补回左缘切刀与两条连接桥后第 3 笔到撇尾、第 4 笔上下连续',async()=>{
+ const input=await candidates.inputFor('化'),entry=candidates.entry('化');
+ const [right,left,,,ren]=endpointsFor(input).bridges;
+ assert.ok(Math.abs(right[0][0]-571.4)<0.1&&Math.abs(left[0][0]-503.8)<0.1&&Math.abs(ren[0][1]-564.2)<0.1,'原生切刀位置变了：'+JSON.stringify([right,left,ren]));
+ const bridges=[right,ren],result=extract(input,bridges);
+ assert.equal(result.raw.length,4);
+ const order=[2,3,0,1],reversed=[true,true,true,true];
+ assert.deepEqual(crossingOwners({raw:result.raw,order,sequence:entry.sequence}),{center:['4竖弯钩'],above:['4竖弯钩'],below:['4竖弯钩'],arm:['3平撇'],tail:['4竖弯钩']},'修复前撇尾在竖弯钩里');
+ const fix=restoreCrossingRectangles(input,entry,{result,bridges,order,reversed},new Set([0,1]));
+ assert.ok(fix,'应补齐交叉矩形');
+ assert.deepEqual(fix.bridges.map(bridgeKey).sort(),[right,left,ren,[right[0],left[0]],[right[1],left[1]]].map(bridgeKey).sort());
+ assert.deepEqual(fix.order,order);
+ assert.deepEqual(fix.reversed,reversed);
+ const ownersAfter=crossingOwners({raw:fix.result.raw,order:fix.order,sequence:entry.sequence});
+ assert.deepEqual(ownersAfter,{center:['3平撇','4竖弯钩'],above:['4竖弯钩'],below:['4竖弯钩'],arm:['3平撇'],tail:['3平撇']});
+ const line=k=>{const r=fix.order[k],m=fix.result.medians[r];return fix.reversed[r]?[...m].reverse():m;};
+ assert.ok(line(2)[0][0]>850&&line(2).at(-1)[0]<400&&line(2).at(-1)[1]<250,'第 3 笔撇从右上起到左下撇尾，实为 '+JSON.stringify([line(2)[0],line(2).at(-1)]));
+ assert.ok(line(3)[0][1]>800&&line(3).at(-1)[0]>900&&line(3).slice(1).some((p,k)=>{const a=line(3)[k];return a[1]>=330&&p[1]<=330&&Math.abs(a[0]+(p[0]-a[0])*(330-a[1])/(p[1]-a[1])-537)<12;}),'第 4 笔竖弯钩从竖顶经交叉带到钩，实为 '+JSON.stringify(line(3).map(p=>p.map(Math.round))));
+ // 亻 两笔原样不动。
+ for(const k of [0,1])assert.equal(fix.result.raw[fix.order[k]],result.raw[order[k]]);
 });

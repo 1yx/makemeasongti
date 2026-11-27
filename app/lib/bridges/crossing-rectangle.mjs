@@ -2,6 +2,7 @@
 // 桥搜索常只保留一条，把横的外段并入穿过的笔画。这里在最终切分上按几何补回缺失的竖桥，
 // 并沿横的上下边补齐交叉矩形，让横与穿过的笔画各自完整穿过交叉区（两区域在矩形内重叠），
 // 其余笔画逐字不变；一处以上交叉循环处理。
+// 竖被斜笔穿过时同理（化 的匕撇穿过竖弯钩），只是两条竖桥贴在竖的左右两缘、连接桥沿斜笔的两侧边缘。
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {extract,endpointsFor} from '../bridge-core.mjs';
 import {defaultReversed,distance} from './shared.mjs';
@@ -18,6 +19,7 @@ const nearOutline=(path,point)=>tool.svg.convertSVGPathToPaths(path).flat().some
 function replaceCrossing(input,state,entry,slots,cuts,beyond,above,below,center){
  const split=extract(input,cuts);
  if(split.raw.length!==entry.count||split.log.some(l=>l.cls==='error')||split.medians.some(m=>!m))return null;
+ const probes=Array.isArray(beyond[0])?beyond:[beyond];
  const [i,j]=slots;
  const order=state.order.map((region,k)=>k===i||k===j?-1:split.raw.indexOf(state.result.raw[region]));
  // 交叉带补桥后，横的外侧一段可能从邻近笔画的区域里回到横（燃 的犬横左段曾并进夕的横撇）：
@@ -39,8 +41,8 @@ function replaceCrossing(input,state,entry,slots,cuts,beyond,above,below,center)
  if(regions.length!==2)return null;
  const contains=(region,p)=>within(polygons(split.raw[region]),p);
  // 横的外段回到横主人，穿过它的笔画在横带上下保持连续且不再携带横的外段，两区域都在交叉区内重叠。
- const bar=regions.find(k=>contains(k,beyond)&&contains(k,center)),crossing=regions.find(k=>k!==bar);
- if(bar===undefined||crossing===undefined||contains(crossing,beyond)||!contains(crossing,above)||!contains(crossing,below)||!contains(crossing,center))return null;
+ const bar=regions.find(k=>probes.every(p=>contains(k,p))&&contains(k,center)),crossing=regions.find(k=>k!==bar);
+ if(bar===undefined||crossing===undefined||probes.some(p=>contains(crossing,p))||!contains(crossing,above)||!contains(crossing,below)||!contains(crossing,center))return null;
  const keep=[state.result.medians[state.order[i]][0],state.result.medians[state.order[i]].at(-1)];
  // 穿过笔画被并入横外段时，旧中线会沿横段延伸；只核对离横带中心最远的采样点（笔画真正的另一端）仍属于它。
  const line=state.result.medians[state.order[j]];
@@ -70,8 +72,43 @@ export function restoreCrossingRectangles(input,entry,state,locked,afterCrossing
   const present=b=>current.bridges.some(c=>sameBridge(c,b));
   let trial=null;
   search:for(const [i,[feature]] of entry.sequence.entries()){
-   if(!feature.startsWith('横')||locked.has(i)||!current.result.medians[current.order[i]])continue;
+   if(locked.has(i)||!current.result.medians[current.order[i]])continue;
    const oldBar=current.result.raw[current.order[i]];
+   // 竖被斜笔穿过（化 的匕撇穿过竖弯钩）：原生切刀是竖左右两缘上的两条竖桥，桥搜索只保留一条时斜笔的另一段并进了竖。
+   // 补回缺的那条，并沿斜笔的两侧边缘连起两桥的端点围成交叉矩形，竖与斜笔各自完整穿过交叉区；其余同横的情形。
+   if(feature.startsWith('竖')){
+    for(const kept of native)for(const missing of native){
+     if(kept===missing||!present(kept.b)||present(missing.b))continue;
+     const width=Math.abs(missing.lo[0]-kept.lo[0]);
+     if(width<20||width>160||Math.abs(missing.h-kept.h)>Math.max(6,kept.h*.25))continue;
+     // 斜笔可向左下倾斜：两桥端点的高度差随横向距离放宽。
+     if(Math.abs(missing.lo[1]-kept.lo[1])>width||Math.abs(missing.hi[1]-kept.hi[1])>width)continue;
+     if(![kept.lo,kept.hi].every(p=>onOutline(oldBar,p))||![missing.lo,missing.hi].every(p=>nearOutline(oldBar,p)))continue;
+     // 斜笔贴着保留桥一侧的段落仍自成一区，另一段并进了竖。
+     const j=current.order.findIndex((region,k)=>k!==i&&!locked.has(k)&&current.result.medians[current.order[k]]&&[kept.lo,kept.hi].every(p=>onOutline(current.result.raw[region],p)));
+     if(j<0)continue;
+     // 竖不可能穿过竖：贴着保留桥的是另一条竖时，说明对应已错，不在这里补。
+     if(entry.sequence[j][0].startsWith('竖'))continue;
+     const oldOther=current.result.raw[current.order[j]];
+     const cx=(kept.lo[0]+missing.lo[0])/2,cy=(kept.lo[1]+kept.hi[1]+missing.lo[1]+missing.hi[1])/4;
+     const top=Math.max(kept.hi[1],missing.hi[1]),bottom=Math.min(kept.lo[1],missing.lo[1]);
+     if(top-bottom<8||!within(ink,[cx,cy]))continue;
+     const beyond=[[cx,top+12],[cx,bottom-12]];
+     const side=b=>[b.lo[0]+(b.lo[0]>cx?12:-12),(b.lo[1]+b.hi[1])/2];
+     const near=side(kept),far=side(missing);
+     if(!within(ink,far))continue;
+     if(!within(polygons(oldOther),near)||within(polygons(oldBar),near))continue;
+     if(!within(polygons(oldBar),far)||!beyond.every(p=>within(polygons(oldBar),p)))continue;
+     const cuts=[...current.bridges,missing.b,[kept.lo,missing.lo],[kept.hi,missing.hi]];
+     const next=replaceCrossing(input,current,entry,[i,j],cuts,beyond,near,far,[cx,cy]);
+     if(next){
+      if(process.env.XG_DEBUG)console.error('[rc] vertical bar',input.char,entry.sequence[i][0],entry.sequence[j][0],JSON.stringify(cuts.slice(current.bridges.length).map(b=>b.map(p=>p.map(Math.round)))));
+      trial=next;break search;
+     }
+    }
+    continue;
+   }
+   if(!feature.startsWith('横'))continue;
    for(const kept of native)for(const missing of native){
     if(kept===missing||!present(kept.b)||present(missing.b))continue;
     const width=Math.abs(missing.lo[0]-kept.lo[0]);
