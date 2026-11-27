@@ -12,13 +12,28 @@ const sameBridge=(a,b)=>a.every(p=>b.some(q=>same(p,q)));
 const polygons=path=>tool.svg.convertSVGPathToPaths(path).map(p=>tool.svg.getPolygonApproximation(p,4));
 const within=(polys,point)=>polys.filter(poly=>tool.svg.polygonContainsPoint(poly,point)).length%2===1;
 const onOutline=(path,point)=>tool.svg.convertSVGPathToPaths(path).flat().some(s=>same(s.start,point)||same(s.end,point));
+// 接口面会改写区域轮廓的顶点，原生切刀端点未必还是顶点：落在区域轮廓某条边附近（<2.5px）即算在轮廓上。
+const nearOutline=(path,point)=>tool.svg.convertSVGPathToPaths(path).flat().some(s=>{const dx=s.end[0]-s.start[0],dy=s.end[1]-s.start[1],L=dx*dx+dy*dy||1;const t=Math.max(0,Math.min(1,((point[0]-s.start[0])*dx+(point[1]-s.start[1])*dy)/L));return Math.hypot(point[0]-s.start[0]-t*dx,point[1]-s.start[1]-t*dy)<2.5;});
 
 function replaceCrossing(input,state,entry,slots,cuts,beyond,above,below,center){
  const split=extract(input,cuts);
  if(split.raw.length!==entry.count||split.log.some(l=>l.cls==='error')||split.medians.some(m=>!m))return null;
  const [i,j]=slots;
  const order=state.order.map((region,k)=>k===i||k===j?-1:split.raw.indexOf(state.result.raw[region]));
- if(order.some((r,k)=>r<0&&k!==i&&k!==j))return null;
+ // 交叉带补桥后，横的外侧一段可能从邻近笔画的区域里回到横（燃 的犬横左段曾并进夕的横撇）：
+ // 路径对不上的槽位按其旧中线采样点在新切分里的归属重新对应，要求绝大多数点落在同一个新区。
+ for(const k of order.keys()){
+  if(order[k]>=0||k===i||k===j)continue;
+  const line=state.result.medians[state.order[k]];
+  if(!line)return null;
+  const hits=new Map();
+  for(const point of line){const r=split.raw.findIndex(path=>within(polygons(path),point));if(r>=0)hits.set(r,(hits.get(r)||0)+1);}
+  const best=[...hits.entries()].sort((a,b)=>b[1]-a[1])[0];
+  if(process.env.XG_DEBUG)console.error("[rc] remap slot",k,entry.sequence[k][0],JSON.stringify(best),"of",line.length);
+  if(!best||best[1]<line.length*.6)return null;
+  order[k]=best[0];
+ }
+ if(new Set(order.filter(r=>r>=0)).size!==order.length-2)return null;
  const used=new Set(order.filter(r=>r>=0));
  const regions=split.raw.flatMap((_,k)=>used.has(k)?[]:[k]);
  if(regions.length!==2)return null;
@@ -30,7 +45,8 @@ function replaceCrossing(input,state,entry,slots,cuts,beyond,above,below,center)
  // 穿过笔画被并入横外段时，旧中线会沿横段延伸；只核对离横带中心最远的采样点（笔画真正的另一端）仍属于它。
  const line=state.result.medians[state.order[j]];
  const far=line.reduce((a,p)=>distance(p,center)>distance(a,center)?p:a,line[0]);
- if(!keep.every(p=>contains(bar,p))||!contains(crossing,far))return null;
+ // 横被切成两段时，旧中线的内侧端点是切口而非笔端，只要求真正的外侧笔端落回横里。
+ if(!keep.some(p=>contains(bar,p))||!contains(crossing,far))return null;
  order[i]=bar;order[j]=crossing;
  const reversed=[];
  for(const [k,region] of order.entries())if(k!==i&&k!==j)reversed[region]=state.reversed[state.order[k]];
@@ -76,6 +92,47 @@ export function restoreCrossingRectangles(input,entry,state,locked,afterCrossing
     if(!within(polygons(oldOther),above)||!within(polygons(oldOther),below))continue;
     const cuts=[...current.bridges,missing.b,[missing.lo,kept.lo],[missing.hi,kept.hi]];
     const next=replaceCrossing(input,current,entry,[i,j],cuts,beyond,above,below,[cx,cy],{x0:Math.min(missing.lo[0],kept.lo[0]),x1:Math.max(missing.lo[0],kept.lo[0]),cy:(top+bottom)/2,h:Math.max(missing.h,kept.h)});
+    if(next){trial=next;break search;}
+   }
+   // 交叉两侧的切刀都在、但缺上下连接桥时，横带归穿过的笔画，横被切成左右两段（燃 的犬横被撇穿过）：
+   // 左侧一条竖桥，右侧是斜笔边缘的一到两条桥；按高度最近的端点补连接桥，让横与穿过的笔画在交叉带内重叠、各自完整。
+   for(const kept of native){
+    if(!present(kept.b))continue;
+    const side=native.filter(b=>b!==kept&&present(b.b)&&b.b.every(p=>p[0]>=kept.lo[0]+20&&p[0]<=kept.lo[0]+160&&Math.abs(p[1]-(kept.lo[1]+kept.hi[1])/2)<=70));
+    if(!side.length)continue;
+    const points=side.flatMap(b=>b.b);
+    const nearest=p=>points.reduce((best,q)=>Math.abs(q[1]-p[1])<Math.abs(best[1]-p[1])?q:best,points[0]);
+    const connectors=[[kept.lo,nearest(kept.lo)],[kept.hi,nearest(kept.hi)]].filter(c=>Math.abs(c[0][1]-c[1][1])<=40&&c[0][0]<c[1][0]).map(c=>[...c].sort((a,b)=>a[0]-b[0]));
+    const fresh=connectors.filter(c=>!present(c));
+    // 左侧切刀此刻在横的外侧一段上（那段可能并进了别的笔画），所以不要求它落在横自己的区域轮廓上。
+    if(!fresh.length||![kept.lo,kept.hi].every(p=>nearOutline(oldBar,p)||current.result.raw.some(path=>nearOutline(path,p))))continue;
+    const j=current.order.findIndex((region,k)=>k!==i&&!locked.has(k)&&current.result.medians[current.order[k]]&&points.some(p=>onOutline(current.result.raw[region],p)));
+    if(j<0)continue;
+    if(j<0)continue;
+    const oldOther=current.result.raw[current.order[j]];
+    const far=Math.max(...points.map(p=>p[0]));
+    const cx=(kept.lo[0]+far)/2,cy=(kept.lo[1]+kept.hi[1])/2;
+    const top=Math.max(kept.hi[1],...points.map(p=>p[1])),bottom=Math.min(kept.lo[1],...points.map(p=>p[1]));
+    if(top-bottom<8||!within(ink,[cx,cy]))continue;
+    const beyond=[far+12,cy],above=[cx,top+12],below=[cx,bottom-12];
+    // 横带此刻归穿过它的笔画（横的区域不含交叉带中心）；横的另一段在别的区域里。
+    if(within(polygons(oldBar),[cx,cy]))continue;
+    if(!within(polygons(oldOther),above)||!within(polygons(oldOther),below))continue;
+    let cuts=[...current.bridges,...fresh];
+    // 补桥后横的两段经横带合并，区域少一个：横的外侧端头原与邻近笔画（燃 的犬横左端挨着夕的横撇尾）连在一起，
+    // 从追踪器给出而未采用的切刀里找回那一刀，按离横外侧最近、能恢复笔数的先试。
+    const joined=extract(input,cuts);
+    if(joined.raw.length===entry.count-1){
+     const outer=kept.lo[0]<cx?Math.min(kept.lo[0],far)-20:Math.max(kept.lo[0],far)+20;
+     const spare=endpointsFor(input).bridges.filter(b=>!cuts.some(c=>sameBridge(c,b))&&b.every(p=>Math.abs(p[1]-cy)<=60)&&!locked.has(current.order.findIndex((_,k)=>false)))
+      .filter(b=>b.every(p=>(outer<cx?p[0]<=outer:p[0]>=outer)&&Math.abs(p[0]-outer)<=220))
+      .sort((a,b)=>distance(a[0],[outer,cy])+distance(a[1],[outer,cy])-distance(b[0],[outer,cy])-distance(b[1],[outer,cy]));
+     for(const b of spare){
+      const s=extract(input,[...cuts,b]);
+      if(s.raw.length===entry.count&&!s.log.some(e=>e.cls==='error')&&s.medians.every(Boolean)){cuts=[...cuts,b];break;}
+     }
+    }
+    const next=replaceCrossing(input,current,entry,[i,j],cuts,beyond,above,below,[cx,cy]);
     if(next){trial=next;break search;}
    }
    // 穿过横的笔画只剩横带一侧的段落，另一侧的笔头并进了横（想、犬、蠢 的木竖笔头）时，原生两条竖桥都不在最终桥集里：

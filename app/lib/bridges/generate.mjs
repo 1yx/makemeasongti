@@ -261,6 +261,26 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    if(refined){bridges=refined.bridges;result=refined;preserve_bridges=refined.preserve_bridges;recovery=null;search=null;}
   }
  }
+ // 槽位对应模板：右半边等槽位的整字来源模板（sourceSlot 为空）在部件与相邻部件相连、取不到范围时，
+ // 仍借用它的有向中线——同一种字体的来源比 makemeahanzi 参考可靠：把该槽位各笔的参考中线换成按剩余区域包围盒缩放的来源中线，
+// 后续的整体对应与方向照常按参考中线决定。已由桥模板接管的槽位不重复处理。
+ const slotTemplates=[];
+ if(!draft&&atoms&&guide.length===entry.count){
+  const taken=new Set(appliedComponents.flatMap(a=>a.slots));
+  const takenRegions=new Set(appliedComponents.flatMap(a=>a.paths.map(path=>result.raw.indexOf(path))));
+  for(const t of (Array.isArray(componentTemplateInput)?componentTemplateInput:[componentTemplateInput])){
+   if(!t||t.references||t.slot==null||t.sourceSlot!=null||usedSlots.has(t.slot)||!Array.isArray(t.medians))continue;
+   const slots=atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${t.slot}]`)?[i]:[]);
+   if(!slots.length||slots.length!==t.medians.length||slots.some(i=>taken.has(i))||t.medians.some(m=>!m||m.length<2))continue;
+   const remaining=result.raw.map((_,r)=>r).filter(r=>!takenRegions.has(r));
+   if(remaining.length!==slots.length)continue;
+   const box=bounds(remaining.flatMap(r=>tool.svg.convertSVGPathToPaths(result.raw[r]).flat().flatMap(seg=>[seg.start,seg.end])));
+   const from=bounds(t.medians.flat());
+   slots.forEach((i,k)=>{guide[i]=resample(fit(t.medians[k],from,box));});
+   usedSlots.add(t.slot);
+   slotTemplates.push({char:t.char,component:t.component,slot:t.slot,sourceSlot:t.sourceSlot,sha256:t.sha256,kind:'slot_correspondence'});
+  }
+ }
  let derived=null, pendingSplice=null;
  if(!draft&&atoms){
   const available=Array.isArray(componentTemplateInput)?componentTemplateInput:[componentTemplateInput];
@@ -799,7 +819,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   ...(!draft&&shoulders.length?{shoulder_checks:shoulderChecks({raw:result.raw,order,medians:result.medians},bridges,shoulders),shoulder_reviews:shoulderReviews}:{}) ,
   reasons:[...new Set(reasons)],review:'pending',status:reasons.length?'needs_review':'awaiting_geometry',method:recovery?(searchGuide==='reference'?'median_guided_bridge':'skeleton_guided_bridge'):draft?'saved_bridges':transfer?.strokes?'component_bridge_transfer':referenceMatch?'median_guided_correspondence':'native_vector',
   ...(pixel_patches.length?{pixel_patches}:{}),
-  ...(component_template?{component_template,component_templates:[...(derived?.template.parts?.map(({char,component,slot,sourceSlot,sha256,kind})=>({char,component,slot,sourceSlot,sha256,kind}))??(derived?[component_template]:[])),...appliedComponents.map(({template})=>({
+  ...(component_template||slotTemplates.length?{component_template,component_templates:[...slotTemplates,...(derived?.template.parts?.map(({char,component,slot,sourceSlot,sha256,kind})=>({char,component,slot,sourceSlot,sha256,kind}))??(derived?[component_template]:[])),...appliedComponents.map(({template})=>({
    char:template.char,component:template.component,sourceSlot:template.sourceSlot,slot:template.slot,sha256:template.sha256
   }))]}:{}),
   glyph};

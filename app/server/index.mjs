@@ -419,6 +419,20 @@ const server = http.createServer(async (req, res) => {
           throw e;
         }
       }
+      // 「恢复自动桥」：桥集与自动桥相同、且没有手改的笔序／方向／中线／像素补丁时，草稿已无内容，直接删掉，
+      // 之后重建走部件模板路径（有草稿时模板不参与，由草稿定桥）。
+      if (body.action === 'restore_auto' && body.order === undefined && body.reversed === undefined &&
+          !previous.median_overrides && !previous.median_endpoints?.length && !previous.pixel_patches?.length) {
+        const sameKey = b => b.map(p => p.join(',')).sort().join('|');
+        const automatic = (previous.automatic_bridges || []).map(sameKey).sort();
+        if (automatic.length === body.bridges.length && body.bridges.map(sameKey).sort().every((k, i) => k === automatic[i])) {
+          const draftFile = path.join(dir, 'bridges', `wenjin-${code}.json`);
+          if (fs.existsSync(draftFile)) fs.unlinkSync(draftFile);
+          bridge.logEdit(input, {...body, action: 'restore_auto_draft_removed'}, previous, previous);
+          const fresh = bridge.bridgeInput(input.char);
+          send(res, bridge.bridgeState(fresh, bridge.bridgeRead(fresh))); return;
+        }
+      }
       const result = bridge.bridgeState(input, {...saved, extra_endpoints: previous.extra_endpoints, reference: previous.reference || null});
       bridge.bridgeWrite(input, result);
       bridge.logEdit(input, body, previous, result);
