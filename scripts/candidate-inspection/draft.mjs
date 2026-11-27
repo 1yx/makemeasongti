@@ -1,7 +1,8 @@
 // 以修桥区同一套逻辑（bridgeInput／bridgeState／bridgeWrite）改草稿：加桥、删桥、改笔序或方向，并先在内存里核对区域数与逐笔结果。
-//   node scripts/candidate-inspection/draft.mjs 字 [--show [x0,x1,y0,y1]] [--add "x1,y1-x2,y2;…"] [--remove "x1,y1-x2,y2;…"] [--order 3,1,2,…] [--reversed 1,0,1,…] [--apply]
+//   node scripts/candidate-inspection/draft.mjs 字 [--show [x0,x1,y0,y1]] [--add "x1,y1-x2,y2;…"] [--remove "x1,y1-x2,y2;…"] [--order 3,1,2,…] [--reversed 1,0,1,…] [--median 笔号:x1,y1;x2,y2;…] [--apply]
 // 不带 --apply 只预览（打印新区域数、各笔有向中线与读字结论）；--apply 写入 data/bridges/wenjin-<hex>.json（等同在页面上保存），随后页面打开时按草稿重建候选。
 // 坐标必须落在端点列表上（角端点或已构造端点），--show 列出某范围内的端点。
+// --median 整笔覆盖某笔的中线（按笔序方向给点，须全部在该笔轮廓内），写入草稿的 median_overrides。
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -13,7 +14,10 @@ import {mergePieces} from '../../app/lib/bridge-core.mjs';
 
 const argv0 = process.argv.slice(2), argv = [...argv0], showIndex = argv0.indexOf('--show');
 if (showIndex >= 0 && argv0[showIndex + 1] && !argv0[showIndex + 1].startsWith('--')) { argv[showIndex] = '--show=' + argv0[showIndex + 1]; argv.splice(showIndex + 1, 1); }
-const {chars, options} = parseArgs(argv, {flagOptions: ['--show', '--apply'], valueOptions: ['--add', '--remove', '--order', '--reversed', '--show']});
+// --median 可重复给出，先全部收起来再解析其余参数。
+const medianSpecs = [];
+for (let i = argv.length - 1; i >= 0; i--) if (argv[i] === '--median') { medianSpecs.unshift(argv[i + 1]); argv.splice(i, 2); }
+const {chars, options} = parseArgs(argv, {flagOptions: ['--show', '--apply'], valueOptions: ['--add', '--remove', '--order', '--reversed', '--show', '--median']});
 if (chars.length !== 1) throw Error('用法：node scripts/candidate-inspection/draft.mjs 字 [--show [范围]] [--add …] [--remove …] [--order …] [--reversed …] [--apply]');
 const char = chars[0];
 const store = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
@@ -42,7 +46,8 @@ const add = parse(options.add).map(b => b.map(snapTo));
 const remove = new Set(parse(options.remove).map(b => b.map(snapTo)).map(key));
 let bridges = (saved?.bridges ?? store.endpoints.get(input.id).bridges).filter(b => !remove.has(key(b)));
 bridges = [...bridges, ...add].filter((b, i, all) => all.findIndex(x => key(x) === key(b)) === i);
-const changed = add.length || remove.size || options.order !== undefined || options.reversed !== undefined;
+const overrides = Object.fromEntries(medianSpecs.map(spec => { const m = spec.match(/^(\d+):(.+)$/); if (!m) throw Error('--median 格式：笔号:x1,y1;x2,y2;…'); return [Number(m[1]) - 1, m[2].split(';').map(p => p.split(',').map(Number))]; }));
+const changed = add.length || remove.size || options.order !== undefined || options.reversed !== undefined || Object.keys(overrides).length;
 if (!changed) process.exit(0);
 bridges = bridges.filter((b, i) => bridges.findIndex(x => key(x) === key(b)) === i);
 const state = store.bridgeState({...input, ...(saved?.recover_junctions ? {recover_junctions: true} : {})}, {
@@ -59,6 +64,8 @@ state.raw.forEach((p, i) => {
 const file = path.join(root, 'data/bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`);
 if (state.raw.length === entry.count && options.apply) {
   store.bridgeWrite(input, state);
+  const draftFile = path.join(root, 'data/bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`);
+  if (Object.keys(overrides).length) fs.writeFileSync(draftFile, JSON.stringify({...JSON.parse(fs.readFileSync(draftFile, 'utf8')), median_overrides: {...(JSON.parse(fs.readFileSync(draftFile, 'utf8')).median_overrides ?? {}), ...overrides}}, null, 2));
   console.log(`已写入草稿 ${file}`);
 } else if (options.apply) console.log('笔数不符，未写入');
 else console.log('预览完毕（加 --apply 写入草稿）');

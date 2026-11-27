@@ -775,6 +775,18 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   });
   glyph={...glyph,medians};
  }catch{}
+ // 草稿里的整笔中线覆盖（修桥区无法逐点拖动拐角时用）：采样点须全部落在本笔轮廓内才采用。
+ // 草稿里的整笔中线覆盖（修桥区无法逐点拖动拐角时用）：采样点须全部落在该笔区域原始轮廓内才采用。
+ for(const [stroke,line] of Object.entries(draft?.median_overrides??{})){
+  const i=Number(stroke);
+  if(!Array.isArray(line)||line.length<2||!glyph.medians[i])continue;
+  try{
+   // 用区域原始轮廓判定（最终笔画路径里的接口面小环会被奇偶规则当成孔）。
+   const region=result.raw[order[i]];
+   const polys=tool.svg.convertSVGPathToPaths(region).map(path=>tool.svg.getPolygonApproximation(path,4));
+   if(line.every(pt=>polys.filter(poly=>tool.svg.polygonContainsPoint(poly,pt)).length%2===1))glyph.medians[i]=line.map(pt=>[...pt]);
+  }catch{}
+ }
  if(recoveredContours)reasons.push('uncertain_stroke_correspondence');
  return {...input,...result,...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
   stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},
