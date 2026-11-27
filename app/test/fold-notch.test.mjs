@@ -41,10 +41,15 @@ test('乳：横撇折角处的三角面（B–C 与两条到笔头的桥）删�
  assert.deepEqual(structuredClone(out.glyph),final);
 });
 
-test('乳：默认与 deep 路径不经过语义恢复时仍保留折角切刀（待另行处理），不因本规则改变',async()=>{
+test('乳：默认与 deep 路径不经过语义恢复时，折角切刀 B–C 与并进竖钩的撇段也由两桥互换修正（去掉 B–C、补回竖钩头顶的 neck 切刀）',async()=>{
  for(const flags of [{},{deep_recovery:true}]){
   const out=await build('乳',flags);
-  assert.ok(out.bridges.some(b=>bridgeKey(b)===bridgeKey([B,C])),JSON.stringify(flags)+' 应仍含折角切刀 B–C');
-  assert.ok(!out.bridges.some(b=>bridgeKey(b)===bridgeKey([F,B])),'不应出现到笔头的桥');
+  assert.ok(!out.bridges.some(b=>bridgeKey(b)===bridgeKey([B,C])),JSON.stringify(flags)+' 不应再含折角切刀 B–C，实为 '+JSON.stringify(out.bridges.map(b=>b.map(p=>p.map(Math.round)))));
+  assert.ok(out.bridges.some(b=>bridgeKey(b)===bridgeKey([N1,N2])),JSON.stringify(flags)+' 应含竖钩头顶的 neck 切刀');
+  assert.deepEqual(owners(out,[200,480]),['5横撇']);
+  assert.deepEqual(owners(out,[440,440]),['5横撇']);
+  assert.deepEqual(owners(out,[310,345]),['6竖钩']);
+  const line=out.glyph.medians[4];
+  assert.ok(line[0][0]<120&&line.at(-1)[0]<400&&line.at(-1)[1]<380,'第 5 笔横撇从横左端经折角到撇尾，实为 '+JSON.stringify(line.map(p=>p.map(Math.round))));
  }
 });

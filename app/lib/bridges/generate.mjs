@@ -729,6 +729,58 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    break;
   }
  }
+ // 折角切刀（②′）：横撇等折笔在折角处被原生切刀切成两段，一段单独成区、中线没有转折，另一段并进了邻笔（乳 默认路径：B–C 切开横撇，
+ // 撇段并在竖钩里）。两桥互换：去掉折角切刀，补回一条被删的原生切刀把并进邻笔的那一段分回来；其余区域逐字不变，
+ // 新中线有转折且盖住整段，邻笔仍是完整的一笔；所有可行组合按两笔覆盖率里较低者择优。
+ if(!draft&&!gridSeed&&!derived&&n===entry.count){
+  const turns=line=>{if(!line||line.length<3)return 0;let worst=0;for(let k=2;k<line.length;k++){const a=[line[k-1][0]-line[k-2][0],line[k-1][1]-line[k-2][1]],b=[line[k][0]-line[k-1][0],line[k][1]-line[k-1][1]];const c=(a[0]*b[0]+a[1]*b[1])/((Math.hypot(...a)*Math.hypot(...b))||1);worst=Math.max(worst,Math.acos(Math.max(-1,Math.min(1,c))));}return worst*180/Math.PI;};
+  const native=endpointsFor(input).bridges;
+  const present=b=>bridges.some(c=>c.every(p=>b.some(q=>distance(p,q)<0.05)));
+  const polygonsOf=path=>tool.svg.convertSVGPathToPaths(path).map(p=>tool.svg.getPolygonApproximation(p,4));
+  const outside=(polys,pt)=>polys.filter(poly=>tool.svg.polygonContainsPoint(poly,pt)).length%2!==1;
+  const extent=points=>{const b=bounds(points);return (b[2]-b[0])*(b[3]-b[1]);};
+  const regionExtent=path=>extent(tool.svg.convertSVGPathToPaths(path).flat().flatMap(s=>[s.start,s.end]));
+  const onOutline=(path,point)=>tool.svg.convertSVGPathToPaths(path).flat().some(s=>distance(s.start,point)<0.05||distance(s.end,point)<0.05);
+  // 折笔：排除直笔与只有钩的笔画名。
+  const isFold=feature=>!/^(横|竖|撇|捺|点|平撇|平点|竖钩|横钩|斜钩|弯钩|卧钩|竖弯|提)$/.test(feature);
+  search:for(const [slot,region] of order.entries()){
+   const [feature]=entry.sequence[slot];
+   if(!isFold(feature)||transferredSlots.has(slot))continue;
+   const target=result.raw[region],median=result.medians[region];
+   if(!median?.length||turns(median)>=40)continue;
+   const candidates=[];
+   for(const f of native){
+    if(!present(f)||!f.every(p=>onOutline(target,p)))continue;
+    for(const extra of native){
+     if(present(extra)||extra.every(p=>onOutline(target,p)))continue;
+     const cuts=bridges.filter(b=>!b.every(p=>f.some(q=>distance(p,q)<0.05))).concat([extra]);
+     const next=extract(input,cuts);
+     if(next.raw.length!==n||next.log.some(e=>e.cls==='error')||next.medians.some(m=>!m))continue;
+     const changed=next.raw.filter(p=>!result.raw.includes(p)),replaced=result.raw.filter(p=>!next.raw.includes(p));
+     if(changed.length!==2||replaced.length!==2)continue;
+     const core=[(median[0][0]+median.at(-1)[0])/2,(median[0][1]+median.at(-1)[1])/2];
+     const fresh=changed.find(p=>!outside(polygonsOf(p),core)),neighbor=changed.find(p=>p!==fresh);
+     const freshMedian=next.medians[next.raw.indexOf(fresh)],neighborMedian=next.medians[next.raw.indexOf(neighbor)];
+     if(turns(freshMedian)<60)continue;
+     const score=Math.min(extent(freshMedian)/regionExtent(fresh),extent(neighborMedian)/regionExtent(neighbor));
+     if(score<0.5)continue;
+     candidates.push({score,cuts,next,fresh,neighbor,f,extra});
+    }
+   }
+   if(!candidates.length)continue;
+   const best=candidates.sort((a,b)=>b.score-a.score)[0];
+   if(process.env.XG_DEBUG)console.error('[fold]',input.char,'slot',slot+1,'remove',JSON.stringify(best.f.map(p=>p.map(Math.round))),'add',JSON.stringify(best.extra.map(p=>p.map(Math.round))),'of',candidates.length);
+   // 其余槽位按原区域路径对回新区；本槽位与并进邻笔的那一笔取两块新区。
+   const neighborSlot=order.findIndex((r,k)=>k!==slot&&r!==region&&!best.next.raw.includes(result.raw[r]));
+   for(const [k,r] of order.entries()){if(k!==slot&&best.next.raw.includes(result.raw[r]))order[k]=best.next.raw.indexOf(result.raw[r]);}
+   order[slot]=best.next.raw.indexOf(best.fresh);
+   if(neighborSlot>=0)order[neighborSlot]=best.next.raw.indexOf(best.neighbor);
+   bridges=best.cuts;result=best.next;preserve_bridges=result.preserve_bridges;recovery=null;search=null;
+   for(const [k,r] of order.entries())if(k===slot||k===neighborSlot)reversed[r]=defaultReversed(entry.sequence[k][0],result.medians[r],reversed[r]!==undefined&&r<reversed.length?[...median].reverse():undefined);
+   if(guide.length===n)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
+   break search;
+  }
+ }
  if(draft&&!recovery){
   if(draft.order!==undefined){if(!Array.isArray(draft.order)||draft.order.length!==n||new Set(draft.order).size!==n||draft.order.some(i=>!Number.isInteger(i)||i<0||i>=n))throw Error('修桥草稿顺序无效');order=draft.order;}
   if(draft.reversed!==undefined){if(!Array.isArray(draft.reversed)||draft.reversed.length!==n||draft.reversed.some(v=>typeof v!=='boolean'))throw Error('修桥草稿方向无效');reversed=draft.reversed;}
