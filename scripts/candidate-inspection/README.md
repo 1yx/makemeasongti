@@ -6,7 +6,7 @@
 |---|---|
 | `trace-median.mjs 字 笔号=手描序号… [--apply]` | 把 data/manual 里手描的中线平滑成中线覆盖（折尖保持锐利、区域外的点收进轮廓、端点对齐候选），--apply 写入草稿并重建 |
 | `crop.mjs 图.png x0 y0 x1 y1 输出.png` | 放大查看渲染图局部 |
-| `read.mjs 字 [字…] [--cand 候选.json] [--all]` | **读字**：逐笔判断哪里错（名形矛盾、直笔带折、折笔无转折、钩缺失、区域带岔、中线出区），末行给 ✓／✗、错笔与机制归类；读法见 `.agents/skills/read-glyph-candidate/SKILL.md` |
+| `read.mjs 字 [字…] [--cand 候选.json] [--all]` | **读字**：逐笔判断哪里错（名形矛盾、直笔带折、折笔无转折、钩缺失、区域带岔、中线出区），末行给 ✓／✗、错笔与机制归类；读法见 `.agents/skills/read-glyph-candidate/SKILL.md`，修字流程与案例见 `.agents/skills/fix-glyph-candidate/SKILL.md` |
 | `render.mjs 字 [字…] [--cand 候选.json] [--out 目录]` | 候选渲染成 PNG：各笔区域按笔号着色、切分桥红色、中线带起止点与笔号；同时打印有向中线 |
 | `render-raw.mjs 字 native\|桥集JSON out.png` | 渲染任意桥集的区域切分（不带笔序），看原生桥或试验桥集 |
 | `sheet.mjs 字串 [--out 目录]` | 多字缩略图表（每张 8 字），标题带自动判定摘要，用于快速浏览一组字 |
