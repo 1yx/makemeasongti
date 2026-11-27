@@ -363,10 +363,19 @@ function repairBoundary(paths, original, medians, options) {
 // decision is used by the review page, batch driver and read-only verifier.
 export function transferBoundary(candidate,original,metrics){
   if(candidate.raw?.length!==candidate.expected_count||
-     !candidate.bridges.length||!candidate.glyph.medians.every(m=>m?.length>=2)||
-     (Math.max(metrics.missing_px,metrics.overflow_px)<=3&&!metrics.fragmented_strokes.length)||metrics.missing_px+metrics.overflow_px>64)return null;
+     !candidate.bridges.length||!candidate.glyph.medians.every(m=>m?.length>=2))return null;
+  // 边界本来就合格、只是端点落在栅格填充外（模板贴附的中线端点压在笔尖边上，往 的彳第二笔）时，只把端点沿中线收进笔画并重测。
+  const endpointsOutside=metrics.strokes.some(s=>s.median_points_outside);
+  const boundaryFine=Math.max(metrics.missing_px,metrics.overflow_px)<=3&&!metrics.fragmented_strokes.length;
+  if(!endpointsOutside&&(boundaryFine||metrics.missing_px+metrics.overflow_px>64))return null;
   const paths=candidate.order.map(i=>candidate.raw[i]);
-  const medians=metrics.strokes.some(s=>s.median_points_outside)?repairMedianEndpoints(paths,candidate.glyph.medians):candidate.glyph.medians;
+  const medians=endpointsOutside?repairMedianEndpoints(paths,candidate.glyph.medians):candidate.glyph.medians;
+  if(boundaryFine){
+    const repaired=measure(paths,original,medians,1024);
+    if(!repaired.strokes.some(s=>s.median_points_outside)&&repaired.missing_px<=metrics.missing_px&&repaired.overflow_px<=metrics.overflow_px&&repaired.empty_strokes.length<=metrics.empty_strokes.length&&repaired.fragmented_strokes.length<=metrics.fragmented_strokes.length)
+      return {metrics:repaired,patches:[],medians};
+    return null;
+  }
   const repaired=repairBoundary(paths,original,medians,{minimizeResidual:false});
   if(!repaired||repaired.metrics.missing_px>metrics.missing_px||repaired.metrics.overflow_px>metrics.overflow_px||
      repaired.metrics.missing_px+repaired.metrics.overflow_px>=metrics.missing_px+metrics.overflow_px&&repaired.metrics.fragmented_strokes.length>=metrics.fragmented_strokes.length)return null;

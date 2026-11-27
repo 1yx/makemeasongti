@@ -78,3 +78,30 @@ await test('服务端检查：溢出 3／4 像素、碎片、空笔、中线越�
  assert.deepEqual(judged.blocking,['fragmented_strokes']);
  assert.equal(canApprove({...candidate,reasons:judged.reasons,geometry:fragmented}),false,'碎片不能由人工直接验收');
 });
+
+// 边界合格、只有中线端点落在栅格填充外（往 的彳第二笔：行→彳 模板贴附的端点 (367,598) 压在起笔笔尖边上）时，
+// transferBoundary 只把端点沿中线收进笔画并重测，不改轮廓；端点都在填充内时不返回修补。
+const wangPie="M 271.36 648.192 Q 248.832 595.968 210.432 532.48 Q 172.032 468.992 124.928 406.528 Q 77.824 344.064 27.648 293.888 L 38.912 281.6 Q 75.776 308.224 111.104 338.944 Q 146.432 369.664 178.176 402.432 L 238.592 468.992 Q 266.24 500.736 289.28 531.456 Q 312.32 562.176 329.728 589.824 Q 348.16 585.728 356.864 589.312 Q 365.568 592.896 369.664 601.088 L 367.616 602.112 L 271.36 648.192 Z";
+await test('transferBoundary：中线端点出区而缺失／溢出在门槛内时，返回只修端点的结果',async()=>{
+ await withStaticServer(0,async origin=>{
+  const browser=await launchBrowser();
+  try{
+   const page=await browser.newPage();
+   await page.goto(origin+'/scripts/technical-validation/geometry.js');
+   const result=await page.evaluate(async ({stroke,median})=>{
+    const {rasterize,measure,transferBoundary}=await import('/scripts/technical-validation/geometry.js');
+    const original=rasterize([stroke],1024);
+    const metrics=measure([stroke],original,[median],1024);
+    const candidate={raw:[stroke],order:[0],expected_count:1,bridges:[[[271.36,648.192],[367.616,602.112]]],glyph:{char:'往',strokes:[stroke],medians:[median]}};
+    const fixed=transferBoundary(candidate,original,metrics);
+    const clean=transferBoundary(candidate,original,measure([stroke],original,[fixed?fixed.medians[0]:median],1024));
+    return {metrics:{missing_px:metrics.missing_px,overflow_px:metrics.overflow_px,outside:metrics.strokes[0].median_points_outside},fixed:fixed&&{missing_px:fixed.metrics.missing_px,overflow_px:fixed.metrics.overflow_px,outside:fixed.metrics.strokes[0].median_points_outside,patches:fixed.patches.length,medians:fixed.medians},clean};
+   },{stroke:wangPie,median:[[367,598],[327,606],[290,598],[237,515],[157,412],[104,354],[41,294],[36,296]]});
+   assert.equal(result.metrics.outside,1,'模板端点应落在栅格填充外');
+   assert.ok(result.metrics.missing_px<=3&&result.metrics.overflow_px<=3,'边界应在门槛内');
+   assert.ok(result.fixed&&result.fixed.outside===0&&result.fixed.patches===0,'应只修端点：'+JSON.stringify(result));
+   assert.ok(Math.hypot(result.fixed.medians[0][0][0]-367,result.fixed.medians[0][0][1]-598)<=5,'端点只沿中线微调');
+   assert.equal(result.clean,null,'端点都在填充内时不返回修补');
+  }finally{await browser.close();}
+ });
+});

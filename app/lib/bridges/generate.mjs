@@ -52,6 +52,31 @@ function refineTemplates(input,bridges,entry,result,guide){
  return {bridges,result:{...result,bridges}};
 }
 
+const outlineSegments=path=>tool.svg.convertSVGPathToPaths(path)
+ .map(p=>tool.svg.getPolygonApproximation(p,8)).flat().flatMap((poly,k,arr)=>k?[[arr[k-1],poly]]:[]);
+const snapToOutline=(points,segments)=>points.map((pt,i)=>{
+ const prev=points[Math.max(0,i-1)],next=points[Math.min(points.length-1,i+1)];
+ let tx=next[0]-prev[0],ty=next[1]-prev[1];const norm=Math.hypot(tx,ty)||1;tx/=norm;ty/=norm;
+ const px=-ty,py=tx,R=160;
+ const distance=side=>{
+  let best=Infinity;
+  for(const [a,b] of segments){
+   const ex=b[0]-a[0],ey=b[1]-a[1],den=px*ey-py*ex;
+   if(Math.abs(den)<1e-9)continue;
+   const t=((a[0]-pt[0])*ey-(a[1]-pt[1])*ex)/den;
+   if(t*side<=0||Math.abs(t)>R)continue;
+   const u=((a[0]-pt[0])*py-(a[1]-pt[1])*px)/den;
+   if(u<0||u>1)continue;
+   if(Math.abs(t)<best)best=Math.abs(t);
+  }
+  return best===Infinity?null:best;
+ };
+ const dPos=distance(1),dNeg=distance(-1);
+ if(dPos==null||dNeg==null)return [...pt];
+ const shift=Math.max(-40,Math.min(40,(dPos-dNeg)/2));
+ return [pt[0]+px*shift,pt[1]+py*shift];
+});
+
 // 区域轮廓上离中线最远的点到中线的距离：粗略表示加粗中线盖不住的墨迹（龙 的竖弯钩上部斜段等）。
 function coverageGap(path,median){
  if(!median?.length)return 0;
@@ -690,30 +715,6 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   const referenceGuide=reference.medians.map(m=>resample(fit(m,bounds(reference.medians.flat()),target)));
   const cost=referenceGuide.map(a=>result.medians.map(b=>cloudCost(a,resample(b))));
   const extentOf=points=>{const b=bounds(points);return (b[2]-b[0])*(b[3]-b[1]);};
-  const outlineSegments=path=>tool.svg.convertSVGPathToPaths(path)
-   .map(p=>tool.svg.getPolygonApproximation(p,8)).flat().flatMap((poly,k,arr)=>k?[[arr[k-1],poly]]:[]);
-  const snapToOutline=(points,segments)=>points.map((pt,i)=>{
-   const prev=points[Math.max(0,i-1)],next=points[Math.min(points.length-1,i+1)];
-   let tx=next[0]-prev[0],ty=next[1]-prev[1];const norm=Math.hypot(tx,ty)||1;tx/=norm;ty/=norm;
-   const px=-ty,py=tx,R=160;
-   const distance=side=>{
-    let best=Infinity;
-    for(const [a,b] of segments){
-     const ex=b[0]-a[0],ey=b[1]-a[1],den=px*ey-py*ex;
-     if(Math.abs(den)<1e-9)continue;
-     const t=((a[0]-pt[0])*ey-(a[1]-pt[1])*ex)/den;
-     if(t*side<=0||Math.abs(t)>R)continue;
-     const u=((a[0]-pt[0])*py-(a[1]-pt[1])*px)/den;
-     if(u<0||u>1)continue;
-     if(Math.abs(t)<best)best=Math.abs(t);
-    }
-    return best===Infinity?null:best;
-   };
-   const dPos=distance(1),dNeg=distance(-1);
-   if(dPos==null||dNeg==null)return [...pt];
-   const shift=Math.max(-40,Math.min(40,(dPos-dNeg)/2));
-   return [pt[0]+px*shift,pt[1]+py*shift];
-  });
   for(let i=0;i<n;i++){
    const j=order[i];
    if(cost[i][j]>192||birdPaths.has(result.raw[j]))continue;
