@@ -1,7 +1,7 @@
 import {birdShoulders,applyBirdShoulders,birdStrokeSlots} from './short-tailed-bird.mjs';
 import {horizontalMedian} from './horizontal-median.mjs';
 import {restoreBranchContact,restoreHookContact,restoreDividedFrame,restorePiercedFrame} from './stroke-contacts.mjs';
-import {restoreCrossingRectangles} from './crossing-rectangle.mjs';
+import {restoreCrossingRectangles,DEFERRED} from './crossing-rectangle.mjs';
 import {repairRectangularCounters,repairStackedCounters} from './rectangular-counter.mjs';
 import {recoverOperandCounts} from './operand-counts.mjs';
 import {restoreStackedFrame} from './stacked-frame.mjs';
@@ -52,6 +52,18 @@ function refineTemplates(input,bridges,entry,result,guide){
  return {bridges,result:{...result,bridges}};
 }
 
+// 区域轮廓上离中线最远的点到中线的距离：粗略表示加粗中线盖不住的墨迹（龙 的竖弯钩上部斜段等）。
+function coverageGap(path,median){
+ if(!median?.length)return 0;
+ const points=tool.svg.convertSVGPathToPaths(path).flat().flatMap(s=>{
+  if(!s.control)return [s.start];
+  return Array.from({length:8},(_,k)=>{const t=k/8,u=1-t;return [u*u*s.start[0]+2*u*t*s.control[0]+t*t*s.end[0],u*u*s.start[1]+2*u*t*s.control[1]+t*t*s.end[1]];});
+ });
+ const toSegment=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1;const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);};
+ let worst=0;
+ for(const p of points){let best=Infinity;for(let k=1;k<median.length;k++){const d=toSegment(p,median[k-1],median[k]);if(d<best)best=d;if(!best)break;}if(best>worst)worst=best;}
+ return worst;
+}
 export function generate(input,entry,models,draft=null,template=null,reference=null,componentTemplate=null,gridSeed=null,allowLocalRepair=true){
  input={...input,cap_precision:draft?.cap_precision||'native',cut_style:draft?.cut_style||'straight'};
  if(!['straight','rounded'].includes(input.cut_style))throw Error('切口样式无效');
@@ -563,7 +575,8 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   }
  }
  const uncertainty=reasons.indexOf('uncertain_stroke_correspondence');
- if(uncertainty>=0&&transferredSlots.size===entry.count)reasons.splice(uncertainty,1);
+ // 模板接管的槽位由人工确认的来源保证，不按参考中线（另一种字体）的代价判不确定：其余槽位都在 96 以内就解除。
+ if(uncertainty>=0&&order.every((region,slot)=>transferredSlots.has(slot)||!(scores[slot]>96)))reasons.splice(uncertainty,1);
  let editedLocally=false;
  if(allowLocalRepair&&input.deep_recovery&&!gridSeed&&!draft&&!derived&&n===entry.count&&result.medians.every(m=>m?.length)&&
     (uncertainty>=0||recoveredContours)){
@@ -618,10 +631,14 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    if(guide.length===n)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
   }
  }
- if(!draft&&!gridSeed&&!derived&&n===entry.count){
+ let deferredCrossing=false;
+ // 派生模板（derived）接管的整字只允许交叉矩形修复：模板沿用来源的切法，交叉错切仍是缺陷（低 的氐横左段并在竖提里）。
+ if(!draft&&!gridSeed&&n===entry.count){
   for(const refine of [restoreBranchContact,restoreHookContact,restoreCrossingRectangles]){
+   if(derived&&refine!==restoreCrossingRectangles)continue;
    const contact=refine(input,entry,{result,bridges,order,reversed},transferredSlots);
-   if(!contact)continue;
+   if(contact===DEFERRED)deferredCrossing=true;
+   if(!contact||contact===DEFERRED)continue;
    ({result,bridges,order,reversed}=contact);preserve_bridges=result.preserve_bridges;
    recovery=null;search=null;
    if(guide.length===n)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
@@ -706,7 +723,10 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    const medianOutside=result.medians[j].some(point=>regionPolygons.filter(poly=>tool.svg.polygonContainsPoint(poly,point)).length%2!==1);
    // 中间采样点贴边不足 1.5px（撇折拐角，栅格化后常落在填充外）在 deep 路径下也触发替换。
    const nearEdge=input.semantic_recovery&&result.medians[j].some((point,k)=>k>0&&k<result.medians[j].length-1&&[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].some(d=>regionPolygons.filter(poly=>tool.svg.polygonContainsPoint(poly,[point[0]+d[0],point[1]+d[1]])).length%2!==1));
-   if(regionExtent>8*extentOf(result.medians[j])||medianOutside||nearEdge){
+   // 区域里有离中线超过 80（加粗中线半宽的两倍）的墨迹（拢 的竖弯钩上部斜段没被描到）时也换：播放时这段不在加粗中线的覆盖内。
+   const gap=coverageGap(result.raw[j],result.medians[j]);
+   const byGap=gap>80;
+   if(regionExtent>8*extentOf(result.medians[j])||medianOutside||nearEdge||byGap){
     const fold=entry.sequence[i][0]==='横折'&&recoverFoldMedian(result.raw[j],result.medians[j]);
     if(fold){
      result.medians[j]=reversed[j]?[...fold].reverse():fold;
@@ -717,7 +737,9 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
     const polygons=tool.svg.convertSVGPathToPaths(result.raw[j]).map(path=>tool.svg.getPolygonApproximation(path,4));
     // 草稿与 deep 路径下，贴附后的参考中线必须整体落在区域内才替换，否则宁可保留追踪中线（灾 草稿曾把捺换成大半在区外的参考中线）；默认路径沿用原行为。
     const inside=(point,margin)=>(!margin||[[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,2],[2,-2],[-2,-2]].every(d=>polygons.filter(poly=>tool.svg.polygonContainsPoint(poly,[point[0]+d[0],point[1]+d[1]])).length%2===1))&&polygons.filter(poly=>tool.svg.polygonContainsPoint(poly,point)).length%2===1;
-    if((draft||input.deep_recovery)&&!snapped.every(point=>inside(point,nearEdge&&!medianOutside)))continue;
+    if((draft||input.deep_recovery||byGap)&&!snapped.every(point=>inside(point,nearEdge&&!medianOutside)))continue;
+    // 因覆盖缺口而换时，换后的缺口必须更小。
+    if(byGap&&coverageGap(result.raw[j],snapped)>=gap)continue;
     result.medians[j]=snapped;
     reversed[j]=false;
    }
@@ -766,6 +788,20 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
        JSON.stringify(trial.glyph.medians[i])===JSON.stringify(glyph.medians[i])))return trial;
  }
  if(hasMisassignedCrossing(glyph,entry.sequence)){
+  // 先按几何补齐交叉矩形；补好后整字不再被判错切就采用，不再走井字格重生成（井字格路径不跑 restore 序列，低 伪 的横外段曾因此回到撇／竖里）。
+  let crossingFix=null;
+  if(n===entry.count&&!draft&&!gridSeed){
+   const fix=restoreCrossingRectangles(input,entry,{result,bridges,order,reversed},transferredSlots,true);
+   if(fix&&fix!==DEFERRED){
+    const lines=fix.order.map(i=>fix.result.medians[i]&&(fix.reversed[i]?[...fix.result.medians[i]].reverse():fix.result.medians[i]));
+    const repaired={char:input.char,strokes:fix.order.map(i=>fix.result.strokes[i]),medians:lines};
+    if(lines.every(Boolean)&&!hasMisassignedCrossing(repaired,entry.sequence))crossingFix={fix,repaired};
+   }
+  }
+  if(crossingFix){
+   ({result,bridges,order,reversed}=crossingFix.fix);preserve_bridges=result.preserve_bridges;glyph=crossingFix.repaired;recovery=null;search=null;
+   if(guide.length===n)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
+  }else{
   if(input.deep_recovery&&!draft&&!gridSeed){
    const seed=gridTemplate.nativeCrossingGrid(input,bridges,!!crossing?.sharedCut);
    if(seed){
@@ -782,11 +818,24 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
       appliedComponents.every(a=>previous.component_templates?.some(t=>t.sha256===a.template.sha256)))return previous;
   }
   reasons.push('crossing_misassigned');
+  }
+ }
+ // 按追踪中线检测到错切、但后处理后的中线让最终整字不再被判错切时（往 的竖中线绕进横的外段），同样按几何补齐交叉矩形。
+ if(deferredCrossing&&!reasons.includes('crossing_misassigned')&&n===entry.count&&!draft&&!gridSeed){
+  const fix=restoreCrossingRectangles(input,entry,{result,bridges,order,reversed},transferredSlots,true);
+  if(fix&&fix!==DEFERRED){
+   const lines=fix.order.map(i=>fix.result.medians[i]&&(fix.reversed[i]?[...fix.result.medians[i]].reverse():fix.result.medians[i]));
+   const repaired={char:input.char,strokes:fix.order.map(i=>fix.result.strokes[i]),medians:lines};
+   if(lines.every(Boolean)&&!hasMisassignedCrossing(repaired,entry.sequence)){
+    ({result,bridges,order,reversed}=fix);preserve_bridges=result.preserve_bridges;glyph=repaired;recovery=null;search=null;
+    if(guide.length===n)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
+   }
+  }
  }
  // 既有 crossing 修复未能解除错切时，再按几何补齐交叉矩形；只有新整字不再被判错切才采用。
  if(reasons.includes('crossing_misassigned')&&n===entry.count&&!draft&&!gridSeed&&!derived){
   const fix=restoreCrossingRectangles(input,entry,{result,bridges,order,reversed},transferredSlots,true);
-  if(fix){
+  if(fix&&fix!==DEFERRED){
    const lines=fix.order.map(i=>fix.result.medians[i]&&(fix.reversed[i]?[...fix.result.medians[i]].reverse():fix.result.medians[i]));
    const repaired={char:input.char,strokes:fix.order.map(i=>fix.result.strokes[i]),medians:lines};
    if(lines.every(Boolean)&&!hasMisassignedCrossing(repaired,entry.sequence)){

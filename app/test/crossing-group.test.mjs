@@ -60,3 +60,19 @@ for(const [name,flags] of [['默认',{}],['deep+semantic',{deep_recovery:true,se
   assert.ok(hook[0][1]>800&&hook.at(-1)[0]>900&&hook.slice(1).some((p,k)=>{const a=hook[k];return a[1]>=330&&p[1]<=330&&Math.abs(a[0]+(p[0]-a[0])*(330-a[1])/(p[1]-a[1])-537)<12;}),'第 4 笔竖弯钩从竖顶经交叉带到钩');
  });
 }
+
+// 派生模板（舐→氐，derived）沿用的切法里氐的横左段并在竖提里、搜索又补了斜切刀：交叉矩形修复对派生模板结果同样生效，
+// 且先于井字格重生成（井字格路径不跑 restore 序列，横外段曾因此回到竖提里）。
+test('低：派生模板沿用的切法里氐的横左段并进竖提，补回交叉矩形后横从左段到右端',async t=>{
+ const templates=[candidates.leftRenFor('低'),...candidates.automaticComponentsFor('低')].filter(Boolean);
+ if(!templates.some(x=>x.kind==='derived'||x.references)){t.skip('没有 舐→氐 的派生模板');return;}
+ const entry=candidates.entry('低');
+ const out=generate({...await candidates.inputFor('低'),deep_recovery:true,semantic_recovery:true},entry,ctx.catalog.models,null,candidates.confirmedBi(),candidates.referenceFor('低'),templates);
+ assert.equal(out.raw.length,entry.count);
+ const owners=point=>out.sequence.map(([f],k)=>contains(out.raw[out.order[k]],point)?`${k+1}${f}`:null).filter(Boolean);
+ assert.deepEqual(owners([550,445]),['5横'],'氐的横左段应回到第 5 笔，实为 '+JSON.stringify(owners([550,445])));
+ assert.deepEqual(owners([800,450]),['5横']);
+ assert.deepEqual(owners([700,445]),['5横','6斜钩'],'横与斜钩在交叉区重叠');
+ assert.deepEqual(owners([430,480]),['4竖提']);
+ assert.deepEqual(owners([430,410]),['4竖提']);
+});

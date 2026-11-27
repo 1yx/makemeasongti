@@ -5,6 +5,8 @@ import {fileURLToPath} from 'node:url';
 import {createContext} from '../server/context.mjs';
 import {createCandidates} from '../server/candidates.mjs';
 import {generate} from '../lib/production-core.mjs';
+import {tool} from '../../scripts/upstream-vector-validation/tool.mjs';
+import {bounds,fit,resample} from '../lib/bridges/shared.mjs';
 import {extract,endpointsFor} from '../lib/bridge-core.mjs';
 import {restoreCrossingRectangles} from '../lib/bridges/crossing-rectangle.mjs';
 import {bridgeKey} from '../lib/bridges/shared.mjs';
@@ -103,3 +105,45 @@ test('化：撇穿过竖弯钩，补回左缘切刀与两条连接桥后第 3 �
  // 亻 两笔原样不动。
  for(const k of [0,1])assert.equal(fix.result.raw[fix.order[k]],result.raw[order[k]]);
 });
+
+// 斜笔穿过横时两条竖桥沿斜笔两缘倾斜（拷 的撇穿考的长横，31px／29px，超出原先 26px 的筛选）、上下探测点须沿斜笔轴线放；
+// 两条竖桥都被删、横的外段并进斜笔（咖 的力撇吞了横折钩的横左段，搜索补的斜切刀把横中段隔开）：都补回交叉矩形；
+// 派生模板（derived）沿用的切法仍有错切时同样修复（低 的氐横左段并在竖提里）；追踪中线检测到错切而最终中线不再判错切时（往 的竖中线绕进横外段）仍补。
+// 交叉矩形从输出桥集里找（四条桥两两共端点围成四边形）：中心上下 20 归穿过的笔画，中心左右各 50 至少一侧只归横，横区在横带高度上盖住整字墨迹宽度的 85%。
+const same=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<0.05;
+const cells=bridges=>{
+ const has=c=>bridges.some(b=>same(b[0],c[0])&&same(b[1],c[1])||same(b[0],c[1])&&same(b[1],c[0]));
+ const out=[];
+ for(let i=0;i<bridges.length;i++)for(let j=i+1;j<bridges.length;j++){
+  const [a,b]=[bridges[i],bridges[j]];
+  if(a.some(p=>b.some(q=>same(p,q))))continue;
+  for(const [c,d] of [[[a[0],b[0]],[a[1],b[1]]],[[a[0],b[1]],[a[1],b[0]]]]){
+   if(has(c)&&has(d)){out.push({center:[0,1].map(k=>(a[0][k]+a[1][k]+b[0][k]+b[1][k])/4),bridges:[a,b,c,d]});break;}
+  }
+ }
+ return out;
+};
+const strokesOf=out=>Object.fromEntries(out.sequence.map(([f],k)=>[`${k+1}${f}`,out.raw[out.order[k]]]));
+const box=path=>bounds(tool.svg.convertSVGPathToPaths(path).flat().flatMap(s=>[s.start,s.end]));
+for(const [char,bar,crossing] of [['拷','6横','7撇'],['咖','4横折钩','5撇'],['伪','5横折钩','4撇'],['往','6横','7竖']]){
+ test(`${char}：${crossing} 穿过 ${bar}，横的外段回到横，${crossing} 在横带上下连续`,async()=>{
+  const input=await candidates.inputFor(char);
+  const out=await build(char,{deep_recovery:true,semantic_recovery:true});
+  assert.equal(out.raw.length,out.sequence.length);
+  const own=point=>owners(out,point);
+  const barRegion=strokesOf(out)[bar];
+  const cell=cells(out.bridges).find(c=>own(c.center).includes(bar)&&own(c.center).includes(crossing));
+  assert.ok(cell,`${char} 应有涉及 ${bar} 的交叉矩形，桥 ${JSON.stringify(out.bridges.map(b=>b.map(p=>p.map(Math.round))))}`);
+  const [cx,cy]=cell.center;
+  assert.ok(own([cx,cy+20]).includes(crossing),`${char} 交叉中心上方应属 ${crossing}，实为 ${JSON.stringify(own([cx,cy+20]))}`);
+  assert.ok(own([cx,cy-20]).includes(crossing),`${char} 交叉中心下方应属 ${crossing}，实为 ${JSON.stringify(own([cx,cy-20]))}`);
+  const sides=[[cx-50,cy],[cx+50,cy]].map(own);
+  assert.ok(sides.some(o=>o.length===1&&o[0]===bar),`${char} 交叉中心左右应有一侧只属 ${bar}，实为 ${JSON.stringify(sides)}`);
+  // 横区宽度不小于参考中线（按整字包围盒缩放）的 80%：外段回到了横。
+  const reference=candidates.referenceFor(char);
+  const target=bounds(tool.svg.convertSVGPathToPaths(input.path).flat().flatMap(s=>[s.start,s.end]));
+  const line=fit(reference.medians[+bar.match(/\d+/)[0]-1],bounds(reference.medians.flat()),target);
+  const barBox=box(barRegion),refBox=bounds(line);
+  assert.ok(barBox[2]-barBox[0]>=(refBox[2]-refBox[0])*.8,`${char} ${bar} 应横向上接近参考长度：${Math.round(barBox[2]-barBox[0])} 对 ${Math.round(refBox[2]-refBox[0])}`);
+ });
+}
