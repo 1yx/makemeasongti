@@ -30,6 +30,9 @@ function bandProbes(a,b){
  return {top,bottom,cx,cy,above:along(top+12),below:along(bottom-12)};
 }
 
+// 横主人自己的那一段须贴着交叉带：旧中线在横带高度上（上下各放宽 16）有采样点落在交叉带附近（横向 1.5 倍带宽内）。
+const barTouchesBand=(line,cx,cy,width,top,bottom)=>!!line&&line.some(p=>p[1]>bottom-16&&p[1]<top+16&&Math.abs(p[0]-cx)<=width*1.5);
+
 function replaceCrossing(input,state,entry,slots,cuts,beyond,above,below,center){
  const split=extract(input,cuts);
  if(split.raw.length!==entry.count||split.log.some(l=>l.cls==='error')||split.medians.some(m=>!m))return null;
@@ -139,6 +142,9 @@ export function restoreCrossingRectangles(input,entry,state,locked,afterCrossing
     if(top-bottom<8||!within(ink,[cx,cy]))continue;
     if(!within(polygons(oldOther),beyond)||within(polygons(oldBar),beyond))continue;
     if(!within(polygons(oldOther),above)||!within(polygons(oldOther),below))continue;
+    // 交叉带此刻须归穿过的笔画，且横自己的那段贴着交叉带（旧中线在横带高度上有采样点落在交叉带附近）：
+    // 那 的两条横被搜成残段、右段并进横折钩时，横折钩虽贴着切刀，它的中线不沿横带走，不能把它当横的主人。
+    if(within(polygons(oldBar),[cx,cy])||!barTouchesBand(current.result.medians[current.order[i]],cx,cy,width,top,bottom))continue;
     const cuts=[...current.bridges,missing.b,[missing.lo,kept.lo],[missing.hi,kept.hi]];
     const next=replaceCrossing(input,current,entry,[i,j],cuts,beyond,above,below,[cx,cy],{x0:Math.min(missing.lo[0],kept.lo[0]),x1:Math.max(missing.lo[0],kept.lo[0]),cy:(top+bottom)/2,h:Math.max(missing.h,kept.h)});
     if(next){trial=next;break search;}
@@ -222,15 +228,20 @@ export function restoreCrossingRectangles(input,entry,state,locked,afterCrossing
     const {top,bottom,cx,cy,above,below}=bandProbes(a,b);
     if(top-bottom<8||!within(ink,[cx,cy]))continue;
     const barBox=bounds(tool.svg.convertSVGPathToPaths(oldBar).flat().flatMap(s=>[s.start,s.end]));
-    const outward=(barBox[0]+barBox[2])/2>cx?-1:1;
+    const outward=(barBox[0]+barBox[2])/2>cx?-1:1,barSide=-outward;
     const beyond=[cx+outward*(width/2+12),cy];
     // 外段此刻在穿过它的笔画里，交叉带中心也在它那里（横自己只剩内侧一段），穿过的笔画在横带上下连续。
     if(within(polygons(oldBar),beyond)||!within(polygons(oldOther),beyond))continue;
     if(within(polygons(oldBar),[cx,cy]))continue;
+    // 横自己的那段须贴着交叉带的外侧一缘（旧中线有一个端点落在横带高度上、越过另一条桥）：
+    // 那 的底横两侧切刀都不在时，横折钩的区域也含着横带左段，不能把它当横的主人。
+    // 横自己的那段须贴着交叉带的外侧一缘：旧中线在横带高度上（上下放宽 16）有采样点落在横的一侧、替代切刀以内。
+    const line=current.result.medians[current.order[i]],barFar0=barSide>0?barBox[2]:barBox[0];
+    if(!line||!line.some(p=>p[1]>bottom-16&&p[1]<top+16&&barSide*(p[0]-cx)>0&&barSide*(barFar0-p[0])>=-16))continue;
     if(!within(polygons(oldOther),above)||!within(polygons(oldOther),below))continue;
     const cuts=[...current.bridges,a.b,b.b,[a.lo,b.lo],[a.hi,b.hi]];
     // 桥搜索为凑笔数在横带里补的替代切刀（咖 的横折钩与撇之间的斜切）会把横的中段隔成单独一区，逐条试去掉。
-    const barSide=-outward,barFar=barSide>0?barBox[2]:barBox[0];
+    const barFar=barSide>0?barBox[2]:barBox[0];
     const substitutes=current.bridges.filter(c=>c.every(p=>p[1]>bottom-16&&p[1]<top+16&&barSide*(p[0]-cx)>0&&barSide*(barFar-p[0])>=-12));
     let next=replaceCrossing(input,current,entry,[i,j],cuts,beyond,above,below,[cx,cy]);
     for(const c of substitutes){if(next)break;next=replaceCrossing(input,current,entry,[i,j],cuts.filter(x=>x!==c),beyond,above,below,[cx,cy]);}
