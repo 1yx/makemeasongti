@@ -627,6 +627,40 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    if(guide.length===n)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
   }
  }
+ // 折笔折角处的三角面（乳 横撇的笔头）：三条桥围成的面整体落在一笔内部，提取器沿三条切边绕行、把面排除在外（补面只能沿桥拼回），
+// 追踪中线只走两瓣中的一瓣（横撇只描到撇段和笔头，没走横段）。三条边都贴着同一笔、去掉后笔数不变、其余区域逐字不变时
+// 删去这三条桥：笔画复原、中线由追踪器走完整段折笔；补面后区域已相同时只去掉多余的桥。
+ if(!draft&&!gridSeed&&!derived&&n===entry.count){
+  const protectedPaths=new Set(appliedComponents.flatMap(a=>a.paths));
+  const polygonsOf=path=>tool.svg.convertSVGPathToPaths(path).map(p=>tool.svg.getPolygonApproximation(p,4));
+  const outside=(polys,pt)=>polys.filter(poly=>tool.svg.polygonContainsPoint(poly,pt)).length%2!==1;
+  const extent=points=>{const b=bounds(points);return (b[2]-b[0])*(b[3]-b[1]);};
+  const regionExtent=path=>extent(tool.svg.convertSVGPathToPaths(path).flat().flatMap(s=>[s.start,s.end]));
+  const notched=extract({...input,recover_junctions:false},bridges);
+  for(const cycle of notched.raw.length===n?singleStrokeTriangles(bridges,notched.raw):[]){
+   const target=notched.raw[cycle.i];
+   if(protectedPaths.has(target))continue;
+   const old=notched.medians[cycle.i];
+   if(!old?.length||extent(old)*4>regionExtent(target))continue;
+   const cuts=bridges.filter(b=>!cycle.cuts.includes(b));
+   const next=extract(input,cuts);
+   if(next.raw.length!==n||next.log.some(e=>e.cls==='error')||next.medians.some(m=>!m))continue;
+   const replaced=result.raw.findIndex(p=>!next.raw.includes(p)),restored=next.raw.findIndex(p=>!result.raw.includes(p));
+   if(replaced!==restored||restored>=0&&next.raw.some((p,j)=>j!==restored&&p!==result.raw[j]))continue;
+   const fresh=restored>=0?next.raw[restored]:result.raw[cycle.i],freshPolygons=polygonsOf(fresh),median=next.medians[restored>=0?restored:cycle.i];
+   if(median.some(pt=>outside(freshPolygons,pt))||extent(median)*2<regionExtent(fresh))continue;
+   const center=cycle.cuts.flat().reduce((c,p)=>[c[0]+p[0]/6,c[1]+p[1]/6],[0,0]);
+   if(outside(freshPolygons,center))continue;
+   bridges=cuts;result=next;preserve_bridges=next.preserve_bridges;recovery=null;search=null;
+   if(restored>=0){
+    const slot=order.indexOf(restored);
+    if(slot>=0)reversed[restored]=defaultReversed(entry.sequence[slot][0],median,reversed[restored]?[...old].reverse():old);
+    if(guide.length===n)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
+   }
+   if(process.env.XG_DEBUG)console.error('[notch]',input.char,'stroke',cycle.i,'removed',JSON.stringify(cycle.cuts.map(b=>b.map(p=>p.map(Math.round)))));
+   break;
+  }
+ }
  if(draft&&!recovery){
   if(draft.order!==undefined){if(!Array.isArray(draft.order)||draft.order.length!==n||new Set(draft.order).size!==n||draft.order.some(i=>!Number.isInteger(i)||i<0||i>=n))throw Error('修桥草稿顺序无效');order=draft.order;}
   if(draft.reversed!==undefined){if(!Array.isArray(draft.reversed)||draft.reversed.length!==n||draft.reversed.some(v=>typeof v!=='boolean'))throw Error('修桥草稿方向无效');reversed=draft.reversed;}
