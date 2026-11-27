@@ -186,6 +186,9 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  }else if(!draft){
   const refined=refineTemplates(input,bridges,entry,result,guide);
   bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;
+  // 桥搜索结果被整字重切替换后，它的笔序与区域不再对应（承：搜索得到 8 区，重切回 10 区），作废。
+  // 整字重切后区域数不再等于笔数时，桥搜索得到的笔序与区域不再对应（承：搜索得到 8 区，重切回 10 区），作废。
+  if(result.raw.length!==entry.count)recovery=null;
  }
  if(!draft){
   const corrected=applyVerifiedBridgeTemplate(input,bridges);
