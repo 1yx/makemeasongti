@@ -178,10 +178,14 @@ export function restoreCrossingRectangles(input,entry,state,locked,afterCrossing
     // 从追踪器给出而未采用的切刀里找回那一刀，按离横外侧最近、能恢复笔数的先试。
     const joined=extract(input,cuts);
     if(joined.raw.length===entry.count-1){
-     const outer=kept.lo[0]<cx?Math.min(kept.lo[0],far)-20:Math.max(kept.lo[0],far)+20;
-     const spare=endpointsFor(input).bridges.filter(b=>!cuts.some(c=>sameBridge(c,b))&&b.every(p=>Math.abs(p[1]-cy)<=60)&&!locked.has(current.order.findIndex((_,k)=>false)))
-      .filter(b=>b.every(p=>(outer<cx?p[0]<=outer:p[0]>=outer)&&Math.abs(p[0]-outer)<=220))
-      .sort((a,b)=>distance(a[0],[outer,cy])+distance(a[1],[outer,cy])-distance(b[0],[outer,cy])-distance(b[1],[outer,cy]));
+     // 候选切刀：横带两端外侧、两端点都在横带高度范围内的原生桥——外侧端头与邻笔相连的那一刀（燃 的犬横左端），
+     // 或横外侧一段并进了它所终止的竖（那 的下横右段并进横折钩的竖钩：竖钩左缘上的 T 口切刀）。
+     const half=(top-bottom)/2+8,outer=kept.lo[0]<cx?Math.min(kept.lo[0],far)-20:Math.max(kept.lo[0],far)+20;
+     const ends=[[Math.min(kept.lo[0],far)-12,cy],[Math.max(kept.lo[0],far)+12,cy]];
+     const spare=endpointsFor(input).bridges.filter(b=>!cuts.some(c=>sameBridge(c,b)))
+      .filter(b=>b.every(p=>Math.abs(p[1]-cy)<=half))
+      .filter(b=>{const xs=b.map(p=>p[0]);return Math.max(...xs)<ends[0][0]+12||Math.min(...xs)>ends[1][0]-12;})
+      .sort((a,b)=>Math.min(...a.map(p=>distance(p,ends[0])),...a.map(p=>distance(p,ends[1])))-Math.min(...b.map(p=>distance(p,ends[0])),...b.map(p=>distance(p,ends[1]))));
      for(const b of spare){
       const s=extract(input,[...cuts,b]);
       if(s.raw.length===entry.count&&!s.log.some(e=>e.cls==='error')&&s.medians.every(Boolean)){cuts=[...cuts,b];break;}
