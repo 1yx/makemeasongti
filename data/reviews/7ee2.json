@@ -1,34 +1,12 @@
 {
   "char": "绢",
-  "revision": "ab4885e5defec7a887fce3b6bf6555f6c52803c6e8ebe73ef4a939ac098d5da4",
-  "glyph_sha256": "d00ba445f82ad25346b312a9d8a72b3b1ad88e07f1df1cd41b0e94b2439a7184",
-  "decision": "needs_review",
-  "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4、5、7",
-  "updated_at": "2026-11-24T18:03:19.061Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      4,
-      5,
-      7
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 4,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 152.00"
-      },
-      {
-        "stroke": 7,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 120.33"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.061Z"
-  }
+  "glyph_sha256": "15f6f553b0438b5cfa37ef4c02496dc3ef516c28a7f46928983d40343afcf3ff",
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "5de58728b45556bf67fcd0e378634d5725f359d348334f2b2adb568b99656ebf",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-11-27T12:21:38.270Z"
 }

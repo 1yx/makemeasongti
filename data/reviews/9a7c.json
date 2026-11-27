@@ -1,27 +1,10 @@
 {
   "char": "驼",
-  "revision": "d1216bd7502106dd2f7fd0471867aa4ef145819bd5d4b9a83a73d87de88c664a",
+  "revision": "68c8602aa4ada377dabca23c1650388061956d87b827b5eb7d08ebae150efd4f",
   "glyph_sha256": "884807c56414302a743dc3b84f2285effd3c4f12ab2a113ef3120ce47bf82ccb",
-  "decision": "needs_review",
-  "confirmed": false,
+  "decision": "automatic_pass",
+  "confirmed": true,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1",
-  "updated_at": "2026-11-24T18:03:19.015Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      1
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 1,
-        "rule": "折笔尾部反向",
-        "detail": "拐点后反向行程 62"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.015Z"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-11-27T10:06:58.614Z"
 }

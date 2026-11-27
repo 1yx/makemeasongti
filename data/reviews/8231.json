@@ -1,21 +1,12 @@
 {
   "char": "舱",
-  "revision": "7d35eb365ee2c25cd6608e1d26bd00a755e10808d46130484aa482e0dd05a372",
-  "glyph_sha256": "0f426e2f7993d9297876aee1b5fcafa6fea2b64b53de01c977d13f0ecadc8ee6",
-  "decision": "needs_review",
-  "confirmed": false,
-  "confirmed_warnings": [],
+  "glyph_sha256": "b05f8c2f582971b6e6acefcde1f634ad2aab0f4451889b01b5b957227fc59bae",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "f36bf62147f60ed3e45c8abdf74405bbd059ae627091972ac73bdb5fea9cda8e",
+  "decision": "reviewed_pass",
   "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 9",
-  "updated_at": "2026-11-24T18:03:19.046Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      9
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.046Z"
-  }
+  "confirmed": true,
+  "updated_at": "2026-11-27T10:41:02.764Z"
 }

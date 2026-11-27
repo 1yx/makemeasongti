@@ -1,21 +1,12 @@
 {
   "char": "玲",
-  "revision": "ed3d9e2865a1e47d4a8b423924cf1c1ce9adbf3908838ab9f32f9d69effe3b52",
-  "glyph_sha256": "edd13697e651775541e9259409afd6d619fca1f572d1fcb5bcfd34beb27700b5",
-  "decision": "needs_review",
-  "confirmed": false,
-  "confirmed_warnings": [],
+  "glyph_sha256": "187f13a511942d6d00a0edd30b56c6a87b8dc16216246c10977d8bb1e47a354c",
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "ef9931e19af762eb188b16c8b1fd13f2bf10741704959173a24640084628c7d5",
+  "decision": "reviewed_pass",
   "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4；加粗中线未覆盖 8667（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.017Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      4
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.017Z"
-  }
+  "confirmed": true,
+  "updated_at": "2026-11-27T10:49:01.574Z"
 }

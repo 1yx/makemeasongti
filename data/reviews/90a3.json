@@ -1,21 +1,10 @@
 {
   "char": "那",
-  "revision": "204de9d0170a9fe5d4a14d9f1352806b19fbb4d0104d48232e57b83c96f5aa1c",
-  "glyph_sha256": "583d1bd9ea3b3922ded5d32ee813775693c6ab1821ab32d1f534adb57239d368",
-  "decision": "needs_review",
-  "confirmed": false,
+  "glyph_sha256": "e1fe302bc8fd620eeb48e1a1aeb6a9ca2d962d61fcfc52075222663ab8b5045e",
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 6；加粗中线未覆盖 12063（上限 8000）",
-  "updated_at": "2026-11-24T18:03:18.966Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      6
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:18.966Z"
-  }
+  "revision": "13e3df0e40ff9fe14b54ee850ccb3b447f8eca6b950c5ea6995d27415fe154b5",
+  "decision": "needs_review",
+  "reason": "第三笔 第四笔 切分桥不对",
+  "confirmed": true,
+  "updated_at": "2026-11-27T12:27:03.458Z"
 }

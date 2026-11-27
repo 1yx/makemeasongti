@@ -1,19 +1,12 @@
 {
   "char": "滨",
-  "revision": "7dc61df4633ea514ff5f507445681283e51d4cfd9a33f291d8ab81afdd05dfee",
   "glyph_sha256": "a1df688c64286d2f5df3ac9cf55aeaf0f24d9e15c99d5b1b8e3edd156b4e1b91",
-  "decision": "needs_review",
-  "confirmed": false,
-  "confirmed_warnings": [],
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "8e04aedc6111d9a105d6e0dea8370e9ac7f13d02a44b3b0097591bfba547a3e3",
+  "decision": "reviewed_pass",
   "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 9396（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.136Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.136Z"
-  }
+  "confirmed": true,
+  "updated_at": "2026-11-27T12:26:42.753Z"
 }

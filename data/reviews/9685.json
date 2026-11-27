@@ -1,34 +1,10 @@
 {
   "char": "隅",
-  "revision": "bcd253e34db426022ae685d019af2b444fdd41ff18cd3c59d727030380080192",
-  "glyph_sha256": "f8fbdc0982252795332c0ee207791b77128369a7376d98c63622e29254bcb870",
-  "decision": "needs_review",
-  "confirmed": false,
+  "glyph_sha256": "b2013efe13f0aeacc677dfff57db44fb5ae960102e37d142288b73da6089a46b",
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2、3、7；加粗中线未覆盖 8956（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.083Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      2,
-      3,
-      7
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 3,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 188.50"
-      },
-      {
-        "stroke": 7,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 61.67"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.083Z"
-  }
+  "revision": "250ecd161ffdbdd4f01ffcd5cfb4ce45c70aaab8cf8a522af8f57adfafbd2437",
+  "decision": "needs_review",
+  "reason": "第七笔 第八笔 切分桥不对",
+  "confirmed": true,
+  "updated_at": "2026-11-27T12:25:26.637Z"
 }

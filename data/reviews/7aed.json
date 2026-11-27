@@ -1,29 +1,10 @@
 {
   "char": "竭",
-  "revision": "ed51edcfbde3a85367b840a28b695e5e65f506c341201dc2c9e8749b091a4e0c",
-  "glyph_sha256": "ae643da63ac6d6d0f22762ece93a39c090442da0e4121fd90369eb24098573ed",
-  "decision": "needs_review",
-  "confirmed": false,
+  "glyph_sha256": "e3d4b0e7aae9811057f5ba0c5d98b6c684474acddabecf2e3a4a837c94d0c495",
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 5、6、14；加粗中线未覆盖 9702（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.145Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      5,
-      6,
-      14
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 6,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 101.00"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.145Z"
-  }
+  "revision": "4ab4edaeda41610e8321c4b4646454dfc52a382b92686bcafb94d49a0738316f",
+  "decision": "needs_review",
+  "reason": "日部切分桥不对",
+  "confirmed": true,
+  "updated_at": "2026-11-27T12:39:20.439Z"
 }

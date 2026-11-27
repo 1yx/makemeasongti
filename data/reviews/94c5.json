@@ -1,27 +1,12 @@
 {
   "char": "铅",
-  "revision": "b3f5b77c9703aae5fbfd53d762834a44a47329d4f35fa4eff435afd705d6223b",
-  "glyph_sha256": "aaa7838537e7837e87d3fcf986d3b1018e9e5f3a1390bf09d4b727c5b0391650",
-  "decision": "needs_review",
-  "confirmed": false,
-  "confirmed_warnings": [],
+  "glyph_sha256": "d2b3c1d5fd747087e738c31c95100d1eb7d07d444d9e2fcdf3e33f9c0c08b7f7",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "f07c20e1fed873f6e72ddc5cf47f6c0352563273eaf8c38dc3da9db51a16ae0f",
+  "decision": "reviewed_pass",
   "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 8；加粗中线未覆盖 9436（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.045Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      8
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 8,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 70.50"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.045Z"
-  }
+  "confirmed": true,
+  "updated_at": "2026-11-27T10:38:30.545Z"
 }

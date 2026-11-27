@@ -1,29 +1,10 @@
 {
   "char": "神",
-  "revision": "53d82a840acb7e12ff22152f940d488911dc8237ac0f5000c255e044d9214dd2",
-  "glyph_sha256": "4fba38318720eee86d06820a6be02ca813b16d39418050d95935fadb7c442bc5",
-  "decision": "needs_review",
-  "confirmed": false,
+  "glyph_sha256": "fee674a2254bdd7ed2c0ce6964d39f1e29e5c86dd52c0b511091c1819d512666",
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3、4、5",
-  "updated_at": "2026-11-24T18:03:19.035Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3,
-      4,
-      5
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 5,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 115.00"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.035Z"
-  }
+  "revision": "cc8b5bcdd062b1a55d754091cf8c93cf48fa09c96ada7d298686607eed9ee179",
+  "decision": "needs_review",
+  "reason": "第五笔第六笔切分桥不对",
+  "confirmed": true,
+  "updated_at": "2026-11-27T12:27:50.380Z"
 }

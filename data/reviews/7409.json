@@ -1,23 +1,12 @@
 {
   "char": "琉",
-  "revision": "21f25c98439730747f63819174c64df0e9b4392862975bf9acdec7b1c305b632",
-  "glyph_sha256": "fc22e2994e1f7a0aaef5d68e25c752a3649ef5523996c9e4c01f575e00e9cfd0",
-  "decision": "needs_review",
-  "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4、7、8；加粗中线未覆盖 10883（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.062Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      4,
-      7,
-      8
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.062Z"
-  }
+  "glyph_sha256": "24a73ea2b57113b0706d516a12fc9c55e5ee85f7701dea4591e116f7884d012b",
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "ea9268d8d0950c9713562484bc3bc854bcb1398465e26371a1b24949716df166",
+  "decision": "reviewed_pass",
+  "reason": "撇折 中线不对",
+  "confirmed": true,
+  "updated_at": "2026-11-27T12:22:25.519Z"
 }

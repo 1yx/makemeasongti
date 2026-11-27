@@ -1,28 +1,12 @@
 {
   "char": "捅",
-  "revision": "5cf9685942d4885c90ba517045e9d9213d548d40886576f70ba29b4e80a513f9",
-  "glyph_sha256": "5c7a51382c8bf3366fe7a6d6ba03da7ed260ee63f7622d307f6fd13395cb5340",
-  "decision": "needs_review",
-  "confirmed": false,
-  "confirmed_warnings": [],
+  "glyph_sha256": "a2e6c9867899cb5ac12a28b8dab31721a12e37ac3ca34a735939c5537faf9890",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "b229db7360f6e5679035894dd0a86bd0becc4f53ae7a126c2f6424700ed448d0",
+  "decision": "reviewed_pass",
   "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 5、6；加粗中线未覆盖 17503（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.040Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      5,
-      6
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 6,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 100.00"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.040Z"
-  }
+  "confirmed": true,
+  "updated_at": "2026-11-27T10:38:01.888Z"
 }

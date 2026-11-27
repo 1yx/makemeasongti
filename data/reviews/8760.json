@@ -1,41 +1,12 @@
 {
   "char": "蝠",
-  "revision": "79d44da652aceffb9f75ac2c51f3a643a425420be153d40f18c7e63ecfd895e6",
-  "glyph_sha256": "633796131a8441395cd4d712e5a939f24e79f2ca9989e6f99e0d03d4e17be249",
-  "decision": "needs_review",
-  "confirmed": false,
-  "confirmed_warnings": [],
+  "glyph_sha256": "53da4635ae0a5fafc048d760f20a3aca99b1dbd94b0053d90b5978572f86262b",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "081dfb1373847a006748a5b8c7978897301e01da132d58da274015ac5bdf35d8",
+  "decision": "reviewed_pass",
   "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、2、8、9、11",
-  "updated_at": "2026-11-24T18:03:19.158Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      1,
-      2,
-      8,
-      9,
-      11
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 1,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 104.00"
-      },
-      {
-        "stroke": 8,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 63.25"
-      },
-      {
-        "stroke": 11,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 125.00"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.158Z"
-  }
+  "confirmed": true,
+  "updated_at": "2026-11-27T10:47:08.409Z"
 }

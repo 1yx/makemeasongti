@@ -1,33 +1,10 @@
 {
   "char": "演",
-  "revision": "1329a45c895a933e19ac679a15b260170dbb63ca98217a5b1f5ae9f1d321535c",
-  "glyph_sha256": "d707b48cea7750d469570d494673eb730c0073882f888fd4d3c3307be97b3d41",
-  "decision": "needs_review",
-  "confirmed": false,
+  "glyph_sha256": "27f87aebd4a091e97a1979fb4be7768f0d85ad13ca93cefb4d1b0f6fd3b30b5c",
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 8、12；加粗中线未覆盖 14430（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.148Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      8,
-      12
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 8,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 49.00"
-      },
-      {
-        "stroke": 12,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 117.00"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.148Z"
-  }
+  "revision": "0124e11935de846a54a2aa99c8fea68c12d86c7ad1c992b9694c31cd388f81e7",
+  "decision": "needs_review",
+  "reason": "由部切分桥不对",
+  "confirmed": true,
+  "updated_at": "2026-11-27T12:39:38.108Z"
 }

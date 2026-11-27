@@ -1,34 +1,10 @@
 {
   "char": "涡",
-  "revision": "b078448165983c982d92eb740cbc4c4851293ee9bbdd0468709951e3af6cf8d1",
-  "glyph_sha256": "5115545b68a34681d7a32dddf17e91726eeef460eabe3219411e1a3510619d7a",
-  "decision": "needs_review",
-  "confirmed": false,
+  "glyph_sha256": "5975a7a5dd18be806a354a3ca6e55132d5a0e1560506abbda5a93ee11371f1a9",
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4、5、7",
-  "updated_at": "2026-11-24T18:03:19.054Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      4,
-      5,
-      7
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 4,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 351.00"
-      },
-      {
-        "stroke": 7,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 63.00"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.054Z"
-  }
+  "revision": "271f190c90be1169546035f82c7701009792df4de135c0b41e8a336b7f019187",
+  "decision": "needs_review",
+  "reason": "第七笔 第八笔的切分桥不对",
+  "confirmed": true,
+  "updated_at": "2026-11-27T10:49:56.228Z"
 }

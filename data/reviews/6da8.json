@@ -1,27 +1,12 @@
 {
   "char": "涨",
-  "revision": "d0ceb55de86b0ed7af0d1f5645017866f04fea1a5ac144bb35c082fada3022fa",
-  "glyph_sha256": "21202805e9e43ad790b6153ed4c6129bb5780830997193a0d9853cdd6541b8ff",
-  "decision": "needs_review",
-  "confirmed": false,
-  "confirmed_warnings": [],
+  "glyph_sha256": "977084227755a1bb473cd090b5f93961e271a662dbd6bfd343a35dd96d286f8b",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "4c75054a2129b2f26531eec040f048698c55be57942b20290fce69448b55bfdf",
+  "decision": "reviewed_pass",
   "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 5；加粗中线未覆盖 12776（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.056Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      5
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 5,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 12.77"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.056Z"
-  }
+  "confirmed": true,
+  "updated_at": "2026-11-27T10:41:10.344Z"
 }

@@ -1,19 +1,12 @@
 {
   "char": "捡",
-  "revision": "4ed1eeef7b62caf08d33ec89b7d63ce83de78321435c04273b2a50bd7862b9c5",
-  "glyph_sha256": "ddaea33793082a955b5636db1f420ba2e0160ccaa7919cc08249041b4c5da8fd",
-  "decision": "needs_review",
-  "confirmed": false,
-  "confirmed_warnings": [],
+  "glyph_sha256": "28d425d5dd9516c7ca5df09c70913202bcdfbee6dba7d746a452fc076414263e",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "1f5140d29ac73a87f9d52095cdfb62a3bf217b940c092ee2dd0c7a68d33d49b0",
+  "decision": "reviewed_pass",
   "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 10547（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.039Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.039Z"
-  }
+  "confirmed": true,
+  "updated_at": "2026-11-27T10:37:54.640Z"
 }
