@@ -3,12 +3,12 @@
   "algorithm_hash": "1b43d2d9d9bdf1287df3ae54edbaad6bce4073f93080cdbad68778ae4b320a6a",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "a6efd128d71534abce177f1d9b1c99af94d73543432dfad676887daa46acc79f",
-  "generated_at": "2026-11-27T13:17:06.510Z",
+  "generated_at": "2026-11-27T13:24:30.140Z",
   "counts": {
     "statuses": {
-      "machine_pass": 2721,
-      "needs_review": 233,
-      "stale": 5177
+      "machine_pass": 2722,
+      "needs_review": 236,
+      "stale": 5173
     },
     "reviews": {
       "automatic_pass": 2601,
@@ -28097,23 +28097,21 @@
       "meth": "native_vector"
     },
     "神": {
-      "s": "stale",
+      "s": "needs_review",
       "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review",
-        "candidate_outdated"
+        "stroke_playback_review"
       ],
       "v": "needs_review",
       "a": false,
       "c": true,
-      "ok": false,
+      "ok": true,
       "n": 9,
       "e": 9,
       "m": [
         0,
         0
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "祝": {
       "s": "stale",
@@ -29743,16 +29741,15 @@
       "meth": "native_vector"
     },
     "换": {
-      "s": "stale",
+      "s": "needs_review",
       "r": [
         "uncertain_stroke_correspondence",
-        "stroke_playback_review",
-        "candidate_outdated"
+        "stroke_playback_review"
       ],
       "v": "needs_review",
       "a": false,
       "c": true,
-      "ok": false,
+      "ok": true,
       "n": 10,
       "e": 10,
       "m": [
@@ -33250,16 +33247,15 @@
       "meth": "saved_bridges"
     },
     "饿": {
-      "s": "stale",
+      "s": "needs_review",
       "r": [
         "uncertain_stroke_correspondence",
-        "stroke_playback_review",
-        "candidate_outdated"
+        "stroke_playback_review"
       ],
       "v": "needs_review",
       "a": false,
       "c": true,
-      "ok": false,
+      "ok": true,
       "n": 10,
       "e": 10,
       "m": [
@@ -44397,23 +44393,19 @@
       "meth": "native_vector"
     },
     "锅": {
-      "s": "stale",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review",
-        "candidate_outdated"
-      ],
+      "s": "machine_pass",
+      "r": [],
       "v": "needs_review",
       "a": false,
       "c": true,
-      "ok": false,
+      "ok": true,
       "n": 12,
       "e": 12,
       "m": [
         1,
         2
       ],
-      "meth": "native_vector"
+      "meth": "saved_bridges"
     },
     "锈": {
       "s": "stale",
