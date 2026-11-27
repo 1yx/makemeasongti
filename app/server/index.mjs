@@ -158,7 +158,10 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/transfer-sample') {send(res,transferSample.save(body)); return;}
     if (url.pathname === '/api/generate') {
       const e = cand.entry(body.char), char = e.char, saved = cand.stored(char);
-      if (cand.accepted(saved) && (body.componentSource !== undefined || body.force !== true)) {send(res, {...saved, accepted: true}); return;}
+      // 已验收字不重建：没有草稿时 force 无效，原样返回（带 keptAccepted），防止页面误触「强制重新生成」把验收记录弄成版本不一致；有草稿或 retry=true 才重建。
+      // 有草稿（人工在修）或 retry=true 时仍按草稿／深度路径重建。
+      const hasDraft=fs.existsSync(path.join(dir,'bridges',`wenjin-${char.codePointAt(0).toString(16)}.json`));
+      if (cand.accepted(saved) && body.retry !== true && !hasDraft) {send(res, {...saved, accepted: true, ...(body.force === true ? {keptAccepted: true} : {})}); return;}
       if(body.previousRevision!==undefined&&body.previousRevision!==saved?.revision)throw Error('候选已更新，请重新加载');
       const leftRen = cand.leftRenFor(char);
       const component = body.componentSource === undefined
