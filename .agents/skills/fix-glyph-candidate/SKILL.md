@@ -12,7 +12,7 @@ description: 把一个候选字修到正确——读现状（候选、草稿、�
 - 先复现用户所见错误，再修；修完用同一条检查复测，并按页面同样的流程重建（`regen.mjs`）、几何过门（缺失／溢出各 ≤3、中线越界 0、折钩撇揭示无倒退）后才交人。
 - 用户写退回原因时，原因就是定位线索（「第 5 笔中线错误」「第八笔 第九笔 切分桥不对」「断 2X 连 HX」）；用户没写时自己读完再动手，不要让用户定位。
 - 保留人工草稿、已验收产物和已有人工来源；删草稿前整份归档。Agent 只回读验收记录，从不替用户写 verdict（按 y／n 是人的事）。
-- 用目标字自己的拓扑、位置和规范笔形决定切法，不按字名或固定坐标写特例。同一部件在多个字里错时修通用规则：先在旧候选上写出能检出用户所见错误的断言，改后在新候选上跑同一条；`pnpm run test`（已知一项 `样本冻结确定` 失败，跑完 `git checkout -- scripts/stroke-junction-validation/samples.json`）与 `node scripts/production/check-review-gates.mjs` 全绿；再重跑受影响的字；问题与修法记入 `SCRIPT-ISSUES.md`。
+- 用目标字自己的拓扑、位置和规范笔形决定切法，不按字名或固定坐标写特例。**算法问题自己修，不交给主 Agent**：同一部件在多个字里错、或草稿无法表达时直接改通用规则；完成标准就是算法测试通过——先在旧候选上写出能检出用户所见错误的断言，改后在新候选上跑同一条，`pnpm run test` 全绿（已知一项 `样本冻结确定` 失败，跑完 `git checkout -- scripts/stroke-junction-validation/samples.json`）、`node scripts/production/check-review-gates.mjs` 无误拦漏检、相关回归通过；再重跑受影响的字。问题与修法记入 `SCRIPT-ISSUES.md` 作为日志，不是交接。
 - 服务由用户的 `node --watch app/server/index.mjs` 提供（:4410），不要另起（曾因第二个进程导致旧代码响应）；改了服务端代码后它会自动重启，稍等再请求。
 
 ## 流程
@@ -64,7 +64,7 @@ node scripts/candidate-inspection/read.mjs X --cand /tmp/ci/X-fix.json   # 读�
 - 原生／候选桥对照：`node -e` 打印 `endpointsFor(input).bridges` 与候选 `bridges` 的差（候选独有／原生独有），直接指出被删或新增的切刀及其位置。
 - 改完 `regen.mjs X --force`（页面同流程：生成 → 栅格测量 → check → 自动贴边 repair → 原始轮廓复测 → 需要时 retry deep）。
 
-**c. 通用算法**（同一部件在多个字里错，或草稿无法表达时）。定位「哪一步改坏了」：在 `generate.mjs` 每个 `bridges=`／`({result,bridges}=…)` 赋值后临时加 `console.error("[t]", 行号, bridges.length, result.raw.length, 桥的局部)`（用 `try{…}catch{}` 包住），对目标字跑 `stages.mjs X --semantic` 看桥数与局部桥在哪一步变化；模块内调试用 `process.env.XG_DEBUG` 之类的开关，`replaceCrossing` 返回 null 时逐条打印它的检查（区域数、order 重映射、unused 区域、beyond/center/above/below 的包含关系、keep/far）。改完加回归，跑全套，再重跑受影响的字。
+**c. 通用算法**（同一部件在多个字里错，或草稿无法表达时；由本技能自己完成，修完以算法测试通过为准，不转交）。定位「哪一步改坏了」：在 `generate.mjs` 每个 `bridges=`／`({result,bridges}=…)` 赋值后临时加 `console.error("[t]", 行号, bridges.length, result.raw.length, 桥的局部)`（用 `try{…}catch{}` 包住），对目标字跑 `stages.mjs X --semantic` 看桥数与局部桥在哪一步变化；模块内调试用 `process.env.XG_DEBUG` 之类的开关，`replaceCrossing` 返回 null 时逐条打印它的检查（区域数、order 重映射、unused 区域、beyond/center/above/below 的包含关系、keep/far）。改完加回归（新规则写成 `node --test` 用例，断言用笔号、轮廓相对位置和有向中线经过次序），跑全套：`pnpm run test` 全绿（例外只有 `样本冻结确定`）、`check-review-gates.mjs` 无误拦漏检、`check-generated.mjs 已验收字` 与冻结产物一致、受影响的迁移／模板／播放回归；全部通过后重跑受影响的字，并提交 `fix:`/`feat:`（代码与数据分开）。
 
 ### 5. 验证与交付
 
