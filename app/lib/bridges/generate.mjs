@@ -829,10 +829,10 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  }
  const pixel_patches=!recovery&&draft?.pixel_patches||[];
  result.strokes=applyPixelPatches(pixel_patches.length?result.raw:result.strokes,pixel_patches);
- // 撇折中线按「沿中心线走到笔尖区域正中，再折回」重建（追踪中线会提前转弯或在折尖绕圈）；草稿整笔覆盖或手定端点的笔不动。
+ // 撇折、横撇中线按「沿中心线走到折尖区域正中，再折回」重建（追踪中线会提前转弯或在折尖绕圈）；草稿整笔覆盖或手定端点的笔不动。
  for(let i=0;i<n;i++){
-  if(entry.sequence[i]?.[0]!=='撇折'||!result.medians[order[i]]||draft?.median_overrides?.[i]||draft?.median_endpoints?.some(p=>p.stroke===i))continue;
-  const line=acuteFoldMedian('撇折',result.raw[order[i]],result.medians[order[i]]);
+  if(!['撇折','横撇'].includes(entry.sequence[i]?.[0])||!result.medians[order[i]]||draft?.median_overrides?.[i]||draft?.median_endpoints?.some(p=>p.stroke===i))continue;
+  const line=acuteFoldMedian(entry.sequence[i][0],result.raw[order[i]],result.medians[order[i]]);
   if(line)result.medians[order[i]]=line;
  }
  let glyph={char:input.char,strokes:order.map(i=>result.strokes[i]),
