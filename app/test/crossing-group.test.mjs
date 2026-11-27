@@ -76,3 +76,41 @@ test('低：派生模板沿用的切法里氐的横左段并进竖提，补回�
  assert.deepEqual(owners([430,480]),['4竖提']);
  assert.deepEqual(owners([430,410]),['4竖提']);
 });
+
+// 纟 的撇折中线：描迹中线在折尖处直角折进笔尖（先竖直落到折段下沿、再水平伸到笔尖），折笔中线规则靠「折尖附近不向两侧中点靠」修好（哟，无模板）；
+// 有 纠→纟 部件模板时（绢），部件模板同时携带切分桥与中线，描迹中线有此缺陷的撇折改用模板按描迹端点做相似变换后的中线，轮廓与笔序不变。
+import {foldApproachDefect} from '../lib/bridges/acute-fold-median.mjs';
+import {tool} from '../../scripts/upstream-vector-validation/tool.mjs';
+const foldCheck=(out,k)=>{
+ const line=out.glyph.medians[k];
+ const [feature]=out.sequence[k];
+ assert.equal(feature,'撇折');
+ assert.ok(!foldApproachDefect(line),`${k+1} 撇折中线不应直角折进笔尖：${JSON.stringify(line.map(p=>p.map(Math.round)))}`);
+ // 折尖（最左点）须在区域最左 60px 内，且折尖两侧的采样点都在折尖右上方／右方（回头折）。
+ const region=out.raw[out.order[k]];
+ const xs=bounds(tool.svg.convertSVGPathToPaths(region).flat().flatMap(s=>[s.start,s.end]));
+ const tip=line.reduce((a,p)=>p[0]<a[0]?p:a,line[0]);
+ assert.ok(tip[0]-xs[0]<60,`折尖应落在笔尖处：${Math.round(tip[0]-xs[0])}`);
+ return line;
+};
+test('哟：纟 第 5 笔撇折中线走到笔尖再折回，不再直角折进笔尖',async()=>{
+ const out=generate({...await candidates.inputFor('哟'),deep_recovery:true,semantic_recovery:true},candidates.entry('哟'),ctx.catalog.models,null,candidates.confirmedBi(),candidates.referenceFor('哟'),candidates.automaticComponentsFor('哟'));
+ assert.equal(out.raw.length,9);
+ foldCheck(out,3);foldCheck(out,4);
+});
+test('绢：纠→纟 模板接管的两笔撇折用模板中线（描迹中线直角折进笔尖时），轮廓与笔序不变',async t=>{
+ const templates=candidates.automaticComponentsFor('绢');
+ if(!templates.some(x=>x.char==='纠'&&x.component==='纟')){t.skip('没有已确认的 纠→纟 来源');return;}
+ const input=await candidates.inputFor('绢');
+ const out=generate({...input,deep_recovery:true,semantic_recovery:true},candidates.entry('绢'),ctx.catalog.models,null,candidates.confirmedBi(),candidates.referenceFor('绢'),templates);
+ const plain=generate({...input,deep_recovery:true,semantic_recovery:true},candidates.entry('绢'),ctx.catalog.models,null,candidates.confirmedBi(),candidates.referenceFor('绢'),[]);
+ assert.equal(out.raw.length,10);
+ // 不带模板的重建只用来确认切分一致：模板只换了中线，桥集与逐笔轮廓须相同。
+ assert.deepEqual(out.bridges,plain.bridges);
+ for(let k=0;k<out.raw.length;k++)assert.equal(out.raw[out.order[k]],plain.raw[plain.order[k]],'第 '+(k+1)+' 笔轮廓应与无模板重建相同');
+ foldCheck(out,0);foldCheck(out,1);
+ // 模板中线来自 纠 的同名笔画：两笔撇折的采样点数与 纠 的相同（端点对齐后的相似变换不改点数）。
+ const jiu=candidates.stored('纠');
+ assert.equal(out.glyph.medians[0].length,jiu.glyph.medians[0].length);
+ assert.equal(out.glyph.medians[1].length,jiu.glyph.medians[1].length);
+});

@@ -439,7 +439,8 @@ function applyToScope(input, bridges, template, result, contour, allowDetached =
       const line=final.medians[region], start=reversed[i]?line.at(-1):line[0], end=reversed[i]?line[0]:line.at(-1);
       return Math.max(distance(start,guide[i][0]),distance(end,guide[i].at(-1)))>scale*.15;
     })) return null;
-    return {bridges: unchanged ? bridges : combined, result: final, unchanged, order, reversed, protectedPoints: new Set(uniquePoints.map(p => p.join(',')))};
+    // guide：模板各笔按本字部件包围盒贴附后的有向中线（部件模板同时携带切分桥与中线，调用方据此替换描迹中线）。
+    return {bridges: unchanged ? bridges : combined, result: final, unchanged, order, reversed, guide, protectedPoints: new Set(uniquePoints.map(p => p.join(',')))};
   } catch { return null; }
 }
 

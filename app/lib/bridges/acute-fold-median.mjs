@@ -49,6 +49,8 @@ export function acuteFoldMedian(feature, path, median, debug = null) {
     // 从线段上的点沿法向两侧量到边界，取中点；线段上的点本身不在区域内时放弃补点（由出区检查兜底）。
     let base = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
     if (!inside(base)) { out.push(base); continue; }
+    // 紧挨折尖的那一段不向两侧边的中点靠：折尖处斜段与折段相交，沿法向量到的「中点」会偏到折段一侧（哟 的撇折直角折进笔尖）。
+    if (a === fold || b === fold) { out.push(base); continue; }
     let lo = 0, hi = 0;
     while (lo < 200 && inside([base[0] - normal[0] * (lo + 1), base[1] - normal[1] * (lo + 1)])) lo++;
     while (hi < 200 && inside([base[0] + normal[0] * (hi + 1), base[1] + normal[1] * (hi + 1)])) hi++;
@@ -66,4 +68,23 @@ export function acuteFoldMedian(feature, path, median, debug = null) {
  const straight = points => { for (let i = 2; i < points.length; i++) { const a = [points[i - 1][0] - points[i - 2][0], points[i - 1][1] - points[i - 2][1]], b = [points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]]; if (a[0] * b[0] + a[1] * b[1] < 0) return false; } return true; };
  if (!straight(first) || !straight(second)) return fail('zigzag');
  return [...first, ...second.slice(1)];
+}
+
+// 撇折描迹中线「直角折进笔尖」的判定：折尖（最左点）前 80px 内，有一段近乎轴向（横纵行程之比 < 0.3）且与撇段整体方向偏差超过 40°。
+// 正常的回头折斜着走进笔尖（缔 的撇折），描迹中线出错时会先竖直落到折段下沿、再水平伸到笔尖（绢 哟 的撇折）。
+export function foldApproachDefect(median){
+ if(!median||median.length<4)return false;
+ let c=0;
+ for(let i=1;i<median.length;i++)if(median[i][0]<median[c][0])c=i;
+ const start=median[0],tip=median[c],overall=Math.atan2(tip[1]-start[1],tip[0]-start[0]);
+ let walked=0;
+ for(let k=c;k>0;k--){
+  const a=median[k-1],b=median[k],dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
+  if(walked>80)break;
+  walked+=length;
+  const ratio=Math.min(Math.abs(dx),Math.abs(dy))/Math.max(Math.abs(dx),Math.abs(dy),1e-9);
+  const dev=Math.abs(((Math.atan2(dy,dx)-overall)*180/Math.PI+540)%360-180);
+  if(ratio<0.3&&dev>40)return true;
+ }
+ return false;
 }

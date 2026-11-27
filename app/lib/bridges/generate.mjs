@@ -31,7 +31,7 @@ import {applyDerivedTemplate} from './derived-template.mjs';
 import {repairCrossingGroup} from './crossing-group.mjs';
 import {refineHorizontalFolds,isHorizontalTurn,refineNativeTurnGroups,recoverFoldComponents,recoverMultipleFolds} from './horizontal-fold-template.mjs';
 import {recoverFoldMedian} from './fold-median.mjs';
-import {acuteFoldMedian} from './acute-fold-median.mjs';
+import {acuteFoldMedian,foldApproachDefect} from './acute-fold-median.mjs';
 import {applyFallingHook} from './falling-hook-template.mjs';
 import {applyPixelPatches} from '../../../scripts/technical-validation/pixel-patches.mjs';
 
@@ -263,7 +263,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    }
   }
  }
- if(reusedRen){appliedComponents.push({template:componentTemplate,slots:leftSlots,
+ if(reusedRen){appliedComponents.push({template:componentTemplate,slots:leftSlots,medians:reusedRen.guide,
    paths:reusedRen.order.map(i=>reusedRen.result.raw[i]),reversed:reusedRen.reversed});usedSlots.add(componentSlot);reusedRen=null;}
  }
  if(appliedComponents.length&&layout?.operator==='⿰'&&(result.raw.length!==entry.count||input.deep_recovery)){
@@ -574,6 +574,32 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    transferredSlots.add(applied.slots[i]);
   }
  }
+ // 部件模板同时携带中线：模板接管的折笔用模板按本字部件包围盒贴附后的有向中线
+ // （纟 的撇折：描迹中线在折尖处直角折进笔尖，纠→纟 模板的中线走到笔尖再折回）；区域被后续步骤改动、或贴附中线落在区域外超过 6px 时沿用描迹中线。
+ const templateMedian=slot=>{
+  // 只换描迹中线「直角折进笔尖」的撇折（折笔中线规则修不好的那种）：其余折笔与直线类笔画的描迹中线本来就是准的，不必换成来源字的。
+  if(entry.sequence[slot]?.[0]!=='撇折')return null;
+  const region=order[slot],applied=appliedComponents.find(a=>a.slots.includes(slot));
+  const i=applied?.slots.indexOf(slot),fitted=i>=0?applied.medians?.[i]:null;
+  if(!fitted?.length||fitted.length<2||result.raw[region]!==applied.paths[i])return null;
+  // 按包围盒贴附只是粗对位（折段右端会伸出区域）：再以描迹中线的两个端点为准做相似变换（缩放、旋转、平移），
+  // 描迹中线在笔画两端是准的，只是折尖处折早了；模板中线两端对上之后折尖自然落到本字的笔尖上。
+  const traced0=result.medians[region];
+  // 描迹中线按区域方向存放，先转成笔顺方向再与模板中线的端点对齐。
+  const traced=traced0?.length>=2?(reversed[region]?[...traced0].reverse():traced0):null;
+  // 只换描迹中线「直角折进笔尖」的撇折（折笔中线规则修不好的那种）：其余折笔与直线类笔画的描迹中线本来就是准的，不必换成来源字的。
+  if(entry.sequence[slot]?.[0]!=='撇折')return null;
+  const a=fitted[0],b=fitted.at(-1),c=traced[0],d=traced.at(-1);
+  const la=Math.hypot(b[0]-a[0],b[1]-a[1]),lc=Math.hypot(d[0]-c[0],d[1]-c[1]);
+  if(la<1||lc<1)return null;
+  const k=lc/la,da=Math.atan2(d[1]-c[1],d[0]-c[0])-Math.atan2(b[1]-a[1],b[0]-a[0]),cos=Math.cos(da),sin=Math.sin(da);
+  const mapped=fitted.map(([x,y])=>{const ux=x-a[0],uy=y-a[1];return [c[0]+k*(ux*cos-uy*sin),c[1]+k*(ux*sin+uy*cos)];});
+  const polys=tool.svg.convertSVGPathToPaths(applied.paths[i]).map(p=>tool.svg.getPolygonApproximation(p,4));
+  const inside=(pt,m)=>polys.filter(poly=>tool.svg.polygonContainsPoint(poly,[pt[0]+m,pt[1]])||tool.svg.polygonContainsPoint(poly,[pt[0]-m,pt[1]])||tool.svg.polygonContainsPoint(poly,[pt[0],pt[1]+m])||tool.svg.polygonContainsPoint(poly,[pt[0],pt[1]-m])).length%2===1;
+  // 落在区域外超过 6px 的点多于一个（描迹端点本身可能贴边）就放弃。
+  if(mapped.filter(pt=>!inside(pt,6)).length>1)return null;
+  return mapped.map(pt=>[...pt]);
+ };
  if(!derived&&birdPaths.size){
   const assignments=new Map();
   for(const [path,slot] of birdPaths){
@@ -786,7 +812,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    generate(input,entry,models,null,template,reference,componentTemplateInput,cuts));
   if(trial&&appliedComponents.every(a=>trial.component_templates?.some(t=>t.sha256===a.template.sha256))&&
      [...transferredSlots].every(i=>trial.glyph.strokes[i]===glyph.strokes[i]&&
-       JSON.stringify(trial.glyph.medians[i])===JSON.stringify(glyph.medians[i])))return trial;
+       JSON.stringify(trial.glyph.medians[i])===JSON.stringify(templateMedian(i)??glyph.medians[i])))return trial;
  }
  if(hasMisassignedCrossing(glyph,entry.sequence)){
   // 先按几何补齐交叉矩形；补好后整字不再被判错切就采用，不再走井字格重生成（井字格路径不跑 restore 序列，低 伪 的横外段曾因此回到撇／竖里）。
@@ -859,6 +885,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  }
  // 中线采样点落在区域外（捺脚、撇折拐角等处，经 系 灾 的 1 点越界）时，沿中线向内收进本笔轮廓并再多收 5px，
  // 使栅格化后边缘像素也在填充内；只动真正出区的点，区域内的中线不变（已验收字的中线不受影响）。
+ glyph={...glyph,medians:glyph.medians.map((line,slot)=>templateMedian(slot)??line)};
  try{
   const polygonsOf=path=>tool.svg.convertSVGPathToPaths(path).map(p=>tool.svg.getPolygonApproximation(p,4));
   const outside=(polys,pt)=>polys.filter(poly=>tool.svg.polygonContainsPoint(poly,pt)).length%2!==1;
