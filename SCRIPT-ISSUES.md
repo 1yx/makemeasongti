@@ -452,4 +452,4 @@
 ## 2026-11-28 待修逐条处理（通宵）
 
 - **已修 · audit-templates 输出 undefined→字（B20261123 / audit-templates 等）**　`7822d475` `f32db27e`：不是打印缺陷而是崩溃——亻 槽位的所有来源都返回同一个没有 char／slot 的共享默认模板，审计对每个来源各建一次，标签打成 undefined→字；按 sha256 去重、默认模板标「默认亻」。另修 `generate.mjs`：整字重切后区域数不等于笔数时作废桥搜索的笔序（承：搜索 8 区、重切 10 区，读 order[8] 崩溃）。`audit-templates --regression` 现可跑完。
-- **已修 · 强制重新生成对已验收字不作保护（B20261126-一级30）**　`见下一提交`：`/api/generate` 对已验收且无草稿的字忽略 `force`（原样返回并带 `keptAccepted:true`）；有草稿（人工在修）或 `retry:true` 才重建。测试时曾把 版 的候选重建过（产物哈希不变、仍已验收，revision 由 85ebfbd1 变为 cc84512b，几何待页面重测）。
+- **已修 · 强制重新生成对已验收字不作保护（B20261126-一级30）**　`861e8e0d`：`/api/generate` 对已验收且无草稿的字忽略 `force`（原样返回并带 `keptAccepted:true`）；有草稿（人工在修）或 `retry:true` 才重建。测试时曾把 版 的候选重建过（产物哈希不变、仍已验收，revision 由 85ebfbd1 变为 cc84512b，几何待页面重测）。
