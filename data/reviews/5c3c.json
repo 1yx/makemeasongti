@@ -1,0 +1,38 @@
+{
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:56:26.991Z",
+    "revision": "ca9a3adc72472d0cb6dc938d8e54b8e120f1d498dec65904279826d1f20dd755",
+    "glyph_sha256": "50cc4cbf998c2293227358d1b82b7ffcf4c0fcc53aef7196b5ae9681b82024c4",
+    "product_sha256": "48bb4000619c8505b8d47debce99e9abfc815baa0aa7950e1648b1d81c7df210",
+    "note": "尸 的横折、横、撇；匕 的平撇（起笔在右上、止于竖弯钩）、竖弯钩都对"
+  }
+}

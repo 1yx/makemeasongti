@@ -6,5 +6,36 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T10:57:40.647Z"
+  "updated_at": "2026-11-16T10:57:40.647Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:43:00.335Z",
+    "revision": "f64b4f12cf3d879204f3f1819279c89470db21573b6669d9912da7a88ec829d0",
+    "glyph_sha256": "4857c970115359e33c63f9c9516dee687871d4dd7aca87fbd78f1256a33442d8",
+    "product_sha256": "864b7c767460608bcd1b921966f2559d99630499f5758f65cbe0e472977ef9e0",
+    "note": "撇、横折钩、点、横；横×撇、横×横折钩交叉格都对"
+  }
 }

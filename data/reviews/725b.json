@@ -6,5 +6,36 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T10:57:27.992Z"
+  "updated_at": "2026-11-16T10:57:27.992Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:43:00.333Z",
+    "revision": "006febe71999cd757af8313b79be234b236a5bd92b1e3f6242d884c427b95137",
+    "glyph_sha256": "87c76cf44653b1132eed2e7dab1bd1cb8ab2a16530a8d01883637027136289f3",
+    "product_sha256": "1908e28493cb67ff1bb2c39292c3694cbb64e3f189d16e7ea70b76c41b6a5f15",
+    "note": "撇、两横（左端接撇）、竖；两处交叉格都对"
+  }
 }

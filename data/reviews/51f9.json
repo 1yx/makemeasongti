@@ -1,0 +1,38 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折折",
+        "verdict": "wrong",
+        "issue": "横折折少了最后沿凹口底边向右的横段：那段墨迹没进任何区域"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:56:26.984Z",
+    "revision": "9baa4793d33292c9c7b30187608644ae4788d76c71c717c1da8c9c6427010f75",
+    "glyph_sha256": "6f466fd3cc178a2cacb393773d008fa91f4de8e76a0983fe2ae0ad0146752f12",
+    "product_sha256": "7740b44e56b288959efca7dfd5fbd3cfcf5fa63aaa58a27a8cc3691fcede4dc8"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇带进了厂的顶横，成 厂 形"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是横折钩的横段"
+      },
+      {
+        "stroke": 4,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩只剩竖钩，没有横段"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:43:00.343Z",
+    "revision": "4d092f78aa0f0f6c6376cea1ee367c95182d8efb39694a6981084b79103735fb",
+    "glyph_sha256": "4c2b46ea92d76834ba4f53159edf325ea70de842ef6a0a694e4322010c9b208d",
+    "product_sha256": "24b5658f79b5f031c1b9bcc5490d05e6eb3120d7c410c9c523035642e749dd18"
+  }
+}

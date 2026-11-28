@@ -6,5 +6,41 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T10:58:04.367Z"
+  "updated_at": "2026-11-16T10:58:04.367Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:43:00.342Z",
+    "revision": "ecf07c267bedacc8cc081488da2a3a6a445558829375eb86c9a875ad078d37d7",
+    "glyph_sha256": "54f55da76c1353cd3966832c5c3d9c16bc3677b2121a963d29144985607c30da",
+    "product_sha256": "7d5cb64a9acdf8d1c90f301b58cf487880c285a1ddf4fe8d58c8b4f3228767a9",
+    "note": "艹 的横×两竖交叉格；卩 的横折钩、竖（顶端接横）都对"
+  }
 }

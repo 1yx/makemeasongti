@@ -1,0 +1,36 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩左半，右半另成了一区"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇槽位分到的是顶横的右半（名形矛盾）"
+      },
+      {
+        "stroke": 3,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇的区域带进了𠂇的长撇和捺，三笔连成一面"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺槽位分到的是横撇的撇段"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:56:26.993Z",
+    "revision": "092700f29726da24077d977025b27298e481b3ab505544777575c90f89e8f36d",
+    "glyph_sha256": "3b24eea761f4f2a327b448f5e5deb1c5bd3023ad3869bdec94eebe357d016a92",
+    "product_sha256": "8c0394a7d79af7d98e3b6f6df248b21ead71869b84e70d26b262cbadeb761417"
+  }
+}

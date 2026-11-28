@@ -1,0 +1,38 @@
+{
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横斜钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:56:26.991Z",
+    "revision": "5d0ee46621b852ef6a5162fb852c3beed0c7a91bc0ae7987c85a1fdf3f0b61dd",
+    "glyph_sha256": "377b0b05d1fad1eb18711626c43297da018818588852b72ce889582f1c83cf36",
+    "product_sha256": "31514827ce58ff7ea9c239dd8ad4013d1f370bbbf63f6db89f3646cbf4f9a372",
+    "note": "点、横折提；横斜钩（顶端接竖）、横×竖交叉格、竖都对"
+  }
+}

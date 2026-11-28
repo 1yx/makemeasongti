@@ -1,0 +1,38 @@
+{
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:56:26.987Z",
+    "revision": "d7cdce3d71783e71ad69a5bec286e968b691ca28291af85c09e8906bd6da722d",
+    "glyph_sha256": "821663b32169bdc4ea49aa06e13b2d685efe44bd1255f9e3db47d87ea3b81ee1",
+    "product_sha256": "deafbe5ae20513174c3cd79c9aa02025e27e0c866ee180fb4a70be1cef7c94e3",
+    "note": "撇、横折钩、两横（短横只到竖弯钩）、竖弯钩；交叉格都对"
+  }
+}

@@ -6,5 +6,36 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T17:45:16.830Z"
+  "updated_at": "2026-11-15T17:45:16.830Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折弯钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:43:00.329Z",
+    "revision": "8588b20420b9e7dfc7afb66ffa3f85db39f990c91938e1e983a1c6ba7104f940",
+    "glyph_sha256": "1b535ee36b604db1a46d8868bf3f5a4e5f08982eb2f212e24873b862129302c5",
+    "product_sha256": "9513a8a9e43a326015c875dba98a92228ac5616c33fb48b9378f7b5df047a2da",
+    "note": "艹 的横×两竖交叉格；乙 的横、折、弯、钩都对"
+  }
 }

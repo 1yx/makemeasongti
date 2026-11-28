@@ -1,0 +1,34 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了左竖，成 L 形"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "竖折只剩底横，竖段并进了横（折笔无转折）"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:43:00.332Z",
+    "revision": "3140d66af9acfa34a6c25149907504bde41141bbe67029361b0bc3c0c1facb96",
+    "glyph_sha256": "70276124dd6e154dfd268e36aacaa3269088c41599c3275eab13d2c6b614cb69",
+    "product_sha256": "edbe25b85693b799bb949006bd5293d4c8f0cb642141b0ce7fd7dc2794e0e960"
+  }
+}

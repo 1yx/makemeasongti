@@ -1,0 +1,35 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩右半，左段并进了捺"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇缺了横以上的上段，上段并进了捺，从横的下沿才起笔"
+      },
+      {
+        "stroke": 3,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺带进了横的左段和撇的上段，区域成了 T 加人"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:43:00.331Z",
+    "revision": "41592a3ad54ae5745110e0bed90cf0d239e6ab735d445f5151735ef67bbd7825",
+    "glyph_sha256": "ad65b73a59b285811871ceae66ccea25d932e3a3ebf648f48d14b6ea2a2ff0db",
+    "product_sha256": "3df75df9ea8227d427cf0a76b521f9b20ee24f662e62bb8f5b9bb793f9474cb2"
+  }
+}

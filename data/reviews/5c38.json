@@ -1,0 +1,28 @@
+{
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:43:00.327Z",
+    "revision": "6288487bf1a48496b0b54f28ccc9b6e82bd07bfdd32c65bab61dec26dd61dfa1",
+    "glyph_sha256": "327ecc5625bc1de6cc90d4a227d288375c56917e1dc3463ec6ad63359c480731",
+    "product_sha256": "0dec8d5254cc1215ec78fc09299dfd139c115240912e1df61d3971ecff543edb",
+    "note": "横折、横（两端各接撇和竖）、长撇都对"
+  }
+}

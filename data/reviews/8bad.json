@@ -1,0 +1,38 @@
+{
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:56:26.990Z",
+    "revision": "2136bcce38887e616501a1d15b03d37455468ac385201a1367af8081421bad80",
+    "glyph_sha256": "3a25897be18e4a8bd9509b5713ddd4fe4d614b21f822521455a9edceb1039956",
+    "product_sha256": "4318e0b25545ba7d2cc927672f8d32c881f97ca39396644c52716376d59c92ab",
+    "note": "点、横折提（横、竖、提三段）、川 的三竖都对"
+  }
+}

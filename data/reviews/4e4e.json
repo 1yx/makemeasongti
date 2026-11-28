@@ -6,5 +6,42 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T10:58:47.830Z"
+  "updated_at": "2026-11-16T10:58:47.830Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇槽位分到的是竖钩（与 5 互换）"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖钩",
+        "verdict": "wrong",
+        "issue": "竖钩槽位分到的是平撇（与 1 互换）"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:56:26.986Z",
+    "revision": "b74e5ce1d316b73a2b088e67d2dfc778c6cd1ef71253ab78a2208d01d9780dd0",
+    "glyph_sha256": "93e60a560c6956f5bcd5fc32e4dc926560d5bf0a9574d91a0f26b7bf0b8b54b1",
+    "product_sha256": "f5ab0e732fab7628871a13a9408fa5a168ddb4e5625ba70b89611614fcf2e9b8"
+  }
 }

@@ -1,0 +1,38 @@
+{
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖折",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:43:00.341Z",
+    "revision": "b454bd39b62fec6bc10aa7ad818b997b5aec6e08492c9d42c7d9f17f6174bfd3",
+    "glyph_sha256": "9ac76ab8e9f16bb43c36ef31e760242a63d499413cfa3d0cc4c99c5178a188ad",
+    "product_sha256": "72df2ceccc7c72687d659dd0b2429d64c02c79192559d13451000aa069709659",
+    "note": "长横×三竖交叉格、两竖、短横、竖折都对"
+  }
+}

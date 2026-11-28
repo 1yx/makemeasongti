@@ -1,0 +1,33 @@
+{
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:43:00.336Z",
+    "revision": "7ef3231a4310e067706c406111a45fffe66ce3c43e42ed8305155d5bca8fb6e4",
+    "glyph_sha256": "51759cda9362568455ac5f8f92c004e90e269b871bd6cc80345c06f952fea790",
+    "product_sha256": "f008f39b62c4ea481bc2d96d4f71ea78fea2144303d3b6fef13c3cbb6ec1bf00",
+    "note": "点、横、撇、点都对"
+  }
+}

@@ -6,5 +6,41 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T17:47:25.174Z"
+  "updated_at": "2026-11-15T17:47:25.174Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:56:26.989Z",
+    "revision": "973f11d89b7487b712d874108b47b3328de97db66d9686403d0a7ce14df1876e",
+    "glyph_sha256": "2c16b7ccf35f85298f8d9d9d1d7ddb8de99e3d585f8688048f93998472f7e8f3",
+    "product_sha256": "e5464a46cd8d3c1743032f62263b7d1fe2fc8db7daf2658a96e38caa6d2947b9",
+    "note": "两点、横×撇交叉格、撇、捺（起笔贴着撇）都对"
+  }
 }

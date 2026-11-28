@@ -6,5 +6,44 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T17:46:51.606Z"
+  "updated_at": "2026-11-15T17:46:51.606Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了横折钩的顶横，成 𠃍 形"
+      },
+      {
+        "stroke": 2,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩只剩竖钩，没有横"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是中间的竖（与 5 互换）"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "竖槽位分到的是底横"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:56:26.983Z",
+    "revision": "6fc954c51eb7fed36b6b45dea2a1dff92e3eb1c615e3028179714b7fb4e4139f",
+    "glyph_sha256": "24a4c82c403a3de09e34d49e9a353cd87e89815ec41344645545cc6e9cf77e6f",
+    "product_sha256": "d54601d1c25916421d57e5a9d6097efbfce76763b85ae700c85eb58074c8568a"
+  }
 }

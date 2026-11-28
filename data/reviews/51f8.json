@@ -1,0 +1,38 @@
+{
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折折折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:56:26.979Z",
+    "revision": "53937046747e0a7e5341d9bbe891d8e0eccfdc3afe2c7e76ef708c16b5d642da",
+    "glyph_sha256": "fcc9628dc5243c90f419105aa0ae8fa9ce4866daff859424212a1567903d991c",
+    "product_sha256": "9617989f149e20b4a1766f9febe9f8d070df5947c93e6576e6cfc31af96c730e",
+    "note": "竖、横、竖、横折折折（四段）、底横（两端各接竖）都对"
+  }
+}

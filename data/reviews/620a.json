@@ -1,0 +1,40 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩右半"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇带进了顶横的左段，成 厂 形"
+      },
+      {
+        "stroke": 3,
+        "name": "斜钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:56:26.992Z",
+    "revision": "ea95c00a178776a3ac10ee2e53c0997208fcd2cea200fb4257ff308d6b7682b1",
+    "glyph_sha256": "f63103c315e278a5d3986051ba0ff855e87b0c5b5e73e138d91c8d19479ed38f",
+    "product_sha256": "7653f13b6e24e76e9e65fa2aca55c3645d2534dba9c9ba2554af6311a49b6199",
+    "note": "更正：初稿把 3 斜钩、4 平撇看反了，按中线起止核对后两笔都对"
+  }
+}

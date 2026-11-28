@@ -1,0 +1,38 @@
+{
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:56:26.980Z",
+    "revision": "78066411d48e0649aef653e30b42a14914acea0584c1836911e44b37f89326e5",
+    "glyph_sha256": "851f5c41ff05ed2ad174045aa006c686b1b19078a88dcdf2399eaee80c33f71d",
+    "product_sha256": "2d4d0fdd04cb652c12cda1775680bc692ab242d1cf1b1856adbe6b77d002b6e3",
+    "note": "竖止于横折的顶边、横接竖、横折接撇顶、横两端各接撇和竖、撇都对"
+  }
+}

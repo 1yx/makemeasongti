@@ -1,0 +1,38 @@
+{
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:43:00.343Z",
+    "revision": "c249c69b7c200aaab46fe0ac27244930804678d51114ef0dbca30a331c106a0e",
+    "glyph_sha256": "cb4ad5fa4e355bdfc6c452bd8d6a979ede43ec8dafbf45a58017cfce7b015070",
+    "product_sha256": "b98a391dd8aca6190ff83a549ad885a51c37dce5f899c8a3db1c95d465bd9816",
+    "note": "横×撇交叉格、撇、竖（顶端接撇）、横折、横（两端接竖）都对"
+  }
+}

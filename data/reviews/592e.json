@@ -6,5 +6,42 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T17:46:44.339Z"
+  "updated_at": "2026-11-15T17:46:44.339Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了底横的左段，成 L 形"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩右半"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T16:56:26.982Z",
+    "revision": "61bca30f1e097115d5b00e912cf9a7c54768e4d38e4b5efb5a17fc17ad5eaa7d",
+    "glyph_sha256": "793e4f5cf8a0901099a570b76f7e221011afe63074a7e2bbcf9d2946fb0db207",
+    "product_sha256": "21dff8eb9c330dccd536b46a8c0a09462240b5959cf7af2b914e93b4bdb54e64"
+  }
 }
