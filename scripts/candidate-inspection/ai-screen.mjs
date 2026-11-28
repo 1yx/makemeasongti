@@ -4,12 +4,13 @@
 //   node scripts/candidate-inspection/ai-screen.mjs 那鳞 --summary [--calibration-threshold 0.2]
 //   node scripts/candidate-inspection/ai-screen.mjs --calibrate
 // 字表参数是字串或 @文件（lib.mjs charlist）。人工字段 decision／confirmed 永不改。
+// 记录绑的是判字时看到的那张图（产物＝glyph＋bridges＋order＋reversed）：revision 相同或产物指纹相同都算有效，图变了才过期（app/lib/ai-prescreen.mjs）。
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {chromium} from 'playwright';
 import {charlist, read, autoFile, fontFile, codeOf, API, root, ctx} from './lib.mjs';
-import {aiPrescreenVerdict} from '../../app/lib/review-policy.mjs';
+import {aiPrescreenVerdict, prescreenBinding, judgmentBinding, glyphSha256, productSha256} from '../../app/lib/ai-prescreen.mjs';
 import {junctionWindows, reviewPageHtml, reviewPagePng} from './review-page.mjs';
 
 const argv = process.argv.slice(2);
@@ -21,8 +22,8 @@ const outDir = option('--out') ?? '/tmp/ai-screen';
 const script = name => path.join(root, 'scripts/candidate-inspection', name);
 
 export const reviewFilePath = char => `data/reviews/${codeOf(char)}.json`;
-export const glyphHash = candidate => ctx.hash(JSON.stringify(candidate.glyph));
-// 当前有效的 AI 记录：revision 与产物哈希都匹配落盘候选，否则视为过期。
+export const glyphHash = glyphSha256;
+// 当前有效的 AI 记录：同一份候选，或候选重建过但图未变；否则视为过期。
 export function currentPrescreen(candidate, review) {
   return aiPrescreenVerdict(candidate, review) ? review.ai_prescreen : null;
 }
@@ -83,7 +84,7 @@ export function prescreenFromStrokes(candidate, strokes, {model = '', at = new D
     per.push({stroke: i + 1, name: candidate.sequence[i][0], verdict, ...(s?.issue ? {issue: String(s.issue)} : {})});
   }
   const verdict = per.some(s => s.verdict === 'wrong') ? 'fail' : per.some(s => s.verdict === 'unsure') ? 'unsure' : 'pass';
-  return {verdict, per_stroke: per, model, at, revision: candidate.revision, glyph_sha256: glyphHash(candidate)};
+  return {verdict, per_stroke: per, model, at, revision: candidate.revision, glyph_sha256: glyphSha256(candidate), product_sha256: productSha256(candidate)};
 }
 
 // 写入 data/reviews/<hex>.json 的 ai_prescreen，其余字段（人工 decision／confirmed／reason／revision／glyph_sha256）原样保留。
@@ -115,24 +116,36 @@ function write() {
 
 // ---- 汇总表与校准 ----
 export const rank = {fail: 0, unsure: 1, pass: 2};
-// 一字的汇总行：机器状态（status|reasons）、AI 判定（pass／unsure／fail／过期／未审）、错笔清单。
+// 一字的汇总行：机器状态（status|reasons）、AI 判定（pass／unsure／fail／过期／未审）、错笔清单、记录与当前候选的关系。
+// picture：''＝同一份候选；'图未变'＝候选重建过但产物相同；'图已变'＝过期且能确定图变了；'切分是否变过不明'＝旧记录没有产物指纹、中线未变。
 export function summarize(candidate, review) {
-  const p = review?.ai_prescreen, verdict = aiPrescreenVerdict(candidate, review);
+  const p = review?.ai_prescreen, binding = prescreenBinding(candidate, review), verdict = binding ? p.verdict : null;
+  let picture = '';
+  if (p && binding === 'product') picture = '图未变';
+  else if (p && !binding) picture = typeof p.product_sha256 === 'string' || p.glyph_sha256 !== glyphSha256(candidate) ? '图已变' : '切分是否变过不明';
   return {machine: candidate ? candidate.status + (candidate.reasons?.length ? '|' + candidate.reasons.join('|') : '') : '没有候选',
     ai: verdict || (p ? '过期' : '未审'),
-    wrong: p ? (p.per_stroke || []).filter(x => x.verdict === 'wrong').map(x => `${x.stroke}${x.name}：${x.issue}`) : []};
+    wrong: p ? (p.per_stroke || []).filter(x => x.verdict === 'wrong').map(x => `${x.stroke}${x.name}：${x.issue}`) : [], picture};
 }
 export const orderSummary = rows => [...rows].sort((a, b) => (rank[a.ai] ?? 3) - (rank[b.ai] ?? 3) || a.char.localeCompare(b.char));
-// 校准集＝人工记录 decision 为 needs_review 的字；比例＝其中 AI 判 pass 的／其中 AI 已审的。没审过时比例为 null。
+// 校准集＝人工记录 decision 为 needs_review、且那条判断说的还是当前候选的字（同候选，或图未变）。
+// 图已变的退回不再说明眼前这张图，不计；旧记录只有中线指纹、中线未变的单列给人确认（glyph_same），不计。
+// 比例＝其中 AI 判 pass 的／其中 AI 已审的。没审过时比例为 null。rejudged 是集合里机器复判（非人判）的条数，只作提示。
 export function calibration(reviews, lookup) {
-  const set = reviews.filter(r => r.decision === 'needs_review');
-  let reviewed = 0; const passed = [];
-  for (const r of set) {
+  const returned = reviews.filter(r => r.decision === 'needs_review');
+  let reviewed = 0, stale = 0, rejudged = 0; const passed = [], glyphSame = [], same = {revision: 0, product: 0};
+  for (const r of returned) {
     const {candidate, review} = lookup(r.char);
-    if (aiPrescreenVerdict(candidate, review) === 'pass') { reviewed++; passed.push(r.char); }
-    else if (aiPrescreenVerdict(candidate, review)) reviewed++;
+    const binding = judgmentBinding(candidate, review);
+    if (binding === 'glyph') { glyphSame.push(r.char); continue; }
+    if (!binding) { stale++; continue; }
+    same[binding]++;
+    if (review.rejudged) rejudged++;
+    const verdict = aiPrescreenVerdict(candidate, review);
+    if (verdict === 'pass') { reviewed++; passed.push(r.char); }
+    else if (verdict) reviewed++;
   }
-  return {set: set.length, reviewed, pass: passed.length, ratio: reviewed ? passed.length / reviewed : null, passed};
+  return {set: same.revision + same.product, same, stale, glyph_same: glyphSame, rejudged, reviewed, pass: passed.length, ratio: reviewed ? passed.length / reviewed : null, passed};
 }
 // pass 是否可展示：比例已记录且不高于阈值。否则 pass 行只标「未展示」。
 export function passDisplayable(ratio, threshold) { return ratio !== null && ratio <= threshold; }
@@ -146,6 +159,15 @@ function reviewRecords() {
 const lookupOf = file => char => ({candidate: read(autoFile(char)), review: read(reviewFilePath(char))});
 const charOf = file => String.fromCodePoint(parseInt(path.basename(file, '.json'), 16));
 
+// 校准行的说法：先说人工退回的判断里有多少说的还是当前候选，再说比例与门。
+export function calibrationLine(cal, threshold, showPass) {
+  const returned = cal.set + cal.stale + cal.glyph_same.length;
+  const ratio = cal.ratio === null ? '未校准' : cal.ratio.toFixed(3);
+  return `校准：人工退回过 ${returned} 字，其中说的还是当前候选的 ${cal.set} 字（同候选 ${cal.same.revision}、图未变 ${cal.same.product}；机器复判 ${cal.rejudged}）`
+    + `，图已变 ${cal.stale}、仅中线未变待确认 ${cal.glyph_same.length}${cal.glyph_same.length ? '：' + cal.glyph_same.join('') : ''}`
+    + `；AI 已审 ${cal.reviewed}，判 pass ${cal.pass}，比例 ${ratio}（阈值 ${threshold}）→ pass ${showPass ? '可展示为「可优先人工复看」' : '不展示'}`;
+}
+
 function summary() {
   const {chars, missing} = list();
   const threshold = Number(option('--calibration-threshold') ?? 0.2);
@@ -154,10 +176,10 @@ function summary() {
   const showPass = passDisplayable(cal.ratio, threshold);
   const rows = chars.map(char => ({char, ...summarize(read(autoFile(char)), read(reviewFilePath(char)))}));
   const ordered = orderSummary(rows);
-  console.log(`校准：人工退回过 ${cal.set} 字，AI 已审 ${cal.reviewed}，其中判 pass ${cal.pass}，比例 ${cal.ratio === null ? '未校准' : cal.ratio.toFixed(3)}（阈值 ${threshold}）→ pass ${showPass ? '可展示为「可优先人工复看」' : '不展示'}`);
+  console.log(calibrationLine(cal, threshold, showPass));
   for (const row of ordered) {
     const label = summaryLabel(row.ai, showPass, cal.ratio);
-    console.log([row.char, row.machine, label, row.wrong.join('；') || '-'].join('\t'));
+    console.log([row.char, row.machine, label, row.wrong.join('；') || '-', row.picture || '-'].join('\t'));
   }
   for (const char of missing) console.log(char, '目录外，未审');
 }
@@ -165,7 +187,9 @@ function summary() {
 function calibrate() {
   const records = reviewRecords();
   const cal = calibration(records.map(r => ({char: charOf(r.file), decision: r.record.decision})), lookupOf());
+  const threshold = Number(option('--calibration-threshold') ?? 0.2);
   console.log(JSON.stringify({...cal, passed: cal.passed, revisions: Object.fromEntries(cal.passed.map(char => [char, read(autoFile(char))?.revision?.slice(0, 8)]))}));
+  console.log(calibrationLine(cal, threshold, passDisplayable(cal.ratio, threshold)));
   if (!cal.reviewed) console.error('校准集里还没有 AI 已审的字：先跑 --prepare → 看图 → --write');
 }
 

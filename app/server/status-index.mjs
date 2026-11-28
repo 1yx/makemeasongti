@@ -2,7 +2,7 @@
 // 写路径（generate/check/repair/review）同步维护对应行；外部重写后按 mtime 重载。
 import fs from 'node:fs';
 import path from 'node:path';
-import {aiPrescreenVerdict} from '../lib/review-policy.mjs';
+import {aiPrescreenVerdict} from '../lib/ai-prescreen.mjs';
 
 export function createStatusIndex(ctx, {stored, summary, confirmedLeftRen, canApprove}) {
   const {dir, catalog, algorithmHash, catalogHash, read, write, files} = ctx;

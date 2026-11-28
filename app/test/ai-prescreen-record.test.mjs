@@ -1,5 +1,6 @@
 // AI 预审记录（glyph-ai-prescreen）：只写 reviews 文件的 ai_prescreen，人工字段逐字不变，accepted()／canApprove 不受影响；
-// revision 不一致拒写；人工决定写入（/api/review 路径）后仍有效的 ai_prescreen 保留；候选重建后记录过期。
+// revision 不一致拒写；人工决定写入（/api/review 路径）后仍有效的 ai_prescreen 保留；
+// 候选重建而图未变时记录仍有效（人工记录同时记下产物指纹），图变了才过期；没有产物指纹的旧记录只认 revision。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -8,7 +9,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createContext} from '../server/context.mjs';
 import {createCandidates} from '../server/candidates.mjs';
-import {canApprove, aiPrescreenVerdict} from '../lib/review-policy.mjs';
+import {canApprove} from '../lib/review-policy.mjs';
+import {aiPrescreenVerdict, prescreenBinding, productSha256} from '../lib/ai-prescreen.mjs';
 import {buildReviewRecord} from '../server/review-record.mjs';
 import {prescreenFromStrokes, writePrescreen, reviewFilePath} from '../../scripts/candidate-inspection/ai-screen.mjs';
 
@@ -42,6 +44,7 @@ test('整字判定由逐笔导出；没给的笔按 unsure 补；wrong 必带现
   assert.throws(() => prescreenFromStrokes(source, [{stroke: 1, name: '横', verdict: 'ok'}]), /笔名不符/);
   const r = prescreenFromStrokes(source, ok(6));
   assert.equal(r.revision, source.revision);
+  assert.equal(r.product_sha256, productSha256(source), '记录带产物指纹（glyph＋bridges＋order＋reversed）');
   assert.equal(r.per_stroke.length, 6);
   assert.equal(r.per_stroke[0].name, source.sequence[0][0]);
 });
@@ -71,7 +74,7 @@ test('revision 不一致拒写，文件不动', () => {
   } finally { f.cleanup(); }
 });
 
-test('人工决定写入后仍有效的 ai_prescreen 保留；候选重建后记录过期', () => {
+test('人工决定写入后仍有效的 ai_prescreen 保留；候选重建而图未变时记录仍有效，图变了才过期', () => {
   const f = fixture();
   try {
     writePrescreen(char, {revision: f.candidate.revision, strokes: Array.from({length: 6}, (_, i) => ({stroke: i + 1, verdict: 'ok'}))}, f.io);
@@ -79,10 +82,25 @@ test('人工决定写入后仍有效的 ai_prescreen 保留；候选重建后记
     const record = buildReviewRecord({char, candidate: f.candidate, body: {decision: 'reviewed_pass', confirmed: true, reason: ''}, existingReview: existing, glyphSha256: f.ctx.hash(JSON.stringify(f.candidate.glyph))});
     assert.equal(record.decision, 'reviewed_pass');
     assert.deepEqual(record.ai_prescreen, existing.ai_prescreen, '/api/review 的人工写入带上仍有效的 AI 记录');
+    assert.equal(record.product_sha256, productSha256(f.candidate), '人工记录记下人此刻看到的产物');
+    assert.equal(prescreenBinding(f.candidate, existing), 'revision');
+    // 算法哈希等变了、图没变：revision 变了，产物指纹相同
     const rebuilt = {...f.candidate, revision: 'deadbeef' + f.candidate.revision.slice(8)};
     const record2 = buildReviewRecord({char, candidate: rebuilt, body: {decision: 'needs_review', reason: 'x'}, existingReview: existing, glyphSha256: f.ctx.hash(JSON.stringify(rebuilt.glyph))});
-    assert.equal(record2.ai_prescreen, undefined, '候选重建后旧 AI 记录不再随写');
-    assert.equal(aiPrescreenVerdict(rebuilt, existing), null, '候选重建后 AI 记录过期');
+    assert.deepEqual(record2.ai_prescreen, existing.ai_prescreen, '候选重建而图未变：旧 AI 记录仍随写保留');
+    assert.equal(prescreenBinding(rebuilt, existing), 'product');
+    assert.equal(aiPrescreenVerdict(rebuilt, existing), 'pass');
+    // 切法变了：图变了，记录过期
+    const recut = {...f.candidate, revision: 'feedface' + f.candidate.revision.slice(8), bridges: [...f.candidate.bridges, [[0, 0], [1, 1]]]};
+    const record3 = buildReviewRecord({char, candidate: recut, body: {decision: 'needs_review', reason: 'x'}, existingReview: existing, glyphSha256: f.ctx.hash(JSON.stringify(recut.glyph))});
+    assert.equal(record3.ai_prescreen, undefined, '图变了：旧 AI 记录不再随写');
+    assert.equal(prescreenBinding(recut, existing), null);
+    assert.equal(aiPrescreenVerdict(recut, existing), null, '图变了 AI 记录过期');
+    // 没有产物指纹的旧记录：只认 revision
+    const {product_sha256, ...legacyPrescreen} = existing.ai_prescreen;
+    const legacy = {...existing, ai_prescreen: legacyPrescreen};
+    assert.equal(aiPrescreenVerdict(f.candidate, legacy), 'pass');
+    assert.equal(aiPrescreenVerdict(rebuilt, legacy), null, '没有产物指纹的旧记录：候选重建即过期');
   } finally { f.cleanup(); }
 });
 
