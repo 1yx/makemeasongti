@@ -198,6 +198,38 @@
     ]
   ],
   "log": [],
+  "bridges": [
+    [
+      [
+        185.344,
+        -20.48
+      ],
+      [
+        177.152,
+        9.216
+      ]
+    ],
+    [
+      [
+        392.192,
+        728.064
+      ],
+      [
+        458.752,
+        728.064
+      ]
+    ],
+    [
+      [
+        610.304,
+        728.064
+      ],
+      [
+        674.816,
+        728.064
+      ]
+    ]
+  ],
   "code": "1355",
   "sequence": [
     [
@@ -331,38 +363,6 @@
       ]
     ]
   ],
-  "bridges": [
-    [
-      [
-        185.344,
-        -20.48
-      ],
-      [
-        177.152,
-        9.216
-      ]
-    ],
-    [
-      [
-        392.192,
-        728.064
-      ],
-      [
-        458.752,
-        728.064
-      ]
-    ],
-    [
-      [
-        610.304,
-        728.064
-      ],
-      [
-        674.816,
-        728.064
-      ]
-    ]
-  ],
   "order": [
     0,
     2,
@@ -398,7 +398,8 @@
   },
   "reference": null,
   "reasons": [
-    "uncertain_stroke_correspondence"
+    "uncertain_stroke_correspondence",
+    "stroke_playback_review"
   ],
   "review": "pending",
   "status": "needs_review",
@@ -561,7 +562,92 @@
       "classifier_sha256": "b799af2e94b3af9cab47abd7153ebcdc866394ba7e477033763c2daaf91fd782"
     },
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-    "algorithm_hash": "636377ead8bc4fca91e50749e1eaadf0efdcfe0a6031cf9b79a53b7e544b4692"
+    "algorithm_hash": "2c87e208b141d4c954216122af1709a69b416cd2be273f2bf18dcb1e6b6e5f32",
+    "left_ren_template": null,
+    "component_templates": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
-  "revision": "9619fdf854cfd8ec347f267ee330ac9f5ec82f53f867a902d9db2b0706e41880"
+  "revision": "6068eccc96e6e8f117f242678f038abaca86a638e8df1768fb14b633ed10c55c",
+  "geometry": {
+    "median_uncovered_px": 1975,
+    "ink_px": 199478,
+    "missing_px": 1,
+    "overflow_px": 1,
+    "missing_ratio": 0.000005013084149630536,
+    "overflow_ratio": 0.000005013084149630536,
+    "empty_strokes": [],
+    "fragmented_strokes": [],
+    "strokes": [
+      {
+        "stroke": 1,
+        "area_px": 82914,
+        "components_4": 1,
+        "small_components": 0,
+        "median_points_outside": 0,
+        "median_points": 8
+      },
+      {
+        "stroke": 2,
+        "area_px": 35556,
+        "components_4": 1,
+        "small_components": 0,
+        "median_points_outside": 0,
+        "median_points": 10
+      },
+      {
+        "stroke": 3,
+        "area_px": 52900,
+        "components_4": 1,
+        "small_components": 0,
+        "median_points_outside": 0,
+        "median_points": 10
+      },
+      {
+        "stroke": 4,
+        "area_px": 28107,
+        "components_4": 1,
+        "small_components": 0,
+        "median_points_outside": 0,
+        "median_points": 5
+      }
+    ]
+  },
+  "geometry_policy": {
+    "size": 1024,
+    "missing_max": 3,
+    "overflow_max": 3,
+    "scope": "calibrated"
+  },
+  "automatic_review": {
+    "criterion": "2026-11-25.3",
+    "char": "匹",
+    "revision": "6068eccc96e6e8f117f242678f038abaca86a638e8df1768fb14b633ed10c55c",
+    "glyph_sha256": "70276124dd6e154dfd268e36aacaa3269088c41599c3275eab13d2c6b614cb69",
+    "blocking": [],
+    "soft": [
+      "uncertain_stroke_correspondence",
+      "stroke_playback_review"
+    ],
+    "suspect_strokes": [
+      1,
+      4
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 1,
+        "rule": "横画倾斜",
+        "detail": "主体段横向与纵向行程之比 720.00"
+      }
+    ],
+    "shoulder_checks": [],
+    "crossing": null,
+    "uncovered": 1975,
+    "limit": 8000,
+    "missing_evidence": [],
+    "requires_review": true,
+    "verdict": "needs_review",
+    "reasons": [
+      "uncertain_stroke_correspondence",
+      "stroke_playback_review"
+    ]
+  }
 }

@@ -230,6 +230,58 @@
     ]
   ],
   "log": [],
+  "bridges": [
+    [
+      [
+        531.456,
+        588.8
+      ],
+      [
+        525.312,
+        540.672
+      ]
+    ],
+    [
+      [
+        402.432,
+        194.56
+      ],
+      [
+        413.696,
+        212.992
+      ]
+    ],
+    [
+      [
+        525.312,
+        540.672
+      ],
+      [
+        543.744,
+        558.08
+      ]
+    ],
+    [
+      [
+        543.744,
+        558.08
+      ],
+      [
+        531.456,
+        588.8
+      ]
+    ],
+    [
+      [
+        455.68,
+        558.08
+      ],
+      [
+        525.312,
+        540.672
+      ]
+    ]
+  ],
   "code": "1344",
   "sequence": [
     [
@@ -647,58 +699,6 @@
       ]
     ]
   ],
-  "bridges": [
-    [
-      [
-        531.456,
-        588.8
-      ],
-      [
-        525.312,
-        540.672
-      ]
-    ],
-    [
-      [
-        402.432,
-        194.56
-      ],
-      [
-        413.696,
-        212.992
-      ]
-    ],
-    [
-      [
-        525.312,
-        540.672
-      ],
-      [
-        543.744,
-        558.08
-      ]
-    ],
-    [
-      [
-        543.744,
-        558.08
-      ],
-      [
-        531.456,
-        588.8
-      ]
-    ],
-    [
-      [
-        455.68,
-        558.08
-      ],
-      [
-        525.312,
-        540.672
-      ]
-    ]
-  ],
   "order": [
     2,
     3,
@@ -738,11 +738,13 @@
     "role": "bridge_search",
     "resolved": true,
     "score": 96.59111169592086,
-    "attempts": 32
+    "attempts": 99
   },
-  "reasons": [],
+  "reasons": [
+    "stroke_playback_review"
+  ],
   "review": "pending",
-  "status": "awaiting_geometry",
+  "status": "needs_review",
   "method": "median_guided_bridge",
   "glyph": {
     "char": "太",
@@ -914,7 +916,83 @@
       "classifier_sha256": "b799af2e94b3af9cab47abd7153ebcdc866394ba7e477033763c2daaf91fd782"
     },
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-    "algorithm_hash": "636377ead8bc4fca91e50749e1eaadf0efdcfe0a6031cf9b79a53b7e544b4692"
+    "algorithm_hash": "2c87e208b141d4c954216122af1709a69b416cd2be273f2bf18dcb1e6b6e5f32",
+    "left_ren_template": null,
+    "component_templates": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
-  "revision": "b02c0a38b0652d0faaea31699e16ffa0e863d0feafccaaa44f84dcb1bbf2c06e"
+  "revision": "5a2e18913f6b5ce5e92eeb8aa59e02e954e706a3d8b4ccccb0d5d7187270bb77",
+  "geometry": {
+    "median_uncovered_px": 20664,
+    "ink_px": 153891,
+    "missing_px": 0,
+    "overflow_px": 1,
+    "missing_ratio": 0,
+    "overflow_ratio": 0.000006498105802158671,
+    "empty_strokes": [],
+    "fragmented_strokes": [],
+    "strokes": [
+      {
+        "stroke": 1,
+        "area_px": 17492,
+        "components_4": 1,
+        "small_components": 0,
+        "median_points_outside": 0,
+        "median_points": 6
+      },
+      {
+        "stroke": 2,
+        "area_px": 42163,
+        "components_4": 1,
+        "small_components": 0,
+        "median_points_outside": 0,
+        "median_points": 10
+      },
+      {
+        "stroke": 3,
+        "area_px": 79058,
+        "components_4": 1,
+        "small_components": 0,
+        "median_points_outside": 0,
+        "median_points": 14
+      },
+      {
+        "stroke": 4,
+        "area_px": 15177,
+        "components_4": 1,
+        "small_components": 0,
+        "median_points_outside": 0,
+        "median_points": 6
+      }
+    ]
+  },
+  "geometry_policy": {
+    "size": 1024,
+    "missing_max": 3,
+    "overflow_max": 3,
+    "scope": "calibrated"
+  },
+  "automatic_review": {
+    "criterion": "2026-11-25.3",
+    "char": "太",
+    "revision": "5a2e18913f6b5ce5e92eeb8aa59e02e954e706a3d8b4ccccb0d5d7187270bb77",
+    "glyph_sha256": "ad65b73a59b285811871ceae66ccea25d932e3a3ebf648f48d14b6ea2a2ff0db",
+    "blocking": [],
+    "soft": [
+      "stroke_playback_review"
+    ],
+    "suspect_strokes": [
+      3
+    ],
+    "stroke_checks": [],
+    "shoulder_checks": [],
+    "crossing": null,
+    "uncovered": 20664,
+    "limit": 8000,
+    "missing_evidence": [],
+    "requires_review": true,
+    "verdict": "needs_review",
+    "reasons": [
+      "stroke_playback_review"
+    ]
+  }
 }
