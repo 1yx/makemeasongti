@@ -15,5 +15,65 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.345Z"
+  },
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:14:01.116Z",
+    "revision": "1e22ebc9493042c3d64f08ce4c33a42bd3906ab75ad1db55d1bfb9f7da0b4314",
+    "glyph_sha256": "ae7dc22f244f67f0d013a0ecd504a4f60194103a387d31b25ff41f86aa712ddb",
+    "note": "纟、妥 的平撇、三点、撇点×撇菱形、横×撇点交叉格都对"
   }
 }

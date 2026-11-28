@@ -25,5 +25,61 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.311Z"
+  },
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇的横段接到了向右下的捺上，撇段单独成了 6"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺槽位分到的是撇段"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:01:26.288Z",
+    "revision": "d096f1066f56e34844285331679282096a62a1bddfc782bbd0860b9e9e66e4ee",
+    "glyph_sha256": "6733507569593b89c15830a32febae2a7e1cbea82cdc599b220a9c4d8e263173"
   }
 }

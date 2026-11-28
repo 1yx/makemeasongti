@@ -6,5 +6,70 @@
   "decision": "needs_review",
   "reason": "田 部需要修复",
   "confirmed": true,
-  "updated_at": "2026-11-27T12:33:29.458Z"
+  "updated_at": "2026-11-27T12:33:29.458Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T02:46:37.028Z",
+    "revision": "54e737054d8fdbbbc53211b29cbfbc54f20809a160bb3e7a37b502c36b504e31",
+    "glyph_sha256": "bd6eabdbd78548920695861a006f3c70d2f42b4d6e1c0524c0a1bdf8f00fe314",
+    "note": "口、田（中竖上下两处 T 口、中横交叉格）、刂 都对"
+  }
 }

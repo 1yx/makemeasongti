@@ -6,5 +6,60 @@
   "decision": "needs_review",
   "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2、4、7；加粗中线未覆盖 16141（上限 8000）",
   "confirmed": true,
-  "updated_at": "2026-11-26T07:31:18.706Z"
+  "updated_at": "2026-11-26T07:31:18.706Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:01:26.286Z",
+    "revision": "29d33a2c256ff45bab91e392f94699d24f9671c1cb37457dc271c68748631616",
+    "glyph_sha256": "5799e62f92b4a6bef693c2a7968c858f0d437181645937b3ea593c22d706dcf7",
+    "note": "饣、向的竖、横折钩起于竖右缘、竖、横折、横都对"
+  }
 }

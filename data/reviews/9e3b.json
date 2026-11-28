@@ -27,5 +27,72 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.359Z"
+  },
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平撇",
+        "verdict": "unsure",
+        "issue": "彳首两笔的 1、2 中线都落在同一条撇上，区域归属看不清"
+      },
+      {
+        "stroke": 2,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "彳第二笔没有独立区域"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了第二笔的斜段，成 入 形"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖折折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:14:01.119Z",
+    "revision": "b3401c5be70115898ba2b2ffa6ae5a5caa81321e5bc6168709522ce6a25da0b1",
+    "glyph_sha256": "e84e605b4ac7e547420b774c9e7eec3761367c87ac76d23360237f03841d19f9"
   }
 }

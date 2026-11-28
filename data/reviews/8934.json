@@ -23,5 +23,90 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.441Z"
+  },
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:30:28.402Z",
+    "revision": "d63388d3d4d06a69c876bb1ef8799e7020b0acbe0962c6604a9d176dc31b7a45",
+    "glyph_sha256": "b16c0f055a0c1151cf8a8befd7a9b5a83b540d3a553ededf0f67cd0e47f00cc4",
+    "note": "衤、监 的两竖、撇、横接撇、点、皿 的竖、横折、两竖、底横都对"
   }
 }

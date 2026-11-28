@@ -15,5 +15,55 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.229Z"
+  },
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖折折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T02:55:48.415Z",
+    "revision": "d5f17aa8fdc02e0dcc40f84bbfe2e29d75b0fd68df4b532d9f30b4acc2891c3c",
+    "glyph_sha256": "70ce0cdc783a8667660a562a1b81a6444136d078b4b300a023f2fde41d4cad47",
+    "note": "夸的横×撇交叉格、两横、竖折折钩两处折；刂都对"
   }
 }

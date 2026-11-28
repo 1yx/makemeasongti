@@ -37,5 +37,105 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.457Z"
+  },
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖中线只剩 3px 小段，区域却占了左边一大条"
+      },
+      {
+        "stroke": 6,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折带进了田的左竖"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "区域只是中间一小块，中线却跑在外面的 ⊏ 形上、尾部反向"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横却呈 45° 短斜线"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖槽位分到的是一段横"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了左竖和上下两段，成 ⊏ 形"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:44:03.225Z",
+    "revision": "a5cde4e4c06430d403af8a74b9febcece6bfd9b548666be3527353a88938918e",
+    "glyph_sha256": "5657c47861403eec13badcffb3db40f6d4a07df6617faea4598d93d9845e0d17"
   }
 }

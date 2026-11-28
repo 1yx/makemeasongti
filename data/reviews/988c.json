@@ -36,5 +36,75 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.380Z"
+  },
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:21:41.933Z",
+    "revision": "99b8d9cd23adfabdfaaf2fcaf46b40232d37685ddf771d1d5eea55f148697d63",
+    "glyph_sha256": "71fcd0dc7332ad1cc408fe455ecfcd3337e59ba5424fc1d10736878e4047447c",
+    "note": "合 的撇捺根部、横、口；页 都对"
   }
 }

@@ -17,5 +17,55 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.250Z"
+  },
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T02:55:48.421Z",
+    "revision": "dbc4528fb1cda1260420bb2cb46141379fa25563a6c4277376070d916a56f1d1",
+    "glyph_sha256": "8eb7c31b76e60543df6ada066cf1eb67f641356d6472cd3c6528d217c1e8d20c",
+    "note": "火、斤的平撇尾接撇顶、横起于撇右缘、竖都对"
   }
 }

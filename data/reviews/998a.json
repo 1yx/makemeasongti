@@ -6,5 +6,76 @@
   "decision": "needs_review",
   "reason": "人工审查需修复",
   "confirmed": true,
-  "updated_at": "2026-11-26T07:31:54.942Z"
+  "updated_at": "2026-11-26T07:31:54.942Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折带进了中横的右段，中线到底后向左回走 180px"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩左段"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:21:41.936Z",
+    "revision": "db9986fbffdd6fd1547569a4b58e770f110177026e69e2e44c1eb13a05061435",
+    "glyph_sha256": "fec6c3d1e3b9de52e5a6167926bce9c73a2c3289b7418c9d1709ab316c1be5c9"
+  }
 }

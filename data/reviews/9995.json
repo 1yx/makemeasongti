@@ -6,5 +6,141 @@
   "decision": "needs_review",
   "reason": "人工审查需修复",
   "confirmed": true,
-  "updated_at": "2026-11-26T07:28:58.085Z"
+  "updated_at": "2026-11-26T07:28:58.085Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横的中段带进了左竖的下段"
+      },
+      {
+        "stroke": 19,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖被斜切成 45° 斜条，中线名形矛盾，下段并进了横 18"
+      },
+      {
+        "stroke": 20,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 21,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 22,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 23,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 24,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 25,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:44:03.236Z",
+    "revision": "570bc4951a6c2bb9a21e3fb38f41a0f2ff3ea17dd00edf3800d280c2df05723a",
+    "glyph_sha256": "424e24f35b073abcf0640827e0b796e13614e02322cb64783317d38e06073c7e"
+  }
 }

@@ -15,5 +15,60 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.304Z"
+  },
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:01:26.287Z",
+    "revision": "daf4980d91d01cca50b1afc063b042309f495ebf366182ba10f24fdf5952d5eb",
+    "glyph_sha256": "b517713e43151c4bc0231c63e06b98474121884e9324d23ba67ac075bb4171c3",
+    "note": "氵、列的撇起于横下、横撇、平点尾接横撇、竖、竖钩都对"
   }
 }

@@ -6,5 +6,65 @@
   "decision": "needs_review",
   "reason": "人工审查需修复",
   "confirmed": true,
-  "updated_at": "2026-11-26T07:31:32.649Z"
+  "updated_at": "2026-11-26T07:31:32.649Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇区域带岔（撇尾一侧多出 3384px²），中线撇尾绕圈（683,304→692,289→713,296）"
+      },
+      {
+        "stroke": 9,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:07:01.970Z",
+    "revision": "4592d308e85d0cead5c9dfbf21acc5cc0b212e6cc7b2d5da91d3876a09d2e5c0",
+    "glyph_sha256": "d1e4d45573c509c236d7c19d3bea9f92afd296b84120af31c6ac88509d7ed166"
+  }
 }

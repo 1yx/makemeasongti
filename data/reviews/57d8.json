@@ -19,5 +19,65 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.318Z"
+  },
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:07:01.966Z",
+    "revision": "78f454176a8947ed721236cb11fb23b904c24a0f014425f2ec1a282a66857b90",
+    "glyph_sha256": "7f1b1b5c7b6fbe3813c5a0bada39aaaae7d5bdd070f3941e6569e92390747a5a",
+    "note": "土、日的两处交叉格、时 的横×竖弯钩交叉格、竖弯钩、点都对"
   }
 }

@@ -6,5 +6,75 @@
   "decision": "needs_review",
   "reason": "第七笔切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-27T12:36:02.379Z"
+  "updated_at": "2026-11-27T12:36:02.379Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇中线方向反了：从弯钩向右上起笔"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-11-28T02:46:37.034Z",
+    "revision": "a7c52425e73f247673f04753286120b11a8b2ebccec80edcb551242a6010aaa2",
+    "glyph_sha256": "5409499092544d631625e80119b7bf291079d57f1c359e36fb56905b5f1bf186"
+  }
 }

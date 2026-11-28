@@ -6,5 +6,103 @@
   "decision": "needs_review",
   "reason": "人工审查需修复",
   "confirmed": true,
-  "updated_at": "2026-11-26T07:29:33.639Z"
+  "updated_at": "2026-11-26T07:29:33.639Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了内框顶横"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "unsure",
+        "issue": "内框顶横和左竖缠在一起，横折的归属看不清"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "短横状的一块分给了竖"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩 11px 小块，没有折"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是一段竖"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖槽位分到的是下框顶横"
+      },
+      {
+        "stroke": 13,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩右竖，没有折"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了左竖，成 L 形，中线带折"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是顶横+右竖，中线带折"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:48:00.540Z",
+    "revision": "d1a0043687f34be35611701c3b547137ad4e7ae562b00ceaac1ec96ae7d3d39a",
+    "glyph_sha256": "33a81daae420700eec9ccbf9712f0947f5c7cb1208090a564225c59adace453f"
+  }
 }

@@ -25,5 +25,72 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.360Z"
+  },
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖只剩口左下角一小块"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折带的是左竖，中线向上收"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了口的右竖"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:14:01.122Z",
+    "revision": "7cb39bbbd9c33c1f33fbeb3e00a664c5c3e0294f8eef7340908f41c9839274d7",
+    "glyph_sha256": "0041317fb45e9b98e2a063e376809205916d47ed993964598df5dbf68919844b"
   }
 }

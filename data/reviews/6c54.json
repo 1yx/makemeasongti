@@ -15,5 +15,45 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.186Z"
+  },
+  "ai_prescreen": {
+    "verdict": "unsure",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "unsure",
+        "issue": "提的下端左侧多出一小段横向墨迹，看不清是笔头还是别笔残余（沌 的提同样有，可能是字体笔头）"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横折弯钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T02:51:38.386Z",
+    "revision": "0dda774bb07dd57735e2f40a562b679d2f9c59006413815a4dc160afc10cc69f",
+    "glyph_sha256": "204d7d5f23e8604e65b96d9a5ee2848e9845f869b3a2713fc5e6a38d52434bf5"
   }
 }

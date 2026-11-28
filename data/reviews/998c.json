@@ -6,5 +6,81 @@
   "decision": "needs_review",
   "reason": "人工审查需修复",
   "confirmed": true,
-  "updated_at": "2026-11-26T07:29:30.669Z"
+  "updated_at": "2026-11-26T07:29:30.669Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折槽位分到的是 冖 右侧的横，没有折"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖槽位分到的是 且 的左竖+顶横+右竖连成的 ⊓ 形"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:48:00.539Z",
+    "revision": "573271fd61d2d5a43bb9483e8c1acc93ffee7ce659087416431eb266fdd283e2",
+    "glyph_sha256": "0121995021dcc783d0870d7ff1926a13240709b9c8904240583c2a63a31622ef"
+  }
 }

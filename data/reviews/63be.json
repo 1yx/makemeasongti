@@ -17,5 +17,75 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.369Z"
+  },
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:21:41.930Z",
+    "revision": "ce982e280c6ba8c5cc9ddd4b960e5adbb7032ec725bee34ae7b01dbde1291542",
+    "glyph_sha256": "bc030ec6f5fd98ab3b9a44fc75864fd64dd4e77086a3fde46c737bf8cbef2de0",
+    "note": "扌、彖 的竖折、横折（竖段随字形左斜）、横、撇、弯钩、三平撇、捺都对；read.mjs 的尾部反向 88 是竖段左斜所致"
   }
 }

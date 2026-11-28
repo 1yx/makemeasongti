@@ -32,5 +32,91 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.426Z"
+  },
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇带进了厂的顶横，成 厂 形"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "unsure",
+        "issue": "横槽位分到的是内部横，厂 的顶横归属看不清"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:30:28.395Z",
+    "revision": "f37ff713797252874e6f04cba9a27e5bba07e57c230299b810973f233b8c7ba8",
+    "glyph_sha256": "855bd11668ad142d64e3da674d3adcad40d287b3520ab89beb483a058c4b0258"
   }
 }

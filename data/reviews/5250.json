@@ -29,5 +29,61 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.283Z"
+  },
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了横折钩横段的左半，成 L 形"
+      },
+      {
+        "stroke": 5,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩的横段只剩右半"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:01:26.282Z",
+    "revision": "f31ad406249e7e07087f6634f008055f230351bbd79b1c7850ec8dfa11c8d74f",
+    "glyph_sha256": "bc476ca3787650c37fd00acad670e93f4fbfa983c888221e07634bf9820c0c1f"
   }
 }

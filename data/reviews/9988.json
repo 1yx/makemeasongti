@@ -6,5 +6,77 @@
   "decision": "needs_review",
   "reason": "饣部验收通过",
   "confirmed": true,
-  "updated_at": "2026-11-27T12:35:34.410Z"
+  "updated_at": "2026-11-27T12:35:34.410Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进口的上、下横左段，成 ⊏"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩上横右段，没有竖"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到右竖和下横右段"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-11-28T02:46:37.033Z",
+    "revision": "b1122bce8f90bff29c85c0f63722c4368d1559032bc7f84ca89a13a132659809",
+    "glyph_sha256": "9a2c25d6856644cefbf1be19de679447e3d3a145e7eb9e1a4c39ef0fa5de3c17"
+  }
 }

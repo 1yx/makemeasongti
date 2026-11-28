@@ -6,5 +6,100 @@
   "decision": "needs_review",
   "reason": "第六笔横撇切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-27T12:41:12.606Z"
+  "updated_at": "2026-11-27T12:41:12.606Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺的区域带岔：中段多出一条向右上的分支"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-11-28T02:46:37.043Z",
+    "revision": "9ac3258340c9264850bfa039911ce34dcffd14da34260d8620248c2f50b4ad91",
+    "glyph_sha256": "ac33696961b6dcf377da6ecae5778c411404b55649be6e5ece398d6f65c432a3"
+  }
 }

@@ -17,5 +17,55 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.230Z"
+  },
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T02:55:48.416Z",
+    "revision": "2804e403a2b8cae86df1f478f1c124c61e61f46f4e878a3e73397df6bf2d5195",
+    "glyph_sha256": "fdd09b919a76596dc6886fab98d8fdb51755725e79b090c0fafb810bac4e2f45",
+    "note": "车的撇折、竖、两处交叉格；厄的撇、横折钩、竖折折钩都对"
   }
 }

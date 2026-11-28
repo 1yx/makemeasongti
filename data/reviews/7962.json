@@ -18,5 +18,60 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.312Z"
+  },
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:07:01.961Z",
+    "revision": "4d476c4f3b1084c9469601c5ef11c4c78650baf21b1329ab4cc95e20c9feaf1d",
+    "glyph_sha256": "71dae33e49865b3925f08637d2a5a5d5eea4fe6fb700b62bd9b5fa00f0578f5d",
+    "note": "礻、尔的撇、横撇、竖钩顶接横撇折尖、撇捺都对"
   }
 }

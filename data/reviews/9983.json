@@ -6,5 +6,73 @@
   "decision": "needs_review",
   "reason": "用户确认：左侧饣部验收通过，右侧部件不正确。",
   "confirmed": true,
-  "updated_at": "2026-11-26T09:21:15.553Z"
+  "updated_at": "2026-11-26T09:21:15.553Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进口的上、下横左段，成 ⊏"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩右竖"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "古横只剩右段"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇的根带进了古横左段，成 L 形"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:14:01.120Z",
+    "revision": "93926eae3c25af68290a63607e4b947615631650255835c3422c875fed23c292",
+    "glyph_sha256": "f4579abcb86219e2605329b543486a36b42c538472a3e11babf85307f7aedcca"
+  }
 }

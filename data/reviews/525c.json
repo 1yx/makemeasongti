@@ -15,5 +15,66 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.343Z"
+  },
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇带进了夕横撇的横段，区域成方块"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇的横段只剩右端一小截"
+      },
+      {
+        "stroke": 6,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:14:01.114Z",
+    "revision": "74bf2fa0684c9676a866def2b4115568d217ac5fda723e1a98e0f699532f5360",
+    "glyph_sha256": "bebcf94e92f5dd517f88f93ae0c882286d47446337c398c5a3fe383e25f756a6"
   }
 }

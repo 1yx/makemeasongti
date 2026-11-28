@@ -17,5 +17,45 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.179Z"
+  },
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横折弯钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T02:51:38.383Z",
+    "revision": "d0c2a3c3515f8ce75f493e36c01934826bcdee26dfc7e2a144dbd33cff7c22d4",
+    "glyph_sha256": "00253928151cd5f5d381ad4ec51a9bd1865bf318b36bc1aef24b31c4f1367a56",
+    "note": "土的交叉格、乞的撇尾接横右端、横、横折弯钩折尖都对"
   }
 }

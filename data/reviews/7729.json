@@ -26,5 +26,65 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.326Z"
+  },
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:07:01.967Z",
+    "revision": "7d58886873884ab96b505e6a9fc66b8f45b0fa5efa0733541e73a1ff19a41801",
+    "glyph_sha256": "56564a65c29571cfab8fb56911beed89254c45ad5d7aaea4cc4dac1c2ac17eae",
+    "note": "目、玄 的点、横、两处撇折（顶接横中、折端接下一撇）、点都对"
   }
 }

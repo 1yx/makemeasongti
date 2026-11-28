@@ -23,5 +23,50 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.470Z"
+  },
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖折折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:44:03.241Z",
+    "revision": "add3ba890039a04c42d46b3f7516c9887e4b89012815e7c934eab0cb8ed8031e",
+    "glyph_sha256": "80a61b19ba89dcbb2227a5e6422c51f54a81a91e543fd7de37fa727170d408e1",
+    "note": "木 的横×竖交叉格、竖×撇；辶 的点、横折、竖折折钩×横折折撇 都对"
   }
 }

@@ -6,5 +6,85 @@
   "decision": "needs_review",
   "reason": "日部切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-27T12:39:20.439Z"
+  "updated_at": "2026-11-27T12:39:20.439Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖折",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T02:46:37.039Z",
+    "revision": "3bf169d76043b6b4e377326b8b4d406f555b86a7aecd0e138a9dd3d607eb71be",
+    "glyph_sha256": "a2a3215f2a1d74980dee6ede5ad7191c4e9f9a5f490bebc3dc66b841af8027e0",
+    "note": "日、撇根接日底、横折钩、撇捺、竖折都对"
+  }
 }

@@ -6,5 +6,62 @@
   "decision": "needs_review",
   "reason": "五六七笔 切分桥不对，八九笔切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-27T12:29:00.560Z"
+  "updated_at": "2026-11-27T12:29:00.560Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "中横只剩左段，右段成了 6横"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩右段（5 的另一半）"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "竖撇带进了第三横，成 T 形"
+      },
+      {
+        "stroke": 8,
+        "name": "横撇弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-11-28T02:46:37.023Z",
+    "revision": "58367239bbc7475df6cc165b1653a7b0c6393c605019b0c49f732e5c00156def",
+    "glyph_sha256": "8d42b8d48f913f106cc496634efeec4a1753ab8049d21eea8d4072e66bd902d7"
+  }
 }

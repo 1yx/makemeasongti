@@ -6,5 +6,80 @@
   "decision": "needs_review",
   "reason": "用户确认：左侧饣部验收通过，右侧部件不正确。",
   "confirmed": true,
-  "updated_at": "2026-11-26T09:21:16.061Z"
+  "updated_at": "2026-11-26T09:21:16.061Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:21:41.943Z",
+    "revision": "00cd7f9b9e27b04bffcd95488b717ec78e2a9a618a7b90c6953793e6be09a3e5",
+    "glyph_sha256": "34a9320823a747ccec6dee884a3f3d6cde90c1a482db02e5817509649f77eea9",
+    "note": "饣、羞 的点撇、三横×撇交叉格、横折、竖、两横、底横都对"
+  }
 }

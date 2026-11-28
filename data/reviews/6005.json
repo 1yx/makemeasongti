@@ -15,5 +15,50 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.217Z"
+  },
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T02:51:38.392Z",
+    "revision": "b06ba3c9a496cb5d5edd7775e2f9c18af4255454d7417e85bfe250621d3738e0",
+    "glyph_sha256": "8cf243264cff72b08d4e75eb2a402f45052ab6d7f70cc961cb330877f212f531",
+    "note": "忄、长的平撇尾接竖提右缘、横×竖提交叉格、竖提、捺起于横下都对"
   }
 }

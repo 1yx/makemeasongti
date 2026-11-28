@@ -17,5 +17,45 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.178Z"
+  },
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖折折钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T02:51:38.383Z",
+    "revision": "eff6d7f216bd1d81082443aa7c458385421fde016277fd91be6a3d38a63ec30f",
+    "glyph_sha256": "6181df39fa400ba546c3910fbc9a63f646569030a7f6a1a27b6f4601b545854c",
+    "note": "土的交叉格与提、亏的两横与竖折折钩两处折都对"
   }
 }

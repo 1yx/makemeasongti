@@ -6,5 +6,115 @@
   "decision": "needs_review",
   "reason": "第16笔横撇，中线不对。",
   "confirmed": true,
-  "updated_at": "2026-11-27T15:59:19.466Z"
+  "updated_at": "2026-11-27T15:59:19.466Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 19,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 20,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T02:51:38.378Z",
+    "revision": "2254c6ffabd7104ac8086912b9e78fc8fe77de346f530980c94824d6474867ad",
+    "glyph_sha256": "0a8282006e7438584be913e13dfc432c719780ee82daf5d269b8f4ddbc013910",
+    "note": "米的交叉矩形、撇根、捺根；舛 的横撇中线（新规则）左端起笔到右端再折回；ユ 的两处交叉格都对"
+  }
 }

@@ -23,5 +23,45 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.467Z"
+  },
+  "ai_prescreen": {
+    "verdict": "unsure",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "提",
+        "verdict": "unsure",
+        "issue": "提的左侧中段多出一根细刺（区域带岔），是不是字里的墨看不清"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:44:03.239Z",
+    "revision": "db271e3fcf46109060a66064b9bf122ec76ed1c92621c9515e664d0a5dc7d755",
+    "glyph_sha256": "94d1c065128f33b10129ef66733760d7f854c9aa7ef189a00d05497d0331aefe"
   }
 }

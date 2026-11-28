@@ -6,5 +6,70 @@
   "decision": "needs_review",
   "reason": "用户确认：左侧饣部验收通过，右侧部件不正确。",
   "confirmed": true,
-  "updated_at": "2026-11-26T09:21:15.809Z"
+  "updated_at": "2026-11-26T09:21:15.809Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:14:01.121Z",
+    "revision": "b37011ecd1f8abb5239d5ec124633114426be018cb0a1890974ddeb89221423a",
+    "glyph_sha256": "bfff16d068ba8ad4b0cd6f2de009199c569d161f02f5319737b17f93834dd5af",
+    "note": "饣、囗 的竖、横折、两横×竖交叉格；豕 的横、竖提、平撇、竖弯钩都对"
+  }
 }

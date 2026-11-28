@@ -6,5 +6,71 @@
   "decision": "needs_review",
   "reason": "第一笔 第二笔的切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-27T10:42:42.957Z"
+  "updated_at": "2026-11-27T10:42:42.957Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "撇槽位分到的是向右下的捺"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺槽位分到的是向左下的撇（4/5 互换）"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-11-28T02:46:37.031Z",
+    "revision": "95582fd1de772d0fc40415ba6adf47e813ad51a03096bb0badc0b5fe03a8e95a",
+    "glyph_sha256": "2dac5641acee47175bcd7d4d2a662b2413f115f8eb4213d4ceaba9bac00ddb75"
+  }
 }

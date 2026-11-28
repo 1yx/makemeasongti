@@ -6,5 +6,80 @@
   "decision": "needs_review",
   "reason": "第四笔和第七笔之间的切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-27T12:37:31.873Z"
+  "updated_at": "2026-11-27T12:37:31.873Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T02:46:37.038Z",
+    "revision": "afc440cd0ce46fc2857ec29d22a4555b42cf058ee800c5d12d6a55309d77b270",
+    "glyph_sha256": "a15089de154bb4a4a40d702be965cb26cc8015b176cb5b8fc5b903db34715108",
+    "note": "竖提的长提、横折钩、撇、田的交叉格都对"
+  }
 }

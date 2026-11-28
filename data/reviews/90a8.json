@@ -30,5 +30,45 @@
     "blocking": [],
     "missing_evidence": [],
     "applied_at": "2026-11-24T18:03:19.464Z"
+  },
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T03:44:03.238Z",
+    "revision": "1a03f503fa5634f6cb36b7a98602bf97ba05b170707b2e548d2cef04e718018d",
+    "glyph_sha256": "d9b48652c2952c75b72cdaaf4ee6867464942272af887f23781f8ee9da200731",
+    "note": "屯 的横×竖弯钩、竖折×竖弯钩交叉格；阝 都对"
   }
 }
