@@ -10,7 +10,11 @@ type Route = {name: string; params: URLSearchParams};
 function parseHash(): Route {
   const [path, query] = location.hash.slice(2).split('?');
   const name = path || 'review';
-  return {name, params: new URLSearchParams(location.hash ? query : location.search)};
+  const params = new URLSearchParams(location.hash ? query : location.search);
+  // charList 只按顺序排列字，不带分隔符；URLSearchParams 会把字间的“+”解码成空格，读取时一并去掉，回写 URL 时也就不再出现。
+  const charList = params.get('charList');
+  if (charList !== null) params.set('charList', charList.replace(/[\s+]/g, ''));
+  return {name, params};
 }
 
 const tabs = [
@@ -21,11 +25,13 @@ const tabs = [
 
 export default function App() {
   const [route, setRoute] = useState(parseHash());
-  const lastReview = useRef('#/review');
+  // 各页签记住最近一次带参数的 URL，切回时恢复；审查页与描字页共用。
+  const lastHash = useRef<Record<string, string>>({});
   useEffect(() => {
     const onChange = (event: HashChangeEvent) => {
       const previous = new URL(event.oldURL);
-      if (previous.hash.startsWith('#/review?')) lastReview.current = previous.hash;
+      const name = previous.hash.slice(2).split('?')[0] || 'review';
+      if (previous.hash.includes('?')) lastHash.current[name] = previous.hash;
       setRoute(parseHash());
     };
     window.addEventListener('hashchange', onChange);
@@ -37,14 +43,14 @@ export default function App() {
   return <>
     <nav className="tabs">
       {tabs.map(t => (
-        <a key={t.name} href={t.name === 'review' && route.name !== 'review' ? lastReview.current : `#/${t.name}`}
+        <a key={t.name} href={route.name !== t.name ? lastHash.current[t.name] || `#/${t.name}` : `#/${t.name}`}
            className={route.name === t.name ? 'active' : ''}>{t.label}</a>
       ))}
       <span style={{marginLeft: 'auto', alignSelf: 'center', color: '#888', fontSize: 14}}>
         makemeasongti
       </span>
     </nav>
-    {route.name === 'trace' ? <TracePage initialChar={route.params.get('char') || undefined}/> :
+    {route.name === 'trace' ? <TracePage key={route.params.toString()} initialChar={route.params.get('char') || undefined} initialParams={route.params}/> :
      route.name === 'manual' ? <ManualPage initialChar={route.params.get('char') || undefined}/> :
      route.name==='review' && route.params.get('operator')==='⿰' && !route.params.has('component') && !route.params.has('charList') &&
        (!route.params.has('char') || sample.some(([ch])=>ch===route.params.get('char'))) ?

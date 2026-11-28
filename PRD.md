@@ -82,7 +82,7 @@ hanzi-chai 部件树、引用及 order
 
 ## 2. 人工修桥、描字与审查工具
 
-本地使用，不部署公网。2026-11-16 起合并为 React 统一应用：`node app/server/index.mjs` 单端口 `localhost:4410`，页内三个标签——自动生成与审查（修桥编辑器内嵌在审查页下方，无独立页面）、描字（iPad + Apple Pencil）、逐笔轮廓修复。开发时可从 Vite 的 `localhost:5173` 访问，由 Vite 代理 API 到 `4410`。
+本地使用，不部署公网。2026-11-16 起合并为 React 统一应用：`node app/server/index.mjs` 单端口 `localhost:4410`，页内三个标签——自动生成与审查（修桥编辑器内嵌在审查页下方，无独立页面）、描字（iPad + Apple Pencil）、逐笔轮廓修复。开发时可从 Vite 的 `localhost:5177` 访问（同时监听局域网，iPad 可用电脑局域网 IP 打开），由 Vite 代理 API 到 `4410`。
 
 ### 2.1 当前修桥页
 

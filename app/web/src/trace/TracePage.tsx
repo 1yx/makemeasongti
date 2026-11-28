@@ -1,14 +1,18 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {api, colors, esc, medianPath, revealMask} from '../shared';
 
 interface QueueRow {char: string; tier: number; count: number; missing: boolean; status: 'new' | 'draft' | 'reviewed'}
-interface Sample {char: string; count: number; sequence: string; outline: string; medians: number[][][]; record: any}
+interface Sample {char: string; count: number; sequence: string; outline: string; medians: number[][][]; candidate_medians?: number[][][]; record: any}
 
 // 描字页（iPad + Apple Pencil 优先）：在文津底字上逐笔描写中线，
 // 生成逐笔轮廓并本地检查；草稿保存到 data/manual/{字}.json。
-export default function TracePage({initialChar}: {initialChar?: string}) {
+export default function TracePage({initialChar, initialParams}: {initialChar?: string; initialParams: URLSearchParams}) {
+  // URL 参数与审查页一致：char 为当前字，charList 为待做字集合（按给出顺序排列），filter 为队列筛选。
+  const charList = initialParams.get('charList') || '';
+  const chars = useMemo(() => [...new Set([...charList])], [charList]);
+  const defaultFilter = chars.length ? 'all' : 'missing';
   const [queue, setQueue] = useState<QueueRow[]>([]);
-  const [filter, setFilter] = useState('missing');
+  const [filter, setFilter] = useState(() => initialParams.get('filter') || defaultFilter);
   const [current, setCurrent] = useState<string | null>(initialChar || null);
   const [sample, setSample] = useState<Sample | null>(null);
   const [medians, setMedians] = useState<number[][][]>([]);
@@ -26,7 +30,14 @@ export default function TracePage({initialChar}: {initialChar?: string}) {
   const saveChain = useRef(Promise.resolve());
   const saveTimer = useRef<any>(null);
 
-  const filtered = queue.filter(row => {
+  // 清单模式只列清单内的字并按清单顺序排列；不在字库队列里的字不列出，但仍可由 char 直达。
+  const restrict = useCallback((rows: QueueRow[]) => {
+    if (!chars.length) return rows;
+    const byChar = new Map(rows.map(r => [r.char, r]));
+    return chars.map(char => byChar.get(char)).filter((r): r is QueueRow => !!r);
+  }, [chars]);
+  const listed = useMemo(() => restrict(queue), [restrict, queue]);
+  const filtered = listed.filter(row => {
     switch (filter) {
       case 'missing': return row.missing && row.status !== 'reviewed';
       case 'draft': return row.status === 'draft';
@@ -45,22 +56,34 @@ export default function TracePage({initialChar}: {initialChar?: string}) {
   const load = useCallback(async (char: string | null) => {
     if (!char) { setStatus('当前队列已完成，可切换其他队列'); return; }
     const data = await api<Sample>('/api/trace/glyph?char=' + encodeURIComponent(char));
+    // 预填顺序：已保存草稿 → 自动候选中线（同字体坐标，含人工修正）→ makemeahanzi 参考中线 → 留空手描。
+    const filled = data.record?.medians ?? (data.candidate_medians?.length ? data.candidate_medians : data.medians);
     setSample(data); setCurrent(char);
-    setMedians(structuredClone(data.record?.medians ?? data.medians));
+    setMedians(structuredClone(filled));
     setGlyph(data.record?.strokes?.length ? {strokes: data.record.strokes, medians: data.record.medians} : null);
     setMetrics(data.record?.metrics || null);
     setReviewed(data.record?.status === 'reviewed');
     setNote(data.record?.note || '');
     setPathsText(data.record?.strokes?.length ? JSON.stringify(data.record.strokes) : '');
     setHistory([]); setProgress(1);
-    setStatus(`${char} 已加载${data.record ? '，草稿已恢复' : ''}`);
+    const source = data.record ? '草稿已恢复' : !filled.length ? '' : data.candidate_medians?.length ? '已填入自动候选中线' : '已填入参考中线';
+    setStatus(`${char} 已加载${source ? '，' + source : ''}`);
   }, []);
 
   useEffect(() => {(async () => {
-    const rows = await refreshQueue();
-    const first = initialChar || rows.find(r => r.missing && r.status !== 'reviewed')?.char || rows[0]?.char;
+    const rows = restrict(await refreshQueue());
+    // 清单模式从清单第一个字开始；默认队列跳到第一个缺中线且未审阅的字。
+    const first = initialChar || (chars.length ? rows[0] : rows.find(r => r.missing && r.status !== 'reviewed') || rows[0])?.char;
     if (first) await load(first);
   })();}, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (current) params.set('char', current);
+    if (charList) params.set('charList', charList);
+    if (filter !== defaultFilter) params.set('filter', filter);
+    window.history.replaceState(null, '', '#/trace?' + params);
+  }, [current, charList, filter, defaultFilter]);
 
   const payload = () => sample && {
     char: sample.char, medians, strokes: glyph?.strokes || [], metrics,

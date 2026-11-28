@@ -14,7 +14,10 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5173,
+    // 监听全部网卡：iPad 走局域网 IP 访问；端口固定，避免被占用时静默漂移。
+    host: true,
+    port: 5177,
+    strictPort: true,
     proxy: {
       // 保留浏览器请求的 Host，供后端与 Origin 核对。
       '/api': {target: 'http://127.0.0.1:4410', changeOrigin: false},

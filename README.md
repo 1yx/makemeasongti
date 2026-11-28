@@ -26,7 +26,7 @@ node scripts/production/prewarm.mjs          # 预提取全部轮廓（约 3 秒
 # 2. 启动后端（默认 4410，源码变动自动重启）
 node --watch app/server/index.mjs
 # 另开终端，在项目根目录启动 Vite 前端
-pnpm --dir app/web dev                     # http://localhost:5173
+pnpm --dir app/web dev                     # http://localhost:5177（同时监听局域网）
 
 # 3. 无头批量驱动（生成→浏览器几何检查→安全补齐→自动验收）
 node scripts/production/drive.mjs --gsc
@@ -37,7 +37,7 @@ node scripts/build/assemble.mjs             # build/ + coverage.json
 node scripts/build/validate.mjs             # build/validation.json
 ```
 
-开发时打开 `http://localhost:5173`，Vite 会把 API 请求代理到 `4410`。只需运行已构建的页面时，执行 `node app/server/index.mjs` 并打开 `http://localhost:4410`。该地址也提供审查、描字和逐笔轮廓修复功能。iPad 可在同一网络访问电脑的局域网 IP 和 `4410` 端口。
+开发时打开 `http://localhost:5177`，Vite 会把 API 请求代理到 `4410`；启动时会多打一行 `Network: http://<局域网 IP>:5177/`，iPad 在同一网络直接开该地址即可（带热更新）。只需运行已构建的页面时，执行 `node app/server/index.mjs` 并打开 `http://localhost:4410`。该地址也提供审查、描字和逐笔轮廓修复功能，iPad 同样可用局域网 IP 加 `4410` 端口访问。
 
 ## 质量规则
 
