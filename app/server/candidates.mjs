@@ -300,9 +300,12 @@ export function createCandidates(ctx, {generate, canApprove}) {
     for (const key of ['empty_strokes', 'fragmented_strokes']) if (!Array.isArray(metrics[key]) || metrics[key].some(i => !Number.isInteger(i) || i < 1 || i > n)) throw Error('笔画检查无效');
     for (const [i, s] of metrics.strokes.entries()) {
       for (const k of ['area_px', 'components_4', 'median_points_outside', 'median_points']) if (!Number.isInteger(s[k]) || s[k] < 0 || s[k] > 1024 * 1024) throw Error('逐笔指标无效');
+      // small_components 由 measure 给出；旧脚本手写的指标可缺省（按 0 计）。
+      if (s.small_components !== undefined && (!Number.isInteger(s.small_components) || s.small_components < 0 || s.small_components > s.components_4)) throw Error('逐笔指标无效');
       if (s.stroke !== i + 1 || s.median_points !== (candidate.glyph.medians[i]?.length || 0) || s.median_points_outside > s.median_points) throw Error('指标与候选笔画不一致');
     }
-    if (JSON.stringify(metrics.empty_strokes) !== JSON.stringify(metrics.strokes.filter(s => s.area_px === 0).map(s => s.stroke)) || JSON.stringify(metrics.fragmented_strokes) !== JSON.stringify(metrics.strokes.filter(s => s.components_4 > 1).map(s => s.stroke))) throw Error('碎片或空笔画指标不一致');
+    // 碎片口径与审查页 geometry.js 一致：单笔须有两个及以上面积 ≥20 px 的连通分量，噪声岛（small_components）不计。
+    if (JSON.stringify(metrics.empty_strokes) !== JSON.stringify(metrics.strokes.filter(s => s.area_px === 0).map(s => s.stroke)) || JSON.stringify(metrics.fragmented_strokes) !== JSON.stringify(metrics.strokes.filter(s => s.components_4 - (s.small_components ?? 0) > 1).map(s => s.stroke))) throw Error('碎片或空笔画指标不一致');
     const reasons = [];
     if (metrics.missing_px > 3 || metrics.overflow_px > 3) reasons.push('composite_difference');
     if (metrics.empty_strokes.length) reasons.push('empty_strokes');

@@ -13,8 +13,8 @@ const node=process.execPath;
 const GROUPS=[
  {id:'templates',summary:'部件模板、双向迁移与生产模板审计',needs:['vendor/wenjin/ttf 与 hanzi-chai 快照（prepare.mjs 已建目录）','Playwright Chromium（measure-transfer 的浏览器迁移）','data/reviews、data/reviewed 中的人工确认来源'],
   runs:[['pnpm','run','test:templates']]},
- {id:'geometry',summary:'1024 栅格边缘修正：缺失／溢出、碎片、空笔、中线越界',needs:['Playwright Chromium','data/auto 候选及 data/bridges 草稿、data/font-inputs 轮廓'],
-  runs:[...'趴次玖默黻玫'].map(char=>[node,'scripts/production/check-boundary-repair.mjs',char])},
+ {id:'geometry',summary:'1024 栅格边缘修正：缺失／溢出、碎片（噪声岛不计）、空笔、中线越界；栅格门禁口径回归（82／34／166 冻结样本）',needs:['Playwright Chromium','data/auto 候选及 data/bridges 草稿、data/font-inputs 轮廓'],
+  runs:[[node,'--test','app/test/raster-geometry-gates.test.mjs'],...'趴次玖默黻玫'].map(char=>[node,'scripts/production/check-boundary-repair.mjs',char])},
  {id:'playback',summary:'折角揭示时序与揭示单调性（礼、冯、列、次、龄）',needs:['Playwright Chromium','app/web/node_modules 中的 typescript','data/auto 候选'],
   runs:[[node,'scripts/production/check-stroke-reveal.mjs']]},
  {id:'acceptance',summary:'自动验收标定：27 个已确认版本放行、32 个退回版本拦下，含交叉归属回归',needs:['Playwright Chromium','Git 历史（d48c31b9 的退回产物）','data/auto、data/font-inputs、vendor/makemeahanzi-medians'],

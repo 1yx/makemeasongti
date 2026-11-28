@@ -111,6 +111,8 @@ function uncoveredByMedians(original,medians,size){
   for(let i=0;i<original.length;i++)if(original[i]&&pixels[4*i+3]<128)uncovered++;
   return uncovered;
 }
+// 连通分量面积小于此像素数（按 1024 栅格计）视为栅格噪声，不计入碎片：针尖、锥形末端切成 1–2 px 的岛不是真断开。
+const SMALL_FRAGMENT_PX=20;
 function measure(paths, original, medians, size) {
   const union=rasterize(paths,size); let missing=0, overflow=0, ink=0;
   for(let i=0;i<union.length;i++) { ink+=original[i]; missing+=original[i]&&!union[i]?1:0; overflow+=union[i]&&!original[i]?1:0; }
@@ -135,12 +137,12 @@ function measure(paths, original, medians, size) {
       return px<0 || py<0 || px>=size || py>=size || !mask[py*size+px];
     }).length;
     return {stroke:s+1, area_px:areas.reduce((a,b)=>a+b,0), components_4:areas.length,
-      small_components:areas.filter(a=>a*(1024/size)**2<20).length,
+      small_components:areas.filter(a=>a*(1024/size)**2<SMALL_FRAGMENT_PX).length,
       median_points_outside:outside, median_points:median.length};
   });
   return {median_uncovered_px:uncoveredByMedians(original,medians,size),ink_px:ink, missing_px:missing, overflow_px:overflow, missing_ratio:missing/(ink||1), overflow_ratio:overflow/(ink||1),
     empty_strokes:strokes.filter(s=>s.area_px===0).map(s=>s.stroke),
-    fragmented_strokes:strokes.filter(s=>s.components_4>1).map(s=>s.stroke), strokes};
+    fragmented_strokes:strokes.filter(s=>s.components_4-s.small_components>1).map(s=>s.stroke), strokes};
 }
 function smallFragments(mask) {
   const seen=new Uint8Array(mask.length),queue=new Int32Array(mask.length),small=[];
@@ -421,6 +423,13 @@ function selfCheck() {
   assert(extra.overflow_px>0,'Overflow detector');
   const split=assign(Uint8Array.from([1,1,1,1]),[[[0,644],[0,-124]],[[1024,644],[1024,-124]]],2);
   assert(split.labels[0]===0&&split.labels[1]===1,'Nearest stroke assignment');
+  // 噪声岛不计碎片（1024 栅格）：≥20 px 的主体旁一个 1 px 岛不算碎片；两个各 ≥20 px 的分离矩形才算。
+  const body='M100 100 L130 100 L130 130 L100 130 Z';
+  const withIsland=body+' M200 200 L201 200 L201 201 L200 201 Z', inTwo=body+' M400 400 L420 400 L420 420 L400 420 Z';
+  const noise=measure([withIsland],rasterize([withIsland],1024),[[[115,115]]],1024);
+  assert(noise.strokes[0].components_4===2 && noise.strokes[0].small_components===1 && noise.fragmented_strokes.length===0,'Noise island is not a fragment');
+  const pieces=measure([inTwo],rasterize([inTwo],1024),[[[115,115]]],1024);
+  assert(pieces.strokes[0].components_4===2 && pieces.strokes[0].small_components===0 && pieces.fragmented_strokes.length===1,'Two sizeable pieces are a fragment');
   return 'passed';
 }
 function svgPath(path,color,extra='') { return `<path d="${path}" fill="${color}" fill-rule="evenodd" ${extra}/>`; }

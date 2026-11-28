@@ -34,6 +34,7 @@ import {recoverFoldMedian} from './fold-median.mjs';
 import {acuteFoldMedian,foldApproachDefect} from './acute-fold-median.mjs';
 import {applyFallingHook} from './falling-hook-template.mjs';
 import {applyPixelPatches} from '../../../scripts/technical-validation/pixel-patches.mjs';
+import {strokeCoverage, pullMedianByCoverage, MEDIAN_PIXEL_COVERAGE} from './median-coverage.mjs';
 
 function refineTemplates(input,bridges,entry,result,guide){
  const junction=applyThreeWayCrossing(input,bridges,entry,guide);
@@ -941,33 +942,30 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  // 中线采样点落在区域外（捺脚、撇折拐角等处，经 系 灾 的 1 点越界）时，沿中线向内收进本笔轮廓并再多收 5px，
  // 使栅格化后边缘像素也在填充内；只动真正出区的点，区域内的中线不变（已验收字的中线不受影响）。
  glyph={...glyph,medians:glyph.medians.map((line,slot)=>templateMedian(slot)??line)};
+ // 中线采样点按像素覆盖收点（与审查页栅格「像素覆盖 ≥50% 才算填充」同口径，阈值见 MEDIAN_PIXEL_COVERAGE）：
+ // 之前按多边形偶奇判定「严格出区」才收，贴边 0.25 单位但所在像素只覆盖 43% 的点（焚 第 12 笔）会漏到审查端。
+ const manualEndpoints=new Set((draft?.median_endpoints??[]).map(p=>p.stroke)),pulled=[];
  try{
   const polygonsOf=path=>tool.svg.convertSVGPathToPaths(path).map(p=>tool.svg.getPolygonApproximation(p,4));
   const outside=(polys,pt)=>polys.filter(poly=>tool.svg.polygonContainsPoint(poly,pt)).length%2!==1;
   const medians=glyph.medians.map((line,i)=>{
    if(!line||!glyph.strokes[i])return line;
-   const polys=polygonsOf(glyph.strokes[i]);
-   // 出区或离边界不足 3px 的采样点都要收：收点目标按 3px 边距判定，再向内多收 4px。
+   let coverage,polys;
+   // 上游解析不支持的路径（含三次曲线）不收，维持原中线。
+   try{coverage=strokeCoverage(glyph.strokes[i]);polys=polygonsOf(glyph.strokes[i]);}catch{return line;}
+   // 收点目标按 3px 边距判定，再向内多收 4px。
    const settled=q=>!outside(polys,q)&&[[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,2],[2,-2],[-2,-2]].every(d=>!outside(polys,[q[0]+d[0],q[1]+d[1]]));
-   // 笔端两点本来就贴着轮廓，不动；只收中间出区或贴边的采样点。
-   // 只收真正出区的中间采样点；贴边但未出区的点不动（已验收字的中线保持不变）。
-   // 语义恢复路径下，贴边不足 1.5px 的中间采样点也收（撇折拐角栅格化后常落在填充外）；默认与草稿路径不动已验收字的中线。
+   // 语义恢复路径下，贴边不足 1.5px 的中间采样点也收（撇折拐角栅格化后常落在填充外）。
    const margin=input.semantic_recovery?1.5:0;
-   const interior=pt=>outside(polys,pt)||margin>0&&[[margin,0],[-margin,0],[0,margin],[0,-margin]].some(d=>outside(polys,[pt[0]+d[0],pt[1]+d[1]]));
-   if(!line.some((pt,k)=>k>0&&k<line.length-1&&interior(pt)))return line;
-   return line.map((pt,k)=>{
-    if(k===0||k===line.length-1||!interior(pt))return pt;
-    // 以线上离它最近、离边界够远的采样点为锚点，沿连线收进区域。
-    const anchor=line.map((a,j)=>({a,d:Math.abs(j-k)})).filter(x=>settled(x.a)).sort((x,y)=>x.d-y.d)[0]?.a;
-    if(!anchor)return pt;
-    let lo=0,hi=1;
-    for(let t=0;t<14;t++){const mid=(lo+hi)/2;if(settled([anchor[0]+(pt[0]-anchor[0])*mid,anchor[1]+(pt[1]-anchor[1])*mid]))lo=mid;else hi=mid;}
-    const span=Math.hypot(pt[0]-anchor[0],pt[1]-anchor[1])||1,pull=Math.max(0,lo-4/span);
-    return [anchor[0]+(pt[0]-anchor[0])*pull,anchor[1]+(pt[1]-anchor[1])*pull];
-   });
+   const pulledLine=pullMedianByCoverage(line,coverage,settled,{manualEndpoint:manualEndpoints.has(i),
+    extraInterior:pt=>outside(polys,pt)||margin>0&&[[margin,0],[-margin,0],[0,margin],[0,-margin]].some(d=>outside(polys,[pt[0]+d[0],pt[1]+d[1]]))});
+   if(!pulledLine)return line;
+   pulled.push(i+1);
+   return pulledLine.line;
   });
   glyph={...glyph,medians};
  }catch{}
+ if(pulled.length)result.log.push({cls:'info',message:`中线按像素覆盖收点（阈值 ${MEDIAN_PIXEL_COVERAGE}，端点 ≤4 单位）：第 ${pulled.join('、')} 笔`});
  // 草稿里的整笔中线覆盖（修桥区无法逐点拖动拐角时用）：采样点须全部落在本笔轮廓内才采用。
  // 草稿里的整笔中线覆盖（修桥区无法逐点拖动拐角时用）：采样点须全部落在该笔区域原始轮廓内才采用。
  for(const [stroke,line] of Object.entries(draft?.median_overrides??{})){
