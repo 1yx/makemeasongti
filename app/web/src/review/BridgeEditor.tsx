@@ -35,6 +35,8 @@ export default function BridgeEditor({char, onSaved}: Props) {
   const [zoom, setZoom] = useState(1);
   const [dragged, setDragged] = useState<number | null>(null);
   const [dragArmed, setDragArmed] = useState<number | null>(null);
+  // 录制笔顺：null 为未录制；数组为已点选的区域下标，按点击先后即笔顺。
+  const [recording, setRecording] = useState<number[] | null>(null);
   const handlePressed = useRef(false);
   const inkAnchor = useRef(0);
   const frameRef = useRef(0);
@@ -42,7 +44,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
   const load = useCallback(async () => {
     const id = 'production-' + char.codePointAt(0).toString(16);
     const next = await api<BridgeState>('/api/state?id=' + id);
-    setState(next); setSelected(new Set()); setEndpoint(null); setHistory([]); setProgress(1);
+    setState(next); setSelected(new Set()); setEndpoint(null); setHistory([]); setProgress(1); setRecording(null);
     setStatus(`${next.char}：提取 ${next.raw.length} 笔 / 规范 ${next.expected_count} 笔 · ${next.bridges.length} 条桥`);
   }, [char]);
 
@@ -71,7 +73,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
     if (changes.action === 'add_bridge' && next.bridges.length > before.bridges.length + 1)
       setStatus('已加入新桥，并补齐交叉处的配对桥');
     setHistory(h => [...h.slice(-49), before]);
-    setState(next); setEndpoint(null); setSelected(new Set()); setProgress(1);
+    setState(next); setEndpoint(null); setSelected(new Set()); setProgress(1); setRecording(null);
     return next;
   };
 
@@ -88,6 +90,16 @@ export default function BridgeEditor({char, onSaved}: Props) {
     return next;
   });
 
+  const clickStroke = (region: number) => {
+    if (recording === null) { toggle(region); return; }
+    if (recording.includes(region)) { setStatus(`区域 ${region + 1} 已录为第 ${recording.indexOf(region) + 1} 笔`); return; }
+    const next = [...recording, region];
+    if (next.length < state!.order.length) { setRecording(next); return; }
+    setRecording(null);
+    if (next.every((r, k) => r === state!.order[k])) { setStatus('录制的顺序与当前笔顺相同'); return; }
+    task(async () => { await edit({action: 'reorder', order: next}); setStatus(`已按录制顺序保存笔顺（${next.length} 笔）`); });
+  };
+
   const moveStroke = (from: number, to: number) => {
     if (from === to || to < 0 || !state || to >= state.order.length) return;
     task(async () => {
@@ -99,6 +111,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
 
   const activate = (target: HTMLElement, event?: React.MouseEvent) => {
     if (busy || !state) return;
+    if (recording !== null) { setStatus('录制笔顺中：请在「笔画区域与笔顺」里点选笔画，或点「放弃录制」'); return; }
     const pointEl = target.closest('[data-point]') as HTMLElement | null;
     let p = pointEl?.dataset.point?.split(',').map(Number) ?? null;
     // Endpoints can overlap visually. Resolve a pointer hit by its distance
@@ -172,7 +185,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
     const previous = history_.at(-1)!;
     const next = await api<BridgeState>('/api/edit', {...previous, action: 'undo'});
     setHistory(h => h.slice(0, -1));
-    setState(next); setSelected(new Set()); setEndpoint(null);
+    setState(next); setSelected(new Set()); setEndpoint(null); setRecording(null);
   });
 
   const resetAuto = () => task(async () => {
@@ -206,11 +219,15 @@ export default function BridgeEditor({char, onSaved}: Props) {
       const partial = p < 1 && position < n + 1 && m;
       const points = m && state.reversed[i] ? [...m].reverse() : m;
       const maskId = ink ? 'ink-reveal' : 'stroke-reveal';
+      // 录制笔顺时：已录的笔画变暗、描边并标上序号，未录的保持原色等待点选。
+      const recorded = interactive && recording !== null ? recording.indexOf(i) : -1;
       const attrs = ink ? '' : interactive
-        ? ` data-stroke="${i}" opacity="${selected.size && !selected.has(i) ? 0.35 : 1}" stroke="${selected.has(i) ? '#111' : 'none'}" stroke-width="4"`
+        ? ` data-stroke="${i}" opacity="${recording !== null ? (recorded >= 0 ? 0.45 : 1) : selected.size && !selected.has(i) ? 0.35 : 1}" stroke="${recorded >= 0 || selected.has(i) ? '#111' : 'none'}" stroke-width="4"`
         : '';
       body += partial && points ? `<defs>${revealMask(points, position - n, maskId)}</defs>` : '';
       body += `<path d="${esc(d)}" fill="${interactive ? colors[i % colors.length] : 'black'}"${attrs} ${partial ? `mask="url(#${maskId})"` : ''}/>`;
+      if (recorded >= 0 && points)
+        body += `<text transform="translate(${points[Math.floor(points.length / 2)].join(' ')}) scale(1,-1)" font-size="64" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#fff" stroke="#000" stroke-width="6" stroke-linejoin="round" paint-order="stroke" pointer-events="none">${recorded + 1}</text>`;
     }
     return body;
   };
@@ -218,6 +235,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
   if (!state) return <p>{status || '加载修桥状态…'}</p>;
 
   const activeKey = endpoint ? endpoint.join(',') : '';
+  const isRecording = recording !== null;
   const points = state.endpoints.filter(e => showAllPoints || e.corner || e.point.join(',') === activeKey);
   const duration = Math.max(1, state.order.length) * 600;
   const inkP = ((inkProgress - inkAnchor.current) % duration) / duration;
@@ -264,32 +282,33 @@ export default function BridgeEditor({char, onSaved}: Props) {
       <label>放大 <input type="range" min={1} max={6} step={0.5} value={zoom}
                           onInput={e => setZoom(Number((e.target as HTMLInputElement).value))}/></label>
       <label><input type="checkbox" checked={showAllPoints} onChange={e => setShowAllPoints(e.target.checked)}/>显示所有端点</label>
-      <button onClick={() => { setConstructing(constructing ? null : []); setEndpoint(null); }}
+      <button onClick={() => { setConstructing(constructing ? null : []); setEndpoint(null); }} disabled={isRecording}
               style={constructing ? {background: '#dfd', borderColor: '#0a0'} : undefined}>
         {constructing ? `取消构造（已选 ${(constructing).length}/4 点）` : '新增端点'}
       </button>
-      <button disabled={busy || !endpoint} onClick={() => task(async () => {
+      <button disabled={busy || !endpoint || isRecording} onClick={() => task(async () => {
         await edit({action: 'project_up', point: endpoint});
         setStatus('已连接到正上方最近的切分桥');
       })}>向上建桥</button>
       <button onClick={() => setEndpoint(null)} disabled={!endpoint}>取消选点</button>
-      <button onClick={undo} disabled={busy || !history_.length}>撤销加桥</button>
+      <button onClick={undo} disabled={busy || !history_.length || isRecording}>撤销加桥</button>
     </section>
     <section className="bridge-panel" id="bridge-tools-panel">
       <h3>切分桥操作</h3>
-      <p className="bridge-status">{status}{endpoint ? ' · 请再选一个端点' : ''} · 已选 {selected.size} 块</p>
+      <p className="bridge-status">{status}{isRecording ? ` · 录制笔顺中：已录 ${recording!.length} / ${state.order.length}` : ''}{endpoint ? ' · 请再选一个端点' : ''} · 已选 {selected.size} 块</p>
       <p className="bridge-hint">点击红线删桥；依次选两个端点加桥。修改自动保存为草稿；“保存修桥”后左侧候选同步更新。</p>
       <div className="bridge-tools">
-        <button disabled={busy} onClick={resetAuto}>恢复自动桥</button>
-        <button disabled={busy} onClick={save}>保存修桥</button>
+        <button disabled={busy || isRecording} onClick={resetAuto}>恢复自动桥</button>
+        <button disabled={busy || isRecording} onClick={save}>保存修桥</button>
         <span className="saved-hint">{saved}</span>
       </div>
     </section>
     <section className="bridge-panel" id="strokes-panel">
       <h3>笔画区域与笔顺</h3>
       <svg className="glyph" viewBox="0 0 1024 1024" aria-label="笔画区域选择区"
-           onClick={e => {const p = (e.target as HTMLElement).closest('[data-stroke]'); if (p) toggle(Number((p as HTMLElement).dataset.stroke));}}
+           onClick={e => {const p = (e.target as HTMLElement).closest('[data-stroke]'); if (p) clickStroke(Number((p as HTMLElement).dataset.stroke));}}
            dangerouslySetInnerHTML={{__html: `<g transform="translate(0 900) scale(1 -1)">${strokesInner(progress, true, false)}</g>`}}/>
+      {isRecording && <p className="bridge-hint">录制笔顺：按书写顺序点击各笔画，数字为已录顺序，录完自动保存；点错请「放弃录制」重来。</p>}
       <label>进度 <input type="range" min={0} max={1} step={0.001} value={progress}
                           onInput={e => setProgress(Number((e.target as HTMLInputElement).value))}/></label>
       <button onClick={playRight}>播放</button>
@@ -300,7 +319,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
         {state.order.map((rawIndex, position) => (
           <li key={position} className={selected.has(rawIndex) ? 'selected' : ''}
               style={{borderLeftColor: colors[rawIndex % colors.length], borderLeftWidth: 6}}
-              draggable={!busy && dragArmed === position}
+              draggable={!busy && dragArmed === position && !isRecording}
               onPointerDown={e => { if ((e.target as HTMLElement).closest('.drag-handle')) setDragArmed(position); }}
               onDragStart={e => { if (dragArmed !== position) {e.preventDefault(); return;} setDragged(position); }}
               onDragOver={e => { if (dragged === null || busy) return; e.preventDefault(); }}
@@ -317,6 +336,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
               onDragEnd={() => {setDragged(null); setDragArmed(null);}}
               onPointerUp={() => setDragArmed(null)}
               onClick={e => {
+                if (isRecording) return;
                 if (handlePressed.current) {handlePressed.current = false; return;}
                 if ((e.target as HTMLElement).closest('button')) return;
                 toggle(rawIndex);
@@ -328,8 +348,8 @@ export default function BridgeEditor({char, onSaved}: Props) {
               }}>
             <button className="drag-handle" title="按住拖动排序"
                     onPointerDown={() => {handlePressed.current = true;}}>⠿</button>
-            <span className="order-label">第 {position + 1} 笔：区域 {rawIndex + 1}{state.medians[rawIndex] ? '' : '（中线未生成）'}</span>
-            <button onClick={() => task(async () => {
+            <span className="order-label">第 {position + 1} 笔：区域 {rawIndex + 1}{state.medians[rawIndex] ? '' : '（中线未生成）'}{recording?.includes(rawIndex) ? `（已录为第 ${recording.indexOf(rawIndex) + 1} 笔）` : ''}</span>
+            <button disabled={busy || isRecording} onClick={() => task(async () => {
               const reversed = [...state.reversed];
               reversed[rawIndex] = !reversed[rawIndex];
               await edit({action: 'reverse', reversed});
@@ -337,8 +357,12 @@ export default function BridgeEditor({char, onSaved}: Props) {
           </li>
         ))}
       </ol>
-      <button disabled={busy || selected.size < 2} onClick={merge}>合并所选区域</button>
-      <button disabled={busy} onClick={() => task(() => edit({action: 'restore_order', order: undefined, reversed: undefined}))}>恢复提取的笔顺与方向</button>
+      <button disabled={busy || isRecording || selected.size < 2} onClick={merge}>合并所选区域</button>
+      <button disabled={busy || isRecording} onClick={() => task(() => edit({action: 'restore_order', order: undefined, reversed: undefined}))}>恢复提取的笔顺与方向</button>
+      <button disabled={busy && !isRecording} onClick={() => {
+        if (isRecording) { setRecording(null); setStatus('已放弃录制'); return; }
+        setRecording([]); setSelected(new Set()); setConstructing(null); setEndpoint(null); setProgress(1); setStatus('');
+      }}>{isRecording ? '放弃录制' : '录制笔顺'}</button>
       <pre className="metrics">{logText}</pre>
     </section>
   </>;
