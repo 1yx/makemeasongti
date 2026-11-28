@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {chromium} from 'playwright';
-import {charlist, read, autoFile, fontFile, codeOf, API, root, ctx} from './lib.mjs';
+import {charlist, read, autoFile, fontFile, codeOf, API, root, ctx, api} from './lib.mjs';
 import {aiPrescreenVerdict, prescreenBinding, judgmentBinding, humanJudgment, glyphSha256, productSha256} from '../../app/lib/ai-prescreen.mjs';
 import {junctionWindows, reviewPageHtml, reviewPagePng} from './review-page.mjs';
 
@@ -30,7 +30,7 @@ export function currentPrescreen(candidate, review) {
 
 // 回读页面所见的候选；stale／缺失／未过栅格测量时按页面同流程重建（regen.mjs：generate → check → repair → retry），已验收字原样返回。
 export function ensureCandidate(char) {
-  const seen = fetch(`${API}/api/character?char=${encodeURIComponent(char)}`).then(r => r.json());
+  const seen = api('/api/character?char=' + encodeURIComponent(char));   // 经 lib.mjs 的 api()：连接层失败会重发
   return seen.then(j => {
     let candidate = read(autoFile(char));
     if (candidate && j.status !== 'stale' && candidate.status !== 'awaiting_geometry' && candidate.status !== 'failed') return {candidate, rebuilt: false};
