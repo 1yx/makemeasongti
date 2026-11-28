@@ -29,7 +29,7 @@
 - 单独文件（如 `data/ai-reviews/`）多一处事实源，重建、归档、迁移都要另管。
 - 同文件新字段：`/api/review` 写入时用 `{...existingReview, ...}` 合并，会保留未知字段（`confirmed_` 的写法已如此），无需改服务端写入路径；读取侧只需 `rowFor()` 多读一个字段。
 
-记录结构：`{verdict, per_stroke:[{stroke, name, verdict, issue}], model, at, revision, glyph_sha256}`；`revision`/`glyph_sha256` 与人工记录同义，候选一重建即不匹配。
+记录结构：`{verdict, per_stroke:[{stroke, name, verdict, issue}], model, at, revision, glyph_sha256, product_sha256}`；`revision`/`glyph_sha256` 与人工记录同义。有效性见 D8：revision 相同或产物指纹相同都算有效，图变了才过期。
 
 ### D3. 审图页＝同一 SVG 的多视图网格，不裁像素
 
@@ -42,7 +42,19 @@
 
 ### D5. 校准门是数据，不是开关
 
-校准字集＝人工记录 `decision==='needs_review'` 的全部字（当前 156，重建后跑）。度量＝「AI 判 pass ∧ 人工退回过」／「人工退回过且 AI 已审」。上限初值 20%（可配置），结果与字集、revision 列表写进本 change 的 `results.md`；超限时汇总表把 pass 行标「未展示（校准未达标）」。上限值不写进规格，由 results 记录并随批次调整。
+校准字集＝人工记录 `decision==='needs_review'`、且那条判断说的还是当前候选的字（判断对象见 D8：同候选，或图未变）。图已变的退回不计；旧记录只有中线指纹、中线未变的单列「待确认」交人。度量＝「AI 判 pass ∧ 人工退回过」／「人工退回过且 AI 已审」。上限初值 20%（可配置），结果与字集、revision 列表写进本 change 的 `results.md`；超限时汇总表把 pass 行标「未展示（校准未达标）」。上限值不写进规格，由 results 记录并随批次调整。
+
+2026-11-28 的第一批数据（`results.md` 7.2）说明了为什么必须按判断对象算：112 条退回记录全部绑在旧候选上（同候选 0），比例 0.607 全是旧记录撑起来的；一天之内算法哈希变了三次，每变一次全部 AI 记录作废一次。
+
+### D8. 判断对象按产物，不按 revision
+
+一条判断（AI 的、人的）说的是判字时看到的那张图：glyph（轮廓与中线）＋bridges（切法）＋order（笔序）＋reversed（方向），四样一起做指纹 `product_sha256`。revision 是候选的身份证号，算法哈希、字表版本、模板都进了它，任何一样变了号码就变，图却常常没变。
+
+- 有效性（`app/lib/ai-prescreen.mjs`，不在算法哈希清单里）：revision 相同 → 有效；revision 不同、产物指纹相同 → 仍有效（汇总表标「图未变」）；产物不同 → 过期。没有产物指纹的旧记录只认 revision。
+- 人工记录由服务端在 `/api/review` 与自动落盘两条路径写入 `product_sha256`；验收仍按 revision 绑定（`accepted()` 不变）。
+- 校准按同一口径：人的退回只在判断对象仍是当前候选时才算数（D5）。
+- `--write` 仍按 revision 拒写：出图与写回之间候选变了，宁可重审。
+- 旧记录回填一次：记录还绑在当前候选上时，把当前候选的产物指纹写进记录（AI 记录与人工记录都回填；不在当前候选上的旧记录无从得知当时的切法，不回填）。
 
 ### D6. 调色板与编号
 
@@ -60,13 +72,16 @@
 - [候选在准备与写入之间被重建] → `--write` 校验 `revision`/`glyph_sha256` 与当前一致，不一致则拒写该字并标「候选已变化，请重审」。
 - [`/api/review` 写入是否会丢掉 `ai_prescreen`] → 实现时用现有合并写法验证；任务里含回归用例（写入人工记录后 `ai_prescreen` 仍在）。
 - [调色板改动影响现有渲染脚本输出] → 作为 `candidateSvg` 的可选项，默认行为不变；现有测试不受影响。
+- [算法哈希一变，全部预审记录与人工退回标签作废，校准门永远攒不够样本] → D8：记录带产物指纹，有效性、校准都按判断对象算；有效性逻辑放在不进算法哈希的模块里。
+- [产物指纹漏掉判字人看到的东西，把已不对的判断当成有效] → 指纹覆盖页面画的全部四样（glyph、bridges、order、reversed）；机器状态、几何指标不是判字人看的图，不进指纹。
 
 ## Migration Plan
 
 1. 入库 `/tmp/gsc` 工具与 `ai-screen.mjs`（纯新增，不改现有脚本行为）。
 2. `rowFor()` 增加 `ai` 字段与 `scripts/production/status.mjs` 重建支持；旧索引文件缺该字段时视为无记录。
 3. 校准批次：在 156 个人工退回字上跑，写 `results.md`；根据结果决定 `pass` 是否展示。
-4. 回滚：删除 `ai_prescreen` 字段与 `rows[字].ai` 即可，人工记录与冻结产物从未被触碰。
+4. 回滚：删除 `ai_prescreen` 字段与 `rows[字].ai` 即可；人工记录多出的 `product_sha256` 是元数据，可留可删。
+5. D8 落地时一次性回填 `product_sha256`（脚本一次性运行，逻辑见 D8 末条）。
 
 ## Open Questions
 

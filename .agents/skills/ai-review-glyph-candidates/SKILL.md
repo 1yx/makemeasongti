@@ -8,11 +8,11 @@ description: 按字表对候选字做 AI 视觉预审（多模态看渲染图）
 ## 原则
 
 - 预审是**分流**，不是验收：只写 `data/reviews/<hex>.json` 的 `ai_prescreen` 字段，`decision`／`confirmed`／`reason` 永不碰；`accepted()`、自动落盘、冻结产物都不受影响。按 y／n 仍是人的事。
-- 记录绑定候选的 revision 与产物哈希，候选一重建就过期；`--write` 发现 revision 变了会拒写。
+- 记录绑的是判字时看到的那张图（产物指纹＝glyph＋bridges＋order＋reversed）：候选重建而图未变仍有效（汇总表「图未变」），图变了才过期（「图已变」）；没有产物指纹的旧记录只认 revision。`--write` 仍按 revision 拒写——出图与写回之间候选变了就重审。
 - 看图的是你自己：每字一张审图页（左全字、右侧按桥端点聚簇取的交叉／接点放大窗），用 `read` 看；整图上会漏细节（锅 的口部、鳞 的米交叉都是放大后才看清），判定 wrong 必须能在某个放大窗里指出位置。
 - **拿不准一律 unsure，不猜 ok。** 规则读字（`read.mjs`）与你看图是互补的两个读者，都不能单独放行。
 - `pass` 能不能当「可优先人工复看」展示，由校准门决定：先在人工退回过的字上量「AI 判 pass 且人工退回过」的比例（`--calibrate`），高于阈值（默认 0.2）时汇总表只展示 fail 与 unsure。
-- 校准前先看人工记录绑在哪个 rev 上。退回记录（含 11-24 的「历史复判」）几乎都落在旧候选上，候选重建后记录不会跟着更新；`review.revision !== candidate.revision` 的退回只说明「人还没看过当前 rev」，不能当误判。2026-11-28 批次：112 字里同 rev 退回 0 个，比例 0.607 全是旧 rev 记录撑起来的（`openspec/changes/ai-prescreen-glyph-candidates/results.md` 7.2）。
+- 校准只计说的还是当前候选的退回（同候选，或图未变）。图已变的退回不计；旧记录只有中线指纹、中线未变的，`--calibrate` 单列成「仅中线未变待确认」——那些字你复看后按一次 y／n，新记录就带上产物指纹，变成可用的校准标签。`--calibrate` 的第一行先报对得上的字数，为 0 时比例是「未校准」，不要把旧记录撑起来的比例当误判率（2026-11-28 第一批：112 字里同候选 0 个，见 `openspec/changes/ai-prescreen-glyph-candidates/results.md` 7.2、8）。
 
 ## 流程
 
