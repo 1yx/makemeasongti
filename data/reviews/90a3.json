@@ -6,5 +6,45 @@
   "decision": "needs_review",
   "reason": "第三笔 第四笔 切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-27T12:27:03.458Z"
+  "updated_at": "2026-11-27T12:27:03.458Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T01:30:10.405Z",
+    "revision": "332d7580199ca34f40b96fa4890e1e7952fc3fd67e1bbeb1b80f2708867d1850",
+    "glyph_sha256": "09efa11871caf9477983b5ca5c90ebbec67cccd58c8579c5727e5a48cdca4b89",
+    "note": "审图页 rev 332d7580：横折钩折角、两处横×撇交叉格、撇顶接横折钩底边、横撇弯钩折尖与弯钩、竖顶与横撇弯钩横左端的斜切都对；人工退回记录针对旧 rev 13e3df0e"
+  }
 }
