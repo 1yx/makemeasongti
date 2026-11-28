@@ -34,6 +34,9 @@ function bandProbes(a,b){
 const barTouchesBand=(line,cx,cy,width,top,bottom)=>!!line&&line.some(p=>p[1]>bottom-16&&p[1]<top+16&&Math.abs(p[0]-cx)<=width*1.5);
 
 function replaceCrossing(input,state,entry,slots,cuts,beyond,above,below,center){
+ // 两条桥在穿过笔画的收尖处共用一个端点时（获 的撇尖落在横的上缘），沿边缘的连接桥会缩成零长：零长切刀不围面积，
+ // 留着却让上游 getStrokes 的断言抛出，整字 generation_failed。只在两端点完全相同时去掉；差一点的连接桥仍要留着闭合回路。
+ cuts=cuts.filter(b=>b[0][0]!==b[1][0]||b[0][1]!==b[1][1]);
  const split=extract(input,cuts);
  if(split.raw.length!==entry.count||split.log.some(l=>l.cls==='error')||split.medians.some(m=>!m))return null;
  const probes=Array.isArray(beyond[0])?beyond:[beyond];

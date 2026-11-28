@@ -22,6 +22,14 @@ for(const file of files){let code=fs.readFileSync(path.join(upstream,file),'utf8
       outer[2]>=inner[2]&&outer[3]>=inner[3];
   `).replace(probe,'containsBounds(boxes[j],boxes[i]) && '+probe);
 }
+if(file==='lib/stroke_extractor.js'){
+  // Two strokes' outlines can touch at one point (厦: 目 的左上角顶着上面撇的轮廓). Upstream then pairs the
+  // coincident corners into a zero-length bridge and its own checkBridge throws a bare Error. Touching strokes are
+  // separate strokes: drop that pair after matching so every other pairing stays exactly as upstream computed it.
+  const skip='if (j <= i && matching[j] === i) {';
+  if(!code.includes(skip))throw Error('Upstream bridge matching changed');
+  code=code.replace(skip,'if (j <= i && matching[j] === i || Point.equal(corners[i].point, corners[j].point)) {');
+}
 vm.runInContext(code,context,{filename:file,timeout:10000});}
 // Normalize only Voronoi samples: floating-point noise can break closeCells().
 vm.runInContext(`
