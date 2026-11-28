@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {createContext} from '../server/context.mjs';
 import {createCandidates} from '../server/candidates.mjs';
 import {canApprove} from '../lib/review-policy.mjs';
-import {aiPrescreenVerdict, prescreenBinding, productSha256} from '../lib/ai-prescreen.mjs';
+import {aiPrescreenVerdict, prescreenBinding, productSha256, humanJudgment} from '../lib/ai-prescreen.mjs';
 import {buildReviewRecord} from '../server/review-record.mjs';
 import {prescreenFromStrokes, writePrescreen, reviewFilePath} from '../../scripts/candidate-inspection/ai-screen.mjs';
 
@@ -112,5 +112,36 @@ test('无记录文件时新建只含 ai_prescreen 的文件', () => {
     const saved = JSON.parse(fs.readFileSync(f.file, 'utf8'));
     assert.deepEqual(Object.keys(saved), ['ai_prescreen']);
     assert.equal(saved.ai_prescreen.verdict, 'unsure');
+  } finally { f.cleanup(); }
+});
+
+test('人的判断：验收与确认过的自动落盘是 y，人工退回是 n；机器复判、未确认的自动落盘、跳过都不算', () => {
+  assert.equal(humanJudgment({decision: 'reviewed_pass'}), 'y');
+  assert.equal(humanJudgment({decision: 'automatic_pass', confirmed: true}), 'y', '对自动落盘的候选按了确认');
+  assert.equal(humanJudgment({decision: 'automatic_pass', confirmed: false}), null);
+  assert.equal(humanJudgment({decision: 'needs_review', reason: '竖的衬体连到了撇'}), 'n');
+  assert.equal(humanJudgment({decision: 'needs_review', reason: '历史复判（判据 x）：可疑笔号 1'}), null, '机器复判不是人的判断');
+  assert.equal(humanJudgment({decision: 'needs_review', reason: '人工', rejudged: {criterion: 'x'}}), null);
+  assert.equal(humanJudgment({decision: 'skipped'}), null);
+  assert.equal(humanJudgment(null), null);
+});
+
+test('自动落盘写记录时，对这张图仍有效的 AI 记录随写保留；图变了不带', () => {
+  const f = fixture();
+  try {
+    const ok6 = Array.from({length: 6}, (_, i) => ({stroke: i + 1, verdict: 'ok'}));
+    fs.rmSync(f.file);
+    writePrescreen(char, {revision: f.candidate.revision, strokes: ok6}, f.io);
+    const existing = f.io.review();
+    f.cand.saveAutomatic({...f.candidate, status: 'machine_pass'});
+    const saved = f.io.review();
+    assert.equal(saved.decision, 'automatic_pass');
+    assert.deepEqual(saved.ai_prescreen, existing.ai_prescreen, '同一张图的 AI 记录随自动落盘保留');
+    assert.equal(humanJudgment(saved), null, '未经确认的自动落盘不是人的判断');
+    fs.rmSync(f.file);
+    fs.rmSync(path.join(f.dir, 'reviewed'), {recursive: true, force: true});
+    writePrescreen(char, {revision: f.candidate.revision, strokes: ok6}, f.io);
+    f.cand.saveAutomatic({...f.candidate, status: 'machine_pass', revision: 'feedface' + f.candidate.revision.slice(8), bridges: [...f.candidate.bridges, [[0, 0], [1, 1]]]});
+    assert.equal(f.io.review().ai_prescreen, undefined, '图变了：旧 AI 记录不带过去');
   } finally { f.cleanup(); }
 });

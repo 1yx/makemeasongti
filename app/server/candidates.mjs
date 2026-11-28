@@ -6,7 +6,7 @@ import {CRITERION_VERSION,judgeAcceptance,validateCoverage} from '../lib/bridges
 import {loadFonts, extractGlyph} from '../lib/font-extract.mjs';
 import {skeleton} from '../lib/production-core.mjs';
 import {hasLeftRen, leftRenTemplate, componentBridgeTemplate} from '../lib/bridges/left-ren-template.mjs';
-import {productSha256} from '../lib/ai-prescreen.mjs';
+import {productSha256, aiPrescreenVerdict} from '../lib/ai-prescreen.mjs';
 
 export function createCandidates(ctx, {generate, canApprove}) {
   const {root, dir, hash, read, write, files, catalog, catalogHash, algorithmHash, fontHashes, template} = ctx;
@@ -252,7 +252,9 @@ export function createCandidates(ctx, {generate, canApprove}) {
       if (!(previous.decision === 'needs_review' && previous.rejudged && previous.confirmed === false)) return;
     }
     write(path.join(dir, 'reviewed', c.char + '.json'), c.glyph);
-    write(files(c.char, 'reviews'), {char: c.char, revision: c.revision, glyph_sha256: hash(JSON.stringify(c.glyph)), product_sha256: productSha256(c), decision: 'automatic_pass', confirmed: false, confirmed_warnings: [], reason: '自动检查完全通过', updated_at: new Date().toISOString()});
+    write(files(c.char, 'reviews'), {char: c.char, revision: c.revision, glyph_sha256: hash(JSON.stringify(c.glyph)), product_sha256: productSha256(c), decision: 'automatic_pass', confirmed: false, confirmed_warnings: [], reason: '自动检查完全通过', updated_at: new Date().toISOString(),
+      // 对这张图仍有效的 AI 预审记录随写保留（自动落盘不是人的判断，不该抹掉另一条判断）。
+      ...(aiPrescreenVerdict(c, previous) ? {ai_prescreen: previous.ai_prescreen} : {})});
   }
   const componentVersion = char => hash(JSON.stringify(automaticComponentsFor(char).map(t=>t.sha256)));
   function refreshComponentStatus(char, candidate) {

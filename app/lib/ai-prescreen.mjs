@@ -30,11 +30,12 @@ export function judgmentBinding(candidate, review) {
   return null;
 }
 
-// 人对一张图给过的判断：'y'＝人按了验收（reviewed_pass，页面要求确认后才写这个值）；'n'＝人写的退回（needs_review，且不是机器复判）。
-// automatic_pass（自动落盘）、skipped、pending、机器复判（带 rejudged 或 reason 以「历史复判」起头）都不是人的判断，返回 null。
+// 人对一张图给过的判断：'y'＝人按了验收（reviewed_pass，页面要求确认后才写这个值；或对自动落盘的候选按了确认——automatic_pass 且 confirmed 为真）；
+// 'n'＝人写的退回（needs_review，且不是机器复判）。未经确认的自动落盘、skipped、pending、机器复判（带 rejudged 或 reason 以「历史复判」起头）都不是人的判断，返回 null。
 export function humanJudgment(review) {
   if (!review?.decision) return null;
   if (review.decision === 'reviewed_pass') return 'y';
+  if (review.decision === 'automatic_pass') return review.confirmed === true ? 'y' : null;
   if (review.decision !== 'needs_review') return null;
   return review.rejudged || /^历史复判/.test(review.reason || '') ? null : 'n';
 }

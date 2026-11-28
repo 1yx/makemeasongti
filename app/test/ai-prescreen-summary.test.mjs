@@ -67,7 +67,8 @@ const matrix = {
   tn: {candidate: source, review: withAi(human(source, 'needs_review'), wrong)},
   unsureY: {candidate: source, review: withAi(human(source, 'reviewed_pass'), unsure)},
   machine: {candidate: source, review: withAi(human(source, 'needs_review', {rejudged: {criterion: '测试'}}), ok6)},
-  auto: {candidate: source, review: human(source, 'automatic_pass')},
+  auto: {candidate: source, review: withAi(human(source, 'automatic_pass', {confirmed: false}), ok6)},   // 未经确认的自动落盘
+  autoY: {candidate: source, review: withAi(human(source, 'automatic_pass'), ok6)},                        // 对自动落盘按了确认＝人 y
   stale: {candidate: {...source, revision: 'd4', bridges: source.bridges.slice(0, -1)}, review: withAi(human(source, 'needs_review'), ok6)},   // 当前候选少一刀：人当时判的是另一张图
   legacy: {candidate: source, review: legacy(withAi(human({...source, revision: 'e700'}, 'needs_review'), ok6))},   // 没有产物指纹的旧记录，中线未变
   noAi: {candidate: source, review: human(source, 'needs_review')},
@@ -78,19 +79,19 @@ const lookupMatrix = char => matrix[char];
 
 test('校准：人对当前图的 y／n × AI 对同一张图的判定；只有人的判断、且图对得上的才进表', () => {
   const cal = calibration(names.map(char => ({char, decision: matrix[char].review.decision})), lookupMatrix);
-  assert.deepEqual({judged: cal.judged, tp: cal.tp, fp: cal.fp, fn: cal.fn, tn: cal.tn}, {judged: 7, tp: 1, fp: 1, fn: 2, tn: 1}, '机器复判、自动落盘不进表；unsure 算没放行');
-  assert.equal(cal.labelled_pass, 2);
+  assert.deepEqual({judged: cal.judged, tp: cal.tp, fp: cal.fp, fn: cal.fn, tn: cal.tn}, {judged: 8, tp: 2, fp: 1, fn: 2, tn: 1}, '机器复判、未确认的自动落盘不进表；确认过的算人 y；unsure 算没放行');
+  assert.equal(cal.labelled_pass, 3);
   assert.equal(cal.rejected, 2);
-  assert.equal(cal.precision, 0.5, '准确率＝AI pass 里人按 y 的比例');
+  assert.equal(cal.precision, 2 / 3, '准确率＝AI pass 里人按 y 的比例');
   assert.equal(cal.miss, 0.5, '漏检率＝人按 n 的字里 AI 放过的比例');
   assert.deepEqual(cal.outcome, {fail: {y: 1, n: 1}, unsure: {y: 1, n: 0}});
   assert.deepEqual(cal.unreviewed, {y: 1, n: 1}, '人有判断而 AI 没有效记录');
   assert.equal(cal.stale, 1, '人的判断对着另一张图（切法变了）');
   assert.deepEqual(cal.glyph_same, ['legacy'], '旧记录只有中线指纹、中线未变：留给人确认');
-  assert.deepEqual(cal.true_pass, ['tp']);
+  assert.deepEqual(cal.true_pass, ['tp', 'autoY']);
   assert.deepEqual(cal.false_pass, ['fp']);
   const line = calibrationLine(cal);
-  assert.match(line, /判断 7 条｜AI pass：人 y 1、人 n 1；AI fail／unsure：人 y 2、人 n 1｜准确率 1／2＝0\.500.*样本最少 20.*不展示.*漏检率 0\.500.*放过的坏字：fp/);
+  assert.match(line, /判断 8 条｜AI pass：人 y 2、人 n 1；AI fail／unsure：人 y 2、人 n 1｜准确率 2／3＝0\.667.*样本最少 20.*不展示.*漏检率 0\.500.*放过的坏字：fp/);
   const empty = calibration([], lookupMatrix);
   assert.equal(empty.precision, null);
   assert.equal(empty.miss, null);
@@ -105,7 +106,7 @@ test('门：AI pass 且人有判断的样本够数、准确率不低于下限才
   assert.equal(passDisplayable(0.9, 2, 0.8, 2), true, '下限与最小样本可配置');
   const cal = calibration(names.map(char => ({char, decision: matrix[char].review.decision})), lookupMatrix);
   assert.equal(summaryLabel('pass', true, cal), 'pass');
-  assert.equal(summaryLabel('pass', false, cal), 'pass（未展示：样本 2 ＜ 20）');
+  assert.equal(summaryLabel('pass', false, cal), 'pass（未展示：样本 3 ＜ 20）');
   assert.equal(summaryLabel('pass', false, {precision: null, labelled_pass: 0}), 'pass（未展示：未校准）');
   assert.equal(summaryLabel('pass', false, {precision: 2 / 3, labelled_pass: 30}), 'pass（未展示：准确率 0.667 ＜ 0.8）');
   assert.equal(summaryLabel('fail', false, cal), 'fail');
