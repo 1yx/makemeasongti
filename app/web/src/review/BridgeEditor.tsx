@@ -102,13 +102,14 @@ export default function BridgeEditor({char, onSaved}: Props) {
     const pointEl = target.closest('[data-point]') as HTMLElement | null;
     let p = pointEl?.dataset.point?.split(',').map(Number) ?? null;
     // Endpoints can overlap visually. Resolve a pointer hit by its distance
-    // in SVG coordinates, including zoom and the flipped glyph axis.
+    // in SVG coordinates, including zoom and the flipped glyph axis. The pick
+    // radius stays 30 units on screen at any zoom, so it is divided by zoom here.
     if (event && (constructing || pointEl)) {
       const svg = event.currentTarget as unknown as SVGSVGElement;
       const transform = svg.getScreenCTM();
       if (transform) {
         const {x,y} = new DOMPoint(event.clientX,event.clientY).matrixTransform(transform.inverse());
-        let nearest = 30;
+        let nearest = 30 / zoom;
         for (const e of points) {
           const distance = Math.hypot(e.point[0]-x,e.point[1]-(900-y));
           if (distance < nearest) { nearest = distance; p = e.point; }
@@ -220,22 +221,25 @@ export default function BridgeEditor({char, onSaved}: Props) {
   const points = state.endpoints.filter(e => showAllPoints || e.corner || e.point.join(',') === activeKey);
   const duration = Math.max(1, state.order.length) * 600;
   const inkP = ((inkProgress - inkAnchor.current) % duration) / duration;
+  // 端点圆、标签与构造标记的尺寸按放大倍率反算：放大只放大字形，标记在屏幕上的大小不变。
+  const fixed = (n: number) => +(n / zoom).toFixed(2);
   const bridgesSvg = `<g transform="translate(0 900) scale(1 -1)">`
     + (constructing || []).map((p, i) => {
       // 已选构造点连成线并延伸到画布边缘
       if (i % 2) return '';
       const a = constructing![i], b = constructing![i + 1];
-      if (!b) return `<circle cx="${a[0]}" cy="${a[1]}" r="14" fill="#0a0"/>`;
+      if (!b) return `<circle cx="${a[0]}" cy="${a[1]}" r="${fixed(14)}" fill="#0a0"/>`;
       const dx = b[0] - a[0], dy = b[1] - a[1];
       const far = 2000 / (Math.hypot(dx, dy) || 1);
-      return `<line x1="${a[0] - dx * far}" y1="${a[1] - dy * far}" x2="${a[0] + dx * far}" y2="${a[1] + dy * far}" stroke="#0a0" stroke-width="5" stroke-dasharray="14 10"/>`;
+      return `<line x1="${a[0] - dx * far}" y1="${a[1] - dy * far}" x2="${a[0] + dx * far}" y2="${a[1] + dy * far}" stroke="#0a0" stroke-width="${fixed(5)}" stroke-dasharray="${fixed(14)} ${fixed(10)}"/>`;
     }).join('')
     + state.bridges.map((b, i) =>
       `<line data-bridge="${i}" x1="${b[0][0]}" y1="${b[0][1]}" x2="${b[1][0]}" y2="${b[1][1]}" stroke="transparent" stroke-width="22"/>` +
       `<line data-bridge="${i}" x1="${b[0][0]}" y1="${b[0][1]}" x2="${b[1][0]}" y2="${b[1][1]}" stroke="#e22" stroke-width="4"/>`).join('')
     + points.map((e, pi) => {
       const junction = state.bridgeJunctions?.some(({point}) => point.join(',') === e.point.join(','));
-      return `<circle data-point="${e.point.join(',')}" cx="${e.point[0]}" cy="${e.point[1]}" r="${junction ? 6 : 22}" fill="${e.point.join(',') === activeKey ? '#8623be' : e.corner ? '#e22' : '#555'}" fill-opacity="${e.point.join(',') === activeKey ? 0.6 : 0.3}" stroke="${e.point.join(',') === activeKey ? '#8623be' : e.corner ? '#e22' : '#555'}" stroke-width="3"/><text transform="translate(${e.point[0] - (junction ? 20 : 0)},${e.point[1] + (junction ? 20 : 0)}) scale(1,-1)" font-size="22" text-anchor="middle" dominant-baseline="central" pointer-events="none" fill="${e.point.join(',') === activeKey ? '#fff' : '#222'}" font-weight="700"${pi >= 36 ? ' font-size="18"' : ''}>${pi.toString(36).toUpperCase()}</text>`;
+      const offset = junction ? fixed(20) : 0;
+      return `<circle data-point="${e.point.join(',')}" cx="${e.point[0]}" cy="${e.point[1]}" r="${fixed(junction ? 6 : 22)}" fill="${e.point.join(',') === activeKey ? '#8623be' : e.corner ? '#e22' : '#555'}" fill-opacity="${e.point.join(',') === activeKey ? 0.6 : 0.3}" stroke="${e.point.join(',') === activeKey ? '#8623be' : e.corner ? '#e22' : '#555'}" stroke-width="${fixed(3)}"/><text transform="translate(${e.point[0] - offset},${e.point[1] + offset}) scale(1,-1)" font-size="${fixed(pi >= 36 ? 18 : 22)}" text-anchor="middle" dominant-baseline="central" pointer-events="none" fill="${e.point.join(',') === activeKey ? '#fff' : '#222'}" font-weight="700">${pi.toString(36).toUpperCase()}</text>`;
     }).join('')
     + `</g>`;
 
