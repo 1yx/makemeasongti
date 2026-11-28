@@ -1,0 +1,55 @@
+---
+name: ai-review-glyph-candidates
+description: 按字表对候选字做 AI 视觉预审（多模态看渲染图）：出审图页 → 逐笔给 ok／wrong／unsure → 写进 reviews 文件的 ai_prescreen（不改人工 decision）→ 汇总表给人排看字顺序。参数是 charList 字串（那鳞）或 charList 文件（@文件，连写一行／一行一字都收）。用户说「AI review 这批字」「预审 那鳞」「按字表先过一遍」时使用。
+---
+
+# AI 预审（ai-review-glyph-candidates）
+
+## 原则
+
+- 预审是**分流**，不是验收：只写 `data/reviews/<hex>.json` 的 `ai_prescreen` 字段，`decision`／`confirmed`／`reason` 永不碰；`accepted()`、自动落盘、冻结产物都不受影响。按 y／n 仍是人的事。
+- 记录绑定候选的 revision 与产物哈希，候选一重建就过期；`--write` 发现 revision 变了会拒写。
+- 看图的是你自己：每字一张审图页（左全字、右侧按桥端点聚簇取的交叉／接点放大窗），用 `read` 看；整图上会漏细节（锅 的口部、鳞 的米交叉都是放大后才看清），判定 wrong 必须能在某个放大窗里指出位置。
+- **拿不准一律 unsure，不猜 ok。** 规则读字（`read.mjs`）与你看图是互补的两个读者，都不能单独放行。
+- `pass` 能不能当「可优先人工复看」展示，由校准门决定：先在人工退回过的字上量「AI 判 pass 且人工退回过」的比例（`--calibrate`），高于阈值（默认 0.2）时汇总表只展示 fail 与 unsure。
+
+## 流程
+
+```bash
+# 1. 出图 + 标记表（stale 的字会按页面流程重建；已审且 revision 相同的字自动跳过；每批默认 ≤20 字）
+node scripts/candidate-inspection/ai-screen.mjs 那鳞 --prepare            # 字串
+node scripts/candidate-inspection/ai-screen.mjs @/tmp/gsc-tier1-recheck-charlist.txt --prepare --limit 20
+#    输出：每字的审图页 /tmp/ai-screen/<hex>.png、rev、机器状态、窗标题；逐笔中线起止；charlist-flags 与 read.mjs 的强判据行
+
+# 2. 用 read 看每张审图页，对照标记表逐笔判定，拼成 JSON（笔号 1 起；name 可省，写了会校验）
+node scripts/candidate-inspection/ai-screen.mjs --write '{
+  "鳞": {"revision": "bdbfd359", "strokes": [
+    {"stroke": 15, "verdict": "ok"}, {"stroke": 16, "verdict": "wrong", "issue": "横撇中线从横的右端起笔、横的左段没走到"}],
+    "note": "米的交叉矩形完整；ヰ 的竖折横段穿过竖 20 已拿回来"},
+  "那": {"revision": "d0438653", "strokes": [{"stroke": 1, "verdict": "ok"}, {"stroke": 6, "verdict": "unsure", "issue": "竖与横撇弯钩交叉处放大后仍看不清切刀"}]}
+}'
+#    revision 用 prepare 打印的前缀；候选已变化会拒写并提示重审；没给的笔按 unsure 补齐；整字判定由逐笔导出
+
+# 3. 汇总表（fail → unsure → pass，过期／未审单列）
+node scripts/candidate-inspection/ai-screen.mjs 那鳞 --summary [--calibration-threshold 0.2]
+node scripts/candidate-inspection/ai-screen.mjs --calibrate      # 校准集＝人工记录 needs_review 的字；未审过时提示先跑 prepare
+```
+
+看完一批就写一批，不要攒：审图页在 `/tmp`，候选也可能在你看图期间被重建。
+
+## 逐笔判定规则
+
+| 看到什么 | 判定 |
+|---|---|
+| 区域形状与笔名不符（横成 T 形、竖带左臂、撇根粘在横上、一 region 两笔、两笔串位） | wrong，写清是哪笔并进了哪笔、在哪个窗 |
+| 中线起止或方向与运笔不符（横撇从右端起笔、竖自下而上、折尖绕圈） | wrong |
+| 交叉处切刀位置可疑但放大后仍分不清归属；颜色相近分不出区域 | unsure，写清位置 |
+| 每一笔的区域、起止、方向都对得上笔名，交叉格与接缝合理 | ok |
+
+汇总表里 `fail` 的字交给修字（`fix-glyph-candidate`），`wrong` 项的笔号与现象就是定位线索；`pass` 的字在校准达标时排在人前面优先按 y。
+
+## 已知坑
+
+- 审图页第 17 笔起用宽调色板（`wideColors`）并叠区域编号，`render.mjs` 的默认输出不变；缩略表 `sheet.mjs` 只用来找字。
+- 候选 revision 在 prepare 与 write 之间变化（有人在页面上操作、批处理在重建）→ 拒写，重新 prepare 该字即可。
+- `/api/review` 写人工决定时仍有效的 `ai_prescreen` 会随写保留；候选重建后旧记录不再随写。

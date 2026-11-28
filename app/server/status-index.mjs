@@ -2,6 +2,7 @@
 // 写路径（generate/check/repair/review）同步维护对应行；外部重写后按 mtime 重载。
 import fs from 'node:fs';
 import path from 'node:path';
+import {aiPrescreenVerdict} from '../lib/review-policy.mjs';
 
 export function createStatusIndex(ctx, {stored, summary, confirmedLeftRen, canApprove}) {
   const {dir, catalog, algorithmHash, catalogHash, read, write, files} = ctx;
@@ -13,7 +14,8 @@ export function createStatusIndex(ctx, {stored, summary, confirmedLeftRen, canAp
     const c = stored(char);
     return {s: s.status, r: c?.reasons || [], v: s.review, a: s.accepted, c: s.confirmed, ok: canApprove(c),
       n: c?.glyph?.strokes?.length ?? null, e: c?.expected_count ?? null,
-      m: c?.geometry ? [c.geometry.missing_px, c.geometry.overflow_px] : null, meth: c?.method || null};
+      m: c?.geometry ? [c.geometry.missing_px, c.geometry.overflow_px] : null, meth: c?.method || null,
+      ai: aiPrescreenVerdict(c, read(files(char, 'reviews')))};
   }
   function countsOf(rows) {
     const statuses = {}, reviews = {}; let accepted = 0;

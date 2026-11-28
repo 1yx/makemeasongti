@@ -37,6 +37,28 @@ export function parseArgs(argv, {valueOptions = [], flagOptions = []} = {}) {
   }
   return {chars, options};
 }
+// 审图页用的宽调色板：24 色两两可区分，供 17 笔以上的字（麟 23 笔、鳞 20 笔）不撞色；render.mjs 默认仍用 colors。
+export const wideColors = ['#c0322b', '#2980b9', '#16804a', '#884ea0', '#b66500', '#006b70', '#bd3e79', '#e67e22', '#2c3e50', '#7f8c8d', '#16a085', '#8e44ad', '#d35400', '#27ae60', '#b33771', '#1abc9c',
+  '#0d3b66', '#8ac926', '#ff595e', '#6a4c93', '#1982c4', '#ffca3a', '#2ec4b6', '#a44a3f'];
+// 字表参数：位置参数可以是汉字串，也可以是 @文件（连写一行或一行一字都收）。去空白、去重、保序；
+// 目录外或非汉字的字符不中止，放进 missing 让调用方报告。文件路径先按当前目录解析，再按仓库根。
+export function charlist(tokens, {characters = catalog.characters} = {}) {
+  const chars = [], missing = [];
+  const push = text => {
+    for (const ch of text) {
+      if (/\s/u.test(ch)) continue;
+      if (!/\p{Script=Han}/u.test(ch) || !characters[ch]) { if (!missing.includes(ch)) missing.push(ch); continue; }
+      if (!chars.includes(ch)) chars.push(ch);
+    }
+  };
+  for (const token of tokens) {
+    if (!token.startsWith('@')) { push(token); continue; }
+    const file = [path.resolve(token.slice(1)), path.resolve(root, token.slice(1))].find(f => fs.existsSync(f));
+    if (!file) throw Error('字表文件不存在 ' + token.slice(1));
+    push(fs.readFileSync(file, 'utf8'));
+  }
+  return {chars, missing};
+}
 // 字表文件：按空白分词。
 export const readChars = file => [...new Set(fs.readFileSync(path.resolve(root, file), 'utf8').split(/\s+/).filter(Boolean).join(''))];
 
@@ -57,15 +79,22 @@ export const bounds = points => {
 export const regionOwners = (candidate, point) => candidate.order.map((region, k) => within(polygons(candidate.raw[region]), point) ? `${k + 1}${candidate.sequence[k][0]}` : null).filter(Boolean);
 
 // 候选 → SVG：原始轮廓浅灰、各笔区域按笔号着色、切分桥红色、中线带起止点与笔号。
-export function candidateSvg(candidate, input, {size = 1024, numbers = true} = {}) {
-  const g = [`<g transform="translate(0 900) scale(1 -1)">`];
+export function candidateSvg(candidate, input, {size = 1024, numbers = true, palette = colors, regionNumbers = false} = {}) {
+  const g = [`<g transform="translate(0 900) scale(1 -1)">`], labels = [];
   for (const poly of tool.svg.convertSVGPathToPaths(input.path).map(ring => tool.svg.getPolygonApproximation(ring, 2)))
     g.push(`<polygon points="${poly.map(p => p.join(',')).join(' ')}" fill="#ddd" stroke="#999" stroke-width="1"/>`);
   candidate.order.forEach((region, i) => {
-    const color = colors[i % colors.length];
+    const color = palette[i % palette.length];
     for (const ring of tool.svg.convertSVGPathToPaths(candidate.raw[region])) {
       const poly = tool.svg.getPolygonApproximation(ring, 2);
       g.push(`<polygon points="${poly.map(p => p.join(',')).join(' ')}" fill="${color}" fill-opacity="0.45" stroke="${color}" stroke-width="2"/>`);
+    }
+    if (regionNumbers) {
+      // 区域编号落在中线中点附近（没有中线时取轮廓顶点均值），白底黑字保证在任何底色上可读。
+      const m = candidate.glyph.medians[i];
+      const pts = m && m.length ? m : tool.svg.convertSVGPathToPaths(candidate.raw[region]).flatMap(s => [s.start, s.end]);
+      const c = pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length], [0, 0]);
+      labels.push({c, text: `r${i + 1}`});
     }
   });
   candidate.bridges.forEach((b, i) => {
@@ -83,6 +112,8 @@ export function candidateSvg(candidate, input, {size = 1024, numbers = true} = {
     }
   });
   g.push('</g>');
+  // 区域编号画在翻转组之外（图像坐标），白圆底黑字，不受 scale(1 -1) 的基线翻转影响。
+  for (const {c, text} of labels) g.push(`<circle cx="${c[0]}" cy="${900 - c[1]}" r="17" fill="#fff" stroke="#000" stroke-width="1.5"/><text x="${c[0]}" y="${900 - c[1]}" font-size="18" font-weight="bold" fill="#000" text-anchor="middle" dominant-baseline="central">${text}</text>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="white"/>${g.join('')}</svg>`;
 }
 // 用 Playwright 把 SVG 存成 PNG。

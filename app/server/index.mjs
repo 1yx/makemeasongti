@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {generate} from '../lib/production-core.mjs';
 import {canApprove} from '../lib/review-policy.mjs';
+import {buildReviewRecord} from './review-record.mjs';
 import {applyPixelPatches} from '../../scripts/technical-validation/pixel-patches.mjs';
 import {bridgeAbove, extract, endpointsFor, validateBridges, mergePieces, crossingBridge, splitPathAtPoint, lineContourCrossings, applyExtraEndpoints} from '../lib/bridge-core.mjs';
 import {validateManual} from '../lib/manual-core.mjs';
@@ -96,7 +97,7 @@ const server = http.createServer(async (req, res) => {
       const rows = list.map(e => {
         const row = idx.rows[e.char] || {};
         return {char: e.char, tier: e.tier, count: e.count, status: row.s || 'not_generated', review: row.v || 'pending', accepted: !!row.a, confirmed: !!row.c,
-          reviewable: !row.a && !['needs_review', 'skipped'].includes(row.v || 'pending') && !!row.ok, reasons: row.r || []};
+          reviewable: !row.a && !['needs_review', 'skipped'].includes(row.v || 'pending') && !!row.ok, reasons: row.r || [], ai: row.ai || null};
       }).filter(e => !filter || e.status === filter || filter === 'needs_review' && e.review === 'needs_review' || filter === 'reviewable' && e.reviewable);
       const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
       send(res, {source: catalog.source, gsc_count: catalog.gsc_count, total: rows.length, rows: rows.slice(offset, offset + 20), counts: idx.counts}); return;
@@ -304,7 +305,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (body.decision === 'reviewed_pass' && (!canApprove(candidate) || body.confirmed !== true)) throw Error('须先通过检查并确认完整逐笔播放');
       if (body.decision !== 'reviewed_pass' && (typeof body.reason !== 'string' || !body.reason.trim())) throw Error('请记录修复或跳过原因');
-      const review = {char, glyph_sha256: hash(JSON.stringify(candidate.glyph)), confirmed_warnings: body.decision === 'reviewed_pass' ? candidate.reasons : [], revision: candidate.revision, decision: body.decision, reason: String(body.reason || '').slice(0, 2000), confirmed: body.confirmed === true, updated_at: new Date().toISOString()};
+      const review = buildReviewRecord({char, candidate, body, existingReview, glyphSha256: hash(JSON.stringify(candidate.glyph))});
       write(files(char, 'reviews'), review);
       if (body.decision === 'reviewed_pass') {
         const dest = path.join(dir, 'reviewed', char + '.json');

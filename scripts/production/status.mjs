@@ -8,7 +8,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createContext} from '../../app/server/context.mjs';
 import {createCandidates} from '../../app/server/candidates.mjs';
-import {canApprove} from '../../app/lib/review-policy.mjs';
+import {canApprove, aiPrescreenVerdict} from '../../app/lib/review-policy.mjs';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const dir = path.join(root, 'data');
 const ctx = createContext(root, dir);
@@ -20,7 +20,7 @@ function rowFor(char){
  const s=summary(char),c=stored(char);
  return {s:s.status,r:c?.reasons||[],v:s.review,a:s.accepted,c:s.confirmed,ok:canApprove(c),
   n:c?.glyph?.strokes?.length??null,e:c?.expected_count??null,
-  m:c?.geometry?[c.geometry.missing_px,c.geometry.overflow_px]:null,meth:c?.method||null};
+  m:c?.geometry?[c.geometry.missing_px,c.geometry.overflow_px]:null,meth:c?.method||null,ai:aiPrescreenVerdict(c,read(path.join('data/reviews',char.codePointAt(0).toString(16)+'.json')))};
 }
 const rows={},totals={};
 for(const [char,e] of Object.entries(catalog.characters)){
