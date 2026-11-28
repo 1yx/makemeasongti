@@ -44,3 +44,10 @@
 - [x] 8.3 校准与汇总按判断对象算：`calibration()` 只计同候选或图未变的退回，图已变计 `stale`，旧记录中线未变的列 `glyph_same`；`summarize()` 加 `picture`（同一份候选／图未变／图已变／切分是否变过不明），`--summary` 多一列；`--calibrate` 与 `--summary` 的校准行先报判断对象对得上的字数。验证：`ai-prescreen-summary.test.mjs`。
 - [x] 8.4 一次性回填：记录还绑在当前候选上（revision 相同）时写入当前候选的产物指纹——AI 记录 154 条、人工记录 3501 条（其余 294 条人工记录不在当前候选上，无从得知当时的切法，不回填）；按 `ctx.write` 格式写。
 - [x] 8.5 实证：回填后算法哈希再变一次（`review-policy.mjs` 迁出函数），把校准集全部重建，AI 记录应全部仍有效（图未变），汇总表无「过期」。结果见 `results.md` 8。
+
+## 9. 门看准确率（2026-11-28 追加，design D5 改写）
+
+- [x] 9.1 `humanJudgment(review)`（`app/lib/ai-prescreen.mjs`）：`reviewed_pass`＝人 y；人工写入的 `needs_review`＝人 n；`automatic_pass`、`skipped`、pending、机器复判（带 `rejudged` 或 reason 以「历史复判」起头）都不是人的判断。
+- [x] 9.2 `calibration()` 改成四格表：tp／fp／fn／tn，只数判断对象对得上当前候选（D8）且 AI 记录有效的人判；人有判断而 AI 没有效记录计 `unreviewed`，图已变计 `stale`，旧记录只有中线指纹且中线未变的列 `glyph_same`；输出 `precision`＝tp／(tp＋fp)、`miss`＝fp／(fp＋tn)、`outcome`（fail／unsure 里人 y／n 各多少）、`true_pass`／`false_pass` 字清单。
+- [x] 9.3 门：`passDisplayable(precision, sample, threshold=0.8, minSample=20)`；`summaryLabel` 标注未展示的原因（未校准／样本 N ＜ 20／准确率 x ＜ 0.8）；`--calibration-threshold` 语义改为准确率下限（默认 0.8），新增 `--min-sample`（默认 20）；校准行按四格表→准确率与门→参考数→没进表的情况来写。
+- [x] 9.4 验证：`ai-prescreen-summary.test.mjs`（四格表夹具 11 类记录、门与标注）；`--calibrate` 在真实数据上的输出见 `results.md` 9。

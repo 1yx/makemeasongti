@@ -79,29 +79,32 @@
 
 ### Requirement: 校准门
 
-校准字集 MUST 只计人工记录 `decision` 为 `needs_review`、且那条判断说的还是当前候选的字：revision 相同，或记录带 `product_sha256` 且与当前候选的产物指纹相同。图已变的退回、以及没有产物指纹的旧记录 MUST 不计入比例；后者若 glyph 哈希仍相同，MUST 单列为人待确认的清单。在上述字集上，「AI 判 pass 且人工退回过」／「人工退回过且 AI 已审」的比例 MUST 被记录；比例高于约定上限时，汇总表与任何面向用户的展示只展示 fail 与 unsure，pass 仅保留在记录中不展示。
+校准 MUST 是「人对当前这张图给过的判断 × AI 对同一张图的判定」的四格表：AI 判 pass 且人验收（`reviewed_pass`）、AI 判 pass 且人退回（人工写入的 `needs_review`）、AI 判 fail／unsure 且人验收、AI 判 fail／unsure 且人退回。只有人的判断才进表（自动落盘、机器复判、跳过都不算）；人的判断 MUST 按 judgmentBinding 对得上当前候选（同候选，或图未变），AI 的记录 MUST 对当前候选有效。门 MUST 看准确率＝（AI 判 pass 且人验收）／（AI 判 pass 且人有判断），且样本数不低于约定的最小值；两者任一不满足时，汇总表与任何面向用户的展示只展示 fail 与 unsure，pass 仅保留在记录中不展示并注明原因（未校准／样本不够／准确率不达标）。漏检率（AI 判 pass 且人退回／人退回）MUST 一并记录，只作参考。
 
-#### Scenario: 校准未达标
+#### Scenario: 样本不够
 
-- WHEN 校准字集上「AI 判 pass 且人工退回过」的比例高于上限
-- THEN 汇总表只列出 fail 与 unsure 的字，pass 的字标注「未展示（校准未达标）」
+- WHEN AI 判 pass 且人有判断的字少于最小样本（默认 20）
+- THEN 汇总表把 pass 标为「未展示（样本 N ＜ 20）」，不展示为可优先人工复看
+
+#### Scenario: 准确率未达标
+
+- WHEN 样本够数而准确率低于下限（默认 0.8）
+- THEN 汇总表只列出 fail 与 unsure 的字，pass 的字标注「未展示（准确率 x ＜ 0.8）」，并列出被放过的坏字
 
 #### Scenario: 校准达标
 
-- WHEN 该比例不高于上限且已记录
+- WHEN 样本够数且准确率不低于下限
 - THEN 汇总表可以把 pass 的字标为可优先人工复看，人工验收仍由人完成
 
-#### Scenario: 退回后候选重建
+#### Scenario: 人验收的字也是样本
 
-- WHEN 人工退回后该字重建，产物未变，AI 判 pass
-- THEN 该字计入校准集，比例的分子加一
-- WHEN 人工退回后该字重建，产物已变
-- THEN 该字不计入校准集，另计为「图已变」
+- WHEN 某字 AI 判 pass，人在当前候选上按了验收
+- THEN 该字计入准确率的分子，不因已验收而离开校准
 
-#### Scenario: 没有产物指纹的旧退回记录
+#### Scenario: 判断对象对不上
 
-- WHEN 人工退回记录没有 `product_sha256`，其 revision 与当前候选不同而 glyph 哈希相同
-- THEN 该字不计入比例，列在「仅中线未变待确认」清单里，等人在当前候选上重新判 y／n
+- WHEN 人的判断所对的图与当前候选不同（图已变），或旧记录只有中线指纹、切法是否变过不明
+- THEN 该判断不进四格表，分别计为「图已变」与「仅中线未变待确认」
 
 ### Requirement: 汇总表
 

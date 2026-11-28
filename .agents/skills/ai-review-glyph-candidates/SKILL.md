@@ -11,7 +11,7 @@ description: 按字表对候选字做 AI 视觉预审（多模态看渲染图）
 - 记录绑的是判字时看到的那张图（产物指纹＝glyph＋bridges＋order＋reversed）：候选重建而图未变仍有效（汇总表「图未变」），图变了才过期（「图已变」）；没有产物指纹的旧记录只认 revision。`--write` 仍按 revision 拒写——出图与写回之间候选变了就重审。
 - 看图的是你自己：每字一张审图页（左全字、右侧按桥端点聚簇取的交叉／接点放大窗），用 `read` 看；整图上会漏细节（锅 的口部、鳞 的米交叉都是放大后才看清），判定 wrong 必须能在某个放大窗里指出位置。
 - **拿不准一律 unsure，不猜 ok。** 规则读字（`read.mjs`）与你看图是互补的两个读者，都不能单独放行。
-- `pass` 能不能当「可优先人工复看」展示，由校准门决定：先在人工退回过的字上量「AI 判 pass 且人工退回过」的比例（`--calibrate`），高于阈值（默认 0.2）时汇总表只展示 fail 与 unsure。
+- `pass` 能不能当「可优先人工复看」展示，由校准门决定：`--calibrate` 数「人对当前这张图的 y／n × AI 对同一张图的判定」四格表，门看准确率（AI 判 pass 里人按 y 的比例，下限 0.8）和样本数（至少 20）；不够时汇总表只展示 fail 与 unsure，pass 标明未展示的原因（未校准／样本不够／准确率不达标）。漏检率只作参考。
 - 校准只计说的还是当前候选的退回（同候选，或图未变）。图已变的退回不计；旧记录只有中线指纹、中线未变的，`--calibrate` 单列成「仅中线未变待确认」——那些字你复看后按一次 y／n，新记录就带上产物指纹，变成可用的校准标签。`--calibrate` 的第一行先报对得上的字数，为 0 时比例是「未校准」，不要把旧记录撑起来的比例当误判率（2026-11-28 第一批：112 字里同候选 0 个，见 `openspec/changes/ai-prescreen-glyph-candidates/results.md` 7.2、8）。
 
 ## 流程
@@ -32,7 +32,7 @@ node scripts/candidate-inspection/ai-screen.mjs --write '{
 #    revision 用 prepare 打印的前缀；候选已变化会拒写并提示重审；没给的笔按 unsure 补齐；整字判定由逐笔导出
 
 # 3. 汇总表（fail → unsure → pass，过期／未审单列）
-node scripts/candidate-inspection/ai-screen.mjs 那鳞 --summary [--calibration-threshold 0.2]
+node scripts/candidate-inspection/ai-screen.mjs 那鳞 --summary [--calibration-threshold 0.8 --min-sample 20]
 node scripts/candidate-inspection/ai-screen.mjs --calibrate      # 校准集＝人工记录 needs_review 的字；未审过时提示先跑 prepare
 #    --summary 不带字表只打印校准行；要看整个校准集的汇总表，把字表传进去：
 node -e "require('fs').writeFileSync('/tmp/gsc/calib-set.txt',require('fs').readdirSync('data/reviews').filter(f=>/^[0-9a-f]+\\.json$/.test(f)).map(f=>JSON.parse(require('fs').readFileSync('data/reviews/'+f,'utf8'))).filter(r=>r.decision==='needs_review').map(r=>r.char).join(''))"
