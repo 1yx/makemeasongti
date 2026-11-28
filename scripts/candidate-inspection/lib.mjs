@@ -63,11 +63,22 @@ export function charlist(tokens, {characters = catalog.characters} = {}) {
 export const readChars = file => [...new Set(fs.readFileSync(path.resolve(root, file), 'utf8').split(/\s+/).filter(Boolean).join(''))];
 
 // 经生产 API 调用（带与 Host 一致的 Origin，否则服务端判为无效来源）。
+// 批量重建时两次调用之间常隔好几秒（本地栅格测量），服务端按 keep-alive 超时关掉空闲连接的那一刻发下一次请求会 ECONNRESET：
+// 连接层失败（fetch 或读响应体自己抛 TypeError）等 1 秒重发，最多三次；HTTP 错误状态不重发。
 export async function api(route, body) {
-  const response = await fetch(API + route, body ? {method: 'POST', headers: {'Content-Type': 'application/json', Origin: API}, body: JSON.stringify(body)} : undefined);
-  const data = await response.json();
-  if (!response.ok) throw Error(route + ' ' + response.status + ' ' + JSON.stringify(data));
-  return data;
+  for (let attempt = 0; ; attempt++) {
+    let response, data;
+    try {
+      response = await fetch(API + route, body ? {method: 'POST', headers: {'Content-Type': 'application/json', Origin: API}, body: JSON.stringify(body)} : undefined);
+      data = await response.json();
+    } catch (error) {
+      if (attempt >= 2 || !(error instanceof TypeError)) throw error;
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      continue;
+    }
+    if (!response.ok) throw Error(route + ' ' + response.status + ' ' + JSON.stringify(data));
+    return data;
+  }
 }
 
 export const polygons = pathString => tool.svg.convertSVGPathToPaths(pathString).map(ring => tool.svg.getPolygonApproximation(ring, 4));
