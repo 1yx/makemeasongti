@@ -12,6 +12,7 @@ description: 按字表对候选字做 AI 视觉预审（多模态看渲染图）
 - 看图的是你自己：每字一张审图页（左全字、右侧按桥端点聚簇取的交叉／接点放大窗），用 `read` 看；整图上会漏细节（锅 的口部、鳞 的米交叉都是放大后才看清），判定 wrong 必须能在某个放大窗里指出位置。
 - **拿不准一律 unsure，不猜 ok。** 规则读字（`read.mjs`）与你看图是互补的两个读者，都不能单独放行。
 - `pass` 能不能当「可优先人工复看」展示，由校准门决定：先在人工退回过的字上量「AI 判 pass 且人工退回过」的比例（`--calibrate`），高于阈值（默认 0.2）时汇总表只展示 fail 与 unsure。
+- 校准前先看人工记录绑在哪个 rev 上。退回记录（含 11-24 的「历史复判」）几乎都落在旧候选上，候选重建后记录不会跟着更新；`review.revision !== candidate.revision` 的退回只说明「人还没看过当前 rev」，不能当误判。2026-11-28 批次：112 字里同 rev 退回 0 个，比例 0.607 全是旧 rev 记录撑起来的（`openspec/changes/ai-prescreen-glyph-candidates/results.md` 7.2）。
 
 ## 流程
 
@@ -33,6 +34,10 @@ node scripts/candidate-inspection/ai-screen.mjs --write '{
 # 3. 汇总表（fail → unsure → pass，过期／未审单列）
 node scripts/candidate-inspection/ai-screen.mjs 那鳞 --summary [--calibration-threshold 0.2]
 node scripts/candidate-inspection/ai-screen.mjs --calibrate      # 校准集＝人工记录 needs_review 的字；未审过时提示先跑 prepare
+#    --summary 不带字表只打印校准行；要看整个校准集的汇总表，把字表传进去：
+node -e "require('fs').writeFileSync('/tmp/gsc/calib-set.txt',require('fs').readdirSync('data/reviews').filter(f=>/^[0-9a-f]+\\.json$/.test(f)).map(f=>JSON.parse(require('fs').readFileSync('data/reviews/'+f,'utf8'))).filter(r=>r.decision==='needs_review').map(r=>r.char).join(''))"
+node scripts/candidate-inspection/ai-screen.mjs "$(cat /tmp/gsc/calib-set.txt)" --summary
+#    大批复看用 @文件 分批（每批 16 字左右），校准集字串见 results.md 指向的 calibration JSON
 ```
 
 看完一批就写一批，不要攒：审图页在 `/tmp`，候选也可能在你看图期间被重建。

@@ -35,4 +35,4 @@
 ## 7. 集成验证与校准批次
 
 - [x] 7.1 全套回归：`pnpm run test` 全绿（例外只有 `样本冻结确定`，跑完 `git checkout -- scripts/stroke-junction-validation/samples.json`）、`node scripts/production/check-review-gates.mjs` 无误拦漏检、`node scripts/production/status.mjs --check` 通过。验证：三项命令输出记录在本 change 的 `results.md`。
-- [ ] 7.2 校准批次：对人工退回过的全部字（`rows[字].v==='needs_review'`，当前 156）按批跑 prepare → 看图 → write，再用 `--calibrate` 出比例与字集；把比例、上限、字集与被 AI 判 pass 的退回字清单写进 `results.md`，并据此标注「pass 是否可展示」。验证：`results.md` 含比例数字、字集文件路径与结论。
+- [x] 7.2 校准批次：对人工退回过的全部字（`rows[字].v==='needs_review'`，当前 156）按批跑 prepare → 看图 → write，再用 `--calibrate` 出比例与字集；把比例、上限、字集与被 AI 判 pass 的退回字清单写进 `results.md`，并据此标注「pass 是否可展示」。验证：`results.md` 含比例数字、字集文件路径与结论。 结果：校准集实际 112 字（drive-t1-stale 批次后），pass 68／fail 37／unsure 7，比例 0.607 ＞ 0.2 → pass 不展示；112 条人工记录全在旧 rev 上（同 rev 退回 0），比例不代表误判率，见 results.md 7.2 与 calibration-20261128.json。
