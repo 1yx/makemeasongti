@@ -1,5 +1,5 @@
-// AI 预审汇总表与校准：排序 fail → unsure → pass，过期与未审单列并注明原因；校准只计说的还是当前候选的人工退回（同候选或图未变）；
-// 比例未记录或超阈值时 pass 只标「未展示」。
+// AI 预审汇总表与校准：排序 fail → unsure → pass，过期与未审单列并注明原因；校准是「人对当前这张图的 y／n × AI 对同一张图的判定」四格表，
+// 门看准确率（AI pass 里人按 y 的比例）与最小样本；未校准、样本不够或准确率不达标时 pass 只标「未展示」。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -56,30 +56,57 @@ test('排序：fail → unsure → pass，过期与未审排在后面并带原�
   assert.equal(byChar.none.machine, 'machine_pass');
 });
 
-test('标注：pass 可展示时原样，不可展示时标明未校准或校准未达标', () => {
-  assert.equal(summaryLabel('pass', true, 0.1), 'pass');
-  assert.equal(summaryLabel('pass', false, null), 'pass（未展示：未校准）');
-  assert.equal(summaryLabel('pass', false, 0.3), 'pass（未展示：校准未达标）');
-  assert.equal(summaryLabel('fail', false, 0.3), 'fail');
-  assert.equal(passDisplayable(0.2, 0.2), true);
-  assert.equal(passDisplayable(0.21, 0.2), false);
-  assert.equal(passDisplayable(null, 0.2), false);
+// 四格表夹具：人的判断（reviewed_pass＝y，人工 needs_review＝n）× AI 判定，都在同一张图上；另有不进表的与对不上的。
+const human = (c, decision, extra = {}) => ({decision, confirmed: true, reason: '人工', revision: c.revision, glyph_sha256: ctx.hash(JSON.stringify(c.glyph)), product_sha256: productSha256(c), ...extra});
+const withAi = (review, verdicts) => ({...review, ai_prescreen: prescreenFromStrokes(source, strokes(verdicts))});
+const wrong = ['wrong', 'ok', 'ok', 'ok', 'ok', 'ok'], unsure = ['unsure', 'ok', 'ok', 'ok', 'ok', 'ok'];
+const matrix = {
+  tp: {candidate: source, review: withAi(human(source, 'reviewed_pass'), ok6)},
+  fp: {candidate: source, review: withAi(human(source, 'needs_review'), ok6)},
+  fn: {candidate: source, review: withAi(human(source, 'reviewed_pass'), wrong)},
+  tn: {candidate: source, review: withAi(human(source, 'needs_review'), wrong)},
+  unsureY: {candidate: source, review: withAi(human(source, 'reviewed_pass'), unsure)},
+  machine: {candidate: source, review: withAi(human(source, 'needs_review', {rejudged: {criterion: '测试'}}), ok6)},
+  auto: {candidate: source, review: human(source, 'automatic_pass')},
+  stale: {candidate: {...source, revision: 'd4', bridges: source.bridges.slice(0, -1)}, review: withAi(human(source, 'needs_review'), ok6)},   // 当前候选少一刀：人当时判的是另一张图
+  legacy: {candidate: source, review: legacy(withAi(human({...source, revision: 'e700'}, 'needs_review'), ok6))},   // 没有产物指纹的旧记录，中线未变
+  noAi: {candidate: source, review: human(source, 'needs_review')},
+  noAiY: {candidate: source, review: human(source, 'reviewed_pass')},
+};
+const names = Object.keys(matrix);
+const lookupMatrix = char => matrix[char];
+
+test('校准：人对当前图的 y／n × AI 对同一张图的判定；只有人的判断、且图对得上的才进表', () => {
+  const cal = calibration(names.map(char => ({char, decision: matrix[char].review.decision})), lookupMatrix);
+  assert.deepEqual({judged: cal.judged, tp: cal.tp, fp: cal.fp, fn: cal.fn, tn: cal.tn}, {judged: 7, tp: 1, fp: 1, fn: 2, tn: 1}, '机器复判、自动落盘不进表；unsure 算没放行');
+  assert.equal(cal.labelled_pass, 2);
+  assert.equal(cal.rejected, 2);
+  assert.equal(cal.precision, 0.5, '准确率＝AI pass 里人按 y 的比例');
+  assert.equal(cal.miss, 0.5, '漏检率＝人按 n 的字里 AI 放过的比例');
+  assert.deepEqual(cal.outcome, {fail: {y: 1, n: 1}, unsure: {y: 1, n: 0}});
+  assert.deepEqual(cal.unreviewed, {y: 1, n: 1}, '人有判断而 AI 没有效记录');
+  assert.equal(cal.stale, 1, '人的判断对着另一张图（切法变了）');
+  assert.deepEqual(cal.glyph_same, ['legacy'], '旧记录只有中线指纹、中线未变：留给人确认');
+  assert.deepEqual(cal.true_pass, ['tp']);
+  assert.deepEqual(cal.false_pass, ['fp']);
+  const line = calibrationLine(cal);
+  assert.match(line, /判断 7 条｜AI pass：人 y 1、人 n 1；AI fail／unsure：人 y 2、人 n 1｜准确率 1／2＝0\.500.*样本最少 20.*不展示.*漏检率 0\.500.*放过的坏字：fp/);
+  const empty = calibration([], lookupMatrix);
+  assert.equal(empty.precision, null);
+  assert.equal(empty.miss, null);
+  assert.match(calibrationLine(empty), /判断 0 条.*准确率 0／0＝-.*不展示/);
 });
 
-test('校准：人工退回里说的还是当前候选的字（同候选或图未变）才计；图已变不计，旧记录中线未变的单列', () => {
-  const reviews = ['fail', 'pass', 'rebuilt', 'stale', 'legacy', 'none'].map(char => ({char, decision: 'needs_review'}));
-  const cal = calibration(reviews, lookup);
-  assert.deepEqual({set: cal.set, reviewed: cal.reviewed, pass: cal.pass, ratio: cal.ratio, passed: cal.passed}, {set: 4, reviewed: 3, pass: 2, ratio: 2 / 3, passed: ['pass', 'rebuilt']});
-  assert.deepEqual(cal.same, {revision: 3, product: 1});
-  assert.equal(cal.stale, 1, '图已变的退回不再说明眼前这张图');
-  assert.deepEqual(cal.glyph_same, ['legacy'], '只有中线指纹、中线未变：留给人确认');
-  assert.equal(cal.rejudged, 1);
-  const line = calibrationLine(cal, 0.2, false);
-  assert.match(line, /人工退回过 6 字.*当前候选的 4 字（同候选 3、图未变 1；机器复判 1）.*图已变 1、仅中线未变待确认 1：legacy.*比例 0\.667.*不展示/);
-  const empty = calibration([{char: 'none', decision: 'needs_review'}], lookup);
-  assert.equal(empty.reviewed, 0);
-  assert.equal(empty.ratio, null);
-  const none = calibration([{char: 'pass', decision: 'reviewed_pass'}], lookup);
-  assert.equal(none.set, 0, '人工验收过的字不在校准集里');
-  assert.match(calibrationLine(empty, 0.2, false), /比例 未校准/);
+test('门：AI pass 且人有判断的样本够数、准确率不低于下限才展示', () => {
+  assert.equal(passDisplayable(0.8, 20), true, '默认：下限 0.8、最少 20');
+  assert.equal(passDisplayable(0.79, 20), false);
+  assert.equal(passDisplayable(1, 19), false, '样本不够');
+  assert.equal(passDisplayable(null, 0), false);
+  assert.equal(passDisplayable(0.9, 2, 0.8, 2), true, '下限与最小样本可配置');
+  const cal = calibration(names.map(char => ({char, decision: matrix[char].review.decision})), lookupMatrix);
+  assert.equal(summaryLabel('pass', true, cal), 'pass');
+  assert.equal(summaryLabel('pass', false, cal), 'pass（未展示：样本 2 ＜ 20）');
+  assert.equal(summaryLabel('pass', false, {precision: null, labelled_pass: 0}), 'pass（未展示：未校准）');
+  assert.equal(summaryLabel('pass', false, {precision: 2 / 3, labelled_pass: 30}), 'pass（未展示：准确率 0.667 ＜ 0.8）');
+  assert.equal(summaryLabel('fail', false, cal), 'fail');
 });

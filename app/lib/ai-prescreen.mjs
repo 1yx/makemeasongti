@@ -29,3 +29,12 @@ export function judgmentBinding(candidate, review) {
   if (typeof review.glyph_sha256 === 'string') return review.glyph_sha256 === glyphSha256(candidate) ? 'glyph' : null;
   return null;
 }
+
+// 人对一张图给过的判断：'y'＝人按了验收（reviewed_pass，页面要求确认后才写这个值）；'n'＝人写的退回（needs_review，且不是机器复判）。
+// automatic_pass（自动落盘）、skipped、pending、机器复判（带 rejudged 或 reason 以「历史复判」起头）都不是人的判断，返回 null。
+export function humanJudgment(review) {
+  if (!review?.decision) return null;
+  if (review.decision === 'reviewed_pass') return 'y';
+  if (review.decision !== 'needs_review') return null;
+  return review.rejudged || /^历史复判/.test(review.reason || '') ? null : 'n';
+}

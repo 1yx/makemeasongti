@@ -1,7 +1,7 @@
 // AI 预审（glyph-ai-prescreen）：按字表给候选字出审图页，agent 看图给逐笔结论后写进 reviews 文件的 ai_prescreen 字段。
 //   node scripts/candidate-inspection/ai-screen.mjs 那鳞 --prepare [--limit N] [--out 目录]   回读（stale 则按页面流程重建）→ 出审图页 → 打印标记表
 //   node scripts/candidate-inspection/ai-screen.mjs --write '<json>'                       写 ai_prescreen（见 --write 说明）
-//   node scripts/candidate-inspection/ai-screen.mjs 那鳞 --summary [--calibration-threshold 0.2]
+//   node scripts/candidate-inspection/ai-screen.mjs 那鳞 --summary [--calibration-threshold 0.8 --min-sample 20]   准确率下限／最小样本
 //   node scripts/candidate-inspection/ai-screen.mjs --calibrate
 // 字表参数是字串或 @文件（lib.mjs charlist）。人工字段 decision／confirmed 永不改。
 // 记录绑的是判字时看到的那张图（产物＝glyph＋bridges＋order＋reversed）：revision 相同或产物指纹相同都算有效，图变了才过期（app/lib/ai-prescreen.mjs）。
@@ -10,11 +10,11 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {chromium} from 'playwright';
 import {charlist, read, autoFile, fontFile, codeOf, API, root, ctx} from './lib.mjs';
-import {aiPrescreenVerdict, prescreenBinding, judgmentBinding, glyphSha256, productSha256} from '../../app/lib/ai-prescreen.mjs';
+import {aiPrescreenVerdict, prescreenBinding, judgmentBinding, humanJudgment, glyphSha256, productSha256} from '../../app/lib/ai-prescreen.mjs';
 import {junctionWindows, reviewPageHtml, reviewPagePng} from './review-page.mjs';
 
 const argv = process.argv.slice(2);
-const valueOptions = ['--out', '--limit', '--calibration-threshold'];
+const valueOptions = ['--out', '--limit', '--calibration-threshold', '--min-sample'];
 const tokens = argv.filter((a, i) => !a.startsWith('--') && !valueOptions.includes(argv[i - 1]));
 const option = name => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
 const list = () => charlist(tokens);
@@ -128,29 +128,53 @@ export function summarize(candidate, review) {
     wrong: p ? (p.per_stroke || []).filter(x => x.verdict === 'wrong').map(x => `${x.stroke}${x.name}：${x.issue}`) : [], picture};
 }
 export const orderSummary = rows => [...rows].sort((a, b) => (rank[a.ai] ?? 3) - (rank[b.ai] ?? 3) || a.char.localeCompare(b.char));
-// 校准集＝人工记录 decision 为 needs_review、且那条判断说的还是当前候选的字（同候选，或图未变）。
-// 图已变的退回不再说明眼前这张图，不计；旧记录只有中线指纹、中线未变的单列给人确认（glyph_same），不计。
-// 比例＝其中 AI 判 pass 的／其中 AI 已审的。没审过时比例为 null。rejudged 是集合里机器复判（非人判）的条数，只作提示。
+// 门看准确率：AI 判 pass 且人对同一张图给过判断的样本够数（默认 20），且其中人按 y 的比例不低于下限（默认 0.8）时，pass 才可以当「可优先人工复看」展示。
+export const MIN_SAMPLE = 20, MIN_PRECISION = 0.8;
+export function passDisplayable(precision, sample, threshold = MIN_PRECISION, minSample = MIN_SAMPLE) {
+  return typeof precision === 'number' && sample >= minSample && precision >= threshold;
+}
+// 汇总表里 AI 判定一栏的写法：pass 不可展示时仍列出，但标明原因（没有样本＝未校准；样本不够；准确率不达标）。
+export function summaryLabel(ai, showPass, cal, threshold = MIN_PRECISION, minSample = MIN_SAMPLE) {
+  if (ai !== 'pass' || showPass) return ai;
+  if (!cal || cal.precision === null) return 'pass（未展示：未校准）';
+  if (cal.labelled_pass < minSample) return `pass（未展示：样本 ${cal.labelled_pass} ＜ ${minSample}）`;
+  return `pass（未展示：准确率 ${cal.precision.toFixed(3)} ＜ ${threshold}）`;
+}
+// 校准＝人对当前这张图给过的判断（y／n）× AI 对同一张图的判定，四个格子各数多少：
+//   tp＝AI pass 且人 y（判对）  fp＝AI pass 且人 n（放过了坏字）  fn＝AI fail／unsure 且人 y（太严）  tn＝AI fail／unsure 且人 n（拦对了）
+// 只数人和 AI 看的是同一张图的判断：人的判断按 judgmentBinding（同候选或图未变；旧记录只有中线指纹、中线未变的单列 glyph_same，图已变的计 stale），
+// AI 的记录须对当前候选有效；人有判断而 AI 没有效记录的计 unreviewed。自动落盘与机器复判不是人的判断，不进表。
+// 门看准确率 precision＝tp／(tp＋fp)；漏检率 miss＝fp／(fp＋tn) 只作参考；outcome 记 fail／unsure 里人按 y 的有多少（看 AI 是不是太保守）。
 export function calibration(reviews, lookup) {
-  const returned = reviews.filter(r => r.decision === 'needs_review');
-  let reviewed = 0, stale = 0, rejudged = 0; const passed = [], glyphSame = [], same = {revision: 0, product: 0};
-  for (const r of returned) {
+  const cell = {tp: 0, fp: 0, fn: 0, tn: 0}, unreviewed = {y: 0, n: 0}, outcome = {fail: {y: 0, n: 0}, unsure: {y: 0, n: 0}};
+  let judged = 0, stale = 0; const glyphSame = [], truePass = [], falsePass = [];
+  for (const r of reviews) {
     const {candidate, review} = lookup(r.char);
+    const human = humanJudgment(review);
+    if (!human) continue;
     const binding = judgmentBinding(candidate, review);
     if (binding === 'glyph') { glyphSame.push(r.char); continue; }
     if (!binding) { stale++; continue; }
-    same[binding]++;
-    if (review.rejudged) rejudged++;
-    const verdict = aiPrescreenVerdict(candidate, review);
-    if (verdict === 'pass') { reviewed++; passed.push(r.char); }
-    else if (verdict) reviewed++;
+    judged++;
+    const ai = aiPrescreenVerdict(candidate, review);
+    if (!ai) { unreviewed[human]++; continue; }
+    if (ai === 'pass') { (human === 'y' ? (cell.tp++, truePass) : (cell.fp++, falsePass)).push(r.char); }
+    else { human === 'y' ? cell.fn++ : cell.tn++; outcome[ai][human]++; }
   }
-  return {set: same.revision + same.product, same, stale, glyph_same: glyphSame, rejudged, reviewed, pass: passed.length, ratio: reviewed ? passed.length / reviewed : null, passed};
+  const labelledPass = cell.tp + cell.fp, rejected = cell.fp + cell.tn;
+  return {judged, ...cell, labelled_pass: labelledPass, rejected, unreviewed, outcome, stale, glyph_same: glyphSame, true_pass: truePass, false_pass: falsePass,
+    precision: labelledPass ? cell.tp / labelledPass : null, miss: rejected ? cell.fp / rejected : null};
 }
-// pass 是否可展示：比例已记录且不高于阈值。否则 pass 行只标「未展示」。
-export function passDisplayable(ratio, threshold) { return ratio !== null && ratio <= threshold; }
-// 汇总表里 AI 判定一栏的写法：pass 不可展示时仍列出，但标明原因。
-export function summaryLabel(ai, showPass, ratio) { return ai === 'pass' && !showPass ? 'pass（未展示：' + (ratio === null ? '未校准' : '校准未达标') + '）' : ai; }
+// 校准行的说法：四格表 → 准确率与门 → 参考数 → 没进表的情况。
+export function calibrationLine(cal, threshold = MIN_PRECISION, minSample = MIN_SAMPLE) {
+  const pct = v => v === null ? '-' : v.toFixed(3);
+  const showPass = passDisplayable(cal.precision, cal.labelled_pass, threshold, minSample);
+  return `校准：人与 AI 看同一张图的判断 ${cal.judged} 条｜AI pass：人 y ${cal.tp}、人 n ${cal.fp}；AI fail／unsure：人 y ${cal.fn}、人 n ${cal.tn}`
+    + `｜准确率 ${cal.tp}／${cal.labelled_pass}＝${pct(cal.precision)}（下限 ${threshold}，样本最少 ${minSample}）→ pass ${showPass ? '可展示为「可优先人工复看」' : '不展示'}`
+    + `｜漏检率 ${pct(cal.miss)}（参考）｜fail 里人 y ${cal.outcome.fail.y}／n ${cal.outcome.fail.n}，unsure 里人 y ${cal.outcome.unsure.y}／n ${cal.outcome.unsure.n}`
+    + `｜人有判断而 AI 没审：y ${cal.unreviewed.y}、n ${cal.unreviewed.n}；图已变 ${cal.stale}；仅中线未变待确认 ${cal.glyph_same.length}${cal.glyph_same.length ? '：' + cal.glyph_same.join('') : ''}`
+    + (cal.false_pass.length ? `｜放过的坏字：${cal.false_pass.join('')}` : '');
+}
 
 function reviewRecords() {
   const dir = path.join(root, 'data/reviews');
@@ -159,26 +183,17 @@ function reviewRecords() {
 const lookupOf = file => char => ({candidate: read(autoFile(char)), review: read(reviewFilePath(char))});
 const charOf = file => String.fromCodePoint(parseInt(path.basename(file, '.json'), 16));
 
-// 校准行的说法：先说人工退回的判断里有多少说的还是当前候选，再说比例与门。
-export function calibrationLine(cal, threshold, showPass) {
-  const returned = cal.set + cal.stale + cal.glyph_same.length;
-  const ratio = cal.ratio === null ? '未校准' : cal.ratio.toFixed(3);
-  return `校准：人工退回过 ${returned} 字，其中说的还是当前候选的 ${cal.set} 字（同候选 ${cal.same.revision}、图未变 ${cal.same.product}；机器复判 ${cal.rejudged}）`
-    + `，图已变 ${cal.stale}、仅中线未变待确认 ${cal.glyph_same.length}${cal.glyph_same.length ? '：' + cal.glyph_same.join('') : ''}`
-    + `；AI 已审 ${cal.reviewed}，判 pass ${cal.pass}，比例 ${ratio}（阈值 ${threshold}）→ pass ${showPass ? '可展示为「可优先人工复看」' : '不展示'}`;
-}
-
 function summary() {
   const {chars, missing} = list();
-  const threshold = Number(option('--calibration-threshold') ?? 0.2);
+  const threshold = Number(option('--calibration-threshold') ?? MIN_PRECISION), minSample = Number(option('--min-sample') ?? MIN_SAMPLE);
   const records = reviewRecords();
   const cal = calibration(records.map(r => ({char: charOf(r.file), decision: r.record.decision})), lookupOf());
-  const showPass = passDisplayable(cal.ratio, threshold);
+  const showPass = passDisplayable(cal.precision, cal.labelled_pass, threshold, minSample);
   const rows = chars.map(char => ({char, ...summarize(read(autoFile(char)), read(reviewFilePath(char)))}));
   const ordered = orderSummary(rows);
-  console.log(calibrationLine(cal, threshold, showPass));
+  console.log(calibrationLine(cal, threshold, minSample));
   for (const row of ordered) {
-    const label = summaryLabel(row.ai, showPass, cal.ratio);
+    const label = summaryLabel(row.ai, showPass, cal, threshold, minSample);
     console.log([row.char, row.machine, label, row.wrong.join('；') || '-', row.picture || '-'].join('\t'));
   }
   for (const char of missing) console.log(char, '目录外，未审');
@@ -187,10 +202,11 @@ function summary() {
 function calibrate() {
   const records = reviewRecords();
   const cal = calibration(records.map(r => ({char: charOf(r.file), decision: r.record.decision})), lookupOf());
-  const threshold = Number(option('--calibration-threshold') ?? 0.2);
-  console.log(JSON.stringify({...cal, passed: cal.passed, revisions: Object.fromEntries(cal.passed.map(char => [char, read(autoFile(char))?.revision?.slice(0, 8)]))}));
-  console.log(calibrationLine(cal, threshold, passDisplayable(cal.ratio, threshold)));
-  if (!cal.reviewed) console.error('校准集里还没有 AI 已审的字：先跑 --prepare → 看图 → --write');
+  const threshold = Number(option('--calibration-threshold') ?? MIN_PRECISION), minSample = Number(option('--min-sample') ?? MIN_SAMPLE);
+  const revision = char => [char, read(autoFile(char))?.revision?.slice(0, 8)];
+  console.log(JSON.stringify({...cal, revisions: Object.fromEntries([...cal.true_pass, ...cal.false_pass].map(revision))}));
+  console.log(calibrationLine(cal, threshold, minSample));
+  if (!cal.judged) console.error('还没有人与 AI 看同一张图的判断：先跑 --prepare → 看图 → --write，再由人在当前候选上按 y／n');
 }
 
 // 作为脚本运行时才分发子命令；被 import（测试）时只导出函数。
