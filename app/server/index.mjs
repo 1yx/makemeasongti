@@ -273,7 +273,9 @@ const server = http.createServer(async (req, res) => {
       // Automatic transfer repairs belong to the generated candidate. Creating
       // a manual draft here would block future updates from the source.
       if(body.automaticTransfer && !candidate.component_templates?.length)throw Error('当前候选没有部件迁移来源');
-      if(!body.automaticTransfer && !body.automaticBoundary)write(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`), {char, font: next.font, hash: next.hash, recover_junctions: next.recover_junctions, bridges: next.bridges, preserve_bridges: next.preserve_bridges, cap_precision: next.cap_precision, cut_style: next.cut_style, auto_recovery: false, order: next.order, reversed: next.reversed, reference: next.reference, pixel_patches, extra_endpoints: bridge.bridgeRead(candidate)?.extra_endpoints, median_endpoints:[...endpointUpdates.values()], repair: next.repair, updated_at: new Date().toISOString()});
+      // 手动修桥的草稿专属字段（整笔中线覆盖）与 bridgeWrite 一样从旧草稿带过来；此路径不改笔序，按原槽位保留。
+      const repairDraft=bridge.bridgeRead(candidate),median_overrides=repairDraft?.median_overrides;
+      if(!body.automaticTransfer && !body.automaticBoundary)write(path.join(dir, 'bridges', `wenjin-${char.codePointAt(0).toString(16)}.json`), {char, font: next.font, hash: next.hash, recover_junctions: next.recover_junctions, bridges: next.bridges, preserve_bridges: next.preserve_bridges, cap_precision: next.cap_precision, cut_style: next.cut_style, auto_recovery: false, order: next.order, reversed: next.reversed, reference: next.reference, pixel_patches, extra_endpoints: repairDraft?.extra_endpoints, ...(median_overrides ? {median_overrides} : {}), median_endpoints:[...endpointUpdates.values()], repair: next.repair, updated_at: new Date().toISOString()});
       cand.applyReviewGate(next);
       write(files(char, 'auto'), next);
       cand.saveAutomatic(next);

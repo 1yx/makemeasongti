@@ -152,6 +152,17 @@ try{
  assert.deepEqual(dingState.preserve_bridges,dingDraft.preserve_bridges);
  assert.equal((await fetch(repairBase+'/api/edit',{method:'POST',headers:{Origin:repairBase,'Content-Type':'application/json'},body:JSON.stringify({id:dingState.id,bridges:dingState.bridges,preserve_bridges:dingState.preserve_bridges,order:dingState.order,reversed:dingState.reversed})})).status,200);
  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'bridges/wenjin-4e01.json'))).preserve_bridges,dingDraft.preserve_bridges,'Saving a draft must preserve the cut policy');
+ // 整笔中线覆盖是草稿专属字段（按笔序槽位）：页面保存不丢，笔序变了按区域改挂到新槽位，重建时按笔序方向生效。
+ const dingFile=path.join(dir,'bridges/wenjin-4e01.json'),dingLine=[...ding.value.glyph.medians[0]].reverse();
+ fs.writeFileSync(dingFile,JSON.stringify({...JSON.parse(fs.readFileSync(dingFile)),median_overrides:{0:dingLine}}));
+ assert.deepEqual((await call('/api/generate',{char:'丁'})).value.glyph.medians[0],dingLine,'A whole-stroke median override replaces the play-direction median');
+ const editDing=async extra=>{const response=await fetch(repairBase+'/api/edit',{method:'POST',headers:{Origin:repairBase,'Content-Type':'application/json'},body:JSON.stringify({id:dingState.id,bridges:dingState.bridges,preserve_bridges:dingState.preserve_bridges,order:dingState.order,reversed:dingState.reversed,...extra})});assert.equal(response.status,200);return response;};
+ await editDing({});
+ assert.deepEqual(JSON.parse(fs.readFileSync(dingFile)).median_overrides,{0:dingLine},'Saving a draft must keep whole-stroke median overrides');
+ const dingOrder=[...dingState.order].reverse(),dingSlot=dingOrder.indexOf(dingState.order[0]);
+ await editDing({order:dingOrder});
+ assert.deepEqual(JSON.parse(fs.readFileSync(dingFile)).median_overrides,{[dingSlot]:dingLine},'A reordered draft re-keys overrides by region');
+ assert.deepEqual((await call('/api/generate',{char:'丁'})).value.glyph.medians[dingSlot],dingLine,'The override follows its stroke after reordering');
  const chang=(await call('/api/generate',{char:'厂'})).value;assert.equal(chang.method,'median_guided_bridge');assert.equal(chang.glyph.strokes.length,2);
  const changState=await(await fetch(repairBase+'/api/state?id='+'production-'+'厂'.codePointAt(0).toString(16))).json();
  assert.deepEqual(changState.reference,chang.reference);
@@ -186,7 +197,7 @@ try{
  assert.ok(ruMedians[0][0][0]>ruMedians[0].at(-1)[0],'Bridge editor defaults 入 to 撇 first');
  assert.ok(ruMedians[1][0][0]<ruMedians[1].at(-1)[0],'Bridge editor defaults 入 to 捺 second');
  const initialRen=(await call('/api/generate',{char:'人'})).value;
- fs.writeFileSync(path.join(dir,'bridges/wenjin-4eba.json'),JSON.stringify({...initialRen,preserve_bridges:[],cut_style:'rounded'}));
+ fs.writeFileSync(path.join(dir,'bridges/wenjin-4eba.json'),JSON.stringify({...initialRen,preserve_bridges:[],cut_style:'rounded',median_overrides:{0:initialRen.glyph.medians[0]}}));
  const ren=(await call('/api/generate',{char:'人',force:true})).value;
  const renMetrics={median_uncovered_px:2251,ink_px:111393,missing_px:68,overflow_px:0,empty_strokes:[],fragmented_strokes:[],strokes:[{stroke:1,area_px:60522,components_4:1,median_points_outside:0,median_points:13},{stroke:2,area_px:50931,components_4:1,median_points_outside:0,median_points:15}]};
  assert.equal((await call('/api/check',{char:'人',revision:ren.revision,metrics:renMetrics})).status,200);
@@ -197,6 +208,7 @@ try{
  const filled=(await call('/api/repair',{char:'人',revision:ren.revision,metrics:filledMetrics})).value;
  assert.equal(filled.status,'machine_pass');assert.equal(filled.geometry.missing_px,0);assert.notEqual(filled.revision,ren.revision);
  assert.deepEqual(filled.preserve_bridges,filled.bridges);
+ assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'bridges/wenjin-4eba.json'))).median_overrides,{0:initialRen.glyph.medians[0]},'A repair-written draft must keep whole-stroke median overrides');
  // 边缘修复后的判定同样带判据版本，并与用回读输入直接计算的结果逐字段相同。
  const assertJudged=async char=>{
   const candidate=(await call('/api/character?char='+char)).value.candidate;

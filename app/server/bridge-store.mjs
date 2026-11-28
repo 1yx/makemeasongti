@@ -89,10 +89,26 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     if (candidate?.hash === input.hash && candidate.status !== 'failed' && candidate.status !== 'stale' && (frozen || candidate.source?.algorithm_hash === algorithmHash) && (!record || candidate.method === 'median_guided_bridge' && 'recovery_from_draft' in candidate && candidate.recovery_from_draft === (record.updated_at || null))) return candidate;
     return record;
   }
+  // 整笔中线覆盖（median_overrides，由 scripts/candidate-inspection/draft.mjs --median 写入）是草稿专属字段，按笔序槽位编号，不在编辑状态里。
+  // 写草稿时从旧草稿带过来；笔序变了就按区域改挂到新槽位。区域随桥增删重排时无法跟踪，交给生成端按轮廓校验丢弃。
+  function carriedOverrides(input, p, s) {
+    if (!fs.existsSync(p)) return undefined;
+    const previous = JSON.parse(fs.readFileSync(p, 'utf8'));
+    const overrides = previous.median_overrides;
+    if (!overrides || typeof overrides !== 'object' || !Object.keys(overrides).length || previous.hash !== input.hash) return undefined;
+    if (!Array.isArray(previous.order) || JSON.stringify(previous.order) === JSON.stringify(s.order)) return overrides;
+    const next = {};
+    for (const [slot, line] of Object.entries(overrides)) {
+      const target = s.order.indexOf(previous.order[Number(slot)]);
+      if (target >= 0) next[target] = line;
+    }
+    return next;
+  }
   function bridgeWrite(input, s) {
     fs.mkdirSync(path.dirname(bridgeDraft(input)), {recursive: true});
     const p = bridgeDraft(input), temp = p + '.tmp';
-    fs.writeFileSync(temp, JSON.stringify({id: input.id, char: input.char, font: input.font, hash: input.hash, bridges: s.bridges, automatic_bridges: s.automatic_bridges, recover_junctions: s.recover_junctions, preserve_bridges: s.preserve_bridges, cap_precision: s.cap_precision, cut_style: s.cut_style, auto_recovery: s.auto_recovery, order: s.order, reversed: s.reversed, reference: s.reference, extra_endpoints: s.extra_endpoints || [], updated_at: new Date().toISOString()}, null, 2));
+    const median_overrides = carriedOverrides(input, p, s);
+    fs.writeFileSync(temp, JSON.stringify({id: input.id, char: input.char, font: input.font, hash: input.hash, bridges: s.bridges, automatic_bridges: s.automatic_bridges, recover_junctions: s.recover_junctions, preserve_bridges: s.preserve_bridges, cap_precision: s.cap_precision, cut_style: s.cut_style, auto_recovery: s.auto_recovery, order: s.order, reversed: s.reversed, reference: s.reference, extra_endpoints: s.extra_endpoints || [], ...(median_overrides ? {median_overrides} : {}), updated_at: new Date().toISOString()}, null, 2));
     fs.renameSync(temp, p);
   }
   function logEdit(input, body, before, after) {
