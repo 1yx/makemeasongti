@@ -1,0 +1,92 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇只剩右段"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点画成了顶撇左段"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇带进了横右段"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横画成了米字左点"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇并进了横段"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T02:52:32.627Z",
+    "revision": "a8a40143aa50bab179478d36a1fece43bba9b33065ec68a0d72a49d9a20f140b",
+    "glyph_sha256": "6faf564bf07aab1804d8e486f9a24f87e3f343c8b80e4cb45201518b170aa612",
+    "product_sha256": "08534f734898e9f6dabffa30033860aee9cfb8eefea58fea3deb8a926563e541"
+  }
+}

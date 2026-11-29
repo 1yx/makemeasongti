@@ -1,0 +1,53 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩横，没有竖；6=横带进了田的右竖，成 ⊐ 形"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:07:35.995Z",
+    "revision": "0034c1a0f72d99ff8b4f34dd0724f2047310b77703c686fe983209eaa09c5d61",
+    "glyph_sha256": "ad138111b7fed2f3d83eac2e39a75ec99cebc64ff3fb9881e55b85f250e73d23",
+    "product_sha256": "b4454201ea710ceffea53942420ca061d0bb02ceaa589fca02cd74b2bac96876"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩横,5=横带进了右竖(成L形)"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T01:56:49.862Z",
+    "revision": "a08eb035f10390c4902e017bc491f8d0023c7291e1c8f30b294c7a2f936a43a9",
+    "glyph_sha256": "f8512e81764031f2a85909f06b51a94d4e932c1952da990e18703d3705bc9344",
+    "product_sha256": "17474cc00734945811a45a36649e015b74f75ec2137882ca8b3cc7be3b8975ae"
+  }
+}

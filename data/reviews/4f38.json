@@ -1,0 +1,48 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖中线自下而上，方向反了"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:46:56.393Z",
+    "revision": "1e21e0962bda9fdc22a9d5c6c2305e5f772db088b415c3215c56dd81f9e314ff",
+    "glyph_sha256": "26a93ad65798c875707c109cc4ee06287d6ca18b7df7a98faf0db3c1abbf9894",
+    "product_sha256": "17edda1fea66935f5a82cbe819afe3ece64160e1ed0745c7a37f90c197aeb147"
+  }
+}

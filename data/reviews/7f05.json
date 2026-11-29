@@ -1,0 +1,73 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了面字框顶横左段(成Γ形),7=横折只剩一段内横,9=竖带进了框顶横右段(成┐形),11=横画成了内右竖"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T00:42:04.492Z",
+    "revision": "2d3ab40e8a1ee3760c4665f8b181b1b538e5426c87542507ce90985494f94185",
+    "glyph_sha256": "3b815f508aaccc7fcb08b5eb63134a68b3f602272a5014fbd36bca9cae731d96",
+    "product_sha256": "5043523e86bb0408b160dd8bae90d7738330bc708faa7db1b16230fba21617ff"
+  }
+}

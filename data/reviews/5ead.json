@@ -1,0 +1,57 @@
+{
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折折撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "平捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T20:06:25.989Z",
+    "revision": "49dadf41c3b7cc5897237759c7ff5c430b56a772860594b9549ccaeda03743c6",
+    "glyph_sha256": "61d2d9f2e193dba3eaf1f9e78c758f806bc8e4133585742b9ea5f7d426648b18",
+    "product_sha256": "43275a11702748ad0abb32752f2a3fc480b8e5a6e547cf0b70dd68daa36cc270"
+  }
+}

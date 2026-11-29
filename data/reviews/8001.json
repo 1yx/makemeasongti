@@ -1,0 +1,43 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了长撇，两笔连成一面，横的右端另成了一区；4=撇槽位分到的是匕的短撇；5=平撇槽位分到的是长横的右段"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T17:59:58.530Z",
+    "revision": "6ca630ae19ab1f1e7c90a20f0437efc25aef7b6a9f0abe1382dadc2956cfda42",
+    "glyph_sha256": "6d7c04dc14df98b0358dab7c026952c18def190af1d223c262cc74aa242f383c",
+    "product_sha256": "0d2a4d960c7727377e034a976d8c9398ba07ae61b5b08ef67c206f62383219a7"
+  }
+}

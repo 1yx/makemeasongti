@@ -1,0 +1,48 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩右竖，顶横被分给了 2；2=横槽位分到的是己的顶横；3=竖弯钩带进了己的中横"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:57:36.971Z",
+    "revision": "c237b642ff19217302fe19d711911bbb145f3b279651c44fcb1792435cc1bb32",
+    "glyph_sha256": "549fff63508ed918cc7c9d6f4ba156c9ea79c07393510c474418b1320d8d9b9a",
+    "product_sha256": "98b3c3f37e06b7e313200d42d90304748a92dac3e1882357b35fc6e231e24c74"
+  }
+}

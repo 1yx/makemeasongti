@@ -1,0 +1,83 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖并进了古字横竖和口字顶横(多段并一笔),13=横折只剩右竖"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T01:56:49.858Z",
+    "revision": "777bc99dca1b42856b055653df9c2b50175f74a9e0601d45cae3749ef2d76748",
+    "glyph_sha256": "b3dff2d2dfac30adcb66824889672606910d42c5638d4547bb808fbe6609121f",
+    "product_sha256": "182e5c245b9d991650cea17a676ee00e59e1d7b852b1744fb7da481a3fe63742"
+  }
+}

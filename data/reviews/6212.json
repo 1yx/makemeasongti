@@ -1,0 +1,48 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是廾右竖的上半段（名形矛盾）；4=竖只剩下半段，上半段分给了 1；5=斜钩带进了戈的顶横"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "斜钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:30:27.194Z",
+    "revision": "61aebfa15fb7c4565cb064aed39421f2fd03f981ec20574886a5d52a3799b928",
+    "glyph_sha256": "6d1ccbb889305c50a251001059f870fa68c7f896b93f6f3df05fa00aee744586",
+    "product_sha256": "96b1a80f338786590067ae8d3b1f706ca6fbcac6c5d22b9b01daa5a5aae6ab46"
+  }
+}

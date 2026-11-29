@@ -1,0 +1,43 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了亡的左竖，成横折形，中线从竖底往上走；6=竖折只剩底横，没有竖"
+      },
+      {
+        "stroke": 6,
+        "name": "竖折",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:30:27.190Z",
+    "revision": "96403078f6ae605341d021cb3acfa8170929ff969a7caa54efa09708bc2b6302",
+    "glyph_sha256": "ae51fb1c716ad47ba9d54d4f67510f60ccc3e705265b6188f1790cbda701ebe7",
+    "product_sha256": "2e7286061d906d9fdb1a66ddbc0b8fadf6602f6ee1db5c07c93d289a054e13f9"
+  }
+}

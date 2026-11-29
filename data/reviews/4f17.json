@@ -1,0 +1,43 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇并进了捺的大部分，成宽面；6=捺只剩贴着撇右缘的一条细边"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:07:36.087Z",
+    "revision": "154fecfce8f9cb20754bcdbc0dc570c42a244a3daf7680e8934e63c2ed264100",
+    "glyph_sha256": "eca498a97c1e6f0167db840d1df8a644cb01bc54eac1d8f3bc7ef5f5fc911717",
+    "product_sha256": "4661339e0efd45750675595aee6f04e8422c9b96e030be8fb2fa5d94b9604b73"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了巨的左竖(两段并一笔)"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "画成巨的内横"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "只剩右竖"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "画成巨的底横(名竖形横)"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇带进了木的竖"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:01:07.066Z",
+    "revision": "fd4b0e2fc451c1ee80206f6b2d76c503b5a37cd9b92056cb1ad9019f2df57879",
+    "glyph_sha256": "74f47b7d7272844eae2fe5368c031cdc3dc8304017ab5b4edaf4adfd96a61167",
+    "product_sha256": "f82e67bcaf329cbdda87ef83f50c9f3f6723c9feebddf4a93fadb7176d907185"
+  }
+}

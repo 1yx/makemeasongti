@@ -1,0 +1,97 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了口字底横成L形"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩顶横"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横画成了口字右竖"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇只剩小点"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横并进了撇"
+      },
+      {
+        "stroke": 14,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "平撇",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T03:22:39.524Z",
+    "revision": "e8618541f5e8798db29c7df88c23efeac9c13e7670158e45ef6451228f74be42",
+    "glyph_sha256": "febad8f2f7ab2568eb55874e296ac9f03a56aefc90863ed1f61e04565e7e624b",
+    "product_sha256": "b4e141c4c9c81fffb56b9ecdda86482055e2d084de8b3b9790575bbe6f1c69bb"
+  }
+}

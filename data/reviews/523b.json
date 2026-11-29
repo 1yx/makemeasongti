@@ -1,0 +1,53 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了撇折的撇段；3=撇折只剩横，没有撇"
+      },
+      {
+        "stroke": 3,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:21:00.931Z",
+    "revision": "3b53d11899eedecd3a854db94ff6e706e58663f5806377bb1124b40f092b74b6",
+    "glyph_sha256": "be769e4fcecb5e16b061a247ff8412af2c8e74a1be9a72a3d354775b02d17645",
+    "product_sha256": "5c09a6698adcaba2fe1824ff8753074c873721d026d86e9e3f359762409f045b"
+  }
+}

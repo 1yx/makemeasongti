@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了撇，竖的上段与撇连成一笔斜到底；8=撇槽位分到的是竖的下段，近乎竖直"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T20:39:49.670Z",
+    "revision": "94402390db98103244e3ececbf204ccb59b283cfd6fcbbb701e3b0e4abe2a9da",
+    "glyph_sha256": "4b1e221608923f08a20f08303cda63da0cf4ce7e0ee51679b91737c028fe3b42",
+    "product_sha256": "df321743e7814462f3946ec8d147fdc7bf544bcb6c5a324b2f3ced3d15adef5d"
+  }
+}

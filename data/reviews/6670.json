@@ -1,0 +1,75 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩左段"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖区域带进了撇(区域带岔,撇未入中线)"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "画成了横的右段(名撇形横)"
+      },
+      {
+        "stroke": 8,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:48:22.415Z",
+    "revision": "4d1672e3d192012a5c53d13404cfb4a595a53cc8011dc67b6407278295c2e5d6",
+    "glyph_sha256": "cb0728196f2006d975be155b3ccc4ed2b4e83e6e6da64f965ba89a1b6e4af755",
+    "product_sha256": "c96a34645194ce384a369a4463d40fcdc0b3a27b3778d668f06a74a4e11f8d45"
+  }
+}

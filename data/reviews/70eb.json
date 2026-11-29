@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折折折钩",
+        "verdict": "wrong",
+        "issue": "横折折折钩带进了长撇；5=只剩一小块（折角处的碎片）；6=撇槽位分到的是短撇（长撇被并进 4）；8=只剩一小块；9=撇槽位分到的是火的长撇（应为 8）；10=捺带进了火的短撇"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T21:28:31.940Z",
+    "revision": "767f952d1fec9bef29215886c0cfaa3ee9bd90ef7189cfb4b7b60f2971880121",
+    "glyph_sha256": "7b0790d2faa112f7a72542f1e8f5f0024899521dfef7ee8abeaba606254a682c",
+    "product_sha256": "6970f1a5a7457ee29b673ae4b387955fd9dbfa569df6ad83758ce1c7867f8751"
+  }
+}

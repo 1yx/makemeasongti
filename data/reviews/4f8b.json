@@ -1,0 +1,53 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇带进了横撇的横（中线先沿横向左再下行）；5=横撇只剩撇，没有横"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:14:17.500Z",
+    "revision": "67ccfa0460a07d874996a46d0826514dbf9112e791f8e8f0a1227d8415928e66",
+    "glyph_sha256": "d97df0bf31962de7a5595027d70a2daef5235bd295dde3a4dd1e8d4bbb0da3e1",
+    "product_sha256": "dccd93c1f08f711ed17afc557cf9426e63ac0aca0c81c485b0b6a649555ab377"
+  }
+}

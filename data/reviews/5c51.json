@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖槽位分到的是底横；7=竖带进了框顶横，成 Γ 形；8=横折钩槽位分到的是左竖；9=横槽位分到的是右竖和钩（横折钩被拆散）"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T21:52:14.938Z",
+    "revision": "24716f19326885622d98b43c71d2a0fe984d3db68a0cdd451bdf7794ad920433",
+    "glyph_sha256": "1f7e68951089467e393d148d2425f152c2306f7fbf1f7ac6c10511035d74c7f5",
+    "product_sha256": "b671adc0c307379d67ccc960795d00a6b8c06d9f2fe5235946eb479366db96dd"
+  }
+}

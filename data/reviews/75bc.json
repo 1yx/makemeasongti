@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是夂的横（横撇的横段）；3=撇带进了疒的横，成 Γ 形；7=横撇只剩撇"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "平点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T21:28:31.935Z",
+    "revision": "6ce66c9aa8e0d03537c8e2ec6cca9f4c2665a9044e6aa77cc001bd444beddad6",
+    "glyph_sha256": "76efa3868a3797f190a3080c4eed62ad540d17b7542788de03ef999f480054f3",
+    "product_sha256": "8118621cf5053fdcbfcc252aaa1deb608e521cb16a7c904bf707455cc429a09c"
+  }
+}

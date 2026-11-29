@@ -1,0 +1,43 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇带进了竖提的竖段，中线一直走到竖底；4=竖提只剩提，没有竖"
+      },
+      {
+        "stroke": 4,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:30:27.193Z",
+    "revision": "59229aad0bbcf7264bca461b94beed7b4ee4a5fdda9dd5302668e2b8e4e9ec6b",
+    "glyph_sha256": "b9f0dee23d6bc4f38c51bdaa9b688cdbe1b35ba9e24e41c375d02179c9b27542",
+    "product_sha256": "5160333a61103eb8b9df975395084e8a92e83e018560ef286ac19983d86c9a20"
+  }
+}

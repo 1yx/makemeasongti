@@ -1,0 +1,58 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "竖折带进了母的顶横；6=横折钩缺了顶横，只剩竖弯钩"
+      },
+      {
+        "stroke": 6,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:27:39.120Z",
+    "revision": "7a06e132d05413e3917e1eec380730e5394a48f333d0d034528eb67e72cee367",
+    "glyph_sha256": "498e1eceaab8367f5bade6b365f98276f5041eb05e80c9726c66ac0be5550089",
+    "product_sha256": "c30802ee74cade1d3e88ee2bdd194f5f24a81675d55e5fc7737573229a3d60b6"
+  }
+}

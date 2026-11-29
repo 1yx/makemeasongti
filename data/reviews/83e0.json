@@ -6,5 +6,71 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:38:56.863Z"
+  "updated_at": "2026-11-16T11:38:56.863Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是艹的左竖（与 2 对调）；2=竖槽位分到的是艹的横（与 1 对调）；7=横钩只剩右段；8=撇带进了横钩的左段，成 Γ 形"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T22:03:33.632Z",
+    "revision": "f58c6145b60d4dd53b17609e44cf319eaa0a6fdfe51728cc767ea10379e7fec4",
+    "glyph_sha256": "f565f4a57a27958d94a9983f796f1c7bf1cd5cf6feb059b710ce89e78f34c8ff",
+    "product_sha256": "23f74e460c1e0d441ec11483ec41baaf1f5029d97f43c28fade8555bd46b7efb"
+  }
 }

@@ -1,0 +1,73 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩横(右竖被分给7),6=提带进了竖的下半段,7=平撇画成了尸的右竖,8=平点带进了右侧平撇(两笔并一笔),10=横带进了牛字竖(成L形),12=竖只剩顶部斜段"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T00:42:04.489Z",
+    "revision": "7cbc9128bd9273c534ff49ac4866a7df84d939febde69f192721812b529631b6",
+    "glyph_sha256": "d9bc23ebedbd223f4b39c24a7bd4d7186adb9a0a4893ccddae6ec903f3ce55d2",
+    "product_sha256": "f2299cf052fbfed5e298c21d26472f586d970eee0aabf314922ed249d078821c"
+  }
+}

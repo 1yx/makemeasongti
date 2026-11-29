@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了下方的两条竖腿，中间留洞未覆盖（14297）"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖弯",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T21:06:34.007Z",
+    "revision": "b7e79ca0356c2d07b83925add0dc573e9b2ef6738dd3fb37a314915909ab3648",
+    "glyph_sha256": "735e822a15a48b8d89af4a1902919dc9a570650e8657978f4bf0aae2eac05b01",
+    "product_sha256": "3f66eb735aad9d760c922228cb59f9565aac22189c89642f738909ec10270180"
+  }
+}

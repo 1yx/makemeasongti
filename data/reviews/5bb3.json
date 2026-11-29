@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是第二横的右半；5=横槽位分到的是丰的竖并带进了首横，成 ⊢ 形；7=竖槽位分到的是第二横的左半"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T21:38:14.851Z",
+    "revision": "e6b3f4583a9c61e329a458054adc01b2b7abec546b09c33cad1273a44d09aa41",
+    "glyph_sha256": "dc8ba03979c1d9fe5e5f12b2f6a8e7b3ba31642632419d13d28801cf119ccde6",
+    "product_sha256": "e3394c7493848126a1787d18597286701b760c5f45355fa7cfc55d8ba785ca12"
+  }
+}

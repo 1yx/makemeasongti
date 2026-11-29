@@ -1,0 +1,53 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖弯钩",
+        "verdict": "wrong",
+        "issue": "竖弯钩带进了平撇穿过竖之后的尾段，区域带岔；7=平撇缺了尾段，到竖边就断了"
+      },
+      {
+        "stroke": 7,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:21:00.933Z",
+    "revision": "fbc97842a8da571c7d59d9db5f11e622352ec21362f31571df8421c68a06862b",
+    "glyph_sha256": "bf1e9ff5c66ee6ccb81ed418617fba1a28ee9f509a51799f7435617ea48f5423",
+    "product_sha256": "ca0bfaa8208574c946fcd566b8c36e7ad40371471d1c0dabc5463e134c88b6f8"
+  }
+}

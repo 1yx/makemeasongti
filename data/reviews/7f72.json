@@ -1,0 +1,78 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖画成了者字顶横的左段,2=横折带进了罒左竖,6=横只剩右段,8=横只剩左段,9=撇带进了横右段和日顶横,10=竖画成了撇尾段,12=横画成了日左竖"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T01:07:25.088Z",
+    "revision": "97bf4e0eb12bda5b79d52f7297333b9632004dfa52091d2775c177665b8672ca",
+    "glyph_sha256": "11c4973d70657b13f34b74094cae225a40d8f36625e6867e71ab430700902ab1",
+    "product_sha256": "38c5bb5cb8bd15ea2a669632aa34ce540289434326b6da9fdbbde0b65e3bba42"
+  }
+}

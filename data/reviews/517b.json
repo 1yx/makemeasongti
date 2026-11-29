@@ -1,0 +1,58 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了撇的上段竖直部分，区域带岔；6=撇缺了上段，从横下才开始"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T20:16:33.982Z",
+    "revision": "e7e526cee79d1a03f25608c1be1301c431212786c7601d63a3322292b467c868",
+    "glyph_sha256": "3fab9d0378107af47f725e0d9c90b0960d596df745088405e80fc1d5eed1aa62",
+    "product_sha256": "d4f37fa5ebac3edbc6e74f144b1f2f7f41abc5dcefc546c042beec4f946d773e"
+  }
+}

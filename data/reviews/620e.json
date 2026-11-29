@@ -6,5 +6,46 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T10:59:29.164Z"
+  "updated_at": "2026-11-16T10:59:29.164Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩 8px 小块，顶横整条并进了斜钩；4=斜钩带进了顶横，成十字形"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "斜钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T17:59:58.529Z",
+    "revision": "9d58289d2e8cd093f1076010683b434253d0a88eeb6cfba1a3fca7003889597f",
+    "glyph_sha256": "5473fe3a255b59955822e7d58267a05f390c7b62e9fb4beb11dfa02dde33aba9",
+    "product_sha256": "23d41ee7ec438ad4b00f9e66290201116c54b3cc0a798ad23f7cfb378e7a5411"
+  }
 }

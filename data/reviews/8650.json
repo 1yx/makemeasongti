@@ -1,0 +1,58 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "竖折槽位分到的是中横；9=横槽位分到的是竖折（两笔互换）"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:55:05.658Z",
+    "revision": "0ec59def986043a55cd90e862ec260bac2004a9b2bc52803e2c2e0fede7fd2b4",
+    "glyph_sha256": "c7dcd02ccddb986a0d09ebfd6ffe80057fb403a295ff153bc4f64dd2c9d62112",
+    "product_sha256": "cf28f41d5605916a0c5b11aa1dbedec1a7c1e9eb619626ba560f589a86795356"
+  }
+}

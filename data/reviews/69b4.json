@@ -1,0 +1,83 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "撇带进了横和竖提的竖段,6=竖提只剩提段,10=竖画成了内横左段,11=横折带进了左竖,12=横只剩内横右段"
+      },
+      {
+        "stroke": 6,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T02:13:28.943Z",
+    "revision": "a2b69cf1f02c933d9800bb54f527fc9adf11651bee63cc28cad0cf655501f312",
+    "glyph_sha256": "2e68a3a434609dc4ffa0e52185ff79493a9f8ba53460fde14020723dc64a3f4b",
+    "product_sha256": "12e776187b93e6688b66775ff6063b15be345e8d5a92bdf8f56262e8dfe97a78"
+  }
+}

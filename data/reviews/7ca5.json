@@ -1,0 +1,73 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了竖折折钩的首段竖(斜向),3=竖折折钩缺首段竖,7=竖只剩横以上段,9=捺带进了米字竖的下半段"
+      },
+      {
+        "stroke": 3,
+        "name": "竖折折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖折折钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T00:42:04.490Z",
+    "revision": "12a34f8fa8b77d57ded4086fc02f8df08022e4914e108f44c0e37354ad41cce3",
+    "glyph_sha256": "8b0502d456b29a6fd9033a7867cef1322baf7b8c2ad786da289d2fb62abdffd7",
+    "product_sha256": "ddd022962849498cd16fa53077aaec577ce2b82d0750d68a656feae1c8d1b837"
+  }
+}

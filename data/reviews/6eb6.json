@@ -1,0 +1,78 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横钩",
+        "verdict": "wrong",
+        "issue": "横钩缺钩,12=横折带进了捺(区域并笔,中线错乱)"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T01:30:04.075Z",
+    "revision": "e34066408f83f8a8c44e4ea8a4a5c2930d0cf3e07605ce89a19a5ed6b4018860",
+    "glyph_sha256": "0ffcec252aa83a87f189634ebce532c8e02e32565d06aba029d4cbd56f5ba647",
+    "product_sha256": "e8fe0bc83eeabc3737d4a26e74e7c0a3e0cc429e068795262c2ec7c7cb400769"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇只剩横(缺短撇),10=竖钩带进了长横右段,11=横带进了横撇的短撇段"
+      },
+      {
+        "stroke": 10,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横撇弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T01:30:04.066Z",
+    "revision": "f125143d47a88412c97b1a0618edfb747fcc8671b3038e1c2223ed81c68c977a",
+    "glyph_sha256": "f442ae48a28200a1cab92acb658081242f0bef897b6e755bb7b3ea789dfbf348",
+    "product_sha256": "01587543235c6304a3f0cea014c3b2f7a5a559e843b269521e3ae112f45cfa46"
+  }
+}

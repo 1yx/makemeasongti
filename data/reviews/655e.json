@@ -1,0 +1,74 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "画成了口字底横(折笔无转折)"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "画成了口字的横折(名横,7/8对调)"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:38:35.455Z",
+    "revision": "1d5250dc29e7735a1f728da9c2607e24ffb96850d0277ac8cb811ddefa02aeee",
+    "glyph_sha256": "7eb8bb24f1073ee43cccc31081aa3e53b5b0caa57fd41801c0ad45a952ab36f3",
+    "product_sha256": "dd7b47c814ac0563d985acc9de08bc01c9a56a1513475e401945369704960e2a"
+  }
+}

@@ -6,5 +6,55 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:11:52.187Z"
+  "updated_at": "2026-11-16T11:11:52.187Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:14:17.498Z",
+    "revision": "435890ab3b128f717e1ca07ed37b56e48f43473d21be15e7cdc86de9d63d89b8",
+    "glyph_sha256": "ea0016d27436ddee40b9f1e7c0d819a39a722b99d3abde824731239425fa7c23",
+    "product_sha256": "7de7512cbaac5b96df53f38feda6f5a6b3ec4dbb9ef981bc2de65b4878c9ba1c"
+  }
 }

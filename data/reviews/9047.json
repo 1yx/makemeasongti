@@ -6,5 +6,75 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T18:44:04.761Z"
+  "updated_at": "2026-11-15T18:44:04.761Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "平捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:48:22.418Z",
+    "revision": "5c2b54771f014c52cf13f6d89aa2458119aeda4f66f41271f12c6a0415e03246",
+    "glyph_sha256": "e19a6270950eeace0cf4ef96da49f8b461b1615db3608d99418f2c65cec5363a",
+    "product_sha256": "798cd7ffa5ccadb4bc51abb94c67b0e8d0f6769cc8ab504197bb0ccbc895c6f0"
+  }
 }

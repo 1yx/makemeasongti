@@ -1,0 +1,76 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇带进了横折钩的横和口的顶横(多段并一笔)"
+      },
+      {
+        "stroke": 5,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "画成了口的右竖(钩缺失)"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "画成了口的底横(折笔无转折)"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "画成了横折钩的竖钩(名横)"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:26:13.711Z",
+    "revision": "91533a758bdcaef849b665fed80c2202312cf1ddbf4a51315d47ca56a5a14036",
+    "glyph_sha256": "82196915377194b83b3fb5fba57e0f58197d0db874475f778ec0dfa92d490746",
+    "product_sha256": "285aaf267dbc2f61c72fbb74ac8b76f703ab19536ea86618ab5640b07ec3e5f3"
+  }
+}

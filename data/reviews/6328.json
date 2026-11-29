@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了撇的上段（横下方多出一竖条，中线成 V 形）；9=撇缺了上段，从第二横处才开始"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T20:48:08.150Z",
+    "revision": "3058ffd6edb22efc4998512000d03a7479ed4c49cac013a98dad8d3f55723402",
+    "glyph_sha256": "147e8cc19f9606bc2cf9dff80b5cd728b8ba7ef4f5cd6d37ce3b4515d1f1855c",
+    "product_sha256": "f3d9d93f1f1b953d2b32d40251e3e1ed22690809049344a2e509d5f4e8ac5187"
+  }
+}

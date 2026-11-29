@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩槽位分到的是内口的横折；9=横折槽位分到的是内口的底横；10=横槽位分到的是外框的横折钩（7/9/10 错位）"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T21:16:03.743Z",
+    "revision": "33a43b0863f15d779906016655416800946aa10cca22aa20bd1c06df0e68b80b",
+    "glyph_sha256": "43113da69cf05339f8d9d68333d74ee3b05d5cada2b9e18fdac364d3f144c533",
+    "product_sha256": "8868db73cb9a15343d6c42856e2338708a3372934fb3829655ca96a5c4d9e678"
+  }
+}

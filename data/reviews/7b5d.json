@@ -1,0 +1,78 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "画成了横撇的横段(名撇形横)"
+      },
+      {
+        "stroke": 8,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "只剩横撇的撇段(缺横)"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折区域带进了撇、横撇和竖钩(多段并一笔)"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "只剩竖钩的斜段"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "画成了彐的中横"
+      },
+      {
+        "stroke": 12,
+        "name": "竖钩",
+        "verdict": "wrong",
+        "issue": "画成了彐的底横(名竖钩形横)"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:59:30.469Z",
+    "revision": "5d0b1eb50898bc5d3f6dd3f9b02dce48c4add219a5c50874b794c56529d066f5",
+    "glyph_sha256": "755653ab5002bb9c3b61313070a0c5b667d7a7aebfcd83dd1ffe616e8827bb10",
+    "product_sha256": "174f78747c16dbc65dad190ee5a2b636da76ea78d370d139f8d8fed3201a8951"
+  }
+}

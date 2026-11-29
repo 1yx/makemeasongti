@@ -1,0 +1,70 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖画成了叔字的短横"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "只剩起笔小段"
+      },
+      {
+        "stroke": 7,
+        "name": "竖钩",
+        "verdict": "wrong",
+        "issue": "竖钩带进了叔字的上段竖(从顶起笔)"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:01:07.071Z",
+    "revision": "8b639d9dd2a0f7e819d638c5ff37c2ba7a8b672f4c03724f03451d46c32988c5",
+    "glyph_sha256": "cf89ea70ac36bd267e7d1beefdeaccefdb8a9cabb18bec5465088b894cb11064",
+    "product_sha256": "8b38ee884e7027550b3b2e82efa6ad308370ee2d95ac26807f919e3f848c3ac8"
+  }
+}

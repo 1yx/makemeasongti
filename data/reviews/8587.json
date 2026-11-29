@@ -1,0 +1,100 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩左段艹横被切成三段"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇画成了艹横中段"
+      },
+      {
+        "stroke": 5,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇实为彳首撇应为第二撇"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖并进了彳第二撇"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇并进了山底横和两竖"
+      },
+      {
+        "stroke": 12,
+        "name": "横折弯钩",
+        "verdict": "wrong",
+        "issue": "横折弯钩只剩斜段缺钩"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横画成了艹横右段"
+      },
+      {
+        "stroke": 15,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇带进了攵横右段"
+      },
+      {
+        "stroke": 16,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T03:06:01.396Z",
+    "revision": "c0fc5192ca24686a96b3b3ea7462db0e2a133fbe454ce5e6c01bd4c0273c1790",
+    "glyph_sha256": "b869bffa7b4aa40fcc87f8ec43f92c5ebad8e961bbaf432e92250791f22bd7a6",
+    "product_sha256": "1df73d1784bcc3207608ab1a7c6bfad3697eedd49de957e72e73e04c43603a60"
+  }
+}

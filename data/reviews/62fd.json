@@ -1,0 +1,58 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了日的顶横；5=横折缺了顶横，还带进了两横的右半，成 ⊣ 形；6=横只剩中横左半；7=横只剩下横左半"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "斜钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:34:36.786Z",
+    "revision": "d980d5e9d560705d741a80399f01000f73fd7b3792471dba72b4873d08245d01",
+    "glyph_sha256": "41c18549b13836af739196f35bb55e26ce68ad9d23ec19399739299309b88baa",
+    "product_sha256": "b62cdc15590c0741aa8404f682b0372e70558e62eaaf5ec408562065214bdea2"
+  }
+}

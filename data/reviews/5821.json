@@ -1,0 +1,75 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩顶横(缺右竖)"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了口字右竖和左竖(区域多段,中线成 L 形)"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺带进了木字横的右段(中线先横后捺)"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:59:30.470Z",
+    "revision": "73eb3134f4e8edcbb46dd0db72907d755e456965905c7ebc597a04c00f2d6130",
+    "glyph_sha256": "17c2e681d4d0e3532a2c9f7ccbf01ad9f8327d3e4f9afe345ec00ab7a671aa67",
+    "product_sha256": "a50cad92dd7f19cef2f7d3bb9a1beacbf5144048dcce932ab9cb5c5670d2cb79"
+  }
+}

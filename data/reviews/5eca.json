@@ -1,0 +1,73 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "画成了良字顶上的点"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇带进了广字横(中线直连)"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "画成了良的横折"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "画成了良的中横"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "画成斜向笔画(名横)"
+      },
+      {
+        "stroke": 8,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横撇弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了横撇弯钩的顶横"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T22:51:30.022Z",
+    "revision": "2aac3245e2f6a8abebfd277f480e6b9bedea31291edc1f1250c3fb2ae40477d4",
+    "glyph_sha256": "6e822b4fc1352667ab352b32ecd4bad42e36beb13da01392817c4e2b4af369a0",
+    "product_sha256": "b5d14e9577fcc0706c44751c656879e26eb4836a8e8e053afb1e7e89b8706fa2"
+  }
+}

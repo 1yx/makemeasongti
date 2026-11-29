@@ -1,0 +1,73 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖折折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩横,9=横带进了口的右竖(成L形)"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T00:49:53.774Z",
+    "revision": "b2f9f3fb217bdf69c7ca8a0c58a7a25904b5f4c961d9247a415987d4cbe2b698",
+    "glyph_sha256": "2ca154e621c9f0a3ed37c3024c0a9b3989b4b7e7287f7f503f2869f2bd6d1423",
+    "product_sha256": "8131f1c1e4450a2a4ac9dbdb4d1ffbc64249d2869d022b243b5f025d5c6bf3e9"
+  }
+}

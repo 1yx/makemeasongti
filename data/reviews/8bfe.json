@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折带进了日底横的右段，成 ⊐ 形；6=横只剩左段"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T21:38:14.854Z",
+    "revision": "0c38cf0f94aa82ef41f80f6023bf660513372263d8e472683a1a5da971738d96",
+    "glyph_sha256": "4d02a2d9fb3a015adaf691d6e38102655bf395ae47bd3904cdb01109c4f38f3e",
+    "product_sha256": "ce2279a06ecd6beaf5856b480c6f28a4e090c46a0d411d231106b8ff95c6c48b"
+  }
+}

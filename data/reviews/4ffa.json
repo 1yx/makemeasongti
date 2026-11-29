@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺带进了电的横折（顶横+右竖）；7=横折槽位分到的是中间横；8=横槽位分到的是底横的左半；9=横槽位分到的是底横的右半"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T21:06:34.010Z",
+    "revision": "cc69a636247b114cbe48e43bf7ef6e00202ad3657672779cccfe58d092cbfdda",
+    "glyph_sha256": "9e0f5d642e70cae121e0cbfc3bebc5a97aa794ebd1278979dc4e46d6434628fb",
+    "product_sha256": "ba01dcfe1afedae013ddc2cede90a0c66e4a8e62912fe17123726f348b340416"
+  }
+}

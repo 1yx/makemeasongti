@@ -1,0 +1,83 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横画成了敖字竖,2=横只剩左段,3=竖画成了敖字顶横,7=撇画成了二横右段,8=横画成了敖字撇,9=撇带进了攵字横"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T01:56:49.852Z",
+    "revision": "3c1d063da987cdd7721aa62f66a1d0ef5e93894dd0ba40289e985506d095dccf",
+    "glyph_sha256": "880e1d43a660b098fb56eb65cc97f81dcd11e1bdaf565fe1560472c75d99d125",
+    "product_sha256": "8687f98f01b9f8017930266c3ede6cbe39cfa43230a16090fb84756b4dd849ec"
+  }
+}

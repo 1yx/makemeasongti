@@ -1,0 +1,73 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点画成了一段横(落在横钩的钩处),6=横钩带进了左点,9=横折只剩顶横(缺右竖),11=横画成了日的右竖"
+      },
+      {
+        "stroke": 6,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T00:31:10.906Z",
+    "revision": "f756393c0b924940848a6fdd3fc9db3ffa000c4c94b71980cdb9e71bb7f82777",
+    "glyph_sha256": "eb600f21e7e9ae1ca37e735ad0b0a484f84270cc1639956cad3a4f64a2b8ea86",
+    "product_sha256": "96a51acc2c452d3e65ad0e2cae9d326a4feedf340a044c5c983000d0d90d405f"
+  }
+}

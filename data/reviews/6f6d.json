@@ -1,0 +1,89 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩顶横缺右竖折笔无转折"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了日字右竖"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T02:52:32.627Z",
+    "revision": "dee4f75070db5dee57a00b5dc231755e08e01a535d5fc8b2e701fa6361de2220",
+    "glyph_sha256": "6c789d97f3256daa4a222fa94f4549eaebdb7ac507755d90efab75f27548d096",
+    "product_sha256": "3448f31e31d127f3ff57a3f285e9c35cd49630d4e43a1cc83283e977b1ddec7c"
+  }
+}

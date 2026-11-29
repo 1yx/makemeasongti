@@ -1,0 +1,53 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩横，右竖被分给了 2；2=横带进了尸的右竖，成 ⊐ 形"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:27:39.115Z",
+    "revision": "5e6a87b7c188ee1d0eb3edeb7952572eecc672adf0927fa9218123938c51a151",
+    "glyph_sha256": "bbedaff8e066028c80b299718f1a5ae55a142d64dac8944311f97200e9cdb6d5",
+    "product_sha256": "508afd3388e3fb08dff5d437410913b29fd98e678fb87956a97f817e6fc50235"
+  }
+}

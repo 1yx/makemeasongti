@@ -1,0 +1,122 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了廿底横成L形"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖只剩上段"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横画成了右竖下段斜线"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩顶横折笔无转折"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了右竖成L形"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 19,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 20,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 21,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T04:28:23.838Z",
+    "revision": "99c72581ace01a5842cf56deaf825f40858313bff9952c052b5e96af5f87a59c",
+    "glyph_sha256": "dc3eb87b70f6e079439fa6c41078e83e398fe41e4b15a65b1fe90363c4324432",
+    "product_sha256": "2b97932012631486876cf75fbddfe5acc78b6b862aaf0ad0ccf98a673b6e6643"
+  }
+}

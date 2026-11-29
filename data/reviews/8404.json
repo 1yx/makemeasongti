@@ -1,0 +1,68 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇槽位分到的是缶的撇；5=横折钩槽位分到的是缶的顶横；6=撇槽位分到的是勹的撇并带进了横折钩的横段；7=横槽位分到的是缶的第二横；8=横槽位分到的是缶的右竖；11=竖槽位分到的是勹的竖钩"
+      },
+      {
+        "stroke": 5,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T22:03:33.630Z",
+    "revision": "13ef424d7620c69cc8b16fe65ead2ae405f890d21b26dc4ec5bbd8c0974d1bb0",
+    "glyph_sha256": "0efe5eea7278b7ab6b0b9953b7417044af8d48087b600e56ed2c6b30c30553bc",
+    "product_sha256": "e7e161c316fe4a79ffd6de7f03016aa08383b71bd04a5465ebc3c082e840ae6e"
+  }
+}

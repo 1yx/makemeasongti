@@ -1,0 +1,106 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横画成了左竖"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖画成了顶横左段"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖画成了顶横右段"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横并进了右竖和顶横右段"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "平点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T04:13:04.798Z",
+    "revision": "d4ee9b69a7ed5a03e7ce66fee96ece054377406c2fe483613eea40586f9ada21",
+    "glyph_sha256": "db0adfb5257ddbbc2ba0ab05408b2271bdbc89007bdabc6fe56c648dbb6c55bb",
+    "product_sha256": "82ffb5355714e6292f24ac5ffdf3aa61f70d6de11c54bf91cc5169e7482780b8"
+  }
+}

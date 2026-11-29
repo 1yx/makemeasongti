@@ -1,0 +1,71 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇带进了捺(人字两笔并一笔,中线直连两端)"
+      },
+      {
+        "stroke": 7,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "画成王的顶横"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "画成竖的下半段"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖只剩上半段"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T22:51:30.019Z",
+    "revision": "fbea48399f03028dc90e765a0d0a64ad8a2f4a881f2784b75ef5ee10dbbe1a50",
+    "glyph_sha256": "0791bb81ca3ef5c209c7e3198b46bf23751709fca610efad283f960ab81a3413",
+    "product_sha256": "8b41b6910779d6948b652078813fdb97b61910343306cdda8faffe20c0eeb5cb"
+  }
+}

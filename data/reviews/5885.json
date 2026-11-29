@@ -1,0 +1,83 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖并进了框顶横和底横左段(成C形),5=竖带进了底横右段(成L形)"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T02:13:28.948Z",
+    "revision": "f9274102a56c978d12293ab5c8075d8f130a0370c24620d5f62830fb1e6798f9",
+    "glyph_sha256": "4c3742ce0d91610a1356cecd73757d497efe4953883dbccf092d6d702eeb97fe",
+    "product_sha256": "2d605b5fcfbb813a6187380e2c030e9de20f65cbf2958854c6cd1e55fe2c0ff4"
+  }
+}

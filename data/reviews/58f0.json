@@ -6,5 +6,51 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:03:00.992Z"
+  "updated_at": "2026-11-16T11:03:00.992Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了上面的短竖，成⊥形；2=竖只剩 5px 小段，整条竖都在横的区域里"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:30:27.196Z",
+    "revision": "e6bfdb7e39b7b6f4d6a238fe8f37e46ac83ff5d2b061272f9a1a9f677ea85155",
+    "glyph_sha256": "0d812039943f4bddc8f4e5b725a5329efb6a0fd507d814e3dd0fa2ff1d4365eb",
+    "product_sha256": "bc654e0762031d15dc2f4fac9a239a1d41372998fddd4078483a86bbe1593ee6"
+  }
 }

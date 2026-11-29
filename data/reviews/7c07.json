@@ -1,0 +1,101 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩缺横段只剩竖和钩"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横画成了方字横折钩的横"
+      },
+      {
+        "stroke": 16,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇画成了矢字第二横"
+      },
+      {
+        "stroke": 17,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺并进了矢字撇"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T03:55:30.452Z",
+    "revision": "c9afcfafe57b26f9dd078e7a0278a2ec87e401af57fdc2b240cfbcd5332e8705",
+    "glyph_sha256": "29225f74a7bb142e3ef963a5cead62757b16e0a778e978aee33cee95fd22cabb",
+    "product_sha256": "f855f86aac911a8b3e9caeebf742a6615185cc1c580db8214cb3a0458ff56041"
+  }
+}

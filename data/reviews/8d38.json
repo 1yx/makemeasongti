@@ -1,0 +1,58 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇带进了竖提（撇+竖+提成一笔）；2=竖提槽位分到的是点；3=点槽位分到的是撇；4=横折钩只剩横；5=撇槽位分到的是横折钩的竖弯钩"
+      },
+      {
+        "stroke": 2,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T20:06:25.987Z",
+    "revision": "25ffb1a383cc35f368a498e45dcabf1c285125ba9785ac52fc9a55591d4d6c2a",
+    "glyph_sha256": "d72e29e158cdeb088641db4ee89fa3b155d4cf14c2f13f112e631585d55af901",
+    "product_sha256": "3dd14f6652ad62652a230b5e3520aa5425256ccd875d0171e7a90cac6d2f8421"
+  }
+}

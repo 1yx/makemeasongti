@@ -1,0 +1,53 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是久的横（广的横并进了撇）；3=撇带进了广的横，成厂形；7=横撇只剩撇，没有横"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:21:00.931Z",
+    "revision": "973a5e01146388b27dd38a73938452f17e9948acb60bf4855e054e90ea0f9282",
+    "glyph_sha256": "a0ee37b0f9e2c206b9cd0039ae00e6d53a1775b716b2d86cfa6f853712cdc854",
+    "product_sha256": "e13158c34230674c33a4bbc0e7021a51d15b4fad4f1c3f7370a118e6ceb1ef58"
+  }
+}

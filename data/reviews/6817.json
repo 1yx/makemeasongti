@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折带进了框内的右竖；5=只剩框内中间的横段；7=横几乎为空（木的横被切给 9、10）；9=撇带进了木横的左段；10=捺带进了木横的右段"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T20:56:21.463Z",
+    "revision": "3389df66873aedcf8177c18b69858ec735eaa9eb63dae373b3c42086d91960f5",
+    "glyph_sha256": "412198f64e9a3d73adc13c0d00fef8f99cb7bbdb7f7b3186d67832877fc5254a",
+    "product_sha256": "cad7e4ee13b6b6cdf272bb3ca8ecea79f4d89db36f0789efaba89bbfcf8c3f6d"
+  }
+}

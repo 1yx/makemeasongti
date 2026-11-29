@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇槽位分到的是捺（与 2 对调）；2=捺槽位分到的是横撇（与 1 对调）；5=横撇槽位分到的是捺的上段（细条）；6=捺带进了横撇（横+撇），捺缺上段"
+      },
+      {
+        "stroke": 2,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T21:52:14.941Z",
+    "revision": "184ff2a0086d1315a471a5acd13bc154b3c9b1b33eb26bbf34d034f1e92aa397",
+    "glyph_sha256": "fd7d2988c3cc2e1381e0bdfa2239cdcffa31a8b47a56aa2ffa83ca3e065a32e6",
+    "product_sha256": "e06e06116c88e0e4dc069b647baf64ddfa6e0173e20001f1cc97de2ff53b4750"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了下面的竖和长横，成 ⊢ 形；3=横槽位分到的是口的顶横；5=横折只剩竖，没有横"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "斜钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:34:36.787Z",
+    "revision": "665e0e8a4a28add39d3c15430cb4bbdc55fbb4f99732f6a9e7079201eac18c30",
+    "glyph_sha256": "94a6f72eab14075be8900f03387ff8ee6deede995c0b7084f7e4a887f2a93a91",
+    "product_sha256": "5b3c7308513f1ebbf521c4731cc14cb44b8cd65aad32c8ddcbf680769d6a89eb"
+  }
+}

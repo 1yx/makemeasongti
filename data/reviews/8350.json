@@ -1,0 +1,58 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇带进了竖的起笔头（撇右侧多出的尖）；6=竖缺了起笔头"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:34:36.791Z",
+    "revision": "c3588685df85ad9ab7ad716f601594c9074e5be33de8a1f4460ec3bc170e0ace",
+    "glyph_sha256": "7a226e4b1f00a1eefd3d2357f6156f526a86436c7e622f8cbe010a62faf5e0f0",
+    "product_sha256": "48fd5ae79bab379470f9be369c1b54f460184eb682d8853c614da2041a904d46"
+  }
+}

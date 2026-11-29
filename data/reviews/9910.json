@@ -1,0 +1,95 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折缺折钩段只剩横"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇画成了右侧钩竖"
+      },
+      {
+        "stroke": 16,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺并进了平撇段成∧形缺右下捺"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T03:22:39.520Z",
+    "revision": "c22ec5d8bff374d805d456293ce6b4cc06ddfcde59d0fbb872710537bcd4776b",
+    "glyph_sha256": "bae0020347432582e1bdfdfab6b7d07715a3d56229dbff2d098d76df29aadb9b",
+    "product_sha256": "124333e842f4df80b12211d5883b42c7252816a0f790ddf0a5fecbf025448bfd"
+  }
+}

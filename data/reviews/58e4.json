@@ -1,0 +1,114 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了口字顶横左段和底横左段成⊏形"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横画成了右下斜段"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 19,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 20,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T04:28:23.834Z",
+    "revision": "a515aa88fdf6dfede6faa54fdd54fdd18fd29083eeee26d2d1abbbf774e04af6",
+    "glyph_sha256": "67aead1383471cb2f8d232c13a98ad2dd5105b2389bc1fa9c74e2308fe30c442",
+    "product_sha256": "0f62cd67f6c0ab4f1c0dc99523eeaed7f559c200bbbe13b9f6b1ca010dad5088"
+  }
+}

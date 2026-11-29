@@ -1,0 +1,109 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横画成了丶形点撇"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇画成了竖"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇画成了横"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折并进了顶横左竖中横成ㄈ形"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横画成了左下斜撇"
+      },
+      {
+        "stroke": 15,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖画成了横段"
+      },
+      {
+        "stroke": 16,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇画成了竖"
+      },
+      {
+        "stroke": 18,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T04:13:04.798Z",
+    "revision": "03c0e9990def8c06a9ba7074d7f238a1a90e60bd397df871436bbe6792b4e9ec",
+    "glyph_sha256": "d91cbae5fd3429891da4d0f3c6542fb2816cf1bd905cc5435f4c5197bd312502",
+    "product_sha256": "366f94c9c02c3da1f2ca0bbe7ce7a23035928f1c5203caccb61f00fcdc1d05d1"
+  }
+}

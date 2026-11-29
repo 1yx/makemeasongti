@@ -1,0 +1,68 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩横，右竖分给了 8；8=横带进了口的右竖，成 L 形"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T22:03:33.632Z",
+    "revision": "a2183e8aaf5c0d9914295e32d570a66373fa64bbcedfeb35a5da2bc2d59faaab",
+    "glyph_sha256": "6f2137c6e37bd0afd0f346f02029bad4eddd98ee163db3d5aab35d69b2a48f86",
+    "product_sha256": "460f2cf98003a11b27863ad167bbdffd6b2d596cff61854242e509f6c58b41f1"
+  }
+}

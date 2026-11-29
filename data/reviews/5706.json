@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩横，竖段分给了 7；6=竖带进了贝的横折，成 冂 形；7=横折槽位分到的是口的右竖"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T21:06:34.006Z",
+    "revision": "a4e628ad46b0e0717e297a7c753bd81f7a52ddb0c414433eab83fd8cb9fd0765",
+    "glyph_sha256": "cb599e0d9e6ecfa0a481694f957f7ce498f0fc781d31a9d76c863a8d09ec35d2",
+    "product_sha256": "46aa1d54e30b95d1dc9c498510ed540bf8f165f223f9c4f6f5dbf9744f900132"
+  }
+}

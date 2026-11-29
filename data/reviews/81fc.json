@@ -1,0 +1,43 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇槽位分到的是横折的顶横；2=竖带进了顶上的短撇，成竖带头上出斜枝；4=横折只剩右竖，没有横"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:07:36.085Z",
+    "revision": "ab45f9f918f142ddbb07e78a0f134a6bcaa0a3ca62f8bca65375e73c6fc57b42",
+    "glyph_sha256": "c4548a56cbb924f236d8e7bd12f97a289c9014ad4e968a64a4ee9051200382a4",
+    "product_sha256": "b70f29ce0835355da665632c5de353d2b67889746521605302820fd36180a7fd"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩右半；8=撇带进了长横的左半"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:34:36.788Z",
+    "revision": "a2eb5145efc1a1aebad4eb63b65103afffbd9e028d6a3e7d7ac8b9f55dc0fbc5",
+    "glyph_sha256": "3707f148a2fabb98a1e930d416cf493efa4d6d0dc4062c61b51f0b68aad23ed0",
+    "product_sha256": "6245d8c5d08bfd1aa5d4bf9c04cb1aff2a347a9ce15dc03ee44f14f4c352bc5a"
+  }
+}

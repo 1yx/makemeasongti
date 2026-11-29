@@ -1,0 +1,43 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了广的撇，成厂形；3=撇槽位分到的是土的上横左半（名形矛盾）；4=横只剩右半"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:07:36.088Z",
+    "revision": "ff7be7e96853c6a07cf0fde9cb81f082103b956bed9ddb1145f6c65c52120339",
+    "glyph_sha256": "eec7c87f1b62a974e30d3ef867fe43fc078f8093f4b230ac2f5f891eb6aa976c",
+    "product_sha256": "fdecc1f3b02ef781f09b7b9994dc40db825bd8fc02ccd0dc38d0e26626222d76"
+  }
+}

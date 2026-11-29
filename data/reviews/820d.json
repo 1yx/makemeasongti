@@ -1,0 +1,53 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖只剩 25px 小块；7=横折带进了口的左竖，成 ⊓ 形"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:14:17.503Z",
+    "revision": "a349a6de6e8ee6a06b83b7bb08b419277cc43a3e6e266cce5fbf08643845d155",
+    "glyph_sha256": "f9ff0881b24b30200c8e481beb16f1b1bd8c6693f699404af6f213d4466c5d5b",
+    "product_sha256": "6bcb0f5246ace80fe62e0e1fd3bc04e40087e30956343afcb821fde145d6dcd5"
+  }
+}

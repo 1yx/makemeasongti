@@ -1,0 +1,102 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了口字底横成L形"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横画成了三口顶横"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了口字底横成L形"
+      },
+      {
+        "stroke": 13,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩右上角小段"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横画成了口字右竖"
+      },
+      {
+        "stroke": 15,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T03:55:30.453Z",
+    "revision": "222c916814552c41d7a744a9c73474bd102ac3a9ccf2e67a40e62896a4047f30",
+    "glyph_sha256": "ef75ccdd86ab37d0c8b2a2a68d7946bf46aa6d5841f0695846519c6dc722825f",
+    "product_sha256": "2a78b2096f6afcd0029735fe82474f718f0ccfdd1557da59cc3303b381327978"
+  }
+}

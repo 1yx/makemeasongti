@@ -1,0 +1,58 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇缺了右端收笔（分给了 3）；3=撇槽位分到的是横撇右端收笔的一小块；5=捺带进了右边的短撇，区域带岔；7=横带进了撇的起笔头；8=撇缺了起笔头"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T20:39:49.665Z",
+    "revision": "616367e07fba74c90ef889e310ffdd724a47f8bed1e6865909f276b0942e2c0e",
+    "glyph_sha256": "f5c29e583081322027fffa86e6c47a1f7cf9a4c6ea96739b6808edd3f3a0b787",
+    "product_sha256": "3f6b5b193c325c70a4b67e8f6b8694c0b6a9054fef6e60b8c5b88ae5113b83e9"
+  }
+}

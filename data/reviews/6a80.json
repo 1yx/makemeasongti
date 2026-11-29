@@ -1,0 +1,102 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点画成了内口右竖"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横并进了亠字点"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖画成了内口底横"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩顶横缺左右竖"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖并进了日字左竖"
+      },
+      {
+        "stroke": 14,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T03:38:51.559Z",
+    "revision": "e1f83ba1fec57bb4bc62e0a118e70e9237bf8611f57394003c93261fe450656f",
+    "glyph_sha256": "cdd6561551c8f29df092455869778276a73a9ca4fcdb8d0f4932a8a2166eb495",
+    "product_sha256": "590d8f2175eafa5fb1dab79af36efe771a20cad3361d440999af1b305febfd1b"
+  }
+}

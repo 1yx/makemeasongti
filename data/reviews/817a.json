@@ -1,0 +1,78 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇画成了竖钩顶部的衬线小段,13=捺带进了右侧的撇(两笔并一笔)"
+      },
+      {
+        "stroke": 13,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T01:17:57.907Z",
+    "revision": "6e6fd322faea2b181511288d6484eb24d6a55fc20c19bfccdf5c51a826b433ad",
+    "glyph_sha256": "f315d3d30e8c7c24744255f09eefaee5a4a9c118b796c38984f1365e69c66a4f",
+    "product_sha256": "67df630a0328476fad2441e1a8965e2b9be1b790675d6c3691b687d9df3f83cf"
+  }
+}

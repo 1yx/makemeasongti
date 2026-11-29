@@ -1,0 +1,53 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇槽位分到的是中横的左半；2=撇带进了顶上的平撇，成厂形；3=横只剩右半"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:14:17.502Z",
+    "revision": "4733ac21e0d0985ea86dbf213edf572b1eb0737a466010fbc9321b600295f9db",
+    "glyph_sha256": "dd6383600d3e3e2a7d6cacb6fa90f9f6eb365425f4f178663f8715eea0529078",
+    "product_sha256": "0c97b882d06380b59de09fe4c7cc5faaa039a1522d1253784410888a4124ca0b"
+  }
+}

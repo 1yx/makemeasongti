@@ -1,0 +1,58 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了口顶横的左段，成 ⊢ 形；3=横折缺了顶横左段"
+      },
+      {
+        "stroke": 3,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:46:42.869Z",
+    "revision": "5ce093de0f59f34eeb3322834381836e93d3cf335fa6b9d212db504b9210c90d",
+    "glyph_sha256": "97b1a0b64f8ff85b8bc4a065b6031dcab1d094e21cae24dea38e1302a25999ab",
+    "product_sha256": "a63e548e44e225285402ec59e55f396527f5413cb7d15c07d6499da08faa63ce"
+  }
+}

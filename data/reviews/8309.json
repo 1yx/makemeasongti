@@ -1,0 +1,53 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了艹的右竖，成丁字形；3=竖只剩 6px 小块"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:02:12.227Z",
+    "revision": "334a4510c92962c670d8dcc863033f84d03636b8dfb5dbef94dc0d63fa20a4cf",
+    "glyph_sha256": "c4f727f5e8ad4b6d18b199897a54efe8b81c101bc2fd446bc95e8745e83d02e5",
+    "product_sha256": "b7712dc67c19e6c3bc160e137fe56a2073e40743f6f51ac5754c0b6784833b04"
+  }
+}

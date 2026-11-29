@@ -1,0 +1,75 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖钩",
+        "verdict": "wrong",
+        "issue": "竖钩区域与第4笔撇重叠(区域带岔)"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖只到第10笔横、缺下半段"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了竖的下段(横左段未入中线)"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:38:35.454Z",
+    "revision": "6a4a6bbc34c6271abc5b642be4b84edc7ece040510aaee80acbb58c4c04342f1",
+    "glyph_sha256": "061536147d65fa9fe24380a8350c99473c94f660c04de19c741fcc52b63c6c04",
+    "product_sha256": "578a15fc1a5a306b35cf2ae440638e7511218d43031e51ec3331ba87db7d39ea"
+  }
+}

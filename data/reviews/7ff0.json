@@ -1,0 +1,98 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇画成了左羽上点"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺画成了左羽下提且呈撇向"
+      },
+      {
+        "stroke": 11,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "平点",
+        "verdict": "wrong",
+        "issue": "平点画成了人字撇"
+      },
+      {
+        "stroke": 13,
+        "name": "提",
+        "verdict": "wrong",
+        "issue": "提画成了右羽提"
+      },
+      {
+        "stroke": 14,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "平点",
+        "verdict": "wrong",
+        "issue": "平点画成了人字捺"
+      },
+      {
+        "stroke": 16,
+        "name": "提",
+        "verdict": "wrong",
+        "issue": "提画成了右羽上点"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T03:06:01.398Z",
+    "revision": "2ae2a7c604625dde8c97d993b6168a9bf772062e5697804e0b31acf29f32da76",
+    "glyph_sha256": "02c5fa9da8a3aa9192a2caf7586924425813ba6ca17641710f40cbdc585904ea",
+    "product_sha256": "96350000fa89888efe8e5d1d9c68fc758b8c15ea333279f2f2ab3cbcd73af8e5"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是撇的上段（竖向）；6=撇缺了上段；7=斜钩带进了上面的长横"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "斜钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T20:39:49.666Z",
+    "revision": "6f57cc29f4a882b98dbf38bf8aee891516a18776b42b54c8dc4c0f19c6bf95a0",
+    "glyph_sha256": "2ae4d6ac51369e8a2c020a42fe8c2a54a34224eb5c2b28e803673a4d52f7b4ff",
+    "product_sha256": "96c6d63b61298ba9930ec29fd9b09dcdc9d6f09623d807d44ef043cc7315cc9b"
+  }
+}

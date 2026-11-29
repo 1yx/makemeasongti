@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇槽位分到的是点；8=点槽位分到的是竖折折钩的竖段和下段；9=竖折折钩槽位只剩中间的折段（横）"
+      },
+      {
+        "stroke": 7,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖折折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T20:48:08.154Z",
+    "revision": "b9930568618bbb9cbec656457627cb6dce4455aecc088b36cc013cb1a7933393",
+    "glyph_sha256": "8bc299b3c986731fe9610bd627c0f768a9dbbe4344dc8b7a2288d449501f0378",
+    "product_sha256": "764252a44fd590daaedb76d5b80693978805c544f6f88331324a7d26f0730c65"
+  }
+}

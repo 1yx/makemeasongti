@@ -1,0 +1,76 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "画成了臼字顶横的左段"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了千字的长横(两笔并一笔)"
+      },
+      {
+        "stroke": 7,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "只剩起笔小段"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了臼字的撇"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:17:42.490Z",
+    "revision": "c3bdc7a0ab0b7c07fa05a6d91d371f96c34b798c45e0323d6fc45f7b54f22b81",
+    "glyph_sha256": "70fbcfa2b7bd364a333c56f48e55a35a68f7004984eb77b515ebedd6df74bd04",
+    "product_sha256": "4abe2804f9c6a7ac63d405c79b5c0f871b990abda1215c886b9aea760f32ccbc"
+  }
+}

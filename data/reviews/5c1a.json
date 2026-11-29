@@ -1,0 +1,53 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩槽位分到的是口的横折（无钩）；7=横折只剩底横，没有折；8=横槽位分到的是冂的横折钩（名形矛盾）"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:07:35.997Z",
+    "revision": "2364d383e841d534b5e3fac384d2aff4f1940e548236ae46f74abb30ad092e3d",
+    "glyph_sha256": "0a0e1eb7ae8e403c4c62d0afd9601b97e48ed2faa30382bcd6a70d680263d2f8",
+    "product_sha256": "604cb0c44725e6fccd37a5fe6f995a86377fbd68736e120ca1ff91754fc1009a"
+  }
+}

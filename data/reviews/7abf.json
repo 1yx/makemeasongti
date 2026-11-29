@@ -1,0 +1,98 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "wrong",
+        "issue": "横钩只剩横缺钩"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺带进了横钩的钩段"
+      },
+      {
+        "stroke": 6,
+        "name": "横撇弯钩",
+        "verdict": "wrong",
+        "issue": "横撇弯钩缺横段"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了横撇弯钩的横段"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横并进了竖成⌐形"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖画成了顶横左段"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T03:38:51.556Z",
+    "revision": "8d2a20c24fb455ac4a4eae0a675616aea9ac52e55ba4664847572022c0928896",
+    "glyph_sha256": "1df7207ff6f42f54d8c33a653e062c114dce2d61b69481d98e9fba4e5a089620",
+    "product_sha256": "26771a1aad2207be7f128be41b9870264ff49e9266165b1dfeb62fc55a256149"
+  }
+}

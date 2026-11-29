@@ -1,0 +1,94 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇并进了点左臂段"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点只剩1像素小点"
+      },
+      {
+        "stroke": 12,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "平捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T03:22:39.525Z",
+    "revision": "642cd27f543b605a348e73261a1d5ed721c7e15dddd45398a17dcd9456f57fc0",
+    "glyph_sha256": "84be9262753bf158e3614433fe1f6f3e679d0aa65d4689c7930d34149c1a1221",
+    "product_sha256": "37c5df08b6f335fa63fbdd4796ea9ee04a465a5a4b11795138974bcc1f878e01"
+  }
+}

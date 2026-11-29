@@ -1,0 +1,48 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折带进了田中横的右半；5=横只剩左半"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:46:56.396Z",
+    "revision": "cd55d9d4c6e10628fb8659b887ec65bfa2fc994390ce3033165e6453b7f6d837",
+    "glyph_sha256": "ec3ac4edcdda23b883a195fcd4dc64b295b04e51371fe00f4014887391badc94",
+    "product_sha256": "bc7e80d4aa3fc3fdd10bb6ff8de0cb4e538027d5c4e9180540114d6792e9cc2e"
+  }
+}

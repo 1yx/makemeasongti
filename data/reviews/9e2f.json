@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了横折的横段左半，成 Γ 形；6=撇槽位分到的是点；7=横折钩带进了竖折折钩的竖段；8=点槽位分到的是竖折折钩的一段；9=竖折折钩槽位只剩折段和钩，竖段分给了 7"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖折折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T21:06:34.004Z",
+    "revision": "7aecbf7b329f22dbf2bb611c53c4becc1d224b5b063693e4c18745e00a68aa82",
+    "glyph_sha256": "e3398332270af348433b6fb61fe2cf963e7d9d19f50864919a6923f211c66698",
+    "product_sha256": "cbd1848e7f3a32f7213c3d2902db6ed677c37ff1da139e6579b19039bed31575"
+  }
+}

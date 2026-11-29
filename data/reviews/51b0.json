@@ -1,0 +1,43 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖钩",
+        "verdict": "wrong",
+        "issue": "竖钩中段中线向右绕行约 50px 又折回"
+      },
+      {
+        "stroke": 4,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:07:36.088Z",
+    "revision": "99e9d8bdfee5913a994a49d52bfdff69cdc19057c20bd6d54149f02cefcf2177",
+    "glyph_sha256": "3342a0caa23ad1181e407c47ab92f673ad503d6ff9dd447009da57349030f8aa",
+    "product_sha256": "d8e6000e55e8eea2ced9bbe7379d7f14a0ff6b9231aacce80e280d7e6474021e"
+  }
+}

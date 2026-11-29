@@ -1,0 +1,100 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩顶横"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了右竖成L形"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖并进了犬字点"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩顶横"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩左段"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺画成了横右段"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点画成了口字右竖"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折并进了犬字捺"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T03:22:39.521Z",
+    "revision": "cfdaa8c867231faf723a8e363bf0b845a41d80a167fecbd41d475bb71e3068a5",
+    "glyph_sha256": "f62faf3e0edc74f3baea5f1a34a0b2964cdc92a31cf954553899fb0fcae8b31f",
+    "product_sha256": "4c06df34cc540ec948e8ab0dae7c7bf1248d411a0c22d9d886c32578cfea4fad"
+  }
+}

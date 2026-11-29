@@ -1,0 +1,53 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了撇的起笔段（横下方到撇的三角块）；5=撇缺了起笔段"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:02:12.224Z",
+    "revision": "1f382e32f04e07bbb4cad6bb85ca6eb5195f649f5d603052c92e6ce47ca39b31",
+    "glyph_sha256": "cb92369e76a5f2db084dd203f9cb65c68fce4b2f0f4018877f680bd0bb97c19d",
+    "product_sha256": "9ad6cb1a8aac9fa94a7f036902176224350641e561dd66bd30b741151bfa384f"
+  }
+}

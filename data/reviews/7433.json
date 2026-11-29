@@ -1,0 +1,78 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了撇的起笔段(区域带岔)"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "画成了左木的捺"
+      },
+      {
+        "stroke": 8,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "画成了右木横的左段(名捺形横)"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩右段"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了撇的起笔段(区域带岔)"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "画成了右木横的中段(名撇形横)"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:09:07.660Z",
+    "revision": "a3962433234863ff809b1c0994122392eab664327ac7de6325d668091c0846b2",
+    "glyph_sha256": "285871841246e6019d142c96514956fe633a907c9faaeaceab08ee4cf67c5905",
+    "product_sha256": "307b3dbcf2c0aa1821791bfc6d8fa7bcdc053c3f85253fed339a5f77040ab4ad"
+  }
+}

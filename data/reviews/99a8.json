@@ -1,0 +1,113 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇带进了横折顶横左端"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 19,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 20,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T04:28:23.834Z",
+    "revision": "f541bc4a7aa480c845967ca8456000e0e666aac5fd9abbe9b53361f18dbd62c4",
+    "glyph_sha256": "36f56e920b3b6fc51a3f0b79134beb3500842567b4ae4ba63d69f07b4e669dfb",
+    "product_sha256": "05967a9b648beb45aeed546714a1256b176a85ca5588178c15811d2066452569"
+  }
+}

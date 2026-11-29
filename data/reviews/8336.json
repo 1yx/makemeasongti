@@ -6,5 +6,61 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:17:42.589Z"
+  "updated_at": "2026-11-16T11:17:42.589Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩 9px 小块；7=竖钩带进了木的横，成 ⊢ 形"
+      },
+      {
+        "stroke": 7,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:34:36.792Z",
+    "revision": "1f22be07fd4b2db0e13a4c98673a183e4e1b70c1be2b579eeda6085fa6ab0ab1",
+    "glyph_sha256": "8744b166a64cdac941e5b1d6e170c099f1c0cc6ae4c5d12d428b1c440ebc677a",
+    "product_sha256": "5cbcf10b9a1d6273f332b331696fd630d6c4df5e9df446a39b5e371805a9d261"
+  }
 }

@@ -1,0 +1,78 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "笔序错位(4画成了亍顶横,应为吾顶横),5=笔序错位(画成亍二横,应为吾竖),6=笔序错位(画成亍竖钩,应为吾横折),7=笔序错位(画成吾顶横,应为吾长横),11=笔序错位(画成口左竖,应为亍一横),12=笔序错位(画成口横折,应为亍二横),13=笔序错位(画成口底横,应为亍竖钩)"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T01:17:57.906Z",
+    "revision": "b46154fbaa605e450a09269490fa34b2609b970d01365914618fd473b629ad64",
+    "glyph_sha256": "a48ca240209fc2152a08b4a7c43b0e62f8bf2f2cd5185c9394aa295b66dbf014",
+    "product_sha256": "9503ca881dd6957e7338e47dabde5ae43067afe8608e7210e38e12ed38f96623"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩左半，被斜钩切开后右半分给了 3；3=斜钩带进了第二横的右半"
+      },
+      {
+        "stroke": 3,
+        "name": "斜钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T20:39:49.667Z",
+    "revision": "eb0403c2ea91844acd98c40bd5e7f8ade7b298c29c6118a06b86af1920b5466b",
+    "glyph_sha256": "855b71cbc95f3a09b8ad84feccffb31c83f1b67d56bdf4a0fb437479a3407696",
+    "product_sha256": "2761a7db52762155e93911d69113aadfafde14328f3079367528dcbd43babb29"
+  }
+}

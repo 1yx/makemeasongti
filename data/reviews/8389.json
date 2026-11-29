@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇带进了竖的上段（撇下方多出一竖条）；6=竖缺了上段，从横处才开始"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T20:48:08.153Z",
+    "revision": "05b0370da9b6551085f882dcbe537605cbd4d136e584a3a985eb031f17a38111",
+    "glyph_sha256": "1cc17cb9ee4b1e8f256adafefa6ba03ad0f3a4144544d76011d3792a16b79fd7",
+    "product_sha256": "a0b722f4bd39d3b876d62b3936b9a5170008e47751b7f5f92ff1eaeccbc6c4dc"
+  }
+}

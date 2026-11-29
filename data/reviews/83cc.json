@@ -1,0 +1,68 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇带进了竖的上段；8=竖缺上段"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T22:03:33.629Z",
+    "revision": "890be30fa8e029c6bbf3729b9150ec0186655595baa9eb170c995c1c493f6a39",
+    "glyph_sha256": "fdd7f6fcce155511c82609ab1808f923b463046ad8b2ff7143bbe20d82f89c86",
+    "product_sha256": "bed8910413d623602ffd6191261b85fdf30750e65dedf94dea8d9d30d163ff58"
+  }
+}

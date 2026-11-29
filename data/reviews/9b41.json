@@ -6,5 +6,81 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:06:35.905Z"
+  "updated_at": "2026-11-16T11:06:35.905Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了田底横左段(成L形),5=横只剩右段"
+      },
+      {
+        "stroke": 3,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T01:17:57.905Z",
+    "revision": "1294ae59378b51ef3f1cfdf77af6ef2872df60a102cc63b9ffd3d0e0b2931744",
+    "glyph_sha256": "915fdf30942fd29398cbdbe5231e17d385f0027d73517360e675eb27a51b5be9",
+    "product_sha256": "b8849a8d831b4371e2f5d5979222a8bb4bb5f3cb1f0067e072bf413ce06536f7"
+  }
 }

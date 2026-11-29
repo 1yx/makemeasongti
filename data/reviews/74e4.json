@@ -1,0 +1,125 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横并进了左下撇段"
+      },
+      {
+        "stroke": 14,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇画成了横左段"
+      },
+      {
+        "stroke": 15,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇带进了横头"
+      },
+      {
+        "stroke": 17,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 19,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 20,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 21,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 22,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T04:28:23.841Z",
+    "revision": "07f9b4fee91e2f00d34bb3a57dc1a77a49a40338e296ad2dc529bfabb6f46a3b",
+    "glyph_sha256": "532ce8c168865d4a730e27bc651ddcd4c0ed4c2ab8690b1f10c0c08c269c4387",
+    "product_sha256": "73a58a19f616c8fe00ef4b7f26a95f14f63889102e737a60c89045dff8bc623e"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "画成了日中横的左段(名竖形横)"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "画成了日中横的右段(折笔无转折)"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了日的左竖和右竖(冂形并一笔)"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:09:07.658Z",
+    "revision": "6004d2ec916c209aff5ee938451cad3f4eca7b674df8b0af4cef651631b5e74c",
+    "glyph_sha256": "a6afff80a21114562f0fc4d43ff836ce67bef642f7808dd41d368c2a7392e504",
+    "product_sha256": "1a45f7c6dba3aae5b1031c6a9fd6352586aa2f4b6c2394b05c1d6447a7968855"
+  }
+}

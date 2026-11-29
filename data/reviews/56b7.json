@@ -1,0 +1,114 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖只剩上段"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横并进了右竖下段和上横右段"
+      },
+      {
+        "stroke": 17,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 19,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 20,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T04:28:23.836Z",
+    "revision": "911f0c896ab7551af035e1ffe5c16444ab8d5f97b1cf8299c72808bf88ff0dab",
+    "glyph_sha256": "4e3f15cce0cc3e60ba016cd566957f42e85ebe9080dc1a2d9d2522f7edfeb3fe",
+    "product_sha256": "2ad9b96fd04bbf619688bd3412b9e2834388d14989edfdf6b05a94b0f0c61729"
+  }
+}

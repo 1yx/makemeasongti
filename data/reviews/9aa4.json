@@ -1,0 +1,98 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖折折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺只剩上半段"
+      },
+      {
+        "stroke": 12,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T04:13:04.793Z",
+    "revision": "01fe0b4f1bee2d994473e59b2a7730a9aa4adc1dbd177bda981d7f2ccc31c36b",
+    "glyph_sha256": "f83b22ea2ec781151066c9f8878326fddd31e1cc5c5c0f5785130a3d026c06d5",
+    "product_sha256": "426d04ed9cbc8f799b2e49de8fbf6819b902bccf6baaf66871db591ebaaf8cd7"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了广的长撇，成厂形；3=撇槽位分到的是左边下面的短挑（名形矛盾）；5=提槽位分到的是了的横加撇的上段；6=横撇只剩 8px 小块"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:46:56.398Z",
+    "revision": "983694d63ab96f3af91c3aa860e85f6233b57b2d1aa751b564717efa9ba68f4c",
+    "glyph_sha256": "711ea1b4b38e4048de607f17459929d48de0613b5969d016dd70c47d11380fa1",
+    "product_sha256": "2e2633ab441a5d7e9ef9f72b0c21f2bde296b9c278e69cce255f98ed379e478b"
+  }
+}

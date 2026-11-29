@@ -1,0 +1,98 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了口字左竖成┎形"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖画成了束字顶横"
+      },
+      {
+        "stroke": 6,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折只剩右竖"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖只剩上段"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇并进了中竖下段和捺"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺只剩小点"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-29T03:38:51.555Z",
+    "revision": "eebdbd53b87332beeb1b5c9a225f64e22850ea504e3a9bc9b51125769890e220",
+    "glyph_sha256": "7f26a1575b80f5b139bc23c24ab1f03eb2286c30eddc110bae120ae7f3f687ba",
+    "product_sha256": "2b58387df44fa50e4f9e857a48c10d5847a9fc255940ee8d1cbc53f238d7d23e"
+  }
+}

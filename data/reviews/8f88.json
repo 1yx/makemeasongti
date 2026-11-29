@@ -1,0 +1,74 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "只剩撇折撇的上段(名横形斜)"
+      },
+      {
+        "stroke": 10,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折带进了车的顶横(三段并一笔)"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:38:35.455Z",
+    "revision": "d405fee10b60324392a5f3c0ca62ca01537a5e32098a418102aad06e4cfa7fa9",
+    "glyph_sha256": "c46c52250c117583d6b973c504f0a0f31ab7b3cb746f19270aa0078e3b87743d",
+    "product_sha256": "b9f03a5b6f2d17443a9509967027ba4ba8df17bcc70a2f320676e7f029dfc5d9"
+  }
+}

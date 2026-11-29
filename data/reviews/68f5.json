@@ -1,0 +1,77 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "画成了日中横的左段"
+      },
+      {
+        "stroke": 6,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折带进了日字左竖(整框并一笔)"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "画成了日内的短竖段(名横形竖)"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "画成了日底横的右段(长横未入中线)"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了中横的右段(区域还含底下的长横)"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:38:35.450Z",
+    "revision": "a1eba2837dc321a2afea98ed24e23bd9d823d5f842bce0cbb0b8594783d65e8b",
+    "glyph_sha256": "be28312646fe189c654e6d40a38f20fec105dfcf0f5c2cebe1a0c26eb89d4d0e",
+    "product_sha256": "02a6d65d0c3a7a2d261a8d75906387ea7a8eb21296ec3b902d2d26087a75d9f4"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "画成横折钩的横段"
+      },
+      {
+        "stroke": 6,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "画成了方字的撇"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "画成横折钩的竖钩(缺横)"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "画成方字的横"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺带进了撇(人字并一笔)"
+      },
+      {
+        "stroke": 10,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "平点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:01:07.069Z",
+    "revision": "53e6d1cac45daa55bf0c049de5bf86c806edac3245d1ccf085121c2476ea8a4d",
+    "glyph_sha256": "174864541cd8f9a46758fa856b374c34825e353ba6e38f7ce55d65ff1fa0d5fb",
+    "product_sha256": "05d9ee5538cd6e443fa9ca943562515e6ba16ae636c61aba975af12bb89a128b"
+  }
+}

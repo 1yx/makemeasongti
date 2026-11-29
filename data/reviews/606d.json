@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是左竖（与 2 对调）；2=竖槽位分到的是顶横（与 1 对调）"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T20:48:08.152Z",
+    "revision": "0e0fb3eb903806084be263408b67bb9c3175dac2216ac7c2646e9e2c9f2f5f6b",
+    "glyph_sha256": "43c7d9171054c221a4103d7bae33651790f97713da94d8a8448828f5b05ba2a9",
+    "product_sha256": "8401949ef8f7f4cb66961f215e4d6ea68c6559220aa852f4386a2491432cfded"
+  }
+}

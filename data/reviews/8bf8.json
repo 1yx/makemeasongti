@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖槽位分到的是者的撇（缺尾段）；5=横槽位分到的是竖并带进了第二横的左段；6=撇槽位分到的是第二横的右段；7=竖带进了撇的尾段"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T21:38:14.852Z",
+    "revision": "f89fe3cbc0b11ec6605e35b856fdf983319feca1dc9498c01768c1ea730154d5",
+    "glyph_sha256": "cd767a171d6e3fef8485b80018cef6be71911d65688a48a2405fd3ba06666691",
+    "product_sha256": "d7c3e369512b428633db25d8810d762438a7d56caefe23c0b61ee792ad3e8a3b"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了天的撇，横只剩左半，中线沿撇走；3=撇槽位分到的是口的底横（名形矛盾）；4=捺槽位分到的是天第二横的右半（名形矛盾）；5=竖只剩左下角一小条；6=横折只剩左竖，没有横；7=横槽位分到的是天的捺加口的顶横和右竖"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:30:27.194Z",
+    "revision": "26ecb1bfde99ff9a7e77d1675223be51a1256c6fc084f493222005ce82fc02db",
+    "glyph_sha256": "8f36b1ce3f4d7b06240a7f66d681d8a98cd4bf1b5e69b025ad8e8ea989e14ebd",
+    "product_sha256": "62f59a0022e6411f16949f45de23dc463d57720184203e633b132983a710d3f1"
+  }
+}

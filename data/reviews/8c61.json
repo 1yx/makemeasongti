@@ -1,0 +1,70 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇只剩横、撇段并入5"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "只剩口的底横"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "带进了横撇的长撇和口的横折(多段并一笔)"
+      },
+      {
+        "stroke": 6,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T22:43:12.498Z",
+    "revision": "9ccef352bf5318a298215717a395b5bc7648c09e730af4e72ecddd2482fa6720",
+    "glyph_sha256": "de85c04d3cfbd69d4e2af0b9050bbed0dcda78c17c962f5a87b27da92f8e5310",
+    "product_sha256": "eb16b1ee2a216bf03c496f61804eb8d13b99beb4a84033a7f5aa2243b60be443"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺带进了电字日部右竖"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了日顶横左段(成 L 形)"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "只剩日中横左段"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "画成了竖弯钩"
+      },
+      {
+        "stroke": 11,
+        "name": "竖弯钩",
+        "verdict": "wrong",
+        "issue": "画成日中横右段"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:01:07.064Z",
+    "revision": "9ca96cc0708c511e9e376193dedcff97931596c8290240c2db556097d3ee6bf6",
+    "glyph_sha256": "12e0a52ba811f980459704d122ef5cae7b92e51f3fce55f58ae68e3b9d66ab41",
+    "product_sha256": "3c49985b4c7e6b6ac74126238a24deb83c579c115ccef4c06b06443a6297b467"
+  }
+}

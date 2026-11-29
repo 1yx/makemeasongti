@@ -1,0 +1,48 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩带进了末笔撇的起笔段（竖右侧伸出的尖）；7=撇缺了起笔段，从竖的中下段才起笔"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "平撇",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:46:56.394Z",
+    "revision": "c103c378aec361fa753abe6e55f7500ca5bcf2e335e1aa5afcf1e80748007d73",
+    "glyph_sha256": "9b7a2b9cccda10f0e99c2a929534b240604531f151a2c33d78736c65fa74c5af",
+    "product_sha256": "c901a0daf53c994615381db7d79aaa9ac2b637d7f9d9f5ee8dda7d4c1eba8d5d"
+  }
+}

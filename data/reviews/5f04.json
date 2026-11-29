@@ -1,0 +1,48 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是廾的左撇（与 6 互换），中线还从下往上走；6=撇槽位分到的是廾的长横（名形矛盾）"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:30:27.193Z",
+    "revision": "a8a9e78becf21ab966f5afd0701c445174f3a7f8e7e046f000d988c947a4d21d",
+    "glyph_sha256": "77e5b98a40572a217e7028ba727017284e97b32da79134dcdc465c9e7fab43ca",
+    "product_sha256": "6abc6898994027430f3bc197cca3a6e685bfe42bcc5cdcee61a465a173f20406"
+  }
+}

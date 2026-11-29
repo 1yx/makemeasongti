@@ -1,0 +1,43 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖带进了底横伸出竖外的右段，中线到底横处向右拐；6=横只剩左段"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T17:59:58.531Z",
+    "revision": "f93f31e75c8feebe97e86074c21428b3871184de519fcf28cd449b918d20b5f1",
+    "glyph_sha256": "4631e78818e439cfc530d58f6384edca85d87d0dd26de505ad66346e1cda7d2b",
+    "product_sha256": "3c4503789546a258a82eca6ea17b40e78838ee264e9aba12d87968711bbd32a8"
+  }
+}

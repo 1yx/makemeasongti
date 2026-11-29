@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了广的撇（左竖），成 L 形；3=撇槽位分到的是左边人的撇；4=撇槽位分到的是左边人的捺；5=捺槽位分到的是土的竖；9=竖槽位分到的是土首横的右半（左半在 8）"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T21:28:31.933Z",
+    "revision": "c85d1e9b07c027d944ef25c4ef4c7c8e9639826e0cd3069d1a6de02bebfb44c5",
+    "glyph_sha256": "3ea8c61fb1e438f24214caeb02ffdf851cf5c84e9fce0f2ace3357ca5c29730f",
+    "product_sha256": "c0d8861f2d63b3ef64ab5b7829e3c872002999ded12a676173dbae686d854a12"
+  }
+}

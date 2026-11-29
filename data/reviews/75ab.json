@@ -1,0 +1,58 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是几的撇加横折弯钩的横左段；3=撇带进了广的横，成厂形；6=撇槽位分到的是又的横；7=横折弯钩缺了横的左段；8=横撇只剩撇，没有横"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T20:06:25.990Z",
+    "revision": "39e4d32a8b0c71a1a51a74954fdc7034c33df7f1d91160495506c6c5119774b5",
+    "glyph_sha256": "51f19090fa0e279ab37720bc2a68654986d2d60a642fba3cd35039bf5fd95846",
+    "product_sha256": "9f2a6cba78d04257633db9c476d3d220c4721cfb7fb2c0698a15f619fbe92054"
+  }
+}

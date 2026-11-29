@@ -1,0 +1,43 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折中线没沿撇走：从右上角斜穿到右下，再沿折段向右（出区）"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:30:27.192Z",
+    "revision": "a92bd2ad45d54cb68ef8cc064027d571e962d4bf3911bfd2ad0c2ed29597a097",
+    "glyph_sha256": "54a3f371e98b88cb19c732245d1d7431c3400c6fca2fda4e026e152920b4bed1",
+    "product_sha256": "23601cbfb0c82763be6d49cc53e9cb098b0acbcdae4421054a96825d3e7944a1"
+  }
+}

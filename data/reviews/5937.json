@@ -1,0 +1,43 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了竖折折钩起笔的竖段，中线从竖段底部起笔；4=竖折折钩缺起笔的竖段，中线伸到了捺的上部"
+      },
+      {
+        "stroke": 4,
+        "name": "竖折折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T17:59:58.534Z",
+    "revision": "50187f3910bf48f70b059f4040865a21ea6cce9b1947ccf100e2306b260b29b8",
+    "glyph_sha256": "c5b59808b8364e49271f150d092fd5506e6de8758bae33e042fd13dc2fee9090",
+    "product_sha256": "8361e8894cf7f7d9be7c244461af380d0209bd678616a775517e691261996fe1"
+  }
+}

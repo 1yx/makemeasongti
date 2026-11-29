@@ -1,0 +1,48 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇缺了穿过竖之后的尾段（到左上角）；5=竖折折钩带进了撇的尾段，中线先沿顶横向左再下行"
+      },
+      {
+        "stroke": 5,
+        "name": "竖折折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T18:57:36.972Z",
+    "revision": "b1db80a92bfb4412c9e47d97f42f92dc852ffe019edee6aaaaba0f02c6a6fab1",
+    "glyph_sha256": "28172194b04aef841cab2416a2628324dac27a6a25eeabc84382bb265bdcdbf9",
+    "product_sha256": "ba8015befe685bcbaebcb5f79935da3c29b9eb51d56a37ca995dd5e8d5e91639"
+  }
+}

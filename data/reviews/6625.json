@@ -1,0 +1,58 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩上横左半；2=横槽位分到的是上横右半；3=横只剩中横左半；5=捺槽位分到的是中横右半；6=横只剩下横左半；7=横折槽位分到的是下横右半（无折）；8=横带进了日的左竖、顶横和捺；9=横带进了日的右竖"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T19:27:39.118Z",
+    "revision": "2e213b493a9ba2194df499edf70cf2842308e133d5350b779573db8db5d1e7c2",
+    "glyph_sha256": "eb66c6af407338a8963441da0bb275fb72041e896bcf23b4d34c7677d6e73976",
+    "product_sha256": "770568d7d94e9adcc36c11998a036e6afb5c70222ecf791744e19803b831b452"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇的撇缺下半段(区域含尾段但中线未到)"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点带进了撇的下半段(中线成折线)"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T23:09:07.654Z",
+    "revision": "bf6dafea8af509f0bd4c12f8108cc9edeaf6818d080b8760cc545547b07c8d69",
+    "glyph_sha256": "da8e40a62148131fd6fff6d52077e6d93f1856f92fa308f92b3bb8a8a3825728",
+    "product_sha256": "6098b7340eb4e48be07c2ea4de4d24470c26c7cbb52be99585321a193d4e0856"
+  }
+}

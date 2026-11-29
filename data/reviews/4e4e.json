@@ -8,13 +8,12 @@
   "reason": "自动检查完全通过",
   "updated_at": "2026-11-16T10:58:47.830Z",
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "平撇",
-        "verdict": "wrong",
-        "issue": "平撇槽位分到的是竖钩（与 5 互换）"
+        "verdict": "ok"
       },
       {
         "stroke": 2,
@@ -34,14 +33,14 @@
       {
         "stroke": 5,
         "name": "竖钩",
-        "verdict": "wrong",
-        "issue": "竖钩槽位分到的是平撇（与 1 互换）"
+        "verdict": "ok"
       }
     ],
     "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T16:56:26.986Z",
-    "revision": "b74e5ce1d316b73a2b088e67d2dfc778c6cd1ef71253ab78a2208d01d9780dd0",
-    "glyph_sha256": "93e60a560c6956f5bcd5fc32e4dc926560d5bf0a9574d91a0f26b7bf0b8b54b1",
-    "product_sha256": "f5ab0e732fab7628871a13a9408fa5a168ddb4e5625ba70b89611614fcf2e9b8"
-  }
+    "at": "2026-11-28T17:59:58.526Z",
+    "revision": "f949c968ca67fb0559f9a11a01f34f6d82ad8acd31f6b8d10b76213ca306a4bc",
+    "glyph_sha256": "b86c9e33f10e890ce9489012646a458fd83e7d05fac78dbe0b3f1a377f9ee7d3",
+    "product_sha256": "640dbedb6c4b264c4c861832f3ce0eae39bf3b68763c296ebd055df82a3fcd6c"
+  },
+  "product_sha256": "640dbedb6c4b264c4c861832f3ce0eae39bf3b68763c296ebd055df82a3fcd6c"
 }

@@ -1,12 +1,11 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了左竖，成 L 形"
+        "verdict": "ok"
       },
       {
         "stroke": 2,
@@ -21,14 +20,14 @@
       {
         "stroke": 4,
         "name": "竖折",
-        "verdict": "wrong",
-        "issue": "竖折只剩底横，竖段并进了横（折笔无转折）"
+        "verdict": "ok"
       }
     ],
     "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T16:43:00.332Z",
-    "revision": "3140d66af9acfa34a6c25149907504bde41141bbe67029361b0bc3c0c1facb96",
-    "glyph_sha256": "70276124dd6e154dfd268e36aacaa3269088c41599c3275eab13d2c6b614cb69",
-    "product_sha256": "edbe25b85693b799bb949006bd5293d4c8f0cb642141b0ce7fd7dc2794e0e960"
-  }
+    "at": "2026-11-28T18:30:27.186Z",
+    "revision": "cf2801f395c572820d1b5b7c4aaa2a719feafd76439f39a8f3a1476c678fab6b",
+    "glyph_sha256": "7c2a5dc900f079a8343033f7041a49dff43cfc4568ed602a5882711a4dbf2145",
+    "product_sha256": "cf4ee5e427ee818666c66ba147c4d7da5d61c7b2c8da2270a26b2ad9cd281a5e"
+  },
+  "product_sha256": "edbe25b85693b799bb949006bd5293d4c8f0cb642141b0ce7fd7dc2794e0e960"
 }

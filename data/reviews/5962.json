@@ -1,0 +1,68 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横带进了大的撇，成 ✕ 形；2=撇槽位分到者首横的左半；3=捺槽位分到者首横的右半；4=横槽位分到的是大的捺"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "glm-5.4 (agent read)",
+    "at": "2026-11-28T22:18:25.241Z",
+    "revision": "6d5e8c5c0c55c93c2850996aaaaad4090c95a115bb9a139608f7319a3fd9fc08",
+    "glyph_sha256": "fe4c56952684ba0c74cf1c6d1978ca623effdd51325ed3beda629500d8946a99",
+    "product_sha256": "67e1c595228b402b15ad55fa5dd80cd325d381bc509991d8beb37e6fcdc0cfce"
+  }
+}
