@@ -333,6 +333,7 @@
 ### 测试 / stroke-junction-validation「样本冻结确定」依赖实时人工数据
 
 - `freeze-samples.mjs` 无条件重写 `scripts/stroke-junction-validation/samples.json`，测试比对提交哈希；每次新增人工确认字后的首次 `pnpm test` 必失败（本批实测 1 次），之后因文件已被重写而通过。建议测试在临时目录冻结比对，或在人工数据变化后同步刷新 samples.json／report.json。2026-12-01：仍未改，`freeze-samples.mjs:106` 仍无条件重写。
+- **已修复并复验**　（2026-12-01，OpenSpec `isolate-junction-sample-freeze-tests`）**复现**：git `80693797`（提交基线 sha256 `862f6674…`），`node --test --test-name-pattern="样本冻结确定" app/test/stroke-junction-validation.test.mjs` → 失败（实际 `c518f29d…`≠期望 `e930db74…`），且运行后 `samples.json` 被改写为 `9f30c72d…`。**修复位置**：`scripts/stroke-junction-validation/lib.mjs` `humanRecord(ctx, char, {dataRoot})` 人工记录可从指定数据根读（默认仍是仓库 `data/`）；`freeze-samples.mjs` 新增 `--data-root`／`--out`（不带参数＝维护命令，照旧刷新本目录基线）；留出十字候选字 `HELDOUT_CROSSING_CANDIDATES` 由 lib 导出；新增维护脚本 `snapshot-input.mjs` 生成最小人工输入快照 `app/test/fixtures/stroke-junction-freeze/`（88 字：freeze 查阅 ∧ 人工确认 ∧ 哈希吻合 ∧ 有落盘候选；`auto/` 只留 raw／order／glyph.medians／sequence，草稿不影响分类故不收）。**回归**：`app/test/stroke-junction-validation.test.mjs` 改为「样本冻结确定」＋「样本冻结隔离」两条——两个独立临时目录冻结逐字节相同、四份清单交集断言保留（correct∩pending 空、wrong∩pending 靴仨拊曜）、模拟新增无关人工记录后结果不变、两进程并发结果相同、仓库 samples.json／report.json 字节不变；换回旧脚本两条都红（ENOENT：旧脚本不认 `--out`）。**实测**：`node --test app/test/stroke-junction-validation.test.mjs` 两次 7/7，基线 `9f30c72d…`／report `751632ce…` 前后不变；`pnpm run test` 133/133；快照冻结与实时库冻结字节相同（`9f30c72d…`）。**剩余**：`samples.json` 基线本身仍需人在人工库变化后跑维护命令刷新（本次已刷新为 `9f30c72d…`）；快照与实时库漂移无自动提示，刷新快照同样是显式维护（`snapshot-input.mjs`）。
 
 ## 2026-11-26 左饣全组入口（repair-left-food-radical-transfer）
 

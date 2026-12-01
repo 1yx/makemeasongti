@@ -1,4 +1,4 @@
-- [ ] isolate-junction-sample-freeze-tests
+- [x] isolate-junction-sample-freeze-tests
 - [ ] keep-automatic-boundary-repairs-rebuildable
 - [ ] stabilize-glyph-regeneration
 - [ ] separate-human-rejection-feedback

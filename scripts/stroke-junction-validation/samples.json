@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "algorithm": "7bf11a1d7ea74e877b88b97c24b60591bbf2500b04bc494655fa6a7e829f5579",
+ "algorithm": "75f8a64b4463999c6e3c827d64f7a6fe0684699984c9e62509b16fdbe58d0d0e",
  "matchTolerance": 24,
  "splits": {
   "regression": {
@@ -56,6 +56,7 @@
     "雉"
    ],
    "crossing": [
+    "勃",
     "勒",
     "却",
     "卸",
@@ -140,6 +141,7 @@
   },
   "heldout": {
    "chars": [
+    "勃",
     "勒",
     "却",
     "卸",
@@ -197,10 +199,10 @@
     "齉",
     "𬌗"
    ],
-   "junctions": 129,
+   "junctions": 131,
    "types": {
     "shoulder": 2,
-    "crossing": 127
+    "crossing": 129
    }
   }
  },
@@ -2716,6 +2718,38 @@
     "armsOk": true
    },
    {
+    "char": "勃",
+    "type": "crossing",
+    "strokes": [
+     1,
+     2
+    ],
+    "center": [
+     308,
+     701.63
+    ],
+    "source": "人工确认 ⿰ 字（B 批）",
+    "split": "heldout",
+    "review": "automatic_pass",
+    "armsOk": true
+   },
+   {
+    "char": "勃",
+    "type": "crossing",
+    "strokes": [
+     7,
+     6
+    ],
+    "center": [
+     305.29,
+     225.41
+    ],
+    "source": "人工确认 ⿰ 字（B 批）",
+    "split": "heldout",
+    "review": "automatic_pass",
+    "armsOk": true
+   },
+   {
     "char": "却",
     "type": "crossing",
     "strokes": [
@@ -3565,8 +3599,8 @@
  },
  "counts": {
   "correct": {
-   "chars": 69,
-   "junctions": 151
+   "chars": 70,
+   "junctions": 153
   },
   "wrong": {
    "chars": 19,
@@ -3605,7 +3639,6 @@
  },
  "withoutHumanReference": {
   "hengpie": [
-   "孔",
    "孤",
    "孜",
    "孢",

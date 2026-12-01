@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {spawnSync} from 'node:child_process';
+import {spawn, spawnSync} from 'node:child_process';
 import {test} from 'node:test';
 import {validationContext, blindViolations, blindGenerate, discoverJunctions, measureSeam, reversePath, scalePath, degenerateAt, humanRecord, read, sha, distance, sorted} from '../../scripts/stroke-junction-validation/lib.mjs';
 
@@ -15,15 +15,51 @@ const ctx=validationContext();
 const samples=read('scripts/stroke-junction-validation/samples.json');
 const report=read('scripts/stroke-junction-validation/report.json');
 
-test('样本冻结确定：连续两次生成的 samples.json 哈希相同，四份清单互斥性符合设计',()=>{
-  const before=sha(fs.readFileSync(path.join(dir,'samples.json')));
-  run('freeze-samples.mjs',[]);
-  assert.equal(sha(fs.readFileSync(path.join(dir,'samples.json'))),before);
-  assert.deepEqual(samples.intersections['correct∩pending'],[]);
-  assert.deepEqual(samples.intersections['wrong∩pending'],['靴','仨','拊','曜']);
-  assert.ok(samples.lists.real_wrong_bridges.every(w=>w.seam));
-  assert.ok(samples.lists.synthetic_perturbations.some(s=>s.name==='upper_end_shifted_20'));
-  assert.ok(samples.withoutHumanReference.hengpie.includes('孜'));
+// 样本冻结在固定的人工输入快照上运行：快照只含 freeze-samples.mjs 会查阅且会影响清单的人工记录（scripts/stroke-junction-validation/snapshot-input.mjs 维护），
+// 字形、目录、样本清单等固定输入仍从仓库读。测试从不重写仓库的 samples.json。
+const snapshot=path.join(root,'app/test/fixtures/stroke-junction-freeze');
+const repoSamples=fs.readFileSync(path.join(dir,'samples.json'));
+const repoReport=fs.readFileSync(path.join(dir,'report.json'));
+
+// 回归断言：修复前 freeze-samples.mjs 无条件重写本目录的 samples.json，且不认 --data-root/--out。
+test('样本冻结确定：固定快照上连续两次冻结字节相同，四份清单互斥性符合设计，仓库基线字节不变',()=>{
+  const outs=[fs.mkdtempSync(path.join(os.tmpdir(),'sjv-freeze-a-')),fs.mkdtempSync(path.join(os.tmpdir(),'sjv-freeze-b-'))];
+  try{
+    for(const out of outs) run('freeze-samples.mjs',['--data-root',snapshot,'--out',out]);
+    const a=fs.readFileSync(path.join(outs[0],'samples.json'));
+    assert.ok(a.equals(fs.readFileSync(path.join(outs[1],'samples.json'))),'两个独立临时目录冻结出的 samples.json 应逐字节相同');
+    const frozen=JSON.parse(a);
+    assert.deepEqual(frozen.intersections['correct∩pending'],[]);
+    assert.deepEqual(frozen.intersections['wrong∩pending'],['靴','仨','拊','曜']);
+    assert.ok(frozen.lists.real_wrong_bridges.every(w=>w.seam));
+    assert.ok(frozen.lists.synthetic_perturbations.some(s=>s.name==='upper_end_shifted_20'));
+    assert.ok(frozen.withoutHumanReference.hengpie.includes('孜'));
+    // 提交的基线由维护命令（不带参数的 freeze-samples.mjs）显式刷新；这里不拿它比对，避免算法或人工库一变测试就红。
+    assert.ok(repoSamples.equals(fs.readFileSync(path.join(dir,'samples.json'))),'测试不得改写仓库的 samples.json');
+    assert.ok(repoReport.equals(fs.readFileSync(path.join(dir,'report.json'))),'测试不得改写仓库的 report.json');
+  }finally{for(const out of outs)fs.rmSync(out,{recursive:true,force:true});}
+});
+
+// 并发：两个冻结进程同时跑，各写各的临时目录，结果仍相同。
+const runAsync=(script,args)=>new Promise((resolve,reject)=>{const r=spawn(process.execPath,[path.join(dir,script),...args],{cwd:root,stdio:['ignore','pipe','pipe']});let err='';r.stderr.on('data',d=>err+=d);r.on('close',code=>code===0?resolve():reject(Error(err)));});
+
+test('样本冻结隔离：实时人工库新增记录不改变冻结结果，失败或并发运行也不污染仓库',async()=>{
+  const dataRoot=fs.mkdtempSync(path.join(os.tmpdir(),'sjv-freeze-data-'));
+  const outs=[fs.mkdtempSync(path.join(os.tmpdir(),'sjv-freeze-c-')),fs.mkdtempSync(path.join(os.tmpdir(),'sjv-freeze-d-'))];
+  try{
+    fs.cpSync(snapshot,dataRoot,{recursive:true});
+    // 模拟实时人工库新增一条与快照无关的人工确认记录：冻结结果必须不变。
+    const review=JSON.parse(fs.readFileSync(path.join(snapshot,'reviews/4ec0.json'),'utf8'));
+    fs.writeFileSync(path.join(dataRoot,'reviews/4ef8.json'),JSON.stringify({...review,char:'仸'}));
+    fs.writeFileSync(path.join(dataRoot,'reviewed/仸.json'),JSON.stringify({char:'仸',medians:[]}));
+    run('freeze-samples.mjs',['--data-root',snapshot,'--out',outs[0]]);
+    run('freeze-samples.mjs',['--data-root',dataRoot,'--out',outs[1]]);
+    assert.ok(fs.readFileSync(path.join(outs[0],'samples.json')).equals(fs.readFileSync(path.join(outs[1],'samples.json'))),'新增无关人工记录后冻结结果应相同');
+    await Promise.all([runAsync('freeze-samples.mjs',['--data-root',snapshot,'--out',outs[0]]),runAsync('freeze-samples.mjs',['--data-root',dataRoot,'--out',outs[1]])]);
+    assert.ok(fs.readFileSync(path.join(outs[0],'samples.json')).equals(fs.readFileSync(path.join(outs[1],'samples.json'))),'并发运行两次结果应相同');
+    assert.ok(repoSamples.equals(fs.readFileSync(path.join(dir,'samples.json'))),'仓库 samples.json 字节不变');
+    assert.ok(repoReport.equals(fs.readFileSync(path.join(dir,'report.json'))),'仓库 report.json 字节不变');
+  }finally{fs.rmSync(dataRoot,{recursive:true,force:true});for(const out of outs)fs.rmSync(out,{recursive:true,force:true});}
 });
 
 test('验证入口确定：同一输入连续两次运行，第 1 节输出逐字节一致',()=>{

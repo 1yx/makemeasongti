@@ -277,17 +277,22 @@ export function shoulderMeasurement(paths, seam) {
 }
 
 // 人工记录：目标字的草稿、落盘候选、验收与产物，只在预测冻结后用于核对。
-export function humanRecord(ctx, char) {
+// 人工记录默认从仓库的 data/ 读；测试可传入隔离的数据根（目录布局同 data/：reviews/ auto/ reviewed/ bridges/），用来在固定快照上复现。
+export function humanRecord(ctx, char, {dataRoot = null} = {}) {
+  const base = dataRoot ?? path.join(root, 'data');
   const code = char.codePointAt(0).toString(16);
-  const review = fs.existsSync(path.join(root, `data/reviews/${code}.json`)) ? read(`data/reviews/${code}.json`) : null;
-  const stored = fs.existsSync(path.join(root, `data/auto/${code}.json`)) ? read(`data/auto/${code}.json`) : null;
-  const product = fs.existsSync(path.join(root, `data/reviewed/${char}.json`)) ? read(`data/reviewed/${char}.json`) : null;
-  const draft = fs.existsSync(path.join(root, `data/bridges/wenjin-${code}.json`)) ? read(`data/bridges/wenjin-${code}.json`) : null;
+  const load = file => fs.existsSync(path.join(base, file)) ? JSON.parse(fs.readFileSync(path.join(base, file), 'utf8')) : null;
+  const review = load(`reviews/${code}.json`);
+  const stored = load(`auto/${code}.json`);
+  const product = load(`reviewed/${char}.json`);
+  const draft = load(`bridges/wenjin-${code}.json`);
   const confirmed = !!review?.confirmed && ['reviewed_pass', 'automatic_pass'].includes(review.decision) && product && sha(product) === review.glyph_sha256;
   return {char, review, stored, product, draft, confirmed, revision: review?.revision ?? null, glyphSha: review?.glyph_sha256 ?? null,
     needsFix: review?.decision === 'needs_review', rejectedRevision: review?.decision === 'needs_review' ? review.revision : null};
 }
 
+// 留出十字样本的候选字（B 批，人工确认的 ⿰ 字）；freeze-samples.mjs 与 snapshot-input.mjs 共用，避免两处漂移。
+export const HELDOUT_CROSSING_CANDIDATES = '辉飙朔衄斠斶牁牂牌牖矜缺罐群翀肄肆臻艴蠲赖赜赭辣雠静飧馘馞馥馧魏麒麟麸麹黻黼齉𬌗所斜斟斯新棘歧氓瓴瓻甑甗甥疏皕胡虤融谿豨赧赫靛韧韫韬鸵勒勃劝贸则贝印卯即却卸叩';
 // 一对一匹配冻结容差：类型相同、涉及笔号相同，接点位置距离不超过 tol（设计要求在留出评估前固定）。
 export const MATCH_TOLERANCE = 24;
 export function matchJunctions(found, annotated, tol = MATCH_TOLERANCE) {

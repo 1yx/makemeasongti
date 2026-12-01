@@ -3,10 +3,12 @@
 在项目根目录运行：
 
 ```bash
-node scripts/stroke-junction-validation/freeze-samples.mjs     # 冻结样本与标注 → samples.json
+node scripts/stroke-junction-validation/freeze-samples.mjs     # 维护命令：从实时人工库刷新 samples.json 基线（人工确认字变化后由人显式跑）
+node scripts/stroke-junction-validation/freeze-samples.mjs --data-root app/test/fixtures/stroke-junction-freeze --out /tmp/x   # 隔离冻结：人工记录读快照，写到指定目录
+node scripts/stroke-junction-validation/snapshot-input.mjs      # 维护命令：从实时人工库刷新测试用的最小人工输入快照
 node scripts/stroke-junction-validation/validate.mjs           # 全部四节 → report.json（确定）、run-meta.json、pending/
 node scripts/stroke-junction-validation/validate.mjs --only 2 --no-browser --out /tmp/x   # 只跑某节到隔离目录
-node --test app/test/stroke-junction-validation.test.mjs        # 入口回归
+node --test app/test/stroke-junction-validation.test.mjs        # 入口回归（样本冻结在快照上跑，不重写本目录）
 ```
 
 全程只读 `data/`：盲测生成在内存里完成，不写候选、草稿或验收记录；报告末尾核对 `reviews／reviewed／auto／bridges` 运行前后哈希不变。`report.json` 不含时间戳，连续两次运行逐字节一致。
@@ -14,6 +16,8 @@ node --test app/test/stroke-junction-validation.test.mjs        # 入口回归
 ## 样本（samples.json）
 
 标注只取人工确认且产物、候选、字体哈希与验收记录吻合的字；交点位置由人工候选的中线与区域用同一发现逻辑计算。匹配容差固定为 **24 单位**（类型相同、涉及笔号相同、接点中心距离 ≤24），在留出评估前冻结。
+
+测试里的「样本冻结确定」不读本目录的实时人工库：`freeze-samples.mjs --data-root app/test/fixtures/stroke-junction-freeze --out <临时目录>` 读固定的最小人工输入快照（`snapshot-input.mjs` 维护，只含 freeze 会查阅且会影响四份清单的人工确认字），两个独立临时目录冻结结果逐字节相同，仓库的 `samples.json`／`report.json` 字节不变。快照与实时库是否仍一致，由维护命令显式刷新时核对；人工库新增记录后首次 `pnpm test` 不再先红一次。
 
 | 分组 | 肩部（亻／隹） | 四臂十字 | 横撇收笔 | 说明 |
 |---|---|---|---|---|
