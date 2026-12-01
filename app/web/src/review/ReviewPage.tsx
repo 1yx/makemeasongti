@@ -3,6 +3,7 @@ import {api, labels} from '../shared';
 import StrokePlayer from './StrokePlayer';
 import BridgeEditor from './BridgeEditor';
 import {automaticRepairBody} from '@scripts/technical-validation/automatic-repair';
+import {submissionReason, describePrevious, createLoadSequencer} from './feedback.js';
 
 interface Row {char: string; tier: number; count: number; status: string; review: string; accepted: boolean; confirmed: boolean; reviewable: boolean; reasons: string[]}
 interface Candidate {
@@ -45,7 +46,10 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
   const [accepted, setAccepted] = useState(false);
   const [reviewConfirmed, setReviewConfirmed] = useState(false);
   const [reviewable, setReviewable] = useState(false);
+  // 本次意见：切字或换 revision 都清空，不拿历史文案预填；历史记录（机器复判／上次人工意见）只在下方只读展示。
   const [reviewReason, setReviewReason] = useState('');
+  const [previousFeedback, setPreviousFeedback] = useState('');
+  const loadSequencer = useRef(createLoadSequencer());
   const [message, setMessage] = useState('加载字库…');
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<'running' | {done: number; total: number} | null>(null);
@@ -81,12 +85,15 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
 
   const load = useCallback(async (next: string) => {
     setPendingReads(n => n + 1);
+    // 只有最后一次加载的响应可以落状态：快速切字时过期响应不能覆盖正在编辑的字。
+    const ticket = loadSequencer.current.begin();
     try {
     const data = await api('/api/character?char=' + encodeURIComponent(next));
+    if (!loadSequencer.current.isCurrent(ticket)) return;
     setChar(next); setEntry(data.entry); setModels(data.models); setFallbacks(data.fallbacks);
     setCandidate(data.candidate); setReview(data.review); setAccepted(data.accepted); setReviewConfirmed(!!data.confirmed); setReviewable(data.reviewable);
     setPlayed(false);
-    setReviewReason(data.review === 'automatic_pass' ? '' : (data.reason || ''));
+    setReviewReason(''); setPreviousFeedback(describePrevious(data.previous));
     setMessage(`已加载 ${next}`);
     } finally {setPendingReads(n => n - 1); setCompletedReads(n => n + 1);}
   }, []);
@@ -300,7 +307,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     await api('/api/review', {
       char, revision: candidate.revision, decision,
       confirmed: true,
-      reason: reviewReason.trim() || (decision === 'needs_review' ? '人工审查需修复' : ''),
+      reason: submissionReason(reviewReason, decision),
     });
     await Promise.all([load(char), list()]);
     setMessage(labels[decision]);
@@ -568,7 +575,8 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
         <button disabled={busy || !canApprove || (accepted && reviewConfirmed)} title={approvalReason()}
                 onClick={() => task(() => review_('reviewed_pass'))}>验收通过</button>
         <p className="approval-reason" role="status">{approvalReason()}</p>
-        <label>修复／跳过原因 <input value={reviewReason} maxLength={2000}
+        {previousFeedback ? <p className="previous-feedback" role="note">{previousFeedback}</p> : null}
+        <label>本次意见（笔号、预期、实见；留空记为「未描述」） <input value={reviewReason} maxLength={2000}
                                     onChange={e => setReviewReason(e.target.value)}/></label>
         <button disabled={busy} onClick={() => task(() => review_('needs_review'))}>需要修复</button>
         <button disabled={busy} onClick={() => task(() => review_('skipped'))}>跳过</button>

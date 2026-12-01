@@ -303,10 +303,12 @@
 - **已排查事项**　未改代码。可选修法：按 n 时要求原因非空且与预填文案不同（或清空预填）；复判文案改为只读提示，不进入输入框。
 - **修复验收条件**　按 n 不填原因时被阻止或记录为明确的「未描述」标记；复判文案不再被当作人工原因；`review-page.test` 与 check-review 系列不受影响。
 - **主 Agent 回填**　**未修**（2026-12-01 状态核对）。`ReviewPage.tsx:88` 仍是 `setReviewReason(data.review === 'automatic_pass' ? '' : (data.reason || ''))`，第 301 行 `n` 不改即以「人工审查需修复」或预填文案落盘。无头浏览器打开「汔」（`data/reviews/6c54.json` 为复判记录）时，原因框预填「历史复判（判据 2026-11-25.2）：加粗中线未覆盖 9076（上限 8000）」。`data/reviews` 现有 79 条这种机器文案的退回记录、21 条「人工审查需修复」、5 条人工写了笔号。
+- **已修复并复验**　（2026-12-01，OpenSpec `separate-human-rejection-feedback`）**复现**（git `81bb38e3`，隔离 `DATA_DIR` 的审查页）：`ReviewPage.tsx` `load()` 用 `data.reason` 预填输入框，代 的旧机器复判文案「历史复判：…」显示在输入框里，按 `n` 不改即写成人工退回。**修复位置**：`app/web/src/review/feedback.js`（新：`submissionReason` 留空→「未描述」、`describePrevious` 历史记录只读说明（机器复判／上次人工退回等分开标）、`createLoadSequencer` 过期响应不落状态）；`ReviewPage.tsx` 切字或换 revision 清空本次意见、历史记录只读展示、提交经 `submissionReason`、加载序号挡过期响应；`app/server/candidates.mjs` `summary()` 新增 `rejudged` 与 `previous`（历史记录原样返回，不批量改写旧文案）。**回归**：`app/test/review-feedback.test.mjs` 4 条（纯逻辑；加载序号；审查页源码不得再由 `data.reason` 预填且不得落「人工审查需修复」；隔离服务端：`/api/character` 给出历史记录并区分机器复判、退回留空只记「未描述」、具体意见按原文存到当前 revision、切字不串写、旧记录仍可读）；Playwright 实测隔离页：加载后输入框为空并只读显示「机器复判（不是人工意见）：历史复判：…」，按 `n` 记「未描述」，输入后按按钮原文落盘，切到 什 输入框为空。`pnpm run test` 141/141；`check-review-gates` 5/5；`vite build` 通过、tsc 无新增错误。**剩余**：已落的旧记录（代 划 驰 沥 忱 等复判文案）不批量改写，页面上按历史只读展示；要清理由人逐字重按。
 
 ## 2026-11-26 横折钩交叉桥验证入口（verify-horizontal-turn-hook-bridge-repair）
 
 四字 沥 伪 驰 纳（退回笔对见 `openspec/changes/verify-horizontal-turn-hook-bridge-repair/results.md`）。实验在内存重跑生产同路径，未写 `data/`；修复实验件 `experiment/hook-bar-crossing.experiment.mjs`（sha256 532ad124…）＋`generate-wiring.diff`，按设计未采用，生产代码未改。
+
 
 ### B20261126-折钩 / 沥（伪 同因） / 桥搜索无法到达也不偏好横折钩×撇的交叉矩形：横折钩被截断而代价不可见
 

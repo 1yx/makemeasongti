@@ -291,7 +291,9 @@ export function createCandidates(ctx, {generate, canApprove}) {
     const invalidAutomatic=saved?.decision==='automatic_pass'&&!saved.confirmed&&c?.reasons.some(r=>['stroke_playback_review','crossing_misassigned'].includes(r));
     // needs_review／skipped 是人工决定，与候选版本无关：重建后仍需展示，避免被当成“检查通过”。
     const review = approval || (!invalidAutomatic&&saved && (['needs_review', 'skipped'].includes(saved.decision) || (c && c.status !== 'stale' && saved.revision === c.revision)) ? saved : null);
-    return {status: c?.status || 'not_generated', review: review?.decision || 'pending', accepted: !!approval, confirmed: !!review?.confirmed, reviewable: !approval && review?.decision !== 'needs_review' && review?.decision !== 'skipped' && canApprove(c), reason: review?.reason || '', reasons: c?.reasons || []};
+    return {status: c?.status || 'not_generated', review: review?.decision || 'pending', accepted: !!approval, confirmed: !!review?.confirmed, reviewable: !approval && review?.decision !== 'needs_review' && review?.decision !== 'skipped' && canApprove(c), reason: review?.reason || '', reasons: c?.reasons || [], rejudged: review?.rejudged === true,
+      // 历史记录原样给页面只读展示（区分机器复判与人工意见）；不批量改写旧文案。
+      previous: saved ? {decision: saved.decision, reason: saved.reason || '', rejudged: saved.rejudged === true, revision: saved.revision, updated_at: saved.updated_at} : null};
   }
   function checked(metrics, candidate) {
     const n = candidate.glyph.strokes.length;

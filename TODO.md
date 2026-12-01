@@ -1,7 +1,7 @@
 - [x] isolate-junction-sample-freeze-tests
 - [x] keep-automatic-boundary-repairs-rebuildable
 - [x] stabilize-glyph-regeneration
-- [ ] separate-human-rejection-feedback
+- [x] separate-human-rejection-feedback
 - [ ] recover-canonical-stroke-count
 - [ ] repair-crossing-stroke-ownership
 - [ ] recover-supported-ren-shoulder-seams
