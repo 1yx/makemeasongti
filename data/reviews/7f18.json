@@ -1,82 +1,13 @@
 {
   "char": "缘",
-  "glyph_sha256": "736b941c2d5861f40c6b14d99840bf4c354b0c1b6d534f8e96077243755ea0ff",
-  "confirmed_warnings": [],
-  "revision": "42cf73d5ba86f03341b0d39e6c8fff48211d5b4c6987c44c01f9a5a18b1e47d6",
-  "decision": "needs_review",
+  "glyph_sha256": "c09d437da2d632c199c35f67d06321c77ac5a25cedd2cd27b808d4d21da24f8f",
+  "product_sha256": "76f4ab01a93ca6aeb98b016b246f8cdaa14f5db150a67d625ec897d29402e97b",
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "948cc9307a134d339824c2d2bc1d672c6edc939f21d4ee2fc31b9e63e63282d5",
+  "decision": "reviewed_pass",
   "reason": "第七笔切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-27T12:36:02.379Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "平撇",
-        "verdict": "wrong",
-        "issue": "平撇中线方向反了：从弯钩向右上起笔"
-      },
-      {
-        "stroke": 12,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "",
-    "at": "2026-11-28T02:46:37.034Z",
-    "revision": "384dbd365f69a32999603e3a11d15836a2eb0bca4669cccdf35b459c1dabe1a5",
-    "glyph_sha256": "5409499092544d631625e80119b7bf291079d57f1c359e36fb56905b5f1bf186",
-    "product_sha256": "7f78d1487954de6304b006b5a3cf7267d3f9fd7a1bfe7ce6247aa58aab173c8f"
-  },
-  "product_sha256": "76f4ab01a93ca6aeb98b016b246f8cdaa14f5db150a67d625ec897d29402e97b"
+  "updated_at": "2026-11-28T11:40:35.246Z"
 }

@@ -1,73 +1,11 @@
 {
   "char": "换",
-  "glyph_sha256": "abb5e002b7691b9c3e14a4fd25106d6f77236a46cd7fc013981d3e218ddaae64",
+  "glyph_sha256": "4b39ab80e7c2995efbc0d7fe085b24bd37de56967c2d91fb6b57c0ab21906db9",
   "confirmed_warnings": [],
-  "revision": "27427f5cd3141443342b84daba7b49d17c530e35ead72769967253b25b5b7482",
-  "decision": "needs_review",
+  "revision": "f6080b00b6d0170f2952d0601e658a95980b67f50afddd366634e91cf6dee125",
+  "decision": "reviewed_pass",
   "reason": "第六笔和第八笔切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-27T12:30:30.795Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "冂左竖的脚带进了底横左段"
-      },
-      {
-        "stroke": 7,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "底横只剩右段，中段并进了竖撇"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "wrong",
-        "issue": "竖撇的根带进了底横中段"
-      },
-      {
-        "stroke": 10,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "",
-    "at": "2026-11-28T02:46:37.025Z",
-    "revision": "8461b6a18d5b47d7d26dc512f4d610da860c1bc13d4dd474f73e2c985bc0b82d",
-    "glyph_sha256": "abb5e002b7691b9c3e14a4fd25106d6f77236a46cd7fc013981d3e218ddaae64"
-  },
+  "updated_at": "2026-11-28T08:42:46.566Z",
   "product_sha256": "2c9cb0ed4262a4d0f9b39f1f7b6f5fe2d8fc98b8514b153de53ebf5bb5236ead"
 }

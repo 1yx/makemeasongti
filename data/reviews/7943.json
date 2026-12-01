@@ -1,29 +1,12 @@
 {
   "char": "祃",
-  "revision": "dcd8a613b5bd068009fb5f68fa7aa94b211832e28e9554b63576d5f8ec445a88",
+  "revision": "9655bd428401a8e951615a0ccbf20d484aae0b43db432a68fadbba9be15daf17",
   "glyph_sha256": "263bf29277b3155f53a8a27f6a1d78e2c4976d16fac91e88d149672679deb0be",
-  "decision": "needs_review",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 5",
-  "updated_at": "2026-11-24T18:03:19.471Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      5
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 5,
-        "rule": "折笔尾部反向",
-        "detail": "拐点后反向行程 68"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.471Z"
-  },
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-11-28T03:33:24.555Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [

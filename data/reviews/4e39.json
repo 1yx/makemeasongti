@@ -1,12 +1,15 @@
 {
   "char": "丹",
-  "revision": "955dc41991887ce931aeb087129f61e1b3fd4ddbc273aca21655e18123fa71fc",
-  "glyph_sha256": "5ad30ba2e4ea3b3a7b123f48ea02760b10dfe77e7760e5df9985e08a1028b3e1",
-  "decision": "automatic_pass",
-  "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T10:57:40.647Z",
+  "glyph_sha256": "4857c970115359e33c63f9c9516dee687871d4dd7aca87fbd78f1256a33442d8",
+  "product_sha256": "864b7c767460608bcd1b921966f2559d99630499f5758f65cbe0e472977ef9e0",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "f64b4f12cf3d879204f3f1819279c89470db21573b6669d9912da7a88ec829d0",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-11-28T17:12:07.583Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -37,6 +40,5 @@
     "glyph_sha256": "4857c970115359e33c63f9c9516dee687871d4dd7aca87fbd78f1256a33442d8",
     "product_sha256": "864b7c767460608bcd1b921966f2559d99630499f5758f65cbe0e472977ef9e0",
     "note": "撇、横折钩、点、横；横×撇、横×横折钩交叉格都对"
-  },
-  "product_sha256": "864b7c767460608bcd1b921966f2559d99630499f5758f65cbe0e472977ef9e0"
+  }
 }

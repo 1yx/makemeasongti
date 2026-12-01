@@ -1,12 +1,15 @@
 {
   "char": "副",
-  "glyph_sha256": "8e87d1faafddd937e1c4d35dad87098f309b5ef40fad6cd3223bb35b62fd9e2f",
-  "confirmed_warnings": [],
-  "revision": "0ea269424d6bf610ca6648b864cb23913bfe352cc1a1a667214b2a9acc972c3a",
-  "decision": "needs_review",
+  "glyph_sha256": "bd6eabdbd78548920695861a006f3c70d2f42b4d6e1c0524c0a1bdf8f00fe314",
+  "product_sha256": "8b36abc5e741e67967183fe32a3a157e3ee0bf36dddd3c10faa35ffd8d292a43",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "9b4daaca720a9cf856b156c31398b59c91057b52aff8d8f73aebf84a14212672",
+  "decision": "reviewed_pass",
   "reason": "田 部需要修复",
   "confirmed": true,
-  "updated_at": "2026-11-27T12:33:29.458Z",
+  "updated_at": "2026-11-28T09:04:04.463Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -72,6 +75,5 @@
     "glyph_sha256": "bd6eabdbd78548920695861a006f3c70d2f42b4d6e1c0524c0a1bdf8f00fe314",
     "note": "口、田（中竖上下两处 T 口、中横交叉格）、刂 都对",
     "product_sha256": "8b36abc5e741e67967183fe32a3a157e3ee0bf36dddd3c10faa35ffd8d292a43"
-  },
-  "product_sha256": "8b36abc5e741e67967183fe32a3a157e3ee0bf36dddd3c10faa35ffd8d292a43"
+  }
 }

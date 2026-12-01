@@ -1,73 +1,13 @@
 {
   "char": "饿",
-  "glyph_sha256": "2cbc767033478aa024019934a1dcd57642a0ac85b7efc4a8a84bf3ba471e8621",
-  "confirmed_warnings": [],
-  "revision": "fb2ee2a09a9051c5131c494ec564a52456ad047196afb96f62bf601dcfb3a1e3",
-  "decision": "needs_review",
+  "glyph_sha256": "155e63620c4c5bcc852bd21248d364e615a50e9371e62e676aed333be4c1dbe9",
+  "product_sha256": "7df725635a736a3beb48c0c72578f051b4af069b09b18c85f11744a37240461a",
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "9c89fe4584e6dd6308dbe08f6359dda91964b7df28fedbbd0782b27eb63c107c",
+  "decision": "reviewed_pass",
   "reason": "第五笔和第六笔切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-27T12:30:50.600Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横与斜钩连成一面（同色）"
-      },
-      {
-        "stroke": 6,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "斜钩",
-        "verdict": "wrong",
-        "issue": "斜钩槽位分到的是撇的区域"
-      },
-      {
-        "stroke": 9,
-        "name": "平撇",
-        "verdict": "unsure",
-        "issue": "穿斜钩的小平撇在交叉菱形里看不清归属"
-      },
-      {
-        "stroke": 10,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "",
-    "at": "2026-11-28T02:46:37.026Z",
-    "revision": "46ef8c03afc282c9b414dee2d997ed315b4116e91cca7a11b70d52084d8c8ff1",
-    "glyph_sha256": "717c064c871d75fd4b75701a22da708eaa83f2552ef561f45150bdfeff8b5d40"
-  },
-  "product_sha256": "7df725635a736a3beb48c0c72578f051b4af069b09b18c85f11744a37240461a"
+  "updated_at": "2026-11-28T08:55:05.973Z"
 }

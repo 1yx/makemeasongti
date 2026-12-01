@@ -1,84 +1,13 @@
 {
   "char": "馈",
-  "glyph_sha256": "9a2c25d6856644cefbf1be19de679447e3d3a145e7eb9e1a4c39ef0fa5de3c17",
-  "confirmed_warnings": [],
-  "revision": "3565103c0a4b37a65b94b0c1997404105600ed627a9ef67fb32b631a03605c34",
-  "decision": "needs_review",
+  "glyph_sha256": "1ccc0c42cc23dddd1f9d0a4790aaa0a9f69ea80e3e14199e21ebeadefd80a799",
+  "product_sha256": "87f6fffd098f95115ae8dd458e0a7f404bcc18db8d319df40fe9b1204560f0a8",
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "ea3ac43cb12ceb52152935309e68f3de15dcd64f174bd55e3f7f56a26d7be98e",
+  "decision": "reviewed_pass",
   "reason": "饣部验收通过",
   "confirmed": true,
-  "updated_at": "2026-11-27T12:35:34.410Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进口的上、下横左段，成 ⊏"
-      },
-      {
-        "stroke": 5,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩上横右段，没有竖"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横槽位分到右竖和下横右段"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "",
-    "at": "2026-11-28T02:46:37.033Z",
-    "revision": "069b08574b3e739caeed825b06f9615b9c6ae5b58d259c2e574dd2056e7ae296",
-    "glyph_sha256": "9a2c25d6856644cefbf1be19de679447e3d3a145e7eb9e1a4c39ef0fa5de3c17",
-    "product_sha256": "bf24ca162b46af774b90a71e4a4c154c7fd5be45a6f094d3b8e346abfb2187f0"
-  },
-  "product_sha256": "87f6fffd098f95115ae8dd458e0a7f404bcc18db8d319df40fe9b1204560f0a8"
+  "updated_at": "2026-11-28T11:38:10.865Z"
 }

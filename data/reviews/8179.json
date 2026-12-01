@@ -1,12 +1,13 @@
 {
   "char": "腹",
-  "glyph_sha256": "1e53a34b0c2d0dee07ae54d2bf0391b66106202f5f13f164958f9ec8a92f99f0",
+  "glyph_sha256": "80fc49dbfe3488433cf366aa28fac10ab3d8b580cc8463e91a6c6c1cd3f66123",
+  "product_sha256": "192f8114c8c826eeba142fbaa678e3d18e450926f85d4e5874a6f0e7eab06dc0",
   "confirmed_warnings": [],
-  "revision": "b37c543337e2410526cb2bdd931de0780bdd7a7b6d75a028fade4f2ef4986440",
-  "decision": "needs_review",
+  "revision": "67b03964d7f173e7c2a3e055bb4b477c299116beab0253987e4c03defdb23da1",
+  "decision": "reviewed_pass",
   "reason": "目测是通过的。但不能通过验收通过的原因是“碎片笔画 1 笔；碎片笔画。”",
   "confirmed": true,
-  "updated_at": "2026-11-27T12:42:12.010Z",
+  "updated_at": "2026-11-28T15:59:05.983Z",
   "ai_prescreen": {
     "verdict": "unsure",
     "per_stroke": [
@@ -82,6 +83,5 @@
     "revision": "f743bf03a0cfa1cb47f9e7f87861ec3bc8e35b6dfffaecb65ee3038ba97e81ed",
     "glyph_sha256": "80fc49dbfe3488433cf366aa28fac10ab3d8b580cc8463e91a6c6c1cd3f66123",
     "product_sha256": "192f8114c8c826eeba142fbaa678e3d18e450926f85d4e5874a6f0e7eab06dc0"
-  },
-  "product_sha256": "192f8114c8c826eeba142fbaa678e3d18e450926f85d4e5874a6f0e7eab06dc0"
+  }
 }

@@ -1,29 +1,12 @@
 {
   "char": "𬳽",
-  "revision": "ff622ee3c728ae8f22e855cd6fbccb9579ddc9a9be80a5ecd3dea705fc5e6504",
-  "glyph_sha256": "49ff7e5fd656ca558eb1bb6d72cf67199d634652f8fabd8f268972bd11870113",
-  "decision": "needs_review",
+  "revision": "ff697aa7570b7b0d508cfa3d29c3b2f605efaaa27c45c0c31f55af0521fe7c0f",
+  "glyph_sha256": "4ce9b269700da36a58d6f8f29a45605144e59c700abfa49956a20d61c8c59d1c",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1",
-  "updated_at": "2026-11-24T18:03:19.488Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      1
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 1,
-        "rule": "折笔尾部反向",
-        "detail": "拐点后反向行程 61"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.488Z"
-  },
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-11-28T03:44:25.818Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [

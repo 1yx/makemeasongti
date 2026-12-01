@@ -1,12 +1,15 @@
 {
   "char": "牛",
-  "revision": "d40adf4241cb5cb8c7900672e4a3732c012a7f65f135026d048eb4e7f84ec496",
-  "glyph_sha256": "0943ab37e7855c48ea724da08e6c2045343a5d1e39aebddcbc059bf235ac2d96",
-  "decision": "automatic_pass",
-  "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T10:57:27.992Z",
+  "glyph_sha256": "87c76cf44653b1132eed2e7dab1bd1cb8ab2a16530a8d01883637027136289f3",
+  "product_sha256": "1908e28493cb67ff1bb2c39292c3694cbb64e3f189d16e7ea70b76c41b6a5f15",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "006febe71999cd757af8313b79be234b236a5bd92b1e3f6242d884c427b95137",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-11-28T17:11:47.277Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -37,6 +40,5 @@
     "glyph_sha256": "87c76cf44653b1132eed2e7dab1bd1cb8ab2a16530a8d01883637027136289f3",
     "product_sha256": "1908e28493cb67ff1bb2c39292c3694cbb64e3f189d16e7ea70b76c41b6a5f15",
     "note": "撇、两横（左端接撇）、竖；两处交叉格都对"
-  },
-  "product_sha256": "1908e28493cb67ff1bb2c39292c3694cbb64e3f189d16e7ea70b76c41b6a5f15"
+  }
 }

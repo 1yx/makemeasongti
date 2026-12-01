@@ -1,79 +1,11 @@
 {
   "char": "馆",
-  "glyph_sha256": "89b4d992849e746e9ba41543b2b71d555c1387d597f090134733583af80a47af",
+  "glyph_sha256": "1da473d5e6a62e958b69451d8a2a28789ae280dd7d0371e64f688d3c2beb42ca",
+  "product_sha256": "20965fbdd4f8561d11a449e1af8a7c9c8023e57e4aeff15b07608a185bc945bb",
   "confirmed_warnings": [],
-  "revision": "2f13a6613bf9f815a7adeb0b64244d7552524b449f5688cb93a4af0d73271d17",
-  "decision": "needs_review",
+  "revision": "5bc8e279dad6d737fd1300b1df827b13742647a0ce7901b0bc341fb62100d928",
+  "decision": "reviewed_pass",
   "reason": "横勾 横折 切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-27T12:34:03.933Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖槽位分到的是上部的横"
-      },
-      {
-        "stroke": 8,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "只是下框横段的横，右侧竖成了 10"
-      },
-      {
-        "stroke": 10,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩右竖"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "底横带进了左竖，成 L 形"
-      }
-    ],
-    "model": "",
-    "at": "2026-11-28T02:46:37.030Z",
-    "revision": "30288179e77c1b1ba7e39c153c17fdfa03b9c9bac6eed7a46ee654026ebce782",
-    "glyph_sha256": "72431cdd5ec2623184faa36493528ffda9da583b3c04cddc5aecc16a59250114"
-  },
-  "product_sha256": "20965fbdd4f8561d11a449e1af8a7c9c8023e57e4aeff15b07608a185bc945bb"
+  "updated_at": "2026-11-28T09:07:41.856Z"
 }

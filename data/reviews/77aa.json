@@ -1,107 +1,11 @@
 {
   "char": "瞪",
-  "glyph_sha256": "ac33696961b6dcf377da6ecae5778c411404b55649be6e5ece398d6f65c432a3",
+  "glyph_sha256": "2121c45e3760f6f43ec2e619dc2c53572cc2e1c7a9d0f5f3175ad63d409b717d",
+  "product_sha256": "bc79de2e64531426036832de6cc1d6150fe3ba11897d7ac535b8d911eabda462",
   "confirmed_warnings": [],
-  "revision": "a7953e1956016d410cdd742372b435a156eaea5639d77f3a832ef9d6715005b5",
-  "decision": "needs_review",
+  "revision": "5be71b9c58a4218f2d860de04247972dd5c8bc44940912155b726d6c358c3ba8",
+  "decision": "reviewed_pass",
   "reason": "第六笔横撇切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-27T12:41:12.606Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "捺",
-        "verdict": "wrong",
-        "issue": "捺的区域带岔：中段多出一条向右上的分支"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 15,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 16,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 17,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "",
-    "at": "2026-11-28T02:46:37.043Z",
-    "revision": "13713cf14fcd2fc02ef753c53cb03b5e8816dc81cb083656eb6d645183e77034",
-    "glyph_sha256": "ac33696961b6dcf377da6ecae5778c411404b55649be6e5ece398d6f65c432a3",
-    "product_sha256": "47a9e9ba576ce31f5e892259f6dda7b9990c52d50011233d44f7da3a51069381"
-  },
-  "product_sha256": "bc79de2e64531426036832de6cc1d6150fe3ba11897d7ac535b8d911eabda462"
+  "updated_at": "2026-11-28T12:16:39.524Z"
 }

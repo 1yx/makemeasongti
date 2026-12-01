@@ -1,77 +1,11 @@
 {
   "char": "钨",
-  "revision": "fd6d5c41c7a97bff835a83f711a0956c4d4759ee7372a01e09b491d39efac069",
-  "glyph_sha256": "2073295aa3c8f09da584c28c4f940831a087320777f5e32916ae31bdcd70f4c3",
-  "decision": "needs_review",
+  "revision": "139e3346cfaeb0a90c322e3a8bf33fb4381e6d90e08def740284e6b2626722bb",
+  "glyph_sha256": "598647a5b760fe8b82394607b55e5c400adc59466366640d1061485d761bc2a9",
+  "product_sha256": "94b5e143cdfd1dfa7e93508782028834933ccd189c8979473dd5930f28055652",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 7；加粗中线未覆盖 10556（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.289Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      7
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.289Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖折折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:01:26.283Z",
-    "revision": "2d55e8b981da71355ce45776c75a89a418424020a61abdd36832d4314336c73a",
-    "glyph_sha256": "598647a5b760fe8b82394607b55e5c400adc59466366640d1061485d761bc2a9",
-    "note": "钅、乌的撇尾接横折钩横、竖折折钩顶接横折钩横左端、横都对"
-  },
-  "product_sha256": "94b5e143cdfd1dfa7e93508782028834933ccd189c8979473dd5930f28055652"
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-11-28T08:59:31.142Z"
 }

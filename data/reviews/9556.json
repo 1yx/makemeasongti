@@ -1,48 +1,12 @@
 {
   "char": "镖",
-  "revision": "9b18c0cfaba31f69e6c132a55b30b69cbd67b007df793f0c7b561bb4475932e7",
-  "glyph_sha256": "4ae75ca76af6c26b74ac6320a80a5427821095ceab512562249f684c8eb3e40e",
-  "decision": "needs_review",
+  "revision": "97308781158f9d904fb977797ee71b9a527d4b38fe7dd8f52747026b37ce3c49",
+  "glyph_sha256": "2427451a932856bf8bb2d6da58690fe87aae60676a055c5c62cf60118fb73c73",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4、5、7、9、11；加粗中线未覆盖 16151（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.445Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      4,
-      5,
-      7,
-      9,
-      11
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 4,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 273.00"
-      },
-      {
-        "stroke": 7,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 76.50"
-      },
-      {
-        "stroke": 9,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 74.00"
-      },
-      {
-        "stroke": 11,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 67.50"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.445Z"
-  },
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-11-28T03:23:41.278Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [

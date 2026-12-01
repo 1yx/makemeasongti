@@ -1,77 +1,11 @@
 {
   "char": "颇",
-  "glyph_sha256": "2dac5641acee47175bcd7d4d2a662b2413f115f8eb4213d4ceaba9bac00ddb75",
+  "glyph_sha256": "2158455ecad46708ba52f3852658c53ca6955f6d88dcc9983e58ab19f9c75d1c",
+  "product_sha256": "6bc5a6269709f2ecaa6aa79b6802513e7fbcfc176fd350edfbaaf316cd99a1ca",
   "confirmed_warnings": [],
-  "revision": "53be7a1069a2966e47550c4ed23d7b7aeb0cc6f998f3d9f078faa7872600392a",
-  "decision": "needs_review",
+  "revision": "7e380ecba20098ef3410b7302b060de9050bdc3418a37a9b5a367c4411f62d2e",
+  "decision": "reviewed_pass",
   "reason": "第一笔 第二笔的切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-27T10:42:42.957Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横撇",
-        "verdict": "wrong",
-        "issue": "撇槽位分到的是向右下的捺"
-      },
-      {
-        "stroke": 5,
-        "name": "捺",
-        "verdict": "wrong",
-        "issue": "捺槽位分到的是向左下的撇（4/5 互换）"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "",
-    "at": "2026-11-28T02:46:37.031Z",
-    "revision": "35c7054c2a1ccf606186c6e667e7c9d16e6338355731ba2644528e194000a962",
-    "glyph_sha256": "2dac5641acee47175bcd7d4d2a662b2413f115f8eb4213d4ceaba9bac00ddb75"
-  },
-  "product_sha256": "6bc5a6269709f2ecaa6aa79b6802513e7fbcfc176fd350edfbaaf316cd99a1ca"
+  "updated_at": "2026-11-28T09:08:07.007Z"
 }

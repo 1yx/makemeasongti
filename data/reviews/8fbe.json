@@ -1,12 +1,15 @@
 {
   "char": "达",
-  "revision": "50003a7031dc1fccdf93b3a62b2626667a3f1624a9c66a61ad1ef7d1c138d2f9",
-  "glyph_sha256": "1e9b31e37fdb462721cc5eeb9508d0a084cb5f48bc93c027c25c464e53a21b93",
-  "decision": "automatic_pass",
-  "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T17:48:39.734Z",
+  "glyph_sha256": "f5ff7c27c8ef8fbf98756878917125d2d45a8d98a52c668050beee1f0f43bae7",
+  "product_sha256": "fb3bb4cec0c44ee80f512a0111fc383ccfa5795f06065a06f73c9090e12f2cf0",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "60383e59499121d2fc506c9b83e71c2b3c821dc6c29bf2a515394ade80918f1c",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-01T14:15:32.323Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [

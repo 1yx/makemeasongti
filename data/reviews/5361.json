@@ -1,41 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖槽位分到的是长横的左半（名形矛盾）；上的竖没有单独成区，整条竖都在 4 里"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横只剩右半，左端还带了一条沿竖边向下的尾巴"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了上的竖，两笔连成一区"
-      },
-      {
-        "stroke": 5,
-        "name": "平点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T16:56:26.977Z",
-    "revision": "41d01b7148987c17e4aec07083fec367f31e6c7586fa62956bc5259f83233792",
-    "glyph_sha256": "ffb70e7715a3de272c7cd5d7c2e74746ff75f881e9eb9d1ce5457b58dad8d7d2",
-    "product_sha256": "45a5e5f0c2fb782475e0a741667fef307fc037f8eb6aae029e4d6f3014b30dbf"
-  },
-  "product_sha256": "45a5e5f0c2fb782475e0a741667fef307fc037f8eb6aae029e4d6f3014b30dbf"
+  "char": "卡",
+  "glyph_sha256": "939d9543301712bae8f842b9a15e04bdd1ef714a1fc8f2d9996504cb500cda7d",
+  "product_sha256": "335d6226cf3eede30881ff8c9595c750511b395d334f1eeb87ffefaae4e39583",
+  "confirmed_warnings": [],
+  "revision": "c9af64622d83533080622a5d6ed3de3dc982310e0a27286cdc0c443b7c878736",
+  "decision": "reviewed_pass",
+  "reason": "人工审查需修复",
+  "confirmed": true,
+  "updated_at": "2026-11-29T09:25:46.060Z"
 }
