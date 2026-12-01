@@ -4,6 +4,7 @@ import sample from '../../lib/transfer-sample.json';
 import ReviewPage from './review/ReviewPage';
 import TracePage from './trace/TracePage';
 import ManualPage from './manual/ManualPage';
+import QuickReviewPage from './quick-review/QuickReviewPage';
 
 type Route = {name: string; params: URLSearchParams};
 
@@ -21,6 +22,7 @@ const tabs = [
   {name: 'review', label: '自动生成与审查'},
   {name: 'trace', label: '描字（iPad）'},
   {name: 'manual', label: '逐笔轮廓修复'},
+  {name: 'quick-review', label: '快速审查'},
 ];
 
 export default function App() {
@@ -52,6 +54,7 @@ export default function App() {
     </nav>
     {route.name === 'trace' ? <TracePage key={route.params.toString()} initialChar={route.params.get('char') || undefined} initialParams={route.params}/> :
      route.name === 'manual' ? <ManualPage initialChar={route.params.get('char') || undefined}/> :
+     route.name === 'quick-review' ? <QuickReviewPage key={route.params.toString()} initialParams={route.params}/> :
      route.name==='review' && route.params.get('operator')==='⿰' && !route.params.has('component') && !route.params.has('charList') &&
        (!route.params.has('char') || sample.some(([ch])=>ch===route.params.get('char'))) ?
        <TransferSample key={round} initialChar={sampleChar} round={round}/> :

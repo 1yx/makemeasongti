@@ -15,6 +15,7 @@ import {createCandidates} from './candidates.mjs';
 import {createBridgeStore} from './bridge-store.mjs';
 import {createTransferSample,sampleChars} from './transfer-sample.mjs';
 import {createStatusIndex} from './status-index.mjs';
+import {createQuickReview} from './quick-review.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const dir = process.env.DATA_DIR || path.join(root, 'data');
@@ -26,6 +27,7 @@ const cand = createCandidates(ctx, {generate, canApprove});
 const transferSample = createTransferSample(ctx,cand);
 const bridge = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
 const index = createStatusIndex(ctx, {stored: cand.stored, summary: cand.summary, confirmedLeftRen: cand.confirmedLeftRen, canApprove});
+const quickReview = createQuickReview({dir, catalog: ctx.catalog, read: ctx.read, write: ctx.write, hash});
 
 // ---- 静态文件 ----
 const dist = path.join(root, 'app/web/dist');
@@ -102,6 +104,8 @@ const server = http.createServer(async (req, res) => {
       const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
       send(res, {source: catalog.source, gsc_count: catalog.gsc_count, total: rows.length, rows: rows.slice(offset, offset + 20), counts: idx.counts}); return;
     }
+    if (url.pathname === '/api/quick-review') {send(res, quickReview.list()); return;}
+    if (url.pathname.startsWith(quickReview.prefix)) {quickReview.serve(url.pathname.slice(quickReview.prefix.length), req, res); return;}
     if (url.pathname === '/api/component-template') {
       const source = url.searchParams.get('char');
       if (!/^[01]$/.test(url.searchParams.get('slot') || '')) throw Error('部件位置参数无效');
@@ -225,6 +229,7 @@ const server = http.createServer(async (req, res) => {
       write(path.join(dir, 'manual', input.char.codePointAt(0).toString(16) + '.json'), record);
       send(res, record); return;
     }
+    if (url.pathname === '/api/quick-review') {send(res, quickReview.record(body)); return;}
 
     // 以下路由绑定当前候选版本
     const char = cand.entry(body.char || String.fromCodePoint(parseInt((body.id || '').replace('production-', ''), 16) || NaN)).char;

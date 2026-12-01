@@ -39,6 +39,10 @@ node scripts/build/validate.mjs             # build/validation.json
 
 开发时打开 `http://localhost:5177`，Vite 会把 API 请求代理到 `4410`；启动时会多打一行 `Network: http://<局域网 IP>:5177/`，iPad 在同一网络直接开该地址即可（带热更新）。只需运行已构建的页面时，执行 `node app/server/index.mjs` 并打开 `http://localhost:4410`。该地址也提供审查、描字和逐笔轮廓修复功能，iPad 同样可用局域网 IP 加 `4410` 端口访问。
 
+## 快速审查（审图页）
+
+`#/quick-review` 只展示 `data/ai-screen/<码点>.png`（AI 预审的审图页），按字表顺序逐张判定：`y` 通过、`n` 不通过（默认随即跳到下一张，可取消勾选），`j`／`k` 上下一张，`h`／`l` 上下翻页（每页 20 张）。每次 `y`／`n` 立即经 `/api/quick-review` 写入 `data/ai-screen/human-review.json`（按字记最新判定、图片 SHA-256 与时间，改判保留 `history`）；它不写 `data/reviews`，不参与验收。URL 参数 `char`、`page`、`auto=0`，以及与审查页同写法的 `charList`（只看字表里的字，按给出顺序排列）；都不给时从第一张未判的开始。
+
 ## 质量规则
 
 - 自动检查完全通过即落盘 `automatic_pass`；仅有“笔画对应不确定”提示时仍须人工确认（`reviewed_pass`）。两者分开记录，人工记录不被自动验收覆盖。人工验收不再要求先完整播放一轮：点击验收（或 y／Enter）即视为人工确认，动画仅作核对手段。
