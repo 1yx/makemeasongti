@@ -1,11 +1,12 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "贝的左侧被劈成左右两条平行带：竖 1 占外侧（x≈100–160,y120–710），撇 3 占内侧（中线 300,260→240,…→39,950，先左 60px 再竖直向下 480px 才撇出）；两笔应上下相接而不是并行"
       },
       {
         "stroke": 2,
@@ -15,7 +16,8 @@
       {
         "stroke": 3,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "同上：撇 3 从 (300,260) 起与竖 1 平行向下，起笔位置错（应从竖的下端接续）"
       },
       {
         "stroke": 4,
@@ -43,10 +45,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:14:17.496Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:53:31.241Z",
     "revision": "de6654e6e1e843dd76f074c6fbf2839318365737f42a96095a0ae066c2396c7b",
     "glyph_sha256": "90b33c56c92f71a9b6390671863faf253e1e5eadf7fb10d5e66f900bfd48bc24",
-    "product_sha256": "2a2ee9e3525a30156c6d48dbfb2767f68990481bf67d7c98a9e1a5f91c884683"
+    "product_sha256": "2a2ee9e3525a30156c6d48dbfb2767f68990481bf67d7c98a9e1a5f91c884683",
+    "note": "人工 n 后复核改判"
   }
 }

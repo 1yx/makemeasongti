@@ -8,63 +8,74 @@
   "reason": "自动检查完全通过",
   "updated_at": "2026-11-15T18:17:07.044Z",
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:竖↓95 捺↘51 撇↙52 竖↓95｜6撇:竖↓227 撇↙225｜7平捺:捺↘297 横→529"
       },
       {
         "stroke": 2,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:竖↓95 捺↘51 撇↙52 竖↓95｜6撇:竖↓227 撇↙225｜7平捺:捺↘297 横→529"
       },
       {
         "stroke": 3,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:竖↓95 捺↘51 撇↙52 竖↓95｜6撇:竖↓227 撇↙225｜7平捺:捺↘297 横→529"
       },
       {
         "stroke": 4,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:竖↓95 捺↘51 撇↙52 竖↓95｜6撇:竖↓227 撇↙225｜7平捺:捺↘297 横→529"
       },
       {
         "stroke": 5,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:竖↓95 捺↘51 撇↙52 竖↓95｜6撇:竖↓227 撇↙225｜7平捺:捺↘297 横→529"
       },
       {
         "stroke": 6,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:竖↓95 捺↘51 撇↙52 竖↓95｜6撇:竖↓227 撇↙225｜7平捺:捺↘297 横→529"
       },
       {
         "stroke": 7,
         "name": "平捺",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:竖↓95 捺↘51 撇↙52 竖↓95｜6撇:竖↓227 撇↙225｜7平捺:捺↘297 横→529"
       },
       {
         "stroke": 8,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:竖↓95 捺↘51 撇↙52 竖↓95｜6撇:竖↓227 撇↙225｜7平捺:捺↘297 横→529"
       },
       {
         "stroke": 9,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:竖↓95 捺↘51 撇↙52 竖↓95｜6撇:竖↓227 撇↙225｜7平捺:捺↘297 横→529"
       },
       {
         "stroke": 10,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:竖↓95 捺↘51 撇↙52 竖↓95｜6撇:竖↓227 撇↙225｜7平捺:捺↘297 横→529"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T20:39:49.668Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.647Z",
     "revision": "23b87718a0266a526dea460efa4d3c3e11a315b8b83e4aae7cc356c7e81bb6a2",
     "glyph_sha256": "63f49ee8c59f0dca04516e16ecd9a35973af98f731c42868c3265118b963af4a",
-    "product_sha256": "80e3dc24ab1f98db3fb3fc31522a3ad5c47feb3325a1b0676d6a21fc28238f61"
+    "product_sha256": "80e3dc24ab1f98db3fb3fc31522a3ad5c47feb3325a1b0676d6a21fc28238f61",
+    "note": "人工 n 后复核改判"
   }
 }

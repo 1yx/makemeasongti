@@ -1,72 +1,85 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1横:横→759 提↗48 横→82｜9横:横→788 提↗61 横→83"
       },
       {
         "stroke": 2,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1横:横→759 提↗48 横→82｜9横:横→788 提↗61 横→83"
       },
       {
         "stroke": 3,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1横:横→759 提↗48 横→82｜9横:横→788 提↗61 横→83"
       },
       {
         "stroke": 4,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1横:横→759 提↗48 横→82｜9横:横→788 提↗61 横→83"
       },
       {
         "stroke": 5,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1横:横→759 提↗48 横→82｜9横:横→788 提↗61 横→83"
       },
       {
         "stroke": 6,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1横:横→759 提↗48 横→82｜9横:横→788 提↗61 横→83"
       },
       {
         "stroke": 7,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1横:横→759 提↗48 横→82｜9横:横→788 提↗61 横→83"
       },
       {
         "stroke": 8,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1横:横→759 提↗48 横→82｜9横:横→788 提↗61 横→83"
       },
       {
         "stroke": 9,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1横:横→759 提↗48 横→82｜9横:横→788 提↗61 横→83"
       },
       {
         "stroke": 10,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1横:横→759 提↗48 横→82｜9横:横→788 提↗61 横→83"
       },
       {
         "stroke": 11,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1横:横→759 提↗48 横→82｜9横:横→788 提↗61 横→83"
       },
       {
         "stroke": 12,
         "name": "捺",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1横:横→759 提↗48 横→82｜9横:横→788 提↗61 横→83"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:38:35.453Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.674Z",
     "revision": "83622083dbe3ac9941f805879e4a85ca9c42ee43b242f961fc548a27491bf2b7",
     "glyph_sha256": "e080e99d1f2a151d1d59d2fb0b35dcf726dd11555741450fd4b90234cde5d60a",
-    "product_sha256": "84621d34044e523ed94bed98d2d4e68a9122315c533722a86bb2fea8c3e73912"
+    "product_sha256": "84621d34044e523ed94bed98d2d4e68a9122315c533722a86bb2fea8c3e73912",
+    "note": "人工 n 后复核改判"
   }
 }

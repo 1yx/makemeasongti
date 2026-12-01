@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -35,7 +35,8 @@
       {
         "stroke": 7,
         "name": "横钩",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "机器错笔（机制待定）：横钩 钩缺失；中线分段 横→326；起 362,335 止 685,354"
       },
       {
         "stroke": 8,
@@ -63,10 +64,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:31:10.904Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:37:53.169Z",
     "revision": "aef0c7c5dcfd9716fe51ff80e37fa15672537bf50be7d37bea0a5e3585c56e92",
     "glyph_sha256": "6ddbb616326fc7dc44dc67bc887bc6c2d905813b7724aedf7f75c78bbc1cc17f",
-    "product_sha256": "bbc2f9f55011b79f32935515a2b168017edaf7a5b9fe9b75db13289c7460ff62"
+    "product_sha256": "bbc2f9f55011b79f32935515a2b168017edaf7a5b9fe9b75db13289c7460ff62",
+    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
   }
 }

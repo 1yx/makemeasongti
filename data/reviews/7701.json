@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -20,7 +20,8 @@
       {
         "stroke": 4,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "少的长撇 4 尾部带进了目的左上角（横折 6 的横左端）：中线末段沿 y≈520 向左 180px 止于 59,537（窗 4撇×6横折）"
       },
       {
         "stroke": 5,
@@ -48,10 +49,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:55:05.659Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:53:31.253Z",
     "revision": "d1beb0e24d69aad0163b9a22888bcc8f488371ec8ee5d031fe0e390f89212081",
     "glyph_sha256": "cc243bbb369e93ada466c5eefee045a8efe36b18b5e993d7a418dd6265dbf0ce",
-    "product_sha256": "3cbd26f87dd29698f55f03d359e3f273481672cac8f4d8ea9f8e38983700c94c"
+    "product_sha256": "3cbd26f87dd29698f55f03d359e3f273481672cac8f4d8ea9f8e38983700c94c",
+    "note": "人工 n 后复核改判"
   }
 }

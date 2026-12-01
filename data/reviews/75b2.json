@@ -1,62 +1,73 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
       },
       {
         "stroke": 2,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
       },
       {
         "stroke": 3,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
       },
       {
         "stroke": 4,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
       },
       {
         "stroke": 5,
         "name": "提",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
       },
       {
         "stroke": 6,
         "name": "横钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
       },
       {
         "stroke": 7,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
       },
       {
         "stroke": 8,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
       },
       {
         "stroke": 9,
         "name": "横撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
       },
       {
         "stroke": 10,
         "name": "捺",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T21:28:31.935Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.655Z",
     "revision": "e3fda5a6aa453135e8231418abb9301df60c9668d349db06025e6d8eed8d7ce8",
     "glyph_sha256": "256c213c6b54a7ff0ad55880f7a42b9f4ec1a1bcf7a9264b97e55b150df9d19d",
-    "product_sha256": "99a4fc575a57c2c5c32130b5e8ce9c406395a2b4affbe04631ed16b063403de8"
+    "product_sha256": "99a4fc575a57c2c5c32130b5e8ce9c406395a2b4affbe04631ed16b063403de8",
+    "note": "人工 n 后复核改判"
   }
 }

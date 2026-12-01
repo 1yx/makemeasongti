@@ -1,62 +1,73 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 2,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 3,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 4,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 5,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 6,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 7,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 8,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 9,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 10,
         "name": "捺",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T20:48:08.152Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.651Z",
     "revision": "7d4be88fe5e41a15cf5f0ee31862a116fc3daaf2bb660075016681b7a30547cb",
     "glyph_sha256": "173dc2638b517b11e3a33edcb0c8d5fe2f26c94c500eb0f4da262714e1f997db",
-    "product_sha256": "25b1ae252a525394cbc0f6b77b1d1ce46cca699344cee56f3953309d35033406"
+    "product_sha256": "25b1ae252a525394cbc0f6b77b1d1ce46cca699344cee56f3953309d35033406",
+    "note": "人工 n 后复核改判"
   }
 }

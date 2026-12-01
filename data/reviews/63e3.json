@@ -1,72 +1,85 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 2,
         "name": "竖钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 3,
         "name": "提",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 4,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 5,
         "name": "竖折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 6,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 7,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 8,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 9,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 10,
         "name": "横折钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 11,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       },
       {
         "stroke": 12,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:17:42.489Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.671Z",
     "revision": "3390854d505a61eb5309561c1eb3e79ddcf6c58177b31c27559e6101c5d8ab84",
     "glyph_sha256": "ef81c85c76f6b294f568ca18a24e876f1b90f4d307824c639aedbabbe5ffad0b",
-    "product_sha256": "3f4433daef7f9eb77cb10dfd7723534edfd0545876a76ee1443c6d56b1c7dc1a"
+    "product_sha256": "3f4433daef7f9eb77cb10dfd7723534edfd0545876a76ee1443c6d56b1c7dc1a",
+    "note": "人工 n 后复核改判"
   }
 }

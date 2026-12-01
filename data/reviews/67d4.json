@@ -1,57 +1,67 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6横:横→785 提↗61 横→82"
       },
       {
         "stroke": 2,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6横:横→785 提↗61 横→82"
       },
       {
         "stroke": 3,
         "name": "横钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6横:横→785 提↗61 横→82"
       },
       {
         "stroke": 4,
         "name": "竖钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6横:横→785 提↗61 横→82"
       },
       {
         "stroke": 5,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6横:横→785 提↗61 横→82"
       },
       {
         "stroke": 6,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6横:横→785 提↗61 横→82"
       },
       {
         "stroke": 7,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6横:横→785 提↗61 横→82"
       },
       {
         "stroke": 8,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6横:横→785 提↗61 横→82"
       },
       {
         "stroke": 9,
         "name": "捺",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6横:横→785 提↗61 横→82"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T20:39:49.665Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.640Z",
     "revision": "a2ea15936f0f92f97d1589db2006887913ed8540097a68fff64c7e06b89bd3e6",
     "glyph_sha256": "1b55c676b78b69397b992b36703c7afbcc1c9c7d0289cd6dc0900bfcc44e5008",
-    "product_sha256": "26afd534d1a0b3ab27b99df974f161d77f85f5926977b8759cac35fbffff6e6a"
+    "product_sha256": "26afd534d1a0b3ab27b99df974f161d77f85f5926977b8759cac35fbffff6e6a",
+    "note": "人工 n 后复核改判"
   }
 }

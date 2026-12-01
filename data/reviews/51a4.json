@@ -1,62 +1,73 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1点:竖↓118 撇↙101｜8撇:竖↓188 撇↙301 平撇↙230"
       },
       {
         "stroke": 2,
         "name": "横钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1点:竖↓118 撇↙101｜8撇:竖↓188 撇↙301 平撇↙230"
       },
       {
         "stroke": 3,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1点:竖↓118 撇↙101｜8撇:竖↓188 撇↙301 平撇↙230"
       },
       {
         "stroke": 4,
         "name": "横撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1点:竖↓118 撇↙101｜8撇:竖↓188 撇↙301 平撇↙230"
       },
       {
         "stroke": 5,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1点:竖↓118 撇↙101｜8撇:竖↓188 撇↙301 平撇↙230"
       },
       {
         "stroke": 6,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1点:竖↓118 撇↙101｜8撇:竖↓188 撇↙301 平撇↙230"
       },
       {
         "stroke": 7,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1点:竖↓118 撇↙101｜8撇:竖↓188 撇↙301 平撇↙230"
       },
       {
         "stroke": 8,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1点:竖↓118 撇↙101｜8撇:竖↓188 撇↙301 平撇↙230"
       },
       {
         "stroke": 9,
         "name": "竖弯钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1点:竖↓118 撇↙101｜8撇:竖↓188 撇↙301 平撇↙230"
       },
       {
         "stroke": 10,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1点:竖↓118 撇↙101｜8撇:竖↓188 撇↙301 平撇↙230"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T21:38:14.854Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.656Z",
     "revision": "e13966576ed38e6691341337833854e3f5d5d78215124dc0114bdc682bcb7f9e",
     "glyph_sha256": "fff345cda89e464bd2b64aac0f1953aba20062a842d7216d79884597adf71f36",
-    "product_sha256": "e8158926cd9f4c48665d41385f44649c198deda0d54e5638af18206361c8952a"
+    "product_sha256": "e8158926cd9f4c48665d41385f44649c198deda0d54e5638af18206361c8952a",
+    "note": "人工 n 后复核改判"
   }
 }

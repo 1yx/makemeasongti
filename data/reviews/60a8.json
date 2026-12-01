@@ -1,67 +1,79 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:撇↙80 竖↓253｜8点:竖↓124 撇↙118"
       },
       {
         "stroke": 2,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:撇↙80 竖↓253｜8点:竖↓124 撇↙118"
       },
       {
         "stroke": 3,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:撇↙80 竖↓253｜8点:竖↓124 撇↙118"
       },
       {
         "stroke": 4,
         "name": "横撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:撇↙80 竖↓253｜8点:竖↓124 撇↙118"
       },
       {
         "stroke": 5,
         "name": "竖钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:撇↙80 竖↓253｜8点:竖↓124 撇↙118"
       },
       {
         "stroke": 6,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:撇↙80 竖↓253｜8点:竖↓124 撇↙118"
       },
       {
         "stroke": 7,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:撇↙80 竖↓253｜8点:竖↓124 撇↙118"
       },
       {
         "stroke": 8,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:撇↙80 竖↓253｜8点:竖↓124 撇↙118"
       },
       {
         "stroke": 9,
         "name": "竖弯钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:撇↙80 竖↓253｜8点:竖↓124 撇↙118"
       },
       {
         "stroke": 10,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:撇↙80 竖↓253｜8点:竖↓124 撇↙118"
       },
       {
         "stroke": 11,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2竖:撇↙80 竖↓253｜8点:竖↓124 撇↙118"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T22:43:12.495Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.663Z",
     "revision": "1586078547253fb26939be37576774de4e1e693791505f3a7ad39d4aff437525",
     "glyph_sha256": "b84f8a4fbad14fb002ad85a358309db379c3dfcfbb1bd0dc0abfb6dacaecac5c",
-    "product_sha256": "dbdac1c02da4a25d688015951f0f3ff1d9df932d91586a2558a2bca92de5510b"
+    "product_sha256": "dbdac1c02da4a25d688015951f0f3ff1d9df932d91586a2558a2bca92de5510b",
+    "note": "人工 n 后复核改判"
   }
 }

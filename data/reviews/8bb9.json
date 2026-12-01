@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -15,7 +15,8 @@
       {
         "stroke": 3,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "亻撇右下多出一块台阶（x≈470–520,y≈300–345），竖 4 顶部衬线并进了撇，竖顶切平（窗 3撇×4竖）"
       },
       {
         "stroke": 4,
@@ -33,10 +34,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T18:30:27.192Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:45:55.881Z",
     "revision": "b8ce447eb9022d17e6e133986916b441558390c812b14cdbadc9581a36f56582",
     "glyph_sha256": "e28e5a806c2c309905273497b340a0f9740da559d7ad00563c7e66eb77a0bf24",
-    "product_sha256": "eda552b0ac4c2f7ad6a789a4e6718f4a41456b6b536c462c20b1c18d0620a6c1"
+    "product_sha256": "eda552b0ac4c2f7ad6a789a4e6718f4a41456b6b536c462c20b1c18d0620a6c1",
+    "note": "人工 n 后复核改判"
   }
 }

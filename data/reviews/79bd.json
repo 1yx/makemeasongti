@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -55,7 +55,8 @@
       {
         "stroke": 11,
         "name": "撇折",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "机器错笔（③横被斜笔切开或撇尾穿角／①原生切刀被后续步骤删除或改残／②横折拐角多出切刀）：撇折 折笔无转折；中线分段 横←73 撇↙253 竖↓81；起 570,598 止 309,869"
       },
       {
         "stroke": 12,
@@ -63,10 +64,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:14:52.644Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:37:53.168Z",
     "revision": "ba6ec0f22d56875649faaf70ae74645e2759fef0e0eb2322fd4b34829091fde5",
     "glyph_sha256": "4f33eb0628577c7ad91292fd6c2e00b174c6c75f1b2789e74e9283f4011ef78b",
-    "product_sha256": "dc64c71caa7ca110aa6c40f897fca5d715ab39774c7dc21e04ae3880aeee1959"
+    "product_sha256": "dc64c71caa7ca110aa6c40f897fca5d715ab39774c7dc21e04ae3880aeee1959",
+    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
   }
 }

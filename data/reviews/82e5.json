@@ -1,52 +1,61 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       },
       {
         "stroke": 2,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       },
       {
         "stroke": 3,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       },
       {
         "stroke": 4,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       },
       {
         "stroke": 5,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       },
       {
         "stroke": 6,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       },
       {
         "stroke": 7,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       },
       {
         "stroke": 8,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:02:12.228Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:45:55.890Z",
     "revision": "f764f42a6dbf55a210e1e0b6335f099c01d90a6133a51b0b2bad288c0fea3263",
     "glyph_sha256": "49f1d09676093045f222b33e23c87308789bbc6942d298264487059c47e651fb",
-    "product_sha256": "8dd9e32507897d2f3097402d772c283515cad49ae75b35db0c5ec3a1743e95ca"
+    "product_sha256": "8dd9e32507897d2f3097402d772c283515cad49ae75b35db0c5ec3a1743e95ca",
+    "note": "人工 n 后复核改判"
   }
 }

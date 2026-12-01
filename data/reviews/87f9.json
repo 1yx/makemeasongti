@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -90,7 +90,8 @@
       {
         "stroke": 18,
         "name": "提",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "提 18 画成了横：中线 96,897→147,926→778,899→807,908 沿 y≈900 横贯 700px，牛的提（向右上）不见了"
       },
       {
         "stroke": 19,
@@ -98,10 +99,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T04:13:04.805Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:55:40.366Z",
     "revision": "4d266b31155e30818b249e623af21320bf8be24d6da6fa456a0a983001b379bf",
     "glyph_sha256": "eadccec8ff96de52e3a4b64c9d252db0f778487f78c120fa168fcabd300a9514",
-    "product_sha256": "9ef629e12147aa2950b94c5d064f31c87d29bed8e3b60c34901ac96ac30eddac"
+    "product_sha256": "9ef629e12147aa2950b94c5d064f31c87d29bed8e3b60c34901ac96ac30eddac",
+    "note": "人工 n 后复核改判"
   }
 }

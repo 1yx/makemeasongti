@@ -1,67 +1,79 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "平点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗470｜11捺:竖↓194 捺↘352"
       },
       {
         "stroke": 2,
         "name": "平点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗470｜11捺:竖↓194 捺↘352"
       },
       {
         "stroke": 3,
         "name": "提",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗470｜11捺:竖↓194 捺↘352"
       },
       {
         "stroke": 4,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗470｜11捺:竖↓194 捺↘352"
       },
       {
         "stroke": 5,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗470｜11捺:竖↓194 捺↘352"
       },
       {
         "stroke": 6,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗470｜11捺:竖↓194 捺↘352"
       },
       {
         "stroke": 7,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗470｜11捺:竖↓194 捺↘352"
       },
       {
         "stroke": 8,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗470｜11捺:竖↓194 捺↘352"
       },
       {
         "stroke": 9,
         "name": "横撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗470｜11捺:竖↓194 捺↘352"
       },
       {
         "stroke": 10,
         "name": "平点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗470｜11捺:竖↓194 捺↘352"
       },
       {
         "stroke": 11,
         "name": "捺",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗470｜11捺:竖↓194 捺↘352"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:01:07.069Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.668Z",
     "revision": "2e638d3056582a2862d728f275bb1613c28f464dd18326dc4e5ce8f10fd5ee57",
     "glyph_sha256": "73ad5aa40bed7e1f2691fc562f8eb48781bf2e48de8fee4776091d93c07dba97",
-    "product_sha256": "32e1a3d54fe99dab6a48e725302f67b306f31facfcd9352c16177626b6e0396c"
+    "product_sha256": "32e1a3d54fe99dab6a48e725302f67b306f31facfcd9352c16177626b6e0396c",
+    "note": "人工 n 后复核改判"
   }
 }

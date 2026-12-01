@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -10,7 +10,8 @@
       {
         "stroke": 2,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "机器错笔（③横被斜笔切开或撇尾穿角／①原生切刀被后续步骤删除或改残）：竖 名形矛盾（竖却呈斜向）；中线分段 平撇↙61；起 265,56 止 227,116"
       },
       {
         "stroke": 3,
@@ -98,10 +99,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T04:13:04.801Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:37:53.181Z",
     "revision": "e642bc9478de8a6b1fd554bc18cf45866dfe6c88fb728ebd2e9818c89108e7e4",
     "glyph_sha256": "431c8fe2fe21b986c4d8fc3e19aef4e3771f4349a590b4080aa51cb40b8a12b7",
-    "product_sha256": "915aa8db6e603556bb70f80740278107b1d1678293dbeb05654c3711e1709627"
+    "product_sha256": "915aa8db6e603556bb70f80740278107b1d1678293dbeb05654c3711e1709627",
+    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
   }
 }

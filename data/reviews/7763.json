@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -20,7 +20,8 @@
       {
         "stroke": 4,
         "name": "竖钩",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "机器错笔（机制待定）：竖钩 钩缺失；中线分段 竖↓170；起 334,295 止 284,515"
       },
       {
         "stroke": 5,
@@ -68,10 +69,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T01:07:25.084Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:37:53.174Z",
     "revision": "a8c712ae82fad13f92785340c247fa510a71a18518be2e92e20faa180ef92c88",
     "glyph_sha256": "812799e8a45896c1972a6dd05cdc321105ef4c9724a74c80ccbefe30463844bc",
-    "product_sha256": "b94f5df65bfa42129c060fa48473340e68f4f56efa73899681ffab8301901219"
+    "product_sha256": "b94f5df65bfa42129c060fa48473340e68f4f56efa73899681ffab8301901219",
+    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
   }
 }

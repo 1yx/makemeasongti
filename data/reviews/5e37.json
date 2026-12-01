@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -35,7 +35,8 @@
       {
         "stroke": 7,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "机器错笔（①原生切刀被后续步骤删除或改残／③横被斜笔切开或撇尾穿角）：横 直笔带折（78°）；删原生切刀1条@766,630；中线分段 竖↑153 横→234；起 712,442 止 966,255"
       },
       {
         "stroke": 8,
@@ -58,10 +59,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T22:31:20.691Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:37:53.159Z",
     "revision": "060c2a7536b145d7bf8880490f5f2be600b792745fa36848827974d91e491e7d",
     "glyph_sha256": "925a6222db5d34c7d1887b21177a26ba2959d53003e764524287ced8bd0c4f3f",
-    "product_sha256": "7c815a2cb9d85cb9bfa7746fc1a70bfbf509fcfab0fe179edf3f675ef652f5e8"
+    "product_sha256": "7c815a2cb9d85cb9bfa7746fc1a70bfbf509fcfab0fe179edf3f675ef652f5e8",
+    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
   }
 }

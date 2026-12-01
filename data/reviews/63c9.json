@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -20,7 +20,8 @@
       {
         "stroke": 4,
         "name": "横撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "机器错笔（③横被斜笔切开或撇尾穿角）：横撇 区域带岔（单侧82超出半宽15@878,760，多出面积3067）；删原生切刀1条@819,810；中线分段 横→481 平撇↙242；起 447,101 止 702,208"
       },
       {
         "stroke": 5,
@@ -63,10 +64,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:26:13.707Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:37:53.163Z",
     "revision": "15c29db171b7c7cd42b220a05d644afc0cfc8ec9c62b63f338d24fba68ad79a1",
     "glyph_sha256": "f21ee6bd33a67c147032aa1680aa26da8a0cb779973d8363457515282f12e7e3",
-    "product_sha256": "b7c3c5a0af12d78939d3de34f3c18d4a774d2b5646120603750925419d0f3fd1"
+    "product_sha256": "b7c3c5a0af12d78939d3de34f3c18d4a774d2b5646120603750925419d0f3fd1",
+    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
   }
 }

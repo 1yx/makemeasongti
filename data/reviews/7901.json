@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -65,7 +65,8 @@
       {
         "stroke": 13,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "机器错笔（③横被斜笔切开或撇尾穿角／①原生切刀被后续步骤删除或改残）：横 区域带岔（单侧120超出半宽14@701,234，多出面积11655）；删原生切刀1条@736,234；中线分段 横→344 提↗50 横→74；起 521,688 止 980,681"
       },
       {
         "stroke": 14,
@@ -88,10 +89,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T03:38:51.559Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:37:53.179Z",
     "revision": "809cad852de0bd66d9411400cd00ec2b66eafa13c300233077fb0d02b47f69f3",
     "glyph_sha256": "9be6d8f93d4643d66ff108eff71cfc9f22ea75a3486a002af336ab54ce7f1d1f",
-    "product_sha256": "00ec5f5b5e2bc4ad12a38b71993b66bfe81d5cc982dc0e2876696ca4b76b7687"
+    "product_sha256": "00ec5f5b5e2bc4ad12a38b71993b66bfe81d5cc982dc0e2876696ca4b76b7687",
+    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
   }
 }

@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -65,7 +65,8 @@
       {
         "stroke": 13,
         "name": "捺",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "机器错笔（③横被斜笔切开或撇尾穿角）：捺 名形矛盾（捺却呈横向）；中线分段 横→370；起 632,623 止 987,691"
       },
       {
         "stroke": 14,
@@ -78,10 +79,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T02:52:32.623Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:37:53.176Z",
     "revision": "f17bdae759fd88874e1c21a7110d8bc9514ad35c60bbc5ad1d54190cd358abcd",
     "glyph_sha256": "19505921de7ac733cbdb0f3ad4db209dc27dc8d173aebf9d7ac0e38b33d00f09",
-    "product_sha256": "9d6a45a13b075a7cf524626c58bf10e622d9d27c86bc32ed9b8fca7bab0cb8af"
+    "product_sha256": "9d6a45a13b075a7cf524626c58bf10e622d9d27c86bc32ed9b8fca7bab0cb8af",
+    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
   }
 }

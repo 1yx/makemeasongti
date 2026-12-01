@@ -1,77 +1,91 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓245 撇↙224｜3竖:撇↙105 竖↓356"
       },
       {
         "stroke": 2,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓245 撇↙224｜3竖:撇↙105 竖↓356"
       },
       {
         "stroke": 3,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓245 撇↙224｜3竖:撇↙105 竖↓356"
       },
       {
         "stroke": 4,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓245 撇↙224｜3竖:撇↙105 竖↓356"
       },
       {
         "stroke": 5,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓245 撇↙224｜3竖:撇↙105 竖↓356"
       },
       {
         "stroke": 6,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓245 撇↙224｜3竖:撇↙105 竖↓356"
       },
       {
         "stroke": 7,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓245 撇↙224｜3竖:撇↙105 竖↓356"
       },
       {
         "stroke": 8,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓245 撇↙224｜3竖:撇↙105 竖↓356"
       },
       {
         "stroke": 9,
         "name": "竖钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓245 撇↙224｜3竖:撇↙105 竖↓356"
       },
       {
         "stroke": 10,
         "name": "平点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓245 撇↙224｜3竖:撇↙105 竖↓356"
       },
       {
         "stroke": 11,
         "name": "提",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓245 撇↙224｜3竖:撇↙105 竖↓356"
       },
       {
         "stroke": 12,
         "name": "平撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓245 撇↙224｜3竖:撇↙105 竖↓356"
       },
       {
         "stroke": 13,
         "name": "平点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓245 撇↙224｜3竖:撇↙105 竖↓356"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:57:51.453Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.685Z",
     "revision": "c906a0a9172999b8c105a23f07e11077a55d90a985e73ebbc2addd3c596247bc",
     "glyph_sha256": "d22238e93b86b9ee7291c1fe6f2574e01dda87faf9bdf543f3f91f929869db10",
-    "product_sha256": "5449e101b3a648e0bbc31650dcea629bc24fb141da769eb9ae999fa109be3313"
+    "product_sha256": "5449e101b3a648e0bbc31650dcea629bc24fb141da769eb9ae999fa109be3313",
+    "note": "人工 n 后复核改判"
   }
 }

@@ -1,67 +1,79 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:竖↓82 撇↙83"
       },
       {
         "stroke": 2,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:竖↓82 撇↙83"
       },
       {
         "stroke": 3,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:竖↓82 撇↙83"
       },
       {
         "stroke": 4,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:竖↓82 撇↙83"
       },
       {
         "stroke": 5,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:竖↓82 撇↙83"
       },
       {
         "stroke": 6,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:竖↓82 撇↙83"
       },
       {
         "stroke": 7,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:竖↓82 撇↙83"
       },
       {
         "stroke": 8,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:竖↓82 撇↙83"
       },
       {
         "stroke": 9,
         "name": "横钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:竖↓82 撇↙83"
       },
       {
         "stroke": 10,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:竖↓82 撇↙83"
       },
       {
         "stroke": 11,
         "name": "竖钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:竖↓82 撇↙83"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T22:43:12.496Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.664Z",
     "revision": "9dfd333a0e5fb9a970da4935deafb69708e0e9981932c86956931e07951249d6",
     "glyph_sha256": "2a47a286fcce6688b6a86e01ca4c734d1dc34f2d7a37df455d8e4cbd0fb21307",
-    "product_sha256": "57b2571dcdba0abd4e77dd288cea397eada29fde4b27f8ce472aac6d84928021"
+    "product_sha256": "57b2571dcdba0abd4e77dd288cea397eada29fde4b27f8ce472aac6d84928021",
+    "note": "人工 n 后复核改判"
   }
 }

@@ -1,72 +1,85 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5捺:捺↘334 横→311"
       },
       {
         "stroke": 2,
         "name": "竖钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5捺:捺↘334 横→311"
       },
       {
         "stroke": 3,
         "name": "提",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5捺:捺↘334 横→311"
       },
       {
         "stroke": 4,
         "name": "横撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5捺:捺↘334 横→311"
       },
       {
         "stroke": 5,
         "name": "捺",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5捺:捺↘334 横→311"
       },
       {
         "stroke": 6,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5捺:捺↘334 横→311"
       },
       {
         "stroke": 7,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5捺:捺↘334 横→311"
       },
       {
         "stroke": 8,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5捺:捺↘334 横→311"
       },
       {
         "stroke": 9,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5捺:捺↘334 横→311"
       },
       {
         "stroke": 10,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5捺:捺↘334 横→311"
       },
       {
         "stroke": 11,
         "name": "提",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5捺:捺↘334 横→311"
       },
       {
         "stroke": 12,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5捺:捺↘334 横→311"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:26:13.706Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.672Z",
     "revision": "303fab044bf6eae5dd68d7a24739c8e81b0238950d26760c338f3d425f0e45c7",
     "glyph_sha256": "33db9d8ca5c0f70aef437660d9f80952837f0cd6b39fa772fb2ab383d8e4263e",
-    "product_sha256": "a3a29d9fc8bcc9752577c18bc49d9f41757348b236da888ae281e0ba16f86176"
+    "product_sha256": "a3a29d9fc8bcc9752577c18bc49d9f41757348b236da888ae281e0ba16f86176",
+    "note": "人工 n 后复核改判"
   }
 }

@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -50,7 +50,8 @@
       {
         "stroke": 10,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横折 10 的横段只剩右端 64px（中线 940,560→876,555 再向下到 845,967），日字顶横的左段并进了别笔"
       },
       {
         "stroke": 11,
@@ -63,10 +64,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:48:22.425Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:55:40.363Z",
     "revision": "9ef79214fa7313b8d600887081db64a0b62cb2e2eb6a7c9c0a53a56984b24bc3",
     "glyph_sha256": "23632b4cd278dbcd365c62aba9799776c6c3ab5e1ec7b3b456e382fe7427ca75",
-    "product_sha256": "2980c134eefcab928e1aa828cce96da24f69a7f38c5bd9ee87f0202e93a4291c"
+    "product_sha256": "2980c134eefcab928e1aa828cce96da24f69a7f38c5bd9ee87f0202e93a4291c",
+    "note": "人工 n 后复核改判"
   }
 }

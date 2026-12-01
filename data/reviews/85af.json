@@ -1,92 +1,109 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 11横:横→564 捺↘37 横→189"
       },
       {
         "stroke": 2,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 11横:横→564 捺↘37 横→189"
       },
       {
         "stroke": 3,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 11横:横→564 捺↘37 横→189"
       },
       {
         "stroke": 4,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 11横:横→564 捺↘37 横→189"
       },
       {
         "stroke": 5,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 11横:横→564 捺↘37 横→189"
       },
       {
         "stroke": 6,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 11横:横→564 捺↘37 横→189"
       },
       {
         "stroke": 7,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 11横:横→564 捺↘37 横→189"
       },
       {
         "stroke": 8,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 11横:横→564 捺↘37 横→189"
       },
       {
         "stroke": 9,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 11横:横→564 捺↘37 横→189"
       },
       {
         "stroke": 10,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 11横:横→564 捺↘37 横→189"
       },
       {
         "stroke": 11,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 11横:横→564 捺↘37 横→189"
       },
       {
         "stroke": 12,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 11横:横→564 捺↘37 横→189"
       },
       {
         "stroke": 13,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 11横:横→564 捺↘37 横→189"
       },
       {
         "stroke": 14,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 11横:横→564 捺↘37 横→189"
       },
       {
         "stroke": 15,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 11横:横→564 捺↘37 横→189"
       },
       {
         "stroke": 16,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 11横:横→564 捺↘37 横→189"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T03:06:01.396Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.713Z",
     "revision": "989e04836ca33f63be76f59591f5154e52cbc99b5eccd5507ca2b8a2e7a38a46",
     "glyph_sha256": "52bae47a8273fd1cc736d23e9e02fa6fdd671c4216e3ae25824ef6e5e71c4f43",
-    "product_sha256": "b0a90163a45dc09216f25deccfeb0dbb59b555c5558c29c17f2909a1d1959cc0"
+    "product_sha256": "b0a90163a45dc09216f25deccfeb0dbb59b555c5558c29c17f2909a1d1959cc0",
+    "note": "人工 n 后复核改判"
   }
 }

@@ -1,82 +1,97 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "平撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5弯钩:捺↘105 竖↓383 撇↙55 平撇↙47 横←145｜13撇:竖↓119 撇↙237 平撇↙95"
       },
       {
         "stroke": 2,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5弯钩:捺↘105 竖↓383 撇↙55 平撇↙47 横←145｜13撇:竖↓119 撇↙237 平撇↙95"
       },
       {
         "stroke": 3,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5弯钩:捺↘105 竖↓383 撇↙55 平撇↙47 横←145｜13撇:竖↓119 撇↙237 平撇↙95"
       },
       {
         "stroke": 4,
         "name": "平撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5弯钩:捺↘105 竖↓383 撇↙55 平撇↙47 横←145｜13撇:竖↓119 撇↙237 平撇↙95"
       },
       {
         "stroke": 5,
         "name": "弯钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5弯钩:捺↘105 竖↓383 撇↙55 平撇↙47 横←145｜13撇:竖↓119 撇↙237 平撇↙95"
       },
       {
         "stroke": 6,
         "name": "平撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5弯钩:捺↘105 竖↓383 撇↙55 平撇↙47 横←145｜13撇:竖↓119 撇↙237 平撇↙95"
       },
       {
         "stroke": 7,
         "name": "平撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5弯钩:捺↘105 竖↓383 撇↙55 平撇↙47 横←145｜13撇:竖↓119 撇↙237 平撇↙95"
       },
       {
         "stroke": 8,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5弯钩:捺↘105 竖↓383 撇↙55 平撇↙47 横←145｜13撇:竖↓119 撇↙237 平撇↙95"
       },
       {
         "stroke": 9,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5弯钩:捺↘105 竖↓383 撇↙55 平撇↙47 横←145｜13撇:竖↓119 撇↙237 平撇↙95"
       },
       {
         "stroke": 10,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5弯钩:捺↘105 竖↓383 撇↙55 平撇↙47 横←145｜13撇:竖↓119 撇↙237 平撇↙95"
       },
       {
         "stroke": 11,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5弯钩:捺↘105 竖↓383 撇↙55 平撇↙47 横←145｜13撇:竖↓119 撇↙237 平撇↙95"
       },
       {
         "stroke": 12,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5弯钩:捺↘105 竖↓383 撇↙55 平撇↙47 横←145｜13撇:竖↓119 撇↙237 平撇↙95"
       },
       {
         "stroke": 13,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5弯钩:捺↘105 竖↓383 撇↙55 平撇↙47 横←145｜13撇:竖↓119 撇↙237 平撇↙95"
       },
       {
         "stroke": 14,
         "name": "竖弯钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5弯钩:捺↘105 竖↓383 撇↙55 平撇↙47 横←145｜13撇:竖↓119 撇↙237 平撇↙95"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T02:34:15.975Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.706Z",
     "revision": "bb7337d39e58432509f8d8c6e18abaaf7af194163435854516de101a322c0858",
     "glyph_sha256": "2a90d8edf3c19bc57e780ca745fb4e7579afcb1721db8081877a00fbf95a906b",
-    "product_sha256": "f377eac8da5fd46116c6be421286bbf4f166d946d8af3ff601fd6f328cf162f7"
+    "product_sha256": "f377eac8da5fd46116c6be421286bbf4f166d946d8af3ff601fd6f328cf162f7",
+    "note": "人工 n 后复核改判"
   }
 }

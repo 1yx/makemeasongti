@@ -1,11 +1,12 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "亻撇右缘成台阶（x≈300–350,y≈235–245），竖 2 顶部衬线并进了撇，竖顶被切平（窗 1撇×2竖）"
       },
       {
         "stroke": 2,
@@ -33,10 +34,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T18:07:36.086Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:45:55.878Z",
     "revision": "f4991d8234bc79bd9f9d8200b604916053eaa7f46b0152af0927abf27c95fd58",
     "glyph_sha256": "9c1c95130e04d0201f34b928e5062b1fea7138182891ea8296b8cafb3281b9fa",
-    "product_sha256": "0bd8258b008bea389f069c739aad611f60baf5e8d63caf24900072af188fd792"
+    "product_sha256": "0bd8258b008bea389f069c739aad611f60baf5e8d63caf24900072af188fd792",
+    "note": "人工 n 后复核改判"
   }
 }

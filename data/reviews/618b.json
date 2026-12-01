@@ -1,87 +1,103 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8撇:竖↓191 撇↙133｜12点:竖↓136 撇↙101"
       },
       {
         "stroke": 2,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8撇:竖↓191 撇↙133｜12点:竖↓136 撇↙101"
       },
       {
         "stroke": 3,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8撇:竖↓191 撇↙133｜12点:竖↓136 撇↙101"
       },
       {
         "stroke": 4,
         "name": "横折钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8撇:竖↓191 撇↙133｜12点:竖↓136 撇↙101"
       },
       {
         "stroke": 5,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8撇:竖↓191 撇↙133｜12点:竖↓136 撇↙101"
       },
       {
         "stroke": 6,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8撇:竖↓191 撇↙133｜12点:竖↓136 撇↙101"
       },
       {
         "stroke": 7,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8撇:竖↓191 撇↙133｜12点:竖↓136 撇↙101"
       },
       {
         "stroke": 8,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8撇:竖↓191 撇↙133｜12点:竖↓136 撇↙101"
       },
       {
         "stroke": 9,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8撇:竖↓191 撇↙133｜12点:竖↓136 撇↙101"
       },
       {
         "stroke": 10,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8撇:竖↓191 撇↙133｜12点:竖↓136 撇↙101"
       },
       {
         "stroke": 11,
         "name": "捺",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8撇:竖↓191 撇↙133｜12点:竖↓136 撇↙101"
       },
       {
         "stroke": 12,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8撇:竖↓191 撇↙133｜12点:竖↓136 撇↙101"
       },
       {
         "stroke": 13,
         "name": "竖弯钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8撇:竖↓191 撇↙133｜12点:竖↓136 撇↙101"
       },
       {
         "stroke": 14,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8撇:竖↓191 撇↙133｜12点:竖↓136 撇↙101"
       },
       {
         "stroke": 15,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8撇:竖↓191 撇↙133｜12点:竖↓136 撇↙101"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T02:52:32.625Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.712Z",
     "revision": "5d09b8a9e8a416347de3b7373aadad66378aba8ac4467ad50dfbe7199bce2c26",
     "glyph_sha256": "77302fb88d32f6725e424846c974a55dab0693677992a7c5593e3ffb32132eaa",
-    "product_sha256": "837ce8fc67e056c1a8332c0cf76809a7d7278a024bb1b49b0961432a81571bb8"
+    "product_sha256": "837ce8fc67e056c1a8332c0cf76809a7d7278a024bb1b49b0961432a81571bb8",
+    "note": "人工 n 后复核改判"
   }
 }

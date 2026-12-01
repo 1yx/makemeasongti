@@ -1,72 +1,85 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1撇:竖↓684 撇↙158"
       },
       {
         "stroke": 2,
         "name": "横折钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1撇:竖↓684 撇↙158"
       },
       {
         "stroke": 3,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1撇:竖↓684 撇↙158"
       },
       {
         "stroke": 4,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1撇:竖↓684 撇↙158"
       },
       {
         "stroke": 5,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1撇:竖↓684 撇↙158"
       },
       {
         "stroke": 6,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1撇:竖↓684 撇↙158"
       },
       {
         "stroke": 7,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1撇:竖↓684 撇↙158"
       },
       {
         "stroke": 8,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1撇:竖↓684 撇↙158"
       },
       {
         "stroke": 9,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1撇:竖↓684 撇↙158"
       },
       {
         "stroke": 10,
         "name": "横撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1撇:竖↓684 撇↙158"
       },
       {
         "stroke": 11,
         "name": "平点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1撇:竖↓684 撇↙158"
       },
       {
         "stroke": 12,
         "name": "捺",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 1撇:竖↓684 撇↙158"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:14:52.645Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.679Z",
     "revision": "22bd35201c7fd579b73fa869ffe166271faa213d1b050fcba3498d35ae8e5c7a",
     "glyph_sha256": "0aaa09ff918866f75edf02d6b29875d3855d7b7fae18e2af4669b5ec504c5c17",
-    "product_sha256": "500daa6461aac658be364e32c9b0a3fea29fb8d65a13948aff4d9ae59f3b06e8"
+    "product_sha256": "500daa6461aac658be364e32c9b0a3fea29fb8d65a13948aff4d9ae59f3b06e8",
+    "note": "人工 n 后复核改判"
   }
 }

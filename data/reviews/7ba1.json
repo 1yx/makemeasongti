@@ -1,82 +1,97 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8点:竖↓110 撇↙89"
       },
       {
         "stroke": 2,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8点:竖↓110 撇↙89"
       },
       {
         "stroke": 3,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8点:竖↓110 撇↙89"
       },
       {
         "stroke": 4,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8点:竖↓110 撇↙89"
       },
       {
         "stroke": 5,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8点:竖↓110 撇↙89"
       },
       {
         "stroke": 6,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8点:竖↓110 撇↙89"
       },
       {
         "stroke": 7,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8点:竖↓110 撇↙89"
       },
       {
         "stroke": 8,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8点:竖↓110 撇↙89"
       },
       {
         "stroke": 9,
         "name": "横钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8点:竖↓110 撇↙89"
       },
       {
         "stroke": 10,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8点:竖↓110 撇↙89"
       },
       {
         "stroke": 11,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8点:竖↓110 撇↙89"
       },
       {
         "stroke": 12,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8点:竖↓110 撇↙89"
       },
       {
         "stroke": 13,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8点:竖↓110 撇↙89"
       },
       {
         "stroke": 14,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 8点:竖↓110 撇↙89"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T02:34:15.973Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.706Z",
     "revision": "f6b343b721e7c79421efae9e2a8b759b49300cbdcec1c330f2c533f6a184d06a",
     "glyph_sha256": "6fb893d33fa816088b0d4b3e3a24e48f16b612aa41d7f2e7f60516f354d7232f",
-    "product_sha256": "5008ff14c04dad9f7787f287f4d914bba65e87e2f6f4f67d7ce49d33fb3904f7"
+    "product_sha256": "5008ff14c04dad9f7787f287f4d914bba65e87e2f6f4f67d7ce49d33fb3904f7",
+    "note": "人工 n 后复核改判"
   }
 }

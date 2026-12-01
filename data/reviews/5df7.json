@@ -1,57 +1,67 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       },
       {
         "stroke": 2,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       },
       {
         "stroke": 3,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       },
       {
         "stroke": 4,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       },
       {
         "stroke": 5,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       },
       {
         "stroke": 6,
         "name": "捺",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       },
       {
         "stroke": 7,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       },
       {
         "stroke": 8,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       },
       {
         "stroke": 9,
         "name": "竖弯钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，复看未发现明显错笔"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:34:36.791Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:53:31.247Z",
     "revision": "95cd66617976a14d8bf83e2768f52c54f695bb484ae8beafc7bed81d2fcfc6f0",
     "glyph_sha256": "598cd356e56ad81f5ea1a122e90e9c5649eb4a6c21bd12727976b601b211fad1",
-    "product_sha256": "84e09e05d96dfe94b14a81a3da18591084b15514bd4fd20a00e0d5cab0910871"
+    "product_sha256": "84e09e05d96dfe94b14a81a3da18591084b15514bd4fd20a00e0d5cab0910871",
+    "note": "人工 n 后复核改判"
   }
 }

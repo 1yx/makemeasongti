@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -25,7 +25,8 @@
       {
         "stroke": 5,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "机器错笔（①原生切刀被后续步骤删除或改残／③横被斜笔切开或撇尾穿角）：横折 区域带岔（单侧82超出半宽14@776,437，多出面积19648）；删原生切刀2条@820,540/753,452；中线分段 横→508 竖↓132 横←236；起 275,345 止 549,471"
       },
       {
         "stroke": 6,
@@ -58,10 +59,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:09:07.659Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:37:53.162Z",
     "revision": "b59705373334e02c1ac2c8d335927d56f15d8ef891bb5d1692869349449d5485",
     "glyph_sha256": "3d710442937d5af723fd61a4c9947c5e0f46a6df025f6d95d2280ac6317382ef",
-    "product_sha256": "47c1f629ffef86a411be37b0e1429b3559d7f8208597d66fcc81ab4d2c7aab33"
+    "product_sha256": "47c1f629ffef86a411be37b0e1429b3559d7f8208597d66fcc81ab4d2c7aab33",
+    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
   }
 }

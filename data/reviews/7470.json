@@ -1,77 +1,91 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 10撇:竖↓461 撇↙197 平撇↙228"
       },
       {
         "stroke": 2,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 10撇:竖↓461 撇↙197 平撇↙228"
       },
       {
         "stroke": 3,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 10撇:竖↓461 撇↙197 平撇↙228"
       },
       {
         "stroke": 4,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 10撇:竖↓461 撇↙197 平撇↙228"
       },
       {
         "stroke": 5,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 10撇:竖↓461 撇↙197 平撇↙228"
       },
       {
         "stroke": 6,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 10撇:竖↓461 撇↙197 平撇↙228"
       },
       {
         "stroke": 7,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 10撇:竖↓461 撇↙197 平撇↙228"
       },
       {
         "stroke": 8,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 10撇:竖↓461 撇↙197 平撇↙228"
       },
       {
         "stroke": 9,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 10撇:竖↓461 撇↙197 平撇↙228"
       },
       {
         "stroke": 10,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 10撇:竖↓461 撇↙197 平撇↙228"
       },
       {
         "stroke": 11,
         "name": "竖弯钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 10撇:竖↓461 撇↙197 平撇↙228"
       },
       {
         "stroke": 12,
         "name": "撇折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 10撇:竖↓461 撇↙197 平撇↙228"
       },
       {
         "stroke": 13,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 10撇:竖↓461 撇↙197 平撇↙228"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:49:53.775Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.682Z",
     "revision": "cae089c09c8bb3c937178380854b98d18b9615956788868dfc079eeb7953ec7d",
     "glyph_sha256": "85f7a72fe8cb5687d922d7d1fa65172ffe1ff647987d998b07b8001054b058a4",
-    "product_sha256": "589dbe653289270d421e3ac59c93a7bd51422beb85ab594fbb78e7f98f5915ff"
+    "product_sha256": "589dbe653289270d421e3ac59c93a7bd51422beb85ab594fbb78e7f98f5915ff",
+    "note": "人工 n 后复核改判"
   }
 }

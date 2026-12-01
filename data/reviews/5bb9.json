@@ -1,62 +1,73 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
       },
       {
         "stroke": 2,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
       },
       {
         "stroke": 3,
         "name": "横钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
       },
       {
         "stroke": 4,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
       },
       {
         "stroke": 5,
         "name": "捺",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
       },
       {
         "stroke": 6,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
       },
       {
         "stroke": 7,
         "name": "捺",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
       },
       {
         "stroke": 8,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
       },
       {
         "stroke": 9,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
       },
       {
         "stroke": 10,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T21:38:14.851Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.726Z",
     "revision": "bd2c1e2d6da1f4904b2ca12cc4321a2e400a3970b4e56d75f3fea17e29fddd57",
     "glyph_sha256": "a25248b9eed5f975e52a42d05d61d76eee0c99f940af11fae3a67d4f29efda90",
-    "product_sha256": "8c95c61225d90e9ee473df0cec6d798a5520dfef54efc7ffcb263c0c0e54c921"
+    "product_sha256": "8c95c61225d90e9ee473df0cec6d798a5520dfef54efc7ffcb263c0c0e54c921",
+    "note": "人工 n 后复核改判"
   }
 }

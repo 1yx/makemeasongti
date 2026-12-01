@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -60,13 +60,15 @@
       {
         "stroke": 12,
         "name": "竖折折钩",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "机器错笔（①原生切刀被后续步骤删除或改残）：竖折折钩 区域带岔（单侧72超出半宽13@301,153，多出面积22948）；删原生切刀2条@260,180/735,134；中线分段 撇↙65 横→485 竖↓109 撇↙87 横←200；起 355,658 止 503,903"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:14:52.642Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:37:53.165Z",
     "revision": "4fdb61c68ce841de8c9d1f2ab6d1bae8270a8d5bf54b4dc4da7ca6ac21cdcb6d",
     "glyph_sha256": "33c9f44e94c756ab867cdcf98313be3729ee7a26cb7d7f7678dc5e004fc7ef11",
-    "product_sha256": "208c038f9fd7323921d8a72f1d70f0be2f9a1c0c0e8151e9df41c588807bc603"
+    "product_sha256": "208c038f9fd7323921d8a72f1d70f0be2f9a1c0c0e8151e9df41c588807bc603",
+    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
   }
 }

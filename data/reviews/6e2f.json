@@ -1,72 +1,85 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "平点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗459"
       },
       {
         "stroke": 2,
         "name": "平点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗459"
       },
       {
         "stroke": 3,
         "name": "提",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗459"
       },
       {
         "stroke": 4,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗459"
       },
       {
         "stroke": 5,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗459"
       },
       {
         "stroke": 6,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗459"
       },
       {
         "stroke": 7,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗459"
       },
       {
         "stroke": 8,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗459"
       },
       {
         "stroke": 9,
         "name": "捺",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗459"
       },
       {
         "stroke": 10,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗459"
       },
       {
         "stroke": 11,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗459"
       },
       {
         "stroke": 12,
         "name": "竖弯钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 3提:竖↑244 提↗459"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:31:10.901Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.681Z",
     "revision": "80aec4a76171f3cea26c4630f968beffec5d2afd604bf160a726ec3ab91441e8",
     "glyph_sha256": "73cd6a80b366fac6c7838c8a121b0ab3624c4996a0708522cd789db5e628c7dd",
-    "product_sha256": "1fe5b7659cf09911fdc6fcb5e21caf4e4834cf06626d053c32cbcc372954ab3b"
+    "product_sha256": "1fe5b7659cf09911fdc6fcb5e21caf4e4834cf06626d053c32cbcc372954ab3b",
+    "note": "人工 n 后复核改判"
   }
 }

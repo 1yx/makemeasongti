@@ -1,62 +1,73 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 9撇:竖↓200 撇↙342 平撇↙173"
       },
       {
         "stroke": 2,
         "name": "竖钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 9撇:竖↓200 撇↙342 平撇↙173"
       },
       {
         "stroke": 3,
         "name": "提",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 9撇:竖↓200 撇↙342 平撇↙173"
       },
       {
         "stroke": 4,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 9撇:竖↓200 撇↙342 平撇↙173"
       },
       {
         "stroke": 5,
         "name": "横撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 9撇:竖↓200 撇↙342 平撇↙173"
       },
       {
         "stroke": 6,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 9撇:竖↓200 撇↙342 平撇↙173"
       },
       {
         "stroke": 7,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 9撇:竖↓200 撇↙342 平撇↙173"
       },
       {
         "stroke": 8,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 9撇:竖↓200 撇↙342 平撇↙173"
       },
       {
         "stroke": 9,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 9撇:竖↓200 撇↙342 平撇↙173"
       },
       {
         "stroke": 10,
         "name": "竖弯钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 9撇:竖↓200 撇↙342 平撇↙173"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T20:48:08.147Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.648Z",
     "revision": "5a54d42f20cf67c6895e62f9dd81d569cff25679908d66977e3885a4f65c44a5",
     "glyph_sha256": "077c617a06b94954f6e509560da508424f3bae6752b4563842c9c8a14a829090",
-    "product_sha256": "302147500195b2a025393d598615f509d0acaf5f8bba60326018717117216d99"
+    "product_sha256": "302147500195b2a025393d598615f509d0acaf5f8bba60326018717117216d99",
+    "note": "人工 n 后复核改判"
   }
 }

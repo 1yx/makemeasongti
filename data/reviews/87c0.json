@@ -1,97 +1,115 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       },
       {
         "stroke": 2,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       },
       {
         "stroke": 3,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       },
       {
         "stroke": 4,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       },
       {
         "stroke": 5,
         "name": "提",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       },
       {
         "stroke": 6,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       },
       {
         "stroke": 7,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       },
       {
         "stroke": 8,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       },
       {
         "stroke": 9,
         "name": "撇折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       },
       {
         "stroke": 10,
         "name": "撇折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       },
       {
         "stroke": 11,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       },
       {
         "stroke": 12,
         "name": "平点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       },
       {
         "stroke": 13,
         "name": "提",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       },
       {
         "stroke": 14,
         "name": "平撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       },
       {
         "stroke": 15,
         "name": "平点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       },
       {
         "stroke": 16,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       },
       {
         "stroke": 17,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 6点:捺↘126 竖↓87｜8横:横→263 捺↘36 竖↑26 横→184"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T03:55:30.449Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.717Z",
     "revision": "f577eea84787ba283f241a8d2c316311087f66da8fb8986de010c2daf5f94c56",
     "glyph_sha256": "11e542195160c61bacbdb2eebe02dcbfa079b1d14ca4f2b5389cf5a8b98862b1",
-    "product_sha256": "fda08feb3afaa9e1fbcba38c277b430fd93db03ae8689819b9ccdd44ae5f3dfa"
+    "product_sha256": "fda08feb3afaa9e1fbcba38c277b430fd93db03ae8689819b9ccdd44ae5f3dfa",
+    "note": "人工 n 后复核改判"
   }
 }

@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -55,7 +55,8 @@
       {
         "stroke": 11,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "机器错笔（①原生切刀被后续步骤删除或改残）：撇 直笔带折（96°）；撇近乎竖向；删原生切刀1条@485,276；中线分段 横→113 竖↓81 撇↙323；起 355,626 止 231,951"
       },
       {
         "stroke": 12,
@@ -63,10 +64,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:42:04.488Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:37:53.171Z",
     "revision": "9c0670b23b3a34fab13b117c548031192884c9f791ce51e53d7f78779bb4d211",
     "glyph_sha256": "d05ce693266df994cac04862341a5c62a0d06bfa249bc394e96541dd28783881",
-    "product_sha256": "a895b8621c14c5c83c3f0d0205cd381143ff6815a6589a6ccd5c4ccdda6a34e2"
+    "product_sha256": "a895b8621c14c5c83c3f0d0205cd381143ff6815a6589a6ccd5c4ccdda6a34e2",
+    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
   }
 }

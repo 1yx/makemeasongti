@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -50,7 +50,8 @@
       {
         "stroke": 10,
         "name": "撇折",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "机器错笔（①原生切刀被后续步骤删除或改残）：撇折 区域带岔（单侧152超出半宽29@752,331，多出面积3220）；删原生切刀3条@536,354/707,309/771,309；中线分段 横←62 撇↙322 横→278 提↗53 横→65；起 721,255 止 950,576"
       },
       {
         "stroke": 11,
@@ -63,10 +64,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:42:04.487Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:37:53.171Z",
     "revision": "444b645de620c910d5211a956ab9f42b3f13f465a12423c1359eb573302aee6e",
     "glyph_sha256": "7549572cef242665b63117ed0f9cc97a0bcbe437602a268912a877ff8a47df50",
-    "product_sha256": "4aa23ce57dcc0a4ded3b13dc11d3df3a350f642ba9869a51f5b71ce351212682"
+    "product_sha256": "4aa23ce57dcc0a4ded3b13dc11d3df3a350f642ba9869a51f5b71ce351212682",
+    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
   }
 }

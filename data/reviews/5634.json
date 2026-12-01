@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -50,7 +50,8 @@
       {
         "stroke": 10,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "机器错笔（③横被斜笔切开或撇尾穿角）：撇 名形矛盾（撇却呈横向）；中线分段 横←194；起 731,445 止 538,467"
       },
       {
         "stroke": 11,
@@ -83,10 +84,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T03:22:39.520Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:37:53.177Z",
     "revision": "fe6be42ee8b71d13147381f007b2bc44a56b3aef24fede2ad2ac194798827274",
     "glyph_sha256": "45b9e10f7769d72ca74f5d598835d73df36fdf4a0431bc13d3b05c5c7a88d598",
-    "product_sha256": "0eb40f4189f68f2e9341801f3ff93007969b0e8eb8914f5d9badd37b9a1f0d71"
+    "product_sha256": "0eb40f4189f68f2e9341801f3ff93007969b0e8eb8914f5d9badd37b9a1f0d71",
+    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
   }
 }

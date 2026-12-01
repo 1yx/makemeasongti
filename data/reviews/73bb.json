@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -25,12 +25,14 @@
       {
         "stroke": 5,
         "name": "横钩",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "皮的首笔（横撇/横钩）横段只剩右段（730→930），左段（440→730）并进了 6撇"
       },
       {
         "stroke": 6,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "撇 6 带进了顶横左段成 L 形（区顶从 440,200 横到 660,230 再下）"
       },
       {
         "stroke": 7,
@@ -48,10 +50,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:27:39.119Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:53:31.246Z",
     "revision": "89e5fb85f492534e1a503f1f2a9ccda1c1342cea7e6b72e0e5d7832455295f02",
     "glyph_sha256": "793a20bcefc0631d4feb6b52916f4b9eeb654a461bc8fbd2f6f1cafb7813cb06",
-    "product_sha256": "ede062515ca03e5dc4249adfc84f257837b19fdca02c5997e77b489017665fff"
+    "product_sha256": "ede062515ca03e5dc4249adfc84f257837b19fdca02c5997e77b489017665fff",
+    "note": "人工 n 后复核改判"
   }
 }

@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -20,7 +20,8 @@
       {
         "stroke": 4,
         "name": "平撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "平撇带进了乇的竖干上半：中线 916,114→617,179→605,462→578,493，撇后竖直向下 283px；竖干应只属 6竖弯钩"
       },
       {
         "stroke": 5,
@@ -33,10 +34,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T17:59:58.530Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:45:55.876Z",
     "revision": "aeb5a08a5aa4e71c4c6ca7e332029b77a3ac7c71e6a4c3081ce0cc2ed7bba14d",
     "glyph_sha256": "05314994c24bedc64e815bf54cf6815831c0463b1e2bef3086dd690ad66c9b38",
-    "product_sha256": "0e3b3be07cef6363c61770b66b4828d6e1deff94edb51e7030696c34ebcd64c2"
+    "product_sha256": "0e3b3be07cef6363c61770b66b4828d6e1deff94edb51e7030696c34ebcd64c2",
+    "note": "人工 n 后复核改判"
   }
 }

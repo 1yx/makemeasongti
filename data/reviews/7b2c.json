@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -35,7 +35,8 @@
       {
         "stroke": 7,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "机器错笔（①原生切刀被后续步骤删除或改残／②横折拐角多出切刀）：横折 折笔无转折；中线分段 横→750；起 137,355 止 885,369"
       },
       {
         "stroke": 8,
@@ -58,10 +59,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T22:43:12.494Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:37:53.160Z",
     "revision": "3953999c597b48259425a933e5865c8352097c2e5b786e001237269f400e18e3",
     "glyph_sha256": "8359decc77339f2c74310d169721590c1d89a284b69b8dbf96556994ace9339d",
-    "product_sha256": "3eedf58e42fdc2148d5ce64d3ed75c11ee65e97529fb63908766b0a1c7ebd1e1"
+    "product_sha256": "3eedf58e42fdc2148d5ce64d3ed75c11ee65e97529fb63908766b0a1c7ebd1e1",
+    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
   }
 }

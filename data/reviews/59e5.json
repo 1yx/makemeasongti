@@ -1,57 +1,67 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "撇点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓381 撇↙324"
       },
       {
         "stroke": 2,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓381 撇↙324"
       },
       {
         "stroke": 3,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓381 撇↙324"
       },
       {
         "stroke": 4,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓381 撇↙324"
       },
       {
         "stroke": 5,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓381 撇↙324"
       },
       {
         "stroke": 6,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓381 撇↙324"
       },
       {
         "stroke": 7,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓381 撇↙324"
       },
       {
         "stroke": 8,
         "name": "平撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓381 撇↙324"
       },
       {
         "stroke": 9,
         "name": "竖弯钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2撇:竖↓381 撇↙324"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T20:27:20.213Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.638Z",
     "revision": "0a446395fa3c56ac0b86f4c5769bdc18ea47f40eafc796cb7419fd5b8407b9cb",
     "glyph_sha256": "87fe804602b80af0a0c251b064b9deb1e74d629a1a4f37a1a8528cc95753e88b",
-    "product_sha256": "376d9582b25d03ebd682f9b3424f4548ff8044a61ca86d9280e9a242d30ad9dd"
+    "product_sha256": "376d9582b25d03ebd682f9b3424f4548ff8044a61ca86d9280e9a242d30ad9dd",
+    "note": "人工 n 后复核改判"
   }
 }

@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -30,7 +30,8 @@
       {
         "stroke": 6,
         "name": "横折钩",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "机器错笔（③横被斜笔切开或撇尾穿角）：横折钩 区域带岔（单侧198超出半宽15@882,482，多出面积18908）；删原生切刀2条@914,582/849,480；中线分段 横→412 竖↓273；起 470,301 止 854,601"
       },
       {
         "stroke": 7,
@@ -68,10 +69,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:49:53.778Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:37:53.172Z",
     "revision": "00560e4320b483001a6f937f8859994146cac15b4d66901d06fba052a9a0268c",
     "glyph_sha256": "3f4e87c39ddb2dfdd857c20735b03fc4730844e8c686dea038a90392b2e8bbb9",
-    "product_sha256": "3e8d7cd7ef5564e1219695277488ac99e30f53e3c4dac7b8aa3074caec9ca7a1"
+    "product_sha256": "3e8d7cd7ef5564e1219695277488ac99e30f53e3c4dac7b8aa3074caec9ca7a1",
+    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
   }
 }

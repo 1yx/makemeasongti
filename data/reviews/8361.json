@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
@@ -30,7 +30,8 @@
       {
         "stroke": 6,
         "name": "提",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "氵的提 6 中线先竖直向上 206px 再提（起 172,962），区域底部成球状且左侧有横向短凸（90–160,750–775），形状可疑，请人确认"
       },
       {
         "stroke": 7,
@@ -48,10 +49,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:46:42.865Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:53:31.248Z",
     "revision": "621ee976542ecbfae00f35614557a7b3a0fa1aa7ef4cab0fa39a01e8eb11a3cb",
     "glyph_sha256": "5b0dad8aa94478d81fa9671b4803e7c08d2ce1009fa23abc612ac2eed4984da2",
-    "product_sha256": "2323031d6363f0fc36e9545c2b2a13426e5e87536bcc7435769333a9a9bb44dc"
+    "product_sha256": "2323031d6363f0fc36e9545c2b2a13426e5e87536bcc7435769333a9a9bb44dc",
+    "note": "人工 n 后复核改判"
   }
 }

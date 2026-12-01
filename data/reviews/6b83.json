@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "fail",
     "per_stroke": [
       {
         "stroke": 1,
@@ -15,12 +15,14 @@
       {
         "stroke": 3,
         "name": "横撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横撇 3 的撇区在 y470–600 处鼓出到 x150–330，吞掉了点 4"
       },
       {
         "stroke": 4,
         "name": "平点",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "歹的点 4 只剩一小条（240–290,605–620），点的主体并进了 3横撇 的撇"
       },
       {
         "stroke": 5,
@@ -48,10 +50,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:46:42.872Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:53:31.251Z",
     "revision": "20f827b6b3b57abe96566a795abd1ab761e81ab78276efce2738d8f909ca9a23",
     "glyph_sha256": "865ca5fe40c3c57de5a9e1b5c4376a47d09f747f0b86871a9659fadc940cb389",
-    "product_sha256": "60153cff7dbb3d21d35c1d6c5f00acd776d7d2f2b8e3d93cad5a2cf53a610d6b"
+    "product_sha256": "60153cff7dbb3d21d35c1d6c5f00acd776d7d2f2b8e3d93cad5a2cf53a610d6b",
+    "note": "人工 n 后复核改判"
   }
 }

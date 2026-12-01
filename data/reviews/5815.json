@@ -1,67 +1,79 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横撇弯钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:撇↙87 竖↓267｜11横:横→784 提↗64 横→81"
       },
       {
         "stroke": 2,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:撇↙87 竖↓267｜11横:横→784 提↗64 横→81"
       },
       {
         "stroke": 3,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:撇↙87 竖↓267｜11横:横→784 提↗64 横→81"
       },
       {
         "stroke": 4,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:撇↙87 竖↓267｜11横:横→784 提↗64 横→81"
       },
       {
         "stroke": 5,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:撇↙87 竖↓267｜11横:横→784 提↗64 横→81"
       },
       {
         "stroke": 6,
         "name": "横折钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:撇↙87 竖↓267｜11横:横→784 提↗64 横→81"
       },
       {
         "stroke": 7,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:撇↙87 竖↓267｜11横:横→784 提↗64 横→81"
       },
       {
         "stroke": 8,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:撇↙87 竖↓267｜11横:横→784 提↗64 横→81"
       },
       {
         "stroke": 9,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:撇↙87 竖↓267｜11横:横→784 提↗64 横→81"
       },
       {
         "stroke": 10,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:撇↙87 竖↓267｜11横:横→784 提↗64 横→81"
       },
       {
         "stroke": 11,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 5竖:撇↙87 竖↓267｜11横:横→784 提↗64 横→81"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:09:07.657Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.670Z",
     "revision": "444b7a8e8db8e8a633d1f1f117d7552e67eec9995af616b487e6b50ccca99107",
     "glyph_sha256": "d33b532c621f81776924c969a036675f26d7404a07e2985e6a4361d88a9be40b",
-    "product_sha256": "545bf01062cd79e37736045176c836c4136101208dbb24a23ed3ea939fa209d0"
+    "product_sha256": "545bf01062cd79e37736045176c836c4136101208dbb24a23ed3ea939fa209d0",
+    "note": "人工 n 后复核改判"
   }
 }

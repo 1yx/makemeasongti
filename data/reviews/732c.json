@@ -1,72 +1,85 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "平撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2弯钩:捺↘277 竖↓524 撇↙97 平撇↙47 钩↖131｜3平撇:竖↓114 撇↙264"
       },
       {
         "stroke": 2,
         "name": "弯钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2弯钩:捺↘277 竖↓524 撇↙97 平撇↙47 钩↖131｜3平撇:竖↓114 撇↙264"
       },
       {
         "stroke": 3,
         "name": "平撇",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2弯钩:捺↘277 竖↓524 撇↙97 平撇↙47 钩↖131｜3平撇:竖↓114 撇↙264"
       },
       {
         "stroke": 4,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2弯钩:捺↘277 竖↓524 撇↙97 平撇↙47 钩↖131｜3平撇:竖↓114 撇↙264"
       },
       {
         "stroke": 5,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2弯钩:捺↘277 竖↓524 撇↙97 平撇↙47 钩↖131｜3平撇:竖↓114 撇↙264"
       },
       {
         "stroke": 6,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2弯钩:捺↘277 竖↓524 撇↙97 平撇↙47 钩↖131｜3平撇:竖↓114 撇↙264"
       },
       {
         "stroke": 7,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2弯钩:捺↘277 竖↓524 撇↙97 平撇↙47 钩↖131｜3平撇:竖↓114 撇↙264"
       },
       {
         "stroke": 8,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2弯钩:捺↘277 竖↓524 撇↙97 平撇↙47 钩↖131｜3平撇:竖↓114 撇↙264"
       },
       {
         "stroke": 9,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2弯钩:捺↘277 竖↓524 撇↙97 平撇↙47 钩↖131｜3平撇:竖↓114 撇↙264"
       },
       {
         "stroke": 10,
         "name": "横折钩",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2弯钩:捺↘277 竖↓524 撇↙97 平撇↙47 钩↖131｜3平撇:竖↓114 撇↙264"
       },
       {
         "stroke": 11,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2弯钩:捺↘277 竖↓524 撇↙97 平撇↙47 钩↖131｜3平撇:竖↓114 撇↙264"
       },
       {
         "stroke": 12,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人 n，尚未复看；几何提示 2弯钩:捺↘277 竖↓524 撇↙97 平撇↙47 钩↖131｜3平撇:竖↓114 撇↙264"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:14:52.645Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-01T13:54:33.680Z",
     "revision": "1b5790ffc91fb7057dc75ea7116a34d610e8198519507b197acb0bc3f686c535",
     "glyph_sha256": "15a202818cb024ebb821de8921ed3a4b81cd5915dbf2762e47450a0436d2ffb7",
-    "product_sha256": "e59b15a97088d7805d112be9c306b3d10635e3d18f6facd478f1c7b7392d8d34"
+    "product_sha256": "e59b15a97088d7805d112be9c306b3d10635e3d18f6facd478f1c7b7392d8d34",
+    "note": "人工 n 后复核改判"
   }
 }
