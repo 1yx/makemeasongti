@@ -130,7 +130,8 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
       checked.reasons.some(r=>r==='fragmented_strokes'||r==='stroke_count_mismatch');
     if(retry&&(!checked.deep_recovery||retryTails)&&checked.reasons.some(reason=>
       ['stroke_count_mismatch','extraction_error','crossing_misassigned','composite_difference','fragmented_strokes','median_points_outside'].includes(reason))){
-      const rebuilt=await api<Candidate>('/api/generate',{char:checked.char,previousRevision:checked.revision,retry:true});
+      // 升级只沿默认→深度→尾部校验单向前进：服务端只认请求里的 retry／verifyTails，不读已存候选的标志（重复重建收敛）。
+      const rebuilt=await api<Candidate>('/api/generate',{char:checked.char,previousRevision:checked.revision,retry:true,verifyTails:retryTails});
       if(!rebuilt.accepted&&rebuilt.deep_recovery)return checkCandidate(rebuilt,!checked.deep_recovery);
     }
     return checked;

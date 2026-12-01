@@ -7,6 +7,7 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 import {chromium} from 'playwright';
 import {root, parseArgs, API, api} from './lib.mjs';
+import {automaticRepairBody} from '../../scripts/technical-validation/automatic-repair.js';
 
 const require = createRequire(path.join(root, 'app/web/package.json'));
 const STRUCTURAL = ['stroke_count_mismatch', 'extraction_error', 'crossing_misassigned', 'composite_difference', 'fragmented_strokes', 'median_points_outside'];
@@ -45,11 +46,13 @@ try {
       const current = c.geometry ?? metrics;
       if (restored && restored.missing_px <= current.missing_px && restored.overflow_px <= current.overflow_px && restored.missing_px + restored.overflow_px < current.missing_px + current.overflow_px
         && restored.missing_px <= 3 && restored.overflow_px <= 3 && !restored.empty_strokes.length && !restored.fragmented_strokes.length && restored.strokes.every(s => !s.median_points_outside)) {
-        try { c = await api('/api/repair', {char, revision: c.revision, metrics: restored}); steps.push('repair:raw'); } catch {}
+        // 与页面同款：自动修正不落草稿（automaticRepairBody），免得重建脚本把候选固定成 saved_bridges。
+        try { c = await api('/api/repair', automaticRepairBody(c, {metrics: restored})); steps.push('repair:raw'); } catch {}
       }
       const retryTails = c.deep_recovery && !c.raster_verify_tails && c.reasons.some(r => r === 'fragmented_strokes' || r === 'stroke_count_mismatch');
       if ((!c.deep_recovery || retryTails) && c.reasons.some(r => STRUCTURAL.includes(r))) {
-        const rebuilt = await api('/api/generate', {char, previousRevision: c.revision, retry: true});
+        // 与页面同一套升级语义：服务端只认请求里的 retry／verifyTails，不读已存候选的标志（重复重建收敛）。
+        const rebuilt = await api('/api/generate', {char, previousRevision: c.revision, retry: true, verifyTails: retryTails});
         if (!rebuilt.accepted && rebuilt.deep_recovery) { c = rebuilt; steps.push('retry:deep'); continue; }
         c = rebuilt;
       }

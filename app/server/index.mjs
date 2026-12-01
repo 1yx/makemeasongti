@@ -183,16 +183,17 @@ const server = http.createServer(async (req, res) => {
         if (Array.isArray(draft?.extra_endpoints) && draft.extra_endpoints.length) input = applyExtraEndpoints(input, draft.extra_endpoints);
         // 人工退回（已确认的 needs_review）后重建一律走深度路径：默认路径的对应常在深度＋语义恢复下才正确（副 的田部）。
         const returned=!draft&&read(files(char,'reviews'))?.decision==='needs_review'&&read(files(char,'reviews'))?.confirmed===true;
-        if(!draft&&(saved?.deep_recovery||body.retry===true||returned||saved?.geometry&&saved.reasons?.some(r=>
-          ['stroke_count_mismatch','extraction_error','crossing_misassigned','composite_difference','fragmented_strokes','median_points_outside'].includes(r))))
+        // 路径选择只看稳定输入：显式 retry、人工退回、草稿。不读已存候选的 deep_recovery／几何／原因——那会让「过期重建」按上一次的产物选路径，
+        // 同一算法下重建在默认与深度两种产物间往返（炘 郓 馉，OpenSpec stabilize-glyph-regeneration）。升级所需的信息来自本次生成的同次栅格测量：
+        // 页面／drive 先测，再带 retry（深度）、verifyTails（尾部校验）重新请求；同一次决策只沿默认→深度→尾部校验单向前进。
+        if(!draft&&(body.retry===true||returned))
           input={...input,deep_recovery:true};
         // 未验收字默认启用语义恢复：此前只在人工退回后才启用，首次候选恒为默认路径，人工得先退回再强制重生成才能看到修正版（决 纳 深 等）。
         if(!draft&&input.deep_recovery&&!cand.accepted(saved))
           input={...input,semantic_recovery:true};
         // Sliver screening is an approximation. If the screened candidate has
         // already failed the real raster check, try the other original cuts.
-        if(input.deep_recovery&&(saved?.raster_verify_tails||saved?.deep_recovery&&saved.geometry&&
-          saved.reasons.some(r=>['fragmented_strokes','stroke_count_mismatch'].includes(r))))
+        if(input.deep_recovery&&body.verifyTails===true)
           input={...input,raster_verify_tails:true};
         const templates = body.componentSource === undefined && !draft
           ? [component, ...cand.automaticComponentsFor(char)].filter(Boolean) : component;

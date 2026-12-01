@@ -82,7 +82,8 @@ async ({chars,retry}) => {
           checked.reasons.some(r=>r==='fragmented_strokes'||r==='stroke_count_mismatch');
         if((checked.deep_recovery&&!retryTails)||!checked.reasons.some(reason=>
         ['stroke_count_mismatch','extraction_error','crossing_misassigned','composite_difference','fragmented_strokes','median_points_outside'].includes(reason)))break;
-        const rebuilt=await request('/api/generate',{char,previousRevision:checked.revision,retry:true});
+        // 与页面同一套升级语义：服务端只认请求里的 retry／verifyTails，不读已存候选的标志（重复重建收敛）。
+        const rebuilt=await request('/api/generate',{char,previousRevision:checked.revision,retry:true,verifyTails:retryTails});
         if(rebuilt.accepted||!rebuilt.deep_recovery)break;
         checked=await checkCandidate(rebuilt);
       }
