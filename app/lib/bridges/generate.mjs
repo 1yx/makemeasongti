@@ -17,6 +17,7 @@ import {distance,bounds,fit,cloudCost,resample,bridgeKey,strokeOrderRules,defaul
 import {skeleton} from './skeleton.mjs';
 import {recoverContours} from './contour-recovery.mjs';
 import {recoverBridge} from './recovery.mjs';
+import {recoverLocalCount, slotCountReport} from './local-count-recovery.mjs';
 import * as gridTemplate from './grid-template.mjs';
 import * as enclosureTemplate from './enclosure-template.mjs';
 import * as wallSeparator from './wall-separator-template.mjs';
@@ -152,6 +153,30 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
    }
    if(recovery){bridges=recovery.bridges;preserve_bridges=recovery.preserve_bridges;result=extract({...input,preserve_bridges},bridges);preserve_bridges=result.preserve_bridges;}
   }
+ }
+ // 整字搜索耗尽后按槽位局部恢复：只在偏差槽位里试加、删、换桥的组合（OpenSpec recover-canonical-stroke-count）。
+ let countSlots=null;
+ // 只在深度重算（页面／drive 的显式 retry）里启用：默认路径的行为与既有回归保持不变。
+ // 有可用参考中线时整字搜索已按参考进行，后面的对应／折中线阶段也都围着参考；局部恢复只在骨架引导的场合接手。
+ if(!draft&&input.deep_recovery&&result.raw.length!==entry.count&&guide.length===entry.count&&searchGuide!=='reference'&&draft?.auto_recovery!==false){
+  const scoped=scopes?.every(Boolean);
+  const slotIndices=scoped?layout.operandList.map((_,slot)=>atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${slot}]`)?[i]:[])):null;
+  const local=recoverLocalCount(input,bridges,entry,result,guide,{slots:slotIndices,scopes:scoped?scopes:null});
+  if(local?.resolved){
+   try{
+    const next=extract({...input,preserve_bridges:local.preserve_bridges},local.bridges);
+    if(next.raw.length===entry.count&&!next.log.some(l=>l.cls==='error')){bridges=local.bridges;preserve_bridges=next.preserve_bridges;result=next;recovery=local;search={resolved:true,attempts:(search?.attempts??0)+local.attempts,score:local.score,local:true};searchGuide=searchGuide??'skeleton';}
+    else search={...(search??{}),local:{reason:'local_extraction_mismatch',...local}};
+   }catch{search={...(search??{}),local:{reason:'local_extraction_failed',...local}};}
+  }else if(local)search={...(search??{}),local:{reason:local.reason,slots:local.slots,attempts:local.attempts,best:local.best??null}};
+ }
+ // 两个槽位的偏差可能相抵：整字笔数凑对也要逐槽位核对，偏差的候选继续按笔数不符阻断。
+ if(!draft&&input.deep_recovery&&scopes?.every(Boolean)&&guide.length===entry.count){
+  // 相抵偏差的阻断只在槽位归属没有歧义时启用：两盒不重叠、每个区域都唯一落在一个盒里。
+  const boxes=scopes.map(scope=>scope.box);
+  const disjoint=boxes.every(Boolean)&&boxes[0][2]<=boxes[1][0]+1;
+  const report=disjoint?slotCountReport(result,scopes,atoms,input.char,layout.operandList):null;
+  countSlots=report;
  }
  if(scopes){
   // The two components can have opposite count errors that cancel in the
@@ -500,7 +525,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  }
  const n=result.raw.length;
  let order=Array.from({length:n},(_,i)=>i),reversed=Array(n).fill(false),scores=[];
- if(n!==entry.count)reasons.push('stroke_count_mismatch');
+ if(n!==entry.count||countSlots?.some(x=>x.actual!==x.expected))reasons.push('stroke_count_mismatch');
  if(result.medians.some(m=>!m))reasons.push('median_failed');
  if(result.log.some(l=>l.cls==='error'))reasons.push('extraction_error');
  let referenceMatch=null;
@@ -984,12 +1009,13 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   ...(recovery&&draft?{recovery_from_draft:draft.updated_at||null}:{}),
   reference:search
    ?searchGuide==='reference'
-    ?{source:'makemeahanzi-medians',sha256:reference.sha256,role:'bridge_search',resolved:search.resolved,score:search.score,attempts:search.attempts,...(search.reason?{reason:search.reason}:{})}
-    :{source:'hanzi-chai-skeleton',role:'bridge_search',resolved:search.resolved,score:search.score,attempts:search.attempts,...(search.reason?{reason:search.reason}:{})}
+    ?{source:'makemeahanzi-medians',sha256:reference.sha256,role:'bridge_search',resolved:search.resolved,score:search.score,attempts:search.attempts,...(search.reason?{reason:search.reason}:{}),...(search.local?{local:search.local}:{})}
+    :{source:'hanzi-chai-skeleton',role:'bridge_search',resolved:search.resolved,score:search.score,attempts:search.attempts,...(search.reason?{reason:search.reason}:{}),...(search.local?{local:search.local}:{})}
    :draft?.reference||referenceMatch,
   ...(!draft&&shoulders.length?{shoulder_checks:shoulderChecks({raw:result.raw,order,medians:result.medians},bridges,shoulders),shoulder_reviews:shoulderReviews}:{}) ,
   reasons:[...new Set(reasons)],review:'pending',status:reasons.length?'needs_review':'awaiting_geometry',method:recovery?(searchGuide==='reference'?'median_guided_bridge':'skeleton_guided_bridge'):draft?'saved_bridges':transfer?.strokes?'component_bridge_transfer':referenceMatch?'median_guided_correspondence':'native_vector',
   ...(pixel_patches.length?{pixel_patches}:{}),
+  ...(countSlots?{count_slots:countSlots}:{}),
   ...(component_template||slotTemplates.length?{component_template,component_templates:[...slotTemplates,...(derived?.template.parts?.map(({char,component,slot,sourceSlot,sha256,kind})=>({char,component,slot,sourceSlot,sha256,kind}))??(derived?[component_template]:[])),...appliedComponents.map(({template})=>({
    char:template.char,component:template.component,sourceSlot:template.sourceSlot,slot:template.slot,sha256:template.sha256
   }))]}:{}),
