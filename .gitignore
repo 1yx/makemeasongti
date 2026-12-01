@@ -17,3 +17,6 @@ data/tmp/
 app/web/node_modules/
 data/bridges/*-log.jsonl
 node_modules/
+
+# 快速审查审图页：1312 张 PNG 共 275MB，是 --prepare 的渲染产物（可重出），只入库人工判定 human-review.json
+data/ai-screen/*.png
