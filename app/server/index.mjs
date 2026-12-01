@@ -69,6 +69,8 @@ const server = http.createServer(async (req, res) => {
       send(res, {error: 'Not found'}, 404); return;
     }
     if (url.pathname === '/geometry.js') {serveFile(res, path.join(root, 'scripts/technical-validation/geometry.js')); return;}
+    // 自动抹平的请求体构造器：审查页（@scripts 别名）与 smooth-boundary.mjs（页面内 import）共用同一文件。
+    if (url.pathname === '/automatic-repair.js') {serveFile(res, path.join(root, 'scripts/technical-validation/automatic-repair.js')); return;}
     if (url.pathname === '/pixel-patches.mjs') {serveFile(res, path.join(root, 'scripts/technical-validation/pixel-patches.mjs')); return;}
     if (url.pathname === '/review-policy.mjs') {serveFile(res, path.join(root, 'app/lib/review-policy.mjs')); return;}
     if (url.pathname.startsWith('/scripts/') || url.pathname.startsWith('/lib/')) {
@@ -274,6 +276,8 @@ const server = http.createServer(async (req, res) => {
       next.reasons = candidate.reasons.filter(r => !['composite_difference', 'empty_strokes', 'fragmented_strokes', 'median_points_outside'].includes(r));
       next.status = next.reasons.length ? 'needs_review' : 'machine_pass';
       next.repair = {method: pixel_patches.length?'pixel_boundary_correction':'preserve_native_cuts', previous_revision: candidate.revision, before: {missing_px: before.missing_px, overflow_px: before.overflow_px,fragmented_strokes:before.fragmented_strokes}};
+      // 自动修正（审查页／批量脚本的 automaticRepairBody）属于生成出来的候选：记下绑定的基准与来源指纹，基准或来源一变候选就过期重算，不落草稿。
+      if (body.automaticTransfer || body.automaticBoundary) next.repair.automatic = {kind: body.automaticTransfer ? 'transfer' : 'boundary', source_fingerprint: candidate.source?.component_templates ?? null};
       next.revision = revisionFor(next);
       // Automatic transfer repairs belong to the generated candidate. Creating
       // a manual draft here would block future updates from the source.

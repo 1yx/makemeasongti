@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {api, labels} from '../shared';
 import StrokePlayer from './StrokePlayer';
 import BridgeEditor from './BridgeEditor';
+import {automaticRepairBody} from '@scripts/technical-validation/automatic-repair';
 
 interface Row {char: string; tier: number; count: number; status: string; review: string; accepted: boolean; confirmed: boolean; reviewable: boolean; reasons: string[]}
 interface Candidate {
@@ -114,15 +115,15 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     const metrics = measure(cand.glyph.strokes, original, medians, 1024);
     let checked = await api<Candidate>('/api/check', {char: cand.char, revision: cand.revision, metrics});
     const boundary=transferBoundary(cand,original,metrics);
-    if(boundary)return api<Candidate>('/api/repair',{char:cand.char,revision:cand.revision,
-      metrics:boundary.metrics,patches:boundary.patches,medians:boundary.medians,automaticBoundary:true});
+    // 自动修正走 automaticRepairBody：两入口（页面、smooth-boundary.mjs）同一套语义，不写草稿、绑定基准候选与来源指纹。
+    if(boundary)return api<Candidate>('/api/repair',automaticRepairBody(cand,{metrics:boundary.metrics,patches:boundary.patches,medians:boundary.medians}));
     if ((metrics.missing_px > 3 || metrics.overflow_px > 3) && cand.raw?.length === cand.expected_count && cand.bridges.length) {
       const restored = measure(cand.order.map(i => cand.raw![i]), original, medians, 1024);
       const improved = restored.missing_px <= metrics.missing_px && restored.overflow_px <= metrics.overflow_px
         && restored.missing_px + restored.overflow_px < metrics.missing_px + metrics.overflow_px;
       if (improved && restored.missing_px <= 3 && restored.overflow_px <= 3 && !restored.empty_strokes.length
         && !restored.fragmented_strokes.length && restored.strokes.every((s: any) => !s.median_points_outside)) {
-        try { checked = await api<Candidate>('/api/repair', {char: cand.char, revision: cand.revision, metrics: restored}); } catch {}
+        try { checked = await api<Candidate>('/api/repair', automaticRepairBody(cand, {metrics: restored})); } catch {}
       }
     }
     const retryTails=checked.deep_recovery&&!checked.raster_verify_tails&&

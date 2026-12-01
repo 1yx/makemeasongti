@@ -1,5 +1,5 @@
-// 审查页「抹平合成差异」的脚本版：与 ReviewPage.autoRepair 完全相同的测量、修复、保存流程，
-// 用同一浏览器栅格器（/geometry.js）与 /api/repair。成功时服务端按页面行为保存修桥草稿（含 pixel_patches 与中线端点）。
+// 审查页「抹平合成差异」的脚本版：与 ReviewPage.autoRepair 完全相同的测量、修复流程，用同一浏览器栅格器（/geometry.js）与 /api/repair，
+// 请求体同样经 /automatic-repair.js 的 automaticRepairBody：自动修正记在候选上（repair.automatic），不写修桥草稿，候选仍可接受新的部件来源。
 //   node scripts/production/smooth-boundary.mjs 字串 [--port 4410]
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -35,7 +35,9 @@ try{
     const improved=metrics.missing_px<before.missing||metrics.overflow_px<before.overflow||metrics.fragmented_strokes.length<before.fragmented||metrics.strokes.some((s,i)=>s.median_points_outside<c.geometry.strokes[i].median_points_outside);
     const notWorse=metrics.missing_px<=before.missing&&metrics.overflow_px<=before.overflow;
     if(!improved||!notWorse){out.push({char,result:'算法未改动：当前差异无法通过原生切口恢复或边缘像素修正消除',before,after:{missing:metrics.missing_px,overflow:metrics.overflow_px,fragmented:metrics.fragmented_strokes.length,outside:metrics.strokes.filter(s=>s.median_points_outside).length}});continue;}
-    const repaired=await api('/api/repair',{char:c.char,revision:c.revision,metrics,medians,patches:boundary?.patches});
+    // 与页面同一个请求体构造器（/automatic-repair.js 由服务端按 /geometry.js 同样方式提供）：自动修正不写草稿，不挡部件来源更新。
+    const {automaticRepairBody}=await import('/automatic-repair.js');
+    const repaired=await api('/api/repair',automaticRepairBody(c,{metrics,medians,patches:boundary?.patches}));
     out.push({char,result:'repaired',before,after:{missing:repaired.geometry.missing_px,overflow:repaired.geometry.overflow_px,fragmented:repaired.geometry.fragmented_strokes.length,outside:repaired.geometry.strokes.filter(s=>s.median_points_outside).length},status:repaired.status,reasons:repaired.reasons,ms:Math.round(performance.now()-t0)});
    }catch(e){out.push({char,error:e.message});}
   }
