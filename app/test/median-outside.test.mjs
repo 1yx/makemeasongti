@@ -37,6 +37,13 @@ test('佽：第 8 笔的孤立越界点沿笔势收进已填像素，越界 1→
   assert.deepEqual(pullOutsideMedianPoints(build('冰').glyph.strokes, build('冰').glyph.medians).pulled, []);
 });
 
+test('孤立越界点远离本笔时保留阻断', () => {
+  const path = 'M 200 300 L 300 300 L 300 400 L 200 400 L 200 300 Z';
+  const far = pullOutsideMedianPoints([path], [[[20,350], [230,350], [280,350]]]);
+  assert.equal(far.resolved, false);
+  assert.deepEqual(far.pulled, []);
+});
+
 test('服务端：/api/measure 与 /api/check 判出越界时自动收点并记 median_pull；越界归零', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-median-'));
   const probe = net.createServer(); await new Promise(r => probe.listen(0, '127.0.0.1', r)); const port = probe.address().port; await new Promise(r => probe.close(r));

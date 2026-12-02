@@ -6,7 +6,7 @@ import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {rasterize} from '../../../scripts/technical-validation/raster-node.mjs';
 
 const inside = (polys, p) => polys.filter(poly => tool.svg.polygonContainsPoint(poly, p)).length % 2 === 1;
-const covered = (polys, p) => inside(polys, p) && [[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].every(d => inside(polys, [p[0] + d[0], p[1] + d[1]]));
+const MAX_PULL = 4; // 与审查页端点修复共用的字形单位上限。
 
 // strokes／medians 按笔序槽位；返回 {medians, pulled:[{stroke,point,from,to}]} 或 {resolved:false, ...}。
 export function pullOutsideMedianPoints(strokes, medians) {
@@ -24,7 +24,10 @@ export function pullOutsideMedianPoints(strokes, medians) {
       if (!outside[k]) continue;
       if ((k > 0 && outside[k - 1]) || (k + 1 < line.length && outside[k + 1])) {unresolved.push({stroke: s + 1, point: k, reason: 'consecutive_outside'}); continue;}
       const anchor = k === 0 ? line[1] : k === line.length - 1 ? line[k - 1] : (!outside[k - 1] ? line[k - 1] : line[k + 1]);
-      let lo = 0, hi = 1, bestT = null;
+      const distance = Math.hypot(anchor[0] - line[k][0], anchor[1] - line[k][1]);
+      let lo = 0, hi = Math.min(1, MAX_PULL / distance);
+      const at = t => line[k].map((v, axis) => v + (anchor[axis] - v) * t);
+      let bestT = okCover(at(hi)) ? hi : null;
       for (let it = 0; it < 12; it++) {const t = (lo + hi) / 2, p = [line[k][0] + (anchor[0] - line[k][0]) * t, line[k][1] + (anchor[1] - line[k][1]) * t];if (okCover(p)) {bestT = t; hi = t;} else lo = t;}
       if (bestT === null) {unresolved.push({stroke: s + 1, point: k, reason: 'no_coverage_along_direction'}); continue;}
       const t = bestT, to = [line[k][0] + (anchor[0] - line[k][0]) * t, line[k][1] + (anchor[1] - line[k][1]) * t];
