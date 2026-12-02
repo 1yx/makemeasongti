@@ -36,7 +36,8 @@ test('历史草稿分类：纯自动来源可转换；有人工字段或之后�
   }
   assert.equal(classifyDraft(pure).kind, 'automatic');
   assert.equal(classifyDraft(pure, {logEntries: [{ts: '2026-11-27T00:00:00.000Z', action: 'edit'}]}).kind, 'manual', '草稿保存之后的编辑日志说明人工改过');
-  assert.equal(classifyDraft(pure, {logEntries: [{ts: '2026-11-26T00:00:00.000Z', action: 'edit'}]}).kind, 'automatic', '保存之前的日志不算');
+  assert.equal(classifyDraft(pure, {logEntries: [{ts: '2026-11-26T00:00:00.000Z', action: 'edit'}]}).kind, 'manual', '抹平之前的编辑也须保留');
+  assert.equal(classifyDraft({...pure, order: [...pure.order].reverse()}).kind, 'unknown');
   const m = classifyDraft(manual);
   assert.equal(m.kind, 'manual');
   assert.ok(m.reasons.some(r => r.includes('extra_endpoints')) && m.reasons.some(r => r.includes('median_overrides')));
