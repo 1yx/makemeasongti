@@ -31,10 +31,10 @@ test('价、襚：成段缺失的面由换桥／删桥并回所属笔，缺失 �
     assert.equal(fix.result.raw.length, c.glyph.strokes.length, '笔数不变');
     assert.deepEqual([fix.metrics.fragmented_strokes, fix.metrics.empty_strokes], [[], []]);
     // 面落到所属笔：面中心在该笔新区内；其余笔的中线两端仍在自己认领的区域里。
-    const strokes = c.order.map(i => fix.result.strokes[i]);
+    const strokes = fix.glyph.strokes;
     assert.ok(contains(strokes[owner - 1], face), `${char} 面中心应落在第 ${owner} 笔`);
-    for (const k of catalog.characters[char].sequence.keys()) {if (k === owner - 1) continue;const line = c.glyph.medians[k];assert.ok(line && line.every(p => strokes.some(s => contains(s, p))), `${char} 第 ${k + 1} 笔中线仍可认领`);}
-    assert.ok(fix.removed.length + fix.added.length >= 1);
+    for (const k of catalog.characters[char].sequence.keys()) {const line = c.glyph.medians[k];assert.ok(line && line.filter(p => contains(strokes[k], p)).length >= line.length / 2, `${char} 第 ${k + 1} 笔中线仍可认领`);}
+    assert.ok(fix.restored_curve || fix.removed.length + fix.added.length >= 1);
   }
 });
 
@@ -52,6 +52,11 @@ test('边缘残差（槠 4px）与无候选的情况不修；服务端 /api/meas
   const call = async (route, body) => {const r = await fetch(base + route, body ? {method: 'POST', headers: {'Content-Type': 'application/json', Origin: base}, body: JSON.stringify(body)} : undefined); return {status: r.status, value: await r.json()};};
   try {
     await new Promise((res, rej) => {child.once('error', rej); child.stdout.once('data', res);});
+    const ten = (await call('/api/generate', {char:'十'})).value;
+    const scattered = {...measureGlyph(ten), missing_px:40};
+    const unchanged = await call('/api/check', {char:'十', revision:ten.revision, metrics:scattered});
+    assert.equal(unchanged.status, 200);
+    assert.ok(unchanged.value.reasons.includes('composite_difference'));
     // ① /api/measure：价 深度候选缺失 127 → 自动换桥修到 ≤3，记 composite_repair，落盘。
     const gen = await call('/api/generate', {char: '价', retry: true});
     assert.equal(gen.value.deep_recovery, true);

@@ -54,15 +54,67 @@ export function repairCompositeMissing(input, candidate, metrics, {budget = 120}
     for (const b of adds.slice(0, 12)) candidates.push({add: b});
   }
   const seen = new Set();let attempts = 0, best = null;
-  const evaluate = (bridges, result) => {
-    const strokes = candidate.order.map(i => result.strokes[i]);
-    const lines = result.medians.map((_, k) => {const m = result.medians[candidate.order[k]];return candidate.reversed[candidate.order[k]] && m ? [...m].reverse() : m;});
-    const m = measure(strokes, original, lines, 1024);
-    if (m.fragmented_strokes.length || m.empty_strokes.length || m.overflow_px > 3 || m.missing_px >= metrics.missing_px) return null;
-    const claimed = new Map();
-    for (const k of candidate.sequence.keys()) {const line = candidate.glyph.medians[k];if (!line) continue;const hits = new Map();for (const p of line) for (const [ri, path] of result.raw.entries()) if (within(polys(path), p)) {hits.set(ri, (hits.get(ri) || 0) + 1);break;}const best = [...hits.entries()].sort((a, b) => b[1] - a[1])[0];// 面并回后所属笔的区域形状会变，旧中线允许有一段落在外：≥50% 且认领唯一即可（比接缝／交叉修复的 60% 略宽，因为这里本来就在改这一笔的边）。
-    if (!best || best[1] < line.length * 0.5 || claimed.has(best[0])) return null;claimed.set(best[0], k);}
-    return m;
+  // Use the nearest original centreline to disambiguate which side owns the missing ink.
+  const owners = segments.map(({box:[x0,y0,x1,y1]}) => {
+    const point = [(x0+x1)/2, (y0+y1)/2];
+    const distance = line => Math.min(...line.slice(1).map(([x,y],i) => {
+      const [a,b] = line[i], dx=x-a, dy=y-b;
+      const t = Math.max(0, Math.min(1, ((point[0]-a)*dx + (point[1]-b)*dy)/(dx*dx+dy*dy || 1)));
+      return Math.hypot(point[0]-a-t*dx, point[1]-b-t*dy);
+    }));
+    const distances = candidate.glyph.medians.map(line => line?.length >= 2 ? distance(line) : Infinity);
+    return {point, slot:distances.indexOf(Math.min(...distances))};
+  });
+  // A bridge can coincide with the chord of an original Bézier on the ink boundary.
+  // Restore that curve on its owner before trying cuts that could move the face to a neighbour.
+  const originalCurves = new Map(tool.svg.convertSVGPathToPaths(input.path).flat()
+    .filter(edge => edge.control).map(edge => [key([edge.start,edge.end]), edge.control]));
+  for (const {point,slot} of owners) {
+    const region = candidate.order[slot];
+    const paths = tool.svg.convertSVGPathToPaths(candidate.raw[region]);
+    for (const ring of paths) for (const edge of ring) {
+      if (edge.control) continue;
+      const chord = [edge.start,edge.end], id = key(chord), control = originalCurves.get(id);
+      if (!control || !existing.has(id)) continue;
+      edge.control = control;
+      const outline = tool.svg.convertPathsToSVGPath(paths);
+      delete edge.control;
+      if (!within(polys(outline),point)) continue;
+      const strokes = [...candidate.glyph.strokes];
+      strokes[slot] = outline;
+      const measured = measure(strokes,original,candidate.glyph.medians,1024);
+      if (measured.missing_px>3 || measured.overflow_px>3 ||
+          measured.fragmented_strokes.length || measured.empty_strokes.length) continue;
+      const raw=[...candidate.raw], regions=[...candidate.strokes];
+      raw[region]=outline; regions[region]=outline;
+      return {result:{raw,strokes:regions,medians:candidate.medians,preserve_bridges:candidate.preserve_bridges},
+        glyph:{...candidate.glyph,strokes}, bridges:candidate.bridges, order:candidate.order,
+        reversed:candidate.reversed, restored_curve:chord, removed:[], added:[], metrics:measured, attempts:1};
+    }
+  }
+  const evaluate = result => {
+    const order = [], reversed = [], claimed = new Set();
+    const distance = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
+    for (const line of candidate.glyph.medians) {
+      if (!line?.length) return null;
+      const ranked = result.raw.map((path, region) => ({
+        region, hits: line.filter(p => within(polys(path), p)).length,
+      })).sort((a,b) => b.hits-a.hits);
+      const {region, hits} = ranked[0];
+      if (hits < line.length / 2 || hits === ranked[1]?.hits || claimed.has(region)) return null;
+      claimed.add(region);
+      order.push(region);
+      const traced = result.medians[region];
+      const direct = distance(line[0], traced[0]) + distance(line.at(-1), traced.at(-1));
+      const reverse = distance(line[0], traced.at(-1)) + distance(line.at(-1), traced[0]);
+      reversed[region] = reverse < direct;
+    }
+    const glyph = {char:candidate.char, strokes:order.map(i => result.strokes[i]),
+      medians:order.map(i => reversed[i] ? [...result.medians[i]].reverse() : result.medians[i])};
+    const measured = measure(glyph.strokes, original, glyph.medians, 1024);
+    if (measured.fragmented_strokes.length || measured.empty_strokes.length ||
+        measured.overflow_px > 3 || measured.missing_px >= metrics.missing_px) return null;
+    return {order, reversed, glyph, metrics:measured};
   };
   for (const combo of candidates) {
     if (attempts >= budget) break;
@@ -71,8 +123,8 @@ export function repairCompositeMissing(input, candidate, metrics, {budget = 120}
     const sig = bridges.map(key).sort().join(';');if (seen.has(sig)) continue;seen.add(sig);attempts++;
     let result;try {result = extract({...input, preserve_bridges: candidate.preserve_bridges?.filter(b => bridges.some(c => key(c) === key(b)))}, bridges);} catch {continue;}
     if (result.raw.length !== candidate.glyph.strokes.length || result.log.some(l => l.cls === 'error') || result.medians.some(m => !m)) continue;
-    const m = evaluate(bridges, result);
-    if (m && (!best || m.missing_px < best.metrics.missing_px)) {best = {bridges, result, metrics: m, removed: removal, added: addition, segments};if (m.missing_px <= 3) break;}
+    const trial = evaluate(result);
+    if (trial && (!best || trial.metrics.missing_px < best.metrics.missing_px)) {best = {bridges, result, ...trial, removed: removal, added: addition, segments};if (trial.metrics.missing_px <= 3) break;}
   }
   return best ? {...best, attempts, added: best.added ?? []} : {resolved: false, attempts, segments, candidates: candidates.length};
 }

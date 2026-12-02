@@ -315,14 +315,15 @@ const server = http.createServer(async (req, res) => {
       const beforeMissing = body.metrics.missing_px;
       if (flags.includes('composite_difference') && beforeMissing >= 20 && candidate.raw?.length === cand.entry(char).count) {
         const fix = repairCompositeMissing(candidate, candidate, body.metrics);
-        if (fix.metrics) {
+        if (fix?.metrics) {
           const next = {...candidate, bridges: fix.bridges, raw: fix.result.raw, strokes: fix.result.strokes, medians: fix.result.medians, preserve_bridges: fix.result.preserve_bridges, pixel_patches: [],
-            glyph: {char, strokes: candidate.order.map(i => fix.result.strokes[i]), medians: fix.result.medians.map((_, k) => candidate.reversed[candidate.order[k]] ? [...fix.result.medians[candidate.order[k]]].reverse() : fix.result.medians[candidate.order[k]])}};
+            order: fix.order, reversed: fix.reversed, glyph: fix.glyph};
           delete next.median_endpoints;
           const measured = measureCandidate(next);
           if (measured && measured.missing_px <= 3 && measured.overflow_px <= 3 && !measured.fragmented_strokes.length && !measured.empty_strokes.length) {
-            next.composite_repair = {removed: fix.removed, added: fix.added, attempts: fix.attempts, before: {missing_px: beforeMissing}, after: {missing_px: measured.missing_px, overflow_px: measured.overflow_px}, source: url.pathname === '/api/check' ? 'after_browser_check' : 'node'};
+            next.composite_repair = {restored_curve: fix.restored_curve, removed: fix.removed, added: fix.added, attempts: fix.attempts, before: {missing_px: beforeMissing}, after: {missing_px: measured.missing_px, overflow_px: measured.overflow_px}, source: url.pathname === '/api/check' ? 'after_browser_check' : 'node'};
             next.revision = revisionFor(next);
+            delete candidate.median_endpoints;
             Object.assign(candidate, next);
             body.metrics = measured; flags = cand.checked(measured, candidate);
           }
