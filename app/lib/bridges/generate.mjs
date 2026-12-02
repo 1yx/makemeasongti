@@ -172,15 +172,6 @@ let shoulderSeam=null;
    }catch{search={...(search??{}),local:{reason:'local_extraction_failed',...local}};}
   }else if(local)search={...(search??{}),local:{reason:local.reason,slots:local.slots,attempts:local.attempts,best:local.best??null}};
  }
- // 两个槽位的偏差可能相抵：整字笔数凑对也要逐槽位核对，偏差的候选继续按笔数不符阻断。
- if(!draft&&input.deep_recovery&&scopes?.every(Boolean)&&guide.length===entry.count){
-  // 相抵偏差的阻断只在槽位归属没有歧义时启用：两盒不重叠、每个区域都唯一落在一个盒里。
-  const boxes=scopes.map(scope=>scope.box);
-  const disjoint=boxes.every(Boolean)&&boxes[0][2]<=boxes[1][0]+1;
-  // 有区域落不进任何槽位（槽位轮廓不完整）就不报，避免把归属失败当成槽位偏差（鸺 的休、儆 的敬）。
-  const report=disjoint&&!slotOfRegions(result,scopes).includes(-1)?slotCountReport(result,scopes,atoms,input.char,layout.operandList):null;
-  countSlots=report;
- }
  if(scopes){
   // The two components can have opposite count errors that cancel in the
   // whole glyph. Resolve each against its own stroke sequence. Confirmed
@@ -528,7 +519,7 @@ let shoulderSeam=null;
  }
  const n=result.raw.length;
  let order=Array.from({length:n},(_,i)=>i),reversed=Array(n).fill(false),scores=[];
- if(n!==entry.count||countSlots?.some(x=>x.actual!==x.expected))reasons.push('stroke_count_mismatch');
+ if(n!==entry.count)reasons.push('stroke_count_mismatch');
  if(result.medians.some(m=>!m))reasons.push('median_failed');
  if(result.log.some(l=>l.cls==='error'))reasons.push('extraction_error');
  let referenceMatch=null;
@@ -1044,6 +1035,17 @@ let shoulderSeam=null;
     break;
    }
   }
+ }
+ // 两个槽位的偏差可能相抵：整字笔数凑对也要逐槽位核对，偏差的候选继续按笔数不符阻断。
+ if(!draft&&input.deep_recovery&&scopes?.every(Boolean)&&guide.length===entry.count){
+  // 相抵偏差的阻断只在槽位归属没有歧义时启用：两盒不重叠、每个区域都唯一落在一个盒里。
+  const finalRegions={raw:glyph.strokes};
+  const boxes=scopes.map(scope=>scope.box);
+  const disjoint=boxes.every(Boolean)&&boxes[0][2]<=boxes[1][0]+1;
+  // 有区域落不进任何槽位（槽位轮廓不完整）就不报，避免把归属失败当成槽位偏差（鸺 的休、儆 的敬）。
+  const report=disjoint&&!slotOfRegions(finalRegions,scopes).includes(-1)?slotCountReport(finalRegions,scopes,atoms,input.char,layout.operandList):null;
+  countSlots=report;
+  if(report?.some(x=>x.actual!==x.expected))reasons.push('stroke_count_mismatch');
  }
  return {...input,...result,...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
   stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},
