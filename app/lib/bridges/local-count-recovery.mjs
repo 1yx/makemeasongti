@@ -39,8 +39,10 @@ function directedCost(a, b) {
 
 export function recoverLocalCount(input, bridges, entry, result, guide, {slots = null, scopes = null, budget = 192, protectedPoints = null} = {}) {
   if (guide?.length !== entry.count) return null;
-  const slotList = slots ?? [entry.sequence.map((_, i) => i)];
-  const assigned = slotOfRegions(result, scopes);
+  let slotList = slots ?? [entry.sequence.map((_, i) => i)];
+  let assigned = slotOfRegions(result, scopes);
+  // 槽位轮廓不完整（休 的 亻、木 是两块独立墨块，componentScope 只拿到其中一块）时有区域落不进任何槽位：退回整字一个槽位。
+  if (assigned.includes(-1)) {slotList = [entry.sequence.map((_, i) => i)]; assigned = slotOfRegions(result, null);}
   const before = slotList.map((_, slot) => assigned.filter(s => s === slot).length);
   const expected = slotList.map(indices => indices.length);
   const deviating = slotList.map((_, slot) => slot).filter(slot => before[slot] !== expected[slot]);

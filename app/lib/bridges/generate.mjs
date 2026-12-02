@@ -17,7 +17,7 @@ import {distance,bounds,fit,cloudCost,resample,bridgeKey,strokeOrderRules,defaul
 import {skeleton} from './skeleton.mjs';
 import {recoverContours} from './contour-recovery.mjs';
 import {recoverBridge} from './recovery.mjs';
-import {recoverLocalCount, slotCountReport} from './local-count-recovery.mjs';
+import {recoverLocalCount, slotCountReport, slotOfRegions} from './local-count-recovery.mjs';
 import * as gridTemplate from './grid-template.mjs';
 import * as enclosureTemplate from './enclosure-template.mjs';
 import * as wallSeparator from './wall-separator-template.mjs';
@@ -176,7 +176,8 @@ let countSlots=null,outline_crossing=null;
   // 相抵偏差的阻断只在槽位归属没有歧义时启用：两盒不重叠、每个区域都唯一落在一个盒里。
   const boxes=scopes.map(scope=>scope.box);
   const disjoint=boxes.every(Boolean)&&boxes[0][2]<=boxes[1][0]+1;
-  const report=disjoint?slotCountReport(result,scopes,atoms,input.char,layout.operandList):null;
+  // 有区域落不进任何槽位（槽位轮廓不完整）就不报，避免把归属失败当成槽位偏差（鸺 的休、儆 的敬）。
+  const report=disjoint&&!slotOfRegions(result,scopes).includes(-1)?slotCountReport(result,scopes,atoms,input.char,layout.operandList):null;
   countSlots=report;
  }
  if(scopes){
