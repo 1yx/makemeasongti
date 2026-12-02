@@ -1,12 +1,12 @@
 ## 1. 冻结对照集
 
-- [ ] 1.1 读清 geometry.js 的 rasterize／measure 规则（填充规则、alpha 判定、逐笔合成、碎片口径），写成实现说明。
-- [ ] 1.2 用 Playwright 对样本字（88 字快照取 24 字＋炘 郓 馉 诿 僎 伭 十）冻结 1024 位图（packed bitset）与指标到 app/test/fixtures/raster-samples/，记录版本与哈希。
+- [x] 1.1 读清 geometry.js 的 rasterize／measure 规则（填充规则、alpha 判定、逐笔合成、碎片口径），写成实现说明。
+- [x] 1.2 用 Playwright 对样本字（88 字快照取 24 字＋炘 郓 馉 诿 僎 伭 十）冻结 1024 位图（packed bitset）与指标到 app/test/fixtures/raster-samples/，记录版本与哈希。
 
 ## 2. 实现与标定
 
-- [ ] 2.1 新增 scripts/technical-validation/raster-node.mjs：scanline 多边形填充（像素中心采样、同填充规则与阈值）、逐笔指标与整字 missing／overflow／fragmented／empty／median_points_outside，按路径哈希缓存。
-- [ ] 2.2 标定测试：逐字比位图与指标，差异按位置（边／角／细笔画）分类，修正到 missing／overflow 差 ≤3 px 且判定相同；残余差异写进 SCRIPT-ISSUES。
+- [x] 2.1 新增 scripts/technical-validation/raster-node.mjs：scanline 多边形填充（像素中心采样、同填充规则与阈值）、逐笔指标与整字 missing／overflow／fragmented／empty／median_points_outside，按路径哈希缓存。
+- [ ] 2.2 （进行中：18 字 missing／overflow 差 17 字 ≤3、馉 4；位图差异全在抗锯齿边像素）标定测试：逐字比位图与指标，差异按位置（边／角／细笔画）分类，修正到 missing／overflow 差 ≤3 px 且判定相同；残余差异写进 SCRIPT-ISSUES。
 
 ## 3. 接入与回填
 
