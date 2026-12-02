@@ -5,7 +5,7 @@
 - [x] recover-canonical-stroke-count
 - [x] repair-crossing-stroke-ownership
 - [x] in-process-raster-measurement
-- [ ] recover-supported-ren-shoulder-seams
+- [x] recover-supported-ren-shoulder-seams
 - [ ] repair-disconnected-stroke-fragments
 - [ ] repair-glyph-composite-differences
 - [ ] repair-residual-outside-medians

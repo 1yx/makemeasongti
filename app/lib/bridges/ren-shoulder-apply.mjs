@@ -1,7 +1,9 @@
 // 单人旁撇竖接缝在整字生成中的复核与试切：按骨架定位每处普通亻与隹肩实例，在当前切分上找撇、竖区域的共边，
 // 量撇区域两端的转折角；出现尖折或歧义时枚举共边上端的候选端点试切，只采纳唯一合格且相邻区域保持不变的方案。
 // 最终候选的逐处判定写入 shoulder_checks，供版本化验收判据阻止 automatic_pass。
-import {endpointsFor} from '../bridge-core.mjs';
+import {endpointsFor,extract} from '../bridge-core.mjs';
+import {defaultReversed,distance} from './shared.mjs';
+import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {shoulderAngles,shoulderVerdict,trialSeam,outlineEdges} from './ren-shoulder.mjs';
 
 const same=(a,b,tol=0.02)=>Math.hypot(a[0]-b[0],a[1]-b[1])<tol;
@@ -116,4 +118,72 @@ export function shoulderChecks(result,bridges,instances){
   const verdict=shoulderVerdict(angles);
   return {kind,slot,strokes,seam,angles:angles?{upper:angles.pie?.upper,lower:angles.pie?.lower}:null,...verdict};
  });
+}
+
+// ---- 缺轮廓证据的撇竖接缝（OpenSpec recover-supported-ren-shoulder-seams，僎 的亻）----
+// 槽位两笔不像撇竖，多半是接缝那一刀缺失、却多了一刀把撇头连到邻笔（三区共顶点）。在槽位两区域的实际轮廓上枚举接点对（原生端点配对，
+// 同轮廓、在墨内）与删现有桥的 1～3 元组合，重提后要求：笔数不变、提取无错、其余笔按引导线认领（≥90% 引导采样点落在同一新区），
+// 剩下两个区域按 medianShape 认撇竖。预算 400 次试切；无解时返回缺哪一刀／哪一笔的证据。
+const pathVerticesOf=path=>{const out=[];const re=/([MLQCZ])([^MLQCZ]*)/g;let m;while((m=re.exec(path))){const nums=(m[2].match(/-?\d+(?:\.\d+)?/g)||[]).map(Number),step=m[1]==='Q'?4:m[1]==='C'?6:2;if(m[1]==='Z')continue;for(let i=0;i+1<nums.length;i+=step)out.push(m[1]==='Q'?[nums[i+2],nums[i+3]]:m[1]==='C'?[nums[i+4],nums[i+5]]:[nums[i],nums[i+1]]);}return out.filter(p=>p.every(Number.isFinite));};
+const polysOf=path=>tool.svg.convertSVGPathToPaths(path).map(r=>tool.svg.getPolygonApproximation(r,4));
+const within=(polys,p)=>polys.filter(poly=>tool.svg.polygonContainsPoint(poly,p)).length%2===1;
+
+export function recoverShoulderSeam(input,entry,state,instance,guide,{budget=400}={}){
+ // instance.strokes 与 shoulderChecks 一样是 1 起的笔号；state.order 的槽位是 0 起。
+ const i=instance.strokes[0]-1,j=instance.strokes[1]-1;
+ const slotPaths=[state.result.raw[state.order[i]],state.result.raw[state.order[j]]];
+ const verts=slotPaths.flatMap(pathVerticesOf);
+ const box=[Math.min(...verts.map(p=>p[0]))-40,Math.min(...verts.map(p=>p[1]))-40,Math.max(...verts.map(p=>p[0]))+40,Math.max(...verts.map(p=>p[1]))+40];
+ const ink=polysOf(input.path);
+ const key=b=>b.map(p=>p.join(',')).sort().join('|');
+ const existing=new Set(state.bridges.map(key));
+ const nearOutline=(path,p)=>pathVerticesOf(path).some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<3);
+ const touched=state.bridges.filter(b=>b.every(p=>slotPaths.some(path=>nearOutline(path,p))));
+ const endpoints=endpointsFor(input).endpoints,adds=[];
+ for(let a=0;a<endpoints.length;a++)for(let b=a+1;b<endpoints.length;b++){
+  const A=endpoints[a],B=endpoints[b],bridge=[A.point,B.point],len=distance(...bridge);
+  if(!(A.corner||B.corner)||A.index[0]!==B.index[0]||len<4||len>160||existing.has(key(bridge)))continue;
+  if(!bridge.every(p=>p[0]>=box[0]&&p[0]<=box[2]&&p[1]>=box[1]&&p[1]<=box[3]))continue;
+  if(![0.25,0.5,0.75].every(t=>within(ink,[bridge[0][0]+(bridge[1][0]-bridge[0][0])*t,bridge[0][1]+(bridge[1][1]-bridge[0][1])*t])))continue;
+  adds.push({bridge,len});
+ }
+ adds.sort((a,b)=>a.len-b.len||key(a.bridge).localeCompare(key(b.bridge)));
+ const top=adds.slice(0,18).map(x=>x.bridge);
+ const removes=touched.map(r=>({remove:r})),add1=top.map(a=>({add:a}));
+ const pairs2=[];
+ for(let x=0;x<removes.length;x++)for(let y=x+1;y<removes.length;y++)pairs2.push({remove:removes[x].remove,remove2:removes[y].remove});
+ for(let x=0;x<Math.min(10,top.length);x++)for(let y=x+1;y<Math.min(10,top.length);y++)pairs2.push({add:top[x],add2:top[y]});
+ const swaps=removes.slice(0,10).flatMap(r=>top.slice(0,8).map(a=>({remove:r.remove,add:a})));
+ const triples=[];
+ for(let x=0;x<removes.length;x++)for(let y=x+1;y<removes.length;y++)for(const a of top.slice(0,8))triples.push({remove:removes[x].remove,remove2:removes[y].remove,add:a});
+ for(const r of removes.slice(0,8))for(let x=0;x<Math.min(8,top.length);x++)for(let y=x+1;y<Math.min(8,top.length);y++)triples.push({remove:r.remove,add:top[x],add2:top[y]});
+ const combos=[...add1,...removes,...swaps,...pairs2.slice(0,80),...triples.slice(0,220)];
+ const apply=c=>{let bs=state.bridges;for(const r of [c.remove,c.remove2])if(r)bs=bs.filter(b=>key(b)!==key(r));for(const a of [c.add,c.add2])if(a)bs=[...bs,a];return bs;};
+ // 其余笔按引导线认领：引导采样点（≥ 2 点）落在哪个新区最多，且覆盖率 ≥ 0.9。
+ // 其余笔按旧中线认领（与 replaceCrossing 的重映射同口径：≥60% 采样点落在同一新区）；骨架引导太粗，不作身份依据。
+ const polysCache=new Map();const polysCached=path=>{if(!polysCache.has(path))polysCache.set(path,polysOf(path));return polysCache.get(path);};
+ const claim=(k,raw)=>{const line=state.result.medians[state.order[k]];if(!line||line.length<2)return -1;const hits=new Map();for(const p of line){const r=raw.findIndex(path=>within(polysCached(path),p));if(r>=0)hits.set(r,(hits.get(r)||0)+1);}const best=[...hits.entries()].sort((a,b)=>b[1]-a[1])[0];return best&&best[1]>=line.length*0.6?best[0]:-1;};
+ const seen=new Set([key(state.bridges)]);let attempts=0;const failures={no_count:0,others_unclaimed:0,no_pie_shu:0};
+ for(const c of combos){
+  const bs=apply(c),sig=key(bs);if(seen.has(sig))continue;seen.add(sig);
+  if(attempts>=budget)break;attempts++;
+  let split;try{split=extract({...input,preserve_bridges:[]},bs);}catch{continue;}
+  if(split.raw.length!==entry.count||split.log.some(l=>l.cls==='error')||split.medians.some(m=>!m)){failures.no_count++;continue;}
+  const order=state.order.map(()=>-1);let othersOk=true;
+  for(const k of state.order.keys()){if(k===i||k===j)continue;const r=claim(k,split.raw);if(r<0){othersOk=false;break;}order[k]=r;}
+  if(!othersOk){failures.others_unclaimed++;continue;}
+  const used=new Set(order.filter(r=>r>=0)),left=split.raw.map((_,k)=>k).filter(k=>!used.has(k));
+  if(left.length!==2){failures.others_unclaimed++;continue;}
+  const [r1,r2]=left;
+  const hit=medianShape(split.medians[r1],split.medians[r2])?{pie:r1,shu:r2}:medianShape(split.medians[r2],split.medians[r1])?{pie:r2,shu:r1}:null;
+  if(!hit){failures.no_pie_shu++;continue;}
+  order[i]=hit.pie;order[j]=hit.shu;
+  // 修后的接缝必须过专项判定（ok）：从 insufficient 变成 sharp_fold 之类不算修好。
+  const verdict=shoulderChecks({raw:split.raw,order,medians:split.medians},bs,[{...instance,strokes:[i+1,j+1]}])[0];
+  if(!verdict||verdict.status!=='ok'){failures.not_ok=(failures.not_ok||0)+1;continue;}
+  const reversed=[];
+  for(const k of state.order.keys()){const region=order[k];reversed[region]=k===i||k===j?defaultReversed(entry.sequence[k][0],split.medians[region],null):!!state.reversed[state.order[k]];}
+  return {resolved:true,bridges:bs,result:split,order,reversed,attempts,edits:{removed:[c.remove,c.remove2].filter(Boolean),added:[c.add,c.add2].filter(Boolean)},failures};
+ }
+ return {resolved:false,attempts,failures,reason:'no_seam_restores_pie_shu',candidate_cuts:top.length,removable:touched.length};
 }

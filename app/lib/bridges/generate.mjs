@@ -24,7 +24,7 @@ import * as wallSeparator from './wall-separator-template.mjs';
 import * as finalCleanup from './final-cleanup.mjs';
 import {applyVerifiedBridgeTemplate} from './verified-bridge-template.mjs';
 import {applyComponentBridge,outerContour} from './left-ren-template.mjs';
-import {shoulderInstances,refineShoulders,shoulderChecks} from './ren-shoulder-apply.mjs';
+import {shoulderInstances,refineShoulders,shoulderChecks,recoverShoulderSeam} from './ren-shoulder-apply.mjs';
 import {componentScope,refineScope} from './component-scope.mjs';
 import {hasMisassignedCrossing,misplacedCrossing} from './crossing-ownership.mjs';
 import {applyThreeWayCrossing} from './three-way-crossing.mjs';
@@ -157,6 +157,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  // 整字搜索耗尽后按槽位局部恢复：只在偏差槽位里试加、删、换桥的组合（OpenSpec recover-canonical-stroke-count）。
  const pathVerticesOf=path=>{const out=[];const re=/([MLQCZ])([^MLQCZ]*)/g;let m;while((m=re.exec(path))){const nums=(m[2].match(/-?\d+(?:\.\d+)?/g)||[]).map(Number),step=m[1]==='Q'?4:m[1]==='C'?6:2;if(m[1]==='Z')continue;for(let i=0;i+1<nums.length;i+=step)out.push(m[1]==='Q'?[nums[i+2],nums[i+3]]:m[1]==='C'?[nums[i+4],nums[i+5]]:[nums[i],nums[i+1]]);}return out.filter(p=>p.every(Number.isFinite));};
 let countSlots=null,outline_crossing=null;
+let shoulderSeam=null;
  // 只在深度重算（页面／drive 的显式 retry）里启用：默认路径的行为与既有回归保持不变。
  // 有可用参考中线时整字搜索已按参考进行，后面的对应／折中线阶段也都围着参考；局部恢复只在骨架引导的场合接手。
  if(!draft&&input.deep_recovery&&result.raw.length!==entry.count&&guide.length===entry.count&&searchGuide!=='reference'&&draft?.auto_recovery!==false){
@@ -1027,6 +1028,23 @@ let countSlots=null,outline_crossing=null;
    }
   }
  }
+ // 撇竖接缝证据不足（亻 槽位两笔不像撇竖，僎）：所有阶段之后在最终 glyph 上按槽位枚举接点对与错刀组合重提，只收两笔 medianShape 成立、
+ // 笔数不变、其余笔按引导线认领的结果；无解时把证据记进候选（OpenSpec recover-supported-ren-shoulder-seams）。
+ if(!draft&&shoulders.length&&glyph.strokes.length===entry.count&&glyph.medians.every(Boolean)){
+  const checks=shoulderChecks({raw:result.raw,order,medians:result.medians},bridges,shoulders);
+  for(const check of checks.filter(c=>c.kind==='亻'&&c.status==='insufficient')){
+   const glyphState={bridges,result:{raw:glyph.strokes,strokes:glyph.strokes,medians:glyph.medians,preserve_bridges},order:glyph.strokes.map((_,k)=>k),reversed:glyph.strokes.map((_,k)=>!!reversed[order[k]])};
+   const fix=recoverShoulderSeam(input,entry,glyphState,{kind:check.kind,slot:check.slot,strokes:check.strokes},guide);
+   shoulderSeam=fix.resolved?{slot:check.slot,strokes:check.strokes,attempts:fix.attempts,edits:fix.edits}:{slot:check.slot,strokes:check.strokes,reason:fix.reason,attempts:fix.attempts,candidate_cuts:fix.candidate_cuts,removable:fix.removable,failures:fix.failures};
+   if(fix.resolved){
+    const lines=fix.order.map(i=>fix.result.medians[i]&&(fix.reversed[i]?[...fix.result.medians[i]].reverse():fix.result.medians[i]));
+    glyph={char:input.char,strokes:fix.order.map(i=>fix.result.strokes[i]),medians:lines};
+    ({result,bridges,order,reversed}=fix);preserve_bridges=result.preserve_bridges;
+    if(guide.length===n)scores=order.map((j,slot)=>cloudCost(resample(guide[slot]),resample(result.medians[j])));
+    break;
+   }
+  }
+ }
  return {...input,...result,...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
   stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},
   ...(recovery&&draft?{recovery_from_draft:draft.updated_at||null}:{}),
@@ -1039,6 +1057,7 @@ let countSlots=null,outline_crossing=null;
   reasons:[...new Set(reasons)],review:'pending',status:reasons.length?'needs_review':'awaiting_geometry',method:recovery?(searchGuide==='reference'?'median_guided_bridge':'skeleton_guided_bridge'):draft?'saved_bridges':transfer?.strokes?'component_bridge_transfer':referenceMatch?'median_guided_correspondence':'native_vector',
   ...(pixel_patches.length?{pixel_patches}:{}),
   ...(countSlots?{count_slots:countSlots}:{}),
+ ...(shoulderSeam?{shoulder_seam:shoulderSeam}:{}),
  ...(outline_crossing?{outline_crossing:outline_crossing}:{}),
   ...(component_template||slotTemplates.length?{component_template,component_templates:[...slotTemplates,...(derived?.template.parts?.map(({char,component,slot,sourceSlot,sha256,kind})=>({char,component,slot,sourceSlot,sha256,kind}))??(derived?[component_template]:[])),...appliedComponents.map(({template})=>({
    char:template.char,component:template.component,sourceSlot:template.sourceSlot,slot:template.slot,sha256:template.sha256
