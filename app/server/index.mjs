@@ -15,6 +15,7 @@ import {createCandidates} from './candidates.mjs';
 import {createBridgeStore} from './bridge-store.mjs';
 import {measureCandidate, measurementDiff} from './measure.mjs';
 import {repairCompositeMissing} from '../lib/bridges/composite-repair.mjs';
+import {pullOutsideMedianPoints} from '../lib/bridges/median-outside.mjs';
 import {createTransferSample,sampleChars} from './transfer-sample.mjs';
 import {createStatusIndex} from './status-index.mjs';
 import {createQuickReview} from './quick-review.mjs';
@@ -327,8 +328,21 @@ const server = http.createServer(async (req, res) => {
           }
         }
       }
+      // 仍越界的中线采样点（OpenSpec repair-residual-outside-medians）：孤立越界点沿相邻采样点方向收到已填像素（判据与测量同口径），
+      // 其余点不动；修后用进程内测量复核（越界归零、缺失／溢出不变差），记 median_pull。连续越界（整段离开本笔）不拉，保留阻断交人。
+      if (flags.includes('median_points_outside') && candidate.glyph.medians.every(Boolean)) {
+        const pulled = pullOutsideMedianPoints(candidate.glyph.strokes, candidate.glyph.medians);
+        if (pulled.resolved) {
+          const next = {...candidate, glyph: {...candidate.glyph, medians: pulled.medians}, medians: candidate.medians.map((_, region) => {const slot = candidate.order.indexOf(region);return slot < 0 ? candidate.medians[region] : candidate.reversed[region] ? [...pulled.medians[slot]].reverse() : pulled.medians[slot];})};
+          const measured = measureCandidate(next);
+          if (measured && measured.strokes.every(s => s.median_points_outside === 0) && measured.missing_px <= body.metrics.missing_px && measured.overflow_px <= Math.max(3, body.metrics.overflow_px)) {
+            next.median_pull = pulled.pulled; next.revision = revisionFor(next);
+            Object.assign(candidate, next); body.metrics = measured; flags = cand.checked(measured, candidate);
+          }
+        }
+      }
       candidate.geometry = body.metrics;
-      if (url.pathname === '/api/measure' || candidate.composite_repair?.source === 'node') candidate.measurement_source = 'node'; else if (candidate.measurement_source === 'node' && !candidate.measurement_diff) delete candidate.measurement_source;
+      if (url.pathname === '/api/measure' || candidate.composite_repair?.source === 'node' || candidate.median_pull) candidate.measurement_source = 'node'; else if (candidate.measurement_source === 'node' && !candidate.measurement_diff) delete candidate.measurement_source;
       candidate.geometry_policy = {size: 1024, missing_max: 3, overflow_max: 3, scope: 'calibrated'};
       const gf = ['composite_difference', 'empty_strokes', 'fragmented_strokes', 'median_points_outside'];
       candidate.reasons = [...new Set([...candidate.reasons.filter(r => !gf.includes(r)), ...flags])];

@@ -8,4 +8,4 @@
 - [x] recover-supported-ren-shoulder-seams
 - [x] repair-disconnected-stroke-fragments
 - [x] repair-glyph-composite-differences
-- [ ] repair-residual-outside-medians
+- [x] repair-residual-outside-medians
