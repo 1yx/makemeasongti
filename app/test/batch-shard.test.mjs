@@ -10,7 +10,7 @@ import {test} from 'node:test';
 
 const root=new URL('../../',import.meta.url).pathname;
 const freePort=async()=>{const probe=net.createServer();await new Promise((ok,no)=>{probe.once('error',no);probe.listen(0,'127.0.0.1',ok);});const port=probe.address().port;await new Promise(ok=>probe.close(ok));return port;};
-const api=(port)=>async(route,body)=>{const r=await fetch(`http://127.0.0.1:${port}${route}`,body?{method:'POST',headers:{'Content-Type':'application/json',Origin:`http://127.0.0.1:${port}`},body:JSON.stringify(body)}:{});return {status:r.status,value:await r.json()};};
+const api=(port)=>async(route,body)=>{const r=await fetch(`http://127.0.0.1:${port}${route}`,body?{method:'POST',headers:{Connection:'close','Content-Type':'application/json',Origin:`http://127.0.0.1:${port}`},body:JSON.stringify(body)}:{headers:{Connection:'close'}});return {status:r.status,value:await r.json()};};
 // 分片：重复的 一、三，扩展区 𬣙（U+2C8D9），加 十 作对照。
 const SHARD=['一','三','一','三','𬣙','十'];
 const UNIQUE=['一','三','𬣙','十'];

@@ -13,19 +13,29 @@ const verticesOf = path => {const out = [];const re = /([MLQCZ])([^MLQCZ]*)/g;le
 
 export function repairFragmentedStrokes(input, candidate, metrics, {budget = 40} = {}) {
   const entry = {count: candidate.glyph.strokes.length, sequence: candidate.sequence};
-  const fragmented = metrics.strokes.filter(s => s.components_4 - s.small_components > 1).map(s => s.stroke - 1);
-  if (!fragmented.length || candidate.raw?.length !== entry.count) return null;
+  const fragmented = metrics.strokes.filter(s => s.components_4 - (s.small_components ?? 0) > 1).map(s => s.stroke - 1);
+  if (!candidate.glyph.medians.every(line=>line?.length) || !fragmented.length || candidate.raw?.length !== entry.count) return null;
   const original = rasterize([candidate.path], 1024);
   const cache = new Map();const polys = path => {if (!cache.has(path)) cache.set(path, polysOf(path)); return cache.get(path);};
-  const strokesOf = result => candidate.order.map(i => result.strokes[i]);
+
   const evaluate = (bridges, result) => {
-    const m = measure(strokesOf(result), original, result.medians.map((_, k) => candidate.reversed[candidate.order[k]] ? [...result.medians[candidate.order[k]]].reverse() : result.medians[candidate.order[k]]), 1024);
-    if (m.fragmented_strokes.length || m.empty_strokes.length || m.missing_px > 3 || m.overflow_px > 3) return null;
+    const order = candidate.order;
+    const reversed = [...candidate.reversed];
+    const distance = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1]);
+    const medians = order.map((region,k) => {
+      const traced = result.medians[region], old = candidate.glyph.medians[k];
+      const keep = distance(old[0],traced[0])+distance(old.at(-1),traced.at(-1));
+      const flip = distance(old[0],traced.at(-1))+distance(old.at(-1),traced[0]);
+      if (keep !== flip) reversed[region] = flip < keep;
+      return reversed[region] ? [...traced].reverse() : traced;
+    });
+    const glyph = {char:candidate.char, strokes:order.map(i=>result.strokes[i]), medians};
+    const m = measure(glyph.strokes, original, medians, 1024);
+    if (m.fragmented_strokes.length || m.empty_strokes.length || m.missing_px > 3 || m.overflow_px > 3 ||
+        m.strokes.some((s,k)=>s.median_points_outside > metrics.strokes[k].median_points_outside)) return null;
     // 其余笔按旧中线认领；分量之间的字内空白仍在：原分量之间原本为空的像素不得被填上（用原位图对比）。
     for (const k of entry.sequence.keys()) {const line = candidate.glyph.medians[k];if (!line) continue;const region = result.raw[candidate.order[k]];let hit = 0;for (const p of line) if (within(polys(region), p)) hit++;if (hit < line.length * 0.6) return null;}
-    const union = rasterize(strokesOf(result), 1024);let filledGap = 0;
-    for (let i = 0; i < union.length; i++) if (union[i] && !original[i]) filledGap++;
-    return filledGap <= 3 ? {bridges, result, metrics: m} : null;
+    return {bridges, result, glyph, order, reversed, metrics:m};
   };
   const tries = [];
   for (const k of fragmented) {
@@ -38,7 +48,7 @@ export function repairFragmentedStrokes(input, candidate, metrics, {budget = 40}
   const seen = new Set();let attempts = 0;
   for (const removal of tries) {
     if (attempts >= budget) break;
-    const remove = new Set(removal.map(key));if (!removal.some(b => remove.has(key(b)))) continue;
+    const remove = new Set(removal.map(key));
     const bridges = candidate.bridges.filter(b => !remove.has(key(b)));const sig = bridges.map(key).sort().join(';');if (seen.has(sig)) continue;seen.add(sig);attempts++;
     let result;try {result = extract({...input, preserve_bridges: candidate.preserve_bridges?.filter(b => bridges.some(c => key(c) === key(b)))}, bridges);} catch {continue;}
     if (result.raw.length !== entry.count || result.log.some(l => l.cls === 'error') || result.medians.some(m => !m)) continue;

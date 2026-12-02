@@ -4,6 +4,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import net from 'node:net';
+import {spawn} from 'node:child_process';
+import {extract} from '../lib/bridge-core.mjs';
+import {createContext} from '../server/context.mjs';
 import {generate} from '../lib/production-core.mjs';
 import {rasterize, measure} from '../../scripts/technical-validation/raster-node.mjs';
 import {repairFragmentedStrokes} from '../lib/bridges/fragment-repair.mjs';
@@ -47,4 +53,46 @@ test('负例：真实断开的笔仍被判碎片、删桥修不好；噪声岛�
   const mn = measure(noisy, rasterize([c.path], 1024), c.glyph.medians.map(x => x || []), 1024);
   assert.deepEqual(mn.fragmented_strokes, []);
   assert.equal(mn.strokes[0].small_components >= 1, true, '噪声岛计入 small_components');
+});
+
+test('𫄸 的历史切桥在生产检查入口恢复断笔，同一新版本等待页面复测', async () => {
+  const draft = JSON.parse(fs.readFileSync(root+'app/test/fixtures/fragment-2b138.json'));
+  const input = {...JSON.parse(fs.readFileSync(root+'data/font-inputs/2b138.json')), ...draft};
+  const split = extract(input,draft.bridges);
+  const glyph = {char:draft.char, strokes:draft.order.map(i=>split.strokes[i]),
+    medians:draft.order.map(i=>draft.reversed[i]?[...split.medians[i]].reverse():split.medians[i])};
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),'songti-real-fragment-'));
+  const probe=net.createServer();
+  await new Promise(r=>probe.listen(0,'127.0.0.1',r));
+  const port=probe.address().port;
+  await new Promise(r=>probe.close(r));
+  const base='http://127.0.0.1:'+port;
+  for(const folder of ['auto','reviews','reviewed','bridges']) fs.mkdirSync(path.join(dir,folder));
+  const child=spawn(process.execPath,['app/server/index.mjs'],{cwd:root,env:{...process.env,DATA_DIR:dir,PORT:String(port)}});
+  const call=async(route, body)=>{
+    const res=await fetch(base+'/api/'+route,{method:'POST',headers:{Origin:base,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const data=await res.json(); assert.equal(res.status,200,data.error); return data;
+  };
+  try {
+    await new Promise((resolve,reject)=>{child.stdout.once('data',resolve);child.once('error',reject);});
+    const current=await call('generate',{char:draft.char});
+    const c={...current,...input,...split,glyph,reasons:[],status:'awaiting_geometry'};
+    const ctx=createContext(root,dir);
+    c.revision=ctx.revisionFor(c);
+    const before=measureGlyph(c);
+    assert.deepEqual(before.fragmented_strokes,[7]);
+    for(const route of ['measure','check']) {
+      fs.writeFileSync(path.join(dir,'auto/2b138.json'),JSON.stringify(c));
+      const fixed=await call(route,{char:c.char,revision:c.revision,metrics:before});
+      assert.notEqual(fixed.revision,c.revision);
+      assert.deepEqual(fixed.fragment_repair.before.fragmented_strokes,[7]);
+      assert.deepEqual(fixed.geometry.fragmented_strokes,[]);
+      assert.ok(fixed.geometry.missing_px<=3 && fixed.geometry.overflow_px<=3);
+      assert.equal(fixed.glyph.strokes.length,17);
+      assert.equal(fixed.status,'awaiting_geometry');
+      const checked=await call('check',{char:c.char,revision:fixed.revision,metrics:measureGlyph(fixed)});
+      assert.equal(checked.revision,fixed.revision);
+      assert.equal(checked.measurement_source,'browser');
+    }
+  } finally {child.kill();fs.rmSync(dir,{recursive:true,force:true});}
 });

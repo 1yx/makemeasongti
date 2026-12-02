@@ -14,6 +14,7 @@ import {createContext} from './context.mjs';
 import {createCandidates} from './candidates.mjs';
 import {createBridgeStore} from './bridge-store.mjs';
 import {measureCandidate, measurementDiff} from './measure.mjs';
+import {repairFragmentedStrokes} from '../lib/bridges/fragment-repair.mjs';
 import {repairCompositeMissing} from '../lib/bridges/composite-repair.mjs';
 import {pullOutsideMedianPoints} from '../lib/bridges/median-outside.mjs';
 import {createTransferSample,sampleChars} from './transfer-sample.mjs';
@@ -315,23 +316,28 @@ const server = http.createServer(async (req, res) => {
       if (diff) candidate.measurement_diff = {...diff, at:new Date().toISOString()};
       else delete candidate.measurement_diff;
       const checkedRevision = candidate.revision;
-      // 成段缺失（≥20px，围出来没归属的面）的换桥修复（OpenSpec repair-glyph-composite-differences）：只在 composite_difference 且缺失成段时尝试，
-      // 修复器自带接受条件（缺失 ≤3、溢出 ≤3、无碎片／空笔、笔数不变、其余笔按旧中线认领）；修后用进程内测量复核并记 composite_repair。
-      const beforeMissing = body.metrics.missing_px;
-      if (flags.includes('composite_difference') && beforeMissing >= 20 && candidate.raw?.length === cand.entry(char).count) {
-        const fix = repairCompositeMissing(candidate, candidate, body.metrics);
-        if (fix?.metrics) {
-          const next = {...candidate, bridges: fix.bridges, raw: fix.result.raw, strokes: fix.result.strokes, medians: fix.result.medians, preserve_bridges: fix.result.preserve_bridges, pixel_patches: [],
-            order: fix.order, reversed: fix.reversed, glyph: fix.glyph};
-          delete next.median_endpoints;
-          const measured = measureCandidate(next);
-          if (measured && measured.missing_px <= 3 && measured.overflow_px <= 3 && !measured.fragmented_strokes.length && !measured.empty_strokes.length) {
-            next.composite_repair = {restored_curve: fix.restored_curve, removed: fix.removed, added: fix.added, attempts: fix.attempts, before: {missing_px: beforeMissing}, after: {missing_px: measured.missing_px, overflow_px: measured.overflow_px}, source: url.pathname === '/api/check' ? 'after_browser_check' : 'node'};
-            next.revision = revisionFor(next);
-            delete candidate.median_endpoints;
-            Object.assign(candidate, next);
-            body.metrics = measured; flags = cand.checked(measured, candidate);
-          }
+      // Both topology repairs return the ordered glyph and the metrics for that exact product.
+      if (candidate.raw?.length === cand.entry(char).count && candidate.method !== 'saved_bridges') {
+        let fix, record;
+        if (flags.includes('fragmented_strokes')) {
+          fix = repairFragmentedStrokes(candidate, candidate, body.metrics);
+          record = 'fragment_repair';
+        }
+        if (!fix?.metrics && flags.includes('composite_difference') && body.metrics.missing_px >= 20) {
+          fix = repairCompositeMissing(candidate, candidate, body.metrics);
+          record = 'composite_repair';
+        }
+        if (fix?.metrics && fix.metrics.missing_px <= 3 && fix.metrics.overflow_px <= 3) {
+          Object.assign(candidate, fix.result, {bridges:fix.bridges, order:fix.order, reversed:fix.reversed,
+            glyph:fix.glyph, pixel_patches:[]});
+          delete candidate.median_endpoints;
+          candidate[record] = {removed:fix.removed, added:fix.added, restored_curve:fix.restored_curve,
+            attempts:fix.attempts, before:{missing_px:body.metrics.missing_px, fragmented_strokes:body.metrics.fragmented_strokes},
+            after:{missing_px:fix.metrics.missing_px, overflow_px:fix.metrics.overflow_px},
+            source:nodeOnly ? 'node' : 'after_browser_check'};
+          candidate.revision = revisionFor(candidate);
+          body.metrics = {...fix.metrics, measurement_source:'node'};
+          flags = cand.checked(body.metrics,candidate);
         }
       }
       // 仍越界的中线采样点（OpenSpec repair-residual-outside-medians）：孤立越界点沿相邻采样点方向收到已填像素（判据与测量同口径），
