@@ -7,5 +7,5 @@
 - [x] in-process-raster-measurement
 - [x] recover-supported-ren-shoulder-seams
 - [x] repair-disconnected-stroke-fragments
-- [ ] repair-glyph-composite-differences
+- [x] repair-glyph-composite-differences
 - [ ] repair-residual-outside-medians

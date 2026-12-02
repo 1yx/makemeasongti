@@ -14,6 +14,7 @@ import {createContext} from './context.mjs';
 import {createCandidates} from './candidates.mjs';
 import {createBridgeStore} from './bridge-store.mjs';
 import {measureCandidate, measurementDiff} from './measure.mjs';
+import {repairCompositeMissing} from '../lib/bridges/composite-repair.mjs';
 import {createTransferSample,sampleChars} from './transfer-sample.mjs';
 import {createStatusIndex} from './status-index.mjs';
 import {createQuickReview} from './quick-review.mjs';
@@ -307,10 +308,27 @@ const server = http.createServer(async (req, res) => {
       const diff = url.pathname === '/api/check' ? measurementDiff(body.metrics, nodeMetrics) : null;
       if (diff) candidate.measurement_diff = {...diff, node: {missing_px: nodeMetrics.missing_px, overflow_px: nodeMetrics.overflow_px}, at: new Date().toISOString()};
       else delete candidate.measurement_diff;
-      const flags = cand.checked(body.metrics, candidate);
+      let flags = cand.checked(body.metrics, candidate);
+      // 成段缺失（≥20px，围出来没归属的面）的换桥修复（OpenSpec repair-glyph-composite-differences）：只在 composite_difference 且缺失成段时尝试，
+      // 修复器自带接受条件（缺失 ≤3、溢出 ≤3、无碎片／空笔、笔数不变、其余笔按旧中线认领）；修后用进程内测量复核并记 composite_repair。
+      const beforeMissing = body.metrics.missing_px;
+      if (flags.includes('composite_difference') && beforeMissing >= 20 && candidate.raw?.length === cand.entry(char).count) {
+        const fix = repairCompositeMissing(candidate, candidate, body.metrics);
+        if (fix.metrics) {
+          const next = {...candidate, bridges: fix.bridges, raw: fix.result.raw, strokes: fix.result.strokes, medians: fix.result.medians, preserve_bridges: fix.result.preserve_bridges, pixel_patches: [],
+            glyph: {char, strokes: candidate.order.map(i => fix.result.strokes[i]), medians: fix.result.medians.map((_, k) => candidate.reversed[candidate.order[k]] ? [...fix.result.medians[candidate.order[k]]].reverse() : fix.result.medians[candidate.order[k]])}};
+          delete next.median_endpoints;
+          const measured = measureCandidate(next);
+          if (measured && measured.missing_px <= 3 && measured.overflow_px <= 3 && !measured.fragmented_strokes.length && !measured.empty_strokes.length) {
+            next.composite_repair = {removed: fix.removed, added: fix.added, attempts: fix.attempts, before: {missing_px: beforeMissing}, after: {missing_px: measured.missing_px, overflow_px: measured.overflow_px}, source: url.pathname === '/api/check' ? 'after_browser_check' : 'node'};
+            next.revision = revisionFor(next);
+            Object.assign(candidate, next);
+            body.metrics = measured; flags = cand.checked(measured, candidate);
+          }
+        }
+      }
       candidate.geometry = body.metrics;
-      if (url.pathname === '/api/measure') candidate.measurement_source = 'node';
-      if (url.pathname === '/api/measure') candidate.measurement_source = 'node'; else if (candidate.measurement_source === 'node' && !candidate.measurement_diff) delete candidate.measurement_source;
+      if (url.pathname === '/api/measure' || candidate.composite_repair?.source === 'node') candidate.measurement_source = 'node'; else if (candidate.measurement_source === 'node' && !candidate.measurement_diff) delete candidate.measurement_source;
       candidate.geometry_policy = {size: 1024, missing_max: 3, overflow_max: 3, scope: 'calibrated'};
       const gf = ['composite_difference', 'empty_strokes', 'fragmented_strokes', 'median_points_outside'];
       candidate.reasons = [...new Set([...candidate.reasons.filter(r => !gf.includes(r)), ...flags])];

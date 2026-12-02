@@ -24,7 +24,7 @@ export function missingSegments(original, union) {
   return out.sort((a, b) => b.px - a.px);
 }
 
-export function repairCompositeMissing(input, candidate, metrics, {budget = 60} = {}) {
+export function repairCompositeMissing(input, candidate, metrics, {budget = 120} = {}) {
   if (candidate.raw?.length !== candidate.glyph.strokes.length || (metrics.missing_px ?? 0) < MIN_SEGMENT_PX) return null;
   const original = rasterize([candidate.path], 1024), cache = new Map();
   const polys = path => {if (!cache.has(path)) cache.set(path, polysOf(path)); return cache.get(path);};
@@ -37,15 +37,21 @@ export function repairCompositeMissing(input, candidate, metrics, {budget = 60} 
     for (const b of near) candidates.push([b]);
     for (let i = 0; i < near.length; i++) for (let j = i + 1; j < near.length; j++) candidates.push([near[i], near[j]]);
   }
-  // 补桥：删桥若把两笔并成一笔（桥同时隔着两笔与一个面），改为从原生端点里取两端落在面附近的桥补上（把面挂回所属笔），与删桥组合枚举。
+  // 换桥：围住面的那条桥往往同时隔着两笔（删了就并笔）。把它换成「原桥的一个端点 ↔ 面附近的原生端点（角点或非角点，60 单位内）」的新桥，
+  // 让面落到所属笔那一侧；也枚举单纯补桥与删桥＋补桥。
   const endpoints = endpointsFor(input).endpoints, existing = new Set(candidate.bridges.map(key));
   for (const seg of segments.slice(0, 2)) {
-    const [x0, y0, x1, y1] = seg.box, pad = 10;
-    const pts = endpoints.filter(e => e.corner && e.point[0] >= x0 - pad && e.point[0] <= x1 + pad && e.point[1] >= y0 - pad && e.point[1] <= y1 + pad);
+    const [x0, y0, x1, y1] = seg.box, pad = 60;
+    const nearPts = endpoints.filter(e => e.point[0] >= x0 - pad && e.point[0] <= x1 + pad && e.point[1] >= y0 - pad && e.point[1] <= y1 + pad).map(e => e.point);
+    const faceBridges = candidates.filter(c => Array.isArray(c) && c.length === 1).map(c => c[0]).filter(b => b.every(p => p[0] >= x0 - 10 && p[0] <= x1 + 10 && p[1] >= y0 - 10 && p[1] <= y1 + 10));
+    for (const b of faceBridges) for (const end of b) for (const q of nearPts) {
+      if (q === end || Math.hypot(q[0] - end[0], q[1] - end[1]) < 4) continue;
+      const nb = [end, q];if (existing.has(key(nb))) continue;
+      candidates.push({remove: b, add: nb});
+    }
     const adds = [];
-    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {const b = [pts[i].point, pts[j].point];if (existing.has(key(b))) continue;const L = Math.hypot(b[0][0] - b[1][0], b[0][1] - b[1][1]);if (L >= 4 && L <= 160) adds.push(b);}
-    for (const b of adds) candidates.push({add: b});
-    for (const b of adds.slice(0, 8)) for (const r of candidates.filter(c => Array.isArray(c) && c.length === 1).slice(0, 6)) candidates.push({add: b, remove: r[0]});
+    for (let i = 0; i < nearPts.length; i++) for (let j = i + 1; j < nearPts.length; j++) {const b = [nearPts[i], nearPts[j]];if (existing.has(key(b))) continue;const L = Math.hypot(b[0][0] - b[1][0], b[0][1] - b[1][1]);if (L >= 4 && L <= 160) adds.push(b);}
+    for (const b of adds.slice(0, 12)) candidates.push({add: b});
   }
   const seen = new Set();let attempts = 0, best = null;
   const evaluate = (bridges, result) => {
@@ -53,7 +59,9 @@ export function repairCompositeMissing(input, candidate, metrics, {budget = 60} 
     const lines = result.medians.map((_, k) => {const m = result.medians[candidate.order[k]];return candidate.reversed[candidate.order[k]] && m ? [...m].reverse() : m;});
     const m = measure(strokes, original, lines, 1024);
     if (m.fragmented_strokes.length || m.empty_strokes.length || m.overflow_px > 3 || m.missing_px >= metrics.missing_px) return null;
-    for (const k of candidate.sequence.keys()) {const line = candidate.glyph.medians[k];if (!line) continue;let hit = 0;for (const p of line) if (within(polys(result.raw[candidate.order[k]]), p)) hit++;if (hit < line.length * 0.6) return null;}
+    const claimed = new Map();
+    for (const k of candidate.sequence.keys()) {const line = candidate.glyph.medians[k];if (!line) continue;const hits = new Map();for (const p of line) for (const [ri, path] of result.raw.entries()) if (within(polys(path), p)) {hits.set(ri, (hits.get(ri) || 0) + 1);break;}const best = [...hits.entries()].sort((a, b) => b[1] - a[1])[0];// 面并回后所属笔的区域形状会变，旧中线允许有一段落在外：≥50% 且认领唯一即可（比接缝／交叉修复的 60% 略宽，因为这里本来就在改这一笔的边）。
+    if (!best || best[1] < line.length * 0.5 || claimed.has(best[0])) return null;claimed.set(best[0], k);}
     return m;
   };
   for (const combo of candidates) {
