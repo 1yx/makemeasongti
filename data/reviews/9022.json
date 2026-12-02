@@ -1,71 +1,11 @@
 {
   "char": "逢",
-  "revision": "877c735e58789e36a94f7e7fac94a42b10eba78b3b00038c2eafff0b7cf40641",
-  "glyph_sha256": "3edece04fb15bb4acef8d93e86fb3e4d812faa9a1f5ec5bc56c2ca3a5943e236",
+  "revision": "578c57f09e8f8bc2debdc8004e53ece365db9a990d26043b96fe688236677ac2",
+  "glyph_sha256": "317208603b16f7478f4e2c3a9b8ec074db16c57b0f141dcab54f71f9f6c1d6e8",
+  "product_sha256": "547d7b757728bb7ae107cc2b1f105f2b5b28aa2708b3b629f22e3001a30078cb",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:33:17.591Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横撇",
-        "verdict": "wrong",
-        "issue": "横撇槽位分到的是捺（与 3 对调）；3=捺槽位分到的是横撇（与 2 对调）"
-      },
-      {
-        "stroke": 3,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "平捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T21:16:03.749Z",
-    "revision": "ade022a45f936da1947087490918b653026ca2cd86f51bda36fe0590244522c8",
-    "glyph_sha256": "317208603b16f7478f4e2c3a9b8ec074db16c57b0f141dcab54f71f9f6c1d6e8",
-    "product_sha256": "6dc544a380bd47e350cc22861726c3268ee80ac34f78e24b8bfe8527d4fcf51a"
-  }
+  "updated_at": "2026-12-02T14:07:22.074Z"
 }

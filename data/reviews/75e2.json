@@ -1,74 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "机器错笔（③横被斜笔切开或撇尾穿角）：竖 区域带岔（单侧112超出半宽30@456,412，多出面积6395）；删原生切刀1条@429,430；中线分段 竖↓578；起 485,323 止 435,970"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "竖钩",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:37:53.168Z",
-    "revision": "a53ce50dade57744bb391a700a0331e581d2551add7f446ec443bb7b0f4c061f",
-    "glyph_sha256": "fab28d84ebcccd8be6adbbd1c1e7ced72a8e985fa60cb0180e62c8b7998481ee",
-    "product_sha256": "450ae4f2335232a56a2ac1064d7acd003b4b5834377ace89706e9ba059d076a6",
-    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
-  }
+  "char": "痢",
+  "revision": "257212ef049079b2d98e72de545ff2f59aa2c75942c6ef879637864dd7cca29d",
+  "glyph_sha256": "6b745ec99fcbbcc7b5f88b1baed321c03f031cd33cfab8e5f1e241991e660343",
+  "product_sha256": "7fcd058cedd9d2441d48f4e8189c6a4570a7711ffe82cdf1128f95d7f7354bab",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-02T14:46:59.439Z"
 }

@@ -1,83 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "平捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T14:19:19.670Z",
-    "revision": "05d04a8e79fafb6413a683623a9cc360efe49394a59c65053352a380f5124b2c",
-    "glyph_sha256": "5806a1a5c31ab71cc4fdadf28ccecfa54d59963a78db003709199f016a7ee16b",
-    "product_sha256": "176a90729d0bf5bfa8bf66883cf2900e02004929c08e8fa6d380f901b0ab71a9",
-    "note": "人撤回 n：辶平捺起笔衬线在左下角，∧形是正确的起笔；各笔沿用原判"
-  }
+  "char": "遮",
+  "revision": "4d6f673364340bde3e11264a7a4ad169a45f0a4625d876bf836cce5fb2d2e888",
+  "glyph_sha256": "5806a1a5c31ab71cc4fdadf28ccecfa54d59963a78db003709199f016a7ee16b",
+  "product_sha256": "ff1ade10a6e12b1d394fb4c43ef891918a87fabecb231fe8dcce08203a9bf59c",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-02T15:22:37.404Z"
 }

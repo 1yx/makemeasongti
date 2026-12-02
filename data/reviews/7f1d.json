@@ -1,78 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "平捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T14:19:19.668Z",
-    "revision": "4a63e4979968ef0a9030c285a19c66fc50d0d978029587b27a8882cc42a503b0",
-    "glyph_sha256": "e428ee585d4a4246b5b96e30269444ae7f9f242ff59115bb005c3cec4e3bb232",
-    "product_sha256": "c565244338935c16c1740a3b3dc685ebdf6fd5dc1933211cad55aaac1ea62310",
-    "note": "人撤回 n：辶平捺起笔衬线在左下角，∧形是正确的起笔；各笔沿用原判"
-  }
+  "char": "缝",
+  "revision": "b28fdd428d093470c17d254aba5b15d7101977e4bb0b5090330caaec9b0310d0",
+  "glyph_sha256": "4c25ecfadc1b6d45f9f062a3937378cdcc30c38ee7bee013703c9321e538eb17",
+  "product_sha256": "c119a7cded163b1ec983e13df228669fa5006555a598e5012fc86b75d5ab1ec3",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-02T15:11:29.098Z"
 }

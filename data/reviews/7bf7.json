@@ -1,93 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 15,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 16,
-        "name": "平捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T14:19:19.671Z",
-    "revision": "bae497cce98087769f953ce874c37f5d85f8e6a441682d770278948974f31f47",
-    "glyph_sha256": "dd2811f735f5dc9d6f694d2f6efd9cc6cb88a34367ae4d555ed30c91ae15cfdf",
-    "product_sha256": "2e0c7f1e1c2545b6cd2acf2d5d8afd1000f6f19440ae0371e8b80b0d49111128",
-    "note": "人撤回 n：辶平捺起笔衬线在左下角，∧形是正确的起笔；各笔沿用原判"
-  }
+  "char": "篷",
+  "revision": "840ca2eef56ae0c8834c5164b1a047cef497e9babb5fd5dc1dda3beb6e75b960",
+  "glyph_sha256": "dd2811f735f5dc9d6f694d2f6efd9cc6cb88a34367ae4d555ed30c91ae15cfdf",
+  "product_sha256": "6c19926a149efe2c8f48579f7a20f3e529a6b37dfd8b5079fb54ed9875c235a0",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-02T15:49:56.268Z"
 }

@@ -1,64 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "机器错笔（①原生切刀被后续步骤删除或改残）：竖 区域带岔（单侧110超出半宽30@366,211，多出面积4348）；删原生切刀1条@395,181；中线分段 竖↓757；起 341,152 止 338,970"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:37:53.154Z",
-    "revision": "843ee91d8524a5a4dbf76d8de1d3eeb6d611a24b361df224a56db0639305a7c7",
-    "glyph_sha256": "9133c716c97c089422183a40664dd3e6453455705a4a91a7bc82c727b30c23d8",
-    "product_sha256": "5646638310c4ee2d3bd7b59fba06e0ab30054e0390a7b83303973cd4475b9966",
-    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
-  }
+  "char": "耽",
+  "revision": "105eef5abca92c6cdd98996cd02f914b99538774946e024aca45ce42ce57e365",
+  "glyph_sha256": "6dc6b838030f0d9cd142e1e475cfe26c41694df26e5d7bffb2924f6d85965162",
+  "product_sha256": "28307e3958388a9f1e62acf84d172f69f8387137d8d6a433355205275651fd2d",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-02T13:58:45.094Z"
 }

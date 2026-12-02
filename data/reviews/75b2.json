@@ -1,73 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "unsure",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
-      },
-      {
-        "stroke": 5,
-        "name": "提",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
-      },
-      {
-        "stroke": 6,
-        "name": "横钩",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
-      },
-      {
-        "stroke": 7,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
-      },
-      {
-        "stroke": 9,
-        "name": "横撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
-      },
-      {
-        "stroke": 10,
-        "name": "捺",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓462 撇↙368｜7撇:竖↓339 撇↙326｜10捺:捺↘563 横→81"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:54:33.655Z",
-    "revision": "e3fda5a6aa453135e8231418abb9301df60c9668d349db06025e6d8eed8d7ce8",
-    "glyph_sha256": "256c213c6b54a7ff0ad55880f7a42b9f4ec1a1bcf7a9264b97e55b150df9d19d",
-    "product_sha256": "99a4fc575a57c2c5c32130b5e8ce9c406395a2b4affbe04631ed16b063403de8",
-    "note": "人工 n 后复核改判"
-  }
+  "char": "疲",
+  "revision": "d806537e2fecf99816a79d673a08c62a106207ea52225c8de05d15687718b707",
+  "glyph_sha256": "f599eaec3eadd05526f22f43c0479629b9a1e65f3ce45ebdd3591c2569af7eb6",
+  "product_sha256": "b70dab2c23604eccdeb14b9009ad01988bda96eba4563de7154fc1f211d0dfa1",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-02T14:07:43.861Z"
 }

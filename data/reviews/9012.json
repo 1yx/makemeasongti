@@ -1,64 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖折折钩",
-        "verdict": "wrong",
-        "issue": "机器错笔（①原生切刀被后续步骤删除或改残）：竖折折钩 区域带岔（单侧172超出半宽15@436,370，多出面积20422）；删原生切刀2条@878,352/379,395；中线分段 竖↓148 横→503 竖↓197 平撇↙42 钩↖105；起 417,340 止 739,706"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "平捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T14:19:19.662Z",
-    "revision": "bb9d2809aa733f4516d716f581c30d9547813cae176e4f59b43f8f38ad66fd29",
-    "glyph_sha256": "f01f795ae2d02a1d1cd1ce6c9f163d4d37d38c746f818ff1e36465aeca3f269a",
-    "product_sha256": "9b96bfcabae5da338d9128fc37216cbc7a819b5226fefbc5b22d4bd7b3341bd8",
-    "note": "人撤回 n：辶平捺起笔衬线在左下角，∧形是正确的起笔；各笔沿用原判"
-  }
+  "char": "递",
+  "revision": "a8cc0be8be780387d93e0e66a1eb9ad8895f9dfee3b82b9d0fb404efc9128468",
+  "glyph_sha256": "f01f795ae2d02a1d1cd1ce6c9f163d4d37d38c746f818ff1e36465aeca3f269a",
+  "product_sha256": "0c773456032b984ba95924bc0f8d4f16caadaa89cc924b904ca5b3bf7627c1cf",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-02T14:08:04.814Z"
 }

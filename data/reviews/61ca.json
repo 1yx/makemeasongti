@@ -1,87 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 15,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T02:52:32.629Z",
-    "revision": "696eed7398f410c08449fcc2c769662e0625c1f200ac67d1bdbae1a1ced82a5a",
-    "glyph_sha256": "d75d935933150da1430f20c8fe23dfdd47d5ad1ad21ecf5c7bc3a2e89cccfe91",
-    "product_sha256": "ccae9f314e0daddcb079551b274ba61a3e1da7a6d56e153d4435fb6a4a39936c"
-  }
+  "char": "懊",
+  "revision": "0d91b5a18c565f0fc773cd6b0f46f16e9fca92910fa8f85a5114d5d9be73a3a8",
+  "glyph_sha256": "d0d321b668ef72b77e1c11963b676eb47d193b3ea1a897aa56c264e72cb268b4",
+  "product_sha256": "097c4480ca21d16e5377f927214ab3d5a035f1cb0238238c52ff0a5d7a182522",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-02T15:42:53.555Z"
 }

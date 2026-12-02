@@ -1,74 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横钩",
-        "verdict": "wrong",
-        "issue": "机器错笔（机制待定）：横钩 钩缺失；中线分段 横→326；起 362,335 止 685,354"
-      },
-      {
-        "stroke": 8,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "撇",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:37:53.169Z",
-    "revision": "aef0c7c5dcfd9716fe51ff80e37fa15672537bf50be7d37bea0a5e3585c56e92",
-    "glyph_sha256": "6ddbb616326fc7dc44dc67bc887bc6c2d905813b7724aedf7f75c78bbc1cc17f",
-    "product_sha256": "bbc2f9f55011b79f32935515a2b168017edaf7a5b9fe9b75db13289c7460ff62",
-    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
-  }
+  "char": "渤",
+  "revision": "f5eccab29058ee0059b299da7ea30df53415162e7d3d92529e52825b8f1ef76c",
+  "glyph_sha256": "ccc6d91bb9e22e460401266d74ba276e7d32e7337daeb40426ac18f22d27c3a6",
+  "product_sha256": "350ac5b7d7567f73ee03ca585b03f5dcbbff8f05476a351d9ee44f039cbebb59",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-02T14:48:29.373Z"
 }

@@ -1,66 +1,11 @@
 {
   "char": "牵",
-  "revision": "bd1056fe7f48e90421822c5f9de8730b26cd861a562caf891affda53c69cee03",
-  "glyph_sha256": "0dc501a34e0cddf3f200b32a67c16199efb6b49665f7fedd8d638f46ffb3a8b3",
+  "revision": "a5fe1e68d285899adbacd57767961301b862680978f2bf03cbc2eaadfb9f1302",
+  "glyph_sha256": "7e0d9606dcbbd37dc5889ef8072ed5391a4123c7c77c35bc4d6a6fb0a00b1c03",
+  "product_sha256": "aa74bea5b5b3eeff639933ed949778f96ba19ba7a3c3c064e56a1f1f91302fcd",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:19:00.168Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横只剩右半；2=撇带进了横的左半，成 ⊀ 形"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:46:42.871Z",
-    "revision": "e36d60e5169a148bfa368cb61ecbbde238f7a451313f51b32602f563f378317d",
-    "glyph_sha256": "44db00a500e036d23ed7aaa0b7dcc89ad6cd00e0c733cbf9b4f6f70f714433c9",
-    "product_sha256": "482186124426fb9b111c614d19ccbe229d415ccb7e056eed2a41dec79d3d9f7d"
-  }
+  "updated_at": "2026-12-02T13:48:29.278Z"
 }
