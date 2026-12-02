@@ -4,8 +4,8 @@
 - [x] separate-human-rejection-feedback
 - [x] recover-canonical-stroke-count
 - [x] repair-crossing-stroke-ownership
+- [ ] in-process-raster-measurement
 - [ ] recover-supported-ren-shoulder-seams
 - [ ] repair-disconnected-stroke-fragments
 - [ ] repair-glyph-composite-differences
 - [ ] repair-residual-outside-medians
-- [ ] in-process-raster-measurement
