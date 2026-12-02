@@ -36,7 +36,7 @@
         "stroke": 7,
         "name": "横折钩",
         "verdict": "wrong",
-        "issue": "横折钩槽位分到的是内口的横折；9=横折槽位分到的是内口的底横；10=横槽位分到的是外框的横折钩（7/9/10 错位）"
+        "issue": "横折钩 7 实为口内「顶横+右竖」（橫 572→737 仅 165px，竖 240px），冂的横折钩不在此"
       },
       {
         "stroke": 8,
@@ -46,18 +46,21 @@
       {
         "stroke": 9,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横折 9 只有一横（572,731→697,731）无折，实为口的底横"
       },
       {
         "stroke": 10,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横 10 带折：中线 413,389→863,381→903,873→852,930→733,898，是冂的横折钩——7/9/10 三笔轮换错位"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T21:16:03.743Z",
+    "model": "glm-5.4 (agent reread after human n)",
+    "at": "2026-12-02T06:00:47.584Z",
     "revision": "33a43b0863f15d779906016655416800946aa10cca22aa20bd1c06df0e68b80b",
     "glyph_sha256": "43113da69cf05339f8d9d68333d74ee3b05d5cada2b9e18fdac364d3f144c533",
-    "product_sha256": "8868db73cb9a15343d6c42856e2338708a3372934fb3829655ca96a5c4d9e678"
+    "product_sha256": "8868db73cb9a15343d6c42856e2338708a3372934fb3829655ca96a5c4d9e678",
+    "note": "人 y 与 AI fail 不符：复核机器 ✗ 9、10 成立，7/9/10 轮换错位"
   }
 }

@@ -1,88 +1,103 @@
 {
   "ai_prescreen": {
-    "verdict": "pass",
+    "verdict": "unsure",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人撤回 ∧ 的 n；此字人有 pass→fail 改判记录，∧之外可能另有问题，待复看"
       },
       {
         "stroke": 2,
         "name": "横折提",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人撤回 ∧ 的 n；此字人有 pass→fail 改判记录，∧之外可能另有问题，待复看"
       },
       {
         "stroke": 3,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人撤回 ∧ 的 n；此字人有 pass→fail 改判记录，∧之外可能另有问题，待复看"
       },
       {
         "stroke": 4,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人撤回 ∧ 的 n；此字人有 pass→fail 改判记录，∧之外可能另有问题，待复看"
       },
       {
         "stroke": 5,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人撤回 ∧ 的 n；此字人有 pass→fail 改判记录，∧之外可能另有问题，待复看"
       },
       {
         "stroke": 6,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人撤回 ∧ 的 n；此字人有 pass→fail 改判记录，∧之外可能另有问题，待复看"
       },
       {
         "stroke": 7,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人撤回 ∧ 的 n；此字人有 pass→fail 改判记录，∧之外可能另有问题，待复看"
       },
       {
         "stroke": 8,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人撤回 ∧ 的 n；此字人有 pass→fail 改判记录，∧之外可能另有问题，待复看"
       },
       {
         "stroke": 9,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人撤回 ∧ 的 n；此字人有 pass→fail 改判记录，∧之外可能另有问题，待复看"
       },
       {
         "stroke": 10,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人撤回 ∧ 的 n；此字人有 pass→fail 改判记录，∧之外可能另有问题，待复看"
       },
       {
         "stroke": 11,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人撤回 ∧ 的 n；此字人有 pass→fail 改判记录，∧之外可能另有问题，待复看"
       },
       {
         "stroke": 12,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人撤回 ∧ 的 n；此字人有 pass→fail 改判记录，∧之外可能另有问题，待复看"
       },
       {
         "stroke": 13,
         "name": "点",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人撤回 ∧ 的 n；此字人有 pass→fail 改判记录，∧之外可能另有问题，待复看"
       },
       {
         "stroke": 14,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人撤回 ∧ 的 n；此字人有 pass→fail 改判记录，∧之外可能另有问题，待复看"
       },
       {
         "stroke": 15,
         "name": "平捺",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "人撤回 ∧ 的 n；此字人有 pass→fail 改判记录，∧之外可能另有问题，待复看"
       }
     ],
     "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T14:19:19.671Z",
+    "at": "2026-12-02T06:01:01.456Z",
     "revision": "84e657f6260cbfd68d4bd9ce7446eeda484390a42572d036bd7f39a192b41506",
     "glyph_sha256": "6f5b69d51b3abfc3c1b398a5359917f5dc1b976380c2991a0397288891799972",
     "product_sha256": "d0dac7e113c4c39f75d9639672549fa90282c6925aa890148827dc0ec17eb805",
-    "note": "人撤回 n：辶平捺起笔衬线在左下角，∧形是正确的起笔；各笔沿用原判"
+    "note": "人撤回辶∧的 n，但此字人有 pass→fail 的改判记录（05:27/05:50），∧之外可能另有问题，待复看"
   }
 }
