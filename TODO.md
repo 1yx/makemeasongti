@@ -6,6 +6,6 @@
 - [x] repair-crossing-stroke-ownership
 - [x] in-process-raster-measurement
 - [x] recover-supported-ren-shoulder-seams
-- [ ] repair-disconnected-stroke-fragments
+- [x] repair-disconnected-stroke-fragments
 - [ ] repair-glyph-composite-differences
 - [ ] repair-residual-outside-medians
