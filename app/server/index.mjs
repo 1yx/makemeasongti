@@ -13,6 +13,7 @@ import {validateManual} from '../lib/manual-core.mjs';
 import {createContext} from './context.mjs';
 import {createCandidates} from './candidates.mjs';
 import {createBridgeStore} from './bridge-store.mjs';
+import {measureCandidate, measurementDiff} from './measure.mjs';
 import {createTransferSample,sampleChars} from './transfer-sample.mjs';
 import {createStatusIndex} from './status-index.mjs';
 import {createQuickReview} from './quick-review.mjs';
@@ -292,10 +293,24 @@ const server = http.createServer(async (req, res) => {
       index.updateStatusIndex(char);
       send(res, next); return;
     }
-    if (url.pathname === '/api/check') {
+    // 进程内测量：不靠浏览器，按页面口径自测并走与 /api/check 相同的落盘流程（OpenSpec in-process-raster-measurement）。
+    if (url.pathname === '/api/measure') {
       if (candidate.status === 'failed') throw Error('请先完成生成');
+      const metrics = measureCandidate(candidate);
+      if (!metrics) throw Error('当前候选无法测量');
+      body.metrics = metrics;
+    }
+    if (url.pathname === '/api/check' || url.pathname === '/api/measure') {
+      if (candidate.status === 'failed') throw Error('请先完成生成');
+      // 页面指标是权威；顺便记一份进程内指标的差别（差 >3 px 或判定不同），供标定与回退判断。
+      const nodeMetrics = measureCandidate(candidate);
+      const diff = url.pathname === '/api/check' ? measurementDiff(body.metrics, nodeMetrics) : null;
+      if (diff) candidate.measurement_diff = {...diff, node: {missing_px: nodeMetrics.missing_px, overflow_px: nodeMetrics.overflow_px}, at: new Date().toISOString()};
+      else delete candidate.measurement_diff;
       const flags = cand.checked(body.metrics, candidate);
       candidate.geometry = body.metrics;
+      if (url.pathname === '/api/measure') candidate.measurement_source = 'node';
+      if (url.pathname === '/api/measure') candidate.measurement_source = 'node'; else if (candidate.measurement_source === 'node' && !candidate.measurement_diff) delete candidate.measurement_source;
       candidate.geometry_policy = {size: 1024, missing_max: 3, overflow_max: 3, scope: 'calibrated'};
       const gf = ['composite_difference', 'empty_strokes', 'fragmented_strokes', 'median_points_outside'];
       candidate.reasons = [...new Set([...candidate.reasons.filter(r => !gf.includes(r)), ...flags])];

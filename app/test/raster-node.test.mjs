@@ -34,14 +34,12 @@ test('标定：进程内栅格器对冻结对照集的位图差异与指标差�
   }
   console.log('original 位图差异合计', rows.reduce((a, r) => a + r.dOriginal, 0), '／', rows.length * 1024 * 1024, '；其中边像素', rows.reduce((a, r) => a + r.edgeOnly, 0));
   assert.ok(rows.every(r => r.ms < 2000), '每字测量应在 2 秒内');
-  // 判定必须一致；missing／overflow 的差目前 17/18 字 ≤3，馉 为 4（残余，见 SCRIPT-ISSUES），这里先按 ≤4 断言并点名残余。
+  // 判定必须一致；missing／overflow 差 ≤3（标定过的覆盖规则：8 条子扫描线、子扫描线上像素中心落在区间内才计、过半记 1）。
   for (const r of rows) {
     assert.equal(r.node.fragmented_strokes.join(), r.ref.fragmented_strokes.join(), `${r.char} 碎片判定`);
     assert.equal(r.node.empty_strokes.join(), r.ref.empty_strokes.join(), `${r.char} 空笔判定`);
     assert.equal(r.node.strokes.reduce((a, s) => a + s.median_points_outside, 0), r.ref.strokes.reduce((a, s) => a + s.median_points_outside, 0), `${r.char} 越界判定`);
     const dm = Math.abs(r.node.missing_px - r.ref.missing_px), dO = Math.abs(r.node.overflow_px - r.ref.overflow_px);
-    // 残余（待 2.2 收口）：馉 差 4、琟 差 22（细笔画处的曲线／抗锯齿差异）；其余 16 字 ≤3。
-    const residual = {馉: 4, 琟: 22}[r.char] ?? 3;
-    assert.ok(dm <= residual && dO <= residual, `${r.char} missing／overflow 差 ${dm}／${dO}（允许 ${residual}）`);
+    assert.ok(dm <= 3 && dO <= 3, `${r.char} missing／overflow 差 ${dm}／${dO}`);
   }
 });

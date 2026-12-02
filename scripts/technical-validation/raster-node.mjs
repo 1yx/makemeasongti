@@ -2,7 +2,7 @@
 // 规则照页面：坐标变换 x·size/1024、(900−y)·size/1024；路径 even-odd 填充；canvas 抗锯齿后 alpha≥128 记 1——这里用每像素 4×4 超采样
 // （16 个采样点落进区域 ≥8 个即记 1）逼近；逐笔 4 邻连通分量，面积 <20px（按 1024 栅格计）为噪声岛不计碎片；中线采样点按同一变换取像素判越界。
 // 曲线（Q／C）按 12 段折线逼近。与浏览器的残余差异由 app/test/raster-node.test.mjs 对冻结对照集逐字标定。
-const SUB = 4, SUB2 = SUB * SUB, THRESH = SUB2 / 2;
+const SUB = 8, SUB2 = SUB * SUB, THRESH = SUB2 / 2;
 
 // 绝对／相对命令都收；输出折线段 [x0,y0,x1,y1]（字形坐标）。
 export function pathToSegments(path) {
@@ -48,7 +48,10 @@ function rasterizeEvenOdd(path, size) {
     if (a[1] !== b[1]) edges.push(a[1] < b[1] ? [a[0], a[1], b[0], b[1]] : [b[0], b[1], a[0], a[1]]);
   }
   const xs = [];
-  for (let row = 0; row < size; row++) for (let k = 0; k < SUB; k++) {
+  // 只扫边覆盖到的像素行：路径包围盒之外没有交点。
+  let rowLo = 0, rowHi = size;
+  if (edges.length) {let y0 = Infinity, y1 = -Infinity; for (const e of edges) {if (e[1] < y0) y0 = e[1]; if (e[3] > y1) y1 = e[3];} rowLo = Math.max(0, Math.floor(y0)); rowHi = Math.min(size, Math.ceil(y1));}
+  for (let row = rowLo; row < rowHi; row++) for (let k = 0; k < SUB; k++) {
     const y = row + (k + 0.5) / SUB; xs.length = 0;
     for (const [x0, y0, x1, y1] of edges) if (y >= y0 && y < y1) xs.push(x0 + (y - y0) * (x1 - x0) / (y1 - y0));
     if (xs.length < 2) continue;
@@ -56,8 +59,15 @@ function rasterizeEvenOdd(path, size) {
     for (let m = 0; m + 1 < xs.length; m += 2) {
       let xa = xs[m], xb = xs[m + 1]; if (xb <= 0 || xa >= size) continue;
       // 与 Skia 路径填充的抗锯齿同口径：纵向 SUB 条子扫描线，横向按区间与像素的精确重叠长度计覆盖；覆盖 ≥ 0.5 记 1（alpha ≥128）。
-      const pa = Math.max(0, Math.floor(xa)), pb = Math.min(size - 1, Math.floor(xb));
-      for (let px = pa; px <= pb; px++) {const c = Math.max(0, Math.min(px + 1, xb) - Math.max(px, xa)); if (c > 0) cover[row * size + px] += Math.round(c * SUB);}
+      const mode = process.env.RASTER_MODE || 'center';
+      if (mode === 'grid') {
+        // 纯 SUB×SUB 网格采样（每像素 16 或 64 个采样点计数）
+        const pa = Math.max(0, Math.floor(xa - 0.5)), pb = Math.min(size - 1, Math.floor(xb - 0.5));
+        for (let px = pa; px <= pb; px++) {let c = 0; for (let q = 0; q < SUB; q++) {const x = px + (q + 0.5) / SUB; if (x >= xa && x < xb) c++;} if (c) cover[row * size + px] += c;}
+      } else {
+        const pa = Math.max(0, Math.floor(xa)), pb = Math.min(size - 1, Math.floor(xb));
+        for (let px = pa; px <= pb; px++) {const c = Math.max(0, Math.min(px + 1, xb) - Math.max(px, xa)); if (c > 0) cover[row * size + px] += mode === 'center' ? (Math.max(0, Math.min(px + 1, xb) - Math.max(px, xa)) >= 0.5 ? SUB : 0) : Math.round(c * SUB);}
+      }
     }
   }
   for (let i = 0; i < mask.length; i++) if (cover[i] >= THRESH) mask[i] = 1;
