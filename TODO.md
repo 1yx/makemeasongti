@@ -8,3 +8,4 @@
 - [ ] repair-disconnected-stroke-fragments
 - [ ] repair-glyph-composite-differences
 - [ ] repair-residual-outside-medians
+- [ ] in-process-raster-measurement
