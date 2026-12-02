@@ -121,6 +121,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     const medians = cand.glyph.medians.map(m => m || []);
     const metrics = measure(cand.glyph.strokes, original, medians, 1024);
     let checked = await api<Candidate>('/api/check', {char: cand.char, revision: cand.revision, metrics});
+    if (checked.revision !== cand.revision) return checkCandidate(checked, retry);
     const boundary=transferBoundary(cand,original,metrics);
     // 自动修正走 automaticRepairBody：两入口（页面、smooth-boundary.mjs）同一套语义，不写草稿、绑定基准候选与来源指纹。
     if(boundary)return api<Candidate>('/api/repair',automaticRepairBody(cand,{metrics:boundary.metrics,patches:boundary.patches,medians:boundary.medians}));

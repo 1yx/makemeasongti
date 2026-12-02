@@ -39,6 +39,9 @@ test('标定：进程内栅格器对冻结对照集的位图差异与指标差�
     assert.equal(r.node.fragmented_strokes.join(), r.ref.fragmented_strokes.join(), `${r.char} 碎片判定`);
     assert.equal(r.node.empty_strokes.join(), r.ref.empty_strokes.join(), `${r.char} 空笔判定`);
     assert.equal(r.node.strokes.reduce((a, s) => a + s.median_points_outside, 0), r.ref.strokes.reduce((a, s) => a + s.median_points_outside, 0), `${r.char} 越界判定`);
+    for (const limit of [8000,12500]) {
+      assert.equal(r.node.median_uncovered_px>limit,r.ref.median_uncovered_px>limit,r.char+' 中线覆盖门禁');
+    }
     const dm = Math.abs(r.node.missing_px - r.ref.missing_px), dO = Math.abs(r.node.overflow_px - r.ref.overflow_px);
     assert.ok(dm <= 3 && dO <= 3, `${r.char} missing／overflow 差 ${dm}／${dO}`);
   }

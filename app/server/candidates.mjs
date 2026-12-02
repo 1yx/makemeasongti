@@ -236,6 +236,11 @@ export function createCandidates(ctx, {generate, canApprove}) {
   }
   function applyReviewGate(c) {
     if(!c.geometry)return;
+    if (c.measurement_source === 'node' || c.geometry.measurement_source === 'node') {
+      delete c.automatic_review;
+      c.status = 'awaiting_geometry';
+      return;
+    }
     validateCoverage(c.geometry);
     let atoms=null;
     try{atoms=skeleton(c.char,catalog.models);}catch{}

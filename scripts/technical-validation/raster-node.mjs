@@ -40,12 +40,12 @@ export function rasterize(paths, size) {
   return rasterizeEvenOdd(list[0], size);
 }
 
-function rasterizeEvenOdd(path, size) {
+function rasterizeEvenOdd(path, size, nonzero = false) {
   const scale = size / 1024, mask = new Uint8Array(size * size), cover = new Uint8Array(size * size);
   const edges = [];
   for (const [x0, y0, x1, y1] of pathToSegments(path)) {
     const a = [x0 * scale, (900 - y0) * scale], b = [x1 * scale, (900 - y1) * scale];
-    if (a[1] !== b[1]) edges.push(a[1] < b[1] ? [a[0], a[1], b[0], b[1]] : [b[0], b[1], a[0], a[1]]);
+    if (a[1] !== b[1]) edges.push(a[1] < b[1] ? [a[0], a[1], b[0], b[1], 1] : [b[0], b[1], a[0], a[1], -1]);
   }
   const xs = [];
   // 只扫边覆盖到的像素行：路径包围盒之外没有交点。
@@ -53,9 +53,21 @@ function rasterizeEvenOdd(path, size) {
   if (edges.length) {let y0 = Infinity, y1 = -Infinity; for (const e of edges) {if (e[1] < y0) y0 = e[1]; if (e[3] > y1) y1 = e[3];} rowLo = Math.max(0, Math.floor(y0)); rowHi = Math.min(size, Math.ceil(y1));}
   for (let row = rowLo; row < rowHi; row++) for (let k = 0; k < SUB; k++) {
     const y = row + (k + 0.5) / SUB; xs.length = 0;
-    for (const [x0, y0, x1, y1] of edges) if (y >= y0 && y < y1) xs.push(x0 + (y - y0) * (x1 - x0) / (y1 - y0));
+    for (const [x0, y0, x1, y1, winding] of edges) if (y >= y0 && y < y1) {
+      const x = x0 + (y - y0) * (x1 - x0) / (y1 - y0);
+      xs.push(nonzero ? {x, winding} : x);
+    }
     if (xs.length < 2) continue;
-    xs.sort((a, b) => a - b);
+    if (nonzero) {
+      xs.sort((a,b) => a.x-b.x);
+      let count = 0, winding = 0;
+      for (const edge of xs) {
+        const next = winding + edge.winding;
+        if (!winding || !next) xs[count++] = edge.x;
+        winding = next;
+      }
+      xs.length = count;
+    } else xs.sort((a, b) => a - b);
     for (let m = 0; m + 1 < xs.length; m += 2) {
       let xa = xs[m], xb = xs[m + 1]; if (xb <= 0 || xa >= size) continue;
       // 与 Skia 路径填充的抗锯齿同口径：纵向 SUB 条子扫描线，横向按区间与像素的精确重叠长度计覆盖；覆盖 ≥ 0.5 记 1（alpha ≥128）。
@@ -76,20 +88,44 @@ function rasterizeEvenOdd(path, size) {
 
 // 中线按 80 单位宽（butt 端、miter 接）描边：折线两侧各偏移 40 围成多边形后 even-odd 填充（与页面 lineWidth=80 的描边口径近似）。
 export function uncoveredByMedians(original, medians, size) {
-  const polys = [];
-  for (const line of medians) {
-    if (!line || line.length < 2) continue;
-    const left = [], right = [];
-    for (let i = 0; i < line.length; i++) {
-      const [x, y] = line[i];
-      const [ax, ay] = line[Math.max(0, i - 1)], [bx, by] = line[Math.min(line.length - 1, i + 1)];
-      let dx = bx - ax, dy = by - ay; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
-      left.push([x - dy * 40, y + dx * 40]); right.push([x + dy * 40, y - dx * 40]);
-    }
-    polys.push('M ' + [...left, ...right.reverse()].map(p => p.join(' ')).join(' L ') + ' Z');
+  const paths = [];
+  const radius = 40;
+  function addPolygon(points) {
+    const area = points.reduce((sum,[x,y],i) => {
+      const [a,b] = points[(i+1)%points.length];
+      return sum+x*b-y*a;
+    },0);
+    if (!area) return;
+    if (area < 0) points.reverse();
+    paths.push('M '+points.map(p=>p.join(' ')).join(' L ')+' Z');
   }
-  if (!polys.length) return original.reduce((a, b) => a + b, 0);
-  const stroked = rasterize(polys, size);
+  for (const line of medians) {
+    let previous = null;
+    for (let i=1; i<(line?.length ?? 0); i++) {
+      const [x,y] = line[i-1], [a,b] = line[i];
+      const length = Math.hypot(a-x,b-y);
+      if (!length) continue;
+      const ux=(a-x)/length, uy=(b-y)/length;
+      const nx=-uy*radius, ny=ux*radius;
+      addPolygon([[x+nx,y+ny],[x-nx,y-ny],[a-nx,b-ny],[a+nx,b+ny]]);
+      if (previous) {
+        const cross=previous.ux*uy-previous.uy*ux;
+        const side=cross>0 ? -1 : 1;
+        const start=[x+side*previous.nx,y+side*previous.ny], end=[x+side*nx,y+side*ny];
+        const join=[[x,y],start];
+        const denom=1+previous.ux*ux+previous.uy*uy;
+        if (denom>0) {
+          const dx=side*(previous.nx+nx)/denom, dy=side*(previous.ny+ny)/denom;
+          if (Math.hypot(dx,dy)<=10*radius) join.push([x+dx,y+dy]); // Canvas default miterLimit.
+        }
+        join.push(end);
+        addPolygon(join);
+      }
+      previous={ux,uy,nx,ny};
+    }
+  }
+  if (!paths.length) return original.reduce((a,b)=>a+b,0);
+  const stroked = rasterizeEvenOdd(paths.join(' '),size,true);
   let uncovered = 0; for (let i = 0; i < original.length; i++) if (original[i] && !stroked[i]) uncovered++;
   return uncovered;
 }

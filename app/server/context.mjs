@@ -30,7 +30,7 @@ export function createContext(root, dir) {
   const algorithmHash = hash([
     path.join(root, 'app/lib/production-core.mjs'), path.join(root, 'app/lib/review-policy.mjs'),
     path.join(root, 'app/lib/bridge-core.mjs'), ...bridgeModules,
-    path.join(root, 'scripts/technical-validation/geometry.js'),
+    path.join(root, 'scripts/technical-validation/geometry.js'), path.join(root, 'scripts/technical-validation/raster-node.mjs'),
     path.join(root, 'scripts/technical-validation/pixel-patches.mjs'),
     path.join(root, 'scripts/production/prepare.mjs'), path.join(root, 'app/lib/repertoire.mjs'),
     path.join(root, 'app/lib/font-extract.mjs'),

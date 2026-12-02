@@ -5,6 +5,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import net from 'node:net';
+import http from 'node:http';
+import {measurementDiff} from '../server/measure.mjs';
 import {spawn, execFileSync} from 'node:child_process';
 import {test} from 'node:test';
 
@@ -30,6 +32,11 @@ test('服务端：/api/measure 自测落盘且与冻结的浏览器指标一致�
     assert.ok(Math.abs(measured.value.geometry.missing_px - frozen.metrics.missing_px) <= 3 && Math.abs(measured.value.geometry.overflow_px - frozen.metrics.overflow_px) <= 3, `十 进程内 ${measured.value.geometry.missing_px}/${measured.value.geometry.overflow_px} vs 浏览器 ${frozen.metrics.missing_px}/${frozen.metrics.overflow_px}`);
     assert.deepEqual([measured.value.geometry.fragmented_strokes, measured.value.geometry.empty_strokes], [frozen.metrics.fragmented_strokes, frozen.metrics.empty_strokes]);
     assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'auto/5341.json'), 'utf8')).measurement_source, 'node', '落盘候选记 measurement_source');
+    assert.equal(measured.value.status, 'awaiting_geometry');
+    assert.ok(!fs.existsSync(path.join(dir,'reviewed/十.json')));
+    const regenerated = (await call('/api/generate', {char:'十'})).value;
+    assert.equal(regenerated.status,'awaiting_geometry');
+    assert.ok(!fs.existsSync(path.join(dir,'reviewed/十.json')));
     // ② /api/check：页面指标为准；页面与进程内差 ≤3 时不记差别，差 >3 时记 measurement_diff 且几何仍取页面值。
     const agree = await call('/api/check', {char: '十', revision: measured.value.revision, metrics: frozen.metrics});
     assert.equal(agree.status, 200, JSON.stringify(agree.value).slice(0, 200));
@@ -38,9 +45,36 @@ test('服务端：/api/measure 自测落盘且与冻结的浏览器指标一致�
     const diverged = await call('/api/check', {char: '十', revision: agree.value.revision, metrics: wrong});
     assert.equal(diverged.value.geometry.missing_px, wrong.missing_px, '以页面为准');
     assert.ok(diverged.value.measurement_diff && diverged.value.measurement_diff.missing_px < -3, JSON.stringify(diverged.value.measurement_diff));
+    const preserved = (await call('/api/measure',{char:'十',revision:agree.value.revision})).value;
+    assert.deepEqual(preserved.geometry,diverged.value.geometry);
+    assert.deepEqual(preserved.measurement_diff,diverged.value.measurement_diff);
+    assert.ok(preserved.reasons.includes('composite_difference'));
     // ③ drive-node：无浏览器，炘 郓 馉 生成→量→升级→再量，结果带 measurement_source=node。
     const out = execFileSync(process.execPath, ['scripts/production/drive-node.mjs', '炘郓馉', '--port', String(port)], {cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']}).trim().split('\n').map(JSON.parse);
     assert.deepEqual(out.map(r => r.char), ['炘', '郓', '馉']);
     for (const r of out) {assert.ok(!r.error, r.error); assert.equal(r.measurement_source, 'node'); assert.ok(r.steps.length >= 1 && r.steps.every(s => typeof s.missing === 'number')); assert.ok(r.ms < 60000);}
   } finally {child.kill(); fs.rmSync(dir, {recursive: true, force: true});}
+});
+
+test('容差内的几何门禁翻转仍记分歧',()=>{
+  const metrics={missing_px:3,overflow_px:1,strokes:[],fragmented_strokes:[],empty_strokes:[]};
+  assert.equal(measurementDiff(metrics,{...metrics,missing_px:4}).same_judgement,false);
+  assert.equal(measurementDiff(metrics,{...metrics,overflow_px:4}).same_judgement,false);
+});
+
+test('无升级时驱动只请求一次生成',async()=>{
+  let generated=0;
+  const candidate={char:'十',revision:'fixture',status:'awaiting_geometry',glyph:{strokes:['a','b']},
+    geometry:{missing_px:0,overflow_px:0},reasons:[]};
+  const server=http.createServer((req,res)=>{
+    if(req.url==='/api/generate') generated++;
+    res.end(JSON.stringify(req.url.startsWith('/api/character')?{}:candidate));
+  });
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  try {
+    const child=spawn(process.execPath,['scripts/production/drive-node.mjs','十','--port',String(server.address().port)],{cwd:root});
+    const code=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('close',resolve);});
+    assert.equal(code,0);
+    assert.equal(generated,1);
+  } finally { await new Promise(r=>server.close(r)); }
 });

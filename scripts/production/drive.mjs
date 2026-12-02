@@ -42,6 +42,7 @@ async ({chars,retry}) => {
     const medians = candidate.glyph.medians.map(m => m || []);
     const metrics = measure(candidate.glyph.strokes, original, medians, 1024);
     let checked = await request('/api/check', {char, revision: candidate.revision, metrics});
+    if (checked.revision !== candidate.revision) return checkCandidate(checked);
     const boundary=transferBoundary(candidate,original,metrics);
     if(boundary){
       checked=await request('/api/repair',{char,revision:candidate.revision,metrics:boundary.metrics,
@@ -65,7 +66,7 @@ async ({chars,retry}) => {
     catch (e) { out.push({char, error: 'load: ' + e.message}); continue; }
     if (before.accepted) { out.push({char, skipped: 'accepted'}); continue; }
     const prior = before.candidate;
-    if (!retry && prior && prior.geometry && !['stale', 'failed'].includes(prior.status)) {
+    if (!retry && prior && prior.geometry && !['stale', 'failed', 'awaiting_geometry'].includes(prior.status)) {
       out.push({char, skipped: 'already_checked', status: prior.status, reasons: prior.reasons,
         count: prior.glyph.strokes.length, expected: prior.expected_count,
         missing_px: prior.geometry.missing_px, overflow_px: prior.geometry.overflow_px}); continue;

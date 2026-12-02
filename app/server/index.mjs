@@ -212,6 +212,7 @@ const server = http.createServer(async (req, res) => {
       const previous = cand.stored(char);
       if (previous?.revision === candidate.revision && previous.geometry && candidate.status !== 'failed') {
         candidate.geometry = previous.geometry;
+        candidate.measurement_source = previous.measurement_source ?? previous.geometry.measurement_source ?? 'browser';
         candidate.reasons = [...new Set([...candidate.reasons, ...cand.checked(previous.geometry, candidate)])];
         candidate.status = candidate.reasons.length ? 'needs_review' : 'machine_pass';
       }
@@ -276,7 +277,9 @@ const server = http.createServer(async (req, res) => {
         body.metrics.strokes.some((s,i)=>s.median_points_outside<before.strokes[i].median_points_outside);
       if (flags.length || body.metrics.missing_px > before.missing_px || body.metrics.overflow_px > before.overflow_px || !improved)
         throw Error('恢复原生切口未通过检查或没有改善，原候选已保留');
-      next.geometry = body.metrics;
+      next.geometry = {...body.metrics, measurement_source:'browser'};
+      next.measurement_source = 'browser';
+      delete next.measurement_diff;
       next.reasons = candidate.reasons.filter(r => !['composite_difference', 'empty_strokes', 'fragmented_strokes', 'median_points_outside'].includes(r));
       next.status = next.reasons.length ? 'needs_review' : 'machine_pass';
       next.repair = {method: pixel_patches.length?'pixel_boundary_correction':'preserve_native_cuts', previous_revision: candidate.revision, before: {missing_px: before.missing_px, overflow_px: before.overflow_px,fragmented_strokes:before.fragmented_strokes}};
@@ -295,21 +298,23 @@ const server = http.createServer(async (req, res) => {
       index.updateStatusIndex(char);
       send(res, next); return;
     }
-    // 进程内测量：不靠浏览器，按页面口径自测并走与 /api/check 相同的落盘流程（OpenSpec in-process-raster-measurement）。
-    if (url.pathname === '/api/measure') {
-      if (candidate.status === 'failed') throw Error('请先完成生成');
-      const metrics = measureCandidate(candidate);
-      if (!metrics) throw Error('当前候选无法测量');
-      body.metrics = metrics;
-    }
     if (url.pathname === '/api/check' || url.pathname === '/api/measure') {
       if (candidate.status === 'failed') throw Error('请先完成生成');
-      // 页面指标是权威；顺便记一份进程内指标的差别（差 >3 px 或判定不同），供标定与回退判断。
+      const nodeOnly = url.pathname === '/api/measure';
+      // Legacy page checks have geometry but no source marker.
+      const source = candidate.measurement_source ?? candidate.geometry?.measurement_source;
+      if (nodeOnly && candidate.geometry && source !== 'node') {
+        send(res, candidate);
+        return;
+      }
       const nodeMetrics = measureCandidate(candidate);
-      const diff = url.pathname === '/api/check' ? measurementDiff(body.metrics, nodeMetrics) : null;
-      if (diff) candidate.measurement_diff = {...diff, node: {missing_px: nodeMetrics.missing_px, overflow_px: nodeMetrics.overflow_px}, at: new Date().toISOString()};
-      else delete candidate.measurement_diff;
+      if (nodeOnly && !nodeMetrics) throw Error('当前候选无法测量');
+      body.metrics = nodeOnly ? nodeMetrics : {...body.metrics, measurement_source:'browser'};
       let flags = cand.checked(body.metrics, candidate);
+      const diff = nodeOnly ? null : measurementDiff(body.metrics, nodeMetrics);
+      if (diff) candidate.measurement_diff = {...diff, at:new Date().toISOString()};
+      else delete candidate.measurement_diff;
+      const checkedRevision = candidate.revision;
       // 成段缺失（≥20px，围出来没归属的面）的换桥修复（OpenSpec repair-glyph-composite-differences）：只在 composite_difference 且缺失成段时尝试，
       // 修复器自带接受条件（缺失 ≤3、溢出 ≤3、无碎片／空笔、笔数不变、其余笔按旧中线认领）；修后用进程内测量复核并记 composite_repair。
       const beforeMissing = body.metrics.missing_px;
@@ -343,7 +348,8 @@ const server = http.createServer(async (req, res) => {
         }
       }
       candidate.geometry = body.metrics;
-      if (url.pathname === '/api/measure' || candidate.composite_repair?.source === 'node' || candidate.median_pull) candidate.measurement_source = 'node'; else if (candidate.measurement_source === 'node' && !candidate.measurement_diff) delete candidate.measurement_source;
+      candidate.measurement_source = nodeOnly || candidate.revision !== checkedRevision ? 'node' : 'browser';
+      if (candidate.revision !== checkedRevision) delete candidate.measurement_diff;
       candidate.geometry_policy = {size: 1024, missing_max: 3, overflow_max: 3, scope: 'calibrated'};
       const gf = ['composite_difference', 'empty_strokes', 'fragmented_strokes', 'median_points_outside'];
       candidate.reasons = [...new Set([...candidate.reasons.filter(r => !gf.includes(r)), ...flags])];

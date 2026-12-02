@@ -14,8 +14,14 @@ export function measureCandidate(candidate) {
 // 页面指标与进程内指标的差别：只看门禁用到的量（missing／overflow、碎片／空笔／越界判定、逐笔分量数）。
 export function measurementDiff(browser, node) {
   if (!browser || !node) return null;
-  const judge = m => [m.fragmented_strokes.join(), m.empty_strokes.join(), m.strokes.reduce((a, s) => a + s.median_points_outside, 0)].join('|');
-  const diff = {missing_px: node.missing_px - browser.missing_px, overflow_px: node.overflow_px - browser.overflow_px};
-  if (Math.abs(diff.missing_px) <= 3 && Math.abs(diff.overflow_px) <= 3 && judge(browser) === judge(node)) return null;
-  return {...diff, same_judgement: judge(browser) === judge(node)};
+  const gates = m => [
+    m.missing_px > 3, m.overflow_px > 3, m.fragmented_strokes.join(), m.empty_strokes.join(),
+    m.strokes.map(s => s.median_points_outside > 0).join(),
+    m.median_uncovered_px > 8000, m.median_uncovered_px > 12500,
+  ].join('|');
+  const same = gates(browser) === gates(node);
+  const missing_px = node.missing_px - browser.missing_px, overflow_px = node.overflow_px - browser.overflow_px;
+  if (same && Math.abs(missing_px) <= 3 && Math.abs(overflow_px) <= 3) return null;
+  return {same_judgement:same, missing_px, overflow_px, node:{missing_px:node.missing_px, overflow_px:node.overflow_px,
+    median_uncovered_px:node.median_uncovered_px}};
 }

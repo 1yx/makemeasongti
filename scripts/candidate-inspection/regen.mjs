@@ -38,7 +38,9 @@ try {
     for (let round = 0; round < 3 && c.status !== 'failed' && !c.accepted; round++) {
       if (c.geometry && c.status !== 'awaiting_geometry') break;
       const {metrics, boundary, restored} = await measure(c);
-      c = await api('/api/check', {char, revision: c.revision, metrics});
+      const measuredRevision = c.revision;
+      c = await api('/api/check', {char, revision: measuredRevision, metrics});
+      if (c.revision !== measuredRevision) { round--; continue; }
       steps.push(`check:${c.status}`);
       if (boundary) {
         try { c = await api('/api/repair', {char, revision: c.revision, metrics: boundary.metrics, patches: boundary.patches, medians: boundary.medians, automaticBoundary: true}); steps.push('repair:boundary'); } catch (error) { steps.push('repair:跳过'); }

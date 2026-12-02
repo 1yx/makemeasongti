@@ -16,7 +16,7 @@ for(const char of chars){
     const before=await(await fetch(base+'/api/character?char='+encodeURIComponent(char))).json();
     if(before.accepted){out.push({char,skipped:'accepted'});continue;}
     if(!retry&&before.candidate?.geometry&&!['stale','failed'].includes(before.candidate.status)){out.push({char,skipped:'already_checked',status:before.candidate.status});continue;}
-    let c=(await api('/api/generate',{char,retry})).candidate??await api('/api/generate',{char,retry});
+    const c=await api('/api/generate',{char,retry});
     if(c.accepted){out.push({char,skipped:'accepted'});continue;}
     if(c.status==='failed'){out.push({char,status:'failed',reasons:c.reasons,error:c.error});continue;}
     const steps=[];
