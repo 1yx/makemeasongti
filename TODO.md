@@ -3,7 +3,7 @@
 - [x] stabilize-glyph-regeneration
 - [x] separate-human-rejection-feedback
 - [x] recover-canonical-stroke-count
-- [ ] repair-crossing-stroke-ownership
+- [x] repair-crossing-stroke-ownership
 - [ ] recover-supported-ren-shoulder-seams
 - [ ] repair-disconnected-stroke-fragments
 - [ ] repair-glyph-composite-differences

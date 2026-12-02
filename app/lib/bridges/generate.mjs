@@ -1,7 +1,7 @@
 import {birdShoulders,applyBirdShoulders,birdStrokeSlots} from './short-tailed-bird.mjs';
 import {horizontalMedian} from './horizontal-median.mjs';
 import {restoreBranchContact,restoreHookContact,restoreDividedFrame,restorePiercedFrame} from './stroke-contacts.mjs';
-import {restoreCrossingRectangles,DEFERRED} from './crossing-rectangle.mjs';
+import {restoreCrossingRectangles,repairCrossingFromOutline,DEFERRED} from './crossing-rectangle.mjs';
 import {repairRectangularCounters,repairStackedCounters} from './rectangular-counter.mjs';
 import {recoverOperandCounts} from './operand-counts.mjs';
 import {restoreStackedFrame} from './stacked-frame.mjs';
@@ -155,7 +155,8 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   }
  }
  // 整字搜索耗尽后按槽位局部恢复：只在偏差槽位里试加、删、换桥的组合（OpenSpec recover-canonical-stroke-count）。
- let countSlots=null;
+ const pathVerticesOf=path=>{const out=[];const re=/([MLQCZ])([^MLQCZ]*)/g;let m;while((m=re.exec(path))){const nums=(m[2].match(/-?\d+(?:\.\d+)?/g)||[]).map(Number),step=m[1]==='Q'?4:m[1]==='C'?6:2;if(m[1]==='Z')continue;for(let i=0;i+1<nums.length;i+=step)out.push(m[1]==='Q'?[nums[i+2],nums[i+3]]:m[1]==='C'?[nums[i+4],nums[i+5]]:[nums[i],nums[i+1]]);}return out.filter(p=>p.every(Number.isFinite));};
+let countSlots=null,outline_crossing=null;
  // 只在深度重算（页面／drive 的显式 retry）里启用：默认路径的行为与既有回归保持不变。
  // 有可用参考中线时整字搜索已按参考进行，后面的对应／折中线阶段也都围着参考；局部恢复只在骨架引导的场合接手。
  if(!draft&&input.deep_recovery&&result.raw.length!==entry.count&&guide.length===entry.count&&searchGuide!=='reference'&&draft?.auto_recovery!==false){
@@ -1004,6 +1005,27 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   }catch{}
  }
  if(recoveredContours)reasons.push('uncertain_stroke_correspondence');
+ // 缺原生角点的交叉错切（OpenSpec repair-crossing-stroke-ownership，诿 的横右段并进竖）：所有对应与中线阶段之后、笔序已是最终状态时，
+ // 按横带上下缘与竖缘的实际轮廓交点构造端点补交叉矩形；只收「不再错切、笔数不变、其余笔区域逐笔不变」的结果，否则原桥不动。
+ if(allowLocalRepair&&reasons.includes('crossing_misassigned')&&!draft&&glyph.strokes.length===entry.count&&glyph.medians.every(Boolean)){
+  // 以最终笔序的 glyph 为准（此处的 result／order 未必还是最终对应）：按槽位恒等映射构造状态，修好后再把 result／order 换成修后的切分。
+  // 方向标志按槽位从候选的 per-region reversed 带过来，未动的笔保持原来的播放方向。
+  const glyphState={bridges,result:{raw:glyph.strokes,strokes:glyph.strokes,medians:glyph.medians,preserve_bridges},order:glyph.strokes.map((_,k)=>k),reversed:glyph.strokes.map((_,k)=>!!reversed[order[k]])};
+  const fix=repairCrossingFromOutline(input,entry,glyphState);
+  if(fix){
+   const lines=fix.order.map(i=>fix.result.medians[i]&&(fix.reversed[i]?[...fix.result.medians[i]].reverse():fix.result.medians[i]));
+   const repaired={char:input.char,strokes:fix.order.map(i=>fix.result.strokes[i]),medians:lines};
+   // 其余笔区域不变：重提会重新序列化路径，按轮廓顶点集合比较而不是字符串。
+   const sameOutline=(a,b)=>{const va=pathVerticesOf(a),vb=pathVerticesOf(b);return va.length===vb.length&&va.every(p=>vb.some(q=>Math.abs(q[0]-p[0])<0.01&&Math.abs(q[1]-p[1])<0.01));};
+   const others=glyph.strokes.every((path,k)=>k===fix.slot_pair[0]||k===fix.slot_pair[1]||sameOutline(fix.result.raw[fix.order[k]],path));
+   if(lines.every(Boolean)&&others&&!hasMisassignedCrossing(repaired,entry.sequence)){
+    ({result,bridges,order,reversed}=fix);preserve_bridges=result.preserve_bridges;glyph=repaired;
+    if(guide.length===n)scores=order.map((j,slot)=>cloudCost(resample(guide[slot]),resample(result.medians[j])));
+    reasons.splice(reasons.indexOf('crossing_misassigned'),1);
+    outline_crossing=fix.added;
+   }
+  }
+ }
  return {...input,...result,...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
   stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},
   ...(recovery&&draft?{recovery_from_draft:draft.updated_at||null}:{}),
@@ -1016,6 +1038,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   reasons:[...new Set(reasons)],review:'pending',status:reasons.length?'needs_review':'awaiting_geometry',method:recovery?(searchGuide==='reference'?'median_guided_bridge':'skeleton_guided_bridge'):draft?'saved_bridges':transfer?.strokes?'component_bridge_transfer':referenceMatch?'median_guided_correspondence':'native_vector',
   ...(pixel_patches.length?{pixel_patches}:{}),
   ...(countSlots?{count_slots:countSlots}:{}),
+ ...(outline_crossing?{outline_crossing:outline_crossing}:{}),
   ...(component_template||slotTemplates.length?{component_template,component_templates:[...slotTemplates,...(derived?.template.parts?.map(({char,component,slot,sourceSlot,sha256,kind})=>({char,component,slot,sourceSlot,sha256,kind}))??(derived?[component_template]:[])),...appliedComponents.map(({template})=>({
    char:template.char,component:template.component,sourceSlot:template.sourceSlot,slot:template.slot,sha256:template.sha256
   }))]}:{}),

@@ -38,7 +38,7 @@ function replaceCrossing(input,state,entry,slots,cuts,beyond,above,below,center)
  // 留着却让上游 getStrokes 的断言抛出，整字 generation_failed。只在两端点完全相同时去掉；差一点的连接桥仍要留着闭合回路。
  cuts=cuts.filter(b=>b[0][0]!==b[1][0]||b[0][1]!==b[1][1]);
  const split=extract(input,cuts);
- if(split.raw.length!==entry.count||split.log.some(l=>l.cls==='error')||split.medians.some(m=>!m))return null;
+ if(split.raw.length!==entry.count||split.log.some(l=>l.cls==='error')||split.medians.some(m=>!m)){if(process.env.XG_DEBUG)console.error("[rc] replace fail 1");return null;}
  const probes=Array.isArray(beyond[0])?beyond:[beyond];
  const [i,j]=slots;
  const order=state.order.map((region,k)=>k===i||k===j?-1:split.raw.indexOf(state.result.raw[region]));
@@ -47,28 +47,30 @@ function replaceCrossing(input,state,entry,slots,cuts,beyond,above,below,center)
  for(const k of order.keys()){
   if(order[k]>=0||k===i||k===j)continue;
   const line=state.result.medians[state.order[k]];
-  if(!line)return null;
+  if(!line){if(process.env.XG_DEBUG)console.error("[rc] replace fail 2");return null;}
   const hits=new Map();
   for(const point of line){const r=split.raw.findIndex(path=>within(polygons(path),point));if(r>=0)hits.set(r,(hits.get(r)||0)+1);}
   const best=[...hits.entries()].sort((a,b)=>b[1]-a[1])[0];
   if(process.env.XG_DEBUG)console.error("[rc] remap slot",k,entry.sequence[k][0],JSON.stringify(best),"of",line.length);
-  if(!best||best[1]<line.length*.6)return null;
+  if(!best||best[1]<line.length*.6){if(process.env.XG_DEBUG)console.error("[rc] replace fail 3");return null;}
   order[k]=best[0];
  }
- if(new Set(order.filter(r=>r>=0)).size!==order.length-2)return null;
+ if(new Set(order.filter(r=>r>=0)).size!==order.length-2){if(process.env.XG_DEBUG)console.error("[rc] replace fail 4");return null;}
  const used=new Set(order.filter(r=>r>=0));
  const regions=split.raw.flatMap((_,k)=>used.has(k)?[]:[k]);
- if(regions.length!==2)return null;
+ if(regions.length!==2){if(process.env.XG_DEBUG)console.error("[rc] replace fail 5");return null;}
  const contains=(region,p)=>within(polygons(split.raw[region]),p);
  // 横的外段回到横主人，穿过它的笔画在横带上下保持连续且不再携带横的外段，两区域都在交叉区内重叠。
  const bar=regions.find(k=>probes.every(p=>contains(k,p))&&contains(k,center)),crossing=regions.find(k=>k!==bar);
- if(bar===undefined||crossing===undefined||probes.some(p=>contains(crossing,p))||!contains(crossing,above)||!contains(crossing,below)||!contains(crossing,center))return null;
+ if(bar===undefined||crossing===undefined||probes.some(p=>contains(crossing,p))||!contains(crossing,above)||!contains(crossing,below)||!contains(crossing,center)){if(process.env.XG_DEBUG)console.error('[rc] replace fail 6',JSON.stringify({regions,bar,crossing,probes:probes.map(p=>regions.map(r=>contains(r,p))),above:regions.map(r=>contains(r,above)),below:regions.map(r=>contains(r,below)),center:regions.map(r=>contains(r,center))}));return null;}
  const keep=[state.result.medians[state.order[i]][0],state.result.medians[state.order[i]].at(-1)];
  // 穿过笔画被并入横外段时，旧中线会沿横段延伸；只核对离横带中心最远的采样点（笔画真正的另一端）仍属于它。
  const line=state.result.medians[state.order[j]];
  const far=line.reduce((a,p)=>distance(p,center)>distance(a,center)?p:a,line[0]);
  // 横被切成两段时，旧中线的内侧端点是切口而非笔端，只要求真正的外侧笔端落回横里。
- if(!keep.some(p=>contains(bar,p))||!contains(crossing,far))return null;
+ // 穿过笔画的旧中线沿横外段延伸时，离中心最远的采样点可能是横的尾端（诿 的竖并进了横右段）：此时以它的一个笔端落在穿过笔画里为准。
+ const ends=[line[0],line.at(-1)];
+ if(!keep.some(p=>contains(bar,p))||!(contains(crossing,far)||ends.some(p=>contains(crossing,p)))){if(process.env.XG_DEBUG)console.error("[rc] replace fail 7");return null;}
  order[i]=bar;order[j]=crossing;
  const reversed=[];
  for(const [k,region] of order.entries())if(k!==i&&k!==j)reversed[region]=state.reversed[state.order[k]];
@@ -259,4 +261,71 @@ export function restoreCrossingRectangles(input,entry,state,locked,afterCrossing
   current=trial;applied++;
  }
  return applied?current:null;
+}
+
+// ---- 缺原生角点的交叉矩形（OpenSpec repair-crossing-stroke-ownership，诿 的横右段并进竖）----
+// 区域轮廓的直线段在 convertSVGPathToPaths 里没有 start／end，onOutline 对纯直线区域恒假；这里按路径命令读精确顶点，
+// 用横带上下缘与竖缘的实际轮廓交点构造端点：横自己那段轮廓上同 x、贴横带上下缘的两个顶点当保留侧（已被现有桥盖住即可），
+// 穿过笔画的轮廓上同 x、分别贴横带上／下缘的两个顶点当缺失侧；沿横带上下边的连接桥只补现有桥没盖住的段。
+// 只在最终状态上调用：重提后笔数、其余笔不变、不再错切才采用，否则原桥不动。
+const pathVertices=path=>{
+ const out=[];const re=/([MLQCZ])([^MLQCZ]*)/g;let m;
+ while((m=re.exec(path))){
+  const nums=(m[2].match(/-?\d+(?:\.\d+)?/g)||[]).map(Number),step=m[1]==='Q'?4:m[1]==='C'?6:2;
+  if(m[1]==='Z')continue;
+  for(let i=0;i+1<nums.length;i+=step)out.push(m[1]==='Q'?[nums[i+2],nums[i+3]]:m[1]==='C'?[nums[i+4],nums[i+5]]:[nums[i],nums[i+1]]);
+ }
+ return out.filter(p=>p.every(Number.isFinite));
+};
+const pairsOfSameX=verts=>{const out=[];for(let i=0;i<verts.length;i++)for(let j=i+1;j<verts.length;j++){if(Math.abs(verts[i][0]-verts[j][0])>0.5)continue;const [top,bottom]=verts[i][1]<verts[j][1]?[verts[j],verts[i]]:[verts[i],verts[j]];if(top[1]-bottom[1]>=14&&top[1]-bottom[1]<=64)out.push([top,bottom]);}return out;};
+// 现有桥是否已沿同一条边盖住 a→b：两端点到 ab 所在直线的距离 ≤6，且投影覆盖 a、b。
+export const coveredBy=(bridges,a,b)=>{
+ const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;
+ const dist=p=>Math.abs((p[0]-a[0])*dy-(p[1]-a[1])*dx)/L,proj=p=>((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L;
+ return bridges.some(c=>c.every(p=>p&&dist(p)<=6)&&(()=>{const lo=Math.min(proj(c[0]),proj(c[1])),hi=Math.max(proj(c[0]),proj(c[1]));return lo<=2&&hi>=L-2;})());
+};
+export function repairCrossingFromOutline(input,entry,state){
+ const ink=polygons(input.path);
+ if(process.env.XG_DEBUG)for(const [region,k] of state.order.entries()){const v=pathVertices(state.result.raw[region]).filter(p=>p[0]>590&&p[0]<700&&p[1]>560&&p[1]<680);console.error('[rc] outline slot',k,entry.sequence[k][0],'region',region,'near',v.map(p=>p.map(Math.round).join(',')).join(' '));}
+ const present=b=>state.bridges.some(c=>sameBridge(c,b));
+ for(const [i,[feature]] of entry.sequence.entries()){
+  if(!feature.startsWith('横')||!state.result.medians[state.order[i]])continue;
+  const oldBar=state.result.raw[state.order[i]];
+  const barPairs=pairsOfSameX(pathVertices(oldBar));
+  let tries=0;
+  for(const [topK,bottomK] of barPairs){
+   const kept={lo:bottomK,hi:topK,h:topK[1]-bottomK[1]};
+   for(const [region,k] of state.order.entries()){
+    if(k===i||!state.result.medians[region]||entry.sequence[k][0].startsWith('横'))continue;
+    const oldOther=state.result.raw[region];
+    for(const [top,bottom] of pairsOfSameX(pathVertices(oldOther))){
+     const width=top[0]-kept.lo[0];
+     if(width<20||width>160)continue;
+     const h=top[1]-bottom[1];
+     if(Math.abs(h-kept.h)>Math.max(6,kept.h*.25))continue;
+     if(Math.abs(top[1]-kept.hi[1])>width*.45||Math.abs(bottom[1]-kept.lo[1])>width*.45)continue;
+     if(++tries>96)return null;
+     if(process.env.XG_DEBUG)console.error('[rc] outline pair',entry.sequence[i][0],entry.sequence[k][0],'w',Math.round(width),'h',Math.round(h),'keptH',Math.round(kept.h));
+     const missing={lo:bottom,hi:top,h};
+     if(present([bottom,top]))continue;
+     const outward=missing.lo[0]<kept.lo[0]?-1:1;
+     const {top:bt,bottom:bb,cx,cy,above,below}=bandProbes(kept,missing);
+     const beyond=[missing.lo[0]+outward*12,(missing.lo[1]+missing.hi[1])/2];
+     if(process.env.XG_DEBUG)console.error('[rc] outline checks','bt-bb',Math.round(bt-bb),'ink',within(ink,[cx,cy]),'beyond',within(polygons(oldOther),beyond),within(polygons(oldBar),beyond),'ab',within(polygons(oldOther),above),within(polygons(oldOther),below),'ctr',within(polygons(oldBar),[cx,cy]),'touch',barTouchesBand(state.result.medians[state.order[i]],cx,cy,width,bt,bb));
+     if(bt-bb<8||!within(ink,[cx,cy]))continue;
+     if(!within(polygons(oldOther),beyond)||within(polygons(oldBar),beyond))continue;
+     if(!within(polygons(oldOther),above)||!within(polygons(oldOther),below))continue;
+     if(within(polygons(oldBar),[cx,cy])||!barTouchesBand(state.result.medians[state.order[i]],cx,cy,width,bt,bb))continue;
+     const connectors=[[kept.hi,missing.hi],[kept.lo,missing.lo]].filter(c=>Math.abs(c[0][1]-c[1][1])<=Math.max(12,width*.3)&&!coveredBy(state.bridges,...c));
+     if(!connectors.length)continue;
+     let next=null;
+     if(process.env.XG_DEBUG)console.error('[rc] outline try',input.char,entry.sequence[i][0],entry.sequence[k][0],JSON.stringify([kept.lo,kept.hi,bottom,top].map(p=>p.map(Math.round))),'connectors',connectors.length);
+     try{next=replaceCrossing(input,state,entry,[i,k],[...state.bridges,...connectors,[bottom,top]],beyond,above,below,[cx,cy],{x0:Math.min(missing.lo[0],kept.lo[0]),x1:Math.max(missing.lo[0],kept.lo[0]),cy:(bt+bb)/2,h:Math.max(missing.h,kept.h)});}catch(e){if(process.env.XG_DEBUG)console.error('[rc] outline throw',e.message);next=null;}
+     if(process.env.XG_DEBUG)console.error('[rc] outline →',!!next);
+     if(next)return {...next,slot_pair:[i,k],added:[...connectors,[bottom,top]]};
+    }
+   }
+  }
+ }
+ return null;
 }
