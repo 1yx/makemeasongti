@@ -147,3 +147,49 @@ for(const [char,bar,crossing] of [['拷','6横','7撇'],['咖','4横折钩','5�
   assert.ok(barBox[2]-barBox[0]>=(refBox[2]-refBox[0])*.8,`${char} ${bar} 应横向上接近参考长度：${Math.round(barBox[2]-barBox[0])} 对 ${Math.round(refBox[2]-refBox[0])}`);
  });
 }
+
+// 交叉带补全（OpenSpec recover-crossing-bands-before-stroke-matching）：原生侧切两侧的墨迹说明它是被穿过笔画的侧切、却缺连接桥时，
+// 按横带上下缘配对补连接桥——央 的底横一处、冉 的顶横与中横两处；补后横的左右臂同区、穿过的笔画上下臂同区、带中心两者重叠。
+// 只有 T 口（去 的竖底平、撇颈）或只有折角（东 的撇折拐角）的地方没有两笔贯穿的证据，不补。
+import {proposeCrossingBands,classifyCut,analyzeCut,bandOwnedBy,containsPoint} from '../lib/bridges/crossing-bands.mjs';
+const nativeOf=async char=>endpointsFor({...await candidates.inputFor(char),cut_style:'straight'}).bridges;
+const near=(p,q,tol=3)=>Math.hypot(p[0]-q[0],p[1]-q[1])<=tol;
+const hasBridge=(bridges,c)=>bridges.some(b=>near(b[0],c[0],0.5)&&near(b[1],c[1],0.5)||near(b[0],c[1],0.5)&&near(b[1],c[0],0.5));
+const nativeCut=(native,c)=>native.find(b=>hasBridge([b],c));
+const regionsAt=(regions,point)=>regions.filter(path=>containsPoint(path,point)).length;
+
+test('央：底横被中央撇带穿过、侧切俱在缺连接桥，按上下缘配对补两条连接桥，重切后横贯通、撇带贯穿',async()=>{
+ const input=await candidates.inputFor('央'),native=await nativeOf('央');
+ const {bands,added}=proposeCrossingBands(input,native);
+ const band=bands.find(b=>near(b.probes.center,[482,325],4));
+ assert.ok(band,'央 的中央交叉应被识别为缺桥的带，实得中心 '+JSON.stringify(bands.map(b=>b.probes.center.map(Math.round))));
+ assert.ok(hasBridge(added,[[519.2,338.9],[451.6,338.9]])&&hasBridge(added,[[513,310.3],[444.4,310.3]]),'连接桥沿底横上下缘：'+JSON.stringify(added));
+ const next=extract(input,[...native,...added]);
+ assert.ok(bandOwnedBy(band,next.raw,containsPoint),'补后左右臂同区、上下臂同区、带中心两者重叠');
+ assert.equal(regionsAt(next.raw,band.probes.left),1);assert.equal(regionsAt(next.raw,band.probes.right),1);
+ assert.deepEqual(regionsAt(next.raw,band.probes.center),2);
+ assert.ok(next.raw.length<extract(input,native).raw.length,'补带后区域数减少');
+});
+
+test('冉：顶横、中横各被中竖穿过，两处按不同横带定位各补两条连接桥',async()=>{
+ const input=await candidates.inputFor('冉'),native=await nativeOf('冉');
+ const {bands,added}=proposeCrossingBands(input,native);
+ const top=bands.find(b=>near(b.probes.center,[503,675],4)),middle=bands.find(b=>near(b.probes.center,[503,468],4));
+ assert.ok(top&&middle,'冉 的两处交叉应各成一带，实得 '+JSON.stringify(bands.map(b=>b.probes.center.map(Math.round))));
+ for(const [band,y0,y1] of [[top,660.5,690.2],[middle,453.6,483.3]]){
+  assert.ok(hasBridge(added,[[536.6,y1],[470,y1]])&&hasBridge(added,[[536.6,y0],[470,y0]]),`y ${y0}–${y1} 的连接桥`);
+  const next=extract(input,[...native,...added]);
+  assert.ok(bandOwnedBy(band,next.raw,containsPoint),`带中心 ${band.probes.center.map(Math.round)} 补后贯通`);
+ }
+});
+
+test('反例：只有 T 口（去 的竖底平、撇颈）或只有折角（东 的撇折拐角）的地方不补成四臂交叉',async()=>{
+ const qu=await candidates.inputFor('去'),quNative=await nativeOf('去');
+ assert.equal(classifyCut(analyzeCut(qu,nativeCut(quNative,[[543.7,410.6],[474.1,410.6]]))).kind,'terminal','竖底平是端切');
+ assert.equal(classifyCut(analyzeCut(qu,nativeCut(quNative,[[459.8,380.9],[451.6,380.9]]))).kind,'terminal','撇颈是端切');
+ const quBands=proposeCrossingBands(qu,quNative);
+ assert.ok(quBands.bands.every(b=>b.probes.center[1]>600),'去 只在顶横交叉处补带，底横的 T 口不补：'+JSON.stringify(quBands.bands.map(b=>b.probes.center.map(Math.round))));
+ const dong=await candidates.inputFor('东');
+ assert.equal(classifyCut(analyzeCut(dong,nativeCut(await nativeOf('东'),[[240.6,354.3],[246.8,384]]))).kind,'other','撇折拐角的切刀既不是端切也不是带侧切');
+ assert.ok(proposeCrossingBands(dong,await nativeOf('东')).bands.every(b=>!(near(b.probes.center,[243,369],8))),'东 的拐角处不补带');
+});

@@ -107,3 +107,13 @@ export function strokeGeometryReview(glyph,sequence,{atoms=null}={}){
  if(!slots)return {hits,missing:[]};
  return {hits:[...hits,...repeatComponentChecks(glyph,sequence,atoms,slots)],missing:[]};
 }
+
+// 对应时的名形矛盾罚分：横的槽位拿到竖向的中线、竖／竖钩的槽位拿到横向的中线，匈牙利分配应避开。
+// 只看足够长的纯直笔（横、竖、竖钩），整体行程比横 >1、竖 >2 即矛盾（与 SLOPE_LIMIT 同口径）。
+export function orientationPenalty(feature, median) {
+  if (!['横', '竖', '竖钩'].includes(feature) || !median || median.length < 2) return 0;
+  const [x0, y0, x1, y1] = bounds(median), dx = x1 - x0, dy = y1 - y0;
+  if (Math.hypot(dx, dy) < 60) return 0;
+  const ratio = feature === '横' ? dy / Math.max(1, dx) : dx / Math.max(1, dy);
+  return ratio > SLOPE_LIMIT[feature] ? 400 : 0;
+}

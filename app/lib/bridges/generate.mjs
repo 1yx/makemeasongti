@@ -2,6 +2,8 @@ import {birdShoulders,applyBirdShoulders,birdStrokeSlots} from './short-tailed-b
 import {horizontalMedian} from './horizontal-median.mjs';
 import {restoreBranchContact,restoreHookContact,restoreDividedFrame,restorePiercedFrame} from './stroke-contacts.mjs';
 import {restoreCrossingRectangles,repairCrossingFromOutline,DEFERRED} from './crossing-rectangle.mjs';
+import {proposeCrossingBands,bandOwnedBy,containsPoint,crossingBandsRecord,junctionWedgeCuts,serifJunctionCuts,trimSerifJog,recoveryMode,needsCrossingRecovery,acceptsCrossingRecovery} from './crossing-bands.mjs';
+import {orientationPenalty} from './stroke-geometry.mjs';
 import {repairRectangularCounters,repairStackedCounters} from './rectangular-counter.mjs';
 import {recoverOperandCounts} from './operand-counts.mjs';
 import {restoreStackedFrame} from './stacked-frame.mjs';
@@ -91,7 +93,26 @@ function coverageGap(path,median){
  for(const p of points){let best=Infinity;for(let k=1;k<median.length;k++){const d=toSegment(p,median[k-1],median[k]);if(d<best)best=d;if(!best)break;}if(best>worst)worst=best;}
  return worst;
 }
+// 两遍生成：先按原流程；结果需要恢复（见 needsCrossingRecovery）时打开恢复开关重跑一遍，两遍里取合格的那个。
+// 草稿路径切分由草稿决定，只跑一遍。
 export function generate(input,entry,models,draft=null,template=null,reference=null,componentTemplate=null,gridSeed=null,allowLocalRepair=true){
+ const run=()=>generateOnce(input,entry,models,draft,template,reference,componentTemplate,gridSeed,allowLocalRepair);
+ if(draft)return run();
+ recoveryMode.on=false;
+ const first=run();
+ const native=endpointsFor({...input,cap_precision:'native',cut_style:'straight'}).bridges;
+ const need=needsCrossingRecovery(input,first,native,entry);
+ if(process.env.XG_DEBUG)console.error('[recover] first pass',first.method,first.raw.length,'regions reasons',first.reasons.join('|'),'need',need);
+ if(!need)return first;
+ recoveryMode.on=true;
+ let second;
+ try{second=generateOnce(input,entry,models,draft,template,reference,componentTemplate,gridSeed,allowLocalRepair);}finally{recoveryMode.on=false;}
+ const ok=acceptsCrossingRecovery(input,second,native,entry);
+ if(process.env.XG_DEBUG)console.error('[recover] second pass',second.method,second.raw.length,'regions reasons',second.reasons.join('|'),'accepted',ok);
+ return ok?second:first;
+}
+
+function generateOnce(input,entry,models,draft=null,template=null,reference=null,componentTemplate=null,gridSeed=null,allowLocalRepair=true){
  input={...input,cap_precision:draft?.cap_precision||'native',cut_style:draft?.cut_style||'straight'};
  if(!['straight','rounded'].includes(input.cut_style))throw Error('切口样式无效');
  const nativeBridges=endpointsFor(input).bridges;
@@ -108,6 +129,23 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  }
  let preserve_bridges=draft?.preserve_bridges||[],result=extract({...input,preserve_bridges},bridges),recovery=null,search=null,searchGuide=null;
  preserve_bridges=result.preserve_bridges;
+ // 交叉带补全（OpenSpec recover-crossing-bands-before-stroke-matching）：原生侧切两侧的墨迹说明这是被穿过笔画的侧切、却缺连接桥时，
+ // 在任何依赖笔数与对应的步骤之前先补齐并重切；重切后按带外四臂核对归属（横的左右臂同区、穿过的笔画上下臂同区），不合格的带不补。
+ let crossing_bands=null;
+ if(recoveryMode.on&&!draft&&!(template&&models[input.char]?.glyph.operandList?.at(-1)==='必')){
+  const proposed=proposeCrossingBands(input,nativeBridges);
+  // 三叉接点的楔形归穿过的笔画（友）：去掉沿穿过笔画边缘的那条桥，与补带一起重切、一起核对。
+  const wedges=[...junctionWedgeCuts(input,nativeBridges),...serifJunctionCuts(input,nativeBridges)],wedgeKeys=new Set(wedges.map(b=>b.map(p=>p.join(',')).sort().join('|')));
+  if(proposed.added.length||wedges.length){
+   const edited=bands=>[...bridges.filter(b=>!wedgeKeys.has(b.map(p=>p.join(',')).sort().join('|'))),...bands.flatMap(b=>b.connectors)];
+   const withEdits=bands=>extract({...input,preserve_bridges},edited(bands));
+   let trial=withEdits(proposed.bands),owned=proposed.bands.filter(b=>bandOwnedBy(b,trial.raw,containsPoint));
+   if(owned.length&&owned.length<proposed.bands.length){trial=withEdits(owned);}
+   if(owned.length===proposed.bands.length&&trial.raw.length<=entry.count+1&&!trial.log.some(l=>l.cls==='error')){
+    bridges=edited(owned);result=trial;preserve_bridges=result.preserve_bridges;crossing_bands=owned;
+   }
+  }
+ }
  let atoms=null,guide=[];
  try{
   atoms=skeleton(input.char,models);
@@ -525,14 +563,16 @@ let shoulderSeam=null;
  let referenceMatch=null;
  if(atoms){
   if(n===entry.count&&result.medians.every(Boolean)){
-   const cost=guide.map(a=>result.medians.map(b=>cloudCost(a,b)));
+   // 名形矛盾（横槽位配到竖向中线、竖槽位配到横向中线）计罚分：冉 的中竖、中横曾被参考中线的代价对调。
+   const orientPen=recoveryMode.on?1:0;
+   const cost=guide.map((a,i)=>result.medians.map(b=>cloudCost(a,b)+orientPen*orientationPenalty(entry.sequence[i][0],b)));
    order=[...new tool.Hungarian(cost.map(r=>r.map(v=>-v))).x_match];
    scores=order.map((j,i)=>cost[i][j]);
    for(let i=0;i<n;i++){const j=order[i];reversed[j]=defaultReversed(entry.sequence[i][0],result.medians[j],guide[i]);}
    if(Math.max(...scores)>96)reasons.push('uncertain_stroke_correspondence');
    if(!draft?.order&&reference?.medians.length===n){
     const target=bounds(tool.svg.convertSVGPathToPaths(input.path).flat().flatMap(s=>[s.start,s.end]));
-    const referenceGuide=reference.medians.map(m=>resample(fit(m,bounds(reference.medians.flat()),target))),cost=referenceGuide.map(a=>result.medians.map(b=>cloudCost(a,resample(b))));
+    const referenceGuide=reference.medians.map(m=>resample(fit(m,bounds(reference.medians.flat()),target))),cost=referenceGuide.map((a,i)=>result.medians.map(b=>cloudCost(a,resample(b))+orientPen*orientationPenalty(entry.sequence[i][0],b)));
     const referenceOrder=[...new tool.Hungarian(cost.map(r=>r.map(v=>-v))).x_match],referenceScores=referenceOrder.map((j,i)=>cost[i][j]);
     if(Math.max(...scores)>96&&Math.max(...referenceScores)<=96){
      guide=referenceGuide;order=referenceOrder;scores=referenceScores;referenceMatch={source:'makemeahanzi-medians',sha256:reference.sha256,role:'correspondence',scores};
@@ -1047,7 +1087,9 @@ let shoulderSeam=null;
   countSlots=report;
   if(report?.some(x=>x.actual!==x.expected))reasons.push('stroke_count_mismatch');
  }
- return {...input,...result,...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
+ // 直笔的起笔／收笔不绕行衬尖（丫 的竖从笔身起笔）。
+ glyph={...glyph,medians:glyph.medians.map((line,k)=>line?trimSerifJog(entry.sequence[k]?.[0],line):line)};
+ return {...input,...result,...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),...(crossing_bands?.length?{crossing_bands:crossingBandsRecord(crossing_bands)}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
   stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},
   ...(recovery&&draft?{recovery_from_draft:draft.updated_at||null}:{}),
   reference:search

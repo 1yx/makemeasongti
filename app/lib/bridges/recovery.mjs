@@ -3,8 +3,10 @@
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {endpointsFor,mediansFor} from '../bridge-core.mjs';
 import {distance,bounds,fit,cloudCost,resample,bridgeKey} from './shared.mjs';
+import {protectedCuts, recoveryMode} from './crossing-bands.mjs';
 
-export function recoverBridge(input,bridges,reference,count,preserved=[],skeletonGuide=null,protectedPoints=null,preferredCuts=[]){
+// keepCuts：搜索不得删的切刀；不给时按原生切刀里有轮廓证据的切刀（端切、交叉带侧切）自动保护，传 [] 关闭。
+export function recoverBridge(input,bridges,reference,count,preserved=[],skeletonGuide=null,protectedPoints=null,preferredCuts=[],keepCuts){
  const paths=tool.svg.convertSVGPathToPaths(input.path),polygons=paths.map(p=>tool.svg.getPolygonApproximation(p,8));
  const box=bounds(paths.flatMap(p=>p.flatMap(s=>[s.start,s.end])));
  const guide=reference&&reference.medians.length===count
@@ -13,10 +15,14 @@ export function recoverBridge(input,bridges,reference,count,preserved=[],skeleto
  if(!guide)return null;
  const endpoints=endpointsFor(input).endpoints,key=bridgeKey;
  const touchesProtected=bridge=>protectedPoints?.size&&bridge.some(point=>protectedPoints.has(point.join(',')));
+ const legacy=!recoveryMode.on;
+ const keep=new Set((keepCuts===undefined?protectedCuts(input,endpointsFor(input).bridges):keepCuts).map(key));
+ const removable=bridge=>!touchesProtected(bridge)&&!keep.has(key(bridge));
  const existing=new Set([...bridges.map(key),...paths.flatMap(p=>p.map(s=>key([s.start,s.end])))]),options=[];
  for(let i=0;i<endpoints.length;i++)for(let j=i+1;j<endpoints.length;j++){
   const a=endpoints[i],b=endpoints[j],bridge=[a.point,b.point],length=distance(...bridge);
-  if(touchesProtected(bridge)||!(a.corner||b.corner)||a.index[0]!==b.index[0]||length<4||length>160||existing.has(key(bridge)))continue;
+  // 跨子路径的短桥也作候选：框的角块处两个相邻孔的凹角隔着笔宽相对（甩 的撇顶与横折钩的起笔），角块归竖的切刀就在它们之间。
+  if(touchesProtected(bridge)||!(a.corner||b.corner)||(a.index[0]!==b.index[0]&&(legacy||(a.index[0]===0||b.index[0]===0||length>60)))||length<4||length>160||existing.has(key(bridge)))continue;
   const inside=Array.from({length:7},(_,k)=>bridge[0].map((v,d)=>v+(bridge[1][d]-v)*(k+1)/8)).every(p=>polygons.filter(poly=>tool.svg.polygonContainsPoint(poly,p)).length%2===1);
   if(inside)options.push({bridge,length});
  }
@@ -32,14 +38,15 @@ export function recoverBridge(input,bridges,reference,count,preserved=[],skeleto
   const next=[];
   for(const state of frontier){
    const active=new Set(state.bridges.map(key));
-   const rank=[...state.bridges.keys()].filter(i=>!touchesProtected(state.bridges[i])).sort((a,b)=>distance(...state.bridges[a])-distance(...state.bridges[b]));
+   const rank=[...state.bridges.keys()].filter(i=>removable(state.bridges[i])).sort((a,b)=>distance(...state.bridges[a])-distance(...state.bridges[b]));
    const removes=rank.map(i=>state.bridges.filter((_,j)=>j!==i));
    const adds=local.filter(b=>!active.has(key(b))).slice(0,16).map(b=>[...state.bridges,b]);
    const pairs=[];for(let i=0;i<rank.length;i++)for(let j=i+1;j<rank.length;j++)pairs.push([rank[i],rank[j]]);
    pairs.sort((p,q)=>distance(...state.bridges[p[0]])+distance(...state.bridges[p[1]])-distance(...state.bridges[q[0]])-distance(...state.bridges[q[1]]));
    const pairRemoves=state.n-count>=2?pairs.slice(0,24).map(([i,j])=>state.bridges.filter((_,k)=>k!==i&&k!==j)):[];
    const pairAdds=count-state.n>=2?adds.slice(0,6).flatMap((a,i)=>adds.slice(i+1,6).map(b=>[...state.bridges,a.at(-1),b.at(-1)])):[];
-   const swaps=removes.slice(0,8).flatMap(r=>adds.slice(0,4).map(a=>[...r,a.at(-1)])).slice(0,16);
+   // 换桥（删一条、加一条，区域数不变）：补上拐角处缺的切刀同时去掉多余的小面（甩 的撇顶与横折钩的拐角）。
+   const swaps=legacy?removes.slice(0,8).flatMap(r=>adds.slice(0,4).map(a=>[...r,a.at(-1)])).slice(0,16):removes.slice(0,8).flatMap(r=>adds.slice(0,8).map(a=>[...r,a.at(-1)])).sort((a,b)=>distance(...a.at(-1))-distance(...b.at(-1))).slice(0,24);
    const swapSigs=new Set(swaps.map(s=>signature(s)));
    const edits=[...(state.n>count?removes:adds).slice(0,24),...pairRemoves,...pairAdds,...swaps];
    for(const bs of edits){
@@ -54,6 +61,9 @@ export function recoverBridge(input,bridges,reference,count,preserved=[],skeleto
       const order=[...new tool.Hungarian(cost.map(r=>r.map(v=>-v))).x_match],scores=order.map((j,i)=>cost[i][j]);
       const added=bs.filter(b=>!existing.has(key(b))),score=scores.reduce((a,b)=>a+b,0)/count+added.reduce((s,b)=>s+distance(...b)*.05,0);
       if(Math.max(...scores)<=128&&(!best||score<best.score))best={bridges:bs,preserve_bridges,guide,order,scores,score};
+      // 笔数对了但对应代价仍高：留在前沿里，下一步只试换桥（换掉多余的小面、补上缺的切刀）。
+      else if(!legacy&&Math.max(...scores)<=256)next.push({bridges:bs,preserve_bridges,n,score:score+Math.max(...scores)});
+      else if(!legacy&&Math.max(...scores)<=256)next.push({bridges:bs,preserve_bridges,n,score:score+Math.max(...scores)});
      }else{
       const score=cost.reduce((s,row)=>s+Math.min(...row),0)/count+medians.reduce((sum,_,j)=>sum+Math.min(...cost.map(row=>row[j])),0)/n;
       next.push({bridges:bs,preserve_bridges,n,score});

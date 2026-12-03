@@ -2,6 +2,7 @@ import {extract, endpointsFor, validateBridges} from '../bridge-core.mjs';
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {bounds, distance, fit, bridgeKey, cloudCost} from './shared.mjs';
 import {componentScope} from './component-scope.mjs';
+import {terminalCutsKept, recoveryMode} from './crossing-bands.mjs';
 
 export function hasLeftRen(model) {
   const glyph = model?.glyph;
@@ -439,8 +440,11 @@ function applyToScope(input, bridges, template, result, contour, allowDetached =
       const line=final.medians[region], start=reversed[i]?line.at(-1):line[0], end=reversed[i]?line[0]:line.at(-1);
       return Math.max(distance(start,guide[i][0]),distance(end,guide[i].at(-1)))>scale*.15;
     })) return null;
+    // 有轮廓证据的端切（竖底平、横端一类）在替换后必须仍在或由等价边界替代：去 的 却模板曾把竖底平与撇颈换成一条斜切，竖带走了底横左段。
+    const nextBridges = unchanged ? bridges : combined;
+    if (recoveryMode.on && !terminalCutsKept(input, nextBridges)) return null;
     // guide：模板各笔按本字部件包围盒贴附后的有向中线（部件模板同时携带切分桥与中线，调用方据此替换描迹中线）。
-    return {bridges: unchanged ? bridges : combined, result: final, unchanged, order, reversed, guide, protectedPoints: new Set(uniquePoints.map(p => p.join(',')))};
+    return {bridges: nextBridges, result: final, unchanged, order, reversed, guide, protectedPoints: new Set(uniquePoints.map(p => p.join(',')))};
   } catch { return null; }
 }
 
