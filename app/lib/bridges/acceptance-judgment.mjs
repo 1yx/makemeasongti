@@ -4,12 +4,12 @@
 import crypto from 'node:crypto';
 import {strokeReview} from './stroke-review.mjs';
 import {misplacedCrossing} from './crossing-ownership.mjs';
-import {strokeGeometryReview} from './stroke-geometry.mjs';
+import {strokeGeometryReview,undercoveredMedianChecks} from './stroke-geometry.mjs';
 
-export const CRITERION_VERSION='2026-11-25.3';
+export const CRITERION_VERSION='2026-12-03.1';
 // 阻断原因存在时不能自动放行，也不能由人工直接验收。
-// 接缝：撇竖共边尖折或适用接缝证据不足时阻断；歧义只提示复看。
-export const BLOCKING=['stroke_count_mismatch','medians_incomplete','extraction_error','composite_difference','empty_strokes','fragmented_strokes','median_points_outside','crossing_misassigned','shoulder_sharp_fold','shoulder_insufficient'];
+// 接缝：撇竖共边尖折或适用接缝证据不足时阻断；歧义只提示复看。中线覆盖不足的高置信命中（区域大而中线只是一段、区域只剩参考笔的一角）阻断，可疑档只进可疑笔。
+export const BLOCKING=['stroke_count_mismatch','medians_incomplete','extraction_error','composite_difference','empty_strokes','fragmented_strokes','median_points_outside','median_undercovered','crossing_misassigned','shoulder_sharp_fold','shoulder_insufficient'];
 // 软性原因只要求人工播放确认。
 export const SOFT=['uncertain_stroke_correspondence','stroke_playback_review'];
 export const GEOMETRY_FLAGS=['composite_difference','empty_strokes','fragmented_strokes','median_points_outside'];
@@ -59,7 +59,13 @@ export function judgeAcceptance({char,glyph,sequence,geometry=null,reasons=[],lo
  const limit=signal?.limit??null;
  // 按笔名的中线形状与重复部件检查：命中笔号并入可疑笔，规则与度量单独记录。
  const geometryReview=strokeGeometryReview(glyph,sequence,{atoms});
- const stroke_checks=[...geometryReview.hits,...shoulder.flatMap(({strokes,rule,detail})=>strokes.map(stroke=>({stroke,rule,detail})))];
+ // 中线覆盖不足：参考来源与参考比对相同（参考中线，缺时用骨架引导）；高置信命中阻断，可疑档并入可疑笔，缺参考只记证据不足。
+ const coverageHits=undercoveredMedianChecks(glyph,sequence,reference?.length===sequence.length?reference:guide);
+ for(const hit of coverageHits){
+  if(hit.confidence==='high')blocking.add('median_undercovered');
+  else if(hit.confidence==='insufficient'&&!missing.includes('reference_or_guide'))missing.push('reference_or_guide');
+ }
+ const stroke_checks=[...geometryReview.hits,...coverageHits.filter(h=>h.confidence!=='insufficient'),...shoulder.flatMap(({strokes,rule,detail})=>strokes.map(stroke=>({stroke,rule,detail})))];
  for(const {stroke} of stroke_checks)if(!suspect.includes(stroke))suspect.push(stroke);
  for(const {strokes} of shoulder)for(const stroke of strokes)if(!suspect.includes(stroke))suspect.push(stroke);
  suspect.sort((a,b)=>a-b);

@@ -1,6 +1,7 @@
 // 逐笔几何复核：按笔名检查中线自身的形状，并核对左右重复部件各占自己的笔序槽位。
 // 只读、可定位：每条命中给出一基笔号、规则名和度量值。参考楷体与目标宋体的合法差异不在这里判定。
 import {bounds,resample,fit,distance} from './shared.mjs';
+import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 
 // 横折下行后允许向左回勾的宽度；宋体收笔的回勾约 20–40。文津的 马 字族横折整段竖笔向左斜 61–69（驭 驹 驳 驼 骗 驮 码 蚂 冯 妈 犸 吗 玛 等 19 个已验收字），
 // 丑 马 衄 互 也在 73–80；已验收产物里 93 以上的才有 冱 缘 迓 喝 峥 哩 獯 埋 匣 贯 曳 更 争 筻 龟 肃，上限放到 80。
@@ -116,4 +117,38 @@ export function orientationPenalty(feature, median) {
   if (Math.hypot(dx, dy) < 60) return 0;
   const ratio = feature === '横' ? dy / Math.max(1, dx) : dx / Math.max(1, dy);
   return ratio > SLOPE_LIMIT[feature] ? 400 : 0;
+}
+
+// 中线覆盖不足（OpenSpec detect-undercovered-stroke-medians）。逐笔量三个数：
+//   L 中线折线长；R 区域长边（产物轮廓各段起止控制点包围盒的长边）；Rref 同尺度参考笔长（参考中线按整字中线包围盒缩放到本字后本笔的折线长）。
+// 自然短笔（小口小日的竖、短横、点）中线铺满自己那块小区域，L/R 接近 1；缺段则是区域大而中线只是一段，或区域本身只剩参考笔的一角。
+export const COVER_RATIO=0.3, COVER_ABSOLUTE=40;
+const polylineLength=m=>m.slice(1).reduce((s,p,i)=>s+distance(p,m[i]),0);
+const boxSide=b=>Math.max(b[2]-b[0],b[3]-b[1]);
+function regionSide(path){
+ try{const pts=tool.svg.convertSVGPathToPaths(path).flat().flatMap(s=>[s.start,...(s.control?[s.control]:[]),s.end]);return boxSide(bounds(pts));}
+ catch{return null;}
+}
+export function strokeCoverage(glyph,sequence,reference){
+ const medians=glyph?.medians,strokes=glyph?.strokes;
+ if(!Array.isArray(medians)||!medians.length||!Array.isArray(strokes)||!medians.every(m=>Array.isArray(m)&&m.length>=2))return null;
+ const hasRef=Array.isArray(reference)&&reference.length===medians.length&&reference.every(m=>Array.isArray(m)&&m.length>=2);
+ const from=hasRef?bounds(reference.flat()):null,to=hasRef?bounds(medians.flat()):null;
+ return medians.map((m,i)=>({stroke:i+1,feature:sequence?.[i]?.[0]??null,length:polylineLength(m),region:strokes[i]?regionSide(strokes[i]):null,reference:hasRef?polylineLength(fit(reference[i],from,to)):null}));
+}
+// 命中分三档：high——L 不到 R 的三成，或区域与中线都不足 40 单位且 R 不到 Rref 的三成（阻断）；
+// medium——区域不到参考笔的三成且中线不足参考笔的三分之一（天然小部件也会命中，只作可疑）；insufficient——区域只剩小块而没有参考可比。
+export function undercoveredMedianChecks(glyph,sequence,reference){
+ const rows=strokeCoverage(glyph,sequence,reference);
+ if(!rows)return [];
+ const hits=[],pct=(a,b)=>Math.round(a/b*100);
+ for(const {stroke,feature,length:L,region:R,reference:Rref} of rows){
+  if(!(R>0))continue;
+  if(L<COVER_RATIO*R){hits.push({stroke,feature,rule:'中线覆盖不足',confidence:'high',basis:'区域长边',detail:`中线长 ${Math.round(L)} 仅为区域长边 ${Math.round(R)} 的 ${pct(L,R)}%${Rref?`，参考笔长 ${Math.round(Rref)}`:''}`});continue;}
+  if(Rref){
+   if(L<COVER_ABSOLUTE&&R<COVER_ABSOLUTE&&R<COVER_RATIO*Rref){hits.push({stroke,feature,rule:'中线覆盖不足',confidence:'high',basis:'参考笔长',detail:`区域长边 ${Math.round(R)} 仅为参考笔长 ${Math.round(Rref)} 的 ${pct(R,Rref)}%，中线长 ${Math.round(L)}：区域只剩参考笔的一角`});continue;}
+   if(L*3<Rref&&R<COVER_RATIO*Rref)hits.push({stroke,feature,rule:'中线覆盖不足',confidence:'medium',basis:'参考笔长',detail:`区域长边 ${Math.round(R)} 为参考笔长 ${Math.round(Rref)} 的 ${pct(R,Rref)}%，中线长 ${Math.round(L)}`});
+  }else if(L<COVER_ABSOLUTE&&R<COVER_ABSOLUTE)hits.push({stroke,feature,rule:'中线覆盖不足',confidence:'insufficient',basis:'缺参考',detail:`区域只剩 ${Math.round(R)} 的小块、中线长 ${Math.round(L)}，没有参考中线可比`});
+ }
+ return hits;
 }

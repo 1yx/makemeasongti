@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import {ctx, candidates, read, autoFile, fontFile, polygons, within, bounds, parseArgs} from './lib.mjs';
 import {endpointsFor} from '../../app/lib/bridge-core.mjs';
 import {resample, fit, bridgeKey} from '../../app/lib/bridges/shared.mjs';
+import {undercoveredMedianChecks} from '../../app/lib/bridges/stroke-geometry.mjs';
 
 const {chars, options} = parseArgs(process.argv.slice(2), {valueOptions: ['--cand'], flagOptions: ['--all']});
 if (!chars.length) throw Error('用法：node scripts/candidate-inspection/read.mjs 字 [字…] [--cand 候选.json] [--all]');
@@ -85,6 +86,8 @@ for (const char of chars) try {
   const input = await candidates.inputFor(char);
   const native = endpointsFor({...input, cut_style: 'straight'}).bridges;
   const reference = (await candidates.referenceFor(char))?.medians;
+  // 中线覆盖不足与验收判定同一口径（中线长／区域长边／同尺度参考笔长）：高置信档作错笔标记，可疑档作提示，缺参考档由判定那边记证据不足。
+  const coverage = undercoveredMedianChecks(candidate.glyph, entry.sequence, reference);
   const glyphBox = bounds(polygons(input.path).flat());
   // 参考中线来自另一种字形：先按包围盒缩放到本字，只作合并／切开的弱提示，不作判据。
   const guide = reference?.length === n ? reference.map(m => resample(fit(m, bounds(reference.flat()), glyphBox), 24)) : null;
@@ -138,6 +141,8 @@ for (const char of chars) try {
       const ratio = length / polylineLength(guide[k]);
       if (ratio < 0.55 || ratio > 1.9) hints.push(`参考长度比${ratio.toFixed(2)}`);
     }
+    const cover = coverage.find(h => h.stroke === k + 1);
+    if (cover && cover.confidence !== 'insufficient') (cover.confidence === 'high' ? flags : hints).push(`中线覆盖不足（${cover.detail}）`);
     const outside = resample(m, 24).filter(p => !within(polys, p)).length;
     if (outside >= 3) flags.push(`中线出区${outside}/24`);
     const geometry = candidate.geometry?.strokes?.[k]?.median_points_outside;
