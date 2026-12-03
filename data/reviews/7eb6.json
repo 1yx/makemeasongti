@@ -7,5 +7,53 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:29:46.865Z"
+  "updated_at": "2026-12-03T03:29:46.865Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折的区域是实心三角"
+      },
+      {
+        "stroke": 2,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折的区域是实心三角"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "平撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 7,
+        "name": "竖弯钩",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:53:57.687Z",
+    "revision": "f28c8a74f391d471bf4d5f70b34d8098e25066cfff6915024969dcde3f26a213",
+    "glyph_sha256": "d51ebcebf9cbfed02718442669bb004724f2c262dfa9c478a7af9671fc27d420",
+    "product_sha256": "40dc75b3e7b28c0cddc26e96ff07f8a7557fcb8e7042b8665ecbc790f0ed2ca1",
+    "note": "提、撇、捺、平撇、竖弯钩起止正确；撇×捺、平撇×竖弯钩交叉处完整"
+  }
 }

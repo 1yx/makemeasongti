@@ -1,0 +1,66 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是从左下到右上贯穿整字的长斜带 (220,222)→(858,456)，名形不符"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇的区域是户的左竖＋中间的横＋长撇连成一面（直笔带折 87°），中线 (813,574)→(52,-71)"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇的中线只走了横段 (482,454)→(746,479)，区域里的撇段没走到"
+      },
+      {
+        "stroke": 7,
+        "name": "平点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 9,
+        "name": "横撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 10,
+        "name": "平点",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:53:57.670Z",
+    "revision": "be29f5068146ced9cd35390c7ac48f53da927158b6a5c2fa50bc5aa286687bed",
+    "glyph_sha256": "da7b6e894c2da3c4cb4422b543eff6940addeb5eb396fc2a8d8800d72d1bf9c7",
+    "product_sha256": "ba6bdb296e883863fc587edd5d9d441bd159f9a7999ca17c52cde8f9821a4e26",
+    "note": "点、横折、撇、平点、撇、横撇、平点起止正确；横折拐角、撇×撇交叉矩形完整"
+  }
+}

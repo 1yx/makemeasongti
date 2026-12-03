@@ -1,0 +1,67 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "竖折的区域吞了顶部整条横、右侧两条长弧笔（撇与捺形），多笔连成一面，中线 (253,807)→(977,470) 横跨整字"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "unsure",
+        "issue": "撇的上端止于笔2大区域的下缘 (498,491)，上段可能被并入笔2"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺槽位分到的是一段竖形区域（中线 (595,344)→(505,241) 在竖条里斜着走），名形不符；真正的捺多半在笔2的大区域里"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折只有横段（中线 (102,98)→(491,78) 纯横向），无撇段无转折"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:38:07.703Z",
+    "revision": "31d6ce03ed568618005ad088b6df034ca433a1de275cd9964e6532072fe83234",
+    "glyph_sha256": "a0eb65b04359405b5dc32944cb97762b04b96419acb862abdd2d75e93b9dc573",
+    "product_sha256": "de562186fc3a5a45fcd744f9cf868dfdc21d85627fdeb1ba27ae3a1ea6549ebb",
+    "note": "横×撇交叉矩形完整（窗1）；笔1、3 竖，笔4、7、9 横，笔10 竖起止正确"
+  }
+}

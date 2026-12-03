@@ -7,5 +7,76 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:33:36.927Z"
+  "updated_at": "2026-12-03T03:33:36.927Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:08:20.748Z",
+    "revision": "4ce9956223ef0540129db57677559892d876400121d405d4924462f5fcc62983",
+    "glyph_sha256": "01c15cdea3ab50afedf851c38edd4d22f97e5d5ee6cb0808166b9e8fb94f92d1",
+    "product_sha256": "f5b266748d192d004cccf25cf6e0cad8078d43b9730f99d48e1552bcc45287cb",
+    "note": "AI 预审 12-03：车 4 笔＋右侧 8 笔逐笔看过，撇折拐点、竖钩钩向正确"
+  }
 }

@@ -1,0 +1,101 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 555,700→476,577 斜向（偏离竖向约 33°），区内中线从右上斜到左下，未沿区域中心"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折 中线 450,229→712,165 为一条直线，只盖住右侧折段；左侧撇段（区域西端 200–480,690–810）无中线，折笔无转折"
+      },
+      {
+        "stroke": 14,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "竖",
+        "verdict": "unsure",
+        "issue": "竖 中线 555,130→477,-14 偏斜约 28°，区域本身近竖直；中线是否居中拿不准"
+      },
+      {
+        "stroke": 17,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:08:20.745Z",
+    "revision": "9931949518427b259a1366c75ea3b5d3329d7ba1212df08bce4ef06c2071512b",
+    "glyph_sha256": "51cb9e2efe011214052c7ce5e0c7598b04441784ee8fe6a0c04259da7012c5f9",
+    "product_sha256": "65678715c2496def80309016245224f828ec765bf361cdafca481cf134a2fd53",
+    "note": "AI 预审 12-03：第 5 笔竖斜向（与机器 错笔 5 一致），第 13 笔撇折缺撇段"
+  }
+}

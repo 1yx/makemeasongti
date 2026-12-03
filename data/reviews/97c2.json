@@ -1,0 +1,127 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横撇",
+        "verdict": "unsure",
+        "issue": "横撇 中线 614,741→965,624 第二段向右下走（像捺），且区域带岔；是否字体如此拿不准"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 678,511→724,426 起点在左上（px 695,405）终点在右下（px 740,495），是向右下的点/捺形，不是撇"
+      },
+      {
+        "stroke": 15,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点 中线 556,328→908,318 是一条 350 单位的横条（px 565–925,580–605），名形不符"
+      },
+      {
+        "stroke": 17,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 19,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 20,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 21,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 845,119→843,-68 只有右侧竖段，无横段也无转折"
+      },
+      {
+        "stroke": 22,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:08:20.754Z",
+    "revision": "88e95aaf9eeb49e31637c3c636bd1da7ce7e4bf6e6f27973c0e147bb8036113c",
+    "glyph_sha256": "0d53fad44af278188c3734097ac4817bcad1f14f1fd65b94d54ab44d41bf58a8",
+    "product_sha256": "6e2baa572e12506c5fc059533d5c4af8a7b31b74171bbda342968475776f7cf3",
+    "note": "AI 预审 12-03：革 9 笔正确；右部 14/16/21 错（与机器 16/21 一致并补 14），11 存疑"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "unsure",
+        "issue": "字体里氵的第三笔是竖提形（先竖后提），区域完整；中线从底端起沿竖段向上再到右上，竖段方向与运笔相反（名 提）"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折的中线只有竖段 (530,728→528,469)，横段（尸的顶横）并进了笔6"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇的区域是尸的左竖＋顶横＋长撇连成一面（直笔带折 83°）"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖槽位分到的是口的左竖＋顶横的 L 形区域"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折的中线只有竖段 (540,328→538,21)，口的顶横并进了笔7"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 12,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 16,
+        "name": "竖",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:53:57.677Z",
+    "revision": "f7c1aeadfaf97574b622a5b1c3113150533fe5e176f2e7a7c18d859c604d65e1",
+    "glyph_sha256": "1f277a3f39b0dcc4f593eb361cb362d03d08935672e32fede7e981decd61ec8b",
+    "product_sha256": "c246d40ed9fae21fd9f4a65db42eb99b229de31d80a9311408aab5da6eea2ed3",
+    "note": "点、横、口底横、点、横、点、撇、横、横、竖起止正确；横×竖交叉矩形完整"
+  }
+}

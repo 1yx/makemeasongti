@@ -1,0 +1,54 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 4,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折的区域是实心三角（撇段与折段之间的空白被填进了区域），中线沿两条边走 (540,566)→左下→(746,429)"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:53:57.668Z",
+    "revision": "e94630c0cd8a5f531fa28142923191c385c36def48892d8ebaef662a9bd02834",
+    "glyph_sha256": "24af73b9d0b468dad4db9412190fc611af763d47ddeed2e48e8e6544e4ed8403",
+    "product_sha256": "36a4fe134f71070d2726016026acbf78a378d9cfe7747d4183024a610951e892",
+    "note": "横、竖、横、点、横、撇、竖起止正确；横×竖、撇×横交叉矩形完整"
+  }
+}

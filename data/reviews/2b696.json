@@ -1,0 +1,86 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖槽位分到的是左上的竖加一条横向斜带（多笔连成一面，直笔带折 99°），中线 (397,844)→(239,787) 近于横向"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖只分到左竖末端的一个小块 (145,522)→(111,445)，竖的上段在笔1里"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "平撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "竖弯钩",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇的区域是一条从左下到右上的斜带，无横段无转折，中线 (530,335)→(757,420)"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:38:07.704Z",
+    "revision": "e02866892eaa1b899a9d876eea1a5d51f7ace7774850a4547b6b7753de107a10",
+    "glyph_sha256": "289f9ed788f48ff747395ac476ab862a76ecb10c0ed1dd887c16c72ca57f7d48",
+    "product_sha256": "61a2aeb09c0857a61a2b65de8c423aa569845d5297d0ad43e1cdc74cc0c63493",
+    "note": "下部框的横折、竖、两横起止正确，横×竖交叉矩形完整（窗1/5/6）；平撇、竖弯钩、长撇正确"
+  }
+}

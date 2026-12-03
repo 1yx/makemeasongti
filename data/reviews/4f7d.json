@@ -7,5 +7,58 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:22:17.297Z"
+  "updated_at": "2026-12-03T03:22:17.297Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "平点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 4,
+        "name": "提",
+        "verdict": "wrong",
+        "issue": "提的区域左侧多出一段横臂 (295–360,615–640)，多笔连成一面"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "横撇",
+        "verdict": "ok",
+        "issue": "read 报的区域带岔是横撇右端的顿笔，放大后横段与撇段都完整"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "捺",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:38:07.709Z",
+    "revision": "40c7292efcb61ed9097d0e33911ad4bf58e97d897bea7893987b52d874a65816",
+    "glyph_sha256": "aa6bb7372483f301ecc882a2cf81cca7d95f88243d9c4412d19cdb8267eb8813",
+    "product_sha256": "6d667ce3e239888b2bee3b1200bae5c8511778ed58465797e9b6d7b119bb8ebc",
+    "note": "亻两笔、平点、撇、撇、捺起止正确；撇×竖、撇×横撇交叉矩形完整"
+  }
 }

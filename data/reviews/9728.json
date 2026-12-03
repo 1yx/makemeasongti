@@ -1,0 +1,110 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 183,438→183,337 区域为 口 的顶横＋右竖＋底横连成一面（px 190–530,465–575），中线只是左侧一小段竖"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 278,79→299,84 只剩 21 单位碎片（px 285–330,810–835 的小块）"
+      },
+      {
+        "stroke": 14,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 19,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:08:20.753Z",
+    "revision": "c8ff7857af2a3a8efe8bb9884a543926d48a1620585ab72d10be1f018dc5bdae",
+    "glyph_sha256": "66aefc5fbabefcf26044cdec14b498b33ab04dac876014a700569788fd213adf",
+    "product_sha256": "556d61226db4333c7d7cec3f997edce3f01d38f01126e2af5c943f007b462aee",
+    "note": "AI 预审 12-03：第 9 笔三面连成一面、第 13 笔碎片，与机器 错笔 9、13 一致；其余 17 笔正确"
+  }
+}

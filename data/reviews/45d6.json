@@ -1,0 +1,93 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "提",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖槽位分到的是两竖之间横的一段小条 (693,681)→(779,681)，名形不符"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点槽位分到的是丁字形区域（竖＋右侧横臂），多笔连成一面"
+      },
+      {
+        "stroke": 12,
+        "name": "横钩",
+        "verdict": "wrong",
+        "issue": "横钩的区域左端多出一条向下的尾巴（另一笔的上段并入），中线从尾巴 (386,383) 起笔"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖的区域顶部带一条向右的横臂（直笔带折 85°），中线 (617,333)→(440,30) 先横后竖"
+      },
+      {
+        "stroke": 14,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩的中线从钩尖 (704,102) 到右上 (819,303)，方向反了，且顶横左段没走到"
+      },
+      {
+        "stroke": 15,
+        "name": "竖",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:38:07.707Z",
+    "revision": "f804f2793be5985d6eb07f325e3cbecd9e6716793e28d84d2810804584a163a9",
+    "glyph_sha256": "4e6afe9a44b0b7be95f0a77fa29238b717f3f3ab2f70500e9cc4940081d79599",
+    "product_sha256": "0f4226ff94a9b1e6b7308bac8f6ca84b9a9f008d316c1060849c28f979c33fe4",
+    "note": "虫部六笔、笔7、8、10、15 起止正确；横×竖交叉矩形完整（窗1/2）"
+  }
+}

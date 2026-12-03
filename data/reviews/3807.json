@@ -1,0 +1,92 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "竖折的区域是整个冂框（左竖＋底横＋右竖），中线从右上 (911,806) 沿框走到左上 (253,805)，多笔连成一面"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖槽位分到的是一块弯曲的斜段 (756,554)→(831,446)，名形不符"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折的中线止于顶横右端 (511,366) 无转折；区域里的竖段（框的右侧）被切成了笔12"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 9,
+        "name": "竖钩",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是框右侧的竖段（中线 (334,226)→(420,349) 斜向），名形不符"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 14,
+        "name": "竖弯钩",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 15,
+        "name": "点",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:38:07.706Z",
+    "revision": "a39716dddc5074ee64d0b2d99a6b476d85309ef9e118bc15cfd0ad73621983d6",
+    "glyph_sha256": "a26d268dfea399e33378681ca7083698b7547de8bcfa79bb5337686da73b2ed1",
+    "product_sha256": "fececb0a1de44dd407182e1b8c7e8f7bf081a74648f48664dd7861c988ecb08a",
+    "note": "点、横、竖、竖钩、撇、点、长撇、竖弯钩、横点起止正确"
+  }
+}

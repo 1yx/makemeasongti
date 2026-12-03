@@ -7,5 +7,73 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:23:24.430Z"
+  "updated_at": "2026-12-03T03:23:24.430Z",
+  "ai_prescreen": {
+    "verdict": "unsure",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "横撇",
+        "verdict": "unsure",
+        "issue": "横撇的撇段又短又平（止于 (301,267)，只落 23 单位），像没走完"
+      },
+      {
+        "stroke": 7,
+        "name": "竖钩",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "unsure",
+        "issue": "横 (78,90)→(497,224) 是一条向右上斜 20° 的长带、穿过竖钩，像子的撇的下半段；若是撇被切成两段则 6、8 都不对"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 10,
+        "name": "横折弯钩",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:38:07.715Z",
+    "revision": "7718f674925c09b898862aa26a683af5ddfbc066bd674939417e4cb3ebcaf0d2",
+    "glyph_sha256": "25d3ef7581fd00a97b042d1344826c0c69cb612412b4d715be382c417147745e",
+    "product_sha256": "96356f7d173e1cdeecc3cc38e8bc1b32d8275b4fbafb75b8c610b500b357fb7c",
+    "note": "点、横、口三笔、竖钩、撇、横折弯钩、点起止正确；竖钩×横、点×撇交叉矩形完整"
+  }
 }

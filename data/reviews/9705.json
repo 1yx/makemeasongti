@@ -1,0 +1,91 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 266,-53→258,-66 只剩 13 单位碎片"
+      },
+      {
+        "stroke": 14,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 208,-71→845,122 区域是左竖＋顶横（L 形），折段应在右侧竖上，中线却从左下斜到右上"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 276,-28→753,104 直笔带折；区域是右竖＋底横，不是横"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:08:20.752Z",
+    "revision": "1a73d91f10cfca30a0bbd17eb161f8c18be557b67ef55d1ea6947bf039569c10",
+    "glyph_sha256": "9748cb2d60874062e3df99e3ba6255e8a1db911583d2c177ae4a4be265329d81",
+    "product_sha256": "e56dbec387042f49ac1ce28e4424b4324c61257ff42d5d1953132f7d3df40f6c",
+    "note": "AI 预审 12-03：雨头与中间三横正确；底部 巳/己 三笔（13/14/15）区域切分与名形全错，与机器 错笔 15 一致并补 13/14"
+  }
+}

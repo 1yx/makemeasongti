@@ -1,0 +1,69 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折的区域是实心三角（撇段与折段之间的空白被填进了区域），中线沿两条边走"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 9,
+        "name": "横折钩",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:38:07.712Z",
+    "revision": "a350646a09fe3938faa2315b0300e58c7189575d5959a18dfe04bf21f8698f09",
+    "glyph_sha256": "962eb1d3ff36a3f41902fa034847ad153d5854b8d54e2e259f0e88e82cb452ec",
+    "product_sha256": "e8dac6627ded2bda73a57b10475c080beca5bcd84bb69000f1c1c4809b73275e",
+    "note": "土旁、亠、点、月（竖、横折钩、两横）起止正确；点×横、竖×横折钩交叉矩形完整"
+  }
+}

@@ -7,5 +7,36 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:22:13.837Z"
+  "updated_at": "2026-12-03T03:22:13.837Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:38:07.708Z",
+    "revision": "83a8ada9afa7805a7bf1699181d4e60082b7d61890b78490d1e7e7363a0ca055",
+    "glyph_sha256": "bad406117abd539d09ff95302286f91502b81b061db87066b9f3bd1157752563",
+    "product_sha256": "505f88e47a9504368bdbd459a9ef9ce01df48e301f332e3f0cc3634f3a61e4f0",
+    "note": "横、左撇、撇、捺起止正确；撇与捺上段共边处切刀呈锯齿但中线各自在笔内"
+  }
 }

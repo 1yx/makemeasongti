@@ -7,5 +7,77 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:25:59.160Z"
+  "updated_at": "2026-12-03T03:25:59.160Z",
+  "ai_prescreen": {
+    "verdict": "unsure",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "unsure",
+        "issue": "字体里氵的第三笔是竖提形（先竖后提），区域完整；中线从底端起沿竖段向上再到右上，竖段方向与运笔相反（名 提）"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "竖折",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 10,
+        "name": "横折钩",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:53:57.673Z",
+    "revision": "f19a4aa231d38b0cacd1cba06c01bade31a0bfaadc6c07b9268b8cd807d6d9f6",
+    "glyph_sha256": "a56bbcd4df15ef18875367ae8a3afbb6a6faa4354cd0000b8216cebf5f8f0e6d",
+    "product_sha256": "791abff64bebdce9631ecae8315e570606135225ad431688dc3a14d26bcddb4b",
+    "note": "山三笔、而六笔起止正确；撇×横撇、横×撇、竖折×竖、横折钩×竖交叉矩形完整"
+  }
 }

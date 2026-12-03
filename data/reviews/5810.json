@@ -1,0 +1,72 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是右上的一大块（多条横竖连成一面，同色重叠），中线 (678,210)→(766,342) 斜向"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖的中线 (925,570)→(968,390) 带折（86°），不在一条竖里"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是一段竖 (678,-3)→(678,164)，名形不符"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖槽位分到的是一段横 (936,187)→(748,173)，名形不符"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:38:07.713Z",
+    "revision": "a907070749f94f706a0c5dda9ea3a3a07e1cdd104f7d263ae5a47f063a5106ee",
+    "glyph_sha256": "564447fcb1c97475ffa02239e3195f898667c7fe64c65e0289b6d1280c2d282d",
+    "product_sha256": "8570be6c84a7fba9b6797c36a0351cebf1f542b31edfc58891b6599396ea4844",
+    "note": "土旁、顶横、长撇、横（笔8）、底横起止正确；右上部横竖串位"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折 中线 351,839→129,674 折笔无转折，区域为人字形大块（px 115–365,45–245）且与第 2 笔区域重叠"
+      },
+      {
+        "stroke": 2,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折 中线 483,593→502,769 区内参考 0/24，区域为竖＋横的大 V 形块（px 115–500,100–385）"
+      },
+      {
+        "stroke": 3,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折 中线 747,830→716,719 只是一小段近竖线，区域是 510–760,50–240 的大 V 形块"
+      },
+      {
+        "stroke": 4,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折 中线 887,760→879,587 区内参考 0/24，区域是 510–900,115–395 的大 V 形块"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖折折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:08:20.756Z",
+    "revision": "cf281226c6a915156cc25c777f985005ee5c3e1b7962c702e5ce56e034bf3b12",
+    "glyph_sha256": "4241dda4491a4a794ce1d9f4323405fced3f946947ef2f783a3d9941492bd5a3",
+    "product_sha256": "fff76500e0d7cfdc3e52729ea7bfedebc5a10892e8e7295c8f0e27f07076881d",
+    "note": "AI 预审 12-03：师 左半四笔（1–4）区域为人字形实心大块、中线与区域不对应且互相重叠；右侧 6 笔正确"
+  }
+}

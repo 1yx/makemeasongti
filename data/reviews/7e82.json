@@ -1,0 +1,117 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折的中线只有横段 (297,631→837,632)，目的右竖并进了笔11"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是目的底横＋右竖的 L 形区域（直笔带折 89°）"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 14,
+        "name": "捺",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 15,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折的区域是实心三角（撇与折之间的空白被填入）"
+      },
+      {
+        "stroke": 16,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折的区域是大块实心三角 (686,229→730,110)，中线沿两条边走"
+      },
+      {
+        "stroke": 17,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 18,
+        "name": "竖钩",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 19,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 20,
+        "name": "点",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:53:57.684Z",
+    "revision": "57de55ef4d82cdc52bf694d138474d290c5efd9750a7d56c8ce5c9350e9a1edf",
+    "glyph_sha256": "a317497da5ffa2536eb497a23547b3fc41935b823cf25d433d11bbd43e7b2b3c",
+    "product_sha256": "75b6cc8f436f99051cbb965301e6a652adaf9a89d27fd3d488853c64553b2db5",
+    "note": "竹六笔、竖、两横、大的横撇捺、点、竖钩、撇、点起止正确"
+  }
+}

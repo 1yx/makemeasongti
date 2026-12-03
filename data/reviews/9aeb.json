@@ -1,0 +1,94 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 54,553→562,543 区域多出左下角撇折的撇段（px 110–230,385–520），横与撇连成一面"
+      },
+      {
+        "stroke": 6,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折 中线 160,401→451,448 折笔无转折，只有右上的折段，撇段被划进第 5 笔区域"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折钩",
+        "verdict": "unsure",
+        "issue": "横折钩 中线 112,354→895,338 机器报钩缺失、参考仅 7/24 在区内；图上横＋竖＋左向钩臂可见，拿不准"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 308,-9→753,-9 名形矛盾（竖却呈横向）；区域为左竖＋顶横＋右侧竖连成一面（px 250–880,520–990）"
+      },
+      {
+        "stroke": 14,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 239,-73→549,250 区域只有右侧竖段，折笔尾部反向"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 766,-65→767,111 名形矛盾（横却呈竖向），与第 14 笔挤在同一区域"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:08:20.755Z",
+    "revision": "5309299f3d14bd0db926199da43484626098225e5f66c3c380f64d582052235a",
+    "glyph_sha256": "93ddfb977bac0fd80fe68e80cfe09433dc59921f49a398d3fa03429839cfd982",
+    "product_sha256": "3c1b5a6e9e61708475d8355a1e5d87da8b687e0f9205986ce7c099178835578b",
+    "note": "AI 预审 12-03：第 5/6 笔撇折被拆错位置，第 13/14/15 笔 口 三笔区域与名形全错，与机器 错笔清单一致"
+  }
+}

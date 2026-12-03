@@ -1,0 +1,60 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "横折钩",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖槽位分到的是口部左侧＋底横的 L 形区域，中线 (540,518) 先竖后横向右到 (711,208)"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩口部右下角的一小块 (723,143)→(725,155)，底横的其余部分并在笔7里"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:38:07.711Z",
+    "revision": "adfcb42869bfa5f05b5a587d8032d89016a76ce63a3a73ce384436023e51f26d",
+    "glyph_sha256": "7f3198f61858b10026b326cd7a41d4b579a074d1ae185d1b7b7a0dbb407bb842",
+    "product_sha256": "f76a70f7b496b682564902f6059e43bc1d156470e142e3bac70e14babacaf2cb",
+    "note": "土旁三笔（第三笔是提）、向的撇、竖、横折钩、口部横折起止正确"
+  }
+}

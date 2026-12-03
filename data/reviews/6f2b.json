@@ -7,5 +7,87 @@
   "confirmed": true,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-28T16:00:18.418Z"
+  "updated_at": "2026-11-28T16:00:18.418Z",
+  "ai_prescreen": {
+    "verdict": "unsure",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "unsure",
+        "issue": "字体里氵的第三笔是竖提形（先竖后提），区域完整；中线从底端起沿竖段向上再到右上，竖段方向与运笔相反（名 提）"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 13,
+        "name": "横撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 14,
+        "name": "捺",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:53:57.674Z",
+    "revision": "625e8f812027ca14cb0ad43a6d1d9918af88489344569e87529dd6f726f66d65",
+    "glyph_sha256": "0b9867fd34c689b95e417af34176b95d38a3dec3fd6530a716e6b58e374a36eb",
+    "product_sha256": "c3e2e1b17a33bd6be6beddbb090f4bbb3198fff52966ddec4172d44ab4ae1c0f",
+    "note": "日四笔、罒五笔、横撇、捺起止正确；横撇×捺交叉菱形、竖×横等交叉矩形完整"
+  }
 }

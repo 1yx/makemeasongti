@@ -1,0 +1,79 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折的区域是实心三角"
+      },
+      {
+        "stroke": 2,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折的区域是实心三角"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折的中线只有竖段 (829,770→826,603)，无转折"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "竖提",
+        "verdict": "wrong",
+        "issue": "竖提的区域是顶横＋左竖＋一块楔形连成一大面 (906,789→906,297)"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "斜钩",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖只剩 40 单位的小块 (489,-26→480,-66)，日部左竖并在笔6的大区域里"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折的中线只有竖段 (817,277→816,-61)，日部顶横不在区域里"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:53:57.691Z",
+    "revision": "b7d7d937ec8f85d3f3768216f5f8542aa8bdc73bb3eb9a025aec32a6278ea8f0",
+    "glyph_sha256": "4d9374ae15051b368b20d837710282e67e75ceca7d5a8953fdcc630a6b6b54f6",
+    "product_sha256": "5ee6925b475172a02ed27a1ef674e144cec35c9d2efd82d9586531cc0860835d",
+    "note": "提、横、横、斜钩、两横起止正确；横×斜钩、竖提×横折交叉处完整"
+  }
+}

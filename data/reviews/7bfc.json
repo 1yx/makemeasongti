@@ -1,0 +1,104 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖的区域带进了左下的横段（撇的脚），中线 (145,566→312,329) 先竖后横向右"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折槽位分到的是白顶部的一小段斜笔 (565,633→464,562)，无转折"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是白的左竖 (367,579→367,238)"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是白的右竖 (627,542→600,240)"
+      },
+      {
+        "stroke": 12,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇槽位分到的是白内的一条横 (587,424→431,424)"
+      },
+      {
+        "stroke": 13,
+        "name": "竖提",
+        "verdict": "wrong",
+        "issue": "竖提槽位分到的是白底的一条横 (431,278→587,278)"
+      },
+      {
+        "stroke": 14,
+        "name": "横折",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 16,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 17,
+        "name": "竖弯钩",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:53:57.683Z",
+    "revision": "e00d5a43ef9a2c81589a1b03612613963f2233ef3573655fa8261093ea0e19f5",
+    "glyph_sha256": "5c19e2a16714176d31059194d9fae9734f4f03f1441d90fd22f76d2c62b19a08",
+    "product_sha256": "d9c8abb4bc894db28511332e48455a214bebac8fafde431cffd7ef3175fe939a",
+    "note": "竹六笔、兜的撇、右框横折、横、撇、竖弯钩起止正确"
+  }
+}

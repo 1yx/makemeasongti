@@ -1,0 +1,63 @@
+{
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:08:20.742Z",
+    "revision": "1d4aaa04346321019029179c9999d4feb6de3593a453c0ff753c03870bdcc089",
+    "glyph_sha256": "26e7daa1a50adece7a8051a35a1725d0efc499b64dff8e84290495002b5b09f4",
+    "product_sha256": "7c83dd271f3629f7566d7a2b45062409616a7d2f3c493e9387bf28fa4df46a17",
+    "note": "AI 预审 12-03：亻撇竖、立 五笔逐笔核对均正确；机器 uncertain_stroke_correspondence 未见实际错笔"
+  }
+}

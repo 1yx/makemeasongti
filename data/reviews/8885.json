@@ -1,0 +1,64 @@
+{
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖折折钩",
+        "verdict": "ok",
+        "issue": "机器报区域带岔，但竖折折钩三段（竖 230,120→折 890,450→钩 695,535）中线完整，岔是折段本身"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:08:20.747Z",
+    "revision": "31b446731b250f5421829250f3613308d666951737ad5bbfee8f3d0daa9cd467",
+    "glyph_sha256": "affcbeef18f8172ae2b053a4f4bc764fd86044d10aafae419607d489a4481318",
+    "product_sha256": "dacfb5c5f722e4be9dfa49c5fe50ccf34b347b9929297763cfc3c458a5728606",
+    "note": "AI 预审 12-03：鸟＋衣 10 笔逐笔看过；第 4 笔竖折折钩的「岔」为笔画自身折段，中线各段起止正确"
+  }
+}

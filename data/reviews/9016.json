@@ -7,5 +7,66 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:33:38.450Z"
+  "updated_at": "2026-12-03T03:33:38.450Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "平捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:08:20.750Z",
+    "revision": "178a666d43734d0a714cda634036fead39493b243c2d782f89adc16332b73ad7",
+    "glyph_sha256": "040986d3e2413b11720e4a82f239ae91ae76e9f6d0dd796ce65475b7e46a5aca",
+    "product_sha256": "9f1efdaec077dbd7a8e84a2c557d9a08838da8bc773cb8c39591f365425040ed",
+    "note": "AI 预审 12-03：犭弯钩、火四笔、辶两笔逐笔看过，起止点正确"
+  }
 }

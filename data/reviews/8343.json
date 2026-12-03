@@ -7,5 +7,61 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:30:43.653Z"
+  "updated_at": "2026-12-03T03:30:43.653Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:08:20.739Z",
+    "revision": "2450060d44ecc100a4467657aa0c1a0ecb353b104819f0f18510d0d274d608ae",
+    "glyph_sha256": "2106e84b567222698ec7ec786fccb5554d2749c68be41139478f9be20833aa9e",
+    "product_sha256": "1acdab97625d819f4f2e172c11e5723ec5a7f18367d3fe893855e5bd2e3ca0a6",
+    "note": "AI 预审 12-03：艹＋全 9 笔逐笔看过，起止点与中线形状一致，撇捺交点正确"
+  }
 }

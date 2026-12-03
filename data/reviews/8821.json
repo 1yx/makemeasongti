@@ -1,0 +1,122 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "竖折 中线 392,844→241,716 实为一条斜撇形笔画（px 405,70→255,200），无竖段也无折"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 348,776→777,781 只有横段，折笔无转折；右侧折段（px 665–760,140–270）被划进第 5 笔区域"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 58,644→961,632 区域带岔：长横（px 70–975,265–300）与下方一条大弯钩笔画（px 395–610,330–620）连成一面"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "弯钩",
+        "verdict": "wrong",
+        "issue": "弯钩 中线 742,761→656,653 区内参考 0/24，钩缺失；区域由第 2 笔的折段和一截斜笔拼成，不成弯钩"
+      },
+      {
+        "stroke": 6,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 19,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 20,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 21,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:08:20.746Z",
+    "revision": "27031f3000898e476655c7673d3c2e23d38294f39b67732897f55b55fa457b36",
+    "glyph_sha256": "9411c674a35d7888fa3646fcbc19a57e467f670efb4ba1fe4f33ee066d9f8fcb",
+    "product_sha256": "c77c771874af52906838545fa3cef64138985b9a241b799a4388df2cf6a2e4b5",
+    "note": "AI 预审 12-03：上部 1/2/3/5 笔区域切分与中线全错（与机器 错笔 2、3、5 一致，另加第 1 笔名形不符）；下部两个虫字正确"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折的区域把尸字两横之间的整面空白都填进了笔画（顶横＋中间的整块面＋右竖）"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横只剩一条薄边 (221,625)→(831,625)，横的上半并在笔1的区域里"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "平撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 14,
+        "name": "平捺",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:38:07.718Z",
+    "revision": "232034b33d1ae0ed7c498bc990eb53d28d0b4ed817cc0642565d3d2b14403ec5",
+    "glyph_sha256": "24a82566853c38148a6952fa0351d3d40532474c42e89ad8db09e3eb2c424040",
+    "product_sha256": "5840cbc7c360e6559ce75c4ab00dba0d0a6491431663743f40b17378903164f8",
+    "note": "撇、两个平撇、竖、竖、横、竖、横、竖、横、撇、平捺起止正确；平撇×竖、竖×横折钩等交叉矩形完整"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "wrong",
+        "issue": "提的区域是 Y 形：斜段之外还带着左侧横臂与下面的竖干（多笔连成一面）"
+      },
+      {
+        "stroke": 4,
+        "name": "横折折折钩",
+        "verdict": "wrong",
+        "issue": "横折折折钩的中线止于第二段横的右端 (979,603)，末折（向左下的斜段）与钩没走到；起止与运笔顺序不符"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇槽位分到的是竖弯钩形区域（竖段+向左的弯钩），名形不符"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:38:07.705Z",
+    "revision": "cd4ee87e97c8990fd1e5c903f0cfaf700f96a8ca86530b364c999fd5f2103784",
+    "glyph_sha256": "9f9453f73407d29e7003e3f018b145394780061053e93dfc4a3797e85af61c80",
+    "product_sha256": "9ee024298dd165eb8eac8909eb10817311eaa9461cdb89a76750613423c2d305",
+    "note": "两个平点、横撇区、长撇、三横一竖起止正确，横×竖交叉矩形完整（窗1）"
+  }
+}

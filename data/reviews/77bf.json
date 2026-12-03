@@ -1,0 +1,107 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖的区域底部带一段向右弯的尾巴（直笔带折 102°），中线 (563,830→486,487)"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 13,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点只剩 13 单位的小块 (617,487→609,474)"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横槽位分到的是一段竖 (573,14→573,332)"
+      },
+      {
+        "stroke": 17,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖槽位分到的是一段横 (290,123→864,116)，与笔16 串位"
+      },
+      {
+        "stroke": 18,
+        "name": "横",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:53:57.681Z",
+    "revision": "2fdaa3d86d0e8de907986ab34a8befb8435d1f9ddd86a71c0772a17c3e3fa83e",
+    "glyph_sha256": "bd311e83ea1b4cd8be1643da26406138a071a53fdb0a12718e5856c043d16412",
+    "product_sha256": "7c54d8bff67cfb8fd11bd8ba8555b96d58d9696f72df05270987e42b36d19286",
+    "note": "目五笔、第二个框六笔、撇、竖、横、横、撇、竖弯钩起止正确"
+  }
+}

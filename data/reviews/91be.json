@@ -1,0 +1,150 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横折",
+        "verdict": "unsure",
+        "issue": "横折 中线 128,581→335,-49 对应区域为右侧外框竖＋底横，折段位置拿不准"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖弯",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 844,628→876,698 名形矛盾，短斜笔不是横"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 967,737→384,-53 区域为 广 的横＋左竖＋长撇连成一面（px 455–990,135–995），多笔连成一面，直笔带折"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 544,342→611,250 名形矛盾，斜向短线段"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 649,551→694,495 只取到蓝色竖区（px 605–660,205–530）一角的一小段斜线"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 498,212→458,-42 区域为横（px 510–700,700–730）＋长撇连成一面，直笔带折"
+      },
+      {
+        "stroke": 14,
+        "name": "捺",
+        "verdict": "unsure",
+        "issue": "捺 中线 772,371→734,226 对应区域未能定位"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 802,390→805,584 名形矛盾（竖却呈竖向），实际是竖"
+      },
+      {
+        "stroke": 16,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 727,618→958,605 名形矛盾（横却呈横向），与第 15 笔名形互换"
+      },
+      {
+        "stroke": 17,
+        "name": "撇",
+        "verdict": "unsure",
+        "issue": "撇 中线 909,324→773,223 对应区域未能定位"
+      },
+      {
+        "stroke": 18,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 955,203→764,191 名形矛盾（捺却呈横向），区域是右侧点"
+      },
+      {
+        "stroke": 19,
+        "name": "点",
+        "verdict": "unsure",
+        "issue": "点 中线 791,584→707,402 对应区域未能定位"
+      },
+      {
+        "stroke": 20,
+        "name": "撇",
+        "verdict": "unsure",
+        "issue": "撇 中线 856,552→921,446 对应区域未能定位"
+      },
+      {
+        "stroke": 21,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 595,386→669,699 名形矛盾（横却呈竖向），实为蓝色竖区"
+      },
+      {
+        "stroke": 22,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 714,603→650,594 名形矛盾（竖却呈横向）"
+      },
+      {
+        "stroke": 23,
+        "name": "撇",
+        "verdict": "unsure",
+        "issue": "撇 中线 738,199→689,-71 对应区域未能定位"
+      },
+      {
+        "stroke": 24,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 828,218→971,11 直笔带折"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:08:20.751Z",
+    "revision": "d5744beb70b07e930ff975b8b1b04b8fd82fd44f58438a68296f707867714833",
+    "glyph_sha256": "5b85550a4415e40c53041a27c954f04ac4ea48b6f68b96d8a2201a2548fc2f78",
+    "product_sha256": "86651f4f53ca92f8d281c35bbbe8b0cfb53e02813f327282c04eed1b03efc693",
+    "note": "AI 预审 12-03：酉 8 笔基本正确；右侧 縻 部位对应错乱（9/10/11/12/13/15/16/18/21/22/24 错，14/17/19/20/23 无法定位），与机器 错笔清单一致"
+  }
+}

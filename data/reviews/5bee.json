@@ -1,0 +1,92 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点槽位是一条 215 单位长的横条，位于横钩左段之下，不像宀的左点"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇的区域是撇＋竖干＋上段的一大块（直笔带折 123°），中线 (545,678)→(685,410) 只是其中一段"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖只剩 14 单位的小块 (318,169)→(310,155)，笔身在笔5的大区域里"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折的中线拐点后反向 141，终点落到 (553,206) 底横右端，不在日部右侧"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 13,
+        "name": "竖钩",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 14,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 15,
+        "name": "点",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:38:07.716Z",
+    "revision": "334516d1d2347ad849298a2ee7b9d0cbbff2345cf7837286fbbb62b279d25f3e",
+    "glyph_sha256": "92f582bc2327d76fa63154d471cb8b7769ab631466a5ecc5b9487aae6f1e14a6",
+    "product_sha256": "d3ca3e3bfa79f28f1e9ef9987a6c64a90a961e0d3c1e261ea832dd0c4b04266d",
+    "note": "点、横钩、横、捺、点、撇、横、横、竖钩、撇、点起止正确"
+  }
+}

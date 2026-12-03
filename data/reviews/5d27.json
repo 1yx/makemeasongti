@@ -1,0 +1,69 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 2,
+        "name": "竖折",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 7,
+        "name": "捺",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 10,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折的区域是实心三角（撇与折之间的空白被填入），中线沿两条边走 (737,293)→左下→(846,30)"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T04:38:07.718Z",
+    "revision": "e986bfdd42b4015dc3e8b406d5fd432f4e3c5b99245f01ff22fb87a2f6909284",
+    "glyph_sha256": "938f9eb395c87a5d1d711fbd26dd97e442a96f9f6da1d160cb5c8fcd9ac6d4a3",
+    "product_sha256": "bcdd6f024ded7ac646c4d6920a831ae341d2cd7560b5f79d6ba6158a0dfd42ec",
+    "note": "山三笔、木四笔、公的撇捺点起止正确；撇×横、竖×竖折、点×撇折交叉矩形完整"
+  }
+}
