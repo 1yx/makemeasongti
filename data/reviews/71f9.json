@@ -1,103 +1,13 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 15,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 16,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 17,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 18,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "",
-    "at": "2026-12-03T05:30:18.903Z",
-    "revision": "88a2863ac6908d5992276839f959869a1469e88b88180f21e592ed57878068a5",
-    "glyph_sha256": "b2dc97f7884237cbead670685a4df0cd3e4fc826fb531d6fc6ddf1c36a11d24b",
-    "product_sha256": "a79543bd4d09ca98ff2af5d0e56c3e07c3e54ce2e732848b2701f41240a234c7",
-    "note": "AI 预审 12-03：两个豕与火 18 笔逐笔看过，弯钩钩向、平撇起止、撇捺交点均正确"
-  }
+  "char": "燹",
+  "glyph_sha256": "0415a353ad63f246999ab060cf40eb279a5bd2729cdc25ed9f3145d18e173a82",
+  "product_sha256": "f8aff173660336ba90ab523be5ecad752285cd5ff2c405dd889a5203999ceb78",
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "d10de62e6f42e4c453a3af7f8b678dd5eba3b93612563044b2e8be6dcddae8be",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-03T08:25:40.035Z"
 }

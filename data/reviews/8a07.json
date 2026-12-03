@@ -1,58 +1,13 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "",
-    "at": "2026-12-03T05:08:20.747Z",
-    "revision": "b41df1294954468464201d4ed6bee4a200a1b12c9917716d1653de433565e24b",
-    "glyph_sha256": "695c30bbe7f9bb67c0d8c7778135915441dda5e75e09f8bdb99331e85b95a281",
-    "product_sha256": "6fc5211d017aa7fcc40deba3de8d4aa8fa4b2c015016f25f02b1e5b4e1f4d784",
-    "note": "AI 预审 12-03：勹＋言 9 笔逐笔看过，横折钩弯钩段、言的横折起止均正确"
-  }
+  "char": "訇",
+  "glyph_sha256": "9c6a89531fea1d84f4a06c8b33ccb0e7f0e7676553930a984b5883085da6f41a",
+  "product_sha256": "86e2cd8a4f7c307f5afcf5234ded40d6f2b0217b2947a77bf7c386200ac8ddd7",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "c647114bd25e3892267110771068cac5a1f0e69eccc0a5b686c8c15091fd163a",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-03T08:23:21.160Z"
 }

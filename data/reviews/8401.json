@@ -1,68 +1,13 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "",
-    "at": "2026-12-03T05:40:35.345Z",
-    "revision": "b6636ba18ae001c37618c620f2d21caf764b6e3b097d13b51707909a66cdc9b7",
-    "glyph_sha256": "627c96ff6cf61d47df8093db54995084ee0488284e7b3930a15c186849a36713",
-    "product_sha256": "b5ca2b6c0598dc8474d6d89e4ded30dce2c3652d02ef3cf6b4eeda0b56bd7129",
-    "note": "AI 预审 12-03：艹＋其 11 笔逐笔看过，均正确"
-  }
+  "char": "萁",
+  "glyph_sha256": "905ec791710dcb2ebdaa22dfe9d432b8e512908681e645e8298d8a1204de4872",
+  "product_sha256": "00816f9101e15a4a94972188f902aaea8af74dff21c967ac00910fc3aa450d4a",
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "c976cf26a8ca4443fd927c5b872a0d2762691a480764aff7f92b40ae71b9f85b",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-03T08:25:55.735Z"
 }
