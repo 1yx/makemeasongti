@@ -1,0 +1,111 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 45,-64→984,730 长斜线，所在蓝色区域为疒的横＋撇连成一面"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 289,485→289,238 名形矛盾（撇却呈竖向），落在束字口左竖上"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 263,573→399,572 只盖束字顶横左半"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 487,677→416,306 落在束字中间长竖上，不是口的左竖"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 473,572→621,563 名形矛盾（竖却呈横向），落在束字顶横右半上"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 918,595→776,484 只盖贝字撇的上半段（橙色），下半段被切成第 17 笔"
+      },
+      {
+        "stroke": 14,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 458,263→411,-70 所在青绿色区域为贝的竖＋横折＋撇上段连成一面"
+      },
+      {
+        "stroke": 16,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 785,684→648,114 长斜线，与第 15 笔共用青绿色区域"
+      },
+      {
+        "stroke": 17,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:18:13.253Z",
+    "revision": "b5fa1e1903f5a1460fede8eac8e20db694877c62606390bf44607c68addab64c",
+    "glyph_sha256": "bb31d6dc9e6e554c9deacd1f5c2cc38d1ad8ad220d9098012fc0554c5acfd7dd",
+    "product_sha256": "a4fed0aa5d566f850a6358cf9e7c609d46fa0a9fb8ab8db1d9ddd71a0dc2a907",
+    "note": "AI 预审 12-03：与机器 错笔 2、10、16 一致并补 3、7、13、15；疒横撇连面、束字对应错位、贝字连面"
+  }
+}

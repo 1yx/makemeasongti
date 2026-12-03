@@ -1,0 +1,78 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 318,594→954,585 所在橙色区域为不的横＋撇＋竖三笔连成一面"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 369,258→370,-71 名形矛盾（撇却呈竖向），落在不的竖段上"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 293,316→586,261 名形矛盾（竖却呈斜向），斜穿橙色区域"
+      },
+      {
+        "stroke": 9,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 427,-41→417,-64 只剩 24 单位碎片，口左竖没有中线"
+      },
+      {
+        "stroke": 11,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 436,206→796,-66 斜穿，不在口的顶横＋右竖上"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:18:13.245Z",
+    "revision": "ec48c82f337a2a80753559b3871b514b004fd945abda00ba5796b4242bb571b1",
+    "glyph_sha256": "0e50c779299f4a549dc4997d0bde87db966207474ead67b57ae521e68a6dee9a",
+    "product_sha256": "590a9128dbe4c45379427efa7f311de2d617c080b13ffe9a53be8a340165fd16",
+    "note": "AI 预审 12-03：疒五笔与口底横正确；不的三笔连成一面、口两笔缺中线（与机器 错笔 8 一致并补 6、7、10、11）"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折 中线 576,809→622,774 只剩 46×35 小段；所在红色区域为撇折＋长横连成一面"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 42,218→969,483 斜穿，所在绿色区域为撇＋横连成一面"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 469,165→289,165 名形矛盾（撇却呈横向），落在田中横左半 px 300–480,750–765 上"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 737,322→279,319 名形矛盾（捺却呈横向），落在田顶横 px 300–750,598–620 上"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 745,281→744,-66 只有竖段，顶横被划给第 5 笔"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 548,165→732,165 只盖田中横右半，左半被切成第 4 笔"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:18:13.244Z",
+    "revision": "4e41352e5859d5bf000d3492d4087796ad94065b5df10092812d9e0789166afb",
+    "glyph_sha256": "9962ef1d9f0e514623603e2e611bea6d62405ed69eaa0897e93185449406e5a7",
+    "product_sha256": "720e2046a3ba3788bb5abea449e103f6494d061e7fad9129c89f12a2cbed62b5",
+    "note": "AI 预审 12-03：与机器 错笔 1、3、4、5、7 一致并补 8；上部撇折/横/撇连面，田的三笔名形错乱"
+  }
+}

@@ -7,5 +7,92 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:52:50.684Z"
+  "updated_at": "2026-12-03T03:52:50.684Z",
+  "ai_prescreen": {
+    "verdict": "unsure",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "unsure",
+        "issue": "提 中线 141,-54→311,636 区域为竖提形，直线中线切角；与湍/漫 氵第三笔同类"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:18:13.234Z",
+    "revision": "a261fccb7e1a5c5228620ab1b5bf502654bff7285d771be75a9b42c37c28266d",
+    "glyph_sha256": "fd08ea7498bcbac9d2f02eb533b488d1207bad99702583bd9585f302bceec31f",
+    "product_sha256": "db9ee38094336bcd96c741913db7f21261cf62ce2d75a8326c588431355f6a98",
+    "note": "AI 预审 12-03：尞 12 笔正确；氵第三笔切角存疑（与湍/漫同类）"
+  }
 }

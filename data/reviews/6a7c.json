@@ -1,0 +1,94 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 690,744→586,624 斜穿；所在灰色区域为口的顶横＋右竖＋底横三面连成一面（px 600–935,125–330）"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:18:13.224Z",
+    "revision": "53619469c673a2a5361f5192d7280bbf8e21a7a125bd5b1387a09393ab675742",
+    "glyph_sha256": "312b0a124d79e8c7c78c2eb2587d7df37399a677a8eb35f25182363a5ef7340e",
+    "product_sha256": "bd96b655372c1e59d13f1d008539cd31d7423fbb797c33a7942e009e03c8988a",
+    "note": "AI 预审 12-03：4.1 里仍碎片的 7 字之一；木与缘的撇折、弯钩、四个平撇与捺均正确，只有口的横折区面带岔（与机器 错笔 9 一致）"
+  }
+}

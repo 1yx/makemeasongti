@@ -7,5 +7,61 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:53:11.723Z"
+  "updated_at": "2026-12-03T03:53:11.723Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "斜钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:18:13.238Z",
+    "revision": "d241af31c57e5b7d6448645f964b0ccce0a715d034cf5996bbd889ed5ef6b610",
+    "glyph_sha256": "0150a75c882cd8a5a8d82c230b1ab406c4d021c478598d147cf0751ca90e5877",
+    "product_sha256": "d9badbe361c7e0334600778fdf2efb02189b4fb7171fa4102b99895984d2a185",
+    "note": "AI 预审 12-03：代＋牛 9 笔逐笔看过，斜钩钩向、撇竖接点均正确"
+  }
 }

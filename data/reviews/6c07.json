@@ -1,0 +1,96 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 722,781→558,759 所在粉色区域为㐭的顶撇＋左竖连成一面，中线只盖撇的上半段"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 627,832→927,666 名形矛盾（竖却呈斜向），斜穿粉色区域，参考 0/24"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 842,431→844,647 只有竖段，顶横（px 545–930,605–640）没有中线，折笔无转折"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:18:13.230Z",
+    "revision": "4a725e09ecec98992409c698453ac3b226e3d8a0c3123fb9bd9e51a3f4b9a9f9",
+    "glyph_sha256": "2b17d7d18586ca7edb751fc26e16ecf79a28370bc863e9204d57a8488d89b066",
+    "product_sha256": "e4d1dadaa16ff672279190c8a7e04b26343e3159d80fa84fb772553f1cdf7eb7",
+    "note": "AI 预审 12-03：毛四笔与旦四笔正确；㐭顶部撇竖连面、上日横折缺横段（与机器 错笔 7、8 一致并补 1）"
+  }
+}

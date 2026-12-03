@@ -7,5 +7,91 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:53:16.700Z"
+  "updated_at": "2026-12-03T03:53:16.700Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:18:13.240Z",
+    "revision": "fdbfcaa81a86104034e1dfac8fceeaed62968e5383a0e8baf58256cda4270ab3",
+    "glyph_sha256": "ea8cb93601f4db6cbe27aadadf636d6472bd80cf81cb0d01aa024e9a14a9e95f",
+    "product_sha256": "7da0c0170d58181511b994016839c4fa33e50f62121bcbd7d96df0d98d678465",
+    "note": "AI 预审 12-03：犭＋尞 15 笔逐笔看过，弯钩与撇捺起止正确"
+  }
 }

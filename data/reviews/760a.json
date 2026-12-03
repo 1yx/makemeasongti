@@ -1,0 +1,89 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 975,713→53,-70 从横的右端斜到左下角，直笔带折，不在竖向撇上"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 827,588→764,487 折笔无转折，只是一小段斜线"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 452,196→654,195 名形矛盾（撇却呈横向），落在女字横的左半 px 470–700,720–735 上"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 722,179→973,186 只盖女字横的右半"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 452,-65→728,308 长斜线，所在紫色区域为女的撇点＋撇连成一面"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 916,331→566,317 名形矛盾（撇却呈横向），落在灰色横条上"
+      },
+      {
+        "stroke": 14,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:18:13.247Z",
+    "revision": "438b4865fad351aa3b15e9993d11f9e7a3928bf35d5485cad8bce7bdd4ed2ecb",
+    "glyph_sha256": "c20a054227b7bd9d0a1ae56480d3c0e6a8534b6c8be1fcb085a0126664b7ebbb",
+    "product_sha256": "a98d48f380f82276e074cfa783a49e1861b868b4e0a960799d26546e381fd705",
+    "note": "AI 预审 12-03：与机器 错笔 3、8、10、12、13 一致并补 11；女的横被切成两半、撇点与撇连面"
+  }
+}

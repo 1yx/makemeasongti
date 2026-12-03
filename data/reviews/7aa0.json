@@ -1,0 +1,81 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 292,539→551,295 斜穿；所在粉色区域为日的顶横＋右竖＋两条中横的右半连成一面"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 282,411→466,411 只盖日中横的左半，右半并进了第 7 笔区域"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 282,295→466,295 只盖日底横的左半，右半并进了第 7 笔区域"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:18:13.256Z",
+    "revision": "4ad69747cec13e6bf3fb428a7a5ceed06ccd78b5fc42adf10ff3f7ef65a78f6f",
+    "glyph_sha256": "69b2072f2253425522210f2d9a2e5e0fdf1b22435fe82124069387ed02228a87",
+    "product_sha256": "6f90cad55ff599ab184baa14d077648e03606b37ed61819291fd20e973ef725e",
+    "note": "AI 预审 12-03：穴与果的下四笔正确；日的横折区面带岔、两条横只剩左半（与机器 错笔 7 一致并补 8、9）"
+  }
+}

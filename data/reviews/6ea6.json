@@ -1,0 +1,80 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "unsure",
+        "issue": "提 中线 138,-53→286,650 区域为竖提形，直线中线切角；与湍/漫 氵第三笔同类"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 710,476→751,610 名形矛盾（横却呈竖向），落在青色 Y 形区域的竖干上"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:18:13.233Z",
+    "revision": "310360af0b4e5c494bd581a35d130d88d24889070a89c6da301a128e1de1e3d0",
+    "glyph_sha256": "6052c7cd3017fd99592bba8dfc90ec3a52b50cf5d8a5c2266884b35a01690b76",
+    "product_sha256": "b052aec42a819c99358b127c16897e7fb3ca664e7506b5f3f7234acbf996c511",
+    "note": "AI 预审 12-03：山、几、攵正确；第 11 笔名形不符（与机器 错笔 11 一致），氵第三笔切角存疑"
+  }
+}

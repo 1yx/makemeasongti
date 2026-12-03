@@ -1,0 +1,90 @@
+{
+  "ai_prescreen": {
+    "verdict": "unsure",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "平撇",
+        "verdict": "unsure",
+        "issue": "平撇 中线 665,673→571,636 对应橙色小块（px 585–690,235–290）紧贴人字长撇的头部，是独立笔画还是碎片拿不准"
+      },
+      {
+        "stroke": 9,
+        "name": "平点",
+        "verdict": "unsure",
+        "issue": "平点 中线 894,619→908,437 对应灰色小块（px 840–920,255–345）紧贴人字捺的头部，是独立笔画还是碎片拿不准"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:18:13.250Z",
+    "revision": "5faa15992af59b1c0966dbc8bbc726202cda0e23d5a4355ff9fcdbb104021be4",
+    "glyph_sha256": "a07aa8d408b2d2a97e636211b120a215829662f8b3d342602f2839a9d608271d",
+    "product_sha256": "0b28482158ccaf9b32fed7611d64ec62c7b3674f666f7f82bf55ba18bc6e58e8",
+    "note": "AI 预审 12-03：机器未报错笔；15 笔中线都与区域方向一致，脊字头顶两小块是否为独立笔画需人看"
+  }
+}

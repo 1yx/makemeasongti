@@ -1,0 +1,84 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇点",
+        "verdict": "wrong",
+        "issue": "撇点 中线 507,272→842,-52 为一条直线，只盖下半段（点），上半段撇（px 520,645→310,830）没有中线，折笔无转折"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:18:13.257Z",
+    "revision": "ca053a75552cd3e552f777b014cc276015f66f367476b97e79e9dbb014766bee",
+    "glyph_sha256": "87fa544951c72c76526ad0bcf3d3ba96c335092cd88ed8bc8b549e834e0e7207",
+    "product_sha256": "3dde9c50bdb810e9ee185af85dfbafed2799ea3dc6e70e3bcca9e3608fb1d0cb",
+    "note": "AI 预审 12-03：穴、米、女横与撇正确；女的撇点中线漏掉上半段撇"
+  }
+}

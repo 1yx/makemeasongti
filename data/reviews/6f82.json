@@ -1,0 +1,91 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "unsure",
+        "issue": "提 中线 141,-50→292,651 区域为竖提形，直线中线切角；与湍/漫 氵第三笔同类"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 298,594→566,587 所在绿色区域为攵的横＋长撇连成一面（px 765–1000,290–320 ＋ 870,300→545,985）"
+      },
+      {
+        "stroke": 14,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 753,606→523,-67 与第 13 笔共用绿色区域"
+      },
+      {
+        "stroke": 15,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:18:13.235Z",
+    "revision": "1358b639a7c62856428a6cd6c38021ad4cd76b78bfce087242a9cbf02626a12f",
+    "glyph_sha256": "5e9a41526af0c44514fa4cfbf89702d230720bbd835d441bf8da562b898764f5",
+    "product_sha256": "f2796d1279a0bac03257579a8d916d27f36771856532969dc2f9d9b24a1cc6ca",
+    "note": "AI 预审 12-03：山、王、攵的撇捺正确；攵的横与撇连面（与机器 错笔 14 一致并补 13），氵第三笔切角存疑"
+  }
+}

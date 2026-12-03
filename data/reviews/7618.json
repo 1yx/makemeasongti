@@ -1,0 +1,88 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 552,470→294,509 所在橙色区域为米的横＋撇连成一面"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 482,237→286,233 名形矛盾（撇却呈横向），落在灰色横条上"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 957,501→959,351 名形矛盾（捺却呈竖向），只是捺尖处一小段"
+      },
+      {
+        "stroke": 12,
+        "name": "撇点",
+        "verdict": "wrong",
+        "issue": "撇点 中线 639,284→921,-61 所在紫色区域为撇点＋撇连成一面，中线只盖下半段"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 816,204→260,-67 与第 12 笔共用紫色区域"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:18:13.249Z",
+    "revision": "ee63182b4db40bedc247bd0cbc0cf90688a629599efd2f8acde79a5ea045d5c1",
+    "glyph_sha256": "3ddda9e20ae4bf63705fa6891e8d88b8310ff421e1e17b4415bf869aaefa9e44",
+    "product_sha256": "e8c65e6c7282dbf2c99f2c735ea3e68541a7b0da0c6fc9acf345b0abf9820e88",
+    "note": "AI 预审 12-03：与机器 错笔 10、11 一致并补 8、12、13；米与女的笔画连面、名形错乱"
+  }
+}
