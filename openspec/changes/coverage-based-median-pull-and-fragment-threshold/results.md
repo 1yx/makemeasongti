@@ -43,54 +43,63 @@
   - 噪声碎片组：http://localhost:4410/#/review?char=扊&charList=扊燹萁萃吖芡贲腹砼绗
   - 真实碎片组：http://localhost:4410/#/review?char=垈&charList=垈宥枭茯霖孓孛淏橼藦
 - **重点**：收点后中线是否仍居中（每笔揭示时看中线有没有贴边／出区）、揭示是否贴合（笔画头尾与真实字形对得上、交叉处归属不串）。自动落盘的 11 字按 y 即「追认人工确认」；腹已人工验收过，只看第 12 笔不必按键。
+- **结果**（16:21–16:31，30 字）：人工验收 18（直接 y 3：扊 枭 淏；修桥后 y 5：訇 隼 燹 萁 萃；追认自动落盘 10：仄 昃 湍 佽 纶 吖 芡 孓 孛 贲〔贲先修桥〕），退回 11（幂 荏 袅 砼 绗 垈 宥 茯 霖 橼 藦），未动 1（腹，11-28 已验收）。
+- **与 AI 对照**：AI 通过 21 字 → 人工接受 14（其中 6 字先修桥）、退回 7（幂 荏 袅 垈 给的是切分桥原因，宥 茯 霖 未描述）；AI 存疑 3 字 → 接受 3（湍 淏 明确接受氵第 3 笔竖提形；腹 未动）；AI 不通过 6 字 → 退回 4（砼 绗 橼 藦）、接受 2（佽 纶，AI 误报）。
+- **发现**：
+  1. 切分桥是 AI 预审没覆盖的维度：21 个 AI 通过字里 13 个有人工可见的桥问题（6 个修桥后验收，4 个退回原因为桥）。审图页只看中线与区域，不评估桥位；人工抽查保留修桥环节，AI 预审后续可加桥端点提示。
+  2. 氵第 3 笔竖提形的「存疑」口径过严：湍 淏 人工均接受（漫 瘠 菏 𬞟 同类），预审规则改为通过。
+  3. AI 两类误报：提区多出横臂（佽）、撇折区实心三角（纶）——区域形状异常但播放无误；「名形」类信号（横却呈斜向、只剩碎片等）仍可靠，砼 绗 橼 藦 均被退回。
+  4. AI 推翻机器错笔的两例（孓 孛）人工追认成立；垈 虽退回但原因在桥，不在 AI 改判的第 4 笔。
+  5. 本任务的重点——收点后中线是否居中、揭示是否贴合：30 字的人工意见没有一条指向「中线偏」或「揭示不贴」，退回原因集中在切分桥 → 3.1 的覆盖收点规则在样本上成立。
+- **索引变化**：reviewed_pass 421→429、automatic_pass 3316→3315、pending 4300→4282、needs_review 94→105；新增人工验收产物 8（扊 枭 淏 燹 萁 萃 訇 隼）、修桥草稿 6（`data/bridges/wenjin-{71f9,8401,8403,8a07,8d32,96bc}.json`），贲 的产物随修桥更新；修桥字的旧 `ai_prescreen` 随 revision 失效（`review-record.mjs` 只沿用仍绑定的记录，设计如此）。
 
 ### 越界组（82 字：自动 23／待审 58／失败 1）
 
 | 字 | 状态／记录 | AI | 看点 | 结论 |
 |---|---|---|---|---|
-| 幂 12 笔 | needs_review／pending | 通过 | 横×撇、竖×横折钩交叉矩形 | |
-| 荏 9 笔 | needs_review／pending | 通过 | 撇末接竖顶（机器报 29° 接缝歧义） | |
-| 袅 10 笔 | needs_review／pending | 通过 | 第 4 笔竖折折钩的「岔」是自身折段 | |
-| 訇 9 笔 | needs_review／pending | 通过 | 横折钩弯钩段、言的横折 | |
-| 隼 10 笔 | needs_review／pending | 通过 | 撇与竖接点、四横与竖交叉 | |
-| 仄 4 笔 | machine_pass／automatic_pass | 通过 | 撇与捺上段共边处切刀锯齿、中线是否各自在笔内 | |
-| 昃 8 笔 | machine_pass／automatic_pass | 通过 | 竖×横、竖×横折交叉 | |
-| 湍 12 笔 | machine_pass／automatic_pass | 存疑 | 氵第 3 笔竖提形：中线沿竖段向上的方向与运笔相反（同类：漫 淏） | |
-| 佽 8 笔 | machine_pass／automatic_pass | 不通过 | 第 4 笔提的区域左多出横臂（连面） | |
-| 纶 7 笔 | machine_pass／automatic_pass | 不通过 | 第 1、2 笔撇折区域为实心三角（纟同类：纴 绀 绶） | |
+| 幂 12 笔 | needs_review／pending | 通过 | 横×撇、竖×横折钩交叉矩形 | **n**：第 9 笔捺左侧弧线不光滑；切分桥应 IB 非 JB |
+| 荏 9 笔 | needs_review／pending | 通过 | 撇末接竖顶（机器报 29° 接缝歧义） | **n**：单人旁切分桥错误，应 DB 非 CB |
+| 袅 10 笔 | needs_review／pending | 通过 | 第 4 笔竖折折钩的「岔」是自身折段 | **n**：FJ、FK、KO 不应有切分桥 |
+| 訇 9 笔 | needs_review／pending | 通过 | 横折钩弯钩段、言的横折 | **y**（修桥后）：保存修桥草稿 `wenjin-8a07` 后验收 |
+| 隼 10 笔 | needs_review／pending | 通过 | 撇与竖接点、四横与竖交叉 | **y**（修桥后）：保存修桥草稿 `wenjin-96bc` 后验收 |
+| 仄 4 笔 | machine_pass／automatic_pass | 通过 | 撇与捺上段共边处切刀锯齿、中线是否各自在笔内 | 追认（自动检查完全通过） |
+| 昃 8 笔 | machine_pass／automatic_pass | 通过 | 竖×横、竖×横折交叉 | 追认（自动检查完全通过） |
+| 湍 12 笔 | machine_pass／automatic_pass | 存疑 | 氵第 3 笔竖提形：中线沿竖段向上的方向与运笔相反（同类：漫 淏） | 追认：竖提形可接受 → AI「存疑」口径过严 |
+| 佽 8 笔 | machine_pass／automatic_pass | 不通过 | 第 4 笔提的区域左多出横臂（连面） | 追认：横臂不影响播放，AI 误报 |
+| 纶 7 笔 | machine_pass／automatic_pass | 不通过 | 第 1、2 笔撇折区域为实心三角（纟同类：纴 绀 绶） | 追认：实心三角不影响播放，AI 误报 |
 
 ### 噪声碎片组（34 字：自动 9／待审 25）
 
 | 字 | 状态／记录 | AI | 看点 | 结论 |
 |---|---|---|---|---|
-| 扊 12 笔 | needs_review／pending | 通过 | 两个火的撇捺起止与交叉 | |
-| 燹 18 笔 | needs_review／pending | 通过 | 弯钩钩向、平撇起止、撇捺交点 | |
-| 萁 11 笔 | needs_review／pending | 通过 | 艹＋其 | |
-| 萃 11 笔 | needs_review／pending | 通过 | 两个人的撇捺 | |
-| 吖 6 笔 | machine_pass／automatic_pass | 通过 | 口＋丫 | |
-| 芡 7 笔 | machine_pass／automatic_pass | 通过 | 横撇拐点、撇捺起止 | |
-| 贲 9 笔 | machine_pass／automatic_pass | 通过 | 卉＋贝 | |
-| 腹 13 笔 | machine_pass／reviewed_pass（已人工验收） | 存疑 | 第 12 笔折角处 1px 岛（几何报碎片），看是否需处理 | |
-| 砼 10 笔 | machine_pass／automatic_pass | 不通过 | 口的顶横并进人的撇区，第 4 笔横折只剩竖段 | |
-| 绗 9 笔 | needs_review／pending | 不通过 | 彳的撇竖连面；第 5 笔只剩 16 单位碎片 | |
+| 扊 12 笔 | needs_review／pending | 通过 | 两个火的撇捺起止与交叉 | **y** |
+| 燹 18 笔 | needs_review／pending | 通过 | 弯钩钩向、平撇起止、撇捺交点 | **y**（修桥后）：`wenjin-71f9` |
+| 萁 11 笔 | needs_review／pending | 通过 | 艹＋其 | **y**（修桥后）：`wenjin-8401` |
+| 萃 11 笔 | needs_review／pending | 通过 | 两个人的撇捺 | **y**（修桥后）：`wenjin-8403` |
+| 吖 6 笔 | machine_pass／automatic_pass | 通过 | 口＋丫 | 追认（自动检查完全通过） |
+| 芡 7 笔 | machine_pass／automatic_pass | 通过 | 横撇拐点、撇捺起止 | 追认（自动检查完全通过） |
+| 贲 9 笔 | machine_pass／automatic_pass | 通过 | 卉＋贝 | 追认（修桥 `wenjin-8d32` 后确认，产物已更新） |
+| 腹 13 笔 | machine_pass／reviewed_pass（已人工验收） | 存疑 | 第 12 笔折角处 1px 岛（几何报碎片），看是否需处理 | 未动（11-28 已验收）；1px 岛仍在 |
+| 砼 10 笔 | machine_pass／automatic_pass | 不通过 | 口的顶横并进人的撇区，第 4 笔横折只剩竖段 | **n**：石字旁切分不对 |
+| 绗 9 笔 | needs_review／pending | 不通过 | 彳的撇竖连面；第 5 笔只剩 16 单位碎片 | **n**：双立人旁切分不对 |
 
 ### 真实碎片组（166 字：自动 15／待审 151）
 
 | 字 | 状态／记录 | AI | 看点 | 结论 |
 |---|---|---|---|---|
-| 垈 8 笔 | needs_review／pending | 通过 | 斜钩钩向、土的竖与两横（机器 错笔 4 未见问题） | |
-| 宥 9 笔 | needs_review／pending | 通过 | 宀＋有 | |
-| 枭 8 笔 | needs_review／pending | 通过 | 竖折折钩拐点与钩向 | |
-| 茯 9 笔 | needs_review／pending | 通过 | 亻＋攵撇捺起止 | |
-| 霖 16 笔 | needs_review／pending（机器仍报 composite_difference／fragmented_strokes） | 通过 | 4.1 里「仍碎片」之一；图上未见碎片，验收按钮若被禁先试「抹平」 | |
-| 孓 3 笔 | machine_pass／automatic_pass | 通过 | 机器 错笔 1，AI 看是钩自身；验 AI 的改判 | |
-| 孛 7 笔 | machine_pass／automatic_pass | 通过 | 机器 错笔 5（横钩），AI 看钩在；验 AI 的改判 | |
-| 淏 11 笔 | needs_review／pending | 存疑 | 氵第 3 笔竖提形，直线中线切角 | |
-| 橼 16 笔 | needs_review／pending | 不通过 | 4.1 里「仍碎片」之一；只有口的横折区带岔（第 9 笔） | |
-| 藦 18 笔 | needs_review／pending（机器 stroke_count_mismatch／extraction_error） | 不通过 | 艹与莫前 14 笔对应全错；验 AI 读图结论 | |
+| 垈 8 笔 | needs_review／pending | 通过 | 斜钩钩向、土的竖与两横（机器 错笔 4 未见问题） | **n**：「4957 切分桥」（原因在桥，不在第 4 笔） |
+| 宥 9 笔 | needs_review／pending | 通过 | 宀＋有 | **n**：未描述 |
+| 枭 8 笔 | needs_review／pending | 通过 | 竖折折钩拐点与钩向 | **y** |
+| 茯 9 笔 | needs_review／pending | 通过 | 亻＋攵撇捺起止 | **n**：未描述 |
+| 霖 16 笔 | needs_review／pending（机器仍报 composite_difference／fragmented_strokes） | 通过 | 4.1 里「仍碎片」之一；图上未见碎片，验收按钮若被禁先试「抹平」 | **n**：未描述 |
+| 孓 3 笔 | machine_pass／automatic_pass | 通过 | 机器 错笔 1，AI 看是钩自身；验 AI 的改判 | 追认：AI 推翻机器错笔成立 |
+| 孛 7 笔 | machine_pass／automatic_pass | 通过 | 机器 错笔 5（横钩），AI 看钩在；验 AI 的改判 | 追认：AI 推翻机器错笔成立 |
+| 淏 11 笔 | needs_review／pending | 存疑 | 氵第 3 笔竖提形，直线中线切角 | **y**：竖提形可接受 → AI「存疑」口径过严 |
+| 橼 16 笔 | needs_review／pending | 不通过 | 4.1 里「仍碎片」之一；只有口的横折区带岔（第 9 笔） | **n**：未描述 |
+| 藦 18 笔 | needs_review／pending（机器 stroke_count_mismatch／extraction_error） | 不通过 | 艹与莫前 14 笔对应全错；验 AI 读图结论 | **n**：未描述 |
 
 ## 待办
 
 - 全库其余过期候选（4182 个）的整批重建不属本变更（4.1 已改为只做样本，2026-12-03）；重建后可按本页同法核对全库 `median_points_outside`／噪声碎片计数与 1.1 字集相符、真实碎片只剩上表 7 字。重建后另有一批产物指纹变化需要重绑（一级 369 字清单 `data/tmp/ai-rebind-invalidated-20261202.txt` 已列、未重审）。
 - 㧐 深度路径 `Malformed cost_matrix` 单独立项修复。
-- 4.3 人工抽查：三组各 10 字完整播放（队列见上；结论待人工回填后归档本变更）。
+- 4.3 的人工结论带出的两条预审规则调整（不属本变更）：氵第 3 笔竖提形由「存疑」改判通过（湍 淏 已人工接受，漫 瘠 菏 𬞟 同类）；AI 审图页加切分桥端点提示，或在人工抽查时固定保留修桥环节。
