@@ -1,0 +1,103 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "wrong",
+        "issue": "横钩 中线 186,746→844,730 只有余横段，钩缺失（绿色区域右端钩 px 840–870,185–210）；参考仅 9/24 在区内"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 675,199→347,199 横向，所在紫色区域为捺形（px 690,505→1000,660）；参考 0/24 在区内"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 754,313→53,204 所在青色区域为撇形（px 320,500→65,715），名形矛盾"
+      },
+      {
+        "stroke": 12,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 664,411→981,276 与第 9 笔共用紫色区域"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 688,168→689,306 呈竖向，所在橙色区域为足口左竖（px 700–760,600–760）"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "平捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:22:41.740Z",
+    "revision": "2e784b5515c2a9bba5cf59126020a28fba6a4c86843977178a19aa8b52456477",
+    "glyph_sha256": "d8412ebbdc3e3613b4873f78099241357ebd7f685631769251ed8d4d01e3d956",
+    "product_sha256": "66d46da79bc771cf273b47f7ed2c69d45c68bf41f97832078ea68dfe9610bb2c",
+    "note": "AI 预审 12-03：与机器 错笔 3、9、11、12、13 一致；宀、三横、两竖、长横与足均正确"
+  }
+}

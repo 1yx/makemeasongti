@@ -1,0 +1,97 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 337,569→573,573 无转折，只盖口之顶横（px 350–600,320–345）；参考 29% 落在区 6"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 487,442→489,555 呈竖向，所在青色区域为口之右竖（px 500–545,345–480）；参考仅 7/24 在区内"
+      },
+      {
+        "stroke": 7,
+        "name": "斜钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 475,467→337,467 横向，所在灰色区域为口之底横（px 350–495,440–465）"
+      },
+      {
+        "stroke": 11,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 906,272→71,-66 起点 x=906 落在紫色区域（px 90–740）之外，长斜线与该区长竖撇形状不符"
+      },
+      {
+        "stroke": 13,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:22:41.737Z",
+    "revision": "eb5c532ef63410b12ec1a724ab26f41b3bae1e517236b3b96721285a15fd083a",
+    "glyph_sha256": "857f2c24e389038ca5e9becdae94f55bee863698f217e16da8cebda0dbf11f87",
+    "product_sha256": "ef33cbdddd64d73a66f79a867366bbd4f5d26848cdddaf138cdde3906c0388c1",
+    "note": "AI 预审 12-03：与机器 错笔 5、6、10、12 一致；𢦏与用内各笔正确"
+  }
+}

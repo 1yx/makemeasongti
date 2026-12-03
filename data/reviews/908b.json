@@ -1,0 +1,106 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 406,632→847,429 所在橙色区域为臼之顶横＋右竖＋底横三面（px 430–920,265–490）；区域带岔 多出面积 14652；参考仅 2/24 在区内"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 636,532→440,498 横向，所在青色区域为鼠顶平撇（px 455–780,320–420）；参考 0/24 在区内"
+      },
+      {
+        "stroke": 7,
+        "name": "捺",
+        "verdict": "unsure",
+        "issue": "捺 中线 482,590→754,498 所在粉色区域 px 500,325→775,420，起点是否在左上无法确认"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "斜钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "平捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:22:41.746Z",
+    "revision": "c70bfea4ed46a28b2c431a35b28174da79fed29f1e350cc2affd6680a2afe1e0",
+    "glyph_sha256": "ddaebd9ee7fb513426f3747d3380ab6196bbe103d02e1cddcd7a3b7763fce1b4",
+    "product_sha256": "5030837cfb81c63d600df41f8ab9af2a47ef11c0a8ba501fd0c08c5f4e0f3f60",
+    "note": "AI 预审 12-03：与机器 错笔 5、6 一致；第 7 笔存疑；巛、臼左竖、鼠身与辶正确"
+  }
+}

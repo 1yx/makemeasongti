@@ -1,0 +1,94 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 660,697→736,546 呈斜向（名形矛盾），所在橙色区域为攵之横与首撇连成一面（px 680–1000,135–400）；参考仅 4/24 在区内"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:22:41.730Z",
+    "revision": "8bc457b7f093473664563f4097e73b1bcfa38b481768517e1d8815227e7399db",
+    "glyph_sha256": "1eb7e52adf5623437558a288f82619af652074958bbcd93cfe4f11050e498243",
+    "product_sha256": "c60629a957ccc189b2968f580bab615f63e09f01ca619178131a5fd56160f195",
+    "note": "AI 预审 12-03：与机器 错笔 8 一致；9 撇机器所报直笔带折 86° 实为区域轮廓，灰色区（px 540–760,395–510）是干净一撇、中线贴合，改判 ok；其余正确"
+  }
+}

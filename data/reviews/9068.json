@@ -1,0 +1,80 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折钩",
+        "verdict": "unsure",
+        "issue": "横折钩 中线 448,348→418,138 仅 30×210，橙色区域（px 430–655,510–845）为方之横折钩整笔，中线是否覆盖横段无法确认"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 820,388→742,638 呈竖向，所在橙色区域为攵之撇＋横连成一面（px 700–995,200–845）；删原生切刀 2 条"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "平捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:22:41.745Z",
+    "revision": "88b36f3cc0b93a5c01110111ad8404ec59910b77c8e73f5e4bf03212c02bb729",
+    "glyph_sha256": "6761977bb4304a730335aa28cd110f0de04855ecd0f1ef0c9a8730c32bbd2c0c",
+    "product_sha256": "c8dc653e96dd94b8f4c9e2ff5bce6e308c7a8270e8aeb835af869c90ab58421e",
+    "note": "AI 预审 12-03：与机器 错笔 8 一致；第 5 笔存疑；土、方之撇、攵之撇捺、辶均正确"
+  }
+}

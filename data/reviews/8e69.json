@@ -1,0 +1,105 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 465,679→550,658 横向，所在橙色区域为攵顶横段（px 480–595,205–270）"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 543,574→777,532 所在灰色区域为攵之横＋两撇捺连成一面（px 555–995,60–540）；区域带岔 多出面积 17097"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "平捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:22:41.743Z",
+    "revision": "4b95e94514d16780b656b0b9370e0cbadc789a30ff258e9af51aa8f8aebce3fd",
+    "glyph_sha256": "62dd6ec533b6e1ee5584fa9f0b55701bac662cabdf2dfb4d64f256bb03ec9ef0",
+    "product_sha256": "df6d6bcb37b562ddf0745a4a4a5257073424ffaed4b464bae99aab779a7a49e1",
+    "note": "AI 预审 12-03：与机器 错笔 9 一致并补 8；10 撇机器所报直笔带折实为区界，中线贴合浅灰区（px 530,520→780,365），改判 ok；敝左与足正确"
+  }
+}

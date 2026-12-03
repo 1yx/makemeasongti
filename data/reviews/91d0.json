@@ -1,0 +1,108 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 506,632→507,644 仅 1×12 碎片，所在青色区域为禾之撇（px 650,65→530,265）；参考 0/24 在区内"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 514,665→333,656 横向 181 单位，名形矛盾；参考仅 1/24 在区内"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 355,849→57,488 所在紫色区域为禾之横＋竖＋撇连成一面（px 85–300,240–265 ＋ 300–335,65–430 ＋ 300,265→75,430）；区域带岔 多出面积 9138"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 914,439→56,-66 长斜线横贯下半字，与图中任一区域形状不符"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 764,330→764,119 纯竖向无横段"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:22:41.747Z",
+    "revision": "61354a0ceb653871fb7a762e0d5f4bf0c0d07c79bbd957f2c3088be08e90c44d",
+    "glyph_sha256": "ee253504197ec7901dafe74948975579dc84534db8da602261b482322990cf0b",
+    "product_sha256": "b4b1c05d6d0979b35b8f8ef685b08161fbd0925a05a96f8e5c5133fa4e92a516",
+    "note": "AI 预审 12-03：与机器 错笔 2、3、4、11、13 一致；攵、里之横竖、士均正确"
+  }
+}

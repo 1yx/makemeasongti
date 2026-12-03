@@ -1,0 +1,100 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇 中线 95,791→343,702 只有余横段，所在红色区域为予顶横＋撇（px 110–530,120–145 ＋ 480,100→365,235）；区域带岔"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 638,715→751,588 呈斜向，所在粉色区域为予之横＋折（px 815–990,130–200 ＋ 830,200→760,330），名形矛盾"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:22:41.748Z",
+    "revision": "5780f35ad52e362e1d1a2d9a96e9807732ecabdf64f2dcd4247ee2ae6097f5da",
+    "glyph_sha256": "5515c84050d323725ec8f386a075bc51dbe3bb88946f0614751a0895549e6b24",
+    "product_sha256": "ea606d32b30ab0593eb98ab6a0e54bfcf3a0c85ad9195e8a672ce5d004b543f0",
+    "note": "AI 预审 12-03：与机器 错笔 1、7 一致；𠈌二点、撇二笔、攵、金均正确"
+  }
+}

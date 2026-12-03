@@ -1,0 +1,81 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 611,477→370,452 横向，所在粉色区域为角顶横（px 380–660,440–465）；参考仅 4/24 在区内"
+      },
+      {
+        "stroke": 8,
+        "name": "横撇",
+        "verdict": "unsure",
+        "issue": "横撇 中线 728,454→531,374 所在橙色区域为单斜笔（px 540,545→770,460），无折，但方向与横撇折后段吻合"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 879,349→105,-66 所在灰色区域为角之长撇并入用之竖撇（px 680,400→110,640→120,985）；参考长度比 2.19，删原生切刀 3 条"
+      },
+      {
+        "stroke": 10,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:22:41.736Z",
+    "revision": "ccc03c297a29ac1608f27f0f29a0f60acbc084d9bcfa2f2162f971e49392d14c",
+    "glyph_sha256": "5903454f681c46a4abedf70e29a6e21905923881e34b514d945bb752a7b9f67c",
+    "product_sha256": "4c99aa162c59cfbbd91c93e110524e77eafd31f91cf95cca734b7c91b5968f8c",
+    "note": "AI 预审 12-03：与机器 错笔 7、9 一致；第 8 笔存疑；此与用内各笔正确"
+  }
+}
