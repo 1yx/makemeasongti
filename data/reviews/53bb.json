@@ -1,49 +1,13 @@
 {
   "char": "去",
-  "glyph_sha256": "e7b5eae55352ba14a3445519f648303c8bcd937209b4b091da5dcbb5067e8cb2",
-  "product_sha256": "e1c50607516b573574bab29eacce398255396b4242bc258a76ac617f8e93297a",
-  "confirmed_warnings": [],
-  "revision": "bf392465c23da2496733bd3daaacef7950c79580ce1b11781efb7c456f1b1e0d",
-  "decision": "needs_review",
-  "reason": "人工审查需修复",
+  "glyph_sha256": "6a5e83c4e848adcac237c9484f8e942b19bc1c0935bf5e9b79dddb94a31550a8",
+  "product_sha256": "bcec77430c1c331b2c4913b6f58552c521dec25463f2f838e1ac71a9f8e35861",
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "7b7834b55898ccd60e1a650f48bf92c6d8e5129a7a636c1c24013c5b1759607d",
+  "decision": "reviewed_pass",
+  "reason": "",
   "confirmed": true,
-  "updated_at": "2026-11-28T17:13:16.358Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了下横的左段，成 L 形"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横槽位只剩交叉点旁的一小块"
-      },
-      {
-        "stroke": 4,
-        "name": "撇折",
-        "verdict": "wrong",
-        "issue": "撇折带进了下横的右段，横、撇、折三段连成一面"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T16:43:00.339Z",
-    "revision": "bf392465c23da2496733bd3daaacef7950c79580ce1b11781efb7c456f1b1e0d",
-    "glyph_sha256": "e7b5eae55352ba14a3445519f648303c8bcd937209b4b091da5dcbb5067e8cb2",
-    "product_sha256": "e1c50607516b573574bab29eacce398255396b4242bc258a76ac617f8e93297a"
-  }
+  "updated_at": "2026-12-03T00:44:46.001Z"
 }

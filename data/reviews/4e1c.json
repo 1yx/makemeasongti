@@ -1,48 +1,11 @@
 {
   "char": "东",
-  "glyph_sha256": "9a62383e2404998c238b8886261f2b45649acbbd91d08cc3629fd3a8f5f0bec9",
-  "product_sha256": "63be85084c1d535035ab53adc782aae7bebd6351e7e36e9128f9c13bbdfb86a7",
+  "glyph_sha256": "bc4c7989376fcdac6bcc15193904956976f130d8b00eca707551467f1e5ff6a6",
+  "product_sha256": "204a16e33703149ca80b5345ca621f392cdb364fa9cb60e6029fcd463db1774c",
   "confirmed_warnings": [],
-  "revision": "a6dddd00ea3e3e7ef5daebfc2a16479fde4f0cb08a7f15a5583c0168ec5fd96a",
-  "decision": "needs_review",
-  "reason": "人工审查需修复",
+  "revision": "0c056fcd274045c4c4b7a6890022efa993c2eb954fb5849aa7f285039ded6c9d",
+  "decision": "reviewed_pass",
+  "reason": "",
   "confirmed": true,
-  "updated_at": "2026-11-28T17:21:26.023Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了撇折的撇段"
-      },
-      {
-        "stroke": 2,
-        "name": "撇折",
-        "verdict": "wrong",
-        "issue": "撇折只剩折段，中线在折段中段还往上探了一下"
-      },
-      {
-        "stroke": 3,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T16:43:00.345Z",
-    "revision": "a6dddd00ea3e3e7ef5daebfc2a16479fde4f0cb08a7f15a5583c0168ec5fd96a",
-    "glyph_sha256": "9a62383e2404998c238b8886261f2b45649acbbd91d08cc3629fd3a8f5f0bec9",
-    "product_sha256": "63be85084c1d535035ab53adc782aae7bebd6351e7e36e9128f9c13bbdfb86a7"
-  }
+  "updated_at": "2026-12-03T00:44:54.345Z"
 }

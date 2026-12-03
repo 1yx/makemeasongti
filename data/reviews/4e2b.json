@@ -1,38 +1,11 @@
 {
   "char": "丫",
-  "glyph_sha256": "017bb3ff4656d9d2cefb703f1992cb44fbbb8a6b23c65f54e5d40df9d4ddca82",
-  "product_sha256": "05241980a4596014a166185058f19b813821d7c31659147a05a9f2463f37b1f6",
+  "glyph_sha256": "47588c151f226c94a955c3ea222ace0291f12e16eca073f77e78c5720ad0b788",
+  "product_sha256": "9d89bf8e2af49051c8db469b2b9612de09d11e4349ad5b4a500953f5ffdba94c",
   "confirmed_warnings": [],
-  "revision": "5d1e50294d151e8ef689040e7d592766d8f442588f0c499fda6b8de8cc8d5f0c",
-  "decision": "needs_review",
-  "reason": "竖的衬体连到了撇",
+  "revision": "5a60b32a7c31e98c940f454d476bf7200e678d0e08f6155b461932afbd39ae39",
+  "decision": "reviewed_pass",
+  "reason": "",
   "confirmed": true,
-  "updated_at": "2026-11-28T17:08:50.756Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "wrong",
-        "issue": "撇尖端回勾：中线末段 541,326→551,342→575,333 向右落在竖 3 顶部衬线上（窗 2撇×3竖），撇尖应止于竖左上"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:45:55.868Z",
-    "revision": "5d1e50294d151e8ef689040e7d592766d8f442588f0c499fda6b8de8cc8d5f0c",
-    "glyph_sha256": "017bb3ff4656d9d2cefb703f1992cb44fbbb8a6b23c65f54e5d40df9d4ddca82",
-    "product_sha256": "05241980a4596014a166185058f19b813821d7c31659147a05a9f2463f37b1f6",
-    "note": "人工 n 后复核改判"
-  }
+  "updated_at": "2026-12-03T00:44:35.363Z"
 }

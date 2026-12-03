@@ -1,48 +1,11 @@
 {
   "char": "央",
-  "glyph_sha256": "793e4f5cf8a0901099a570b76f7e221011afe63074a7e2bbcf9d2946fb0db207",
-  "product_sha256": "21dff8eb9c330dccd536b46a8c0a09462240b5959cf7af2b914e93b4bdb54e64",
+  "glyph_sha256": "96a21154a70ed77c92da7f1b2f030d7e33fd22ccf7757f42f99e0ba4cc38310f",
+  "product_sha256": "9c7c5fe412dfa258265a812b2afeaecb335451a5ac06d98856f5ed9188fdd33a",
   "confirmed_warnings": [],
-  "revision": "61bca30f1e097115d5b00e912cf9a7c54768e4d38e4b5efb5a17fc17ad5eaa7d",
-  "decision": "needs_review",
-  "reason": "人工审查需修复",
+  "revision": "d90bb72839698d4c697285eb2021aec1f23c7956fac00d75eeb71fa82b7c4fdd",
+  "decision": "reviewed_pass",
+  "reason": "",
   "confirmed": true,
-  "updated_at": "2026-11-28T17:23:54.203Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了底横的左段，成 L 形"
-      },
-      {
-        "stroke": 2,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横只剩右半"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T16:56:26.982Z",
-    "revision": "61bca30f1e097115d5b00e912cf9a7c54768e4d38e4b5efb5a17fc17ad5eaa7d",
-    "glyph_sha256": "793e4f5cf8a0901099a570b76f7e221011afe63074a7e2bbcf9d2946fb0db207",
-    "product_sha256": "21dff8eb9c330dccd536b46a8c0a09462240b5959cf7af2b914e93b4bdb54e64"
-  }
+  "updated_at": "2026-12-03T00:45:03.030Z"
 }

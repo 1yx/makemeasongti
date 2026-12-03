@@ -1,49 +1,13 @@
 {
   "char": "戊",
-  "glyph_sha256": "f63103c315e278a5d3986051ba0ff855e87b0c5b5e73e138d91c8d19479ed38f",
-  "product_sha256": "7653f13b6e24e76e9e65fa2aca55c3645d2534dba9c9ba2554af6311a49b6199",
-  "confirmed_warnings": [],
-  "revision": "ea95c00a178776a3ac10ee2e53c0997208fcd2cea200fb4257ff308d6b7682b1",
-  "decision": "needs_review",
-  "reason": "人工审查需修复",
+  "glyph_sha256": "b640f8cba9b1154118b03d4ac754f4891c46dbccc3319fc079dc31507a6d989c",
+  "product_sha256": "69b9d8bd8a3484fc7419c9b8d721a7f0d45bebdb28cbe3876545a8a78e946770",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "c0c4a182abc51c8c0f81d681359ff23e08226149482ab7fa4f533491a4c9881a",
+  "decision": "reviewed_pass",
+  "reason": "",
   "confirmed": true,
-  "updated_at": "2026-11-28T17:20:45.364Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横只剩右半"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "wrong",
-        "issue": "撇带进了顶横的左段，成 厂 形"
-      },
-      {
-        "stroke": 3,
-        "name": "斜钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T16:56:26.992Z",
-    "revision": "ea95c00a178776a3ac10ee2e53c0997208fcd2cea200fb4257ff308d6b7682b1",
-    "glyph_sha256": "f63103c315e278a5d3986051ba0ff855e87b0c5b5e73e138d91c8d19479ed38f",
-    "product_sha256": "7653f13b6e24e76e9e65fa2aca55c3645d2534dba9c9ba2554af6311a49b6199",
-    "note": "更正：初稿把 3 斜钩、4 平撇看反了，按中线起止核对后两笔都对"
-  }
+  "updated_at": "2026-12-03T00:15:36.672Z"
 }
