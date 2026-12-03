@@ -264,20 +264,23 @@ if(ru.reasons.includes('stroke_count_mismatch'))assert.ok(ru.reference?.attempts
 else{assert.equal(ru.method,'skeleton_guided_bridge');assert.equal(ru.reference.source,'hanzi-chai-skeleton');assert.equal(ru.reference.resolved,true);assert.ok(ru.reference.attempts>0,'Skeleton-guided recovery must stay visible and traceable');}
 const changInput=input('厂'),reference={...read('vendor/makemeahanzi-medians/厂.json'),sha256:'test'};
 const chang=generate(changInput,catalog.characters['厂'],catalog.models,null,template,reference);
-assert.equal(chang.method,'median_guided_bridge');assert.equal(chang.glyph.strokes.length,2);
+assert.equal(chang.glyph.strokes.length,2);
 assert.deepEqual(JSON.parse(JSON.stringify(chang.bridges)),[[[216.064,728.064],[228.352,758.784]]]);
-assert.equal(chang.preserve_bridges.length,1);assert.equal(chang.reference.sha256,'test');
-assert.ok(chang.reference.attempts<=64);assert.ok(!chang.reasons.includes('stroke_count_mismatch'));
+assert.equal(chang.preserve_bridges.length,1);
+// 包围部件的角部切分（OpenSpec recover-enclosure-corner-cuts）：厂 的顶横与撇头在原生桥之后即按角端点补刀分开，不再走参考搜索；没有角刀时仍是参考搜索路径。
+if(chang.method==='native_vector')assert.deepEqual(JSON.parse(JSON.stringify(chang.enclosure_cuts.map(k=>k.added))),[[[216.064,728.064],[228.352,758.784]]]);
+else{assert.equal(chang.method,'median_guided_bridge');assert.equal(chang.reference.sha256,'test');assert.ok(chang.reference.attempts<=64);}
+assert.ok(!chang.reasons.includes('stroke_count_mismatch'));
 const [horizontal,slant]=chang.glyph.medians;
 assert.ok(horizontal[0][0]<horizontal.at(-1)[0]);assert.ok(slant[0][1]>slant.at(-1)[1]);
 for(const ref of [null,{medians:reference.medians.slice(0,1)}]){
  const fallback=generate(changInput,catalog.characters['厂'],catalog.models,null,template,ref);
  if(fallback.reasons.includes('stroke_count_mismatch'))assert.ok(fallback.reference?.attempts>0,'Unusable references must not silently pass a failed segmentation');
- else{assert.equal(fallback.reference.source,'hanzi-chai-skeleton');assert.notEqual(fallback.method,'median_guided_bridge','Unusable references must not claim the median path');}
+ else if(fallback.method!=='native_vector'){assert.equal(fallback.reference.source,'hanzi-chai-skeleton');assert.notEqual(fallback.method,'median_guided_bridge','Unusable references must not claim the median path');}
 }
 const changDraft=generate(changInput,catalog.characters['厂'],catalog.models,chang,template,reference);
 assert.deepEqual(JSON.parse(JSON.stringify(changDraft.glyph)),JSON.parse(JSON.stringify(chang.glyph)));
-assert.equal(changDraft.reference.sha256,'test');
+assert.equal(changDraft.reference?.sha256??null,chang.reference?.sha256??null);
 for(const ch of ['土','丰','入','国']){
  const native=input(ch),ref={...read('vendor/makemeahanzi-medians/'+ch+'.json'),sha256:'test'};
  assert.notEqual(extract(native,endpointsFor(native).bridges).raw.length,catalog.characters[ch].count);

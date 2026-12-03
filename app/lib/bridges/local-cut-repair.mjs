@@ -5,8 +5,16 @@ import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {endpointsFor,extract,mediansFor} from '../bridge-core.mjs';
 import {bounds,bridgeKey,defaultReversed,distance,fit,resample} from './shared.mjs';
 import {hasRetracedSeam,hasThinTail,inkDifference} from './ink-coverage.mjs';
+import {enclosureCornerCandidates} from './enclosure-corner-cuts.mjs';
+import {matchRegions, pathKey} from './region-identity.mjs';
 
-function alternatives(input,cuts){
+function alternatives(input,cuts,{cornerOnly=false}={}){
+ if(cornerOnly){
+  // 只试包围角部的换刀：补角刀 P–Q，同时去掉现有的一条刀（拆开折笔的那种），区数不变。
+  const trials=[];
+  for(const c of enclosureCornerCandidates(input,cuts))for(const bridge of cuts)trials.push([...cuts.filter(b=>b!==bridge),c.cut]);
+  return trials;
+ }
  const paths=tool.svg.convertSVGPathToPaths(input.path);
  const edges=new Set(paths.flat().map(s=>bridgeKey([s.start,s.end])));
  const polygons=paths.map(p=>tool.svg.getPolygonApproximation(p,4));
@@ -45,6 +53,8 @@ function alternatives(input,cuts){
   for(const bridge of cuts.filter(b=>b.some(p=>ends.includes(String(p)))))
    trials.push([...cuts.filter(b=>b!==bridge),cut]);
  }
+ // 包围角部（厂·广·尸·疒·户 顶横与撇头连成一面）：角刀的两端没有现有刀，补刀后须去掉任意一条拆开折笔的刀才能保持区数。
+ for(const c of enclosureCornerCandidates(input,cuts))for(const bridge of cuts)trials.push([...cuts.filter(b=>b!==bridge),c.cut]);
  return trials;
 }
 
@@ -52,8 +62,10 @@ function trajectoryCost(expected,points){
  const errors=expected.map((p,i)=>distance(p,points[i]));
  return errors.reduce((s,v)=>s+v,0)/errors.length+(errors[0]+errors.at(-1))/3;
 }
+// 两个区域是否同一块：轮廓键相同，或按轮廓身份近似匹配（边界顶点挪动几个单位以内）。
+const sameRegion=(a,b)=>a===b||pathKey(a)===pathKey(b)||matchRegions([a],[b]).map[0]===0;
 
-export function refineLocalCuts(input,entry,initial,reference,guide,locked){
+export function refineLocalCuts(input,entry,initial,reference,guide,locked,{cornerOnly=false}={}){
  const source=reference?.medians?.length===entry.count?reference.medians:guide;
  if(source?.length!==entry.count||source.some(m=>m.length<2))return null;
  const box=bounds(tool.svg.convertSVGPathToPaths(input.path).flat().map(s=>s.start));
@@ -69,13 +81,15 @@ export function refineLocalCuts(input,entry,initial,reference,guide,locked){
    return line.length===guides[i].length?trajectoryCost(guides[i],line):Infinity;
   });
   const proposals=[];
-  for(const cuts of alternatives(input,state.bridges)){
+  for(const cuts of alternatives(input,state.bridges,{cornerOnly})){
    const key=cuts.map(bridgeKey).sort().join(';');
    if(seen.has(key))continue;
    seen.add(key);
    const candidate=native(cuts),paths=candidate.strokes;
    if(paths.length!==base.length||candidate.log.some(e=>e.cls==='error'))continue;
-   const order=state.order.map(j=>paths.indexOf(base[j]));
+   // 旧区域到新区域的对应按轮廓身份（键精确匹配，边界顶点挪动时按质心／包围盒近似），不再按路径字符串原样查找。
+   const identity=matchRegions(base,paths).map;
+   const order=state.order.map(j=>identity[j]);
    const slots=order.flatMap((j,i)=>j<0?[i]:[]);
    if(!slots.length||slots.length>4||slots.some(i=>locked.has(i))||slots.every(i=>current[i]<52))continue;
    const regions=paths.flatMap((_,j)=>order.includes(j)?[]:[j]);
@@ -102,7 +116,7 @@ export function refineLocalCuts(input,entry,initial,reference,guide,locked){
    const result=extract(input,proposal.bridges);
    if(result.raw.length!==entry.count||result.log.some(e=>e.cls==='error')||result.medians.some(m=>!m)||
     proposal.slots.some(i=>hasRetracedSeam(result.raw[proposal.order[i]])||hasThinTail(result.raw[proposal.order[i]],sections))||
-    state.order.some((j,i)=>!proposal.slots.includes(i)&&result.raw[proposal.order[i]]!==state.result.raw[j])||
+    state.order.some((j,i)=>!proposal.slots.includes(i)&&!sameRegion(state.result.raw[j],result.raw[proposal.order[i]]))||
     inkDifference(input.path,result.raw,sections)>loss+1)continue;
    chosen={...proposal,result};break;
   }

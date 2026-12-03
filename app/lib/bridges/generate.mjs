@@ -8,6 +8,7 @@ import {repairRectangularCounters,repairStackedCounters} from './rectangular-cou
 import {recoverOperandCounts} from './operand-counts.mjs';
 import {restoreStackedFrame} from './stacked-frame.mjs';
 import {compareCorrespondence,refineLocalCuts,undirectedTrajectory} from './local-cut-repair.mjs';
+import {proposeEnclosureCornerCuts,enclosureCornerCandidates,cornerProbes} from './enclosure-corner-cuts.mjs';
 import {refineCorrespondence} from './stroke-correspondence.mjs';
 // 主生成流程：骨架 → 提取 → 桥搜索恢复 → 井字格精化 → 围栏精化 → 对应匹配 → 输出。
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
@@ -150,6 +151,14 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
   }
  }
  let atoms=null,guide=[];
+ // 包围部件的角部（OpenSpec recover-enclosure-corner-cuts）：厂·广·尸·疒·户 的顶横与撇头连成一面时，在两个角端点间补一刀，
+ // 区数不足时在两个角端点间补一刀（补后不超过笔数）；重切后用横臂、撇身、角块三个探测点核对归属，其余区域须原样。默认路径与深度路径都做；
+ // 区数已对的字留给整字定稿前的换刀（见下方 enclosureCornerCandidates 处）。
+ let enclosureCuts=null;
+ if(!draft&&entry?.count){
+  const corner=proposeEnclosureCornerCuts(input,bridges,result,entry,{preserve_bridges});
+  if(corner){bridges=corner.bridges;result=corner.result;preserve_bridges=result.preserve_bridges;enclosureCuts=corner.cuts;}
+ }
  try{
   atoms=skeleton(input.char,models);
   if(atoms.length!==entry.count||atoms.some((a,i)=>a.feature!==entry.sequence[i][0]))throw Error('Skeleton sequence mismatch');
@@ -704,6 +713,7 @@ let shoulderSeam=null;
    scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
   }
  }
+ // 角部补刀的晚一步放在整字定稿前（接触／交叉修复之后），见下方 enclosureCornerCandidates 处。
  if(allowLocalRepair&&input.semantic_recovery&&!draft&&!gridSeed&&!derived&&n===entry.count&&guide.length===n&&result.medians.every(m=>m?.length)){
   const source=reference?.medians.length===n?reference.medians:guide;
   const target=bounds(tool.svg.convertSVGPathToPaths(input.path).flat().map(s=>s.start)),from=bounds(source.flat());
@@ -1079,6 +1089,21 @@ let shoulderSeam=null;
    }
   }
  }
+ // 包围部件的角部（OpenSpec recover-enclosure-corner-cuts）最后一步：接触／交叉修复按原生刀重建桥集，会把早先补的角刀丢掉（屑）；
+ // 整字定稿前再按「补角刀、去掉一条拆开折笔的刀」试一次，只按受影响槽位的轨迹代价增益采纳，未变槽位的笔画与已调中线原样保留。
+ if(allowLocalRepair&&!draft&&glyph.strokes.length===entry.count&&result.medians.every(m=>m?.length)&&enclosureCornerCandidates(input,bridges).length){
+  const priorOrder=[...order],priorRaw=[...result.raw],priorBridges=[...bridges];
+  const fix=refineLocalCuts(input,entry,{result,bridges,order,reversed},reference,guide,transferredSlots,{cornerOnly:true});
+  if(fix){
+   const added=fix.bridges.filter(b=>!bridges.some(x=>bridgeKey(x)===bridgeKey(b))),removed=bridges.filter(b=>!fix.bridges.some(x=>bridgeKey(x)===bridgeKey(b)));
+   const strokes=[...glyph.strokes],medians=[...glyph.medians];
+   fix.order.forEach((j,i)=>{if(fix.result.raw[j]===priorRaw[priorOrder[i]])return;strokes[i]=fix.result.strokes[j];medians[i]=fix.result.medians[j]&&fix.reversed[j]?[...fix.result.medians[j]].reverse():fix.result.medians[j];});
+   glyph={...glyph,strokes,medians};
+   ({result,bridges,order,reversed}=fix);preserve_bridges=result.preserve_bridges;
+   if(guide.length===entry.count)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
+   if(added.length===1){const cand=enclosureCornerCandidates(input,priorBridges).find(c=>bridgeKey(c.cut)===bridgeKey(added[0]));enclosureCuts=[...(enclosureCuts??[]).filter(k=>bridges.some(b=>bridgeKey(b)===bridgeKey(k.added))),{added:added[0],removed:removed[0]??null,...(cand?{probes:cornerProbes(cand)}:{})}];}
+  }
+ }
  // 两个槽位的偏差可能相抵：整字笔数凑对也要逐槽位核对，偏差的候选继续按笔数不符阻断。
  if(!draft&&input.deep_recovery&&scopes?.every(Boolean)&&guide.length===entry.count){
   // 相抵偏差的阻断只在槽位归属没有歧义时启用：两盒不重叠、每个区域都唯一落在一个盒里。
@@ -1092,7 +1117,7 @@ let shoulderSeam=null;
  }
  // 直笔的起笔／收笔不绕行衬尖（丫 的竖从笔身起笔）。
  glyph={...glyph,medians:glyph.medians.map((line,k)=>line?trimSerifJog(entry.sequence[k]?.[0],line):line)};
- return {...input,...result,...(deferredBands.length?{deferred_bands:deferredBands}:{}),...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),...(crossing_bands?.length?{crossing_bands:crossingBandsRecord(crossing_bands)}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
+ return {...input,...result,...(deferredBands.length?{deferred_bands:deferredBands}:{}),...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),...(crossing_bands?.length?{crossing_bands:crossingBandsRecord(crossing_bands)}:{}),...(enclosureCuts?.length?{enclosure_cuts:enclosureCuts}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
   stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},
   ...(recovery&&draft?{recovery_from_draft:draft.updated_at||null}:{}),
   reference:search

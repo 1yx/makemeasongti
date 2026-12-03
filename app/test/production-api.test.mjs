@@ -163,13 +163,14 @@ try{
  await editDing({order:dingOrder});
  assert.deepEqual(JSON.parse(fs.readFileSync(dingFile)).median_overrides,{[dingSlot]:dingLine},'A reordered draft re-keys overrides by region');
  assert.deepEqual((await call('/api/generate',{char:'丁'})).value.glyph.medians[dingSlot],dingLine,'The override follows its stroke after reordering');
- const chang=(await call('/api/generate',{char:'厂'})).value;assert.equal(chang.method,'median_guided_bridge');assert.equal(chang.glyph.strokes.length,2);
- const changState=await(await fetch(repairBase+'/api/state?id='+'production-'+'厂'.codePointAt(0).toString(16))).json();
+ // 厂 的角部现在在原生桥之后就分开（OpenSpec recover-enclosure-corner-cuts），不再走参考搜索；参考来源保留改用仍走参考搜索的 国。
+ const chang=(await call('/api/generate',{char:'国'})).value;assert.equal(chang.method,'median_guided_bridge');assert.equal(chang.glyph.strokes.length,8);
+ const changState=await(await fetch(repairBase+'/api/state?id='+'production-'+'国'.codePointAt(0).toString(16))).json();
  assert.deepEqual(changState.reference,chang.reference);
  assert.equal((await fetch(repairBase+'/api/edit',{method:'POST',headers:{Origin:repairBase,'Content-Type':'application/json'},body:JSON.stringify({id:changState.id,bridges:changState.bridges,preserve_bridges:changState.preserve_bridges,order:changState.order,reversed:changState.reversed})})).status,200);
- assert.deepEqual((await call('/api/generate',{char:'厂'})).value.reference,chang.reference,'Saving and regenerating retain the median source hash');
- const changFile=path.join(dir,'auto/5382.json'),oldReference=JSON.parse(fs.readFileSync(changFile));oldReference.reference.sha256='old-reference';fs.writeFileSync(changFile,JSON.stringify(oldReference));
- assert.equal((await call('/api/character?char=厂')).value.status,'stale','Reference changes invalidate a candidate');
+ assert.deepEqual((await call('/api/generate',{char:'国'})).value.reference,chang.reference,'Saving and regenerating retain the median source hash');
+ const changFile=path.join(dir,'auto/56fd.json'),oldReference=JSON.parse(fs.readFileSync(changFile));oldReference.reference.sha256='old-reference';fs.writeFileSync(changFile,JSON.stringify(oldReference));
+ assert.equal((await call('/api/character?char=国')).value.status,'stale','Reference changes invalidate a candidate');
  const gongInput=JSON.parse(fs.readFileSync('data/font-inputs/5de5.json'));
  fs.writeFileSync(path.join(dir,'bridges/wenjin-5de5.json'),JSON.stringify({hash:gongInput.hash,bridges:[],order:[0],reversed:[false],updated_at:'test-draft'}));
  const gong=(await call('/api/generate',{char:'工'})).value;assert.equal(gong.glyph.strokes.length,3);
