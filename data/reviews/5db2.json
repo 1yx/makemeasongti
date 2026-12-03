@@ -1,0 +1,98 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 294,444→492,444 名形矛盾（竖却呈横向）"
+      },
+      {
+        "stroke": 2,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "竖折 中线 911,809→253,808 所在蓝色区域是整座山三笔连成一面"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 492,347→294,347 名形矛盾（竖却呈横向）"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 289,537→227,201 所在橙色区域为竖＋底横连成一面（与第 8 笔共用）"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点 中线 834,451→575,444 名形矛盾，落在青色横条 px 585–855,455–480 上"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 506,279→873,546 直笔带折（80°），所在粉色区域为覀的顶横＋竖＋底横连成一面"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 294,265→900,257 与第 5 笔共用橙色区域（竖＋底横）"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 601,72→879,147 斜向"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 832,355→575,347 名形矛盾（竖却呈横向），落在灰色横条上"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横折折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩 中线 705,-2→838,146 从左下钩起、到右上止，方向反了"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:03:37.214Z",
+    "revision": "8d9e2dd48702c3201ddda267a1d2835450539dd13d281d681d4aa8459b3a5f77",
+    "glyph_sha256": "e23f9290253ddb9349f2b664a16c8388f0e0afc15a9417346a6e45ff32ee1425",
+    "product_sha256": "cba2376a0f7aff83c0a1af32be003d12a4d9cf0a1497e77c919e96813b828b1c",
+    "note": "AI 预审 12-03：与机器 错笔清单一致并补 5、8、15；山与覝部区面错乱"
+  }
+}

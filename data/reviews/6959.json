@@ -1,0 +1,85 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "unsure",
+        "issue": "横 中线 画成两条平行线（窗 1），是否中线重复拿不准"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 235,438→182,-71 只盖左木竖的下半段（px 195–250,490–985），上半段并进了第 3 笔区域"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 268,840→52,163 所在绿色区域为左木的竖上半段＋撇连成一面，中线成斜线"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 663,478→570,373 所在灰色区域为短撇＋短横连成一面"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 542,494→703,495 与第 9 笔共用灰色区域"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 625,617→748,601 名形矛盾（竖却呈横向），落在青色横条上"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 941,179→760,-74 起点在右上、终点在左下，方向反了"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:03:37.240Z",
+    "revision": "e0167d793838ae2c0612c459bb18635fe86f2644a4a394c80d3de721ed83f148",
+    "glyph_sha256": "d03d215cde7db380ef0005e4efca9e19f9c22562267184ac791474454d48ec80",
+    "product_sha256": "7f39da17ed81cad8d53ab61c6c84c9b2ab2da044b0940de84e09be46c6d71f3b",
+    "note": "AI 预审 12-03：与机器 错笔 7、11、13 一致（7 图上钩可见）并补 2、3、9、10；第 1 笔存疑"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折 中线 172,583→563,822 只有撇段，折段被切成第 3 笔"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 773,664→196,600 名形矛盾（竖却呈横向），落在撇折的折段横条 px 190–790,250–285 上"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 764,496→763,323 只有右竖段，口顶横并进了第 5 笔区域"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 205,314→863,514 斜穿，所在橙色区域为口顶横＋左竖连成一面"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:03:37.231Z",
+    "revision": "fae80d2adc60d2acbc9e1d16c15da1ec0a05acc8165d90ff9147a918c6ca3ecb",
+    "glyph_sha256": "65bdbbdff2039f3b7acbeb1b058e4a9d1c5c402d5cf64ececa06a03a603b9ebd",
+    "product_sha256": "18b1958cc7f132ac57cbf72b04cb4002954400d5040f78f42d26cf6cba0f9e4d",
+    "note": "AI 预审 12-03：与机器 错笔 1、3、4、5 一致"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 92,499→508,490 名形矛盾（竖却呈横向），落在红色横条 px 105–530,415–440 上"
+      },
+      {
+        "stroke": 2,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "竖折 中线 911,813→252,811 名形矛盾（横向），所在蓝色区域是整座山三笔连成一面"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 861,445→972,437 名形矛盾（竖却呈横向），落在右侧小横条 px 875–990,455–490 上"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 263,468→263,362 只盖竖区下半段（px 275,555→285,445），上半段（到 335,310）没有中线"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 72,189→393,190 与第 10 笔共用同一条横（px 90–575,715–750 被切成两段）"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 261,203→347,304 名形矛盾（横却呈斜向），对应区域是竖（px 270–335,600–870）"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 340,170→523,180 只盖那条横的右段"
+      },
+      {
+        "stroke": 11,
+        "name": "竖钩",
+        "verdict": "wrong",
+        "issue": "竖钩 中线 526,446→636,-1 所在青色区域为顶横＋竖＋钩连成一面"
+      },
+      {
+        "stroke": 12,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:03:37.209Z",
+    "revision": "e638dd6358e5830238d81bee38c2d9a34ba822cb13adfd5deda93d26c8f86ae7",
+    "glyph_sha256": "5644e3ec4fbf65c94657cb06e90991b10fd2484af8a0061270c47d774f851782",
+    "product_sha256": "0e4876ab3a58241bcbfeed69dfc7ca0925ac2ad040aa724105d50ccd83519003",
+    "note": "AI 预审 12-03：与机器 错笔 1、2、3、7 一致并补 5、6、10、11；山三笔连面、竖/横名形互换、横被切两段"
+  }
+}

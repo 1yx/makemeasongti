@@ -7,5 +7,56 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:49:19.495Z"
+  "updated_at": "2026-12-03T03:49:19.495Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:03:37.228Z",
+    "revision": "910b9e0af3310068be5e6245cbc4466a05d4a2352020f5dbc9ca029d77a8d147",
+    "glyph_sha256": "b9d1f8536b01c0d652a6de82cab445f39744b4777fcba874713e08cfab39f24c",
+    "product_sha256": "f3fc133aa96106f3b974022c8c7dc1badc6d3a5291d9f3b57f24a899d8e41921",
+    "note": "AI 预审 12-03：木＋日 8 笔逐笔看过，均正确"
+  }
 }

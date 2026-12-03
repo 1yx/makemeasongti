@@ -1,0 +1,70 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "unsure",
+        "issue": "横 中线 在竖交叉处隆起成小三角（窗 1），是否字体衬线所致拿不准"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 512,714→671,621 所在橙色区域为横＋右木竖的顶段连成一面，右端中线折成三角"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横折弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:03:37.237Z",
+    "revision": "5db665e8a7e8391f058a5b463db0fa1bf4df20cfb1c49cc01928a3002d488dfa",
+    "glyph_sha256": "9f4155a3ef8da1091054dce56d8f53475147a4d9211a392c19b835bcfd9aef72",
+    "product_sha256": "de54b801de4f0805ddf1623d0d58dd960545cc638bc01c531c6832bf55bdd171",
+    "note": "AI 预审 12-03：林与凡正确；右木的横并入竖顶段（补 5），第 1 笔存疑"
+  }
+}

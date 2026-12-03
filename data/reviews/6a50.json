@@ -1,0 +1,95 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横钩",
+        "verdict": "wrong",
+        "issue": "横钩 中线 162,525→866,417 只有横段，钩段（px 880–1000,400–515）没有中线"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 328,342→800,345 只有横段，口的右竖（px 730–790,575–700）没有中线"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:03:37.242Z",
+    "revision": "c106ed1c1e6b764eb62ffc9426e2d0aeec950eaa2621e1ad7ed5afcaed6511e5",
+    "glyph_sha256": "c8e77ab255fb4be073b02d2b1bb6d67a94755eaee58d51ac500133480f0ed904",
+    "product_sha256": "6892aae1ade0083b9532257d5cdbf926eab9e861dec9a0a86cc9fabc8aba6b73",
+    "note": "AI 预审 12-03：与机器 错笔 11 一致并补 7；其余 14 笔正确"
+  }
+}

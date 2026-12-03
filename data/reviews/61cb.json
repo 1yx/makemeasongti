@@ -1,0 +1,103 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 246,652→363,643 只盖木横的右半（px 260–380），左半（60–235）并进了第 2 笔区域"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 239,542→187,222 所在蓝色区域为竖＋横左半连成一面"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇",
+        "verdict": "ok",
+        "issue": "机器报区域带岔，图上横撇中线沿横段与撇段完整"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 766,643→591,306 所在橙色区域为右木的竖＋捺连成一面"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 862,835→946,316 与第 11 笔共用橙色区域"
+      },
+      {
+        "stroke": 14,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:03:37.227Z",
+    "revision": "fd75b716aeff62b31baa9e27234c29706d0156d89d6c32c1693d335f249acbe9",
+    "glyph_sha256": "e3697089934e2c756cedc6970a8a76923e566f2569359a0341da344f11c0d56b",
+    "product_sha256": "93c0a0cdc45ee39741b73b95b8d0b924917eed9c6a52786ce1be33b54a0477ad",
+    "note": "AI 预审 12-03：左木横被竖切成两半、右木竖与捺连面（补 1、2、11、13）；矛与心正确，机器 错笔 5、7 未见实际问题"
+  }
+}

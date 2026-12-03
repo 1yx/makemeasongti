@@ -1,0 +1,86 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "unsure",
+        "issue": "撇 中线 282,675→69,284 对应青色区域先竖后撇，直线中线切角"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 442,337→459,332 只剩 17 单位碎片；木的竖（px 490–560,580–990）没有中线"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 574,328→44,-47 所在橙色区域为木的竖顶段＋撇连成一面"
+      },
+      {
+        "stroke": 14,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:03:37.241Z",
+    "revision": "c91cb51dc5be1707efd8601bf4ca85cd762561e8b7a4c32d62920be253e0337e",
+    "glyph_sha256": "c14fc4e4b53c191acea8e3a5bc87b44334a151a89b8c6bcb97693e2ae87c82ee",
+    "product_sha256": "d9c6197d6eca2facb2b2fe78ac2258d4236aaf3e0f35ce86cbe9b1f769dfc7f2",
+    "note": "AI 预审 12-03：朔与木的横捺正确；木的竖只剩碎片、竖顶并入撇区（补 12、13），第 6 笔存疑"
+  }
+}

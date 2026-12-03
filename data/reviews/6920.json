@@ -1,0 +1,75 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 63,234→983,13 斜穿，所在灰色区域为木的横＋竖连成一面"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "unsure",
+        "issue": "捺 中线 552,232→966,222 起点处折成小三角（窗 1），与机器 错笔 12 对应但图上看不出实际问题"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:03:37.239Z",
+    "revision": "5f1f2bf7a47783fd9635e64bcf0b29e1f7f8afde29ed019ac43bda04a7934261",
+    "glyph_sha256": "8835aed7f15582bb0fd1902f58f7fef3ee8d60092750e47e4beee898012c6731",
+    "product_sha256": "57da2d2fc2c181332178c840d9c19e0e7104b82cf4e424b5def7ce28aeb68633",
+    "note": "AI 预审 12-03：左部与木的撇正确；木的横与竖连面（补 9），第 12 笔存疑"
+  }
+}

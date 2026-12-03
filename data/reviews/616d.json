@@ -1,0 +1,94 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 353,462→465,344 名形矛盾（横却呈斜向），对应鲑色区域是向右下的点"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 86,739→556,731 名形矛盾（撇却呈横向），落在灰色长横 px 75–605,375–395 上"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 806,822→874,708 名形矛盾（横却呈斜向）"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 58,541→48,243 近乎竖向，所在灰色区域为来的长撇与犬的竖连成一面"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 791,839→492,278 对应灰色区域向左下走（px 805,75→510,640），是撇形"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点 中线 551,631→969,622 名形矛盾（横向 418 单位），落在青色横条上"
+      },
+      {
+        "stroke": 12,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:03:37.224Z",
+    "revision": "4eaa8842a4de336de8b98ffc15e2c2cd674820723701e55c61001060f197a4cc",
+    "glyph_sha256": "a2fdacdda182da691a00e9c54d73da6bdfdfc31551bfd5a028b1dd4ad6edb271",
+    "product_sha256": "d6fe3d2daf50730e545a09ba60a5499b274d1530bf63d94026a3d33a4f00ea95",
+    "note": "AI 预审 12-03：与机器 错笔 1、3、4、9、11 一致并补 10；心四笔正确"
+  }
+}

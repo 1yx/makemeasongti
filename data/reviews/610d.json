@@ -1,0 +1,82 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "斜钩",
+        "verdict": "unsure",
+        "issue": "斜钩 中线 309,621→532,426 对应橙色区域是竖＋右弯＋钩的弯钩形笔画，名形是否算斜钩拿不准"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 629,646→742,829 名形矛盾（横却呈斜向），对应粉色区域是竖（px 665,85→620,240）"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 663,682→526,251 对应灰色区域向右下走（px 650,265→1000,625），是捺形，与第 9 笔互换"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 644,653→977,293 对应橙色区域向左下走（px 690,240→540,665），是撇形"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:03:37.221Z",
+    "revision": "18589ded208be92b81c5bcfc5fc8ef0772e046fd7c7aaf904ba7ace3e2381d3d",
+    "glyph_sha256": "cbb0094518e56bb892c404823add8609501a29c08898182f3a500264b90766f1",
+    "product_sha256": "d004accb4c86af64c44466c08046fb954e71984f81c229f0f7bb7cea380dcf61",
+    "note": "AI 预审 12-03：门三笔与心四笔正确；内部撇捺互换、竖被命名成横（与机器 错笔 7、8 一致并补 9），第 5 笔存疑"
+  }
+}

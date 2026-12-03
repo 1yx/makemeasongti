@@ -1,0 +1,88 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 213,266→938,782 所在红色区域为匚的顶横＋左竖连成一面，直笔带折"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 730,330→461,330 名形矛盾（撇却呈横向），落在灰色横条 px 480–910,365–390 上"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 568,590→835,440 斜向，所在粉色区域为臣的竖＋撇连成一面"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 745,423→743,294 只有竖段，横段并进了第 7 笔区域"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "竖折 中线 125,243→964,241 名形矛盾（横向 840 单位），左竖并进了第 1 笔区域"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:03:37.222Z",
+    "revision": "efebcbabb882255aa03b53f8f6fed67d0eaf369d715cb41b42d240d084c17581",
+    "glyph_sha256": "23f900abbf24cbd41974c039b411353297c5ea2c55b557299150ec2e15ea56ae",
+    "product_sha256": "9a688079ad4ef83773eae3d927d7386df12651c89b90321af076879c29c5aac2",
+    "note": "AI 预审 12-03：与机器 错笔 1、6、7、8、10 一致；心四笔正确"
+  }
+}

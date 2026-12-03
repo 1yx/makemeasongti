@@ -1,0 +1,95 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇",
+        "verdict": "unsure",
+        "issue": "横撇 中线 339,580→418,480 拐角处折成小三角（窗 6），横段是否完整拿不准"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩 中线 319,449→435,-11 顶部折成三角（窗 5），没有沿横＋竖＋钩走"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:03:37.216Z",
+    "revision": "25dc7cf2537a44540909b566c985d91f48d6de7cda04c263d552cbf17e21498f",
+    "glyph_sha256": "65fa05106a6f49ca0daa1c0d67a365d10909dbfd4cc2657dc1ee423c83986a8b",
+    "product_sha256": "8844328707c6a5953475bb3a98d2e156af3a50b26cfe5edb8aaf190d9a1cfd84",
+    "note": "AI 预审 12-03：广、角的下两笔、牛与两横均正确；用字的横折钩中线折成三角，横撇存疑"
+  }
+}

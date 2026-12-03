@@ -7,5 +7,66 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:48:17.963Z"
+  "updated_at": "2026-12-03T03:48:17.963Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:03:37.219Z",
+    "revision": "2b151202ab58b489f77c4f762d4776faa2dfbffea4cbf22bd32fea160c798f0c",
+    "glyph_sha256": "d75bec5826cb74b1c2353b0f3a927e729b1e7115d06f39cd5dadee581c07190e",
+    "product_sha256": "8a4cae0a5449479d2f768b59f391fcc5d84db5c02ffbbd93d5412fe718ce3e8c",
+    "note": "AI 预审 12-03：任＋心 10 笔逐笔看过，均正确"
+  }
 }
