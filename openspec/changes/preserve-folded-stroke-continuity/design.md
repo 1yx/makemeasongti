@@ -20,3 +20,9 @@
 ## Verification
 
 以 SCRIPT-ISSUES.md 的 34 字为共同回放字表，在隔离 DATA_DIR 记录本提案涉及的错笔、同部件对照与其余字的变化。默认生成移除目标字草稿、缓存候选及同字模板。咸、摊、屑的最新草稿仍待人工确认，仅以已确认的局部关系作断言。
+
+## 诊断记录（2026-12-03，进行中）
+
+**重放。** 隔离服务默认路径回放 玻 懈 象 警（修前产物存 data/tmp/gen-base，data/tmp 不入库）：玻 横钩／横撇串段、懈 横折钩只剩竖钩、象 口 的横折只剩顶横、警 口 的竖中线 10 单位——与 SCRIPT-ISSUES 折笔条一致；今日的角部补刀（enclosure-corner-cuts）与折笔名罚分（foldPenalty）对这四字产物无影响。
+
+**模板为何不采用（玻，坡→皮@1）。** `replay-template.mjs 玻 --template 坡:1:1` 得 null。临时在 `left-ren-template.mjs` 的 `matchComponent` 加 XG_DEBUG 日志：`transferContour(input, 1)` 返回 null（玻 有 3 个轮廓、16 桥、12 区，皮 的范围取不成单一轮廓），于是 `applyToScope(…, ordinary=null)` 直接返回 null；`fallingTurns` 分支因 `direct` 为空走 `recoveredCuts`，三次 detached 试切（`applyToScope` 带 contour=true）也都在端点配对／重切校验里返回 null（具体哪一步要再加日志）。`generate` 里 玻 只采用了 玖→王@0（王 的范围是独立轮廓），皮 的四条模板连尝试都没进 `rejected_components`。下一步：给 `transferContour` 的「多轮廓范围」路径（皮 的横钩／撇 与 竖／横撇 两块不相连）加合并范围，或走 `matchSideRegions` 时先把 detached 试切的拒绝原因（端点距离 > scale·0.1、弦角、角点键）记进 `rejected_components`，再决定放宽哪一条。
