@@ -1,0 +1,81 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平点",
+        "verdict": "wrong",
+        "issue": "平点 中线 201,575→272,487 与第 4 笔共用同一橙色区域（横撇＋点连成一面）"
+      },
+      {
+        "stroke": 6,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇 中线 556,764→414,399 落在粉色捺形笔画（px 580,255→935,510）上，与第 7 笔互换"
+      },
+      {
+        "stroke": 7,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 564,660→899,406 落在青色撇形笔画（px 960,85→425,520）上，与第 6 笔互换"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:32:50.913Z",
+    "revision": "8c68474ef913ac046ac4eb819741774435c5d9622cd47f4e592eda1e25a2f207",
+    "glyph_sha256": "d4a92c5b1cceefdd9ad03d6dc3dfbc67a7134f46669e17d41e28005518cf44ef",
+    "product_sha256": "31d83ed72698770687a5628a9c942875d589278c24fea4a744b21166a9245237",
+    "note": "AI 预审 12-03：机器未报错笔；AI 看图：𢆍头两笔连面、又的横撇与捺互换（补 5、6、7），下部米字正确"
+  }
+}

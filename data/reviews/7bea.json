@@ -1,0 +1,94 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 619,555→537,436 名形矛盾（竖却呈斜向），所在灰色区域为竖＋顶横连成 L 形"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "横折弯钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:32:50.911Z",
+    "revision": "381999a3a95d4a5c33ff92453d1fbb76d9da8a34aedccf5a0b899f4834f65d0d",
+    "glyph_sha256": "e6f457c67bb39dccba8ec42dfcec488fc78a752be2a5e36b20b58b3257d59b82",
+    "product_sha256": "b97e4ff30a4d022f0454cedec588d8abf65953d2af176555083e8eff4fb4d8ca",
+    "note": "AI 预审 12-03：与机器 错笔 9、14 中 9 一致（14 竖弯钩图上正确）；其余 15 笔正确"
+  }
+}

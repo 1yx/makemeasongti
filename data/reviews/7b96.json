@@ -1,0 +1,89 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 304,622→524,732 直笔带折，所在蓝色区域为竹字头的横＋点连成一面"
+      },
+      {
+        "stroke": 3,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点 中线 342,589→479,444 落在左木横右半＋竖顶的绿色区域上，名形不符"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 280,319→440,205 斜穿，所在灰色区域为左木的横＋竖＋撇连成一面"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 240,457→54,453 名形矛盾（竖却呈横向），落在左木横的左半上"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 251,449→47,51 与第 7、10 笔共用灰色区域"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 308,325→254,-70 落在左木的竖上，名形不符"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:32:50.904Z",
+    "revision": "625d362df663a29b96fce4709cd641ae15e7d7c19ceb08fdc56bebd9b6033a00",
+    "glyph_sha256": "36dcb4fccfa9f0bff3149ea78a82f8eef8d27efd2b6de881019fb97abb619ce7",
+    "product_sha256": "8f69d00f981df4a2be1f41aa7e6387ab9391727d893d545df7037a74be53a90a",
+    "note": "AI 预审 12-03：机器 crossing_misassigned；竹头两笔与左木四笔连面错位（与机器 错笔 2、8 一致并补 3、7、9、10），右木正确"
+  }
+}

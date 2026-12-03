@@ -1,0 +1,82 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 327,578→176,-74 所在粉色区域为亻的撇与竖连成一面，中线成长斜线"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 414,498→331,33 落在中间竖（橙色 px 340–405,410–885）上，不是亻的竖"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 593,461→412,234 名形矛盾（竖却呈斜向），与第 10 笔共用灰色长撇区域"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 674,584→544,478 与第 9 笔共用灰色长撇区域"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:32:50.901Z",
+    "revision": "a259385a5493ad4a8918c174e5fa0a74da10cecc6c97ee6504dadab690276b2c",
+    "glyph_sha256": "e74810dc619b5421f259f562f11436d1dab410dbb71184a71486cc38fff010d1",
+    "product_sha256": "a5ab0e5dcd6da490bf4030b478c17c2326f7b2264737513a3cbd7f69e9685103",
+    "note": "AI 预审 12-03：机器 shoulder_insufficient；竹正确，攵的亻撇竖连面、中间竖与长撇错位（补 7–10）"
+  }
+}

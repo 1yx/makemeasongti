@@ -1,0 +1,53 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 69,524→954,514 落在不的横（红色 y≈400）上；艹的横被切成紫、蓝两段并进竖区"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 391,727→968,718 名形矛盾（竖却呈横向），落在艹横右半上"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 50,728→411,845 直笔带折，所在紫色区域为艹横左半＋左竖连成一面"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 323,697→322,601 名形矛盾（撇却呈竖向），落在艹左竖下段（橙色）上"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 46,85→482,-73 直笔带折，所在青色区域为不的撇与竖连成一面"
+      },
+      {
+        "stroke": 7,
+        "name": "平点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:32:50.920Z",
+    "revision": "a0768a02f5168a47554ca4912cc751fb04318d7836455a3c67ff7af240b9efab",
+    "glyph_sha256": "736446075ddff18682380140ee62b071628d8b0e3bb7051aacb849e72e52cb84",
+    "product_sha256": "218f90f9e64e97da73c9417a2b54332e8a566ed1a06390182bcc4eb2c915c1f5",
+    "note": "AI 预审 12-03：与机器 错笔 2、4、6 一致并补 1、5；艹与不的笔画对应整体错位"
+  }
+}

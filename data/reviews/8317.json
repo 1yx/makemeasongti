@@ -1,0 +1,59 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 59,132→282,-72 直笔带折，所在粉色区域为口的左竖＋左伸的横臂连成一面"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:32:50.923Z",
+    "revision": "84401697c64c6b9ab8f9b8b7df3ac8295c1d68813e5ac84636b1eac7056b2103",
+    "glyph_sha256": "1c6dd840b9dec867ab4eeffcb1211fcae3f1bfbaf647a5489f022df33107d114",
+    "product_sha256": "548cd18191fa21bc1ce424777ad7ef0384b128af04b2b85754d90ec4705c51a8",
+    "note": "AI 预审 12-03：与机器 错笔 7 一致；艹、夕、口另两笔正确"
+  }
+}

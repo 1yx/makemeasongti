@@ -1,0 +1,85 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 340,523→62,520 名形矛盾（竖却呈横向），所在蓝色区域为罒的左竖＋顶横＋右竖三面连成一面"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 152,583→822,590 与第 1 笔共用蓝色区域"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 300,378→471,356 名形矛盾（撇却呈横向），落在大字横的左半上；真正的撇被安给第 9 笔"
+      },
+      {
+        "stroke": 8,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 307,249→720,249 名形矛盾（捺却呈横向），落在电字顶横上"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 499,592→48,242 斜穿，所在灰色区域为大的撇＋电字左竖连成一面"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 979,314→733,66 落在橙色竖弯钩区（右竖＋底弯＋钩）上，名形不符"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 241,46→295,340 名形矛盾（横却呈竖向），落在电字左竖上"
+      },
+      {
+        "stroke": 13,
+        "name": "竖弯钩",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:32:50.917Z",
+    "revision": "1732318850c81a8f1733ad397e3cc3d55ea7029fddc8f691f2cd72aae67eb6fa",
+    "glyph_sha256": "86e17bd35e6a2b4c19601d96fb3fe35fd09dd38e65f2de62c89420163c99a071",
+    "product_sha256": "0dd774fcbb7af3d3d7b5221c68593558e8a5349ed30e0925d649430f6fe0899e",
+    "note": "AI 预审 12-03：与机器 错笔 1、7、8、12 一致并补 2、9、10；罒三面连面、大与电对应错乱"
+  }
+}

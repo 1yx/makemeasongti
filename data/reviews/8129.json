@@ -1,0 +1,70 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 326,825→165,-72 所在红色区域为亻的撇与竖连成一面，中线落在竖段上"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 681,814→400,568 名形矛盾（竖却呈斜向），对应绿色区域是撇"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 807,725→587,703 名形矛盾（撇却呈横向），落在攵的横上"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇 中线 924,708→385,408 起点在右下、终点在左上，方向反了"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 567,677→984,471 对应橙色区域向左下走（px 940,210→405,510），是撇形"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 913,378→492,-72 斜穿，所在粉色区域为月的左竖＋顶横连成一面"
+      },
+      {
+        "stroke": 8,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩 中线 815,362→705,1 只有竖钩段，横段并进了第 7 笔区域"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:32:50.919Z",
+    "revision": "49852f0f8b1e2dfbc2f2cb34790ab93f6c350c2a423fe25b081f3a534a06f588",
+    "glyph_sha256": "be1528cefad4d00e59df5e527e24928a41f37eb1fed42f987ed799c20a479973",
+    "product_sha256": "f7aa29048c662c397f953abd6c86b5ec10a41f492366e7fbd1e690aab7f57403",
+    "note": "AI 预审 12-03：机器 shoulder_insufficient；与机器 错笔 1、4、7 一致并补 3、5、6、8；只有中间竖与月内两横正确"
+  }
+}

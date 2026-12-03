@@ -1,0 +1,86 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 341,341→52,337 名形矛盾（撇却呈横向），落在右字横的左半（青色）上；真正的撇被安给第 12 笔"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 503,423→869,187 名形矛盾（竖却呈斜向），落在右字的长撇（紫色）上"
+      },
+      {
+        "stroke": 13,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 773,169→772,-70 只有竖段，口的顶横并进了第 12 笔的紫色区域"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:32:50.906Z",
+    "revision": "5a2be242cfc8f7a72e9944af5a857c6b4cc84b8228fbfc08b9450a19ee4227d2",
+    "glyph_sha256": "b8ad5b60283688f6f2e51049fe6b00fd4fa60595a57036d18886dc77373e9b2f",
+    "product_sha256": "8349440b21cca03b6056efe78319aab6b9f388a703702fc4cd6a13b78f4d292d",
+    "note": "AI 预审 12-03：与机器 错笔 11、12、13 一致；竹与艹正确"
+  }
+}

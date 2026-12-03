@@ -1,0 +1,91 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 349,576→185,-69 所在橙色区域为亻的竖＋上方斜段连成一面，中线成斜线"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 407,553→826,534 只有横段，折笔无转折"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 793,515→716,430 对应区域是短竖（px 750–815,395–490），名形不符"
+      },
+      {
+        "stroke": 15,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:32:50.908Z",
+    "revision": "197b924a80196c5c70dceb7ea9af3cc3e3feb9321710065a506c4e9a60b3c5ba",
+    "glyph_sha256": "c0c5d79bb08a33c00a4b0d61b33c91ef10d8e2c71d359c94ff1bbb77600819b4",
+    "product_sha256": "ffeaef0aa87334fc2de79364b64fd0851d993350c91ce87aade5b313045a460f",
+    "note": "AI 预审 12-03：与机器 错笔 8、9 一致并补 14；竹与其余侯字笔画正确"
+  }
+}

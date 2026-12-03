@@ -1,0 +1,44 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折折撇",
+        "verdict": "wrong",
+        "issue": "横折折撇 中线 110,573→224,-64 只盖最后一段撇，横段与两处折（橙色 Z 形 px 545–910,320–560）没有中线"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:32:50.921Z",
+    "revision": "406aa4ec8e132fd62eeaf19ddc8b24c7848d2aea2f784576519fe054718e0723",
+    "glyph_sha256": "672c41f800f3b3180df7fdae28380e97adcc76c075b5ed86d67f9656b0601b56",
+    "product_sha256": "2f77d501299e92b78fa5f9733f62906386d9546e828ea05782de10b0a1f96e4c",
+    "note": "AI 预审 12-03：艹与及的撇、捺正确；横折折撇只剩末段"
+  }
+}

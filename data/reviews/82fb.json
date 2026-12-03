@@ -1,0 +1,58 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 342,462→734,461 名形矛盾（撇却呈横向），落在寸字横的左半上"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 361,597→207,-72 所在橙色区域为亻的撇与竖连成一面，中线成斜线"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 426,356→550,154 名形矛盾（横却呈斜向），落在寸字点（青色）上"
+      },
+      {
+        "stroke": 7,
+        "name": "竖钩",
+        "verdict": "wrong",
+        "issue": "竖钩 中线 816,461→980,453 名形矛盾（竖却呈横向），落在寸字横的右半上"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点 中线 837,619→569,6 斜穿橙色竖钩区"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:32:50.922Z",
+    "revision": "76f303a77488e484be90fd11884bf38bd500ccf3b4a65768c45cffd5811583e9",
+    "glyph_sha256": "e4f122ab2d89691da486c0a33e98dcc49e1891dc22d426a9ef50d7a85e6834a3",
+    "product_sha256": "b851713da9093dc1c4b9ef240436a82b59ba9daf0e0cc8d4f19c06cc2de5f771",
+    "note": "AI 预审 12-03：机器 shoulder_insufficient；与机器 错笔 4、5、6、7 一致并补 8；艹正确，亻与寸五笔全错"
+  }
+}

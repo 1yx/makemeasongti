@@ -1,0 +1,83 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 279,713→347,604 对应鲑色小块向右下走，是点形；竹字头的长撇并进了青色大区"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 431,127→495,88 只剩 88 单位小段；所在青色区域为撇＋横＋竖折＋平捺多笔连成一面"
+      },
+      {
+        "stroke": 3,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点 中线 522,139→939,130 名形矛盾（横向 417 单位），落在竹字头右横上"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 692,711→759,617 名形矛盾（横却呈斜向），对应区域是竹字头的点"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点 中线 521,731→54,564 名形矛盾，落在廷的长横上"
+      },
+      {
+        "stroke": 7,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇 中线 908,541→422,501 对应区域是橙色竖条，名形不符"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 694,503→644,153 落在灰色撇形笔画上"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "竖折 中线 544,412→507,153 在青色大区内，与多笔共用一面"
+      },
+      {
+        "stroke": 11,
+        "name": "横折折撇",
+        "verdict": "wrong",
+        "issue": "横折折撇 中线 978,12→88,541 在青色大区内，与多笔共用一面"
+      },
+      {
+        "stroke": 12,
+        "name": "平捺",
+        "verdict": "wrong",
+        "issue": "平捺 中线 47,-68→212,74 只剩一小段，在青色大区内"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:32:50.902Z",
+    "revision": "e1a58d164ff9672b876d53a255b9107e36f043873e0517fcd12f9824182f850b",
+    "glyph_sha256": "188230a5bd77bab5e93309e5a3be673cb382702bfe05f6470369b83b4c6ae80d",
+    "product_sha256": "bb0576873068af4cd87809aed750925c88a179abe78df594ced44a786ad34cde",
+    "note": "AI 预审 12-03：机器 错笔 3、5、6 一致；竹字头与廷的笔画大面积连面、对应错乱，只有第 4、9 笔正确"
+  }
+}
