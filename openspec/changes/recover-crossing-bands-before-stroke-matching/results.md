@@ -23,7 +23,7 @@
 
 ## 回归（任务 4.2）
 
-- `pnpm test`：162/162（修前 160/160；新增 2 个测试文件 5 条）。
+- `pnpm test`：167/167（修前 160/160；新增 1 个测试文件并扩充 1 个已有文件，共新增 7 条）。
 - `node scripts/production/check-review-gates.mjs`：5/5，与修前一致。
 - 交叉相关：crossing-rectangle 15/15、crossing-group、crossing-outline、raster-geometry-gates 全过；已验收字的重建对照（牌 馞 齉 牁 施 的 绢 馧 罐 …）全过——两遍生成让原流程已合格的字不走恢复路径，产物不变。
 - `check-generated` 抽查：十 什 的 与冻结产物一致；绢 第 2 笔、馧 第 18 笔的中线差异修前即存在（与本次无关）；冉 去 为草稿验收产物，默认路径的中线采样点略有差异（笔序、方向、区域一致）。

@@ -97,7 +97,9 @@ function coverageGap(path,median){
 // 草稿路径切分由草稿决定，只跑一遍。
 export function generate(input,entry,models,draft=null,template=null,reference=null,componentTemplate=null,gridSeed=null,allowLocalRepair=true){
  const run=()=>generateOnce(input,entry,models,draft,template,reference,componentTemplate,gridSeed,allowLocalRepair);
- if(draft)return run();
+ const previousMode=recoveryMode.on;
+ try{
+ if(draft){recoveryMode.on=false;return run();}
  recoveryMode.on=false;
  const first=run();
  const native=endpointsFor({...input,cap_precision:'native',cut_style:'straight'}).bridges;
@@ -107,9 +109,10 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  recoveryMode.on=true;
  let second;
  try{second=generateOnce(input,entry,models,draft,template,reference,componentTemplate,gridSeed,allowLocalRepair);}finally{recoveryMode.on=false;}
- const ok=acceptsCrossingRecovery(input,second,native,entry);
+ const ok=acceptsCrossingRecovery(input,second,native,entry,first);
  if(process.env.XG_DEBUG)console.error('[recover] second pass',second.method,second.raw.length,'regions reasons',second.reasons.join('|'),'accepted',ok);
  return ok?second:first;
+ }finally{recoveryMode.on=previousMode;}
 }
 
 function generateOnce(input,entry,models,draft=null,template=null,reference=null,componentTemplate=null,gridSeed=null,allowLocalRepair=true){
@@ -131,7 +134,7 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
  preserve_bridges=result.preserve_bridges;
  // 交叉带补全（OpenSpec recover-crossing-bands-before-stroke-matching）：原生侧切两侧的墨迹说明这是被穿过笔画的侧切、却缺连接桥时，
  // 在任何依赖笔数与对应的步骤之前先补齐并重切；重切后按带外四臂核对归属（横的左右臂同区、穿过的笔画上下臂同区），不合格的带不补。
- let crossing_bands=null;
+ let crossing_bands=null,deferredBands=[];
  if(recoveryMode.on&&!draft&&!(template&&models[input.char]?.glyph.operandList?.at(-1)==='必')){
   const proposed=proposeCrossingBands(input,nativeBridges);
   // 三叉接点的楔形归穿过的笔画（友）：去掉沿穿过笔画边缘的那条桥，与补带一起重切、一起核对。
@@ -141,8 +144,8 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
    const withEdits=bands=>extract({...input,preserve_bridges},edited(bands));
    let trial=withEdits(proposed.bands),owned=proposed.bands.filter(b=>bandOwnedBy(b,trial.raw,containsPoint));
    if(owned.length&&owned.length<proposed.bands.length){trial=withEdits(owned);}
-   if(owned.length===proposed.bands.length&&trial.raw.length<=entry.count+1&&!trial.log.some(l=>l.cls==='error')){
-    bridges=edited(owned);result=trial;preserve_bridges=result.preserve_bridges;crossing_bands=owned;
+   if((owned.length||!proposed.bands.length)&&owned.every(b=>bandOwnedBy(b,trial.raw,containsPoint))&&trial.raw.length<=entry.count+1&&!trial.log.some(l=>l.cls==='error')){
+    bridges=edited(owned);result=trial;preserve_bridges=result.preserve_bridges;crossing_bands=owned;deferredBands=proposed.bands.filter(b=>!owned.includes(b)).map(b=>bridgeKey(b.cuts[0]));
    }
   }
  }
@@ -1089,7 +1092,7 @@ let shoulderSeam=null;
  }
  // 直笔的起笔／收笔不绕行衬尖（丫 的竖从笔身起笔）。
  glyph={...glyph,medians:glyph.medians.map((line,k)=>line?trimSerifJog(entry.sequence[k]?.[0],line):line)};
- return {...input,...result,...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),...(crossing_bands?.length?{crossing_bands:crossingBandsRecord(crossing_bands)}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
+ return {...input,...result,...(deferredBands.length?{deferred_bands:deferredBands}:{}),...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),...(crossing_bands?.length?{crossing_bands:crossingBandsRecord(crossing_bands)}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
   stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},
   ...(recovery&&draft?{recovery_from_draft:draft.updated_at||null}:{}),
   reference:search

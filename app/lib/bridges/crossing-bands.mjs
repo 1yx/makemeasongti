@@ -7,6 +7,7 @@
 // 补桥前后都用带外四臂（横的左右臂、穿过笔画的上下臂）和带内墨迹验证，只有 T 口或折角的地方不补。
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {distance, bridgeKey} from './shared.mjs';
+import {BLOCKING} from './acceptance-judgment.mjs';
 import {coveredBy} from './crossing-rectangle.mjs';
 import {endpointsFor} from '../bridge-core.mjs';
 
@@ -15,7 +16,14 @@ import {endpointsFor} from '../bridge-core.mjs';
 // 再打开开关重跑一遍，两遍里取逐笔与整字都合格的那一个（已验收字的原路径结果不被改动）。
 export const recoveryMode = {on: false};
 
-const cache = new Map();
+class BoundedCache extends Map {
+  constructor(limit) { super(); this.limit = limit; }
+  set(key, value) {
+    if (this.size >= this.limit && !this.has(key)) this.delete(this.keys().next().value);
+    return super.set(key, value);
+  }
+}
+const cache = new BoundedCache(128);
 const keyOf = input => input.path;
 function geometryOf(input) {
   const key = keyOf(input);
@@ -52,7 +60,7 @@ export const isConcave = (input, point) => cornersOf(input).get(point.map(v => v
 
 // 切刀两侧的墨迹形态：垂直延伸深度（法向 ±30° 扇面内取最大，斜笔的侧切也能量到横臂），
 // 沿切刀方向越过两端 12 单位、偏向该侧 6 单位处是否有墨（parallel），以及从两端沿切刀方向在该侧能走多远（continuation）。
-const analysisCache = new Map();
+const analysisCache = new BoundedCache(2048);
 export function analyzeCut(input, bridge) {
   const [a, b] = bridge, length = distance(a, b);
   if (!(length >= 4)) return null;
@@ -126,10 +134,10 @@ function connectedThrough(bridges, A, B) {
   const [a1, a2] = ends(A.bridge), [b1, b2] = ends(B.bridge);
   const touches = (bridge, p, q) => { const e = ends(bridge); return e.includes(p) && e.includes(q); };
   const other = bridges.filter(b => key(b) !== key(A.bridge) && key(b) !== key(B.bridge));
-  if (other.some(b => touches(b, a1, b1) || touches(b, a1, b2) || touches(b, a2, b1) || touches(b, a2, b2))) return true;
+  if ([a1,a2].every(p => other.some(b => touches(b,p,b1) || touches(b,p,b2)))) return true;
   for (const p of [a1, a2]) for (const q of [b1, b2]) {
     const viaP = other.filter(b => ends(b).includes(p)), viaQ = other.filter(b => ends(b).includes(q));
-    if (viaP.some(b1 => viaQ.some(b2 => key(b1) === key(b2) || ends(b1).some(x => ends(b2).includes(x))))) return true;
+    if (viaP.some(b1 => viaQ.some(b2 => key(b1) !== key(b2) && ends(b1).some(x => x !== p && x !== q && ends(b2).includes(x))))) return true;
   }
   return false;
 }
@@ -178,6 +186,7 @@ export function junctionWedgeCuts(input, bridges) {
     const ends = x => x.map(p => p.join(','));
     const shared = (x, y) => x.some(p => y.includes(p));
     const [ea, eb, ec] = [a, b, c].map(ends);
+    if (new Set([...ea,...eb,...ec]).size !== 3) continue;
     if (!(shared(ea, eb) && shared(eb, ec) && shared(ea, ec))) continue;
     // 只处理接点处的小三角（每边 ≤70）；大三角是别处的切法，不动。
     if ([a, b, c].some(x => distance(...x) > 70)) continue;
@@ -214,10 +223,11 @@ export function serifJunctionCuts(input, bridges) {
     const tri = [bridges[i], bridges[j], bridges[k]];
     const ends = tri.map(x => x.map(p => p.join(',')));
     const shared = (x, y) => x.some(p => y.includes(p));
+    if (new Set(ends.flat()).size !== 3) continue;
     if (!(shared(ends[0], ends[1]) && shared(ends[1], ends[2]) && shared(ends[0], ends[2]))) continue;
     // 只处理衬体的小三角（每边 ≤45）；三角里没有沿笔画边缘的桥（两侧都延续的那种是贴着笔画边的薄条，不是衬体）。
     if (tri.some(x => distance(...x) > 45)) continue;
-    if (tri.some(b => { const a = analyzeCut(input, b); return a.parallel.plus && a.parallel.minus; })) continue;
+    if (tri.some(b => { const a = analyzeCut(input, b); return !a || (a.parallel.plus && a.parallel.minus); })) continue;
     const flags = tri.map(collinear);
     if (flags.filter(Boolean).length !== 1) continue;
     tri.forEach((b, index) => { if (!flags[index] && !out.some(x => key(x) === key(b))) out.push(b); });
@@ -249,7 +259,7 @@ export function bandOwnedBy(band, regions, contains) {
   const left = owners(probes.left), right = owners(probes.right), above = owners(probes.above), below = owners(probes.below), center = owners(probes.center);
   const bar = left.filter(p => right.includes(p) && center.includes(p));
   const cross = above.filter(p => below.includes(p) && center.includes(p));
-  return bar.length === 1 && cross.length === 1 && bar[0] !== cross[0];
+  return left.length === 1 && right.length === 1 && above.length === 1 && below.length === 1 && center.length === 2 && bar.length === 1 && cross.length === 1 && bar[0] !== cross[0];
 }
 
 // 候选里记的交叉带清单（诊断用）：每条的连接桥与带中心。
@@ -295,10 +305,18 @@ export function needsCrossingRecovery(input, out, native, entry) {
 }
 
 // 恢复重跑的结果是否可取：笔数正确、无提取错误、所补的交叉带都贯通、端切都在。
-export function acceptsCrossingRecovery(input, out, native, entry) {
+export function acceptsCrossingRecovery(input, out, native, entry, first = null) {
   if (!out || out.status === 'failed' || out.raw.length !== entry.count) return false;
   if (out.reasons.some(r => ['stroke_count_mismatch', 'extraction_error', 'median_failed'].includes(r))) return false;
-  if (!terminalCutsKept(input, out.bridges, native)) return false;
+  if (out.reasons.includes('crossing_misassigned') || !terminalCutsKept(input, out.bridges, native)) return false;
+  if (out.reasons.some(r => BLOCKING.includes(r) && !first?.reasons.includes(r))) return false;
+  const rejected = [...junctionWedgeCuts(input,native), ...serifJunctionCuts(input,native)];
+  if (rejected.some(c => out.bridges.some(b => bridgeKey(b) === bridgeKey(c)))) return false;
+  for (const [a,b] of rejected) {
+    const length = distance(a,b);
+    const probe = side => [(a[0]+b[0])/2 + side*(b[1]-a[1])/length, (a[1]+b[1])/2 - side*(b[0]-a[0])/length];
+    if (!out.raw.some(region => containsPoint(region,probe(2)) && containsPoint(region,probe(-2)))) return false;
+  }
   const {bands} = proposeCrossingBands(input, native);
-  return bands.every(b => bandOwnedBy(b, out.raw, containsPoint));
+  return bands.every(b => bandOwnedBy(b, out.raw, containsPoint) || (first && out.deferred_bands?.includes(bridgeKey(b.cuts[0])) && !bandOwnedBy(b, first.raw, containsPoint)));
 }

@@ -26,4 +26,4 @@
 - [x] 4.1 在隔离目录重新运行七字默认生成，对新候选逐字运行 read.mjs 并记录 ✓、浏览器 1024 缺失／溢出各 ≤3 的数值，以及对照人工基准的逐笔结果。
   - 见 results.md 的修后表：七字 read.mjs ✓、缺失／溢出各 ≤3、无越界碎片空笔；六字 machine_pass，冉 因参考笔序相反而留 uncertain 交人。
 - [x] 4.2 运行交叉相关测试、pnpm test 与 node scripts/production/check-review-gates.mjs，对照修前闸门结果，确认已有交叉恢复用例和复核指标均未劣化。
-  - 两遍生成（`needsCrossingRecovery` 触发、`acceptsCrossingRecovery` 采纳）：原流程已合格的字不走恢复路径。pnpm test 162/162（修前 160/160）；check-review-gates 5/5；已验收字重建对照全过。
+  - 两遍生成（`needsCrossingRecovery` 触发、`acceptsCrossingRecovery` 采纳）：原流程已合格的字不走恢复路径。pnpm test 167/167（修前 160/160）；check-review-gates 5/5；已验收字重建对照全过。

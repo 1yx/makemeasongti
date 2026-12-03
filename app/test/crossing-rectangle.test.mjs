@@ -164,10 +164,16 @@ test('央：底横被中央撇带穿过、侧切俱在缺连接桥，按上下�
  const band=bands.find(b=>near(b.probes.center,[482,325],4));
  assert.ok(band,'央 的中央交叉应被识别为缺桥的带，实得中心 '+JSON.stringify(bands.map(b=>b.probes.center.map(Math.round))));
  assert.ok(hasBridge(added,[[519.2,338.9],[451.6,338.9]])&&hasBridge(added,[[513,310.3],[444.4,310.3]]),'连接桥沿底横上下缘：'+JSON.stringify(added));
+ for(const existing of band.connectors){
+  const partial=proposeCrossingBands(input,[...native,existing]).bands.find(b=>near(b.probes.center,band.probes.center));
+  assert.equal(partial?.connectors.length,1);
+  assert.notEqual(bridgeKey(partial.connectors[0]),bridgeKey(existing));
+ }
  const next=extract(input,[...native,...added]);
  assert.ok(bandOwnedBy(band,next.raw,containsPoint),'补后左右臂同区、上下臂同区、带中心两者重叠');
  assert.equal(regionsAt(next.raw,band.probes.left),1);assert.equal(regionsAt(next.raw,band.probes.right),1);
  assert.deepEqual(regionsAt(next.raw,band.probes.center),2);
+ assert.equal(bandOwnedBy(band,[...next.raw,'third'],(r,p)=>r==='third'?p===band.probes.left:containsPoint(r,p)),false);
  assert.ok(next.raw.length<extract(input,native).raw.length,'补带后区域数减少');
 });
 
