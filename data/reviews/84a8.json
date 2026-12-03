@@ -1,0 +1,82 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 727,844→916,577 名形矛盾（竖却呈斜向），所在绿色区域为艹右竖＋青字头的竖连成一面"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 395,488→584,471 只盖青字中横的左半（px 410–605），右半被安给第 8 笔"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 900,478→668,471 名形矛盾（竖却呈横向），落在青字中横右半上"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩 中线 488,184→796,184 只有横段，竖与钩段没有中线"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:49:48.601Z",
+    "revision": "59aad6ce8ed6c274a19a2670b954557e518b30e8781b42300950116b762a885e",
+    "glyph_sha256": "81857e4b1a78f8bbb656432d232a6de9ffec912a3afd7c5f755247804f1e7fc8",
+    "product_sha256": "0d56a06247b7906fd38bf67c68c5363b40c988f770b232407c5eeb10dbdc0241",
+    "note": "AI 预审 12-03：与机器 错笔 3、8、11 一致并补 6；亻与月的两横正确"
+  }
+}

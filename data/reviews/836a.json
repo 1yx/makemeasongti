@@ -1,0 +1,59 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 107,155→444,343 名形矛盾（横却呈斜向），所在青色区域是楔形撇（px 470,575→120,760）"
+      },
+      {
+        "stroke": 7,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:49:48.531Z",
+    "revision": "497ea22d699a23641ff14b49ccdf0846e650097e58b28eee6e789fd2c950fca4",
+    "glyph_sha256": "a782fc09f5c34864720d9790691854c7e992276ec8d9f874bf0bf14a1f5950bc",
+    "product_sha256": "f74a91fcd26e5d2f31180c80eac18cce813606d13770fdee001b81adafee4fd2",
+    "note": "AI 预审 12-03：只有第 6 笔名形不符（子横被安到楔形笔画上），其余 8 笔正确"
+  }
+}

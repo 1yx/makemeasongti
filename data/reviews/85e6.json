@@ -1,0 +1,112 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 339,677→430,843 斜向；艹的横被切成蓝、绿两段并进竖区"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 325,766→55,767 名形矛盾（竖却呈横向）"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 407,766→615,766 名形矛盾（竖却呈横向）"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点 中线 629,677→719,846 斜穿"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 697,766→970,758 落在莫字顶横上，不是艹的笔画"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 53,-64→945,620 长斜线，所在青色区域为莫的大撇与多笔连成一面"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 527,646→459,722 斜向"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 525,342→555,508 落在灰色竖区但与第 9 笔顺序错位"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 699,349→782,584 名形矛盾（撇却呈竖向）"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 416,507→535,499 名形矛盾（捺却呈横向）"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 202,319→437,589 斜向，落在青色撇区上"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 248,270→839,287 名形矛盾（竖却呈横向）"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 368,4→580,258 斜穿紫色区域"
+      },
+      {
+        "stroke": 14,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 512,174→241,191 名形矛盾（捺却呈横向）"
+      },
+      {
+        "stroke": 15,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:49:48.661Z",
+    "revision": "f808e2d6932f660f9df87803b0cb1bedf291b31bc73490e7b7e2cb427a5d99cb",
+    "glyph_sha256": "2091e409ab266c2674ec223e35450502a6517ba0ed44eadb9a36e8c67d356a77",
+    "product_sha256": "82e83155ba12aa19ee9a798c744a6c02f22084f0f440ddbc577b6489357cb715",
+    "note": "AI 预审 12-03：机器 stroke_count_mismatch/extraction_error；图上艹与莫的前 14 笔对应全错，只有底部三笔方向一致"
+  }
+}

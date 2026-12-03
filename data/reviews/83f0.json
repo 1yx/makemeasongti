@@ -1,0 +1,69 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 82,177→407,343 斜穿，所在青色区域为子的横＋瓜的撇连成一面"
+      },
+      {
+        "stroke": 7,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:49:48.573Z",
+    "revision": "2e8ed60b84450d43953630c60660f0a0b906febdf85f0996991ddf0755e2086e",
+    "glyph_sha256": "e8161b7411e2fad12b03573fce7a81d19c87cfcf26e2665a14a444e3a84d35a1",
+    "product_sha256": "c821ab541a0a68d02c2709f72a211a9c434a86282c814dc694311197e4ee8c04",
+    "note": "AI 预审 12-03：只有第 6 笔连面（子横与瓜撇），其余 10 笔正确"
+  }
+}

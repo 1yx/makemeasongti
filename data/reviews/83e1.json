@@ -1,0 +1,71 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇 中线 565,484→213,590 区域带岔，参考仅 2/24 在区内，红线只在折角处一小段"
+      },
+      {
+        "stroke": 5,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "平点",
+        "verdict": "wrong",
+        "issue": "平点 中线 215,171→779,129 名形矛盾（横向 564 单位），落在函的底横上"
+      },
+      {
+        "stroke": 10,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "竖折 中线 83,-2→848,-8 只有横段，左竖并进了第 7 笔区域"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:49:48.561Z",
+    "revision": "4407b509a9a015597c4b8c6330cfb95c790d08d3fad9f9947cbf7328e38bcbae",
+    "glyph_sha256": "0703ac62a99bb5dc64e12653be6a185b3511449a9807ae35556070275fd5ec75",
+    "product_sha256": "a8ad83d944254128bb77f70113155f7dcd4975dfacf11aa7d32b96d6c4f8e19e",
+    "note": "AI 预审 12-03：与机器 错笔 4、10 一致并补 9；艹与函的竖钩、点、提、平撇、右竖正确"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 54,461→222,465 只盖木横的左半（px 70–240），右半被安给第 5 笔"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 456,451→300,444 名形矛盾（竖却呈横向），落在木横右半（橙色 px 310–475,450–475）上"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 46,52→236,-69 所在青色区域为木的竖＋撇＋捺连成一面，直笔带折"
+      },
+      {
+        "stroke": 7,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 721,339→457,-46 对应粉色区域向左下走（px 740,580→475,960），是撇形"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折 中线 489,-27→848,37 只有横段，折笔无转折"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:49:48.547Z",
+    "revision": "76fcbff4b6c405847d140ff4955c1c3f2c19b775534828cd33df6dcb69ef1ffa",
+    "glyph_sha256": "b10b28274e7f26c0276be89018a18206c81bd73a1b7f1f49132b50a1fe90f903",
+    "product_sha256": "d03ae478ddd027dffd86cc517a18755c902777a3071879c4e302b5186bff6a4f",
+    "note": "AI 预审 12-03：与机器 错笔 5、6、10 一致并补 4、7；木的三笔连面、八的撇捺错位"
+  }
+}

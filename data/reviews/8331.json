@@ -1,0 +1,61 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 548,315→963,321 所在青色区域为朱的下横与捺连成一面（px 565–990,580–610 ＋ 570,610→1005,885）"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 63,331→42,-24 近乎竖向，只盖橙色长撇顶端一小段（px 430,600→490,640）"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 548,302→981,30 与第 6 笔共用青色区域"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:49:48.493Z",
+    "revision": "cee9bd00074f3cb175f75481f6076448b00bf4173192a091778167721dc64273",
+    "glyph_sha256": "7a6e99d2b7a36a5394f7c14a14c3df0df0fd0ff4dfc5f07eaa6d61c3e82ee505",
+    "product_sha256": "cd7ba9d2a4f6b096136ca841fb5a5753fdbaa23ccdd4a9a22af06fe022b6d28a",
+    "note": "AI 预审 12-03：与机器 错笔 8 一致并补 6、9；艹与朱的撇、横、竖正确"
+  }
+}

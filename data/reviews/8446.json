@@ -1,0 +1,76 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 300,276→982,27 斜穿，所在青色区域为木的横左段＋撇连成一面"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 587,276→276,-26 与第 9 笔共用青色区域"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 665,277→969,266 名形矛盾（捺却呈横向），落在木横的右段（紫色）上"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:49:48.590Z",
+    "revision": "5b5c6fa5db076e1b45d7884e7860618c138c6b4e57e33e6f8e1faf1096c0a7c1",
+    "glyph_sha256": "f5d9f0708fbbd25648ccc7662fbfb890bf37e9745dd634108315f166fc6fd1e0",
+    "product_sha256": "ff558872b6a22f3038a5347b1853918be293aefd03ce79b90c87221f910b3ceb",
+    "note": "AI 预审 12-03：与机器 错笔 12 一致并补 9、11；艹、亻、口正确"
+  }
+}

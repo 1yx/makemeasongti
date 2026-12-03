@@ -1,0 +1,95 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 54,-72→964,607 长斜线，所在紫色区域为厂的横＋撇连成一面"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 252,568→312,459 向右下走（px 270,345→340,455），是点形"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 217,178→276,140 名形矛盾（横却呈短向），只剩 59×38 小段"
+      },
+      {
+        "stroke": 9,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "竖折 中线 420,396→214,-66 折笔无转折，斜穿灰色区域"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 301,189→487,173 名形矛盾（撇却呈横向），落在青色横条上"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 216,427→600,418 名形矛盾（撇却呈横向），落在紫色横条上"
+      },
+      {
+        "stroke": 13,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 979,-18→490,-64 名形矛盾（捺却呈横向），所在粉色区域为欠的撇捺连成一面"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:49:48.629Z",
+    "revision": "386da5ce9ff991f209e2acf41eb8c1198052fa72d831d02f1874953820abb9c4",
+    "glyph_sha256": "6f21256ea0fccba1ef6d466bb930cd1a9f08032c5b8e1efd4e2e8c1538ab24b9",
+    "product_sha256": "e817e6e14ecd4f89f8e979c75c6fd1ca446f3253fa6fd2853764ffe7e54b2ecd",
+    "note": "AI 预审 12-03：与机器 错笔 4、8、9、11、12、15 一致并补 5；欠的横撇与撇正确"
+  }
+}

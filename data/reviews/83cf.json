@@ -1,0 +1,69 @@
+{
+  "ai_prescreen": {
+    "verdict": "unsure",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "提",
+        "verdict": "unsure",
+        "issue": "提 中线 145,-58→324,395 区域为竖提形，直线中线切角；与湍/漫 氵第三笔同类"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:49:48.542Z",
+    "revision": "15100278066af84cb8d3cf427e0eec9b7d86c3b17757b5bded37cbd4bfa6f2a0",
+    "glyph_sha256": "b254f2a64e38e24ef8fc8410508e7c632f31cbc390ad64a0aec85043cb00c4b3",
+    "product_sha256": "85d3f9ffdf77be00e9d97e0f3601bbaa247ca238a9768d6639f1b7119a444651",
+    "note": "AI 预审 12-03：艹与可五笔正确；氵第三笔切角存疑（与湍/漫同类）"
+  }
+}

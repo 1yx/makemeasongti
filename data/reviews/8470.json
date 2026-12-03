@@ -1,0 +1,77 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 363,613→180,-72 斜穿，所在橙色区域为竖＋左上长撇连成一面"
+      },
+      {
+        "stroke": 6,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折 中线 538,242→733,263 只有横段，折笔无转折"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 741,246→849,245 名形矛盾（捺却呈横向），落在横的右段上"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 806,226→506,206 名形矛盾（横向 300 单位），落在紫色 ㄑ 形笔画上"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:49:48.595Z",
+    "revision": "aa314870657a7519538702d67077f304dc089f4bae54aceae68650c5ac1762ca",
+    "glyph_sha256": "2ccad6dafacafe82534de9a3fe26539440d1e4611e108d6b4804ba1579a927e6",
+    "product_sha256": "86d78752293ff9fe1fee61a9b22021f2c6a7bd9fa46da5fb11d9f315aec54d41",
+    "note": "AI 预审 12-03：与机器 错笔 3、6、9、12 一致（3 图上为竖撇形区域，算斜穿）"
+  }
+}

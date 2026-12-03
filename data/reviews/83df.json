@@ -1,0 +1,72 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 576,603→346,581 名形矛盾（撇却呈横向），落在紫色横条 px 355–600,320–345 上"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇 中线 504,482→691,585 只有撇段（橙色 px 640,265→520,435），横段被切给第 4 笔"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 416,649→873,457 名形矛盾（竖却呈斜向），所在青色区域为兔的竖与左侧大撇连成一面"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 778,442→778,226 只有竖段，顶横并进了第 6 笔区域"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:49:48.553Z",
+    "revision": "7669481750d59c0a795019a7e0b50d9cd4aaaf07b20696783be8f164c7fdb081",
+    "glyph_sha256": "178c9716413e1435d2abc7bce8d775dc9143a11879d260df4c8c6c81e0536620",
+    "product_sha256": "265d6efb73b8b3085001ba96c2ac8db34a07c2eb7f53d9dd19786a63edbe0b33",
+    "note": "AI 预审 12-03：与机器 错笔 4、6、7 一致并补 5；艹与兔的下四笔正确"
+  }
+}

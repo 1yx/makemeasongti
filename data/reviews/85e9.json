@@ -1,0 +1,106 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "提",
+        "verdict": "unsure",
+        "issue": "提 中线 146,-53→311,527 区域为竖提形，直线中线切角；与湍/漫 氵第三笔同类"
+      },
+      {
+        "stroke": 7,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 970,429→657,422 名形矛盾（捺却呈横向），所在粉色区域为米字捺与两侧连成扁宽一块"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 454,121→584,121 只盖田中横的左半（px 465–605），右半并进了第 15 笔的粉色框"
+      },
+      {
+        "stroke": 17,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:49:48.676Z",
+    "revision": "f56a2d9e7ed68950e8ec8cfbc2a333ec88c566aefe8087bcf4490a2ebdeea7be",
+    "glyph_sha256": "972ef371dc90330035846074e156b8be60f79ce3b5d7facc9de339c225c1ac55",
+    "product_sha256": "4c9bf544eea680882184bde00009e974779dccfe14391ac982f64a75192a072a",
+    "note": "AI 预审 12-03：与机器 错笔 13、15 中 13 一致（15 横折图上正确）并补 16；氵第三笔切角存疑"
+  }
+}

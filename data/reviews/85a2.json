@@ -1,0 +1,103 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 269,337→192,337 名形矛盾（撇却呈横向），落在紫色横条上"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 426,337→57,-68 直笔带折，所在青色区域为角的两条撇连成一面"
+      },
+      {
+        "stroke": 7,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩 中线 341,170→426,170 只有横段，钩缺失"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 185,170→269,170 只盖用字横的左半"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 316,-2→440,453 名形矛盾（横却呈竖向），与第 10 笔共用灰色竖区"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 327,307→281,27 与第 9 笔共用灰色竖区"
+      },
+      {
+        "stroke": 11,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 665,353→743,248 起点在左上、终点在右下，方向反了"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 708,234→509,121 名形矛盾（撇却呈横向），落在牛字横的左半上"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "unsure",
+        "issue": "横 中线 790,375→951,256 所在绿色区域为横＋撇尾连成楔形，是否只该有横拿不准"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 771,120→980,113 只盖牛字横的右半，左半被安给第 13 笔"
+      },
+      {
+        "stroke": 16,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T06:49:48.638Z",
+    "revision": "0f4e7e51f3948d6476e97ff9db3ac6f1534acebc430ab69332b8e92376c7a85b",
+    "glyph_sha256": "3cccc995839e3661b870fad0bbaa6d9a89fb78d2c15dfb45f112fb403e7fc565",
+    "product_sha256": "225bf4141a975ff2cf92091fb463d9484690d8f5939f071612b3530d705246dc",
+    "note": "AI 预审 12-03：与机器 错笔 4、6、7、9、12 一致并补 8、10、13、15；角与牛的笔画多处连面或切半"
+  }
+}
