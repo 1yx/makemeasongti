@@ -3,7 +3,7 @@ import {horizontalMedian} from './horizontal-median.mjs';
 import {restoreBranchContact,restoreHookContact,restoreDividedFrame,restorePiercedFrame} from './stroke-contacts.mjs';
 import {restoreCrossingRectangles,repairCrossingFromOutline,DEFERRED} from './crossing-rectangle.mjs';
 import {proposeCrossingBands,bandOwnedBy,containsPoint,crossingBandsRecord,junctionWedgeCuts,serifJunctionCuts,trimSerifJog,recoveryMode,needsCrossingRecovery,acceptsCrossingRecovery} from './crossing-bands.mjs';
-import {orientationPenalty} from './stroke-geometry.mjs';
+import {orientationPenalty,foldPenalty} from './stroke-geometry.mjs';
 import {repairRectangularCounters,repairStackedCounters} from './rectangular-counter.mjs';
 import {recoverOperandCounts} from './operand-counts.mjs';
 import {restoreStackedFrame} from './stacked-frame.mjs';
@@ -196,7 +196,7 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
   const referenceUsable=reference&&reference.medians.length===entry.count;
   if(referenceUsable||guide.length===entry.count){
    searchGuide=referenceUsable?'reference':'skeleton';
-   search=recoverBridge(input,bridges,reference,entry.count,preserve_bridges,referenceUsable?null:guide);recovery=search?.resolved?search:null;
+   search=recoverBridge(input,bridges,reference,entry.count,preserve_bridges,referenceUsable?null:guide,undefined,undefined,undefined,entry.sequence);recovery=search?.resolved?search:null;
    if(recovery){
     try{extract({...input,preserve_bridges:recovery.preserve_bridges},recovery.bridges);}
     catch{recovery=null;search={...search,resolved:false,reason:'recovery_extraction_failed'};}
@@ -577,14 +577,15 @@ let shoulderSeam=null;
   if(n===entry.count&&result.medians.every(Boolean)){
    // 名形矛盾（横槽位配到竖向中线、竖槽位配到横向中线）计罚分：冉 的中竖、中横曾被参考中线的代价对调。
    const orientPen=recoveryMode.on?1:0;
-   const cost=guide.map((a,i)=>result.medians.map(b=>cloudCost(a,b)+orientPen*orientationPenalty(entry.sequence[i][0],b)));
+   // 折笔名槽位分到没有折转的中线（质 的横折、摊 的横撇）计名形罚分，默认路径也生效。
+   const cost=guide.map((a,i)=>result.medians.map(b=>cloudCost(a,b)+orientPen*orientationPenalty(entry.sequence[i][0],b)+foldPenalty(entry.sequence[i][0],b)));
    order=[...new tool.Hungarian(cost.map(r=>r.map(v=>-v))).x_match];
    scores=order.map((j,i)=>cost[i][j]);
    for(let i=0;i<n;i++){const j=order[i];reversed[j]=defaultReversed(entry.sequence[i][0],result.medians[j],guide[i]);}
    if(Math.max(...scores)>96)reasons.push('uncertain_stroke_correspondence');
    if(!draft?.order&&reference?.medians.length===n){
     const target=bounds(tool.svg.convertSVGPathToPaths(input.path).flat().flatMap(s=>[s.start,s.end]));
-    const referenceGuide=reference.medians.map(m=>resample(fit(m,bounds(reference.medians.flat()),target))),cost=referenceGuide.map((a,i)=>result.medians.map(b=>cloudCost(a,resample(b))+orientPen*orientationPenalty(entry.sequence[i][0],b)));
+    const referenceGuide=reference.medians.map(m=>resample(fit(m,bounds(reference.medians.flat()),target))),cost=referenceGuide.map((a,i)=>result.medians.map(b=>cloudCost(a,resample(b))+orientPen*orientationPenalty(entry.sequence[i][0],b)+foldPenalty(entry.sequence[i][0],b)));
     const referenceOrder=[...new tool.Hungarian(cost.map(r=>r.map(v=>-v))).x_match],referenceScores=referenceOrder.map((j,i)=>cost[i][j]);
     if(Math.max(...scores)>96&&Math.max(...referenceScores)<=96){
      guide=referenceGuide;order=referenceOrder;scores=referenceScores;referenceMatch={source:'makemeahanzi-medians',sha256:reference.sha256,role:'correspondence',scores};

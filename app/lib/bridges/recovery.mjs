@@ -4,9 +4,10 @@ import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {endpointsFor,mediansFor} from '../bridge-core.mjs';
 import {distance,bounds,fit,cloudCost,resample,bridgeKey} from './shared.mjs';
 import {protectedCuts, recoveryMode} from './crossing-bands.mjs';
+import {foldPenalty} from './stroke-geometry.mjs';
 
 // keepCuts：搜索不得删的切刀；不给时按原生切刀里有轮廓证据的切刀（端切、交叉带侧切）自动保护，传 [] 关闭。
-export function recoverBridge(input,bridges,reference,count,preserved=[],skeletonGuide=null,protectedPoints=null,preferredCuts=[],keepCuts){
+export function recoverBridge(input,bridges,reference,count,preserved=[],skeletonGuide=null,protectedPoints=null,preferredCuts=[],keepCuts,sequence=null){
  const paths=tool.svg.convertSVGPathToPaths(input.path),polygons=paths.map(p=>tool.svg.getPolygonApproximation(p,8));
  const box=bounds(paths.flatMap(p=>p.flatMap(s=>[s.start,s.end])));
  const guide=reference&&reference.medians.length===count
@@ -60,7 +61,7 @@ export function recoverBridge(input,bridges,reference,count,preserved=[],skeleto
      if(n===count){
       const order=[...new tool.Hungarian(cost.map(r=>r.map(v=>-v))).x_match],scores=order.map((j,i)=>cost[i][j]);
       const added=bs.filter(b=>!existing.has(key(b))),score=scores.reduce((a,b)=>a+b,0)/count+added.reduce((s,b)=>s+distance(...b)*.05,0);
-      if(Math.max(...scores)<=128&&(!best||score<best.score))best={bridges:bs,preserve_bridges,guide,order,scores,score};
+      if(Math.max(...scores)<=128&&(!best||score<best.score))best={bridges:bs,preserve_bridges,guide,order,scores,score,medians};
       // 笔数对了但对应代价仍高：留在前沿里，下一步只试换桥（换掉多余的小面、补上缺的切刀）。
       else if(!legacy&&Math.max(...scores)<=256)next.push({bridges:bs,preserve_bridges,n,score:score+Math.max(...scores)});
       else if(!legacy&&Math.max(...scores)<=256)next.push({bridges:bs,preserve_bridges,n,score:score+Math.max(...scores)});
@@ -76,6 +77,15 @@ export function recoverBridge(input,bridges,reference,count,preserved=[],skeleto
    if(attempts-foundAt>=64)break;
   }
   frontier=next.sort((a,b)=>Math.abs(a.n-count)-Math.abs(b.n-count)||a.score-b.score).slice(0,3);
+ }
+ // 搜索按纯轨迹代价选切法与接受；定稿的最佳切法再按「折笔名槽位分到没有折转的中线」计名形罚分重排对应（OpenSpec repair-stroke-slot-correspondence），
+ // 与 generate 主对应同口径。罚分不进搜索，免得短臂横折把笔数正确的切法挡在 128 之外（肇 蠃 曾因此丢掉笔数）。
+ if(best&&sequence){
+  const pure=guide.map(a=>best.medians.map(b=>cloudCost(a,resample(b))));
+  const penalized=pure.map((row,i)=>row.map((v,j)=>v+foldPenalty(sequence?.[i]?.[0],best.medians[j])));
+  best.order=[...new tool.Hungarian(penalized.map(r=>r.map(v=>-v))).x_match];
+  // scores 仍记纯轨迹代价：名形罚分只用来排对应，不抬高「对应不确定」的判据。
+  best.scores=best.order.map((j,i)=>pure[i][j]);
  }
  return best?{...best,attempts,resolved:true}:{attempts,resolved:false,reason:attempts>=256?'search_budget_exhausted':'no_reliable_bridge_candidate'};
 }

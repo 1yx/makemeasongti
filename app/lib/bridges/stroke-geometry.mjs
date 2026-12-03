@@ -152,3 +152,24 @@ export function undercoveredMedianChecks(glyph,sequence,reference){
  }
  return hits;
 }
+
+// 折笔名槽位拿到没有折转的中线（质 的横折槽位分到直竖、摊 的横撇槽位分到捺）时的名形矛盾罚分，进对应的代价矩阵（OpenSpec repair-stroke-slot-correspondence）。
+// 折转用弦角法：48 采样、跨 4 点的弦夹角 ≥50° 且转折两侧各 ≥40 单位；钩笔的转折在末尾、短臂的横折测不出，所以只罚「折笔名无折转」这一向，
+// 直笔名拿到有折转的中线不罚（已验收产物里 竖、撇 有 25% 能测出折转，多是衬线与并进来的小段）。
+export const FOLD_PENALTY=80;
+export const foldNamed=feature=>/折|弯|撇点/.test(feature)&&feature!=='竖撇';
+export function foldTurn(median){
+ if(!median||median.length<3)return false;
+ const pts=resample(median,48),w=4;
+ if(pts.length<2*w+3)return false;
+ const chordAngle=(a,b)=>{const la=Math.hypot(...a),lb=Math.hypot(...b);return la<8||lb<8?0:Math.acos(Math.max(-1,Math.min(1,(a[0]*b[0]+a[1]*b[1])/(la*lb))));};
+ const len=p=>p.slice(1).reduce((s,q,j)=>s+Math.hypot(q[0]-p[j][0],q[1]-p[j][1]),0);
+ for(let i=w;i<pts.length-w;i++){
+  const angle=chordAngle([pts[i][0]-pts[i-w][0],pts[i][1]-pts[i-w][1]],[pts[i+w][0]-pts[i][0],pts[i+w][1]-pts[i][1]]);
+  if(angle>=50*Math.PI/180&&Math.min(len(pts.slice(0,i+1)),len(pts.slice(i)))>=40)return true;
+ }
+ return false;
+}
+export function foldPenalty(feature,median){
+ return foldNamed(feature)&&!foldTurn(median)?FOLD_PENALTY:0;
+}
