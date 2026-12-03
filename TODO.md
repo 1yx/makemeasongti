@@ -9,3 +9,9 @@
 - [x] repair-disconnected-stroke-fragments
 - [x] repair-glyph-composite-differences
 - [x] repair-residual-outside-medians
+- [ ] stabilize-draft-region-mapping
+- [ ] detect-undercovered-stroke-medians
+- [ ] recover-enclosure-corner-cuts
+- [ ] recover-crossings-in-compound-glyphs
+- [ ] preserve-folded-stroke-continuity
+- [ ] repair-stroke-slot-correspondence
