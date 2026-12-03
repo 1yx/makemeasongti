@@ -1,0 +1,106 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 534,532→573,420 是一小段斜线，落在紫色横条中部；真正的竖（橙色 px 685–720,150–320）被安给第 8 笔"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 385,676→973,668 对应区域只是一条横（px 400–990,240–265），折笔无转折"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点 中线 697,760→697,597 是 163 单位竖线，对应橙色竖区，名形不符"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 836,498→836,498 长度为 0"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 695,550→977,154 斜穿；所在橙色区域为回的外框三面连成一面"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 845,509→744,412 对应区域是青色短撇（px 760–870,380–510），名形不符"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 437,319→942,569 斜穿"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 437,275→500,379 是 63×104 的斜段，不在回内横（px 510–870,545–570）上"
+      },
+      {
+        "stroke": 14,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:40:35.351Z",
+    "revision": "a2d191faefc97970a606e186a2dcb869bc23c11c86720c8a65b0cfe7065c670f",
+    "glyph_sha256": "d28f357dec886a18d6a6a55d47d265465cb1ac48da3926077f5ff2603ede9548",
+    "product_sha256": "324872b929ab097bbf7c557bf18d12b517415f64053d5e7ec50dd7622dedd6e1",
+    "note": "AI 预审 12-03：机器读取抛错（Cannot read properties of undefined）；AI 看图：纟三笔、㐭头两笔与灬四点正确，回以上 8 笔对应错乱"
+  }
+}

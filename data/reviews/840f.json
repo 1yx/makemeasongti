@@ -1,0 +1,71 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 400,844→178,369 所在蓝色区域为艹左竖＋函的长撇竖连成一面（px 65–415,60–630），中线成斜线"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 668,555→354,529 名形矛盾（撇却呈横向），落在紫色横条 px 370–720,370–390 上"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇",
+        "verdict": "unsure",
+        "issue": "横撇 中线 781,530→559,394 横段很短，中线主要盖撇段，折段是否完整拿不准"
+      },
+      {
+        "stroke": 6,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:40:35.347Z",
+    "revision": "8c3b908cfb61ae903930b2949ea349f98f782030d41ae6801c944dce6ea68d61",
+    "glyph_sha256": "52c0fb9d408b63f22cfc65b70b5c32ffd25138575e9e74a70c13f0ef63a72da7",
+    "product_sha256": "ce9b40cfb07ff9aaef1d4fe3870ac59f02d9d29c798dd2b599f4c2d083cdb37f",
+    "note": "AI 预审 12-03：函的下部口正确；艹左竖与函的撇竖连面（补 2），撇被安到横条上（与机器 错笔 4 一致），第 5 笔存疑"
+  }
+}

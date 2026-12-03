@@ -1,0 +1,95 @@
+{
+  "ai_prescreen": {
+    "verdict": "unsure",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "unsure",
+        "issue": "竖 中线 337,637→301,400 对应紫色 L 形区（竖＋顶部短横 px 290–355,265–290），该部件结构认不出，横折的竖段去向拿不准"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "unsure",
+        "issue": "横 中线 317,508→469,515 对应短横（px 335–485,395–410）向右伸出竖区外，是否为独立笔画拿不准"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:40:35.353Z",
+    "revision": "2c3a1eddd915597b03b1ed16a4fbe6f501a15b3779eb1e3cb30bd2b6f59cbf91",
+    "glyph_sha256": "6274db15e25b7e67afe65bed2dc1917dde1c626b9b5252a8a22417c5e4ac0aa3",
+    "product_sha256": "e5f41aaf0c8f98eac7688fee3b8702924ead553c0234ee1d0737ccf220d28b77",
+    "note": "AI 预审 12-03：16 笔中线都与所在区域方向一致；左上部件（竖、横、竖、横）的结构认不出，第 4、5 笔存疑，需人看"
+  }
+}

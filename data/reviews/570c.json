@@ -1,0 +1,74 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "竖折 中线 382,697→665,552 斜穿，所在紫色区域是左竖＋底横的 L 形，中线没有沿 L 走"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:40:35.364Z",
+    "revision": "53a92e614ce48328f2ab92314435d81c9b21f520a598c4f6af3d1570213b3abb",
+    "glyph_sha256": "c10d36daa39686a70824a2ba45e49a6d0aa74dab8bed7f517830aa0d8c845665",
+    "product_sha256": "2066642d734f4153c319c4f1d1ae88161d03244ae1459045f84fa182db0f6e26",
+    "note": "AI 预审 12-03：囗与其余 10 笔正确；第 4 笔竖折中线斜穿 L 形区域"
+  }
+}

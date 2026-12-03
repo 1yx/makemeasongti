@@ -1,0 +1,69 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 262,360→791,168 只有横段，右侧竖段（px 795–860,540–755）没有中线，折笔无转折"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:40:35.358Z",
+    "revision": "285c10ea0c9b763173d7c8dda99c9bb0d3f7dc958a361d5badf1b361cd583dce",
+    "glyph_sha256": "c5f8eed23dfc0c557d5d0c9e56558fd177fb0bd8dcd17dad4c058a396f641bfd",
+    "product_sha256": "361c77f491f3f4fdd257f9c93b0cd0fffc39e29e26e0dbe96c4e04614831b49c",
+    "note": "AI 预审 12-03：曰四笔与免的撇、横撇钩、竖、横、竖弯钩正确；第 8 笔横折缺折段"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 327,826→164,-72 所在红色区域为亻的撇＋竖连成一面，中线落在竖段上"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 660,832→414,529 名形矛盾（竖却呈斜向），对应绿色区域是撇（px 680,85→430,385）"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 933,714→581,709 名形矛盾（撇却呈横向），落在紫色横条 px 620–945,185–205 上"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:40:35.356Z",
+    "revision": "f1e7ffdbf7160fd5a63fa6fd0482f424ccdcb808cd093a34193eef946413b74e",
+    "glyph_sha256": "3b00fb2cc145bef6bf41f00d2025c6e27cdecfb64be670f134a63614dcf32320",
+    "product_sha256": "12f3115bae5480bf2087ce8d41ff788b70114975b264c9c301554cd68d77c40a",
+    "note": "AI 预审 12-03：机器 shoulder_insufficient；亻撇竖连面、第 3 笔名形不符（与机器 错笔 4 一致并补 1、3）"
+  }
+}

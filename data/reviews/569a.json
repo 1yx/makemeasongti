@@ -1,0 +1,105 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 153,232→869,566 所在粉色区域为页的横＋左撇连成一面，直笔带折"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "竖折 中线 246,243→898,234 名形矛盾（横向 650 单位），落在紫色底横上"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:40:35.362Z",
+    "revision": "1e0713500ed2463ff24d6ab4a311d665e3e5d8473a1c4b2a05d1f6c75b1f0406",
+    "glyph_sha256": "b40a4a50539a6dd7266f1a887dd3971660bb3a73e6f034ce21489bb0b8a081e6",
+    "product_sha256": "b89d93d839c389036454b71930308784201fd7a98418e3d83d70e0c8a8eec1ef",
+    "note": "AI 预审 12-03：四个口正确；页的横与撇连面、竖折名形不符（与机器 错笔 7、12 一致）"
+  }
+}

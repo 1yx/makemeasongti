@@ -1,0 +1,96 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横钩",
+        "verdict": "wrong",
+        "issue": "横钩 中线 865,606→978,657 只是钩部一小段（113×51），横段（px 430–990,230–250）没有中线"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 647,630→923,465 斜穿；所在橙色区域是竖＋底横＋右弯钩连成的弯钩形"
+      },
+      {
+        "stroke": 9,
+        "name": "竖弯钩",
+        "verdict": "wrong",
+        "issue": "竖弯钩 中线 464,379→946,370 名形矛盾（横向 480 单位），落在灰色横条 px 480–855,365–395 上"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:40:35.361Z",
+    "revision": "a13353a8a9bfe6ee9471047772102f1e9a2af1c5bad6f50437f6467080493418",
+    "glyph_sha256": "77e12cd2541036fd15459e6df0b2725ee8f4901372c0cac45e87616bd1bab569",
+    "product_sha256": "e873890d1a9f4f7524c274a904647449b292523d459014c8b40eb5573082d914",
+    "note": "AI 预审 12-03：口、虍头两笔与撇、豕的横/平撇/弯钩/撇捺正确；横钩只剩钩段、豕的横与竖弯钩错位（补 6、8、9）"
+  }
+}

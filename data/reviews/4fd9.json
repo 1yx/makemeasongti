@@ -1,0 +1,60 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩 中线 751,57→863,283 只有竖＋钩段，横段（灰色顶横 px 725–990,600–635）被划给第 9 笔"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 956,299→720,298 名形矛盾（竖却呈横向）"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:40:35.355Z",
+    "revision": "898e40af841b40fb9aa777a95b2d2b239961d0476b3de0bbb53cb872b249388e",
+    "glyph_sha256": "08eedca956960b70752bc6965f010294ccb47a16cab43f8d5841818c0e14ebc3",
+    "product_sha256": "a1b48c17d42ed1d4f69e434ae5e3d2f56a684e0de5917992d0d16cf398b75383",
+    "note": "AI 预审 12-03：亻与右上部撇捺横竖正确；巾的横折钩被拆成竖钩＋横（与机器 错笔 9 一致并补 8）"
+  }
+}

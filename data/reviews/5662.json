@@ -1,0 +1,92 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点 中线 711,686→635,320 是 350 单位竖线，对应粉色米字竖区（px 645–700,250–600），名形不符"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 499,658→576,555 名形矛盾（横却呈斜向），对应灰色点（px 510–615,255–375），参考 0/24"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 689,474→800,360 对应灰色向右下的点（px 700–835,435–575），名形不符"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 481,517→837,507 名形矛盾（捺却呈横向），落在紫色横条 px 495–860,400–420 上"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:40:35.360Z",
+    "revision": "d4a13e0d2c40efdda0f2e2006f1f785a3e9b56ae78c99e8d1af58069264fa4d1",
+    "glyph_sha256": "2af8aa7998dc2d0c9acea236d58d35617231f20c7d7444dc2f42ad4200596489",
+    "product_sha256": "250715ee64d128145c5abd5c60f86ccb4d73af88f22b06dddd8e2a74842393a7",
+    "note": "AI 预审 12-03：口、冂、大的四笔正确；米字五笔对应错位（与机器 错笔 9、12 一致并补 7、10）"
+  }
+}

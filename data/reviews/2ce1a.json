@@ -1,0 +1,88 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇 中线 124,839→103,458 近乎竖向（dx 21 / dy 381），所在青色区域是弯钩形长笔画，名形不符"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折提",
+        "verdict": "wrong",
+        "issue": "横折提 中线 585,699→537,398 在顶部折成小三角，只盖竖段，横段与提段没有中线"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 773,667→808,841 名形矛盾（横却呈竖向），对应青色竖区 px 735–800,60–245"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点 中线 975,690→816,680 名形矛盾，对应灰色横条 px 795–995,215–230"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩 中线 280,332→608,234 只有横段，右侧竖钩段没有中线"
+      },
+      {
+        "stroke": 12,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖折折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:40:35.354Z",
+    "revision": "9e5d4f4a27520a70f78eb2dba307ee48dc36878f5cce65e35cf8f573c93306e9",
+    "glyph_sha256": "c28b69e8c8cf111af1c3d68b66757e91dcf1890273fd63a47f4b2515abfde638",
+    "product_sha256": "1ee5ad425c737fa6a5319ec880bd9517c451c3d436f866fad2dc63e1a39c78a4",
+    "note": "AI 预审 12-03：与机器 错笔 3、6、9 一致并补 5、11；鸟的竖折折钩与底横正确"
+  }
+}

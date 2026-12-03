@@ -1,0 +1,66 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 263,246→265,246 长度为 0，足的左竖（px 220–290,495–690）没有中线"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 209,233→858,417 所在橙色区域为口的顶横＋左竖＋右竖连成一面"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 278,283→761,399 斜穿，所在青色区域为口底横＋右竖"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 10,
+        "name": "平捺",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:40:35.350Z",
+    "revision": "8f7cd3ff5b290b02eec42d0dcaffe37c3c8768e33f2136a1152adc9aee09db76",
+    "glyph_sha256": "8bf5f881dbaa4edf6fae582da596e5abdf2ca112c00ad60d43b6d7dd342b1e06",
+    "product_sha256": "f4449f9b41cf2316281eeaf578a69664672760e873d2d586281870454c2e1ddc",
+    "note": "AI 预审 12-03：万三笔与足的下三笔正确；口的三笔区面错乱（与机器 错笔 6 一致并补 4、5）"
+  }
+}

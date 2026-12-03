@@ -1,0 +1,66 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 291,394→282,367 只剩 27 单位碎片；口左竖所在青色区域是左竖＋顶横连成的 L 形"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 302,424→743,571 斜穿，对应橙色区域是右竖＋底横，不在顶横＋右竖上"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 234,360→825,591 从左下斜到右上，参考 0/24 在区内"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:40:35.341Z",
+    "revision": "8dec1c386159814b061004b22f43a00b5277a6d9f46c34f394c4e52677b639e9",
+    "glyph_sha256": "87e249590e51c88f48562433ed5930cc61b535c68ccccd7d2e0fea83e41db0ef",
+    "product_sha256": "43c0ee459ea420c98475515b2aabbf460c1755ab7d1ee00db42a178e9e129d60",
+    "note": "AI 预审 12-03：口的三笔区域与中线全错（与机器 错笔 6 一致并补 4、5）；内三笔正确"
+  }
+}

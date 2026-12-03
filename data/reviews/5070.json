@@ -1,0 +1,71 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩 中线 652,769→962,757 只有横段（粉色顶横 px 665–985,145–165），竖钩段被切成第 8 笔"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 876,735→716,410 对应橙色区域是竖＋底弯（px 885–945,165–580 ＋ 730–900,505–580），名形不符，直笔带折"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 303,-65→966,-22 名形矛盾（捺却呈横向），所在青色区域为大的撇捺连成一面"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:40:35.357Z",
+    "revision": "48f750009d5c8adbc618be1eeaa12f552d8a76a8abba2ea312bd2548ebb779a7",
+    "glyph_sha256": "f15407da8a0a6edaae3c51165a6b2ab796ac884dbb8273c5f8f81f7a4c81f794",
+    "product_sha256": "29108373f4963c46a54e418e22f0e6f7891c25a666019baf4e5e1cd85bd319f3",
+    "note": "AI 预审 12-03：亻、丰、刀撇、大的横正确；刀的横折钩被拆、大的人连面（与机器 错笔 7、8、11 一致）"
+  }
+}

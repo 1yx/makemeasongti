@@ -1,0 +1,81 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 597,767→344,745 名形矛盾（撇却呈横向），落在红色横条 px 350–640,155–170 上"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 441,612→511,563 是一段 90 单位斜线，真正的横（px 350–980,280–300）并进了第 4 笔区域"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 961,634→61,-67 所在紫色区域为横＋撇＋左侧长竖连成一面，直笔带折，参考 8/24"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:40:35.348Z",
+    "revision": "335ea4edd836bd85b41e151a95e1a30db640e9f074985f2c518ce9c71e75be7e",
+    "glyph_sha256": "3754e65d56ee9722997bee7a05bb4af80ba59036648894bf5b0334f6e7a98dc6",
+    "product_sha256": "c744ee2a03e10214f46dcc09f6258bb69cd6b419c321d091a01d3374619d8ee1",
+    "note": "AI 预审 12-03：八与言正确；上部撇/横/撇三笔连面与错位（与机器 错笔 1、4 一致并补 3）"
+  }
+}

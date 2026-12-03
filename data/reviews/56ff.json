@@ -1,0 +1,61 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 533,711→436,550 只盖横以上的上半段（紫色），下半段并进了橙色区域"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 396,444→370,84 所在橙色区域为撇下半段＋竖＋横折钩的横连成一面"
+      },
+      {
+        "stroke": 6,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩 中线 649,459→536,148 只有竖钩段，横段（px 440–760,420–440）并进了第 5 笔区域"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:40:35.363Z",
+    "revision": "5babe475ce70eedd5674480c1594cf0bb0db8df023ff0849474fbf9c4c4c67bf",
+    "glyph_sha256": "03b16a34d69c588baec6139162f08fad448e115b014dbcc8e0f98aa583bcc885",
+    "product_sha256": "7fe4d583130771f978dc041d66c45f79a913eafc8e505c7f6410cded598de09f",
+    "note": "AI 预审 12-03：囗三笔与月内两横正确；有的撇被横切成两段、竖与横折钩的横连面（补 4、5、6）"
+  }
+}
