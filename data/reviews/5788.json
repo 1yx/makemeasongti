@@ -1,0 +1,54 @@
+{
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "斜钩",
+        "verdict": "ok",
+        "issue": "机器报区域带岔，图上斜钩的竖弯钩段完整，岔是钩本身"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:50:45.299Z",
+    "revision": "10895d9c14475d45979c38f7864d4f2cd4790ab57f2f1440653a1d3244935d93",
+    "glyph_sha256": "2eff0382ac3f5b4b05da37b3bcbe475521f7a28d40ac0de386849357a97aa6c6",
+    "product_sha256": "ddf003a383ccc480355a2d2707631db6feea2a93fda21b611497603b5f0b0089",
+    "note": "AI 预审 12-03：代＋土 8 笔逐笔看过，斜钩钩向、土的竖与两横正确；机器 错笔 4 未见实际问题"
+  }
+}

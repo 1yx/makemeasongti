@@ -1,0 +1,94 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 180,382→305,382 只有横段，右侧竖段被划给第 15 笔"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 52,-65→975,-16 所在粉色区域为大的撇与捺连成一面，直笔带折，参考 0/24"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 696,486→838,198 斜穿，不在顶横＋右竖上"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 641,203→827,241 斜向，对应橙色底横带左脚"
+      },
+      {
+        "stroke": 14,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 407,489→180,486 名形矛盾（撇却呈横向），落在左侧回字顶横 px 230–420,410–425 上"
+      },
+      {
+        "stroke": 15,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 319,472→317,198 名形矛盾（捺却呈竖向），对应左侧回字右竖 px 330–385,440–720"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:50:45.307Z",
+    "revision": "ac3c00675e2cc837d01a837888f3dc9125d3764685f97b094426f699a211c0a3",
+    "glyph_sha256": "58ce1622f3be039ef482aad4dbf3b576dfb0bf405a0554514a343bf8b62e41fc",
+    "product_sha256": "7fa01b1c967cccc262e2965eb2af490554c40e42ed4a1eb98abcb5bd006550ce",
+    "note": "AI 预审 12-03：与机器 错笔 5、7、14 一致并补 11、13、15；两侧回字与大的中线错位"
+  }
+}

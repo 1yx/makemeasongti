@@ -1,0 +1,90 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 377,718→942,710 所在灰色区域为羊的顶横＋竖连成一面（px 395–960,195–215 ＋ 655–720,215–600）"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 671,687→619,308 与第 6 笔共用同一灰色区域"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:50:45.303Z",
+    "revision": "33ee689a94aa2dac2734055a0639f6d3312c73f6bc0105296dc97c5688f81dc4",
+    "glyph_sha256": "50093a5503ccb210ec7dc96ef6de0b7db294615ce68ac1572151b6a09c25a7ec",
+    "product_sha256": "6c891dbe2145f07c9c88fe70e5e3fbe760960deb481a6dd91aaf94d6da8d28c2",
+    "note": "AI 预审 12-03：土与善的下部正确；羊的顶横与竖连成一面（补 6、9）"
+  }
+}

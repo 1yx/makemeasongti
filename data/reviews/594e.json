@@ -7,5 +7,61 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:44:04.904Z"
+  "updated_at": "2026-12-03T03:44:04.904Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:50:45.306Z",
+    "revision": "9821099455342b86a8095ddb7e472a0a3448dc26f8f2f78b79a0bd6751c40033",
+    "glyph_sha256": "717877d5e27ee5022d597d8d3d0cef08f6c92f8c4bbfd89fde029bcb8334c01d",
+    "product_sha256": "da2c31be25a1154a5aaf00e2ef3ab2693010f0bb8ea67695c9cc21f22d78120e",
+    "note": "AI 预审 12-03：大＋圭 9 笔逐笔看过，均正确"
+  }
 }

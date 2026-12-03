@@ -1,0 +1,91 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 544,786→331,765 名形矛盾（撇却呈横向），落在红色横条 px 350–590,140–155 上"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇 中线 489,693→659,767 只有撇段（蓝色），横段被切成第 1 笔，折笔无转折"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 410,832→62,609 名形矛盾（竖却呈斜向），对应绿色区域是长撇（px 330,65→80,310）"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 193,654→906,667 只有横段，右侧折段（px 825–890,255–400）没有中线"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 242,188→816,651 斜穿目字区域（px 255–840,400–720），没有沿顶横＋右竖走"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 312,318→743,485 斜向"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇 中线 400,136→47,-65 落在绿色捺区（px 365,815→1005,930）上，与第 14 笔互换"
+      },
+      {
+        "stroke": 14,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 349,99→983,-12 落在橙色长撇区（px 810,780→60,985）上，与第 13 笔互换"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:50:45.305Z",
+    "revision": "ab0aa36100ef1ef3dfe388ce82350b64201694393d70cca8518d177ee4ca621b",
+    "glyph_sha256": "efc38b35b83e129b5f0552a2415bc995ac12df934840d4e823131fd1b43fd539",
+    "product_sha256": "a972264da11a07a5f70ec80a1f43297c54346f166af3dcd2a6a30dfefe42dea5",
+    "note": "AI 预审 12-03：与机器 错笔 1、4、10、14 一致并补 2、3、8、13；下部撇捺起止互换"
+  }
+}

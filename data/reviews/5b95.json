@@ -1,0 +1,56 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "wrong",
+        "issue": "横钩 中线 164,601→956,711 所在绿色区域为宀的横钩与石的长撇连成一面（px 210–990,215–245 ＋ 65–490,425–825），钩缺失"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 975,669→811,570 对应橙色区域是横钩的钩（px 830–990,250–350），不是石的撇"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 50,92→287,-70 斜向，落在绿色撇区的下段，不在石的字竖（px 300–360,640–985）上"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:50:45.314Z",
+    "revision": "14174076457dbcc576704395f80ba22abc117acc5552f98cbbb8ed8c781c855e",
+    "glyph_sha256": "42ddc96497334097c5e7b085618321b4214e9712b8560faf23e3e17601e72765",
+    "product_sha256": "e4488c5bf06090f95a8ddd85578a24e20ec4ce136bc668e34e06317c03b9ee7f",
+    "note": "AI 预审 12-03：与机器 错笔 3、6 一致并补 5；石的两横与横折正确"
+  }
+}

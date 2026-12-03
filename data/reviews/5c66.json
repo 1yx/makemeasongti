@@ -1,0 +1,90 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "撇点",
+        "verdict": "wrong",
+        "issue": "撇点 中线 697,265→927,-63 所在橙色区域为撇点与撇、捺连成一面，中线只盖右下那段"
+      },
+      {
+        "stroke": 14,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 838,178→428,-66 与第 13 笔共用同一橙色区域"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:50:45.318Z",
+    "revision": "ade42cdc865bc25dcefb0468ff2d9ce76c27feba93928d85f5b06ece871e5b09",
+    "glyph_sha256": "8c82c4d7375f6ccbfc275778cb1ee9ba0406777580d3dcb7f369c0322f653284",
+    "product_sha256": "43617e77692959b5e678c2e0fc7d86e69a1d9e3b64060a5e30e0d228629d549a",
+    "note": "AI 预审 12-03：尸、彳、米正确；女的三笔连成一面（补 13、14）"
+  }
+}

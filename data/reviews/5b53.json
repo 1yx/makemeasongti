@@ -7,5 +7,32 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:45:28.712Z"
+  "updated_at": "2026-12-03T03:45:28.712Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横撇",
+        "verdict": "ok",
+        "issue": "机器报区域带岔，图上横撇的横段与撇段中线完整"
+      },
+      {
+        "stroke": 2,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "平捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:50:45.311Z",
+    "revision": "2a4304ae4030ab3d8ee4337089250cf595745374def95998d4da4cf1a01e7b84",
+    "glyph_sha256": "6cb12f0921d8cf429e9aa77cbfe0fc7ad6de73be2adf0aa2718b29e678394cb9",
+    "product_sha256": "c959ed1796d504d69f7fdc6d1c03873fa94f8bd7dc1fbfda9d5d718afb66d7df",
+    "note": "AI 预审 12-03：3 笔逐笔看过，均正确；机器 错笔 1 未见实际问题"
+  }
 }

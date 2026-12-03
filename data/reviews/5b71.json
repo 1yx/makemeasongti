@@ -1,0 +1,77 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖钩",
+        "verdict": "wrong",
+        "issue": "竖钩 中线 638,490→441,367 所在橙色区域为两个子的竖钩连成一面，中线成斜线"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇 中线 238,297→527,273 在拐角处折成三角（窗 4），没有沿横＋撇走"
+      },
+      {
+        "stroke": 8,
+        "name": "竖钩",
+        "verdict": "wrong",
+        "issue": "竖钩 中线 526,267→252,-8 与第 5 笔共用橙色区域"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横撇",
+        "verdict": "unsure",
+        "issue": "横撇 中线 593,293→786,213 所在灰色区域横与撇尾连成箭头形，撇段是否被切拿不准"
+      },
+      {
+        "stroke": 11,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:50:45.314Z",
+    "revision": "53c63bc0ffe2aa50bbfa0703f5e517be2aa941a71590782ccb719c470f12b2af",
+    "glyph_sha256": "e0093f77ea53d557cc91ae0a6dc5fb0fba1daa6d0ec9ef5c95822d2aedce419f",
+    "product_sha256": "a28ba29d62cf2507e1fd9bec1e04e9a6be0d22e0df7d24f57d5c610bdb3f5017",
+    "note": "AI 预审 12-03：尸与第三个子正确；前两个子的竖钩连面、第 7 笔横撇拐角出错（补 5/7/8），第 10 笔存疑"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点 中线 213,737→839,737 是 626 单位横线，对应宀的顶横（px 515–860,175–200），名形不符"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "wrong",
+        "issue": "横钩 中线 164,601→956,711 从横的左端斜到右侧三角的尖，钩缺失"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 200,513→723,226 斜穿橙色区域"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 523,694→532,302 所在橙色区域为顶横＋右竖＋竖连成一面"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 532,31→532,257 名形矛盾（横却呈竖向），落在灰色竖区"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "平捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:50:45.316Z",
+    "revision": "98a482d90d2d2ddb1d4565642ad23f6efbeaf3b476a5a2c9b09eaecb99445b57",
+    "glyph_sha256": "db0195d46861f73eb58e11d08d736ab9197b1525a0885fbd9bb6966f686912d8",
+    "product_sha256": "3f54ea4c5cf5d53223030514557644cef0a51c317d5e301c8208f249f1df79bf",
+    "note": "AI 预审 12-03：机器 fragmented_strokes；与机器 错笔 1、3、9 一致并补 5、8"
+  }
+}

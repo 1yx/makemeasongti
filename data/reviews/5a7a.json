@@ -1,0 +1,77 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 645,700→769,493 名形矛盾（横却呈斜向），所在粉色区域为横＋右竖连成一面"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 625,664→532,343 直笔带折（77°），撇近乎竖向，参考 3/24"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇点",
+        "verdict": "wrong",
+        "issue": "撇点 中线 538,318→894,-54 起点在左下（px 75,985），方向反了"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 744,213→60,-67 所在灰色区域为撇与捺连成一面"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:50:45.308Z",
+    "revision": "7fa775763297a664363cf59eb361a35274039a2559f5771a756c2e53d1edf0f7",
+    "glyph_sha256": "f7dcc4423d22f4cf4c832a4beacca91a1b2b3df05f7b64f363bdf6da4cf97e19",
+    "product_sha256": "1365b7e57283427b91e9154b665b13d77d406ba58851d7095b1d9f945c442661",
+    "note": "AI 预审 12-03：矛五笔与攵的撇捺正确；横折区、撇与底部撇捺连面/反向（与机器 错笔 1、7、8 一致并补 10、11，1 实际未见问题）"
+  }
+}

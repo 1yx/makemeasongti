@@ -1,0 +1,71 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "竖折 中线 所在蓝色区域只有左竖（px 180–245,95–240），折段（山底横）没有中线"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 786,667→134,657 名形矛盾（撇却呈横向），落在山的底横 px 150–810,240–300 上；第二个人的撇（绿色 px 555–785,425–650）没有中线"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 761,463→483,-71 所在青色区域向上右延伸到第二个人处，中线带拐"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:50:45.319Z",
+    "revision": "d1dd156a45801ccbc086fe96192d4472fbc1bbfdaa9f2b43e3642690eeae2f28",
+    "glyph_sha256": "2e158c5f58c803c80ae3f42d8b20faca976038c764faf32997b179db2d1db225",
+    "product_sha256": "66b4dbbdd9d2d033a4b1a76653d259f82dcbfa2e320af4e87c06db68c4ebccd0",
+    "note": "AI 预审 12-03：与机器 错笔 8 一致并补 2、11"
+  }
+}

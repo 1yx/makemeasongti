@@ -1,0 +1,102 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 469,590→696,576 只盖粉色横条左半（px 485–750），与第 11 笔共用一条横（两个木的横连成一面）"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 705,591→957,580 只盖同一粉色横条右半"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "捺 中线 所在青色区域为撇（px 805,775→510,915）与横（515–880,900–915）连成一面，名形不符"
+      },
+      {
+        "stroke": 17,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "撇 中线 691,284→437,92 对应蓝灰色笔画向右下走（px 805,775→940,975），是捺形"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:50:45.311Z",
+    "revision": "df6b7a5fd441c7062d86bf39860ffbb20bfa36f9c53b027fd07e6cda81c50036",
+    "glyph_sha256": "89b063401dc9cc1294ed613de0b489d434efa5e8d3284432400f2e9638705a96",
+    "product_sha256": "fd36d07e0da860a8b2158fa918c66b667f777daf1ca12323ece919e8b43d82e7",
+    "note": "AI 预审 12-03：女、广、林正确；两个木的横连成一面，底部撇捺错位（补 7、11、16、17）"
+  }
+}

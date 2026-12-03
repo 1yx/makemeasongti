@@ -7,5 +7,51 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:45:29.872Z"
+  "updated_at": "2026-12-03T03:45:29.872Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:50:45.312Z",
+    "revision": "9b5bb84df181e89c1e46ff9f453621720bafb1d0e9ca27474292c5e137f203aa",
+    "glyph_sha256": "ad3bb955307fddfeb4226b63ad4bb078d8784b72b1679c62320e0c8ce87d8c21",
+    "product_sha256": "73b2765b64c3f977e06e684dcc096cc4f2876bae6842554733a232bbfca280fd",
+    "note": "AI 预审 12-03：爫＋子 7 笔逐笔看过，均正确"
+  }
 }

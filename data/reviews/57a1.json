@@ -1,0 +1,60 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "斜钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 157,167→875,157 名形矛盾（竖却呈横向），与第 9 笔互换"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 537,-18→567,300 名形矛盾（横却呈竖向），落在灰色竖区 px 495–560,605–940 上"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:50:45.301Z",
+    "revision": "15463f82761efd8b5183df75848c5795bb598fa70f557aedf640df74b7d958be",
+    "glyph_sha256": "d512cf8f39971ef49ea9a89c5dfd27fd23f112630655bfc95b0efc9dfd9d9f19",
+    "product_sha256": "89fc56fc0b4284deb1af5b8c725b812173348d61c84bba5d4b6552f6d389c75d",
+    "note": "AI 预审 12-03：伐五笔与土的横正确；土的竖/横名形互换（与机器 错笔 8、9 一致）"
+  }
+}

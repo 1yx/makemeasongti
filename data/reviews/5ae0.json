@@ -1,0 +1,90 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 332,647→521,640 名形矛盾（撇却呈横向），落在青色横条 px 345–540,265–290 上"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 515,568→708,820 名形矛盾（横却呈斜向），对应粉色长撇区"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 643,719→469,406 直笔带折，对应灰色向右下的笔画"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 619,680→988,468 起点在左下（px 480,510），终点在右上（px 915,195），方向反了"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 60,-79→961,357 所在灰色区域为横＋左竖连成一面，直笔带折"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇点",
+        "verdict": "wrong",
+        "issue": "撇点 中线 578,308→886,-50 所在紫色区域为两撇连成一面"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 769,198→186,-64 所在橙色区域为撇与下方的长撇连成一面"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:50:45.309Z",
+    "revision": "c6494f1a02f07b914667d3471f8fafa7981342069689a5445f4365b45f7f540d",
+    "glyph_sha256": "603a04dd2d46cb1b3d1d7113f8ceb9c9083bbfa55c6263706664a9ddd927a4c5",
+    "product_sha256": "21cdfcdd36094eb91641e13c81fbe8b3daee9d992b119af37a51c071a4e56037",
+    "note": "AI 预审 12-03：与机器 错笔 6、7、8、10、11 一致并补 9、12、13；右侧笔画对应整体错乱"
+  }
+}
