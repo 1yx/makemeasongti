@@ -406,7 +406,7 @@ const server = http.createServer(async (req, res) => {
         const result=bridge.bridgeState(nextInput,{...body,bridges:[...previous.bridges,cut],
           preserve_bridges:[...previous.preserve_bridges,cut],order:undefined,reversed:undefined,
           auto_recovery:false,extra_endpoints:existing?previous.extra_endpoints:[...previous.extra_endpoints,junction]},
-          endpointsFor(nextInput));
+          endpointsFor(nextInput), previous);
         if(result.raw.length!==previous.raw.length+1||result.log.some(l=>l.cls==='error'))throw Error('投影桥无法单独切开所选区域');
         bridge.bridgeWrite(input,result);
         bridge.logEdit(input,body,previous,result);
@@ -514,7 +514,8 @@ const server = http.createServer(async (req, res) => {
         const fresh = bridge.bridgeInput(input.char);
         send(res, bridge.bridgeState(fresh, bridge.bridgeRead(fresh))); return;
       }
-      const result = bridge.bridgeState(input, {...saved, extra_endpoints: previous.extra_endpoints, reference: previous.reference || null});
+      // 改桥后页面不带笔序／方向（或带的还是上一状态的）：bridgeState 按区域身份把 previous 的对应带到新切分，未变区域保留、变过的区域默认对应并在 result.remap 里列出。
+      const result = bridge.bridgeState(input, {...saved, extra_endpoints: previous.extra_endpoints, reference: previous.reference || null}, undefined, previous);
       bridge.bridgeWrite(input, result);
       bridge.logEdit(input, body, previous, result);
       send(res, result); return;

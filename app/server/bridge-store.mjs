@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {applyPixelPatches} from '../../scripts/technical-validation/pixel-patches.mjs';
 import {applyExtraEndpoints} from '../lib/bridge-core.mjs';
+import {carryCorrespondence, matchRegions} from './region-identity.mjs';
 
 export function createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces}) {
   const {root, dir, catalog, files, algorithmHash, hash, read} = ctx;
@@ -34,7 +35,9 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     }
     return input;
   }
-  function bridgeState(input, saved, points = endpoints.get(input.id)) {
+  // 笔序／方向数组一律按区域索引（order[区号]＝槽位，reversed[区号]＝是否反转追踪中线）：草稿、候选、页面状态、draft.mjs 都如此。
+  // previous（改桥前的状态）只在桥集变了而 saved 没带有效笔序／方向时使用：按区域身份把它的对应带过来，其余区域用默认对应补齐（见 region-identity.mjs）。
+  function bridgeState(input, saved, points = endpoints.get(input.id), previous = null) {
     if(saved?.recover_junctions)input={...input,recover_junctions:true};
     const bridges = saved?.bridges || points.bridges;
     validateBridges(bridges, points.endpoints);
@@ -53,10 +56,19 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     result.strokes=applyPixelPatches(saved?.pixel_patches?.length?result.raw:result.strokes,saved?.pixel_patches);
     const n = result.raw.length;
     const entry_ = catalog.characters[input.char];
-    const defaults = entry_ && n === entry_.count && (!saved?.order || !saved.reversed)
-      ? generate(input, entry_, catalog.models, {hash: input.hash, bridges, preserve_bridges, cap_precision, cut_style, auto_recovery: false}) : null;
-    const order = saved?.order ?? defaults?.order ?? Array.from({length: n}, (_, i) => i);
-    const reversed = saved?.reversed ?? defaults?.reversed ?? Array(n).fill(false);
+    // 带了笔序／方向就按区域数校验、照用（只带一个时另一个用默认）；都没带才按区域身份沿用改桥前的对应。
+    const orderGiven = Array.isArray(saved?.order), reversedGiven = Array.isArray(saved?.reversed);
+    if ((saved?.order !== undefined && !orderGiven) || (saved?.reversed !== undefined && !reversedGiven) || (orderGiven && saved.order.length !== n) || (reversedGiven && saved.reversed.length !== n)) throw Error('笔顺或方向数据无效');
+    const explicit = orderGiven && reversedGiven;
+    const previousSet = previous?.bridges ? new Set(previous.bridges.map(key)) : null;
+    const bridgesChanged = !previousSet || previousSet.size !== bridges.length || bridges.some(b => !previousSet.has(key(b)));
+    const carry = !orderGiven && !reversedGiven && bridgesChanged && Array.isArray(previous?.order) && Array.isArray(previous.raw) && previous.order.length === previous.raw.length ? previous : null;
+    const filling = !explicit && entry_ && n === entry_.count && (!carry || matchRegions(carry.raw, result.raw).fresh.length > 0);
+    const defaults = filling ? generate(input, entry_, catalog.models, {hash: input.hash, bridges, preserve_bridges, cap_precision, cut_style, auto_recovery: false}) : null;
+    let order, reversed, remap = null;
+    if (carry) ({order, reversed, remap} = carryCorrespondence(carry.raw, result.raw, {order: carry.order, reversed: carry.reversed, defaults}));
+    else if (explicit) { order = saved.order; reversed = saved.reversed; }
+    else { order = orderGiven ? saved.order : defaults?.order ?? Array.from({length: n}, (_, i) => i); reversed = reversedGiven ? saved.reversed : defaults?.reversed ?? Array(n).fill(false); }
     if (order.length !== n || new Set(order).size !== n || order.some(i => !Number.isInteger(i) || i < 0 || i >= n) || reversed.length !== n || reversed.some(x => typeof x !== 'boolean')) throw Error('笔顺或方向数据无效');
     if (n === entry_?.count) {
       const medians = [...result.medians];
@@ -73,7 +85,7 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     else if (Array.isArray(saved?.automatic_bridges) && saved.automatic_bridges.length) automatic_bridges = saved.automatic_bridges;
     try { validateBridges(automatic_bridges, points.endpoints); } catch { automatic_bridges = points.bridges; }
     return {...input, ...result, bridges, preserve_bridges, auto_recovery, order, reversed, reference: saved?.reference || null, extra_endpoints: saved?.extra_endpoints || [],
-      endpoints: points.endpoints.map(e => ({point: e.point, corner: e.corner})), review: 'pending', automatic_bridges};
+      endpoints: points.endpoints.map(e => ({point: e.point, corner: e.corner})), review: 'pending', automatic_bridges, ...(remap ? {remap} : {})};
   }
   const bridgeDraft = input => path.join(dir, 'bridges', `wenjin-${input.char.codePointAt(0).toString(16)}.json`);
   function bridgeRead(input) {
@@ -90,7 +102,7 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     return record;
   }
   // 整笔中线覆盖（median_overrides，由 scripts/candidate-inspection/draft.mjs --median 写入）是草稿专属字段，按笔序槽位编号，不在编辑状态里。
-  // 写草稿时从旧草稿带过来；笔序变了就按区域改挂到新槽位。区域随桥增删重排时无法跟踪，交给生成端按轮廓校验丢弃。
+  // 写草稿时从旧草稿带过来；笔序变了就按区域改挂到新槽位。桥集变了时按区域身份映射跟区域走（s.remap.map），轮廓变过的区域丢弃（生成端也会按轮廓校验）。
   function carriedOverrides(input, p, s) {
     if (!fs.existsSync(p)) return undefined;
     const previous = JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -99,7 +111,9 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     if (!Array.isArray(previous.order) || JSON.stringify(previous.order) === JSON.stringify(s.order)) return overrides;
     const next = {};
     for (const [slot, line] of Object.entries(overrides)) {
-      const target = s.order.indexOf(previous.order[Number(slot)]);
+      const region = previous.order[Number(slot)];
+      const mapped = s.remap ? s.remap.map[region] ?? -1 : region;
+      const target = mapped >= 0 ? s.order.indexOf(mapped) : -1;
       if (target >= 0) next[target] = line;
     }
     return next;

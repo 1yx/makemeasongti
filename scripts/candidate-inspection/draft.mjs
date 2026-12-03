@@ -1,7 +1,9 @@
 // 以修桥区同一套逻辑（bridgeInput／bridgeState／bridgeWrite）改草稿：加桥、删桥、改笔序或方向，并先在内存里核对区域数与逐笔结果。
-//   node scripts/candidate-inspection/draft.mjs 字 [--show [x0,x1,y0,y1]] [--add "x1,y1-x2,y2;…"] [--remove "x1,y1-x2,y2;…"] [--order 3,1,2,…] [--reversed 1,0,1,…] [--median 笔号:x1,y1;x2,y2;…] [--apply]
-// 不带 --apply 只预览（打印新区域数、各笔有向中线与读字结论）；--apply 写入 data/bridges/wenjin-<hex>.json（等同在页面上保存），随后页面打开时按草稿重建候选。
+//   node scripts/candidate-inspection/draft.mjs 字 [--show [x0,x1,y0,y1]] [--add "x1,y1-x2,y2;…"] [--remove "x1,y1-x2,y2;…"] [--order 3,1,2,…] [--reversed 1,0,1,…] [--flip 2,5] [--median 笔号:x1,y1;x2,y2;…] [--apply]
+// 不带 --apply 只预览（打印新区域数、各笔有向中线与读字结论），绝不落盘；--apply 写入 data/bridges/wenjin-<hex>.json（等同在页面上保存），随后页面打开时按草稿重建候选。
 // 坐标必须落在端点列表上（角端点或已构造端点），--show 列出某范围内的端点。
+// 索引语义：--order 按笔（第 k 项＝第 k 笔的区域号）；--reversed 按区域（第 k 项＝区 k-1 是否反转追踪中线）；--flip 按笔号（等价于把那些笔所在区域的 reversed 置 1）。
+// 基准（草稿文件，无草稿时落盘候选）的 order／reversed 都按区域存；改桥而不给 --order／--reversed 时，按区域身份把基准的笔序／方向带到新切分（未变区域保留，变过的区域默认对应）。
 // --median 整笔覆盖某笔的中线（按笔序方向给点，须全部在该笔轮廓内），写入草稿的 median_overrides。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,8 +20,8 @@ if (showIndex >= 0 && argv0[showIndex + 1] && !argv0[showIndex + 1].startsWith('
 // --median 可重复给出，先全部收起来再解析其余参数。
 const medianSpecs = [];
 for (let i = argv.length - 1; i >= 0; i--) if (argv[i] === '--median') { medianSpecs.unshift(argv[i + 1]); argv.splice(i, 2); }
-const {chars, options} = parseArgs(argv, {flagOptions: ['--show', '--apply'], valueOptions: ['--add', '--remove', '--order', '--reversed', '--show', '--median']});
-if (chars.length !== 1) throw Error('用法：node scripts/candidate-inspection/draft.mjs 字 [--show [范围]] [--add …] [--remove …] [--order …] [--reversed …] [--apply]');
+const {chars, options} = parseArgs(argv, {flagOptions: ['--show', '--apply'], valueOptions: ['--add', '--remove', '--order', '--reversed', '--flip', '--show', '--median']});
+if (chars.length !== 1) throw Error('用法：node scripts/candidate-inspection/draft.mjs 字 [--show [范围]] [--add …] [--remove …] [--order …] [--reversed …] [--flip …] [--apply]');
 const char = chars[0];
 const store = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
 const input = store.bridgeInput(char);
@@ -53,26 +55,41 @@ const remove = new Set(parse(options.remove).map(b => b.map(snapTo)).map(key));
 let bridges = (saved?.bridges ?? store.endpoints.get(input.id).bridges).filter(b => !remove.has(key(b)));
 bridges = [...bridges, ...add].filter((b, i, all) => all.findIndex(x => key(x) === key(b)) === i);
 const overrides = Object.fromEntries(medianSpecs.map(spec => { const m = spec.match(/^(\d+):(.+)$/); if (!m) throw Error('--median 格式：笔号:x1,y1;x2,y2;…'); return [Number(m[1]) - 1, m[2].split(';').map(p => p.split(',').map(Number))]; }));
-const changed = add.length || remove.size || options.order !== undefined || options.reversed !== undefined || Object.keys(overrides).length;
+const changed = add.length || remove.size || options.order !== undefined || options.reversed !== undefined || options.flip !== undefined || Object.keys(overrides).length;
 if (!changed) process.exit(0);
 bridges = bridges.filter((b, i) => bridges.findIndex(x => key(x) === key(b)) === i);
 const stateInput = {...input, ...(saved?.recover_junctions ? {recover_junctions: true} : {})};
-const stateOptions = (keepOrder) => ({...saved, bridges, order: options.order ? options.order.split(',').map(Number) : keepOrder ? saved?.order : undefined, reversed: options.reversed ? options.reversed.split(',').map(Number).map(Boolean) : keepOrder ? saved?.reversed : undefined, auto_recovery: false});
-// 区域数变化时原笔序／方向不再适用，改为自动对应（除非用户显式给了 --order／--reversed）。
+const explicit = options.order !== undefined || options.reversed !== undefined;
+const baseOptions = {...saved, bridges, order: options.order ? options.order.split(',').map(Number) : saved?.order, reversed: options.reversed ? options.reversed.split(',').map(Number).map(Boolean) : saved?.reversed, auto_recovery: false};
+// 改桥而没显式给笔序／方向：先按基准的桥切一次（改桥前的状态），再让 bridgeState 按区域身份把它的对应带到新切分。
+let previous = null;
+if ((add.length || remove.size) && !explicit && Array.isArray(saved?.order) && Array.isArray(saved?.reversed)) {
+  try { previous = store.bridgeState(stateInput, {...saved, bridges: saved.bridges, order: saved.order, reversed: saved.reversed, auto_recovery: false}); } catch {}
+}
+const stateOptions = keepOrder => ({...baseOptions, order: previous ? undefined : keepOrder ? baseOptions.order : undefined, reversed: previous ? undefined : keepOrder ? baseOptions.reversed : undefined});
+// 区域数变化时显式给的笔序／方向不再适用（长度不符），报错退出，由人按新区域重新给。
 let state;
-try { state = store.bridgeState(stateInput, stateOptions(true)); }
+try { state = store.bridgeState(stateInput, stateOptions(true), undefined, previous); }
 catch (error) {
-    if (!error.message.includes('笔顺') || options.order || options.reversed) throw error;
+    if (!error.message.includes('笔顺') || explicit) throw error;
   const trial = extract({...stateInput, preserve_bridges: bridges}, bridges);
   if (trial.raw.length !== candidates.entry(char).count) {
     console.log(`新切分：桥 ${bridges.length}，区域 ${trial.raw.length}／${candidates.entry(char).count} 笔 ✗ 笔数不符；log ${trial.log.map(l => l.cls).join(',') || '无'}`);
     trial.raw.forEach((path, i) => { const m = trial.medians[i]; console.log(`  区${i}  ${m ? m[0].map(Math.round) + '→' + m.at(-1).map(Math.round) : '无中线'}`); });
     process.exit(0);
   }
-  state = store.bridgeState(stateInput, stateOptions(false));
+  state = store.bridgeState(stateInput, stateOptions(false), undefined, previous);
+}
+// --flip 按笔号反转：在解析出的笔序上找到该笔的区域，置方向标志。
+const flips = (options.flip || '').split(',').filter(Boolean).map(Number);
+for (const k of flips) {
+  if (!Number.isInteger(k) || k < 1 || k > state.order.length) throw Error(`--flip 笔号超出范围：${k}（共 ${state.order.length} 笔）`);
+  state.reversed[state.order[k - 1]] = true;
 }
 const entry = candidates.entry(char);
 console.log(`\n新切分：桥 ${bridges.length}，区域 ${state.raw.length}／${entry.count} 笔${state.raw.length === entry.count ? '' : ' ✗ 笔数不符'}；log ${state.log.map(l => l.cls + (l.message || l.reason ? ":" + (l.message || l.reason) : "")).join("，") || "无"}`);
+if (state.remap) console.log(`笔序／方向按区域身份沿用改桥前的：保留区 ${state.remap.kept.map(i => i + 1).join('、') || '无'}；按默认对应区 ${state.remap.auto.map(i => i + 1).join('、') || '无'}（请复核）${state.remap.dropped.length ? `；改桥前已变的区 ${state.remap.dropped.map(i => i + 1).join('、')}` : ''}`);
+console.log('（--order 按笔：第 k 项＝第 k 笔的区域号；--reversed 按区域：第 k 项＝区 k-1 的方向；--flip 按笔号）');
 state.raw.forEach((p, i) => {
   const slot = state.order.indexOf(i), m = state.medians[i];
   const name = slot >= 0 && slot < entry.count ? entry.sequence[slot][0] : '?';

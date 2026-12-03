@@ -61,7 +61,7 @@ node scripts/candidate-inspection/read.mjs X --cand /tmp/ci/X-fix.json   # 读�
 
 **b. 修桥草稿**（`node scripts/candidate-inspection/draft.mjs X …`，以修桥区同一套 `bridgeState／bridgeWrite` 写入；先预览（打印新区域数与各区→笔的有向中线），再 `--apply`）：
 - 桥：`--show [x0,x1,y0,y1]` 列端点（角端点标 C，附页面标签 base36）；`--add "x1,y1-x2,y2;…"`、`--remove …`（坐标吸附到 0.6px 内的端点）。页面标签与桥的对照用 `decode-editor.mjs X`。
-- 笔序／方向：`--order 区0,区1,…`、`--reversed 0,1,…`——**都按区域索引**；不加则沿用草稿文件里已有的（草稿以文件为准，`bridgeRead` 在候选不过期时返回的是候选，其数组来源不同，曾把用户的笔序冲掉）。
+- 笔序／方向：`--order 区号,区号,…` 第 k 项＝第 k 笔的区域号（按笔）；`--reversed 0,1,…` 第 k 项＝区 k-1 的方向（按区域）；`--flip 2,5` 按笔号翻方向（内部经 order 换算，最不容易错）。不加则沿用草稿文件里已有的（草稿以文件为准，`bridgeRead` 在候选不过期时返回的是候选，其数组来源不同，曾把用户的笔序冲掉）；改桥（`--add／--remove`）而不带 `--order／--reversed` 时，按区域身份把改桥前的笔序／方向带过去，预览会列出「保留区／按默认对应区（请复核）」——变形的区域（被切开、合并、换了刀）要重新选笔序。
 - 整笔中线：`--median "笔号:x,y;x,y;…"`（可重复；点须全部在该笔区域原始轮廓内——最终笔画路径里的接口面小环会被奇偶规则当孔，所以用原始轮廓判；写入 `median_overrides`，从写入前的草稿合并，曾丢过索第 5 笔的覆盖）。
 - 用户手描：`trace-median.mjs X 笔号=手描序号 --apply`（重采样 3px、按最大转折分两段、各自滑动平均、2.5px 简化；**折尖统一取笔尖帽中心**——最左顶点往里 10px 那列贴着顶点高度那段的中点——不照抄手描的绕圈；端点对齐候选）。
 - 原生／候选桥对照：`node -e` 打印 `endpointsFor(input).bridges` 与候选 `bridges` 的差（候选独有／原生独有），直接指出被删或新增的切刀及其位置。

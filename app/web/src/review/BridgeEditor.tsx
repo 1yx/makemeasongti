@@ -16,6 +16,8 @@ interface BridgeState {
   auto_recovery: boolean; cap_precision: string; cut_style: string;
   bridgeJunctions?: {point: number[]}[];
   geometry?: any; log?: {message: string}[]; reference?: any;
+  // 改桥后服务端按区域身份把改桥前的笔序／方向带过来时的记录：kept／auto 为保留／按默认对应的区号，dropped 为改桥前已变的旧区号。
+  remap?: {kept: number[]; auto: number[]; dropped: number[]};
 }
 
 // 修桥三栏：左切分桥（自动循环播放）· 中区域选择 · 右笔顺与方向。
@@ -72,6 +74,8 @@ export default function BridgeEditor({char, onSaved}: Props) {
     const next = await api<BridgeState>('/api/edit', {...before, ...changes});
     if (changes.action === 'add_bridge' && next.bridges.length > before.bridges.length + 1)
       setStatus('已加入新桥，并补齐交叉处的配对桥');
+    else if (next.remap?.auto?.length)
+      setStatus(`其余笔的顺序与方向已沿用；区域 ${next.remap.auto.map(i => i + 1).join('、')} 按默认对应，请在右侧复核`);
     setHistory(h => [...h.slice(-49), before]);
     setState(next); setEndpoint(null); setSelected(new Set()); setProgress(1); setRecording(null);
     return next;

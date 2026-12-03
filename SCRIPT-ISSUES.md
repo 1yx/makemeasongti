@@ -648,7 +648,7 @@
 
 ### B20261203-工具 / regen.mjs draft.mjs / 三处：① `regen.mjs` 不能强制深度路径或指定来源；② `draft.mjs --reversed` 以落盘候选为基准时把 per-stroke 数组当 per-region 用；③ 同一组桥的区域索引随 `--order／--median` 变动，细颈区域的追踪中线只描细颈
 
-- **状态与影响**　①**已改**：`scripts/candidate-inspection/regen.mjs` 新增 `--retry`（首次 `/api/generate` 带 `retry:true`，即页面「深度重试」）与 `--template 来源:来源槽:目标槽`（只带一条部件来源），输出行加模板来源。②**待修**：候选文件里 `order／reversed` 按笔序（槽位）存，草稿文件里按区域存；`draft.mjs` 无草稿时以候选为基准，`stateOptions(true)` 把候选的 per-stroke `reversed` 直接当 per-region 传给 `bridgeState`，预览方向是错的（质 碰巧对，遣 第一次把 11点 翻反，咸 三次预览才对）。③**待修**：区域数不变、桥不变时，加 `--order／--median` 后 `extract` 的区域编号变过一次（屑 区2／区3 互换），只能按当次预览映射；屑 1横折 区域带一条沿撇右缘的细颈（角部切刀短了留下的，见角部条），追踪中线 8 点全在细颈上，`--median` 覆盖才走横和竖。
+- **状态与影响**　①**已改**：`scripts/candidate-inspection/regen.mjs` 新增 `--retry`（首次 `/api/generate` 带 `retry:true`，即页面「深度重试」）与 `--template 来源:来源槽:目标槽`（只带一条部件来源），输出行加模板来源。②**已修**（openspec stabilize-draft-region-mapping，诊断修正）：扫全部候选核实 `reversed` 按区域、`order` 按槽位存，候选与草稿同口径；预览方向错是我把 `--reversed` 按笔给而它按区域读（质 碰巧对，遣 第一次把 11点 翻反，咸 三次预览才对）。现在 `draft.mjs` 头注释与预览写明索引语义，新增 `--flip 笔号`（按笔翻，内部经 order 换算）。③**已修**：同一组桥下 `extract` 区域编号稳定（实测桥序反转亦不变），编号只在桥集变化时重排；新增 `app/server/region-identity.mjs` 按轮廓（键精确匹配＋质心／包围盒近似）把改桥前的笔序／方向带到新切分，`bridgeState(…, previous)`、`/api/edit`、`draft.mjs` 都走它并在 `remap` 里列出按默认对应的区域；细颈不再是问题（屑 4–6 切刀补回后 1横折 区域不带细颈，见回填）。
 - **复现入口**　HEAD `c662ab05`。① `node scripts/candidate-inspection/regen.mjs 秧 --retry`；② `node scripts/candidate-inspection/draft.mjs 遣 --reversed 0,1,1,0,0,1,0,0,1,0,1,0,1`（想翻 笔1 实际翻了 区0＝11点）；③ `draft.mjs 屑 --reversed 0,…,0` 与 `--order …` 两次预览对照。
 - **预期与实测**　预期：`--reversed` 语义在候选／草稿两种基准下一致，区域编号稳定，细颈不影响中线。实测如上。
 - **已排查事项**　①已验证 秧 咸 喊 等字可用；②没改代码， workaround 是以「全 0 预览的自然方向」为准再传绝对标志，并在 `regen` 后用 `render.mjs` 复核；③没改代码。
