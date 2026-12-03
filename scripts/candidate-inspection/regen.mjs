@@ -1,7 +1,9 @@
 // 按审查页同样的流程重建并检查一个字：/api/generate（默认路径）→ 页面同款栅格测量 → /api/check → 自动贴边 /api/repair →
 // 原始轮廓复测 → 需要时 /api/generate retry（deep+semantic）→ 再测。等同用户在页面上打开这个字，但不按 y／n。
-//   node scripts/candidate-inspection/regen.mjs 字 [字…] [--force]
+//   node scripts/candidate-inspection/regen.mjs 字 [字…] [--force] [--retry] [--template 来源:来源槽:目标槽]
 // 已验收的字不带 --force 时原样返回；--force 只对未验收字强制重建（已验收字服务端仍会原样返回）。
+// --retry：首次生成就走深度＋语义路径（同页面「深度重试」），用于默认路径只剩软原因、不会自动升级的字；
+// --template：指定部件来源（来源字:来源槽:目标槽，槽为 null 表示整字），只带这一条模板、不带自动模板；有草稿时服务端跳过。
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
@@ -11,8 +13,9 @@ import {automaticRepairBody} from '../../scripts/technical-validation/automatic-
 
 const require = createRequire(path.join(root, 'app/web/package.json'));
 const STRUCTURAL = ['stroke_count_mismatch', 'extraction_error', 'crossing_misassigned', 'composite_difference', 'fragmented_strokes', 'median_points_outside'];
-const {chars, options} = parseArgs(process.argv.slice(2), {flagOptions: ['--force']});
-if (!chars.length) throw Error('用法：node scripts/candidate-inspection/regen.mjs 字 [字…] [--force]');
+const {chars, options} = parseArgs(process.argv.slice(2), {flagOptions: ['--force', '--retry'], valueOptions: ['--template']});
+if (!chars.length) throw Error('用法：node scripts/candidate-inspection/regen.mjs 字 [字…] [--force] [--retry] [--template 来源:来源槽:目标槽]');
+const template = options.template ? (([source, slot, targetSlot]) => ({componentSource: source, componentSlot: slot === 'null' || slot === undefined ? null : Number(slot), targetSlot: targetSlot === 'null' || targetSlot === undefined ? null : Number(targetSlot)}))(options.template.split(':')) : null;
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
@@ -33,7 +36,7 @@ try {
     return {metrics, boundary, restored};
   }, candidate);
   for (const char of chars) {
-    let c = await api('/api/generate', {char, force: options.force === true});
+    let c = await api('/api/generate', {char, force: options.force === true, ...(options.retry ? {retry: true} : {}), ...(template || {})});
     const steps = [];
     for (let round = 0; round < 3 && c.status !== 'failed' && !c.accepted; round++) {
       if (c.geometry && c.status !== 'awaiting_geometry') break;
@@ -60,6 +63,6 @@ try {
       }
       break;
     }
-    console.log(`${char} rev ${c.revision?.slice(0, 8)} ${c.status} acc=${!!c.accepted} deep=${!!c.deep_recovery} semantic=${!!c.semantic_recovery} 几何 ${c.geometry ? c.geometry.missing_px + '/' + c.geometry.overflow_px : '-'} reasons ${c.reasons?.join('|') || '-'} 步骤 ${steps.join('>') || '沿用'}`);
+    console.log(`${char} rev ${c.revision?.slice(0, 8)} ${c.status} acc=${!!c.accepted} deep=${!!c.deep_recovery} semantic=${!!c.semantic_recovery} 模板 ${c.component_template ? c.component_template.char + '→' + c.component_template.component + '@' + c.component_template.slot : '-'} 几何 ${c.geometry ? c.geometry.missing_px + '/' + c.geometry.overflow_px : '-'} reasons ${c.reasons?.join('|') || '-'} 步骤 ${steps.join('>') || '沿用'}`);
   }
 } finally { await browser.close(); }
