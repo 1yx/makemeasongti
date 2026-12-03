@@ -35,8 +35,62 @@
 - **重复机制**（不通过字的主因，按出现频次）：横被竖切成两半、左半并入竖区或与邻笔连成一面（樊鳅懋螯衠蹩遨釐赝麇…）；广／厂之横被切成多段各归不同名（麇）；横折／横折钩只剩横段无转折（衠觱闿阇麀麓黛…）；名形互换（横↔竖、撇↔捺、点↔竖；阉奄 8 笔、鬣髟 10 笔、黛代 5 笔整体错位）；竖弯钩／捺中线只取尾端一小段（蘧髹麇）；碎片中线（釐 2 横 1×12）；撇被横切成上下两半（阇）。
 - 通过率低（75/254）与 4.1 的 `needs_review` 151/166 一致：这批字本就是 1.1 里几何最差的真实碎片／越界字，覆盖收点后几何已达标，但笔画对应仍要靠后续的部件模板／修桥草稿处理。
 
+## 任务 4.3（人工抽查队列，2026-12-03 15:50 发起）
+
+- **抽样**：三组各 10 字，按「AI 通过且待人工确认」优先，再掺自动落盘的通过字、存疑字、AI 不通过字（验 AI 的退回理由是否成立）；30 字候选都是当前算法 `4b1c7da0` 的产物（无 stale／failed），打开审查页不会触发自动重建。清单与看点如下，「结论」列待人工按 y／n 后补（笔号、预期、实见）。
+- **审查页**（你的 4410 服务；`charList` 限定左侧队列，j／k 在组内切换，y／Enter 验收、n 退回并填意见）：
+  - 越界组：http://localhost:4410/#/review?char=幂&charList=幂荏袅訇隼仄昃湍佽纶
+  - 噪声碎片组：http://localhost:4410/#/review?char=扊&charList=扊燹萁萃吖芡贲腹砼绗
+  - 真实碎片组：http://localhost:4410/#/review?char=垈&charList=垈宥枭茯霖孓孛淏橼藦
+- **重点**：收点后中线是否仍居中（每笔揭示时看中线有没有贴边／出区）、揭示是否贴合（笔画头尾与真实字形对得上、交叉处归属不串）。自动落盘的 11 字按 y 即「追认人工确认」；腹已人工验收过，只看第 12 笔不必按键。
+
+### 越界组（82 字：自动 23／待审 58／失败 1）
+
+| 字 | 状态／记录 | AI | 看点 | 结论 |
+|---|---|---|---|---|
+| 幂 12 笔 | needs_review／pending | 通过 | 横×撇、竖×横折钩交叉矩形 | |
+| 荏 9 笔 | needs_review／pending | 通过 | 撇末接竖顶（机器报 29° 接缝歧义） | |
+| 袅 10 笔 | needs_review／pending | 通过 | 第 4 笔竖折折钩的「岔」是自身折段 | |
+| 訇 9 笔 | needs_review／pending | 通过 | 横折钩弯钩段、言的横折 | |
+| 隼 10 笔 | needs_review／pending | 通过 | 撇与竖接点、四横与竖交叉 | |
+| 仄 4 笔 | machine_pass／automatic_pass | 通过 | 撇与捺上段共边处切刀锯齿、中线是否各自在笔内 | |
+| 昃 8 笔 | machine_pass／automatic_pass | 通过 | 竖×横、竖×横折交叉 | |
+| 湍 12 笔 | machine_pass／automatic_pass | 存疑 | 氵第 3 笔竖提形：中线沿竖段向上的方向与运笔相反（同类：漫 淏） | |
+| 佽 8 笔 | machine_pass／automatic_pass | 不通过 | 第 4 笔提的区域左多出横臂（连面） | |
+| 纶 7 笔 | machine_pass／automatic_pass | 不通过 | 第 1、2 笔撇折区域为实心三角（纟同类：纴 绀 绶） | |
+
+### 噪声碎片组（34 字：自动 9／待审 25）
+
+| 字 | 状态／记录 | AI | 看点 | 结论 |
+|---|---|---|---|---|
+| 扊 12 笔 | needs_review／pending | 通过 | 两个火的撇捺起止与交叉 | |
+| 燹 18 笔 | needs_review／pending | 通过 | 弯钩钩向、平撇起止、撇捺交点 | |
+| 萁 11 笔 | needs_review／pending | 通过 | 艹＋其 | |
+| 萃 11 笔 | needs_review／pending | 通过 | 两个人的撇捺 | |
+| 吖 6 笔 | machine_pass／automatic_pass | 通过 | 口＋丫 | |
+| 芡 7 笔 | machine_pass／automatic_pass | 通过 | 横撇拐点、撇捺起止 | |
+| 贲 9 笔 | machine_pass／automatic_pass | 通过 | 卉＋贝 | |
+| 腹 13 笔 | machine_pass／reviewed_pass（已人工验收） | 存疑 | 第 12 笔折角处 1px 岛（几何报碎片），看是否需处理 | |
+| 砼 10 笔 | machine_pass／automatic_pass | 不通过 | 口的顶横并进人的撇区，第 4 笔横折只剩竖段 | |
+| 绗 9 笔 | needs_review／pending | 不通过 | 彳的撇竖连面；第 5 笔只剩 16 单位碎片 | |
+
+### 真实碎片组（166 字：自动 15／待审 151）
+
+| 字 | 状态／记录 | AI | 看点 | 结论 |
+|---|---|---|---|---|
+| 垈 8 笔 | needs_review／pending | 通过 | 斜钩钩向、土的竖与两横（机器 错笔 4 未见问题） | |
+| 宥 9 笔 | needs_review／pending | 通过 | 宀＋有 | |
+| 枭 8 笔 | needs_review／pending | 通过 | 竖折折钩拐点与钩向 | |
+| 茯 9 笔 | needs_review／pending | 通过 | 亻＋攵撇捺起止 | |
+| 霖 16 笔 | needs_review／pending（机器仍报 composite_difference／fragmented_strokes） | 通过 | 4.1 里「仍碎片」之一；图上未见碎片，验收按钮若被禁先试「抹平」 | |
+| 孓 3 笔 | machine_pass／automatic_pass | 通过 | 机器 错笔 1，AI 看是钩自身；验 AI 的改判 | |
+| 孛 7 笔 | machine_pass／automatic_pass | 通过 | 机器 错笔 5（横钩），AI 看钩在；验 AI 的改判 | |
+| 淏 11 笔 | needs_review／pending | 存疑 | 氵第 3 笔竖提形，直线中线切角 | |
+| 橼 16 笔 | needs_review／pending | 不通过 | 4.1 里「仍碎片」之一；只有口的横折区带岔（第 9 笔） | |
+| 藦 18 笔 | needs_review／pending（机器 stroke_count_mismatch／extraction_error） | 不通过 | 艹与莫前 14 笔对应全错；验 AI 读图结论 | |
+
 ## 待办
 
 - 全库其余过期候选（4182 个）的整批重建不属本变更（4.1 已改为只做样本，2026-12-03）；重建后可按本页同法核对全库 `median_points_outside`／噪声碎片计数与 1.1 字集相符、真实碎片只剩上表 7 字。重建后另有一批产物指纹变化需要重绑（一级 369 字清单 `data/tmp/ai-rebind-invalidated-20261202.txt` 已列、未重审）。
 - 㧐 深度路径 `Malformed cost_matrix` 单独立项修复。
-- 4.3 人工抽查：三组各抽 10 字完整播放。
+- 4.3 人工抽查：三组各 10 字完整播放（队列见上；结论待人工回填后归档本变更）。
