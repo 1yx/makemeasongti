@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -20,8 +20,7 @@
       {
         "stroke": 4,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "画成了甘字中横(错位)"
+        "verdict": "ok"
       },
       {
         "stroke": 5,
@@ -31,8 +30,7 @@
       {
         "stroke": 6,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖画成了甘字顶横(名竖形横)"
+        "verdict": "ok"
       },
       {
         "stroke": 7,
@@ -42,8 +40,7 @@
       {
         "stroke": 8,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横画成了甘字右竖(名横形竖)"
+        "verdict": "ok"
       },
       {
         "stroke": 9,
@@ -66,10 +63,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:48:22.424Z",
-    "revision": "7c833c44b1d29aac4fb64f282db878e43f3c09e2f26ea0e1f025d76424523a5a",
-    "glyph_sha256": "0da4b3b4d6bae28af27f032d567d42dba502005f3d8a17499b336e250a9ff30b",
-    "product_sha256": "387f3e7d5bf2e33f492e703e66a978506a9760c7ca9bfcc3c6fd81d8b662bb6c"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:35:44.277Z",
+    "revision": "35d2cfe73c6d50be5f63415107767b2a568b59dc5f8ea6ccec12ab0b4cda5c02",
+    "glyph_sha256": "84015d710695f2fe2fd73fb4fa622f30e5f7c6d36d35096417d235918d1e57b1",
+    "product_sha256": "6407cafc77646369d7e9ffafd6672e7f89acfeca02bec60563807dfa4b219a8f",
+    "note": "12-03 重建后：甘 的 4横、两长竖、7横、8横 各归各位，4横 × 5竖、4横 × 6竖 交叉补带；欠 四笔正确"
   }
 }

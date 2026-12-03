@@ -6,7 +6,7 @@
         "stroke": 1,
         "name": "横折",
         "verdict": "wrong",
-        "issue": "横折只剩横(右竖被分给7),6=提带进了竖的下半段,7=平撇画成了尸的右竖,8=平点带进了右侧平撇(两笔并一笔),10=横带进了牛字竖(成L形),12=竖只剩顶部斜段"
+        "issue": "横折槽位只剩 尸 的顶横（中线 230,125→931,118，折笔无转折），右竖分给了 7"
       },
       {
         "stroke": 2,
@@ -31,17 +31,20 @@
       {
         "stroke": 6,
         "name": "提",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "提槽位带进了右下的点：中线从左下升到 (590,440) 再向右下落到 (871,537)，成 ∧ 形"
       },
       {
         "stroke": 7,
         "name": "平撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "平撇槽位分到的是 尸 的右竖（中线 836,136→836,296 竖向，名形矛盾），右上那笔撇在 8 里"
       },
       {
         "stroke": 8,
         "name": "平点",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "平点槽位分到的是右上的平撇（从 (895,375) 向左下到 (700,440)），应为右下的点"
       },
       {
         "stroke": 9,
@@ -64,10 +67,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:42:04.489Z",
-    "revision": "7cbc9128bd9273c534ff49ac4866a7df84d939febde69f192721812b529631b6",
-    "glyph_sha256": "d9bc23ebedbd223f4b39c24a7bd4d7186adb9a0a4893ccddae6ec903f3ce55d2",
-    "product_sha256": "f2299cf052fbfed5e298c21d26472f586d970eee0aabf314922ed249d078821c"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:48:06.375Z",
+    "revision": "515a6ecb08f517a0cd1c57a5c8332016e248c779f32cc71bbeb4485d26529688",
+    "glyph_sha256": "299d76a9c7cb7995f52b01475ccd1c4216d805a740b7be873b18d519a249df2e",
+    "product_sha256": "e2d0409ffde73474c094627a2ec7a54a10a0b3c02b05db55dc5b121aadd7cdd4",
+    "note": "12-03 重建后仍错：尸 的横折被拆、中间 氺 的右侧两笔错位并与提并笔；牛 的 9/10/11/12 已正确；与 read.mjs 错笔 1 一致"
   }
 }

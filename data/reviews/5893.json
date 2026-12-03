@@ -1,78 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖只剩顶部斜段,1=横带进了右竖下段"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:57:51.448Z",
-    "revision": "2e42ef56b053c9b12181085e0594fb627cbee42825bd845398b990ef00d47f81",
-    "glyph_sha256": "0c7efee7b45062c90aeb89fd794bfc3f2e8c9bc0765336e6c6441e3ed16d221e",
-    "product_sha256": "c8d8a794061a0dc91885c781a68f69cb1cdfed7cb330ef7ab051834b648b19e6"
-  }
+  "char": "墓",
+  "revision": "be82026ce059f360fc6f77fda9b7b4abd0986d7f3db36d3e2f10b9400d5c97bc",
+  "glyph_sha256": "ca0b79d8f62fae67d2611564b549d204e47d939a577f23738ff2946f3b00a177",
+  "product_sha256": "5cf58124c08dadb62728c01b964a755c7343bce541a91bf67836726902d33dea",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T09:29:27.395Z"
 }

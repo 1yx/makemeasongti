@@ -1,69 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折带进口底横的右段(三段)"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横只剩左段"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "平捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T22:43:12.499Z",
-    "revision": "587b41a2133267140cdf8a6259c45f8efe61d30f504049095d260a3efba4b30a",
-    "glyph_sha256": "60844ddb0ee2d8489eb20a012a2e9fce3a3a2f170fcfbecc125c56c4499543f3",
-    "product_sha256": "6291f8442d392bc9d71bb752be276acdd4fcb7c13d9854f5af50a529b887c60e"
-  }
+  "char": "逸",
+  "revision": "bcc1a550d61f5335fdf9e06e891951556b535fa9dac875b200e50050f741d167",
+  "glyph_sha256": "cc2f7cba6e725c23f1512e2968a580dc0433c684f88941c4115bea9125bf64de",
+  "product_sha256": "127fc3a5cebb75863b82838f26a6a61f2587ab7e19af5be896ee3155ca67b981",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T10:08:43.841Z"
 }

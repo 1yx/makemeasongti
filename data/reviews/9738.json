@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -50,20 +50,17 @@
       {
         "stroke": 10,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了廿底横成L形"
+        "verdict": "ok"
       },
       {
         "stroke": 11,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖只剩上段"
+        "verdict": "ok"
       },
       {
         "stroke": 12,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横画成了右竖下段斜线"
+        "verdict": "ok"
       },
       {
         "stroke": 13,
@@ -73,14 +70,12 @@
       {
         "stroke": 14,
         "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩顶横折笔无转折"
+        "verdict": "ok"
       },
       {
         "stroke": 15,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了右竖成L形"
+        "verdict": "ok"
       },
       {
         "stroke": 16,
@@ -113,10 +108,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T04:28:23.838Z",
-    "revision": "99c72581ace01a5842cf56deaf825f40858313bff9952c052b5e96af5f87a59c",
-    "glyph_sha256": "dc3eb87b70f6e079439fa6c41078e83e398fe41e4b15a65b1fe90363c4324432",
-    "product_sha256": "2b97932012631486876cf75fbddfe5acc78b6b862aaf0ad0ccf98a673b6e6643"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:14:13.227Z",
+    "revision": "0dd935a0b23fc1c55739f081089ffcfbee5bdb40699c1994642f44af06e0eb0e",
+    "glyph_sha256": "16e911f440781a8a5721bd024b750289604e6a5a96b163200b0776df52a1e453",
+    "product_sha256": "7f90dd69731fa46322051f4b6a2099c2b9b78898829ff52a1041c87c97a02b86",
+    "note": "12-03 重建后：革 的 9横 穿过两竖，12横 在两竖之间，14横折 带右竖，17竖 从廿 底横下到字底；雨、月 各笔正确"
   }
 }

@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -65,8 +65,7 @@
       {
         "stroke": 13,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "机器错笔（③横被斜笔切开或撇尾穿角／①原生切刀被后续步骤删除或改残）：横 区域带岔（单侧120超出半宽14@701,234，多出面积11655）；删原生切刀1条@736,234；中线分段 横→344 提↗50 横→74；起 521,688 止 980,681"
+        "verdict": "ok"
       },
       {
         "stroke": 14,
@@ -89,11 +88,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:37:53.179Z",
-    "revision": "809cad852de0bd66d9411400cd00ec2b66eafa13c300233077fb0d02b47f69f3",
-    "glyph_sha256": "9be6d8f93d4643d66ff108eff71cfc9f22ea75a3486a002af336ab54ce7f1d1f",
-    "product_sha256": "00ec5f5b5e2bc4ad12a38b71993b66bfe81d5cc982dc0e2876696ca4b76b7687",
-    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:01:28.666Z",
+    "revision": "1b2ed0fb97ed78108d2e1efefde98c622fd14675127af7bda9c735170917cedf",
+    "glyph_sha256": "0e0bbda0207bd738eeadd6873f318245fb8896975003849740e26fbff8e9f036",
+    "product_sha256": "779fbb09ea86e193baf953bb12eee46444f804b7672dcb8b0ac824ab239acbe4",
+    "note": "12-03 重建后：隹 的 9/10/11 横与 12竖、13横 各归各位，10横 × 12竖、11横 × 12竖 交叉补带；石、灬 正确"
   }
 }

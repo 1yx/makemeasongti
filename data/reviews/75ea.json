@@ -1,6 +1,15 @@
 {
+  "char": "痪",
+  "revision": "b5028f2b6efab2072c4317bc0d3135cf7d2c8dfd38c92366ef719f9636cd6031",
+  "glyph_sha256": "7e75dd3141a486d758852dacf5f17de4bf7a5d82945c38efc6d669fdd32e26db",
+  "product_sha256": "17d3133754817010a40a15805a168bcc7eccc29982863b3df8ff566e12325db2",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T12:31:36.297Z",
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -40,20 +49,17 @@
       {
         "stroke": 8,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "画成了底横的左段(应为一竖或整横)"
+        "verdict": "ok"
       },
       {
         "stroke": 9,
         "name": "横折",
-        "verdict": "wrong",
-        "issue": "区域成冂形(横折带进了左竖)"
+        "verdict": "ok"
       },
       {
         "stroke": 10,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横只剩右段(底横被撇切开)"
+        "verdict": "ok"
       },
       {
         "stroke": 11,
@@ -66,10 +72,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:14:52.646Z",
-    "revision": "6a4c1f1286b56073a0469e424cdc0acf947da84414500ff0108692cc050b68cd",
-    "glyph_sha256": "fabc36d79b4c884397c0b45113d9afeb4384d3c27ea17bb73c37471f1d0a660f",
-    "product_sha256": "a5e87b73112b0d657774a358143a1bdcaa8bea3870e65258a86fe8f6d41c58f9"
+    "model": "glm-5.4",
+    "at": "2026-12-03T12:48:54.704Z",
+    "revision": "b5028f2b6efab2072c4317bc0d3135cf7d2c8dfd38c92366ef719f9636cd6031",
+    "glyph_sha256": "7e75dd3141a486d758852dacf5f17de4bf7a5d82945c38efc6d669fdd32e26db",
+    "product_sha256": "17d3133754817010a40a15805a168bcc7eccc29982863b3df8ff566e12325db2",
+    "note": "12-03 修桥草稿：疒 角部补刀、⺈ 的横撇合并，machine_pass"
   }
 }

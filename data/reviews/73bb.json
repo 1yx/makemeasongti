@@ -26,13 +26,13 @@
         "stroke": 5,
         "name": "横钩",
         "verdict": "wrong",
-        "issue": "皮的首笔（横撇/横钩）横段只剩右段（730→930），左段（440→730）并进了 6撇"
+        "issue": "横钩槽位分到的是横撇的横段（y≈470 那道横，无钩），皮 的首笔横钩不在此笔"
       },
       {
         "stroke": 6,
         "name": "撇",
         "verdict": "wrong",
-        "issue": "撇 6 带进了顶横左段成 L 形（区顶从 440,200 横到 660,230 再下）"
+        "issue": "撇槽位带进了皮的首笔横钩：中线从钩尖 (846,357) 上行到右端 (917,233)、沿顶横向左到 (473,221)，再沿长撇下行到 (277,963)"
       },
       {
         "stroke": 7,
@@ -42,7 +42,8 @@
       {
         "stroke": 8,
         "name": "横撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横撇槽位只剩撇段（从 (889,490) 直落左下到 (392,965)），横段在 5 里"
       },
       {
         "stroke": 9,
@@ -50,11 +51,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:53:31.246Z",
-    "revision": "89e5fb85f492534e1a503f1f2a9ccda1c1342cea7e6b72e0e5d7832455295f02",
-    "glyph_sha256": "793a20bcefc0631d4feb6b52916f4b9eeb654a461bc8fbd2f6f1cafb7813cb06",
-    "product_sha256": "ede062515ca03e5dc4249adfc84f257837b19fdca02c5997e77b489017665fff",
-    "note": "人工 n 后复核改判"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:01:28.650Z",
+    "revision": "654fce5a22d2534582af0333e6e12da9a55079a253eb687f08c595800af177c5",
+    "glyph_sha256": "3c8cfb4b2f81695faba3290a83dfe3710b53ab2f504813240e83cf7ba49fec14",
+    "product_sha256": "e42df062821b2ec3e8436ffa8b2e3747d0ce02fa02396b62aa8a66548838478a",
+    "note": "12-03 重建后仍错：皮 的横钩并进 6撇、横撇被拆成 5/8（与 12-01 同机制）；王 旁正确；与 read.mjs 错笔 5、6 一致"
   }
 }

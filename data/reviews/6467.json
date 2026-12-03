@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -60,8 +60,7 @@
       {
         "stroke": 12,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "画成了隹字中竖(应为第三横,与14对调),13=画成了底横(应为中竖),14=画成了第三横(应为底横)"
+        "verdict": "ok"
       },
       {
         "stroke": 13,
@@ -74,10 +73,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T01:56:49.857Z",
-    "revision": "9c64231ff7f1abd780569c65da86c26c39c698beb4b89421daa4d76f53121166",
-    "glyph_sha256": "cd235f2896a253bf68a6909cc2bb98a4e383d138717554483e7c983dcf4c5ef0",
-    "product_sha256": "9cb0d2c972d75ffb7f87c6940d390a957d447d48f43e5c17433360eca5be31bd"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:48:06.368Z",
+    "revision": "787df983d9279ac0d43c53a920b3dc79a68b6bdfe4166aa2c6bfcd4022841f51",
+    "glyph_sha256": "7e5b0aab1aae3fa651ef73c8ea9d349d8ee16de60eb1b63da695623660aac2e2",
+    "product_sha256": "a45cd31f9cd63f5a4878d5ee046e3a1751326fd2356851bde58af020298f7933",
+    "note": "12-03 重建后：隹 的 10/11/12 横与 13竖、14横 各归各位，11横 × 13竖、12横 × 13竖 交叉补带；山、扌 正确"
   }
 }

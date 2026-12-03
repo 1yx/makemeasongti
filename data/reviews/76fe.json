@@ -1,58 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平撇",
-        "verdict": "wrong",
-        "issue": "平撇槽位分到的是厂下的横左段；2=撇带进了顶上的平撇，成厂形；3=横只剩右段；6=横折槽位分到的是目中横；7=横槽位分到的是目顶横；9=横槽位分到的是目的右竖"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T20:06:25.986Z",
-    "revision": "5d5eb37da06eefc0a9523d10aeaf1632e417ce9a1255b62188012632c9452cd9",
-    "glyph_sha256": "64c5df0505fe702430e7092c688a8df7c2610f5445e77e9404ac911ecb544c9f",
-    "product_sha256": "12b997b78b66ad7cc40fce6e38f9ecf4177851f50e82e3ab3e82dbd63747dce3"
-  }
+  "char": "盾",
+  "revision": "628c35545e3e0970395fd560bc9d5a7fb58dc3071dd7321e2dbf3f958672bd93",
+  "glyph_sha256": "4e594e0cd8dc00b5b1a6496b74bc688739a0fc7dea340b7ee01915fa5c06cd72",
+  "product_sha256": "bf97616c7e74230456c2aa1853f15981b8ea4a4ebd49527caeffd84dae15df61",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T09:52:25.060Z"
 }

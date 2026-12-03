@@ -1,12 +1,11 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横并进了竖和三横左段(多段并一笔),3=竖画成了三横右段,8=横画成了撇边缘小条,9=撇带进了攵字横"
+        "verdict": "ok"
       },
       {
         "stroke": 2,
@@ -74,10 +73,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T01:56:49.855Z",
-    "revision": "105be5f30c118b760b8af2bd0137e88a24c9201e17fab9593210409c1ce31243",
-    "glyph_sha256": "14ba29fcd1ee2b0fd122a3e6f8e490627e1c6d2fe62056d2006f6b18c7005aa2",
-    "product_sha256": "cc6372d2f5df165efe7899f269417fb077a34c48d93b4858f012fe08c6112147"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:48:06.373Z",
+    "revision": "82a9aae090ca8971001696b5ddba0f4d93e8861d3ee5290105c88e54c035deab",
+    "glyph_sha256": "8b2078c55cc5c25762425a62c593c1f07b6a1ee118a3c5f65f1a8185d2e0b090",
+    "product_sha256": "9b34f982e12a1d5fa950b7cbd7eedf7673f25090e4d240471b6a5c6a88cd1a2f",
+    "note": "12-03 重建后：左边 龶 三笔、4横、5横折钩、6撇 各归各位；攵 的 7撇 从顶上起笔、8横 只是横、9撇 × 10捺 交叉补带"
   }
 }

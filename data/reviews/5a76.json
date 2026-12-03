@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -35,20 +35,17 @@
       {
         "stroke": 7,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "画成了日中横的左段(名竖形横)"
+        "verdict": "ok"
       },
       {
         "stroke": 8,
         "name": "横折",
-        "verdict": "wrong",
-        "issue": "画成了日中横的右段(折笔无转折)"
+        "verdict": "ok"
       },
       {
         "stroke": 9,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了日的左竖和右竖(冂形并一笔)"
+        "verdict": "ok"
       },
       {
         "stroke": 10,
@@ -61,10 +58,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:09:07.658Z",
-    "revision": "6004d2ec916c209aff5ee938451cad3f4eca7b674df8b0af4cef651631b5e74c",
-    "glyph_sha256": "a6afff80a21114562f0fc4d43ff836ce67bef642f7808dd41d368c2a7392e504",
-    "product_sha256": "1a45f7c6dba3aae5b1031c6a9fd6352586aa2f4b6c2394b05c1d6447a7968855"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:35:44.271Z",
+    "revision": "a2f8b2b35bdac32626483c6848cfa408f26127d2d762a648e5cf3b52a36caab8",
+    "glyph_sha256": "d1974f693f83d3d573a05a3ec5cc36084b15392720253eb85180624488200728",
+    "product_sha256": "e5e926d96be93092831c928f2951bc03271fee136fec038be93c57448d19d8b0",
+    "note": "12-03 重建后：申 的 7竖、8横折、9横、10横、11竖 各归各位，11竖 穿过横折顶和中横；宀 正确"
   }
 }

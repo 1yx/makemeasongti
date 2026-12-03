@@ -11,12 +11,13 @@
         "stroke": 2,
         "name": "横",
         "verdict": "wrong",
-        "issue": "横带进了广的长撇，成厂形；3=撇槽位分到的是龙的左横（名形矛盾）"
+        "issue": "横槽位分到的是 龙 长撇的右上段（中线从 (659,768) 斜升到 (892,527)，名形矛盾），广 的顶横不在此笔"
       },
       {
         "stroke": 3,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "撇槽位分到的是 广 的顶横＋左长撇（连成一面），中线从右上沿顶横向左、再沿撇下行到 (51,976)"
       },
       {
         "stroke": 4,
@@ -36,7 +37,8 @@
       {
         "stroke": 7,
         "name": "平撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "平撇槽位只剩下半段：龙 的长撇被 竖弯钩 劈开，上半段在 2 里"
       },
       {
         "stroke": 8,
@@ -44,10 +46,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:21:00.929Z",
-    "revision": "2c58731e6f874f261f244ef6a2e5a3c377497bffca6c7b96a7325eaec7793ba7",
-    "glyph_sha256": "c6284fcd37a73726b7624b0d000f838204b9e59ebba2eb3ed43f08adfa81ef85",
-    "product_sha256": "6b39944980059961c44d9be8aa3626db50d1f8fda0379c457b417c42da905f81"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:48:06.358Z",
+    "revision": "04f9dfe7b4a5de0be0ec1e69fefe3a250442cc1bde15146ce251fa59f50c4ad5",
+    "glyph_sha256": "5c0c2c966d75fd29172f82977dfdba0940be9e9cc9307f705f9f4a757df7f2ef",
+    "product_sha256": "9c96c7f092dc9d328ce53447782d4263529fd5d202ac580527393fe90f2b7c7d",
+    "note": "12-03 重建后仍错：广 的横撇并进 3，龙 的长撇被 6竖弯钩 劈成 2、7 两半；与 read.mjs 错笔 2、3 一致"
   }
 }

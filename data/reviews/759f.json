@@ -1,53 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了广的长撇，成厂形；3=撇槽位分到的是提；5=提槽位分到的是中横的左半；6=横带进了左边竖，成 ⊓ 形；7=竖折只剩底横；8=横只剩中横右半"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:21:00.930Z",
-    "revision": "21dedb9fea39b3a77be4a3811e9f7991c2070e8842047de09fc6c382dbdc9c47",
-    "glyph_sha256": "dc8f50a37a102790427cda1c4c5fbd7ed910462be6a6cabf8f1f31bebf5a1822",
-    "product_sha256": "8e3096933a5a623fa5e69a5f1544d9446c29172fc88cf7c0e6ceedf92bce8d9c"
-  }
+  "char": "疟",
+  "revision": "a70ade2aa14a3647946c91a13beca51495748376eec5f6b94472769b0ac3afb3",
+  "glyph_sha256": "e722689e421e59a88053eb3890fbc5cf07c98a0c2aaf0789dc0238eb7e8894fd",
+  "product_sha256": "c42cb0fa5093630fa119dbec725ef81914bd5a813874063645f2a8a82d92a7d6",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T09:51:42.628Z"
 }

@@ -16,7 +16,7 @@
         "stroke": 3,
         "name": "竖弯钩",
         "verdict": "wrong",
-        "issue": "竖弯钩带进了皿字底横,13=横画成了竖弯钩的钩上段"
+        "issue": "竖弯钩带进了 皿 字底横：中线到钩尖 (950,95) 后折回向左沿底横走到 (357,124)，底横整条是竖弯钩的区域"
       },
       {
         "stroke": 4,
@@ -66,13 +66,15 @@
       {
         "stroke": 13,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横槽位只剩 皿 底横右端的衬角小块（中线 862,136→928,120 三点）"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:57:51.453Z",
-    "revision": "c5d59335ca174b9cd9e2fd3a4ca0c560323f66ac38df649f4090c733eaff57c8",
-    "glyph_sha256": "3194c3231f286319239fe6ff95f54904dade82aad83e5e0ba93e9607a7f2714f",
-    "product_sha256": "bfcc14d3f4edbc432e254fc1d1936e85b809db93c411c0afa7a0330852adb00d"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:35:44.274Z",
+    "revision": "d1a242e192c773d3fa63d5ae4e692b83e1b84c301096ebccbbf680635b6fed8a",
+    "glyph_sha256": "553cb881f69073ba6c959253d3d82c1171d08d308a94c8d975195b5dd8f81074",
+    "product_sha256": "1cd6a5dd06fed5f715f341cd5090c012c296e5ff9747d5d36fd903cb97bac14a",
+    "note": "12-03 重建后仍错：皿 底横归竖弯钩，13横 只剩右端小块；与 read.mjs 13 可疑一致"
   }
 }

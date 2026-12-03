@@ -1,6 +1,15 @@
 {
+  "char": "疗",
+  "revision": "64537c04c2e099e30034afa9d8d5371f8ce14073490a540036a51d1180e79368",
+  "glyph_sha256": "7ba58db39708a3ffeef86c84f72f34fdd47daaa7cb898dc9e37396b1ace00d00",
+  "product_sha256": "d6b2b8f86c620a281ae2a1e4ea9ef99ae931496b4e475ba0f2d9539ab6a0ecb1",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T12:29:32.943Z",
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -10,8 +19,7 @@
       {
         "stroke": 2,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了广的长撇，成厂形；3=撇槽位分到的是左边下面的短挑（名形矛盾）；5=提槽位分到的是了的横加撇的上段；6=横撇只剩 8px 小块"
+        "verdict": "ok"
       },
       {
         "stroke": 3,
@@ -39,10 +47,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T18:46:56.398Z",
-    "revision": "983694d63ab96f3af91c3aa860e85f6233b57b2d1aa751b564717efa9ba68f4c",
-    "glyph_sha256": "711ea1b4b38e4048de607f17459929d48de0613b5969d016dd70c47d11380fa1",
-    "product_sha256": "2e2633ab441a5d7e9ef9f72b0c21f2bde296b9c278e69cce255f98ed379e478b"
+    "model": "glm-5.4",
+    "at": "2026-12-03T12:48:54.704Z",
+    "revision": "64537c04c2e099e30034afa9d8d5371f8ce14073490a540036a51d1180e79368",
+    "glyph_sha256": "7ba58db39708a3ffeef86c84f72f34fdd47daaa7cb898dc9e37396b1ace00d00",
+    "product_sha256": "d6b2b8f86c620a281ae2a1e4ea9ef99ae931496b4e475ba0f2d9539ab6a0ecb1",
+    "note": "12-03 修桥草稿：疒 角部补刀、了 的横撇合并为一区（删折角原生切刀，中线自己走到右端再折回），machine_pass；read.mjs 对第 6 笔「区域带岔」为折角衬线误报"
   }
 }

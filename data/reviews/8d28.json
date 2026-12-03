@@ -1,12 +1,20 @@
 {
+  "char": "质",
+  "revision": "921a02761798019ebc16e039a21d8e5fb2d0ca0205aecd6805361cd4dfecc8be",
+  "glyph_sha256": "4cf4db5f86d1ee107dc1f20f7418072f0b6796c37a36b7c92bdbddf47a8a6f3a",
+  "product_sha256": "c06489e74993256a88bf82c04f056fd0f5de147d13d0d1c7fc6182231dfaa000",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T12:13:04.622Z",
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "平撇",
-        "verdict": "wrong",
-        "issue": "平撇槽位分到的是中横的左半；2=撇带进了顶上的平撇，成厂形；3=横只剩右半"
+        "verdict": "ok"
       },
       {
         "stroke": 2,
@@ -44,10 +52,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:14:17.502Z",
-    "revision": "4733ac21e0d0985ea86dbf213edf572b1eb0737a466010fbc9321b600295f9db",
-    "glyph_sha256": "dd6383600d3e3e2a7d6cacb6fa90f9f6eb365425f4f178663f8715eea0529078",
-    "product_sha256": "0c97b882d06380b59de09fe4c7cc5faaa039a1522d1253784410888a4124ca0b"
+    "model": "glm-5.4",
+    "at": "2026-12-03T12:48:54.700Z",
+    "revision": "921a02761798019ebc16e039a21d8e5fb2d0ca0205aecd6805361cd4dfecc8be",
+    "glyph_sha256": "4cf4db5f86d1ee107dc1f20f7418072f0b6796c37a36b7c92bdbddf47a8a6f3a",
+    "product_sha256": "c06489e74993256a88bf82c04f056fd0f5de147d13d0d1c7fc6182231dfaa000",
+    "note": "12-03 修桥草稿：贝 的竖与横折对调（--order），machine_pass"
   }
 }

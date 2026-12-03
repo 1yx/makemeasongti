@@ -11,7 +11,7 @@
         "stroke": 2,
         "name": "横撇",
         "verdict": "wrong",
-        "issue": "横撇只剩横、撇段并入5"
+        "issue": "横撇槽位带进了口 的底横、右竖和顶横：22 点的中线从撇尾 83,644 上行到 452,426，再沿底横向右、沿右竖上行、沿顶横向左，最后才到横撇的横"
       },
       {
         "stroke": 3,
@@ -22,23 +22,25 @@
         "stroke": 4,
         "name": "横折",
         "verdict": "wrong",
-        "issue": "只剩口的底横"
+        "issue": "横折槽位只剩口 的顶横（511,270→253,296，折笔无转折），右竖在 2 里"
       },
       {
         "stroke": 5,
         "name": "横",
         "verdict": "wrong",
-        "issue": "带进了横撇的长撇和口的横折(多段并一笔)"
+        "issue": "横槽位只剩口 底横的左段（252,452→396,431）"
       },
       {
         "stroke": 6,
         "name": "平撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "平撇槽位的中线只有 16 单位的小段（243,477），豕 的首撇没有单独的墨"
       },
       {
         "stroke": 7,
         "name": "弯钩",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "弯钩槽位方向反：中线从钩尖 342,902 起笔，沿钩向右再沿竖上行到 445,485"
       },
       {
         "stroke": 8,
@@ -61,10 +63,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T22:43:12.498Z",
-    "revision": "9ccef352bf5318a298215717a395b5bc7648c09e730af4e72ecddd2482fa6720",
-    "glyph_sha256": "de85c04d3cfbd69d4e2af0b9050bbed0dcda78c17c962f5a87b27da92f8e5310",
-    "product_sha256": "eb16b1ee2a216bf03c496f61804eb8d13b99beb4a84033a7f5aa2243b60be443"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:14:13.215Z",
+    "revision": "7d87bb597798b5fd2bcf60f89f9c236aa1dea39e0507d3f8a818cec6667c5c60",
+    "glyph_sha256": "90e5260ba22157880252f19722b8dc10b6c3459ffaa2d9689781ceaea299e65a",
+    "product_sha256": "06023605eb101c96be589e73578baab61f4410e941e7bafc39a42d793edae025",
+    "note": "12-03 重建后仍错：口 被并进 2，豕 的首撇丢失、弯钩起止反；1撇、3竖、8/9/10 撇、11捺 正确；与 read.mjs 错笔 4 一致"
   }
 }

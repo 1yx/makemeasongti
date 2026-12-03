@@ -1,58 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横槽位分到的是目的横折；6=横折槽位分到的是手的首横（两笔互换）"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:55:05.663Z",
-    "revision": "d6b104e1aa864819e427ffaa581dc6c9f55f87356ed42808cebdddc3e2771e31",
-    "glyph_sha256": "9c1f18b8882470057da7139ada53b2d79a86a5b0b9c8ff9be3f766db9772d9a3",
-    "product_sha256": "c9c6851d907875da486a542ba91a6181ddacab3f9a8100e4d5539dd140c9d89e"
-  }
+  "char": "看",
+  "revision": "64f75683a695305f79b8f1b987fdce0236d592ab364c01f9f1dc682e8064d5c6",
+  "glyph_sha256": "1ba24602d6255af529cf34df727d3beff5d1e9d9bab7c79b422e78b231c8b3b7",
+  "product_sha256": "4a3cc188cfc7fa04e17bb5894550854e529d227ccb86afc50edb38c553ffcf4c",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T09:52:28.217Z"
 }

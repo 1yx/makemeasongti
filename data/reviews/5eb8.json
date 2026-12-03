@@ -1,6 +1,15 @@
 {
+  "char": "庸",
+  "revision": "be00c60bcbcd4bfe53d4a2d034ed9578740d54fb5895b7a52e4e70ce5fa83b41",
+  "glyph_sha256": "391ff96d9b36c96770ab7d59df732249ee24f0680db5c0a860b114d8c3d671ad",
+  "product_sha256": "722ab8700b6eee28dfc66fb96084bf7a7300c59b40a4e192c47b8a4ba8a7d429",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T12:35:43.221Z",
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -35,14 +44,12 @@
       {
         "stroke": 7,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了横折钩的左半横(成 Γ 形)"
+        "verdict": "ok"
       },
       {
         "stroke": 8,
         "name": "横折钩",
-        "verdict": "wrong",
-        "issue": "横折钩的横只剩右段"
+        "verdict": "ok"
       },
       {
         "stroke": 9,
@@ -60,10 +67,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T22:51:30.023Z",
-    "revision": "fb9e7e0a93e1879df62fc63f9ffbb9d046b873f3317f4e00db5debeaf21f6be8",
-    "glyph_sha256": "19ad3146b5e40f73c0aadbbe1b2859dfe0a6a9cb2becc03ac7b8c5a4ebc68fd2",
-    "product_sha256": "edb5a734ae189658d6bbf12c7ae83eecc5b60198645e575d38c711c27f38d1b6"
+    "model": "glm-5.4",
+    "at": "2026-12-03T12:48:54.705Z",
+    "revision": "be00c60bcbcd4bfe53d4a2d034ed9578740d54fb5895b7a52e4e70ce5fa83b41",
+    "glyph_sha256": "391ff96d9b36c96770ab7d59df732249ee24f0680db5c0a860b114d8c3d671ad",
+    "product_sha256": "722ab8700b6eee28dfc66fb96084bf7a7300c59b40a4e192c47b8a4ba8a7d429",
+    "note": "12-03 修桥草稿：广 角部补刀、肀 的横折合并，肀／用 对应复位，machine_pass"
   }
 }

@@ -1,48 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了天的撇，横只剩左半，中线沿撇走；3=撇槽位分到的是口的底横（名形矛盾）；4=捺槽位分到的是天第二横的右半（名形矛盾）；5=竖只剩左下角一小条；6=横折只剩左竖，没有横；7=横槽位分到的是天的捺加口的顶横和右竖"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T18:30:27.194Z",
-    "revision": "26ecb1bfde99ff9a7e77d1675223be51a1256c6fc084f493222005ce82fc02db",
-    "glyph_sha256": "8f36b1ce3f4d7b06240a7f66d681d8a98cd4bf1b5e69b025ad8e8ea989e14ebd",
-    "product_sha256": "62f59a0022e6411f16949f45de23dc463d57720184203e633b132983a710d3f1"
-  }
+  "char": "吞",
+  "revision": "2879314c70b6b9c3dfa584c345ea8544e83e08842d2265fc5f46162584f84196",
+  "glyph_sha256": "6dc6df272c642f13693b0df252cff09e2fd5b1ce1d85700e5f56140934c5f486",
+  "product_sha256": "0bb6b3b69a30ff428074ee0d5612e35bb7178909399b424b606abc0e5cffe99c",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T09:23:58.817Z"
 }

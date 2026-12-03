@@ -11,12 +11,13 @@
         "stroke": 2,
         "name": "横",
         "verdict": "wrong",
-        "issue": "横带进了疒字撇(成Γ形),3=撇画成了矢字首撇,6=撇画成了矢字二横左段,8=横画成了矢字的撇,9=撇画成了矢字二横右段"
+        "issue": "横槽位分到的是 疒 的提、撇、横三笔（连成一面），中线从左下 (78,701) 沿提到 (181,525)、沿撇上行到 (224,191)、再沿顶横向右到 (980,187)"
       },
       {
         "stroke": 3,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "撇槽位分到的是 矢 的首撇（从 (445,248) 下行到 (289,513)）"
       },
       {
         "stroke": 4,
@@ -26,17 +27,20 @@
       {
         "stroke": 5,
         "name": "提",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "提槽位分到的是 疒 撇的下段（中线从 (55,970) 上行到 (193,548)），提 本身在 2 里"
       },
       {
         "stroke": 6,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "撇槽位分到的是 矢 横的左段（中线 508,354→390,378 横向，名形矛盾）"
       },
       {
         "stroke": 7,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横槽位只剩 矢 横的右段（507→622）"
       },
       {
         "stroke": 8,
@@ -69,10 +73,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T01:30:04.067Z",
-    "revision": "94db89bdedbece79ea413028982dff9263e0ed9c8c78f240bd87063f72d23519",
-    "glyph_sha256": "5a22e891d8b2c4ec5ef81796d414131d92a64163582cd870de2bf3518de2eb79",
-    "product_sha256": "09c4d641fb6c1b5637f01d0f31bcb0c1d688f7bc16c7d20e8b302fd384468701"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:01:28.661Z",
+    "revision": "086492e17816f16d656d024c8ed0eb250456418d8b15d322e97d44bb03a9fe33",
+    "glyph_sha256": "a8f8f72f7a7efd5f6c85468426f4605663703cf0788498d4ca35702fa9d55e92",
+    "product_sha256": "34b301829cc843d7dc60cf11eae4e469df42a92321b6430e082e8f3855ab2a50",
+    "note": "12-03 重建后仍错：疒 三笔并成 2、矢 的横被劈成 6/7；口的 11/12/13 正确；与 read.mjs 错笔 2 一致"
   }
 }

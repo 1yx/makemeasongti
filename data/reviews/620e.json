@@ -8,13 +8,12 @@
   "reason": "自动检查完全通过",
   "updated_at": "2026-11-16T10:59:29.164Z",
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横只剩 8px 小块，顶横整条并进了斜钩；4=斜钩带进了顶横，成十字形"
+        "verdict": "ok"
       },
       {
         "stroke": 2,
@@ -42,10 +41,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T17:59:58.529Z",
-    "revision": "9d58289d2e8cd093f1076010683b434253d0a88eeb6cfba1a3fca7003889597f",
-    "glyph_sha256": "5473fe3a255b59955822e7d58267a05f390c7b62e9fb4beb11dfa02dde33aba9",
-    "product_sha256": "23d41ee7ec438ad4b00f9e66290201116c54b3cc0a798ad23f7cfb378e7a5411"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:48:06.362Z",
+    "revision": "d47870dff5b1e6a6124a1ae873e1cc441551192b71aeb3fcb5e255560b0ee9dd",
+    "glyph_sha256": "57fdbc1601dde39da2825dd3cba215fda87fb934988b5f490da1815399a09add",
+    "product_sha256": "4ad1cda28246001a95eb25c8c18763d35ab3f9840ecada408efb9b0ac4071a3c",
+    "note": "12-03 重建后：1横 完整且只含顶横，4斜钩 从顶上起笔，2横 × 3撇、1横 × 4斜钩、5平撇 × 4斜钩 交叉补带"
   }
 }

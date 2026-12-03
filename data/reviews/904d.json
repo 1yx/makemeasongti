@@ -1,6 +1,15 @@
 {
+  "char": "遍",
+  "revision": "7b4c05c80a2acbba465c368cd0aedb32d2ec74c85110bcb38a50a87fc42739c4",
+  "glyph_sha256": "1f8397983a4b6776843e71c7120d5e7b717fad40df353b039b49fa61fc2c03b9",
+  "product_sha256": "f29afadf025a40e526c879edd2a9c27c49e21e455c582745c7a911c94b45f90c",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T12:43:47.368Z",
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -30,8 +39,7 @@
       {
         "stroke": 6,
         "name": "横折钩",
-        "verdict": "wrong",
-        "issue": "机器错笔（①原生切刀被后续步骤删除或改残）：横折钩 区域带岔（单侧124超出半宽14@895,281，多出面积18328）；删原生切刀2条@864,254/926,400；中线分段 横→406 竖↓315 撇↙21 钩↖82；起 444,440 止 802,775"
+        "verdict": "ok"
       },
       {
         "stroke": 7,
@@ -64,11 +72,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T14:19:19.666Z",
-    "revision": "aa9bc858afbcbe09b8f5d8adf18320a0e7e3eb2c4bd1262dcc52d7faf11df76e",
-    "glyph_sha256": "78ca9db57b05a7222945460e999ea121c511e5a7343c93150b76f18fae612a34",
-    "product_sha256": "1f96cc360b8c21064ace1c93124134c3a443e604d685685f6269ae7c1ec9c368",
-    "note": "人撤回 n：辶平捺起笔衬线在左下角，∧形是正确的起笔；各笔沿用原判"
+    "model": "glm-5.4",
+    "at": "2026-12-03T12:48:54.706Z",
+    "revision": "7b4c05c80a2acbba465c368cd0aedb32d2ec74c85110bcb38a50a87fc42739c4",
+    "glyph_sha256": "1f8397983a4b6776843e71c7120d5e7b717fad40df353b039b49fa61fc2c03b9",
+    "product_sha256": "f29afadf025a40e526c879edd2a9c27c49e21e455c582745c7a911c94b45f90c",
+    "note": "12-03 修桥草稿：户 的横与横折分开、冊 的横折钩合并，machine_pass"
   }
 }

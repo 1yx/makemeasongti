@@ -1,12 +1,20 @@
 {
+  "char": "遣",
+  "revision": "0350c2ed8e12704262c4d93e994eb9ba654be2bd8c4fe24dabe93d66745cb0d7",
+  "glyph_sha256": "a9ad88c20466aa52234db89efe8e0245478221e0af3303f2ab454ccb8e92ec3d",
+  "product_sha256": "7ae2d3091f9febaff5acf4ec2c9a1905a8043ca8d87ac228a062a7ab5be91239",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T12:19:44.745Z",
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了框底横左段(成L形),3=横只剩右段"
+        "verdict": "ok"
       },
       {
         "stroke": 2,
@@ -69,10 +77,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T01:07:25.087Z",
-    "revision": "691ec3bb794d6ac69a1499faf1c5a81d48a88cc135b2aeb590f75b7cd6efc437",
-    "glyph_sha256": "cbc93a9ec7deb36688b113fb6dcd07f31197ba163468e3bc8235deb72d4bba88",
-    "product_sha256": "5bb4e07758e6947abd556c6a6e03cedcd05c1a24f3e7076496ea47a703d602e0"
+    "model": "glm-5.4",
+    "at": "2026-12-03T12:48:54.702Z",
+    "revision": "0350c2ed8e12704262c4d93e994eb9ba654be2bd8c4fe24dabe93d66745cb0d7",
+    "glyph_sha256": "a9ad88c20466aa52234db89efe8e0245478221e0af3303f2ab454ccb8e92ec3d",
+    "product_sha256": "7ae2d3091f9febaff5acf4ec2c9a1905a8043ca8d87ac228a062a7ab5be91239",
+    "note": "12-03 修桥草稿：1竖 方向翻正（--reversed），machine_pass"
   }
 }

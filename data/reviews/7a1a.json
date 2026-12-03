@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -50,8 +50,7 @@
       {
         "stroke": 10,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横画成了隹字中竖(与12对调),12=竖画成了横"
+        "verdict": "ok"
       },
       {
         "stroke": 11,
@@ -69,10 +68,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T01:17:57.902Z",
-    "revision": "b0aef8fdd2e9f1d2a03e5845b4743ae1ff6e143609d02673944b94e9bfea1ed3",
-    "glyph_sha256": "41bf78a3f335868cf75ba0dcd4d6bd328d4a49bb97463ba6443d2362e8f8c3a1",
-    "product_sha256": "65abf97ff79446547ac0265a6a5ea13602c5f33143cc96cd8b1e71a7280cd050"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:01:28.669Z",
+    "revision": "4cde278a2903813df4de046630c2d8fc5222ae66daadbee05c70a217edf100ac",
+    "glyph_sha256": "2f0899e185fc1673abb6bf0934e930e66dc9a60ad839efabdd5c5b59c85a6492",
+    "product_sha256": "1bf4d86b5ff15bf5f771a5ff65c7ebbfd24386152b8b0f9f442869ac3f2c7660",
+    "note": "12-03 重建后：隹 的 9/10/11 横与 12竖、13横 各归各位，10横 × 12竖、11横 × 12竖 交叉补带；禾 旁正确"
   }
 }

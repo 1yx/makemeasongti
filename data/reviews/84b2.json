@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -40,8 +40,7 @@
       {
         "stroke": 8,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了冂顶横左段(成Γ形),9=横折钩的横只剩右段"
+        "verdict": "ok"
       },
       {
         "stroke": 9,
@@ -69,10 +68,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:57:51.449Z",
-    "revision": "af925e206ba949c47672b27c8a0aa0de5e8ac8f6f4429faae7152f82261006d4",
-    "glyph_sha256": "f1d5cb32d98baffc5a46c2c4a922a92764ef1382b0637cb221473fd7afeae3d0",
-    "product_sha256": "a54cd75de3e54a21bb5a277a3a603001ce8f84e05d7bce765278c960119eb01e"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:14:13.210Z",
+    "revision": "75fc71abd892028b3332079e0fcb97c1d27e9d4c3fcf15ed9c287e40587c7b8b",
+    "glyph_sha256": "092022d7a0ff9b626869520352b5ed3b5c76ab10c421221df94dc3be3a572649",
+    "product_sha256": "e67026b740f210514a5dc8f198e29bba59952eaf31f1b7193be3e70227bfca7c",
+    "note": "12-03 重建后：甫 的 8竖 只是竖，9横折钩 带顶横与钩，10横、11横 完整，12竖 穿过四处；氵、艹 正确"
   }
 }

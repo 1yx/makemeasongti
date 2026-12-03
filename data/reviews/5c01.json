@@ -8,7 +8,7 @@
   "reason": "自动检查完全通过",
   "updated_at": "2026-11-16T11:16:26.844Z",
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -33,8 +33,7 @@
       {
         "stroke": 5,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖只剩横以上的上半段；6=横带进了土的下竖，成 ⊥ 形"
+        "verdict": "ok"
       },
       {
         "stroke": 6,
@@ -57,10 +56,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:27:39.121Z",
-    "revision": "35aaae7e2ea66d99b0136db1954c06fc10319fe6dc69c2084fb976048cd6a26c",
-    "glyph_sha256": "eef8ffe024504147372f932b1c57b15a5f588cc439958784ac66da59a7753b89",
-    "product_sha256": "6c1db15545f55140f8068adf29923d7f4a10b70ffbea6e59c1d52c00935044be"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:35:44.273Z",
+    "revision": "30bf8e98dedcc321a7e24fa363a03da0a51b38f0decd5b269ddbc793ea60f828",
+    "glyph_sha256": "c076fb9dcaa5adc716593733bc3f4d7400519f10c54abb6ea34455b4d2ae325d",
+    "product_sha256": "c9ff8501216302fca7db1898f4e14d9cc4ca3e4b95892466b8fdc2a56003fa9b",
+    "note": "12-03 重建后：右土 的 5竖 穿过 4横 止于提，6提 完整；寸 正确"
   }
 }

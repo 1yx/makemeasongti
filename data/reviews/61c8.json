@@ -20,22 +20,26 @@
       {
         "stroke": 4,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "撇槽位分到的是 横撇 的横段（中线 627,727→440,724 纯横向，名形矛盾）"
       },
       {
         "stroke": 5,
         "name": "横撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横撇槽位带进了 用 的顶横和左竖下段：中线从撇尾 (491,679) 向左沿顶横到 (377,664)，再沿左竖下行到 (278,971)"
       },
       {
         "stroke": 6,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "撇槽位分到的是 ⺈ 的平撇＋角 第 3 笔长撇的上段（两笔并成一笔，中线先平后斜），长撇下段在 5 里"
       },
       {
         "stroke": 7,
         "name": "横折钩",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横折钩槽位只剩右竖和钩（577,539→486,-3），顶横分给了 5"
       },
       {
         "stroke": 8,
@@ -70,8 +74,7 @@
       {
         "stroke": 14,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横画成了竖顶段斜线"
+        "verdict": "ok"
       },
       {
         "stroke": 15,
@@ -81,14 +84,14 @@
       {
         "stroke": 16,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了牛字底横"
+        "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T03:38:51.556Z",
-    "revision": "55ac50feb32a25ecd2bfd7ad7bf9a67a48f24acf606d01b7c61552501b2e6f77",
-    "glyph_sha256": "364226ada7acd6b9ea43b8bba5863cdc0a85e79f7649f1295bcc62f8e1f4ba4c",
-    "product_sha256": "75f13604898b1bca76e6869b58680555a777352ed51c586575f017031ca989ca"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:48:06.361Z",
+    "revision": "678faf6b5d72bb4be1b23ff97147ebe7d9dd06347f37d89bc683209b7fb862e8",
+    "glyph_sha256": "0a9a6f8d0ca28600e410dc990cc801fe1acaa41bd5e91df8dd042ccb7d118c89",
+    "product_sha256": "8ca8928bf6da5e7cff793d2ff7e850b3f01a41a15ae62314ac784fd061517fd7",
+    "note": "12-03 重建后仍错：角 字头的平撇、横撇、长撇切错，用 的顶横并进 5；右侧 刀、牛 四笔正确；与 read.mjs 错笔 4 一致"
   }
 }

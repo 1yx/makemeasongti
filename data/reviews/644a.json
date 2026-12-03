@@ -1,6 +1,15 @@
 {
+  "char": "摊",
+  "glyph_sha256": "d86e3b29992a8132462b5cb37c45e78306fb52b5d6971365dc750ad5fbc1acda",
+  "product_sha256": "1bea1db3f69c291cfb01611c1fa8ac9a91ad2c666668770803210796cb911ac6",
+  "confirmed_warnings": [],
+  "revision": "4415c0d4cce1197ef01ccc2133d3a5fc7595bdb9948ba160d4855d901664e3d9",
+  "decision": "needs_review",
+  "reason": "又 部分的拆分桥不对",
+  "confirmed": true,
+  "updated_at": "2026-12-03T13:41:39.344Z",
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -45,8 +54,7 @@
       {
         "stroke": 9,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了竖的上段和10横左段,10=横只剩右段,12=竖缺上段"
+        "verdict": "ok"
       },
       {
         "stroke": 10,
@@ -69,10 +77,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:49:53.780Z",
-    "revision": "66a578e0e0b2e71e0901491dc8145d5642b4b7fbe7f91bb2bcd826c95d4d093b",
-    "glyph_sha256": "1af7dd09ffdaa71beb2de1aa60c3eb021b672e7736b094a29011d322743e8d79",
-    "product_sha256": "a2919acb0379a4badfc37501b34c7366f805c31a95ddcd7126f7230ca5246edb"
+    "model": "glm-5.4",
+    "at": "2026-12-03T13:51:35.247Z",
+    "revision": "b409d9c8ae04862e92cbd1adceb770a5f59fd3f6249d8f4a70be11859d8f1e9d",
+    "glyph_sha256": "66ba1eb744820df41199a5d9777f538ad0017fb746f7fafa5a37096954e82085",
+    "product_sha256": "37fe4ef7b797e87800058373e1a04cf79b14692071aba001ab328683ca461216",
+    "note": "12-03 退回「又 部分的拆分桥不对」（用户已恢复自动桥，草稿被归档）：重新落草稿恢复 又 的横撇／捺与隹 右半对应，并覆盖 4横撇 中线（原追踪中线在 x≈480 提前折向撇，现沿横走到右端 x≈520 再折）；剩播放复核，等用户按 y"
   }
 }

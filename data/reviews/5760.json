@@ -1,48 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横撇弯钩",
-        "verdict": "wrong",
-        "issue": "横撇弯钩只剩弯钩，顶横被分给了竖；2=竖带进了横撇弯钩的顶横，成 ⊓ 形；3=撇带进了捺，整个 人 成一个区；4=捺槽位分到的是土的上横右半；5=横只剩上横左半"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T18:57:36.972Z",
-    "revision": "47704b41dee31a487dd7d11ddd0537ff11d999159e032f554e1ed635b8711dec",
-    "glyph_sha256": "1865b0d961ae18c34c217fe05245e9f408de5336d6ec26468647796e656b813b",
-    "product_sha256": "4ce4c62b257cc27d82e0ef53281e44d4e77aa435f378aafb875a74bee4f21c3f"
-  }
+  "char": "坠",
+  "revision": "b77df11ab10ff1c9456d3076b4b7206a9710a750ae5ca1dd1702cb7aaf637bd3",
+  "glyph_sha256": "fdb4af4f24f9697fba3ecdc3a692f0858618f4ad71df5d26686c8514f628e5e5",
+  "product_sha256": "028339725bcafae6e250f82bae4cbee297a494aaeb404edbd05b65369e8ccfd2",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T09:28:21.530Z"
 }

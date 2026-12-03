@@ -31,12 +31,13 @@
         "stroke": 6,
         "name": "竖",
         "verdict": "wrong",
-        "issue": "竖带进了横折的横段，成 Γ 形；7=横折只剩竖"
+        "issue": "竖槽位分到的是 冂 的顶横＋左竖（中线从右上 (943,249) 沿顶横向左到 489,244 再下行到 450,545），中间的竖在 9 里"
       },
       {
         "stroke": 7,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横折槽位只剩右竖（847,269 下行到 847,545，折笔无转折），顶横在 6 里"
       },
       {
         "stroke": 8,
@@ -46,7 +47,8 @@
       {
         "stroke": 9,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "撇槽位带进了中间的竖：中线从竖顶 (730,58) 下行到 666,498 才折向左下作撇"
       },
       {
         "stroke": 10,
@@ -54,10 +56,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T21:06:34.009Z",
-    "revision": "5356685f9c073b479b39a60b923f5ad8e3ad3a94d0690a8fd38be8dead4de2cd",
-    "glyph_sha256": "4681eebbf69da9a7447d1c6de3829b99f0a42f7f2a715bbceef388b54d24a6fd",
-    "product_sha256": "2a64f03dbf8baf94cce5d9b1b141d4ca47bcaff81c553bb23619b41bfeed2e47"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:01:28.668Z",
+    "revision": "11c0a3dfe3bd63cd2f5cf04a63cd489d6979c577798985a11a18a5767c68277e",
+    "glyph_sha256": "893032afd97a6720eed512e64c5c73e4c005b8c491ea9518d2c2073e46f57209",
+    "product_sha256": "2170d048e9eb27056dba90147ae0d5f282bb3a69c301989131bb53581f8c7c85",
+    "note": "12-03 重建后仍错：央 的三笔错位；禾 旁、8横、10捺 正确；与 read.mjs 错笔 6、7 一致"
   }
 }

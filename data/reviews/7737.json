@@ -10,14 +10,12 @@
       {
         "stroke": 2,
         "name": "撇",
-        "verdict": "wrong",
-        "issue": "撇带进了第3笔横的右段(中线直连)"
+        "verdict": "ok"
       },
       {
         "stroke": 3,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横只剩左段"
+        "verdict": "ok"
       },
       {
         "stroke": 4,
@@ -32,7 +30,8 @@
       {
         "stroke": 6,
         "name": "捺",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "捺槽位带进了目 的右竖：中线从捺尖 (990,571) 直落到竖底 (702,969)，方向反"
       },
       {
         "stroke": 7,
@@ -42,7 +41,8 @@
       {
         "stroke": 8,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横折槽位只剩目 的顶横（331,551→689,551，折笔无转折），右竖在 6 里"
       },
       {
         "stroke": 9,
@@ -60,10 +60,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T22:51:30.028Z",
-    "revision": "96617a471e2c8423759676b9891a225190892182d996d3c8f9e89aede1a28066",
-    "glyph_sha256": "f7dab914c5dbf542ed1ca1615fe6b1a62cada9a930241438f7a070714b8eca33",
-    "product_sha256": "da535a149cc21f29ef62ddcdffe953833c2101f08c31e4472accb3e860197a83"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:01:28.664Z",
+    "revision": "586e4708e1b3bd4ab17e8c75d973b1f14e9acb86f87d1d784fbac18d1cbf203d",
+    "glyph_sha256": "f88c39181e4cd276074215c8abc8ef828a261d1d3269e951fe16aba39223c32d",
+    "product_sha256": "f035a613fa3dd22dc7fa06abc2729b0b7c18ea626071246cf9f1681d29cd02c0",
+    "note": "12-03 重建后仍错：捺 与 目 的右竖并笔，横折只剩横；龹 顶部四笔正确；与 read.mjs 错笔 6、8 一致"
   }
 }

@@ -1,56 +1,11 @@
 {
   "char": "声",
-  "revision": "d80c93ad085257aebf4455c6111c56070fb2f944fbda591680dddfc6f96baee3",
-  "glyph_sha256": "2fc2a7101f89fa7ea1ac51f836562d384e343742dd586cfdbbe78462c2ba6203",
+  "revision": "b674d7cded42684f7fafa7d05a6c41e970b5e1b99a8183234f24ac32a0f9cbb8",
+  "glyph_sha256": "008ba2dcb72974f6287905c27c76f35bfe73796e09d234322695d1127423b8a5",
+  "product_sha256": "1d1dbfcc3feeef9ffac88a39e7fba8c3a14c01b09a047d0ae588af8face11005",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:03:00.992Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了上面的短竖，成⊥形；2=竖只剩 5px 小段，整条竖都在横的区域里"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "撇",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T18:30:27.196Z",
-    "revision": "e6bfdb7e39b7b6f4d6a238fe8f37e46ac83ff5d2b061272f9a1a9f677ea85155",
-    "glyph_sha256": "0d812039943f4bddc8f4e5b725a5329efb6a0fd507d814e3dd0fa2ff1d4365eb",
-    "product_sha256": "bc654e0762031d15dc2f4fac9a239a1d41372998fddd4078483a86bbe1593ee6"
-  }
+  "updated_at": "2026-12-03T09:29:43.780Z"
 }

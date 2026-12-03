@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -25,8 +25,7 @@
       {
         "stroke": 5,
         "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩横，没有竖；6=横带进了田的右竖，成 ⊐ 形"
+        "verdict": "ok"
       },
       {
         "stroke": 6,
@@ -44,10 +43,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:07:35.995Z",
-    "revision": "0034c1a0f72d99ff8b4f34dd0724f2047310b77703c686fe983209eaa09c5d61",
-    "glyph_sha256": "ad138111b7fed2f3d83eac2e39a75ec99cebc64ff3fb9881e55b85f250e73d23",
-    "product_sha256": "b4454201ea710ceffea53942420ca061d0bb02ceaa589fca02cd74b2bac96876"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:35:44.268Z",
+    "revision": "7b5024f95838fad558fa8c55343bf8d94c7420aa72c7317759001531a40caf10",
+    "glyph_sha256": "9f4f87a2b19b434c2698fff6bbde118249dde4a7d0792ec49a1f49f76e4a5476",
+    "product_sha256": "4476ea87ffc537ac7cac7bdc880516f5f430d2cf08775e1660c4cc2b80aa6da9",
+    "note": "12-03 重建后：田 的 5横折 带右竖，6横 只是中横，7竖 上下贯通；大 三笔正确"
   }
 }

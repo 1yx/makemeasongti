@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -20,8 +20,7 @@
       {
         "stroke": 4,
         "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折带进了田中横的右半；5=横只剩左半"
+        "verdict": "ok"
       },
       {
         "stroke": 5,
@@ -39,10 +38,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T18:46:56.396Z",
-    "revision": "cd55d9d4c6e10628fb8659b887ec65bfa2fc994390ce3033165e6453b7f6d837",
-    "glyph_sha256": "ec3ac4edcdda23b883a195fcd4dc64b295b04e51371fe00f4014887391badc94",
-    "product_sha256": "bc7e80d4aa3fc3fdd10bb6ff8de0cb4e538027d5c4e9180540114d6792e9cc2e"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:01:28.657Z",
+    "revision": "eff31b458abdf56d085e9b6c7abe1fa33810434e5b05c8d9d2a40593d3fdf207",
+    "glyph_sha256": "b735cdde964bb8a182c936042257a9097ee294861f66289d9f348f7a14ab03eb",
+    "product_sha256": "c27eb2acbd1efbde0803ba269c625fee6f16e22b9b8710d7e74f952cf4440b74",
+    "note": "12-03 重建后：田 的 4横折 带右竖、5横 只是中横、6竖 在横折顶与底横之间；勹 的横折钩折角、钩完整"
   }
 }

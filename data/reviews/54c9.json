@@ -1,12 +1,11 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了下面的竖和长横，成 ⊢ 形；3=横槽位分到的是口的顶横；5=横折只剩竖，没有横"
+        "verdict": "ok"
       },
       {
         "stroke": 2,
@@ -49,10 +48,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:34:36.787Z",
-    "revision": "665e0e8a4a28add39d3c15430cb4bbdc55fbb4f99732f6a9e7079201eac18c30",
-    "glyph_sha256": "94a6f72eab14075be8900f03387ff8ee6deede995c0b7084f7e4a887f2a93a91",
-    "product_sha256": "5b3c7308513f1ebbf521c4731cc14cb44b8cd65aad32c8ddcbf680769d6a89eb"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:35:44.262Z",
+    "revision": "e8e72f6e92d1bf784a4a84e826d3eb709e4269ffb64def4465bf780b97761cf9",
+    "glyph_sha256": "a309b1c80a883c306ac4c51e8eb5f07248975af234a85f012abc16c2d5b3a29f",
+    "product_sha256": "395322d95c93cfb71a1fc0fdc1cf74e781cef97d51403fd90b50ab803b6c0bd0",
+    "note": "12-03 重建后：土 三笔、口 三笔、戈 三笔各归各位，1横 × 2竖、3横 × 7斜钩、8撇 × 7斜钩 交叉完整"
   }
 }

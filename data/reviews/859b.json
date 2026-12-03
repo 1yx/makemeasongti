@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -40,14 +40,12 @@
       {
         "stroke": 8,
         "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩顶横缺右竖"
+        "verdict": "ok"
       },
       {
         "stroke": 9,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了右竖成L形"
+        "verdict": "ok"
       },
       {
         "stroke": 10,
@@ -85,10 +83,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T03:06:01.396Z",
-    "revision": "cc853924a6ed474a4e9512364aa02e01b59893fdd3a2a073dcad1be8b4005ba8",
-    "glyph_sha256": "ea84d04a57c04e0e7b2c76391660620ee7d01b43d7dbcf1b989622bd27e2137e",
-    "product_sha256": "7f235bd893842ff8f15528df16f9faa655d83c021fd157192174407a0ac7a3a9"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:14:13.213Z",
+    "revision": "28f93cd89f52d05c2484bf17313d1669ae68a074ecaad95f53292d32a34bee6e",
+    "glyph_sha256": "37866a4ea23cbe6ecd435ef42baf7ad7390a33a96731d804c5567a7b92a91288",
+    "product_sha256": "01cf4b23a8921c4c03c9ec628aa674bc82a6f7e480c44a395edf56501bd75a4f",
+    "note": "12-03 重建后：左边两个口的横折都带竖、横只是横；辛 的点、横、点、撇、两横、竖 各归各位，15横 × 16竖 交叉补带"
   }
 }

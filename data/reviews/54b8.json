@@ -1,12 +1,20 @@
 {
+  "char": "咸",
+  "glyph_sha256": "e4885dcc45efb7a382fb14fc847693d6c8d6cd6489befc2dc899860130b308c4",
+  "product_sha256": "8d961a5bc559af2902d8c16d7a6e62778e23ae22cb4d3553348a5bfce13734dc",
+  "confirmed_warnings": [],
+  "revision": "0849584bfa0140f4cff63560e0ff2a979ffef0a275d600e78742f66bd7d83282",
+  "decision": "needs_review",
+  "reason": "第4笔运笔方向错误",
+  "confirmed": true,
+  "updated_at": "2026-12-03T13:41:10.081Z",
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横只剩右段；2=撇带进了顶横的左段，成厂形"
+        "verdict": "ok"
       },
       {
         "stroke": 2,
@@ -49,10 +57,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:46:42.869Z",
-    "revision": "c08d14ac537909a1893fa2ec3dd484f9dd5c4984adee70a7e40a8d2332732f91",
-    "glyph_sha256": "55624e0d9a660b314d3b7b6179f57d6af9e66cdb07727db899adf381efcccdc5",
-    "product_sha256": "d7247264716fac758651d22c31c49e5474106386f3ab6caad961e7319528ff64"
+    "model": "glm-5.4",
+    "at": "2026-12-03T13:51:35.246Z",
+    "revision": "facffa74fc66c3aa63d01a203f8cd1dfce412d944812cc674895d9975cf8123c",
+    "glyph_sha256": "e402c1dbcf2e44671ab2dce0519451b1b8543dce1a0f05cd89abca6a670c8c1c",
+    "product_sha256": "8d58b9672513b84afa992111fe935e77ae09ece7bf762523fe86dd8ce765307e",
+    "note": "12-03 退回「第4笔运笔方向错误」：草稿 区8 方向标志漏翻（竖自下而上），改为 1,0,1,1,0,1,1,0,1 后 4竖 自上而下；machine_pass，等用户按 y"
   }
 }

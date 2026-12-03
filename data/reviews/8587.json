@@ -5,8 +5,7 @@
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横只剩左段艹横被切成三段"
+        "verdict": "ok"
       },
       {
         "stroke": 2,
@@ -21,20 +20,17 @@
       {
         "stroke": 4,
         "name": "平撇",
-        "verdict": "wrong",
-        "issue": "平撇画成了艹横中段"
+        "verdict": "ok"
       },
       {
         "stroke": 5,
         "name": "平撇",
-        "verdict": "wrong",
-        "issue": "平撇实为彳首撇应为第二撇"
+        "verdict": "ok"
       },
       {
         "stroke": 6,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖并进了彳第二撇"
+        "verdict": "ok"
       },
       {
         "stroke": 7,
@@ -54,19 +50,19 @@
       {
         "stroke": 10,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横槽位分到的是 几 的横折钩（中线沿 y≈660 向右到 544,657，再下行到 543,858，再右上到 676,783），几 上方那道横在 14 里"
       },
       {
         "stroke": 11,
         "name": "撇",
-        "verdict": "wrong",
-        "issue": "撇并进了山底横和两竖"
+        "verdict": "ok"
       },
       {
         "stroke": 12,
         "name": "横折弯钩",
         "verdict": "wrong",
-        "issue": "横折弯钩只剩斜段缺钩"
+        "issue": "横折弯钩槽位分到的是从横右端先向右下再折向左下的弧线（725,510→794,755→562,966），无横无钩"
       },
       {
         "stroke": 13,
@@ -77,13 +73,13 @@
         "stroke": 14,
         "name": "横",
         "verdict": "wrong",
-        "issue": "横画成了艹横右段"
+        "issue": "横槽位分到的是 几 上方那道横（y≈555，应为 10），攵 的横右段在 15 里"
       },
       {
         "stroke": 15,
         "name": "撇",
         "verdict": "wrong",
-        "issue": "撇带进了攵横右段"
+        "issue": "撇槽位带进了攵 的横右段：中线先沿横向右到 883,452，再折向下到 828,742"
       },
       {
         "stroke": 16,
@@ -91,10 +87,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T03:06:01.396Z",
-    "revision": "c0fc5192ca24686a96b3b3ea7462db0e2a133fbe454ce5e6c01bd4c0273c1790",
-    "glyph_sha256": "b869bffa7b4aa40fcc87f8ec43f92c5ebad8e961bbaf432e92250791f22bd7a6",
-    "product_sha256": "1df73d1784bcc3207608ab1a7c6bfad3697eedd49de957e72e73e04c43603a60"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:14:13.212Z",
+    "revision": "59debd65e21a150a19dd768d6b4a1529505b363dadb4ed109c588053b12582c8",
+    "glyph_sha256": "8f301edfef4224b1b36326aafb7ac0067c65cecd4f6713c39b18823963bbec36",
+    "product_sha256": "edbedfdfbf150546a3a0a01b07c3d25e8f973f7ad46d604c1534984d60f8121d",
+    "note": "12-03 重建后仍错：几 与横、攵 的横与撇对应错位；艹、彳、山、11撇、13撇、16捺 正确；与 read.mjs 错笔 10、15 一致"
   }
 }

@@ -25,41 +25,41 @@
       {
         "stroke": 5,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "画成了臼字顶横的左段"
+        "verdict": "ok"
       },
       {
         "stroke": 6,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了千字的长横(两笔并一笔)"
+        "verdict": "ok"
       },
       {
         "stroke": 7,
         "name": "平撇",
-        "verdict": "wrong",
-        "issue": "只剩起笔小段"
+        "verdict": "ok"
       },
       {
         "stroke": 8,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "竖槽位分到的是 臼 的横折（顶横＋左竖连成 L 形区域），中线只落在左竖上（417,474→389,970）"
       },
       {
         "stroke": 9,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了臼字的撇"
+        "verdict": "unsure",
+        "issue": "分到的是左侧短横，11 分到右侧短横，疑与笔顺左右对调（臼 应先右后左），请人确认"
       },
       {
         "stroke": 10,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横折槽位只剩 臼 的右竖（中线 885,413→884,-62，折笔无转折），顶横在 8 里"
       },
       {
         "stroke": 11,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "unsure",
+        "issue": "同 9：分到右侧短横，疑与 9 对调"
       },
       {
         "stroke": 12,
@@ -67,10 +67,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:17:42.490Z",
-    "revision": "c3bdc7a0ab0b7c07fa05a6d91d371f96c34b798c45e0323d6fc45f7b54f22b81",
-    "glyph_sha256": "70fbcfa2b7bd364a333c56f48e55a35a68f7004984eb77b515ebedd6df74bd04",
-    "product_sha256": "4abe2804f9c6a7ac63d405c79b5c0f871b990abda1215c886b9aea760f32ccbc"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:48:06.366Z",
+    "revision": "2c7a11fcebf640c5e518c6668fe92fbd27e1a55235b93817386c9e584641f4b1",
+    "glyph_sha256": "8e0d85d6adab68431ff6a2285956ce5bfe2f6b0a4a4088406dc411aa458274dc",
+    "product_sha256": "f4f044486e1d28d21a0aa90e9ef312d603e6ff98f24f15eaf4529748210e33c9",
+    "note": "12-03 重建后仍错：臼 的横折被拆进 8、10；千、扌 正确；与 read.mjs 错笔 10 一致"
   }
 }

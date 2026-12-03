@@ -31,7 +31,7 @@
         "stroke": 6,
         "name": "横",
         "verdict": "wrong",
-        "issue": "横只剩右半；8=撇带进了长横的左半"
+        "issue": "横槽位只剩 木 横的右段（中线从 548,645 起），左段分给了 8"
       },
       {
         "stroke": 7,
@@ -41,7 +41,8 @@
       {
         "stroke": 8,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "撇槽位带进了横的左段：中线先沿横从 (50,628) 向右到 (438,660)，再折向左下作撇到 (38,940)"
       },
       {
         "stroke": 9,
@@ -49,10 +50,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:34:36.788Z",
-    "revision": "a2eb5145efc1a1aebad4eb63b65103afffbd9e028d6a3e7d7ac8b9f55dc0fbc5",
-    "glyph_sha256": "3707f148a2fabb98a1e930d416cf493efa4d6d0dc4062c61b51f0b68aad23ed0",
-    "product_sha256": "6245d8c5d08bfd1aa5d4bf9c04cb1aff2a347a9ce15dc03ee44f14f4c352bc5a"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:48:06.369Z",
+    "revision": "47eef41cce9827fdce6f545286c7fb4a47f94aa191d18744edea94a72af2398f",
+    "glyph_sha256": "20ae384cbdcbce57423f509c84544507376e882de76fd6e4fee538b1f8be608c",
+    "product_sha256": "cb500026045c6ab7831adadc4e70291d9bc2c235ff73eba31c208b19964b3655",
+    "note": "12-03 重建后仍错：木 的横被 7竖 劈成两半（与 11-28 同机制）；甘 的五笔正确"
   }
 }

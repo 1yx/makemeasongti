@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -35,8 +35,7 @@
       {
         "stroke": 7,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了撇的上段（横下方多出一竖条，中线成 V 形）；9=撇缺了上段，从第二横处才开始"
+        "verdict": "ok"
       },
       {
         "stroke": 8,
@@ -54,10 +53,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T21:06:34.006Z",
-    "revision": "10b12ce47cdcd136d43acb52e4ef514e02d1a27d1e3021b93204db56e957dade",
-    "glyph_sha256": "cdb1fba43b194cab645ccbdff6efac933cbc51ecb977861b410105b449215b85",
-    "product_sha256": "56f6106e30b9a94f0c17cb35c879d672e8b710769f3eab308f7c7a597d01e8d3"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:35:44.264Z",
+    "revision": "d399dc32d8c3c297aa0eb277ca85d7d6b333b0386cbe03143695015dc2a43f45",
+    "glyph_sha256": "d54208667658346516d5aa20086644f6bb156bef5efa0a23006b41e01c82fc86",
+    "product_sha256": "e216b86bffcbdd0f0f8656ddcefd3a8bc8408e42dbc9b324f164376bd7d46973",
+    "note": "12-03 重建后：矢 的 6撇 从右上起笔完整，7横 左端接在撇上（1 条桥），8横 × 9撇 交叉补带；口、厶 正确"
   }
 }

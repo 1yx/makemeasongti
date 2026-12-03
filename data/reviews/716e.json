@@ -10,19 +10,19 @@
       {
         "stroke": 2,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了横的左段(成 L 形)"
+        "verdict": "ok"
       },
       {
         "stroke": 3,
         "name": "横",
         "verdict": "wrong",
-        "issue": "横只剩右段(被撇切开)"
+        "issue": "横的区域带进了 者 长撇的上段（长横右端上方那块从 (910,120) 斜下的墨）"
       },
       {
         "stroke": 4,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "撇槽位缺上段：中线从长横下缘 (589,337) 才起笔，长横以上那段在 3 的区域里"
       },
       {
         "stroke": 5,
@@ -65,10 +65,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:17:42.491Z",
-    "revision": "de4a3708d22e76115e6ebb81d88a06d2b056a8b7f9d4282ef81214dc309a553f",
-    "glyph_sha256": "55192030c3fd46274000814fd114614f1602392b5fb2e51003376f89094c1666",
-    "product_sha256": "c73cc607005cb1a1ce22dd2e3e63a52db78520a8a48791cdf6ee77618c64266d"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:48:06.373Z",
+    "revision": "3b38cf4824c5361e81c2afcbe815e7bed30e240a89458230c60051458d2802eb",
+    "glyph_sha256": "92227b639ed85f813d3ed9a5bdebcca69a7e5f43f97c5da82eb888c9512f1e58",
+    "product_sha256": "ddce263fbb74c5960cb26c0b7215d0d87334f0f568645970182faece968152b3",
+    "note": "12-03 重建后仍错：者 的长撇与长横交叉处，撇的上段归了横；日、灬 正确"
   }
 }

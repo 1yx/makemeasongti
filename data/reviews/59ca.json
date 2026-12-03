@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -20,8 +20,7 @@
       {
         "stroke": 4,
         "name": "平撇",
-        "verdict": "wrong",
-        "issue": "平撇缺了穿过竖之后的尾段（到左上角）；5=竖折折钩带进了撇的尾段，中线先沿顶横向左再下行"
+        "verdict": "ok"
       },
       {
         "stroke": 5,
@@ -39,10 +38,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T18:57:36.972Z",
-    "revision": "b1db80a92bfb4412c9e47d97f42f92dc852ffe019edee6aaaaba0f02c6a6fab1",
-    "glyph_sha256": "28172194b04aef841cab2416a2628324dac27a6a25eeabc84382bb265bdcdbf9",
-    "product_sha256": "ba8015befe685bcbaebcb5f79935da3c29b9eb51d56a37ca995dd5e8d5e91639"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:35:44.269Z",
+    "revision": "20360b13959d67223580207073a5a587c12a8c2d6933987b1f6b4795baf02a81",
+    "glyph_sha256": "05d70ce68806eca47de687f002af583752125e68a36953981e8d2b6c77383509",
+    "product_sha256": "4283c9f722f96b93d34bcd96a9c17dd3854ca3b4ab7a9bd847210c399bf78348",
+    "note": "12-03 重建后：4平撇 穿过 6竖 后尾段完整，5竖折折钩 不带撇尾；女 旁正确"
   }
 }

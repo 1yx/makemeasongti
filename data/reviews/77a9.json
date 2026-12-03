@@ -1,104 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩尸字第二横"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "wrong",
-        "issue": "撇带进了尸字顶横"
-      },
-      {
-        "stroke": 9,
-        "name": "平撇",
-        "verdict": "wrong",
-        "issue": "平撇画成了尸字右竖"
-      },
-      {
-        "stroke": 10,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了横段成Γ形"
-      },
-      {
-        "stroke": 11,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了横段成Γ形"
-      },
-      {
-        "stroke": 14,
-        "name": "横折钩",
-        "verdict": "wrong",
-        "issue": "横折钩只剩横缺钩"
-      },
-      {
-        "stroke": 15,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 16,
-        "name": "提",
-        "verdict": "wrong",
-        "issue": "提画成了横折钩"
-      },
-      {
-        "stroke": 17,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T03:38:51.561Z",
-    "revision": "445e05f2291e5c3ae84d4a1f65d5499ccf955b08d44b7aabdadfb96e22c3ed84",
-    "glyph_sha256": "aec99968fc191dea572ca7f5a7b7f97695d8e70c3cc65db8e549ff4c3e363a35",
-    "product_sha256": "5ca3c22a63545f6453c2a7d66598207470baad4b66071e966d04aebf9976f60a"
-  }
+  "char": "瞩",
+  "revision": "a1208411064eeb06190e4511dccaa3a70f26f8b24b9595996ead9c39d0ddcfe5",
+  "glyph_sha256": "5c3fadeb3c3de5f2044ad855f97793b9e0cf0d1586c2757eca8382a835fabcb3",
+  "product_sha256": "ad4711b8396d5c1f4ced837c9794850a23c08110106df555f7db8f940502957c",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T09:53:03.471Z"
 }

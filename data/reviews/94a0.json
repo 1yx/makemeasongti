@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -30,8 +30,7 @@
       {
         "stroke": 6,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了冈的顶横，成 Γ 形；7=横折钩只剩竖钩，没有横"
+        "verdict": "ok"
       },
       {
         "stroke": 7,
@@ -49,10 +48,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:55:05.663Z",
-    "revision": "80264498bb43fd18a1863b836e107da5efd3f368eaf543fb78347a59da2d6ec0",
-    "glyph_sha256": "7b4028f683fecf3ead2ece215356fce2525fe28667c39bc6ef4314c8cf5cb976",
-    "product_sha256": "7e5038d2f1d6a0ca06562a24f848a00642cc7a233566d95ed733d014490246bd"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:14:13.225Z",
+    "revision": "35cf355b597297981eff2ad4d27b6e80b585578746522350a0d0a1146f00ab39",
+    "glyph_sha256": "2bf8d142746abc6aa310a59691c6e51631ec4a85b13c95ededa7c9d78b9e7ea0",
+    "product_sha256": "690b34c18e78c3c6d8694f25d0ddab5184c286aa99a343a2aef237cbfb21ee80",
+    "note": "12-03 重建后：内 的 6竖 只是竖，7横折钩 带顶横与钩，8撇 从顶上起笔穿过横折钩的横，9点 正确；钅 旁正确"
   }
 }

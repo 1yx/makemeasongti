@@ -20,18 +20,20 @@
       {
         "stroke": 4,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横槽位只剩在 字顶横的右段（410→945），左段分给了 5"
       },
       {
         "stroke": 5,
         "name": "撇",
         "verdict": "wrong",
-        "issue": "撇带进了竖的起笔头（撇右侧多出的尖）；6=竖缺了起笔头"
+        "issue": "撇槽位分到的是顶横的左段（中线 321,368→61,371 横向，名形矛盾）"
       },
       {
         "stroke": 6,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "竖槽位分到的是 𠂇 的撇＋竖（两笔并成一面），中线从撇头 (415,282) 沿撇下到 300,440 再沿竖下行到 211,972"
       },
       {
         "stroke": 7,
@@ -49,10 +51,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:34:36.790Z",
-    "revision": "2b4d4a654c35afea67d6221837500d266f1ca1bd38b269d77f3c5ab4c3c11a29",
-    "glyph_sha256": "4c21d6b1d5d016c4f9251df849a9cbb79a3f190c0d9c9223b79ad2c3b190bfe7",
-    "product_sha256": "7ad648fe0bad0263249ece679ce9a635c9881613cefedc5071b35bc61e04cb91"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:01:28.672Z",
+    "revision": "610d1441fafd70c1bfd87114cbd87f2106ef8aec92a0d9e44d695a36beaadb87",
+    "glyph_sha256": "5fe6352c57e156578d445a975260089eb5946d590cc92a45ec0fb2a5067a12aa",
+    "product_sha256": "5c3645a9243a68279a907cf118f5d5e714dc522ef92e852b2c95e42bb2e91ed3",
+    "note": "12-03 重建后仍错：顶横被劈成 4/5、撇竖并进 6；艹、土 的 7/8/9 正确；与 read.mjs 错笔 5 一致"
   }
 }

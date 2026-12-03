@@ -11,7 +11,7 @@
         "stroke": 2,
         "name": "竖",
         "verdict": "wrong",
-        "issue": "机器错笔（③横被斜笔切开或撇尾穿角／①原生切刀被后续步骤删除或改残）：竖 名形矛盾（竖却呈斜向）；中线分段 平撇↙61；起 265,56 止 227,116"
+        "issue": "竖槽位带进了 勹 的撇：中线沿艹 左竖下行到 211,202 后折向左下沿撇到 44,361"
       },
       {
         "stroke": 3,
@@ -21,12 +21,14 @@
       {
         "stroke": 4,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "撇槽位分到的是 勹 的横（中线 439,253→180,257 纯横向，名形矛盾）"
       },
       {
         "stroke": 5,
         "name": "横折钩",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横折钩槽位只剩竖和钩（从钩尖 343,442 上行到 496,273），横段在 4 里"
       },
       {
         "stroke": 6,
@@ -51,12 +53,14 @@
       {
         "stroke": 10,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横槽位只剩 9撇 尾段的一条小斜线（473,202→533,248），攵 的横在 11 里"
       },
       {
         "stroke": 11,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "撇槽位带进了攵 的横：中线先沿横向右到 854,181，再折向左下作撇到 532,456"
       },
       {
         "stroke": 12,
@@ -86,24 +90,27 @@
       {
         "stroke": 17,
         "name": "竖",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "竖槽位的中线只有 10 单位的小段（299,428），口 的左竖在 18 里"
       },
       {
         "stroke": 18,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横折槽位带进了左竖：中线从底左 236,972 沿竖上行到 264,817，再沿顶横向右到 808,813"
       },
       {
         "stroke": 19,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横槽位带进了右竖：中线沿底横向右到 750,922，再沿右竖上行到 725,832"
       }
     ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:37:53.181Z",
-    "revision": "e642bc9478de8a6b1fd554bc18cf45866dfe6c88fb728ebd2e9818c89108e7e4",
-    "glyph_sha256": "431c8fe2fe21b986c4d8fc3e19aef4e3771f4349a590b4080aa51cb40b8a12b7",
-    "product_sha256": "915aa8db6e603556bb70f80740278107b1d1678293dbeb05654c3711e1709627",
-    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:14:13.214Z",
+    "revision": "905fbe2b47e0903759d47c3a0a0cb5030023883f4c2b6bdc732f8eafdfed8c89",
+    "glyph_sha256": "4f8b6b6c38f207b1fa2809b38ebd676602100011e8d6aa7d4c339f0f12bea0c3",
+    "product_sha256": "18383249eb0c67ed72fa8d2cdf87130673ac07e371fbf8ffac22b9391b0fa7cf",
+    "note": "12-03 重建后仍错：勹 的撇并进艹 左竖、横进了 4；攵 的横并进 11；言 的口三笔错位；与 read.mjs 错笔 4、11 一致"
   }
 }

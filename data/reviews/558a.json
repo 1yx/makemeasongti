@@ -1,6 +1,15 @@
 {
+  "char": "喊",
+  "revision": "8e3df05b71eb65b0924419712f6224f9b7a73ec608de994fe7494a6033ee020e",
+  "glyph_sha256": "262b489c6c4cad8e30d528c6c940ce75c2d97f04755bc980d6c42984327f7bb0",
+  "product_sha256": "7af21610a82764ebe6e3e24e76f678d171763f6eb0378179115af61c64cb139e",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T12:26:06.332Z",
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -20,14 +29,12 @@
       {
         "stroke": 4,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横只剩右段"
+        "verdict": "ok"
       },
       {
         "stroke": 5,
         "name": "撇",
-        "verdict": "wrong",
-        "issue": "撇带进了厂字横的左段(成 Γ 形)"
+        "verdict": "ok"
       },
       {
         "stroke": 6,
@@ -65,10 +72,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:48:22.419Z",
-    "revision": "1b5f4f7c385f1c70a8c16b79be96f984ca9ddbbff818ad766b88bf8a9b2ac6e2",
-    "glyph_sha256": "907d942c3c44875122e187316db78a644abe97ca1c1a00a4df80749b4baaa0e2",
-    "product_sha256": "9c3e48be052d26bd693f777a06b910fcddfac185b6d91c75ae0f9245c6875e86"
+    "model": "glm-5.4",
+    "at": "2026-12-03T12:48:54.703Z",
+    "revision": "8e3df05b71eb65b0924419712f6224f9b7a73ec608de994fe7494a6033ee020e",
+    "glyph_sha256": "262b489c6c4cad8e30d528c6c940ce75c2d97f04755bc980d6c42984327f7bb0",
+    "product_sha256": "7af21610a82764ebe6e3e24e76f678d171763f6eb0378179115af61c64cb139e",
+    "note": "12-03 修桥草稿：厂 角部补刀、内口 右下角块归竖，machine_pass"
   }
 }

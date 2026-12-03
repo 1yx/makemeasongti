@@ -66,13 +66,13 @@
         "stroke": 13,
         "name": "横",
         "verdict": "wrong",
-        "issue": "横并进了左下撇段"
+        "issue": "横槽位带进了左下的撇：中线从撇尾 (35,825) 直连到横的右端 (544,680)，成斜线"
       },
       {
         "stroke": 14,
         "name": "撇",
         "verdict": "wrong",
-        "issue": "撇画成了横左段"
+        "issue": "撇槽位分到的是横的左端一小段（中线 223,670→41,673 横向，名形矛盾）"
       },
       {
         "stroke": 15,
@@ -82,8 +82,7 @@
       {
         "stroke": 16,
         "name": "平撇",
-        "verdict": "wrong",
-        "issue": "平撇带进了横头"
+        "verdict": "ok"
       },
       {
         "stroke": 17,
@@ -116,10 +115,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T04:28:23.841Z",
-    "revision": "07f9b4fee91e2f00d34bb3a57dc1a77a49a40338e296ad2dc529bfabb6f46a3b",
-    "glyph_sha256": "532ce8c168865d4a730e27bc651ddcd4c0ed4c2ab8690b1f10c0c08c269c4387",
-    "product_sha256": "73a58a19f616c8fe00ef4b7f26a95f14f63889102e737a60c89045dff8bc623e"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:01:28.656Z",
+    "revision": "ffc77232620fd516239d15b52bd4c30a852908e96e609d7a1e003ab156970e43",
+    "glyph_sha256": "c57a8e67a47a9ef5856072dfb75211405da50fb4a22920d148d578a3d7d9d9c3",
+    "product_sha256": "a54cac4ed5c53233587d117a68716528824e6d76a25a33178c8e962861f806f9",
+    "note": "12-03 重建后仍错：左下那道横与撇并笔（与 11-29 同机制）；两个口、井、右侧 良 底各笔正确；与 read.mjs 错笔 14 一致"
   }
 }

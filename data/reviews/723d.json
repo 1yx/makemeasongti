@@ -1,12 +1,11 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横只剩右半（左半分给 10）；10=撇槽位分到的是横的左半；11=捺槽位分到了人的撇和捺（并带进了上段的竖）"
+        "verdict": "ok"
       },
       {
         "stroke": 2,
@@ -59,10 +58,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T22:18:25.242Z",
-    "revision": "aa025d8ed95f1de8124651ce2a1e15dd8500efe5fa5d81ebc3ff321abae8914d",
-    "glyph_sha256": "d05d6c8c7957909ffedb0aaab6f4d29d107f59dea3b545bcd1a57649cbd8f1bc",
-    "product_sha256": "f6986c0291d275799cc9537b6b12441f27397eb289605fc6e8c2e311551563e0"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:48:06.374Z",
+    "revision": "e18e799ad9b238c49ac7d0c8be3808cf885c0fed60ae8dd4cc84e581b4ca724e",
+    "glyph_sha256": "046c6da0476c16a14402b35a99ca6925b353c1a59f55b22043f481e182b752e4",
+    "product_sha256": "7c96fdf5c71f92d5c88f1f9dfd63f705250a2d4431a4bdffdadf591d89aad2f9",
+    "note": "12-03 重建后：1横 完整，四个 乂 的撇捺各自成笔、交叉补带；大 的 10撇、11捺 从交叉处分开"
   }
 }

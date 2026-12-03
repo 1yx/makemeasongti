@@ -1,78 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横画成了口字右上(顶横右段带右竖),3=撇带进了疒字顶横(成Γ形),6=竖带进了口顶横左段(成Γ形),7=横折只剩内横右半段,8=横只剩内横左半段"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "竖",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T01:30:04.066Z",
-    "revision": "fd772f47b8d5fdda5b717eaac729807f0770d25ec729b309d5c577ebcfdcb709",
-    "glyph_sha256": "41bec4e51cebd1df4ba9858130a0ce8ab53b58ddebc61867d8cc693efc77d915",
-    "product_sha256": "5f2b3489f9c6294f7e5e12743765f54bc8ed7045bf1ce97259f55577c76008d1"
-  }
+  "char": "痹",
+  "revision": "306e9da3c62c8034226107a46833558585863930f24f61f129dde71bb804f39e",
+  "glyph_sha256": "e09f56b730f1ce9159695fe7dcfe7f5d24f16b122a353c010f67c1a746dc1bbf",
+  "product_sha256": "12e1c1e705d85eb1fa3cd1039970788a1e7acd4ee95dfc97b923c9b362d7d235",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T09:51:52.968Z"
 }

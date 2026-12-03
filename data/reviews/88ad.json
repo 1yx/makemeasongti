@@ -1,68 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横只剩左半（右半分给 2）；2=撇槽位分到的是横的右半；4=平撇槽位分到的是龙短撇的右半；7=横槽位分到的是龙的长撇；8=撇槽位分到的是龙短撇的左半；11=捺带进了衣的横和撇（三笔并成一笔）"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T22:18:25.243Z",
-    "revision": "cb99bb0b6e6b0fd206359011494ea23e615a29d28c3e74281be82129e57bddf4",
-    "glyph_sha256": "3847947897b93cb05947ce99ea3b7a6efe42c85acc3248e3c7ce03e2d63c0aa6",
-    "product_sha256": "337fb3f1a6eef6d567c4bc4b3cb6d3ebe975dc04d464f3a723a48b2f9e4ada36"
-  }
+  "char": "袭",
+  "revision": "48987705fff86f4331baab338a252522538374d567e7d49f9fb5bed00d526772",
+  "glyph_sha256": "31e2eed2d10fac6d852968472fcfb3a741b1c351b1020a473fa0225c06a2324b",
+  "product_sha256": "59ac4d20ad32e562956d15f999164cb1e79e14b77642d245db4dd868302dc128",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T10:04:27.025Z"
 }

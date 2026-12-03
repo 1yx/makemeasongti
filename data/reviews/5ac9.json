@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -50,8 +50,7 @@
       {
         "stroke": 10,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了撇的上段(成L形),12=撇缺上段"
+        "verdict": "ok"
       },
       {
         "stroke": 11,
@@ -69,10 +68,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T01:41:42.279Z",
-    "revision": "892739486524bc8f3d974c0dc25a918f7063ea60cdf207a95a36c40e7c251294",
-    "glyph_sha256": "a2c033de95321eb9b8fae2b4fc270f9f7003d532aebe42d6c75709ac5eab895c",
-    "product_sha256": "4eb39c56cca4b78e20499955e2cddb20da2d4a447a9bb7862e562865b5c5a4bd"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:35:44.272Z",
+    "revision": "e0a33cbe11a9fe597a9c0a8ae6f7ac4643540d0d28e71074c499643c01832c3a",
+    "glyph_sha256": "0d8f226351577b65d97692d9caa40ad9e633c02941ad252ea499c31d1e5e5093",
+    "product_sha256": "1a1759a41ce3bf7c8b0469dce9a91a8983739ffa3ad380cbe56558feb4aaa3f5",
+    "note": "12-03 重建后：矢 的 10横 只是横，12撇 从横下起笔完整，11横 × 12撇 交叉补带；疒 正确"
   }
 }

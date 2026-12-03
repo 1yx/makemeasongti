@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -20,8 +20,7 @@
       {
         "stroke": 4,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了日的顶横；5=横折缺了顶横，还带进了两横的右半，成 ⊣ 形；6=横只剩中横左半；7=横只剩下横左半"
+        "verdict": "ok"
       },
       {
         "stroke": 5,
@@ -49,10 +48,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:34:36.786Z",
-    "revision": "d980d5e9d560705d741a80399f01000f73fd7b3792471dba72b4873d08245d01",
-    "glyph_sha256": "41c18549b13836af739196f35bb55e26ce68ad9d23ec19399739299309b88baa",
-    "product_sha256": "b62cdc15590c0741aa8404f682b0372e70558e62eaaf5ec408562065214bdea2"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:48:06.365Z",
+    "revision": "076b3331f50a93ef95c42b4d0ef2509e6883d5f54d5a211a2c119252a98da673",
+    "glyph_sha256": "1876bf69f850cc3e6d0bd272e22c30a36c687b2f01dcba4b5bb5cb54fcc8c487",
+    "product_sha256": "187583efe38a39f1b2c428a8ab81eac4912fa70c6506c74c8b7530064e040633",
+    "note": "12-03 重建后：曳 的 4竖 只是竖，5横折 带右竖，6横、7横 完整；8斜钩 与 5/6/7/9 四处交叉补带"
   }
 }

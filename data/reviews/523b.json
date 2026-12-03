@@ -1,53 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了撇折的撇段；3=撇折只剩横，没有撇"
-      },
-      {
-        "stroke": 3,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖钩",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:21:00.931Z",
-    "revision": "3b53d11899eedecd3a854db94ff6e706e58663f5806377bb1124b40f092b74b6",
-    "glyph_sha256": "be769e4fcecb5e16b061a247ff8412af2c8e74a1be9a72a3d354775b02d17645",
-    "product_sha256": "5c09a6698adcaba2fe1824ff8753074c873721d026d86e9e3f359762409f045b"
-  }
+  "char": "刻",
+  "revision": "2b0cb4c5c0f54c5b1724d023e58c6aed8846b968bd34bb8d51b6960c1f34b761",
+  "glyph_sha256": "30a410583805849dd33e6e004c5dac3b950aad364ed90c159e6859e76530ef2d",
+  "product_sha256": "cb306ddfd0ee162ceb1466a065a510c901eac2c08e5d86ef80daefd8b5fa2f67",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T09:23:23.346Z"
 }

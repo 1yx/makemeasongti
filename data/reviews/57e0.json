@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -40,8 +40,7 @@
       {
         "stroke": 8,
         "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩横，右竖分给了 9；9=横带进了横折的右竖，成 L 形"
+        "verdict": "ok"
       },
       {
         "stroke": 9,
@@ -59,10 +58,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T21:52:14.946Z",
-    "revision": "9a77c8ec31c4bf9e6fbe3dd3e05afd72710756aa5d50ef8c4208a908d94af7f3",
-    "glyph_sha256": "f605339505fbf4a8581a61a7431e47abd5cbc3665f2fe85c595666e2c0401d4e",
-    "product_sha256": "8ee82d33dbffc781c37a5ab7a0500b5cee06b3257e05de2248abb9a78ed26ad1"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:35:44.266Z",
+    "revision": "379f8aeff2e2f185f7af5d976c261a681666a667757d1e2d14ee0a0e417898f7",
+    "glyph_sha256": "429cdb5c408aa076a64ba938fa463fdb8ac585f721ce1d90d31ec0d93d9bb6fe",
+    "product_sha256": "42fe97c5cf7052e94c3e8aed2b53b73b250e54e6c0ca87c2a7112f064133487a",
+    "note": "12-03 重建后：右部 两个横折（6、8）都带竖，9横 完整，10横 × 11竖 交叉补带；土 旁正确"
   }
 }

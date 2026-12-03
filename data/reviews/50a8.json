@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -35,26 +35,22 @@
       {
         "stroke": 7,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了者的长撇(两笔并一笔)"
+        "verdict": "ok"
       },
       {
         "stroke": 8,
         "name": "撇",
-        "verdict": "wrong",
-        "issue": "只剩撇的起笔头小段"
+        "verdict": "ok"
       },
       {
         "stroke": 9,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了日的顶横(成 Γ 形)"
+        "verdict": "ok"
       },
       {
         "stroke": 10,
         "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩右竖"
+        "verdict": "ok"
       },
       {
         "stroke": 11,
@@ -67,10 +63,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:14:52.640Z",
-    "revision": "e2023f01406b7a36d503940e2700984a76c7c0f4aa9be20e5196fb7db6534b8c",
-    "glyph_sha256": "7ace282cf83591b7f6a835dcb2445a107118cf84444fd4caadfe2a826f6cc812",
-    "product_sha256": "48d2f6a7fafc767c4aece216c5d92b2f33a670f5cc402e7da64bf93f9460716e"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:35:44.253Z",
+    "revision": "b346530478cad7303422943deef546cd6cb9ff33d33a6b9367eb711b2b838061",
+    "glyph_sha256": "262b2722d46ee1bae0a56a8eb789547367bdbce90ca30155092af777f9204e30",
+    "product_sha256": "f009b97b594c27e28d16cd4df9c08c79b7f5ad5fdf7a719eb20aac33c8adbd1e",
+    "note": "12-03 重建后：者 的长横、长撇、日 各归各笔，7横 × 8撇 交叉补带完整；亻 撇竖接缝 1 条桥"
   }
 }

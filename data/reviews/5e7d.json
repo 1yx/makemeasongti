@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -30,8 +30,7 @@
       {
         "stroke": 6,
         "name": "撇折",
-        "verdict": "wrong",
-        "issue": "机器错笔（①原生切刀被后续步骤删除或改残／②横折拐角多出切刀）：撇折 折笔无转折；中线分段 横←60 撇↙424 竖↓81；起 853,359 止 598,819"
+        "verdict": "ok"
       },
       {
         "stroke": 7,
@@ -49,11 +48,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:37:53.152Z",
-    "revision": "498c2942fd5e04057af42945f219b79adddbf19dcdfa811644ee66fbb2e87b14",
-    "glyph_sha256": "15a93d6758e9238b02c8104bc57bdfc04a00ced12b117ed7773d6b2b76d7224d",
-    "product_sha256": "2a0185be4253eef966f07b1a2d01f8fb94a9cd6fbc268553604fb53c7c1df5f4",
-    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:48:06.352Z",
+    "revision": "162da7af34c28a1032897291f3d006fad1bfe5b4b67d0171ae820b3de13e56fe",
+    "glyph_sha256": "3d67d7cd84525cd4198291a12b24424d15ae14ab075f0428fb56f3d9545c2d32",
+    "product_sha256": "306b67bf71f4d82f46bdc715017367773b595c7c83961d03b6d9ac387130861a",
+    "note": "12-03 重建后：两个 幺 的撇折都带折角（3、6），山 的 8竖折 折角完整，1竖 止于底横；旧错笔 6 已修"
   }
 }

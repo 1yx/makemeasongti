@@ -6,12 +6,13 @@
         "stroke": 1,
         "name": "竖",
         "verdict": "wrong",
-        "issue": "机器错笔（①原生切刀被后续步骤删除或改残／③横被斜笔切开或撇尾穿角）：竖 名形矛盾（竖却呈斜向）；直笔带折（93°）；删原生切刀1条@414,544；中线分段 竖↓216 横→121；起 356,85 止 506,327"
+        "issue": "竖槽位带进了罒 的顶横左段：中线从 748,116 先沿顶横向左到 385,125 再下行到 357,402"
       },
       {
         "stroke": 2,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横折槽位的顶横只剩右段（763→891），右竖正确"
       },
       {
         "stroke": 3,
@@ -59,11 +60,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T14:19:19.662Z",
-    "revision": "09ca9bfd8ce641f8192d554f20116a1ec2a91c53d2cb552e185a832c324d00c2",
-    "glyph_sha256": "3743c90c721f2077bec02c271c944db033e83bd4c14afdbc0d2e42e66884fd8a",
-    "product_sha256": "1665dfc446078d8b4ae41b149a098550449334f9b0cedd9a92e7b3d980b018fb",
-    "note": "人撤回 n：辶平捺起笔衬线在左下角，∧形是正确的起笔；各笔沿用原判"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:14:13.223Z",
+    "revision": "ab19a968f658a182ecdd324190dce7e53a77ca5b60848abc8d77d7ff5187eefe",
+    "glyph_sha256": "503b19be2778435765c778343c208118fc6550f3ebe96f3093f72b85e6342e70",
+    "product_sha256": "28c9d7c5ead1b602e89df8a7cc88349a714168d8792c79c1659120da0da7ffff",
+    "note": "12-03 重建后仍错：罒 的顶横被劈成 1/2；夕、辶 各笔正确（平捺 ∧ 形起笔正确）；与 read.mjs 错笔 1 一致"
   }
 }

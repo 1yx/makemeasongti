@@ -1,6 +1,15 @@
 {
+  "char": "碱",
+  "revision": "e3f517bf13c1d4e20f884d94d0374f4a5cc8f56ad5ddf95416c2b77c3db7623e",
+  "glyph_sha256": "347c5d8deb97317559526f14fe5ad731d8a66a4187c795045cab0f1e4bf73464",
+  "product_sha256": "8e58c304160857a12dfe83a619fbf7b94f45608cdbb2a5ee2b558505b82b9d17",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T12:27:38.677Z",
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -35,8 +44,7 @@
       {
         "stroke": 7,
         "name": "撇",
-        "verdict": "wrong",
-        "issue": "机器错笔（①原生切刀被后续步骤删除或改残／③横被斜笔切开或撇尾穿角）：撇 直笔带折（83°）；中线分段 横←287 竖↓634 撇↙119；起 727,243 止 324,967"
+        "verdict": "ok"
       },
       {
         "stroke": 8,
@@ -74,11 +82,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:37:53.175Z",
-    "revision": "b4a3e3c2be9a7ecb78f530aab443344991d1be25db33287b36fa401a881b2dd4",
-    "glyph_sha256": "96e961d54685485866c88c3961c5f09d012dbe27b385b9776438aec1290aea7e",
-    "product_sha256": "87d2d38ad5895e2933912793e102e65412a23234f3dc83fb1a4fb6dca71c395c",
-    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
+    "model": "glm-5.4",
+    "at": "2026-12-03T12:48:54.703Z",
+    "revision": "e3f517bf13c1d4e20f884d94d0374f4a5cc8f56ad5ddf95416c2b77c3db7623e",
+    "glyph_sha256": "347c5d8deb97317559526f14fe5ad731d8a66a4187c795045cab0f1e4bf73464",
+    "product_sha256": "8e58c304160857a12dfe83a619fbf7b94f45608cdbb2a5ee2b558505b82b9d17",
+    "note": "12-03 修桥草稿：厂 角部补刀、口 保留顶横＋右竖，machine_pass"
   }
 }

@@ -1,6 +1,6 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
@@ -40,14 +40,12 @@
       {
         "stroke": 8,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了田中竖下段"
+        "verdict": "ok"
       },
       {
         "stroke": 9,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖只剩上段"
+        "verdict": "ok"
       },
       {
         "stroke": 10,
@@ -85,10 +83,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T03:22:39.519Z",
-    "revision": "cc185b68cde69e982df29d34bd3c9e0521088684875cdaba05a350818777eeba",
-    "glyph_sha256": "2cc2cb2046f11268552de037b1d6e596f79029bcda9d0a1ed44bdfa02762080a",
-    "product_sha256": "09cc1e76fb7e6a33fac01b872770137b3e965672cba8f342dcea117f8c87a372"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:35:44.260Z",
+    "revision": "7b7cc7d22b410acca055f0a3cf34c41559ba59bb059c5110fc6d8e1524ede705",
+    "glyph_sha256": "48be3ed34f970df7af394d53274e0590de24dfc2035204a8a3df555cee0dd8e4",
+    "product_sha256": "1bf8d783f2c75b894fb473b2afb5b7c8a39801f6c28d4ff85fa56c44ca4854bd",
+    "note": "12-03 重建后：田 的 8横 × 9竖 交叉矩形补回，9竖 上下贯通；共 两竖与长横、底横交叉完整"
   }
 }

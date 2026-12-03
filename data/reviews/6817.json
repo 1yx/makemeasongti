@@ -15,8 +15,7 @@
       {
         "stroke": 3,
         "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折带进了框内的右竖；5=只剩框内中间的横段；7=横几乎为空（木的横被切给 9、10）；9=撇带进了木横的左段；10=捺带进了木横的右段"
+        "verdict": "ok"
       },
       {
         "stroke": 4,
@@ -36,7 +35,8 @@
       {
         "stroke": 7,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横槽位只剩 木 横的右段（中线从 546,637 起），左段分给了 9"
       },
       {
         "stroke": 8,
@@ -46,7 +46,8 @@
       {
         "stroke": 9,
         "name": "撇",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "撇槽位带进了横的左段：中线先沿横从 (415,662) 向左，再折向左下作撇"
       },
       {
         "stroke": 10,
@@ -54,10 +55,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T20:56:21.463Z",
-    "revision": "3389df66873aedcf8177c18b69858ec735eaa9eb63dae373b3c42086d91960f5",
-    "glyph_sha256": "412198f64e9a3d73adc13c0d00fef8f99cb7bbdb7f7b3186d67832877fc5254a",
-    "product_sha256": "cad7e4ee13b6b6cdf272bb3ca8ecea79f4d89db36f0789efaba89bbfcf8c3f6d"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:48:06.370Z",
+    "revision": "31769f43a8a33dde73dcc5aadfc128834f61145b86f3753a9984fb77bb30f232",
+    "glyph_sha256": "ca0e68552fd525953803419141f05482c9a95cc2c930fa313819ba42a389e3e0",
+    "product_sha256": "2a2de1f75f0b0e0df1c27cbd271ceb39e8bef19a8e3deea43c01b090cb2435f4",
+    "note": "12-03 重建后仍错：木 的横被 8竖 劈成两半；覀 六笔、8竖、10捺 正确"
   }
 }

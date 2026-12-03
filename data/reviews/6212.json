@@ -1,12 +1,11 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横槽位分到的是廾右竖的上半段（名形矛盾）；4=竖只剩下半段，上半段分给了 1；5=斜钩带进了戈的顶横"
+        "verdict": "ok"
       },
       {
         "stroke": 2,
@@ -39,10 +38,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T18:30:27.194Z",
-    "revision": "61aebfa15fb7c4565cb064aed39421f2fd03f981ec20574886a5d52a3799b928",
-    "glyph_sha256": "6d1ccbb889305c50a251001059f870fa68c7f896b93f6f3df05fa00aee744586",
-    "product_sha256": "96b1a80f338786590067ae8d3b1f706ca6fbcac6c5d22b9b01daa5a5aae6ab46"
+    "model": "glm-5.4",
+    "at": "2026-12-03T10:48:06.363Z",
+    "revision": "aa1e4f643f1449affdb087a96bc98b3a5f828a4c9e5bee2165eacb6d3979014b",
+    "glyph_sha256": "b0b43e970d5afb957863ea812e55cfc6d89181ad85a9b4ce70949c8321db70cd",
+    "product_sha256": "4f436573b13a98301f62b245d1b9ec795da49860a33d5332c22c87022b0b68fc",
+    "note": "12-03 重建后：1横 完整，廾 的 3撇、4竖 各自上下贯通，5斜钩 不带顶横；三处交叉补带"
   }
 }

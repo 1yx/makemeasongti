@@ -1,58 +1,11 @@
 {
   "char": "闰",
-  "revision": "2635ed4110b1c5bb53fd1d14f7c4bd5854c9cebb82a7a841ddec1c8b816fc1e7",
-  "glyph_sha256": "cc63be8ae2fcc33366d1da647152dc8956f46149ec7d1355e397942e29c028fd",
+  "revision": "cc80674878a01493bf6658affa61f39618164b44e6e47fad9869d66eaed7235f",
+  "glyph_sha256": "ce712ad714ee969608935337cb0e3ba38b1e43190407f403fbb84d60ff6cfa6c",
+  "product_sha256": "cf3a789cc2f50209ec7b8c8ff9ce2a75b891b2f28f0b9b8bb0e243162cdd8bbf",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T17:55:48.623Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖只剩上半段（537,336→537,504，止于中横上方），下半段并进了 7横 的区域"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横 7 的区域带进了竖的下半段（粉色区从 y≈545 竖到底横，x≈495–585）"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:45:55.889Z",
-    "revision": "fd8213dd05ce2d095cccefc0d74ecabd07cd4da4b4086df50e91a13c401dde43",
-    "glyph_sha256": "139fdab575cd4ba1f68586248639f6fb08ea096987accc436e9f35cf907e4477",
-    "product_sha256": "e8364eca0fc7a75ef675b875ee16a420907169dc91f79bcf4a71b3466bf5aeff",
-    "note": "人工 n 后复核改判"
-  }
+  "updated_at": "2026-12-03T10:12:51.178Z"
 }

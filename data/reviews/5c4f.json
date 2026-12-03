@@ -1,58 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩横，右竖被分给了 2；2=横带进了尸的右竖，成 ⊐ 形"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T20:27:20.211Z",
-    "revision": "e306b53e6bf9479919e719cedd0bea386625e929f0290372c34e048f7f7ad374",
-    "glyph_sha256": "7c0e24ce1c5df7fc54735b30fbd9a4d7aa54716e638ae37861925c7326e3d2ef",
-    "product_sha256": "eced1d8d924b24f84288183154b35c2f8720c54c9408b20d98106216966abf96"
-  }
+  "char": "屏",
+  "revision": "c802617fb2997ce497023afc279bf0ddc789ff211229dfc3d6d07a721aaccf13",
+  "glyph_sha256": "eaae9d2880ea2f037205e053a7d7bac85a0c2ea77b225d41dd02b4a3b08e8a37",
+  "product_sha256": "04fb761b46f6648afe09ea95249316dfc667fd8fc7cce52c40c18964841d8010",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T09:32:36.024Z"
 }

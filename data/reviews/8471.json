@@ -1,18 +1,16 @@
 {
   "ai_prescreen": {
-    "verdict": "fail",
+    "verdict": "pass",
     "per_stroke": [
       {
         "stroke": 1,
         "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了艹左竖(区域带岔)"
+        "verdict": "ok"
       },
       {
         "stroke": 2,
         "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖只剩底部小段"
+        "verdict": "ok"
       },
       {
         "stroke": 3,
@@ -65,10 +63,11 @@
         "verdict": "ok"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:26:13.711Z",
-    "revision": "8a4f16e4998b6dd4168066a34a815a1c8fd77eec0940dc654dd1675ced7aac8c",
-    "glyph_sha256": "96426f3b0adbc9787fdc46127c35193862450691d20c46195dfb9206dd12bbae",
-    "product_sha256": "af003cc858be046ce44de13d82ea3de24e6725409655104ac965e2ea0ba6ea20"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:14:13.206Z",
+    "revision": "93435835a7daf788fd105c02fdb7fed2618192ace49453f082d3582dd33383da",
+    "glyph_sha256": "4292e1907aa6a68987d7b810990bcc0d47615d63ad3da3bc4079ca47f94fb3d4",
+    "product_sha256": "3ba18ee740a0bede88f80d6e3e73018742ed23ff6185b0cdb9a2f5163422114b",
+    "note": "12-03 重建后：艹 三笔各归各位，匆 的 5横折钩 折角与钩完整，6撇、7撇 各自成笔并穿过平点，心的竖弯钩、三点正确"
   }
 }

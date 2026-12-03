@@ -35,7 +35,8 @@
       {
         "stroke": 7,
         "name": "横折",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横折槽位带进了底横的右段：中线沿顶横向右、下行到 887,465 后反向向左到 725,456"
       },
       {
         "stroke": 8,
@@ -45,7 +46,8 @@
       {
         "stroke": 9,
         "name": "横",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "横槽位带进了捺的上段：中线沿底横向右到 698,476 后折向右下落到 768,690"
       },
       {
         "stroke": 10,
@@ -60,19 +62,20 @@
       {
         "stroke": 12,
         "name": "平撇",
-        "verdict": "wrong",
-        "issue": "平撇画成了竖钩顶部的衬线小段,13=捺带进了右侧的撇(两笔并一笔)"
+        "verdict": "ok"
       },
       {
         "stroke": 13,
         "name": "捺",
-        "verdict": "ok"
+        "verdict": "wrong",
+        "issue": "捺槽位缺上段：从平撇交点 (793,677) 才起笔，竖钩顶到交点那段在 9 里"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T01:17:57.907Z",
-    "revision": "6e6fd322faea2b181511288d6484eb24d6a55fc20c19bfccdf5c51a826b433ad",
-    "glyph_sha256": "f315d3d30e8c7c24744255f09eefaee5a4a9c118b796c38984f1365e69c66a4f",
-    "product_sha256": "67df630a0328476fad2441e1a8965e2b9be1b790675d6c3691b687d9df3f83cf"
+    "model": "glm-5.4",
+    "at": "2026-12-03T11:01:28.671Z",
+    "revision": "f2b33a5b0e4d4173eab74f63c0311c2469f9e4613cc3961b21fab769a0b4b2c3",
+    "glyph_sha256": "26a84f6a48b9931aae6305a8ee789fcba0f801b995c1948f9120bf8644318abb",
+    "product_sha256": "7e20f8273be3b70bbd3322e5176546d6c605f6a194e257fdd589b48d2faf82d6",
+    "note": "12-03 重建后仍错：白 的底横与 氵 的捺并笔、横折尾部反向；月、竖钩、横撇、平撇正确"
   }
 }

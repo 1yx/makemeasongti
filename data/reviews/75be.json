@@ -1,63 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横槽位分到的是矢的首横；3=撇带进了疒的横，成 Γ 形；7=横槽位分到的是矢第二横的右半；8=横槽位分到的是矢第二横的左半"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T21:28:31.934Z",
-    "revision": "bf574cf3a31037a817eef7244da78a754aea2f3c8b020ad9e32d733aaecb00b8",
-    "glyph_sha256": "1c468de4fbc357c960ffcdd213c5e2b02e9d0931fd80aac656c5255e7d5f8d12",
-    "product_sha256": "14dffff02dd595918cbae14560bce1c93f70c8d6ccc56c5b7143708ec46b6e8f"
-  }
+  "char": "疾",
+  "revision": "719e271afb721cfa2ff43f4edb69aaae3b9707f0c3e08380e43dad035476412b",
+  "glyph_sha256": "062611180a1cfb1c74d4b5f7d7cb36929a035933443b03b559625e2c614c9216",
+  "product_sha256": "c63ad9585ea12c579f16588f09696009fe1dfca2f2b918429747739e33d304c3",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T09:51:45.221Z"
 }

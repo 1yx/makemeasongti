@@ -1,78 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了幺字首撇段,4=撇折只剩折段(撇被分给3)"
-      },
-      {
-        "stroke": 4,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T01:30:04.070Z",
-    "revision": "8368db3e54cf2a1e10a1ab807057df1e0ea9798e78aaad4a8f3c9b18c309f2a7",
-    "glyph_sha256": "fa61e683013a7645a7fb0155611022dd39af255af413728ef23ffc9c1d82f9aa",
-    "product_sha256": "b8993414e3c5415abb4314cc1a3ed94a0bb53336df0052ab125cb2c444934e9c"
-  }
+  "char": "慈",
+  "revision": "72c2697103689b6052b5f86daa381fe103d4f35c431eb8dcdd8a372dd8ae0e98",
+  "glyph_sha256": "7cf567d7476e2754f398b8d4b3f3519c24b4a77f75c45990d5a29eec1a36b25d",
+  "product_sha256": "42fc8ed261a29481856ee681947b395b12de7ae736b4044692217a19d3a5e616",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-03T09:39:15.253Z"
 }
