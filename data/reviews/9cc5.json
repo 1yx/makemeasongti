@@ -1,0 +1,100 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 581,516→668,528 只取到禾的横右端分离出的小块（px 600–690,355–400），横的左段并进了第 11 笔区域"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 568,743→520,-71 所在青色区域为禾的竖＋横左段连成一面（px 425–600,375–405）"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:30:18.898Z",
+    "revision": "62c165fc124f042b4a5d564aa78105b7d562d5ab25d0421ccce45e2067b6d3fb",
+    "glyph_sha256": "938de7747627d4b54bdb738ef4436ed241b688ed9ba3ac4866f310d2a09e33b2",
+    "product_sha256": "91aacceed3c588237995a5826fc3487afb6d864ee1ab0b47e5fbeeed272aee73",
+    "note": "AI 预审 12-03：鱼八笔、禾的撇捺与火四笔正确；禾的横被竖切开、左段并入竖区（与机器 错笔 11 一致并补 10）"
+  }
+}

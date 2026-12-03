@@ -1,0 +1,86 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 641,413→665,480 只是横左端一个小三角（24×67），没有横段"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 697,144→435,-63 只取到橙色下半段（px 745,765→450,1010），上半段（px 820,440→760,740）并进了第 14 笔区域"
+      },
+      {
+        "stroke": 14,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 703,148→975,-16 所在紫色区域为撇上段＋捺连成的 V 形，与第 13 笔共用一面"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:30:18.889Z",
+    "revision": "dd21ec08e8b0f08c13c70eaa04ded6f43926d8da4b93040e40794b6f8e166fb3",
+    "glyph_sha256": "580b466bf91f8516f97b823b67c377e5e01838bc4c211157b0cd1321b083f11a",
+    "product_sha256": "1dc6d45953008608d7ce3aaea147c012f8317767f53d3679a73ccaa8895b5001",
+    "note": "AI 预审 12-03：艹、佥六笔、攵的第一撇正确；攵的横只剩小三角、撇被拆成两段并与捺连面（与机器 错笔 12 一致并补 13、14）"
+  }
+}

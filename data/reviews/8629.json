@@ -1,0 +1,118 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩 中线 235,560→413,336 只有右侧竖段（px 455,335→425,585），横段并进了第 6 笔区域，钩缺失"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 731,683→556,508 所在青色区域为撇＋捺连成的 V 形（px 575,410→680,235→990,565），与第 14 笔共用一面"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 664,594→775,443 对应区域为横＋右竖连成一面（px 690–880,295–460），中线只剩一个小三角"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 647,570→966,354 与第 11 笔共用 V 形区域"
+      },
+      {
+        "stroke": 15,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折 中线 496,301→530,254 只剩 34×47 的小段；区域（px 190–570,600–715）整块没有中线"
+      },
+      {
+        "stroke": 16,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 19,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 20,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:30:18.894Z",
+    "revision": "eb314ec569096e613f87e1a85a7b016f56fc74efe59143eebde47a024bad18c2",
+    "glyph_sha256": "a593445c35328191be4f9ebc35b7b3a5ead023fd7332f2ac441fa588f6534ccd",
+    "product_sha256": "368fd90d7f81dada863e6725df5ee9686823163fd9bf53f69232d5eece2572c3",
+    "note": "AI 预审 12-03：每七笔与糸底四笔正确；横折钩被拆、撇捺连面、撇折只剩小段（与机器 错笔 12 一致并补 7/11/14/15）"
+  }
+}

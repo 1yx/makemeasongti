@@ -1,0 +1,97 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 827,535→871,572 只取到横右端分离出的小三角块（px 835–955,335–410），碎片"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "竖 中线 933,515→975,220 名形矛盾（横却呈竖向）"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 869,430→828,395 是紫色横条右端的短斜块（px 840–895,340–385），碎片"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 508,380→934,373 落在第 11 横（紫色，px 520–955,525–555）上，隹的底部横（px 455–960,680–700）没有中线"
+      },
+      {
+        "stroke": 13,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:19:45.681Z",
+    "revision": "7f7c88a0bfb89c8800eb60a89b3d68866fff9377ed217ab8cb340050cf2ee21d",
+    "glyph_sha256": "66112e628f8e0e9d07a9100a30293d35cfce976dd7676274dc6f03d15966a798",
+    "product_sha256": "5548fc50c002a82dcad85c8e0a22a8005db23c4dfe50e5fda82abc634340182a",
+    "note": "AI 预审 12-03：火、隹的撇竖点与首横、灬四点正确；隹的后三横与竖对应错位（与机器 错笔 9、10 一致并补 11、12）"
+  }
+}

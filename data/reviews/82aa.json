@@ -1,0 +1,50 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇 中线 851,569→204,-74 所在紫色区域为撇＋竖提的竖段＋顶部横连成一面（px 210–865,280–990），直笔带折，参考 0/24"
+      },
+      {
+        "stroke": 5,
+        "name": "竖提",
+        "verdict": "wrong",
+        "issue": "竖提 中线 580,75→232,-53 近乎横向（dx 348 / dy 128），斜穿紫色区域，不在竖提的竖段上"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "斜钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:30:18.907Z",
+    "revision": "94380e7938193ff78da45fb31ee06afb295d879013016f53269ad4270d11cab5",
+    "glyph_sha256": "00603d7486bad70fd0d4c1b61b45d6224c6af9831a4f47ba8fd5352cb5190f71",
+    "product_sha256": "91f757b8e5e824f8a1f068a26fd6b58425adfe7dd008c6f090ccb315015e9b0d",
+    "note": "AI 预审 12-03：氏的撇与竖提连面、名形错位（与机器 错笔 4 一致并补 5）；横与斜钩正确"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 520,585→518,369 只有竖段，折笔无转折；横段（px 340–620,265–320）被划进第 8 笔区域"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 595,603→226,-29 区域为尸的横（px 340–620,265–320）＋长撇连成一面，直笔带折 83°"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:19:45.682Z",
+    "revision": "8b53f19ba535954bb8e409b40386cbb14695a8ef4ad23131211b39a009cdccf9",
+    "glyph_sha256": "e7317903531e80247c93e2c2013df27b7f22715cfb8436d7bf720fe01b9f1af7",
+    "product_sha256": "7a9291d682078d56f6a4ee8d326a2c060a44ff9439b8ea7b6ecc4708f2fddb86",
+    "note": "AI 预审 12-03：疒、口、辛全部正确；尸的横折与撇区面错位（与机器 错笔 6、8 一致）"
+  }
+}

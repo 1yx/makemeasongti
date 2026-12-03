@@ -7,5 +7,66 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:39:39.584Z"
+  "updated_at": "2026-12-03T03:39:39.584Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:30:18.909Z",
+    "revision": "fbe45a57186c104bb8975b4676f9a81ad22e20f3eb89ec0a6415c5ff5602fc9a",
+    "glyph_sha256": "5a3f59924790fb612eed97a99f9b7c8f8ca66fef054d3506681ffb079e681a3a",
+    "product_sha256": "d0a1bf022f29c7bddb4f91fe55a5495f8ec77eb4d7c6dc30b9ffe03cd6597a59",
+    "note": "AI 预审 12-03：艹＋宀＋元 10 笔逐笔看过，横钩与竖弯钩起止正确"
+  }
 }

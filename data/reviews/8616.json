@@ -1,0 +1,114 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 774,543→754,475 对应区域是一条近竖向短线（px 795,340→770,445）穿过第 11 横，撇近乎竖向，名形不符"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 19,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 20,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:30:18.893Z",
+    "revision": "57c3e25f7dadf90396000464e5382accfeb69b27d89b8d72a91da90d0657eb0a",
+    "glyph_sha256": "9332ff905fd4875a14913bf666d59d500f2b463c2eab10fecb99b967b60efae0",
+    "product_sha256": "3471879a33d1382602cffe61e55ed5362bdb2db3148cc06a1092faea507939c3",
+    "note": "AI 预审 12-03：机器 错笔 11 未见实际问题（横被第 13 笔竖线穿过是字体本身）；第 13 笔名形不符"
+  }
+}

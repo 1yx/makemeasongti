@@ -7,5 +7,46 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:36:42.993Z"
+  "updated_at": "2026-12-03T03:36:42.993Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:30:18.898Z",
+    "revision": "c2306f4623bf145c85d1e16615adfa302767815e46835f4bb29b6c141d1321dc",
+    "glyph_sha256": "5bbd2f2461802c9f4c330b06c44ee3359f06a3dc5251536bc55ab2aa06be5f5a",
+    "product_sha256": "5b42396beeae59226736ceb314b3ac59c5e780725dead67bc167e5cd0e3313b5",
+    "note": "AI 预审 12-03：口＋丫 6 笔逐笔看过，均正确"
+  }
 }

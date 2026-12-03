@@ -1,0 +1,76 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点 中线 501,536→636,528 区域是横条（px 515–685,365–400），被青色撇穿过，不像点"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 973,618→875,598 是捺头上方分离出的小横块（px 885–985,260–335），碎片"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 835,843→565,-66 落在火的长竖撇上（px 850,70→820,490→580,985），真正的捺没有中线，名形不符"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:19:45.678Z",
+    "revision": "e00876828017c37ac992884370e9621ed1d38870f64ffbee1a0a583410bde935",
+    "glyph_sha256": "7184e840a899f88f4cbca5fff79ad40dec6ba6cc2e304e305bc61d2fdf6e2178",
+    "product_sha256": "7aa66c80805cb5d4fc99a2c46c3e4bc765ad217655d9dcba2ddbcb87f32d06ae",
+    "note": "AI 预审 12-03：氵与禾四笔正确；火的点/捺头/捺对应错（与机器 错笔 9 一致并补 10、12）"
+  }
+}

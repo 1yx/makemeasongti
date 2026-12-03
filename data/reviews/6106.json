@@ -1,0 +1,81 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇 中线 352,649→197,216 区域为彳的第二撇（px 60–210,225–495）与竖（px 210–275,265–705）连成一面，多笔连成一面"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 253,550→279,540 只剩 26 单位碎片，竖段没有中线"
+      },
+      {
+        "stroke": 4,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "提",
+        "verdict": "wrong",
+        "issue": "提 中线 443,268→617,733 区域是折线（斜段 px 630,180→455,480 ＋竖段 →460,650），中线为一条直线，下半竖段没有中线"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:19:45.673Z",
+    "revision": "7dfa038b9c685bc0d83775c0331023dac2578bf52b1ce0806b6599e8ea62250a",
+    "glyph_sha256": "f31dd10f042fef75d3e296726c0c54b7114a3d425ccddcb6b494ce416a580d9a",
+    "product_sha256": "1d4c3fd241eda1758ea3dcec084bb759f7c8f82fda962ac5e6a5a312d428004f",
+    "note": "AI 预审 12-03：彳的撇竖连成一面、竖只剩碎片（与机器 错笔 3 一致并补 2），氵第三笔中线切角；心四笔正确"
+  }
+}

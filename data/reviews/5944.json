@@ -1,0 +1,56 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 280,471→748,94 区域为捺（px 620–1005,245–540）与电的右竖（px 760–830,430–820）连成一面，直笔带折"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 550,299→735,299 对应区域是橙色竖弯钩（竖＋底弯＋右上钩，px 495–975,335–990），名形不符，折笔无转折"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖弯钩",
+        "verdict": "wrong",
+        "issue": "竖弯钩 中线 570,574→919,121 落在绿色捺＋右竖的合并区里，真正的竖弯钩（橙色）被第 5 笔占用"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:19:45.669Z",
+    "revision": "7853c57fb9766bc743b7030da892a62ad68f1f22cca29f95b0726668da486122",
+    "glyph_sha256": "e10edea11c0b78932baf426189dbf987c3f8a6f5e460d504b281fac72e3c84bb",
+    "product_sha256": "186a531eb68ce0940a543ae61882edb6f79a0a4a4bdcb4d86e5ee389203ab0c4",
+    "note": "AI 预审 12-03：大 三笔与电的竖、两横正确；3/5/8 三笔对应错乱（捺区并入右竖、竖弯钩区被横折占用），与机器 错笔 3、5 一致并补 8"
+  }
+}

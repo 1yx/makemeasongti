@@ -1,0 +1,92 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 286,690→419,683 只盖木横的右半（px 300–435），左半（75–300）并进了第 2 笔区域"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 310,842→225,293 所在蓝色区域为竖＋横左半连成一面"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 804,675→972,683 只盖木横的右半（px 815–990），左半（640–840）并进了第 10 笔区域"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 827,844→740,300 所在灰色区域为竖＋横左半连成一面"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:30:18.903Z",
+    "revision": "66a8d46e42cea239b3faad3eaed6f51aaba375348afad899d72981981536f45f",
+    "glyph_sha256": "93fc1742fc5eced7ba1524fce391f5116bf293c138390bcd67f4da7578977982",
+    "product_sha256": "1a0555eb87743e93ca036bbf4815dc6472d12736768bad2d12eb44915e5ff106",
+    "note": "AI 预审 12-03：两个木的横都被竖切成两半、左半并入竖区（与机器 错笔 2、10 一致并补 1、9）；两个大与其余笔画正确"
+  }
+}

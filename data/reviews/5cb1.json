@@ -7,5 +7,56 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:24:11.895Z"
+  "updated_at": "2026-12-03T03:24:11.895Z",
+  "ai_prescreen": {
+    "verdict": "pass",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "斜钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:19:45.672Z",
+    "revision": "3cb0287bc34f6bcf0c6fef3bd7f80fd9e0f3e82bc9dcb36d4f7eb9b8cca14e49",
+    "glyph_sha256": "345fe215a2f931617c32c57402c8cba2996d1ad944720fc7f2b8945b89e3d3e6",
+    "product_sha256": "0aaa6242b748d5a93046f0dc431534d755324bcba906082984f8d928c2d1769f",
+    "note": "AI 预审 12-03：代＋山 8 笔逐笔看过，斜钩钩向、竖折拐点、山的三笔起止均正确"
+  }
 }

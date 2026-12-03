@@ -1,0 +1,99 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇 中线 569,740→967,640 只盖横段，撇段（橙色三角 px 700–870,110–270）没有中线，区域带岔"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 480,423→964,415 区域带岔：横（px 490–985,485–515）与左侧一截弯钩笔画（px 660–760,405–485）连成一面"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点 中线 522,332→904,322 是 380 单位的横条，名形不符"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 844,136→924,142 只取到口右上角分离出的小块（px 870–940,775–800）"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 580,-1→828,-1 只有横段，右侧竖段没有中线"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 840,-69→842,120 名形矛盾（横却呈竖向），与第 15 笔名形互换"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:30:18.902Z",
+    "revision": "85f54ee281dab2ab8a1f64466c58f4f2d9e0b9c76a82234d6dbe46befff56af5",
+    "glyph_sha256": "76d5c786042bb219ce15a4d561100736cf45d1ee90e79e1d9206e8a89661c9bb",
+    "product_sha256": "a6214da787a19a610724d5e64e3c324a26bd8ae45c955717395cef143ed1c15f",
+    "note": "AI 预审 12-03：忄与詹的撇、竖、八、两横正确；横撇缺撇段、横带岔、点变横条、口三笔错位（与机器 错笔 5、6、10、15、16 一致并补 12）"
+  }
+}

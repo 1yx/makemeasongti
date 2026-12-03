@@ -1,0 +1,95 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 379,640→956,772 区域为者的横（px 395–650,270–295）与右上翘的撇段连成一面，中线成斜线"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 960,631→721,617 对应区域是右侧短横条（px 735–985,265–290），名形矛盾，参考 0/24 在区内"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 494,572→495,301 区域（px 490–560,340–990）是日的左竖与木的竖连成一整条，与第 13 笔共用一面"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 368,477→483,532 实为者的撇的尾巴（px 380–510,380–450 斜向），名形不符"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 574,281→481,-71 与第 8 笔共用同一条竖区（日左竖＋木竖连面）"
+      },
+      {
+        "stroke": 14,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 57,203→46,-41 区域为木的横（px 70–490,715–745）与撇连成一面，中线近竖向"
+      },
+      {
+        "stroke": 15,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 965,191→977,18 区域为右侧横（px 575–985,720–750）与捺连成一面，中线近竖向"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:19:45.677Z",
+    "revision": "013c35c9d40885ce175c0c4c68e8c826f9d9cad4efe837e782116436027b0b17",
+    "glyph_sha256": "cf0811bb6c1dc711e11debb6c4dd6590a7df10fd864a5d3bbb66dba4bd1d0811",
+    "product_sha256": "6b6809b2579b08552f7fd8ecb90c94da975f3442fb0834a95f2d8a5063264db3",
+    "note": "AI 预审 12-03：犭与日的横折、两横正确；者的横/撇、日左竖与木竖、木的横撇捺多处连面（与机器 错笔 7、14、15 一致并补 6/8/10/13）"
+  }
+}

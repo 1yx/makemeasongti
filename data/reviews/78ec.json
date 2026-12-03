@@ -1,0 +1,95 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇 中线 553,592→485,343 落在青色捺区（px 570,325→750,500→995,520）上"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 604,567→975,396 落在灰色横撇区（横 px 620–945,310–345 ＋ 撇 →500,575）上，与第 10 笔互换"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:19:45.684Z",
+    "revision": "efc480e8a543d618435324102280e5449bdb1630ad9b1d524d0eeecb2d631bfb",
+    "glyph_sha256": "4c3d51dd63734dea495089b245f810092df71c7e78e3a347bf23180c3982343b",
+    "product_sha256": "1c53dc29ccb8ab096fc204a3fa75c16b4e0ba9c35a811c12c1f9c6ca3ddaefd9",
+    "note": "AI 预审 12-03：声、殳的撇与横折弯钩、石均正确；又的横撇/捺两笔对应互换（10、11）"
+  }
+}

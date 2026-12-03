@@ -1,0 +1,105 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 973,732→36,-65 从横的右端斜到左下角，直笔带折；区域含横的左端（px 140–205,140–210）"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 326,304→323,-69 区域为亻的撇（px 215–365,295–470）＋竖（330–395,480–990）连成一面"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 658,708→705,644 名形矛盾（竖却呈斜向），参考 0/24；区域是 px 320–375,210–610 的竖"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 389,169→785,169 名形矛盾（竖却呈横向），参考 0/24"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 798,251→652,-2 名形矛盾（横却呈斜向），直笔带折 84°"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 389,89→785,89 名形矛盾（竖却呈横向）"
+      },
+      {
+        "stroke": 15,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩 中线 431,675→309,319 是一小段斜线（px 320,395→410,325），不在月的顶横＋右竖＋钩上"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:19:45.688Z",
+    "revision": "2dca39d55dd1d1d1a65ba8402d342a2c7b981b75341e0ea946802038f4d93b39",
+    "glyph_sha256": "8e6af0aee521ae8d388c90392b463b37a960b2a65553f031a023ead22ef66ed0",
+    "product_sha256": "1152c8a94708c98728b161f8f8e85a673d4cd9cb086a82e8963a204d3959ed4a",
+    "note": "AI 预审 12-03：机器 shoulder_insufficient；广的撇、亻的撇竖连面、隹右竖与月三笔对应全错，与机器 错笔 3、5、12、13、14 一致并补 4、15"
+  }
+}

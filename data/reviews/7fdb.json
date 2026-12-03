@@ -1,0 +1,82 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 415,325→503,217 名形矛盾（竖却呈斜向），对应区域是左侧绿色点（px 430–545,585–700）"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 813,752→576,729 名形矛盾（撇却呈横向），对应区域是紫色顶横（px 590–835,155–185）"
+      },
+      {
+        "stroke": 5,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇 中线 928,736→379,453 只有撇段（橙色 px 390,465→950,180），没有横段"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 386,571→983,516 区域为第二撇（px 575,55→400,345）＋捺连成一面，名形矛盾，直笔带折"
+      },
+      {
+        "stroke": 7,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩 中线 676,386→395,403 只有横段（粉色 px 410–690,510–545），竖钩段被切成灰色第 9 笔"
+      },
+      {
+        "stroke": 8,
+        "name": "平点",
+        "verdict": "unsure",
+        "issue": "平点 中线 865,186→714,32 对应橙色斜下笔画（px 890,725→730,885），是否为平点拿不准"
+      },
+      {
+        "stroke": 9,
+        "name": "提",
+        "verdict": "wrong",
+        "issue": "提 中线 410,15→464,-4 只剩 54 单位碎片，名形不符"
+      },
+      {
+        "stroke": 10,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩 中线 691,403→969,385 只有横段（灰色 px 705–990,510–540），竖钩段被切成第 12 笔"
+      },
+      {
+        "stroke": 11,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "提",
+        "verdict": "wrong",
+        "issue": "提 中线 757,5→877,368 区域是右竖＋底钩（px 770–945,545–990），名形不符"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:19:45.687Z",
+    "revision": "f7b0ba5d13ee6781e920b8d36e51952abd2a4aba1c5724bdeb2e6dd2a0f6c453",
+    "glyph_sha256": "90642d5dd2caf7fc28a7683398980b87ffdb296561ff24185bc4866e2a1261c1",
+    "product_sha256": "f1c895a1fdd35acfb20dc10da185d2172efb6d2ffcf61eb97e1887f364d0e5ac",
+    "note": "AI 预审 12-03：机器 shoulder_insufficient；两个竖折钩被拆成横＋竖钩两段、撇捺连面、点被命名成竖，与机器 错笔清单一致"
+  }
+}

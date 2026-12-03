@@ -7,5 +7,68 @@
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:28:50.174Z"
+  "updated_at": "2026-12-03T03:28:50.174Z",
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 319,419→317,15 只有右竖段，折笔无转折；口的顶横被划进第 6 笔区域"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 725,835→125,352 区域为人的撇（px 745,85→195,490）＋口的顶横（195–395,465–500）连成一面"
+      },
+      {
+        "stroke": 7,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:19:45.683Z",
+    "revision": "d2d877f64019bec06c4ae712918965f0239bba0aafca65aaa6026678b9f7da34",
+    "glyph_sha256": "7390b1dc74fd81b428542eec34a970c0b1b9ba31e92b57324c7e648f7f415cf8",
+    "product_sha256": "24176ab903e3f255648332fed08083ce4ad337efab632c2bea54174a5e2ae091",
+    "note": "AI 预审 12-03：机器 machine_pass 但口的顶横并进了人的撇区，第 4 笔只剩竖段（机器 错笔 4 + AI 补 6）；其余 8 笔正确"
+  }
 }

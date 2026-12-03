@@ -1,0 +1,134 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 481,620→896,625 只有顶横，折笔无转折；区域（px 490–920,280–525）含目字的右竖与底横三面"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 481,418→828,609 直笔带折（87°），从左侧中段斜到右上角，不是横"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 275,170→971,347 区域为长横（px 310–990,550–585）与下方撇（→290,745）连成一面，中线成斜线"
+      },
+      {
+        "stroke": 16,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折 中线 483,188→645,233 只取到黄色扁块（px 490–665,680–725），折笔无转折，撇段被划进第 15 笔"
+      },
+      {
+        "stroke": 19,
+        "name": "撇折",
+        "verdict": "wrong",
+        "issue": "撇折 中线 783,240→428,77 只有撇段（px 800,680→445,835），折段被单独切成第 20 笔"
+      },
+      {
+        "stroke": 20,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点 中线 732,188→453,88 实为第二撇折的折段横条（px 430–920,770–830），名形不符"
+      },
+      {
+        "stroke": 21,
+        "name": "竖钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 22,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 23,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:19:45.674Z",
+    "revision": "111247771513b4a4ddd0a70da0a7b96891033e8678f14f7db2fff3d1945366ab",
+    "glyph_sha256": "44f0b3490477d05eac14c4f65dc9f3b5f17f4067a577ab1e64fbb2b21536cd33",
+    "product_sha256": "be80a4dbadf0e95c04d18b39270c332bcf2df6a98130a6b9f9f1eece8285ca7b",
+    "note": "AI 预审 12-03：扌与两个部件正确；目字 11/14 区面与中线错位，15 横与撇连面，18/19/20 两个撇折被拆错，与机器 错笔清单一致并补 15"
+  }
+}

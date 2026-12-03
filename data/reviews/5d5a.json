@@ -1,0 +1,81 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 474,460→218,447 名形矛盾（竖却呈横向），落在红色横条 px 230–495,445–470 上"
+      },
+      {
+        "stroke": 2,
+        "name": "竖折",
+        "verdict": "wrong",
+        "issue": "竖折 中线 916,811→235,804 所在蓝色区域是整座山（左竖＋底＋中竖＋右竖），三笔连成一面"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 901,498→970,437 名形矛盾（竖却呈斜向），对应区域是三角形点（px 875–990,415–495）"
+      },
+      {
+        "stroke": 4,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 280,-46→489,102 对应区域是撇（px 505,815→295,965），名形不符"
+      },
+      {
+        "stroke": 8,
+        "name": "竖提",
+        "verdict": "unsure",
+        "issue": "竖提 中线 244,315→250,-76 只有竖段，区域内提段看不出来"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇 中线 931,421→828,272 只盖撇段，横段（px 620–875,465–495）没有中线，折笔无转折"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 310,207→482,199 名形矛盾（撇却呈横向），落在青色横条 px 320–500,700–730 上"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 972,-19→404,-64 所在紫色区域为人的撇与捺连成一面，中线近乎横向"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:30:18.900Z",
+    "revision": "935ed32da138f331b74066b76ad6c31fab88b5ca58e3eb323c41b07934577b8d",
+    "glyph_sha256": "1958ca570ad0031b2bb4013a34e22ad63a2ecbf4eefc214ec0032e38cbab898e",
+    "product_sha256": "a36e18ead04a215578ddc3dce24edc69e5bdd8ed1637fe5abeb364fab4b54fa7",
+    "note": "AI 预审 12-03：山被连成一面、点的位置被命名成竖、人连面、横撇缺横段（与机器 错笔 1、2、3、11、12 一致并补 7/10），第 8 笔存疑"
+  }
+}

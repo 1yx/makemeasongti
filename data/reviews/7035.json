@@ -1,0 +1,119 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 460,489→665,409 斜穿紫色横条，折笔尾部反向，没有落到日的顶横＋右竖上"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 460,409→591,409 只盖住横条左半（px 470–640），右半（680–820）被划进第 13 笔区域"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 605,476→605,323 区域（橙色）为竖＋横条右半，区域带岔"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 347,205→557,267 区域是横＋右竖的 L 形（px 360–580,640–735），中线成斜线，横画倾斜 12.67"
+      },
+      {
+        "stroke": 16,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 546,188→696,188 名形矛盾（竖却呈横向），对应区域是 px 560–750,705–735 的横条"
+      },
+      {
+        "stroke": 18,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 290,97→909,195 区域为底横＋右竖＋右横连成一面（px 305–995,635–845），区域带岔"
+      },
+      {
+        "stroke": 19,
+        "name": "撇",
+        "verdict": "unsure"
+      },
+      {
+        "stroke": 20,
+        "name": "捺",
+        "verdict": "unsure"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:19:45.680Z",
+    "revision": "7cc29b7d6185d07b232f9dc39e3349a607a2fe1b737d90edb89a0813d4a942f6",
+    "glyph_sha256": "f0b5bf4c4a7edbe02c611b6364fe72560e4f58ee5051c546cfd747dd1466e5e1",
+    "product_sha256": "eaab4b67eb8012f0dd3eab4e3136b9cb5f72b6f6c5128a4ed129b07ea61768a1",
+    "note": "AI 预审 12-03：氵、𠦝上部与撇捺正确；日字三笔区面错位，底部竖折结构 15/17/18 连面与名形互换（与机器 错笔 17、18 一致并补 11/12/13/15）"
+  }
+}

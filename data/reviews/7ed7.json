@@ -1,0 +1,60 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇 中线 554,471→538,459 只剩 16 单位碎片；彻的第二撇（px 330–510,290–660）被并进第 6 笔区域"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 559,593→474,-72 区域为彳的竖＋左撇臂连成一面，与第 5 笔共用"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:19:45.686Z",
+    "revision": "e670aa815afbbafdacc546d4207ede727e87876a9e11a244a1530972dc0625da",
+    "glyph_sha256": "3e7e81cf41b644a15d9f7a8b22e4cb26632014c4774ee3b7aaa0d851855beddd",
+    "product_sha256": "500ba916ff2b6888e8abd95537338bd6d08a16cd1e3102cd8ca62129990f7eae",
+    "note": "AI 预审 12-03：纟三笔、行右半三笔正确；彳的撇竖连面、第 5 笔只剩碎片（与机器 suspect 5 一致并补 6）"
+  }
+}

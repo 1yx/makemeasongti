@@ -1,0 +1,75 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "提",
+        "verdict": "unsure",
+        "issue": "提 中线 151,-57→349,547 区域为竖提形（带肩竖段＋斜上段），中线直线切角；与湍/漫 氵第三笔同类"
+      },
+      {
+        "stroke": 7,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖提",
+        "verdict": "wrong",
+        "issue": "竖提 中线 914,421→516,-78 只取到灰色竖区顶部的一小段（px 630–690,525–545），整条竖（530–600,490–990）与提段没有中线"
+      },
+      {
+        "stroke": 11,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:19:45.691Z",
+    "revision": "cde447b12eeb81dc384c24f99f20450cc7b225fa482b2a3bbcc240ae4f7e6d0a",
+    "glyph_sha256": "888bca2fd5fb78ae3e27503d2f6e8222ac8abfda2052c24102fa83d4ba765574",
+    "product_sha256": "ea006bf025d9c0cfc20622313a0b1dbb106af603d4ea45f2f9c9a2fac52395d1",
+    "note": "AI 预审 12-03：𠂢的撇、平撇、捺正确；第 10 笔竖提中线只剩顶部小段（与机器 suspect 10 一致），第 6 笔提切角存疑"
+  }
+}

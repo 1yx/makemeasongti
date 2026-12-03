@@ -1,0 +1,77 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "平点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 489,206→915,219 区域与第 9 笔共用灰色大区（顶横＋竖＋长弯撇连面）"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 949,679→264,37 区域为顶横（px 360–975,225–255）＋竖（560–640,255–560）＋长弯撇连成一面，直笔带折 75°"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 974,384→578,374 名形矛盾（竖却呈横向）"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 679,-4→679,196 名形矛盾（横却呈竖向），与第 11 笔名形互换"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:19:45.679Z",
+    "revision": "abb44ed24a186b5c9428966e3ae5dacfe7d358eb6e2549f856c987d15e871fa8",
+    "glyph_sha256": "53911cf7be243710e1de335d6aa95ec58b2698146050e09676f25bae667ff263",
+    "product_sha256": "2cf0aff26a63480f3843c418b711a7f18848be8da2a5f96d4ae0afb7006b2d0c",
+    "note": "AI 预审 12-03：氵、𠂊与两横正确；顶部横与长撇连面，底部竖/横名形互换（与机器 错笔 9、11、12 一致并补 7）"
+  }
+}

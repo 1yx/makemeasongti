@@ -1,0 +1,70 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 967,729→42,-66 从横的右端斜到左下角，直笔带折；区域含横的左端（px 150–215,140–200）"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横撇",
+        "verdict": "wrong",
+        "issue": "横撇 中线 790,222→197,-67 从右往左覆盖横段，撇/捺段没有中线，折笔无转折"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T05:30:18.901Z",
+    "revision": "690e7fbf5eb438a92c1b28e6050c3d17d65865e5c910c11fa8dd76f3a591a6b9",
+    "glyph_sha256": "7047a3cd2bb6194ad4d537ca0da1638a5be4ba6fdd32d0b2369f80b20c55d6a1",
+    "product_sha256": "29b68b45b69d3a8e07429f0f23bc9b725ed9cb044aebc505dce6763f9152a2c5",
+    "note": "AI 预审 12-03：广的撇与膺同病（横左端并入、中线斜穿，与机器 错笔 3 一致），第 10 笔横撇只有横段"
+  }
+}
