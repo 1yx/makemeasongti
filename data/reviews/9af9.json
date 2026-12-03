@@ -1,0 +1,94 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 969,267→975,45 竖向 6×222，只取捺尖一小段；所在青色区域为木之整笔捺（px 700,660→995,870）"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:37:23.484Z",
+    "revision": "aeac36221e5e852ccd285920456ce0eddca88e260b779d95be84e2004a7e92f5",
+    "glyph_sha256": "91f89710630a4d9908808c989b48d268762ac23ad1733b395718b9d68043f776",
+    "product_sha256": "e6d381a3fedbbf5892a3d33066cf3bc6a4e80221514f8ccbff79b49ed73428e0",
+    "note": "AI 预审 12-03：与机器 错笔 16 一致；髟 10 笔与休之撇竖横竖撇正确"
+  }
+}

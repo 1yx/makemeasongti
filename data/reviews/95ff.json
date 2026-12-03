@@ -1,0 +1,60 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横折钩",
+        "verdict": "wrong",
+        "issue": "横折钩 中线 404,774→961,756 只有余横段，钩缺失（绿色区域右端钩 px 860–980,100–185）"
+      },
+      {
+        "stroke": 4,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 648,257→784,59 呈斜向，所在橙色区域为匚形（px 325–800,620–890，含己之中横与竖弯钩下段）"
+      },
+      {
+        "stroke": 9,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:37:23.475Z",
+    "revision": "89929decdc424513f3a8ede5348f0bbe232b144068e7ce713804527ea54fca27",
+    "glyph_sha256": "72672d94fa8d8f371d53d8da5ba854eb5f202cc6ea219f3bc4c364b37ac9e77b",
+    "product_sha256": "97d98d3cbd28a60fdadb59dbfa3f924202fc78f92af7fda8ea6fb96c7f53f5f9",
+    "note": "AI 预审 12-03：与机器 错笔 3、8 一致；门之点竖、山三笔、己之横折与竖弯钩正确"
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 646,703→710,613 呈斜向，所在灰色区域为点形（px 655–775,205–345）"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 422,755→974,746 横向 552 单位，所在灰色区域为士之横＋竖连成 T 形（px 435–990,65–245）"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 944,576→685,304 呈斜向，所在青绿色区域为右竖＋横连成一面（px 725–965,340–640）"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "点",
+        "verdict": "wrong",
+        "issue": "点 中线 912,479→561,472 横向 351 单位，所在区域为短横段（px 575–690,420–450）"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 939,186→832,181 横向 107 单位，所在黄绿色区域为短段（px 850–955,700–745）"
+      },
+      {
+        "stroke": 19,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 711,66→894,168 呈斜向，所在粉色区域为捺（px 710,905→955,710）"
+      },
+      {
+        "stroke": 20,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 21,
+        "name": "捺",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:37:23.489Z",
+    "revision": "cca224a7f25fcabfe3ef3ed8aa605f2803d1d2d691465d44423ad608415315c0",
+    "glyph_sha256": "c51819a6f5e158a8b78163ad52bd176040d2ef4040d8c4d43eae94f891f63c7c",
+    "product_sha256": "7e6a7ab6340a65d0bdba47545ecb45df5dac446c50865491359cc8f51868d30f",
+    "note": "AI 预审 12-03：与机器 错笔 9、10、11、14、18 一致并补 19；鱼 8 笔、撇、两竖、两横、横撇与捺正确"
+  }
+}

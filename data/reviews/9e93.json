@@ -1,0 +1,110 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 237,367→590,367 纯横向无转折，所在紫色区域只含框顶横（px 245–640,525–550），折段未进中线"
+      },
+      {
+        "stroke": 13,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "横",
+        "verdict": "unsure",
+        "issue": "横 中线 233,247→666,367 斜向，所在粉色区为框底横＋右竖（px 245–860,660–690 ＋ 830–925,540–690），中线是否只取横段无法确认"
+      },
+      {
+        "stroke": 16,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "竖提",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 19,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:37:23.492Z",
+    "revision": "aacf0fb2fb853be03c45a565918acd82648b60530b39b7b4332de4901155148e",
+    "glyph_sha256": "631284756bbe2a7fdf0cfa9e0ba171f430534bad0c5a5bbb0fa5c140a8f10368",
+    "product_sha256": "5e3a7724a204e94acc67bf7f1e13e6df281d862443bc0b4a79be95f22d1d3670",
+    "note": "AI 预审 12-03：与机器 错笔 12 一致；第 15 笔存疑；林 8 笔、广 4 笔、两竖与比均正确；机器所报 fragmented_strokes 在图上未见"
+  }
+}

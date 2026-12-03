@@ -1,0 +1,83 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 936,745→44,-66 起点 x=936 在广之长撇区域（px 60–175）之外，长斜线与区形不符"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 196,531→804,531 纯横向无转折，所在紫色区域只含横段（px 210–890,375–400），折段归入区 10"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖提",
+        "verdict": "unsure",
+        "issue": "竖提 中线 336,479→543,328 所在区域无法确认（r8/r9 标签同在橙色横 px 325–560,495–525 上）"
+      },
+      {
+        "stroke": 10,
+        "name": "平撇",
+        "verdict": "wrong",
+        "issue": "平撇 中线 818,621→817,489 竖向，所在灰色区域为横折之折段（px 830–890,290–420）"
+      },
+      {
+        "stroke": 11,
+        "name": "竖弯钩",
+        "verdict": "wrong",
+        "issue": "竖弯钩 中线 828,171→361,96 横向，所在青绿色区域为平撇形斜笔（px 375,820→840,690）"
+      },
+      {
+        "stroke": 12,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:37:23.491Z",
+    "revision": "52d834b7a1e9cbe89b9d741ccae217ca3910e9f9b2089f2038eccc0a9cb6fe0f",
+    "glyph_sha256": "05036784084c582ca6e63fac67d30e7bef973587e38bfcc86a98858b1b163aaf",
+    "product_sha256": "b2305731da260669a35d7564f89dc92304044f92cbd20e358e72ad2337665312",
+    "note": "AI 预审 12-03：与机器 错笔 3、4、11 一致并补 10；第 9 笔存疑；广之点横、两竖、横、撇与比之竖弯钩正确"
+  }
+}

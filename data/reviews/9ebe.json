@@ -1,0 +1,93 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 231,366→451,694 呈斜向，所在紫色区域为左木之长撇（px 470,220→245,550）；删原生切刀 3 条"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 557,593→429,586 横向，所在橙色区域为左木之横（px 440–580,310–335）；参考长度比 0.42"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 418,548→369,354 所在青色区域为左木之竖（px 385–435,365–560），名形矛盾"
+      },
+      {
+        "stroke": 7,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "平撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 262,183→838,216 所在橙色区域为毛之横＋竖弯钩上段连成一面（px 280–860,670–750 ＋ 510–575,635–750），竖段未进任何中线"
+      },
+      {
+        "stroke": 14,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "竖弯钩",
+        "verdict": "wrong",
+        "issue": "竖弯钩 中线 553,71→931,64 纯横向，所在紫红色区域为竖弯钩下段（px 510–985,750–990），竖段缺失"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:37:23.494Z",
+    "revision": "301035a8a98cedf02258da98640f2be3eaf20bd2a93e14fd5208ff0d071f7aeb",
+    "glyph_sha256": "b872dd50e2c58bd87362703340c6c1ef3bd2edec98e4da767ba79d4a4899f255",
+    "product_sha256": "95ca055f0300350d0ca47628e14ea8c0d8602456e091e58fa27b94f85aefc483",
+    "note": "AI 预审 12-03：与机器 错笔 4、5、13 一致并补 6、15；广 3 笔、左木捺、右木 4 笔、毛之平撇与第二横正确"
+  }
+}

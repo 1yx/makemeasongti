@@ -1,0 +1,71 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 212,433→825,614 呈斜向，所在青色区域为者之长撇下半（px 230,490→845,300），名形矛盾"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 769,309→185,234 横向，所在粉色区域为土之底横并入长撇上段（px 310–780,585–615 ＋ 195,685→305,585）；参考仅 1/24 在区内"
+      },
+      {
+        "stroke": 8,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 681,292→680,27 纯竖向，只盖日之右竖，顶横未进中线；参考长度比 0.48"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:37:23.479Z",
+    "revision": "6e8913046eaf46cef11572418ad76c4578a698f4ab7455db1ed2a899f25015c9",
+    "glyph_sha256": "39f07b302704abf1f814016070418de53efa591c7ae09fc515b6110dac1b4b92",
+    "product_sha256": "cba8c6ed635bfc5dc973871a8b8fd41af1bb9a9bf2d0296cd7201c597b1b4943",
+    "note": "AI 预审 12-03：与机器 错笔 7、9 一致并补 6（撇被横切成上下两半，上半并入区 7、下半名形错为横）；门与日均正确"
+  }
+}

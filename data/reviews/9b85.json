@@ -1,0 +1,94 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 387,551→387,193 纯竖向，所在紫色区域为田之右竖（px 395–455,360–725），顶横未进中线"
+      },
+      {
+        "stroke": 5,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "竖弯钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:37:23.487Z",
+    "revision": "f575bae850f5fe20c7db9265c3fa6bb3d6fced86dcca20b9e3c270719a62240f",
+    "glyph_sha256": "33371a94b2cc07a01a5b54cfe93773300e72e30f22c56fd3f42e93dc8e102fc9",
+    "product_sha256": "18f027c35eafe65701b6358ca7f94e91e769bd76ddea1fd23ad5de4807ec7fe3",
+    "note": "AI 预审 12-03：与机器 错笔 4 一致；6 竖机器所报直笔带折 75° 是田中竖在本字体的自然斜度，中线贴合青色区，改判 ok；𠂊、灬、必均正确"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "横折钩",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 193,352→553,688 呈斜向，所在紫色区域为大之撇（px 570,230→210,565）"
+      },
+      {
+        "stroke": 5,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 460,186→352,186 横向 108 单位，所在区域为电底左横段（px 365–480,720–740）；参考长度比 0.20"
+      },
+      {
+        "stroke": 6,
+        "name": "捺",
+        "verdict": "wrong",
+        "issue": "捺 中线 352,295→647,295 横向，所在青色区域为电之中横（px 365–670,600–625）；参考 0/24"
+      },
+      {
+        "stroke": 7,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 550,503→762,193 呈斜向，所在区域为电底右横段（px 545–690,715–740）；参考长度比 3.89"
+      },
+      {
+        "stroke": 8,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 340,432→227,591 呈斜向，所在粉色区域为电之竖弯钩整笔（px 485,400→780,720）"
+      },
+      {
+        "stroke": 9,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 290,137→337,390 呈竖向，所在灰色区域为电之左竖（px 305–345,520–780）"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 659,159→662,390 呈竖向，所在灰色区域为电之右竖（px 670–730,520–755）"
+      },
+      {
+        "stroke": 11,
+        "name": "竖弯钩",
+        "verdict": "wrong",
+        "issue": "竖弯钩 中线 532,186→647,186 横向，所在青色区域为电底横段（px 545–690,715–740）"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:37:23.480Z",
+    "revision": "7da0069ee5ff1121f7205abf3bf95d2fb43f546e4dd0f778e6d69d21ee6ad9a2",
+    "glyph_sha256": "2ef862650b1ea4154f4714053c66cec01b9fcf05df367c127eb4db0a8c56c3c7",
+    "product_sha256": "bb0033245eb2eccc2c2b9d0cedef9ff42ca6bf31d20c884dce2ceb781906ffda",
+    "note": "AI 预审 12-03：与机器 错笔 5–7、9–11 一致并补 4、8；门三点正确，奄之 8 笔名形全部错位"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "撇",
+        "verdict": "wrong",
+        "issue": "撇 中线 960,739→350,706 横向 610 单位，所在粉色区域为代之横（px 365–985,165–235）；参考 0/24 在区内"
+      },
+      {
+        "stroke": 2,
+        "name": "竖",
+        "verdict": "wrong",
+        "issue": "竖 中线 375,816→50,598 呈斜向，所在蓝色区域为代之撇＋竖连成一面（px 395,65→65,320 ＋ 240–305,200–375）"
+      },
+      {
+        "stroke": 3,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 576,850→940,679 呈斜向，所在灰绿色区域为代之斜钩（px 500,60→980,385）；区 4 占参考 50%"
+      },
+      {
+        "stroke": 4,
+        "name": "斜钩",
+        "verdict": "wrong",
+        "issue": "斜钩 中线 777,480→776,287 竖向 1×193，所在紫色区域为黑之右竖（px 790–855,415–635）；参考长度比 0.27"
+      },
+      {
+        "stroke": 5,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 259,495→867,498 纯横向，所在粉色区域只含黑之顶横（px 270–880,400–425），折段归入区 4"
+      },
+      {
+        "stroke": 8,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "点",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 17,
+        "name": "点",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:37:23.495Z",
+    "revision": "e372f35049f1ae6b0805551bbc24a6022264d8e3440e381f6ffef6dac7a95d27",
+    "glyph_sha256": "e8cbd24e9e75510af1bffa89c92466b827424b38b20a05c8f1bfc7a074fc1498",
+    "product_sha256": "63e90f22d89ba16438532e1dc21af13048869f1c003b0d2953a3c20f8c9aec81",
+    "note": "AI 预审 12-03：与机器 错笔 1、3、4、5、7 中 1、3、4、7 一致（5 点看图正确）；代之四笔名形全部错位，黑除横折外正确"
+  }
+}

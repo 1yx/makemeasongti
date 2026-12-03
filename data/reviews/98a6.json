@@ -1,0 +1,121 @@
+{
+  "ai_prescreen": {
+    "verdict": "fail",
+    "per_stroke": [
+      {
+        "stroke": 1,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 2,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 3,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 4,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 5,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 6,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 7,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 8,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 9,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 10,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 11,
+        "name": "横折",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 12,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 13,
+        "name": "捺",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 14,
+        "name": "撇",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 15,
+        "name": "竖",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 16,
+        "name": "横折",
+        "verdict": "wrong",
+        "issue": "横折 中线 278,330→857,334 纯横向，只盖框之顶横（px 290–870,570–590），右侧折段未进中线"
+      },
+      {
+        "stroke": 17,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 18,
+        "name": "横",
+        "verdict": "wrong",
+        "issue": "横 中线 278,144→774,316 呈斜向，所在粉色区域为长撇形弯笔（px 565,595→290,840）"
+      },
+      {
+        "stroke": 19,
+        "name": "撇",
+        "verdict": "unsure",
+        "issue": "撇 中线 549,319→276,77 斜向，所在浅绿区为横条（px 300–785,755–760），中线与区形不符但机器未报，归属无法确认"
+      },
+      {
+        "stroke": 20,
+        "name": "横",
+        "verdict": "ok"
+      },
+      {
+        "stroke": 21,
+        "name": "竖",
+        "verdict": "ok"
+      }
+    ],
+    "model": "",
+    "at": "2026-12-03T07:37:23.483Z",
+    "revision": "759d8febe0a4291dd8f4086b888ad17a1bbcd6428a65a0e7993f7eda03bc483e",
+    "glyph_sha256": "6ad6e003314e85d8f413176e1f0b4e44a5b287929a8ec150a58a37d31e05f885",
+    "product_sha256": "8735a9b4a84164bb5fe790ea5b92d127eeebc52ea8fc2ec3fd28f625a918a43a",
+    "note": "AI 预审 12-03：与机器 错笔 16、18 一致；第 19 笔存疑；上部 15 笔与底横、竖正确"
+  }
+}
