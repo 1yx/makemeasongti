@@ -51,8 +51,8 @@ test('默认生成 厂：顶横与撇按角端点分开，不再靠参考搜索�
   assert.ok(horizontal[0][0] < horizontal.at(-1)[0] && slant[0][1] > slant.at(-1)[1]);
 });
 
-test('默认生成 咸 喊 碱 痪：横、撇分开且撇拿角块，相邻框的横折完整；划分与人工草稿一致', () => {
-  for (const ch of ['咸', '喊', '碱', '痪']) {
+test('默认生成 咸 喊 碱 痪 疗：横、撇分开且撇拿角块，相邻框的横折完整；划分与人工草稿一致', () => {
+  for (const ch of ['咸', '喊', '碱', '痪', '疗']) {
     const c = defaultGenerate(ch);
     const entry = catalog.characters[ch];
     assert.equal(c.raw.length, entry.count, ch);

@@ -5,7 +5,7 @@ import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {endpointsFor,extract,mediansFor} from '../bridge-core.mjs';
 import {bounds,bridgeKey,defaultReversed,distance,fit,resample} from './shared.mjs';
 import {hasRetracedSeam,hasThinTail,inkDifference} from './ink-coverage.mjs';
-import {enclosureCornerCandidates} from './enclosure-corner-cuts.mjs';
+import {enclosureCornerCandidates,cornerOwned} from './enclosure-corner-cuts.mjs';
 import {matchRegions, pathKey} from './region-identity.mjs';
 
 function alternatives(input,cuts,{cornerOnly=false}={}){
@@ -103,7 +103,12 @@ export function refineLocalCuts(input,entry,initial,reference,guide,locked,{corn
    }));
    const match=new tool.Hungarian(costs.map(row=>row.map(v=>-v))).x_match;
    const gains=slots.map((i,k)=>current[i]-costs[k][match[k]]);
-   if(gains.some(v=>v< -6)||Math.max(...gains)<30||Math.max(...slots.map((i,k)=>costs[k][match[k]]))>180)continue;
+   // 参考字形的折段长度可以不同；只有横臂、撇身和角块归属正确，
+   // 且每个受影响槽位都大幅改善时，才放宽绝对距离上限。
+   const confirmedCorner=cornerOnly&&Math.min(...gains)>100&&enclosureCornerCandidates(input,state.bridges)
+    .some(c=>cuts.some(b=>bridgeKey(b)===bridgeKey(c.cut))&&cornerOwned(paths,c).ok);
+   const costLimit=confirmedCorner?220:180;
+   if(gains.some(v=>v< -6)||Math.max(...gains)<30||Math.max(...slots.map((i,k)=>costs[k][match[k]]))>costLimit)continue;
    const gain=gains.reduce((s,v)=>s+v,0);
    const reversed=Array(order.length);
    for(const [i,j] of order.entries())if(j>=0)reversed[j]=state.reversed[state.order[i]];
