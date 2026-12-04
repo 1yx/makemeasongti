@@ -10,6 +10,7 @@ import {extract, endpointsFor} from '../bridge-core.mjs';
 import {containsPoint} from './crossing-bands.mjs';
 
 export const CORNER_CUT_LIMIT=48, HEAD_EDGE={min:50,max:130}, ARM_MIN=200, BODY_MIN=100;
+const ARM_PROBE_OFFSET=100;
 const bridgeKey=b=>b.map(p=>p.join(',')).sort().join('|');
 const pathKey=path=>tool.svg.convertSVGPathToPaths(path).flat().map(s=>JSON.stringify([s.start,s.control||null,s.end])).sort().join(';');
 const unit=d=>{const L=Math.hypot(d[0],d[1])||1;return [d[0]/L,d[1]/L];};
@@ -23,7 +24,11 @@ function edgesAt(segs,p){
 // 候选角：P 上边向右（≥ARM_MIN）且撇头顶边向左上（长度 HEAD_EDGE、横行程不小于纵行程）；Q 在 P 正下方 20–48、下边向右、撇身右缘向下。
 export function enclosureCornerCandidates(input,bridges){
  const {endpoints}=endpointsFor(input);
- const segs=tool.svg.convertSVGPathToPaths(input.path).flat();
+ const paths=tool.svg.convertSVGPathToPaths(input.path);
+ const segs=paths.flat();
+ // 框内分格截短了顶横下缘。仅对四条直边围成的矩形内孔使用孔宽。
+ const cellCorners=new Set(paths.filter(r=>r.length===4&&r.every(s=>!s.control&&
+  (Math.abs(s.start[0]-s.end[0])<0.05||Math.abs(s.start[1]-s.end[1])<0.05))).flatMap(r=>r.map(s=>String(s.start))));
  const corners=endpoints.filter(e=>e.corner).map(e=>e.point);
  const keys=new Set(bridges.map(bridgeKey));
  const out=[];
@@ -36,7 +41,8 @@ export function enclosureCornerCandidates(input,bridges){
    const dy=P[1]-Q[1],dx=Q[0]-P[0];
    if(dy<20||dy>CORNER_CUT_LIMIT||Math.abs(dx)>25||Math.hypot(dx,dy)>CORNER_CUT_LIMIT)continue;
    const eq=edgesAt(segs,Q);
-   const bottom=eq.find(e=>e.to[0]-Q[0]>=ARM_MIN&&Math.abs(e.to[1]-Q[1])<=10);
+   const minArm=cellCorners.has(String(Q))?ARM_PROBE_OFFSET+Math.abs(dx)/2:ARM_MIN;
+   const bottom=eq.find(e=>e.to[0]-Q[0]>=minArm&&Math.abs(e.to[1]-Q[1])<=10);
    const body=eq.find(e=>Q[1]-e.to[1]>=BODY_MIN&&Math.abs(e.to[0]-Q[0])<=20);
    if(!bottom||!body)continue;
    if(keys.has(bridgeKey([P,Q])))continue;
@@ -50,7 +56,7 @@ export function enclosureCornerCandidates(input,bridges){
 export function cornerProbes(c){
  const mid=[(c.P[0]+c.Q[0])/2,(c.P[1]+c.Q[1])/2];
  const side=Math.sign(c.head[0])||-1;
- return {arm:[mid[0]+100,mid[1]],body:[c.Q[0]+120*c.body[0]+8*side,c.Q[1]+120*c.body[1]],block:[c.P[0]+c.headLen*0.5*c.head[0]+6,c.P[1]+c.headLen*0.5*c.head[1]-6]};
+ return {arm:[mid[0]+ARM_PROBE_OFFSET,mid[1]],body:[c.Q[0]+120*c.body[0]+8*side,c.Q[1]+120*c.body[1]],block:[c.P[0]+c.headLen*0.5*c.head[0]+6,c.P[1]+c.headLen*0.5*c.head[1]-6]};
 }
 export function cornerOwned(raw,c){
  const probes=cornerProbes(c);

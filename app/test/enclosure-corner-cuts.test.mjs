@@ -78,3 +78,15 @@ test('已有正确角部的字（压 庄 座）与本批自动落盘的 疾 病�
     assert.ok(samePartition(partition(c.raw), partition(reviewed.strokes)), ch + ' 划分应与已验收产物一致');
   }
 });
+
+test('逻：左竖独立，第二笔横折从左端越过原有误切直到右下端', () => {
+  const c = defaultGenerate('逻');
+  assert.equal(c.raw.length, 11);
+  const owners = point => c.glyph.strokes.flatMap((path, i) => containsPoint(path, point) ? [i + 1] : []);
+  assert.deepEqual(owners([380, 665]), [1]);
+  for (const probe of [[459, 778], [742, 778], [780, 778], [888, 620]]) {
+    assert.deepEqual(owners(probe), [2]);
+  }
+  const line = c.glyph.medians[1];
+  assert.ok(line[0][0] < 460 && line.at(-1)[0] > 850 && line.at(-1)[1] < 550);
+});
