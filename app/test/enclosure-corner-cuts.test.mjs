@@ -90,3 +90,27 @@ test('逻：左竖独立，第二笔横折从左端越过原有误切直到右�
   const line = c.glyph.medians[1];
   assert.ok(line[0][0] < 460 && line.at(-1)[0] > 850 && line.at(-1)[1] < 550);
 });
+
+test('屑：尸的横折、内横和月的横折钩在换刀后各归本笔', () => {
+  const c = defaultGenerate('屑');
+  const owners = point => c.glyph.strokes.flatMap((path,i) => containsPoint(path,point) ? [i+1] : []);
+  assert.deepEqual(owners([450,788]), [1]);
+  assert.deepEqual(owners([862,690]), [1]);
+  assert.deepEqual(owners([450,630]), [2]);
+  assert.deepEqual(owners([580,390]), [8]);
+});
+
+test('遍：户的内横在竖边收笔，册的横折钩保留横段', () => {
+  const c=defaultGenerate('遍');
+  const expected=read('data/reviewed/遍.json');
+  assert.deepEqual(c.glyph.strokes.map(path=>[...partition([path])][0]),
+    expected.strokes.map(path=>[...partition([path])][0]));
+});
+
+test('厢：外层厂的顶横归第一笔，撇身与左上角块归第二笔', () => {
+  const c=defaultGenerate('厢');
+  const owners=point=>c.glyph.strokes.flatMap((stroke,i)=>containsPoint(stroke,point)?[i+1]:[]);
+  assert.deepEqual(owners([285,779]),[1]);
+  assert.deepEqual(owners([171,644]),[2]);
+  assert.deepEqual(owners([159,807]),[2]);
+});

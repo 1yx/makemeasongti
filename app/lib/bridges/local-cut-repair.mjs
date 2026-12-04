@@ -5,14 +5,15 @@ import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {endpointsFor,extract,mediansFor} from '../bridge-core.mjs';
 import {bounds,bridgeKey,defaultReversed,distance,fit,resample} from './shared.mjs';
 import {hasRetracedSeam,hasThinTail,inkDifference} from './ink-coverage.mjs';
-import {enclosureCornerCandidates,cornerOwned} from './enclosure-corner-cuts.mjs';
+import {enclosureCornerCandidates,hasFoldedEnclosure,cornerOwned} from './enclosure-corner-cuts.mjs';
+import {foldPenalty} from './stroke-geometry.mjs';
 import {matchRegions, pathKey} from './region-identity.mjs';
 
-function alternatives(input,cuts,{cornerOnly=false}={}){
+function alternatives(input,cuts,{cornerOnly=false,corners:enclosures=[]}={}){
  if(cornerOnly){
   // 只试包围角部的换刀：补角刀 P–Q，同时去掉现有的一条刀（拆开折笔的那种），区数不变。
   const trials=[];
-  for(const c of enclosureCornerCandidates(input,cuts))for(const bridge of cuts)trials.push([...cuts.filter(b=>b!==bridge),c.cut]);
+  for(const c of enclosures)for(const bridge of cuts)trials.push([...cuts.filter(b=>b!==bridge),c.cut]);
   return trials;
  }
  const paths=tool.svg.convertSVGPathToPaths(input.path);
@@ -70,6 +71,18 @@ export function refineLocalCuts(input,entry,initial,reference,guide,locked,{corn
  if(source?.length!==entry.count||source.some(m=>m.length<2))return null;
  const box=bounds(tool.svg.convertSVGPathToPaths(input.path).flat().map(s=>s.start));
  const from=bounds(source.flat()),guides=source.map(line=>resample(fit(line,from,box)));
+ const nameCost=(slot,line)=>{
+  if(!cornerOnly)return 0;
+  const feature=entry.sequence[slot][0];
+  if(feature==='横折钩'){
+   // 撇头的小钩同样有转折，但横折钩必须有从左向右的上横臂。
+   const [x0,y0,x1,y1]=bounds(line);
+   const upper=line.filter(p=>p[1]>=y1-(y1-y0)*0.2);
+   const span=upper.length?bounds(upper):null;
+   if(span&&span[2]-span[0]<(x1-x0)*0.4)return 180;
+  }
+  return foldPenalty(feature,line);
+ };
  const cache=new Map(),sections=new Map(),seen=new Set();
  const native=cuts=>tool.stroke_extractor.getStrokes(input.path,cuts);
  let state=initial;
@@ -78,18 +91,25 @@ export function refineLocalCuts(input,entry,initial,reference,guide,locked,{corn
   if(base.length!==entry.count)break;
   const current=state.order.map((j,i)=>{
    const m=state.result.medians[j],line=resample(state.reversed[j]?[...m].reverse():m);
-   return line.length===guides[i].length?trajectoryCost(guides[i],line):Infinity;
+   return line.length===guides[i].length?trajectoryCost(guides[i],line)+nameCost(i,m):Infinity;
   });
+  const corners=cornerOnly?enclosureCornerCandidates(input,state.bridges,{terminal:hasFoldedEnclosure(entry)}):[];
   const proposals=[];
-  for(const cuts of alternatives(input,state.bridges,{cornerOnly})){
+  for(const cuts of alternatives(input,state.bridges,{cornerOnly,corners})){
    const key=cuts.map(bridgeKey).sort().join(';');
    if(seen.has(key))continue;
    seen.add(key);
    const candidate=native(cuts),paths=candidate.strokes;
    if(paths.length!==base.length||candidate.log.some(e=>e.cls==='error'))continue;
+   const corner=corners.find(c=>cuts.includes(c.cut));
+   if(corner&&!cornerOwned(paths,corner).ok)continue;
    // 旧区域到新区域的对应按轮廓身份（键精确匹配，边界顶点挪动时按质心／包围盒近似），不再按路径字符串原样查找。
    const identity=matchRegions(base,paths).map;
    const order=state.order.map(j=>identity[j]);
+   // 重切可改变折段的归属；旧横折若只拿到直线，保留它的槽位会锁死错误对应。
+   if(cornerOnly)for(const [slot,region] of state.order.entries()){
+    if(!locked.has(slot)&&nameCost(slot,state.result.medians[region]))order[slot]=-1;
+   }
    const slots=order.flatMap((j,i)=>j<0?[i]:[]);
    if(!slots.length||slots.length>4||slots.some(i=>locked.has(i))||slots.every(i=>current[i]<52))continue;
    const regions=paths.flatMap((_,j)=>order.includes(j)?[]:[j]);
@@ -99,16 +119,26 @@ export function refineLocalCuts(input,entry,initial,reference,guide,locked,{corn
    const directions=slots.map(i=>lines.map(m=>defaultReversed(entry.sequence[i][0],m,guides[i])));
    const costs=slots.map((i,k)=>lines.map((m,t)=>{
     const samples=resample(directions[k][t]?[...m].reverse():m);
-    return samples.length===guides[i].length?trajectoryCost(guides[i],samples):1e5;
+    return samples.length===guides[i].length?trajectoryCost(guides[i],samples)+nameCost(i,m):1e5;
    }));
    const match=new tool.Hungarian(costs.map(row=>row.map(v=>-v))).x_match;
    const gains=slots.map((i,k)=>current[i]-costs[k][match[k]]);
    // 参考字形的折段长度可以不同；只有横臂、撇身和角块归属正确，
    // 且每个受影响槽位都大幅改善时，才放宽绝对距离上限。
-   const confirmedCorner=cornerOnly&&Math.min(...gains)>100&&enclosureCornerCandidates(input,state.bridges)
-    .some(c=>cuts.some(b=>bridgeKey(b)===bridgeKey(c.cut))&&cornerOwned(paths,c).ok);
-   const costLimit=confirmedCorner?220:180;
-   if(gains.some(v=>v< -6)||Math.max(...gains)<30||Math.max(...slots.map((i,k)=>costs[k][match[k]]))>costLimit)continue;
+   const confirmedCorner=corner&&Math.min(...gains)>100;
+   const reliableCosts=slots.every((slot,k)=>{
+    const cost=costs[k][match[k]];
+    return cost<=180||(confirmedCorner&&(cost<=220||cost<=current[slot]*0.55));
+   });
+   // 折钩与同部件相邻撇互占时，允许撇回到原属笔身；须以消除
+   // 折笔名形矛盾、两笔合计改善及横臂归属验证来佐证。
+   const correctedFold=slots.find((slot,k)=>corner&&nameCost(slot,state.result.medians[state.order[slot]])>0&&
+    nameCost(slot,lines[match[k]])===0&&gains[k]>100);
+   const paired=correctedFold!==undefined&&slots.every((slot,k)=>{
+    const peer=Math.abs(slot-correctedFold)===1&&entry.sequence[slot][1]===entry.sequence[correctedFold][1];
+    return costs[k][match[k]]<=200&&(gains[k]>=-6||(peer&&gains[k]>=-40));
+   });
+   if(Math.max(...gains)<30||(!paired&&(gains.some(v=>v< -6)||!reliableCosts)))continue;
    const gain=gains.reduce((s,v)=>s+v,0);
    const reversed=Array(order.length);
    for(const [i,j] of order.entries())if(j>=0)reversed[j]=state.reversed[state.order[i]];

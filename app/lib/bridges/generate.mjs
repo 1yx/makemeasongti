@@ -8,7 +8,7 @@ import {repairRectangularCounters,repairStackedCounters} from './rectangular-cou
 import {recoverOperandCounts} from './operand-counts.mjs';
 import {restoreStackedFrame} from './stacked-frame.mjs';
 import {compareCorrespondence,refineLocalCuts,undirectedTrajectory} from './local-cut-repair.mjs';
-import {proposeEnclosureCornerCuts,enclosureCornerCandidates,cornerProbes} from './enclosure-corner-cuts.mjs';
+import {proposeEnclosureCornerCuts,enclosureCornerCandidates,hasFoldedEnclosure,cornerProbes} from './enclosure-corner-cuts.mjs';
 import {refineCorrespondence} from './stroke-correspondence.mjs';
 // 主生成流程：骨架 → 提取 → 桥搜索恢复 → 井字格精化 → 围栏精化 → 对应匹配 → 输出。
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
@@ -1092,7 +1092,7 @@ let shoulderSeam=null;
  }
  // 包围部件的角部（OpenSpec recover-enclosure-corner-cuts）最后一步：接触／交叉修复按原生刀重建桥集，会把早先补的角刀丢掉（屑）；
  // 整字定稿前再按「补角刀、去掉一条拆开折笔的刀」试一次，只按受影响槽位的轨迹代价增益采纳，未变槽位的笔画与已调中线原样保留。
- if(allowLocalRepair&&!draft&&glyph.strokes.length===entry.count&&result.medians.every(m=>m?.length)&&enclosureCornerCandidates(input,bridges).length){
+ if(allowLocalRepair&&!draft&&glyph.strokes.length===entry.count&&result.medians.every(m=>m?.length)&&enclosureCornerCandidates(input,bridges,{terminal:hasFoldedEnclosure(entry)}).length){
   const priorOrder=[...order],priorRaw=[...result.raw],priorBridges=[...bridges];
   const fix=refineLocalCuts(input,entry,{result,bridges,order,reversed},reference,guide,transferredSlots,{cornerOnly:true});
   if(fix){
@@ -1102,7 +1102,7 @@ let shoulderSeam=null;
    glyph={...glyph,strokes,medians};
    ({result,bridges,order,reversed}=fix);preserve_bridges=result.preserve_bridges;
    if(guide.length===entry.count)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
-   if(added.length===1){const cand=enclosureCornerCandidates(input,priorBridges).find(c=>bridgeKey(c.cut)===bridgeKey(added[0]));enclosureCuts=[...(enclosureCuts??[]).filter(k=>bridges.some(b=>bridgeKey(b)===bridgeKey(k.added))),{added:added[0],removed:removed[0]??null,...(cand?{probes:cornerProbes(cand)}:{})}];}
+   if(added.length===1){const cand=enclosureCornerCandidates(input,priorBridges,{terminal:hasFoldedEnclosure(entry)}).find(c=>bridgeKey(c.cut)===bridgeKey(added[0]));enclosureCuts=[...(enclosureCuts??[]).filter(k=>bridges.some(b=>bridgeKey(b)===bridgeKey(k.added))),{added:added[0],removed:removed[0]??null,...(cand?{probes:cornerProbes(cand)}:{})}];}
   }
  }
  // 两个槽位的偏差可能相抵：整字笔数凑对也要逐槽位核对，偏差的候选继续按笔数不符阻断。

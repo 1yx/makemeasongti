@@ -21,8 +21,10 @@ function edgesAt(segs,p){
  for(const s of segs){if(near(s.start,p))out.push({to:s.end,len:Math.hypot(s.end[0]-p[0],s.end[1]-p[1])});else if(near(s.end,p))out.push({to:s.start,len:Math.hypot(s.start[0]-p[0],s.start[1]-p[1])});}
  return out;
 }
+export const hasFoldedEnclosure = entry => entry.sequence.some(([feature,component],i)=>
+ feature==='横折'&&entry.sequence[i+1]?.[0]==='横'&&entry.sequence[i+1][1]===component);
 // 候选角：P 上边向右（≥ARM_MIN）且撇头顶边向左上（长度 HEAD_EDGE、横行程不小于纵行程）；Q 在 P 正下方 20–48、下边向右、撇身右缘向下。
-export function enclosureCornerCandidates(input,bridges){
+export function enclosureCornerCandidates(input,bridges,{terminal=false}={}){
  const {endpoints}=endpointsFor(input);
  const paths=tool.svg.convertSVGPathToPaths(input.path);
  const segs=paths.flat();
@@ -50,11 +52,28 @@ export function enclosureCornerCandidates(input,bridges){
    out.push({P,Q,cut:[P,Q].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),head:unit([head.to[0]-P[0],head.to[1]-P[1]]),headLen:head.len,body:unit([body.to[0]-Q[0],body.to[1]-Q[1]])});
   }
  }
+ // 户内横的右端与横折的竖段相接。上下角各有一条向左的横边；
+ // 切开后横端单独收笔，竖段在端口上下均连续。
+ if(terminal)for(const P of corners){
+  const edges=edgesAt(segs,P);
+  if(!edges.some(e=>P[0]-e.to[0]>=ARM_MIN&&Math.abs(P[1]-e.to[1])<1)||
+     !edges.some(e=>Math.abs(P[0]-e.to[0])<1&&e.to[1]-P[1]>=BODY_MIN))continue;
+  for(const Q of corners){
+   const height=P[1]-Q[1];
+   if(Math.abs(P[0]-Q[0])>=1||height<20||height>CORNER_CUT_LIMIT)continue;
+   const lower=edgesAt(segs,Q);
+   if(!lower.some(e=>Q[0]-e.to[0]>=ARM_MIN&&Math.abs(Q[1]-e.to[1])<1)||
+      !lower.some(e=>Math.abs(Q[0]-e.to[0])<1&&Q[1]-e.to[1]>=height))continue;
+   const cut=[Q,P];
+   if(!keys.has(bridgeKey(cut)))out.push({P,Q,cut,terminal:true});
+  }
+ }
  return out;
 }
 // 重切后核对：横臂（角右侧 100）、撇身（Q 沿右缘向下 120，再向撇身一侧挪 8 以免落在边上）、角块（撇头顶边中点略向内）三个探测点都有归属，横臂与撇身分开，角块与撇身同区。
 export function cornerProbes(c){
  const mid=[(c.P[0]+c.Q[0])/2,(c.P[1]+c.Q[1])/2];
+ if(c.terminal)return {arm:[mid[0]-ARM_PROBE_OFFSET,mid[1]],body:[mid[0]+8,c.Q[1]-14],block:[mid[0]+8,c.P[1]+14]};
  const side=Math.sign(c.head[0])||-1;
  return {arm:[mid[0]+ARM_PROBE_OFFSET,mid[1]],body:[c.Q[0]+120*c.body[0]+8*side,c.Q[1]+120*c.body[1]],block:[c.P[0]+c.headLen*0.5*c.head[0]+6,c.P[1]+c.headLen*0.5*c.head[1]-6]};
 }
