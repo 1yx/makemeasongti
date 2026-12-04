@@ -12,6 +12,6 @@
 - [x] stabilize-draft-region-mapping
 - [x] detect-undercovered-stroke-medians
 - [ ] recover-enclosure-corner-cuts
-- [ ] recover-crossings-in-compound-glyphs
+- [x] recover-crossings-in-compound-glyphs
 - [ ] preserve-folded-stroke-continuity
 - [ ] repair-stroke-slot-correspondence

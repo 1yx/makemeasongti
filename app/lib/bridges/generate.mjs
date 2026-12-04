@@ -1,3 +1,5 @@
+import {pairedFrameRecovery,frameSlotsMatch} from './crossing-frame.mjs';
+import {repairCompoundCrossing} from './compound-crossing.mjs';
 import {birdShoulders,applyBirdShoulders,birdStrokeSlots} from './short-tailed-bird.mjs';
 import {horizontalMedian} from './horizontal-median.mjs';
 import {restoreBranchContact,restoreHookContact,restoreDividedFrame,restorePiercedFrame} from './stroke-contacts.mjs';
@@ -135,12 +137,17 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
  preserve_bridges=result.preserve_bridges;
  // 交叉带补全（OpenSpec recover-crossing-bands-before-stroke-matching）：原生侧切两侧的墨迹说明这是被穿过笔画的侧切、却缺连接桥时，
  // 在任何依赖笔数与对应的步骤之前先补齐并重切；重切后按带外四臂核对归属（横的左右臂同区、穿过的笔画上下臂同区），不合格的带不补。
- let crossing_bands=null,deferredBands=[];
+ let crossing_bands=null,deferredBands=[],frameProof=null;
  if(recoveryMode.on&&!draft&&!(template&&models[input.char]?.glyph.operandList?.at(-1)==='必')){
   const proposed=proposeCrossingBands(input,nativeBridges);
   // 三叉接点的楔形归穿过的笔画（友）：去掉沿穿过笔画边缘的那条桥，与补带一起重切、一起核对。
   const wedges=[...junctionWedgeCuts(input,nativeBridges),...serifJunctionCuts(input,nativeBridges)],wedgeKeys=new Set(wedges.map(b=>b.map(p=>p.join(',')).sort().join('|')));
-  if(proposed.added.length||wedges.length){
+  const hasFrame=entry.sequence.some(([name],i)=>name==='横折'&&entry.sequence[i-1]?.[0]==='竖');
+  const frame=allowLocalRepair&&!template&&!gridSeed&&!wedges.length&&hasFrame&&
+   pairedFrameRecovery(input,entry,nativeBridges,proposeCrossingBands(input,nativeBridges,{slantedFrame:true}).bands);
+  if(frame){
+   ({bridges,result,proof:frameProof}=frame);preserve_bridges=result.preserve_bridges;crossing_bands=frameProof.bands;
+  }else if(proposed.added.length||wedges.length){
    const edited=bands=>[...bridges.filter(b=>!wedgeKeys.has(b.map(p=>p.join(',')).sort().join('|'))),...bands.flatMap(b=>b.connectors)];
    const withEdits=bands=>extract({...input,preserve_bridges},edited(bands));
    let trial=withEdits(proposed.bands),owned=proposed.bands.filter(b=>bandOwnedBy(b,trial.raw,containsPoint));
@@ -1105,6 +1112,25 @@ let shoulderSeam=null;
    if(added.length===1){const cand=enclosureCornerCandidates(input,priorBridges,{terminal:hasFoldedEnclosure(entry)}).find(c=>bridgeKey(c.cut)===bridgeKey(added[0]));enclosureCuts=[...(enclosureCuts??[]).filter(k=>bridges.some(b=>bridgeKey(b)===bridgeKey(k.added))),{added:added[0],removed:removed[0]??null,...(cand?{probes:cornerProbes(cand)}:{})}];}
   }
  }
+ if(!draft&&!gridSeed&&allowLocalRepair&&n===entry.count&&!pixel_patches.length&&glyph.medians.every(m=>m?.length>=2)){
+  const fix=repairCompoundCrossing(input,entry,{raw:result.raw,order,bridges,guide,bands:crossing_bands??[],lines:glyph.medians},transferredSlots);
+  if(fix){
+   const directions=Array(n),strokes=[...glyph.strokes],lines=[...glyph.medians];
+   fix.order.forEach((region,slot)=>{
+    if(!fix.slots.includes(slot)){directions[region]=reversed[order[slot]];return;}
+    const line=fix.result.medians[region];
+    directions[region]=defaultReversed(entry.sequence[slot][0],line,guide[slot]);
+    strokes[slot]=fix.result.strokes[region];
+    lines[slot]=directions[region]?[...line].reverse():line;
+   });
+   glyph={...glyph,strokes,medians:lines};
+   ({result,order,bridges}=fix);
+   crossing_bands=[...(crossing_bands??[]),fix.band];
+   reversed=directions;
+   preserve_bridges=result.preserve_bridges;
+   if(guide.length===n)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
+  }
+ }
  // 两个槽位的偏差可能相抵：整字笔数凑对也要逐槽位核对，偏差的候选继续按笔数不符阻断。
  if(!draft&&input.deep_recovery&&scopes?.every(Boolean)&&guide.length===entry.count){
   // 相抵偏差的阻断只在槽位归属没有歧义时启用：两盒不重叠、每个区域都唯一落在一个盒里。
@@ -1116,6 +1142,7 @@ let shoulderSeam=null;
   countSlots=report;
   if(report?.some(x=>x.actual!==x.expected))reasons.push('stroke_count_mismatch');
  }
+ if(frameProof&&!frameSlotsMatch(frameProof,glyph.strokes,entry.sequence))reasons.push('crossing_misassigned');
  // 直笔的起笔／收笔不绕行衬尖（丫 的竖从笔身起笔）。
  glyph={...glyph,medians:glyph.medians.map((line,k)=>line?trimSerifJog(entry.sequence[k]?.[0],line):line)};
  return {...input,...result,...(deferredBands.length?{deferred_bands:deferredBands}:{}),...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),...(crossing_bands?.length?{crossing_bands:crossingBandsRecord(crossing_bands)}:{}),...(enclosureCuts?.length?{enclosure_cuts:enclosureCuts}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,

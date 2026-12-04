@@ -35,7 +35,7 @@ export function crossingAudits(guides,strokes,{arm=ARM_OFFSET,includeSkipped=fal
   // 四臂都得在墨里，否则这处交叉不可判（引导线偏差或端点附近）。
   if([center,...armOwners[a],...armOwners[b]].some(o=>!o.length)){if(includeSkipped)out.push({strokes:[a,b],center:x.at,arms,owners:{center,arms:armOwners},ok:false,skipped:true,problems:['探测点不在墨里：中心 '+center.join(',')+' 臂 '+JSON.stringify(armOwners)]});continue;}
   const problems=[];
-  if(!(center.includes(a)&&center.includes(b)))problems.push(`中心 ${center.map(s=>s+1).join('、')} 不为两笔共有`);
+  if(!(center.length===2&&center.includes(a)&&center.includes(b)))problems.push(`中心 ${center.map(s=>s+1).join('、')} 不为两笔共有`);
   for(const [slot,pair] of [[a,armOwners[a]],[b,armOwners[b]]])pair.forEach((o,k)=>{if(!(o.includes(slot)&&o.length===1))problems.push(`第 ${slot+1} 笔第 ${k+1} 臂归 ${o.map(s=>s+1).join('、')||'无'}`);});
   out.push({strokes:[a,b],center:x.at,arms,owners:{center,arms:armOwners},ok:!problems.length,problems});
  }

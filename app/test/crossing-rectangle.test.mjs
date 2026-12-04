@@ -199,3 +199,59 @@ test('反例：只有 T 口（去 的竖底平、撇颈）或只有折角（东 
  assert.equal(classifyCut(analyzeCut(dong,nativeCut(await nativeOf('东'),[[240.6,354.3],[246.8,384]]))).kind,'other','撇折拐角的切刀既不是端切也不是带侧切');
  assert.ok(proposeCrossingBands(dong,await nativeOf('东')).bands.every(b=>!(near(b.probes.center,[243,369],8))),'东 的拐角处不补带');
 });
+
+// 核对重排后的区域和实际播放轮廓。坐标的 y 轴向上。
+function playbackOwners(out,point){
+ const actual=out.glyph.strokes.flatMap((path,i)=>contains(path,point)?[(i+1)+out.sequence[i][0]]:[]);
+ assert.deepEqual(actual,owners(out,point));
+ return actual;
+}
+function travel(out,stroke){
+ const line=out.glyph.medians[stroke-1];
+ return line.at(-1).map((v,i)=>v-line[0][i]);
+}
+test('木底的左横臂从撇头分开，横与竖在带内重叠',async()=>{
+ for(const [ch,y,k] of [['某',263,6],['栗',270,7]]){
+  const c=await build(ch,{});
+  assert.ok(travel(c,k)[0]>800&&travel(c,k+1)[1]<-350&&travel(c,k+2)[0]<-300);
+  for(const x of [275,650])assert.deepEqual(playbackOwners(c,[x,y]),[k+'横']);
+  assert.deepEqual(playbackOwners(c,[505,y]),[k+'横',(k+1)+'竖']);
+  for(const offset of [-68,68])assert.deepEqual(playbackOwners(c,[505,y+offset]),[(k+1)+'竖']);
+ }
+});
+test('禽的横臂连入横折钩，撇折贯穿交点，左竖独立',async()=>{
+ const c=await build('禽',{});
+ assert.ok(travel(c,9)[1]<-250&&travel(c,10)[0]>300&&travel(c,10)[1]<-150);
+ for(const p of [[330,230],[620,230],[852,50]])assert.deepEqual(playbackOwners(c,p),['10横折钩']);
+ assert.deepEqual(playbackOwners(c,[451,230]),['10横折钩','11撇折']);
+ for(const p of [[420,180],[497,283]])assert.deepEqual(playbackOwners(c,p),['11撇折']);
+ assert.deepEqual(playbackOwners(c,[166,50]),['9竖']);
+});
+
+test('煮的第三笔长横与第四笔长撇贯通，日的两根竖边仍各归本笔',async()=>{
+ const c=await build('煮',{});
+ assert.equal(c.raw.length,12);
+ assert.ok(travel(c,3)[0]>800&&travel(c,4)[0]<-750&&travel(c,4)[1]<-400);
+ for(const p of [[400,580],[725,580]])assert.deepEqual(playbackOwners(c,p),['3横']);
+ assert.deepEqual(playbackOwners(c,[568,580]),['3横','4撇']);
+ for(const p of [[635,625],[505,535],[115,354]])assert.deepEqual(playbackOwners(c,p),['4撇']);
+ assert.deepEqual(playbackOwners(c,[300,200]),['5竖']);
+ for(const p of [[530,458],[763,287]])assert.deepEqual(playbackOwners(c,p),['6横折']);
+});
+
+test('秧的禾旁横竖与央部两处交点按最终笔号贯通，框顶连到右竖',async()=>{
+ const c=await build('秧',{});
+ assert.equal(c.raw.length,10);
+ assert.ok(travel(c,3)[1]<-700&&travel(c,7)[0]>350&&travel(c,7)[1]<-300&&travel(c,9)[0]<-350);
+ for(const [center,left,right,above,below,bar,stem] of [
+  [[230,530],[90,530],[343,534],[235,690],[230,50],'2横','3竖'],
+  [[668,655],[543,655],[800,655],[670,710],[670,590],'7横折','9撇'],
+  [[653,330],[550,330],[750,330],[670,400],[625,260],'8横','9撇'],
+ ]){
+  assert.deepEqual(playbackOwners(c,center),[bar,stem]);
+  for(const p of [left,right])assert.deepEqual(playbackOwners(c,p),[bar]);
+  for(const p of [above,below])assert.deepEqual(playbackOwners(c,p),[stem]);
+ }
+ assert.deepEqual(playbackOwners(c,[475,400]),['6竖']);
+ assert.deepEqual(playbackOwners(c,[860,440]),['7横折']);
+});

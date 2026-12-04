@@ -142,7 +142,7 @@ function connectedThrough(bridges, A, B) {
   return false;
 }
 
-export function proposeCrossingBands(input, bridges) {
+export function proposeCrossingBands(input, bridges, {slantedFrame = false} = {}) {
   const sides = bridges.map(b => ({a: analyzeCut(input, b), c: null})).filter(x => x.a);
   for (const x of sides) x.c = classifyCut(x.a);
   const candidates = sides.filter(x => x.c.kind === 'band');
@@ -150,6 +150,28 @@ export function proposeCrossingBands(input, bridges) {
   for (let i = 0; i < candidates.length; i++) for (let j = i + 1; j < candidates.length; j++) {
     const band = pairBand(input, {...candidates[i].a, bandSide: candidates[i].c.bandSide}, {...candidates[j].a, bandSide: candidates[j].c.bandSide});
     if (band && !connectedThrough(bridges, candidates[i].a, candidates[j].a)) pairs.push(band);
+  }
+  // 斜撇侧缘与横带法线夹角较大时，直接核对上下两条水平墨边。
+  // 四个端点各自向带外延伸，且两侧沿同一斜率贯穿。
+  const slanted=slantedFrame ? bridges.map(b=>[...b].sort((a,b)=>b[1]-a[1])).filter(([p,q])=>{
+    const h=p[1]-q[1],dx=Math.abs(p[0]-q[0]);
+    return h>=18&&h<=65&&dx>h*0.65&&dx<h*2;
+  }) : [];
+  if(slanted.length>=2){
+    const edges=tool.svg.convertSVGPathToPaths(input.path).flat().filter(e=>!e.control&&Math.abs(e.start[1]-e.end[1])<0.1);
+    const extendsTo=(p,sign)=>edges.some(e=>[e.start,e.end].some((v,k)=>distance(v,p)<0.1&&
+      sign*((k?e.start:e.end)[0]-v[0])>32));
+    for(const a of slanted)for(const b of slanted){
+      const [lt,lb]=a,[rt,rb]=b,h=lt[1]-lb[1],w=rt[0]-lt[0];
+      if(w<24||w>145||Math.abs(lt[1]-rt[1])>1||Math.abs(lb[1]-rb[1])>1||
+         Math.abs((rb[0]-lb[0])-w)>6||!extendsTo(lt,-1)||!extendsTo(lb,-1)||!extendsTo(rt,1)||!extendsTo(rb,1))continue;
+      const mid=(p,q)=>p.map((v,i)=>(v+q[i])/2);
+      const top=mid(lt,rt),bottom=mid(lb,rb),center=mid(top,bottom),dx=(top[0]-bottom[0])/h;
+      const probes={center,left:[center[0]-w/2-16,center[1]],right:[center[0]+w/2+16,center[1]],
+        above:[top[0]+16*dx,top[1]+16],below:[bottom[0]-16*dx,bottom[1]-16]};
+      if(!Object.values(probes).every(p=>inside(geometryOf(input),p)))continue;
+      pairs.push({cuts:[a,b],connectors:[[lt,rt],[lb,rb]],probes,width:w,height:h});
+    }
   }
   pairs.sort((a, b) => a.width - b.width);
   const used = new Set(), bands = [], added = [];
