@@ -8,10 +8,12 @@
 //   原生  追踪器的原生切刀有哪些没进最终桥集，且贴在本笔区域上（后续步骤删掉的 T 口／交叉切刀）。
 import path from 'node:path';
 import fs from 'node:fs';
-import {ctx, candidates, read, autoFile, fontFile, polygons, within, bounds, parseArgs} from './lib.mjs';
+import {ctx, root, catalog, candidates, read, autoFile, fontFile, polygons, within, bounds, parseArgs} from './lib.mjs';
 import {endpointsFor} from '../../app/lib/bridge-core.mjs';
 import {resample, fit, bridgeKey} from '../../app/lib/bridges/shared.mjs';
 import {undercoveredMedianChecks} from '../../app/lib/bridges/stroke-geometry.mjs';
+import {loadStrokePriors, verifyStrokePrior, describeStrokePrior} from '../../app/lib/stroke-prior.mjs';
+import {strokePriorDetail} from '../../app/lib/acceptance-with-prior.mjs';
 
 const {chars, options} = parseArgs(process.argv.slice(2), {valueOptions: ['--cand'], flagOptions: ['--all']});
 if (!chars.length) throw Error('用法：node scripts/candidate-inspection/read.mjs 字 [字…] [--cand 候选.json] [--all]');
@@ -177,4 +179,15 @@ for (const char of chars) try {
   console.log(`\n== ${char} rev ${String(candidate.revision || '内存结果').slice(0, 8)} ${candidate.method} 桥 ${candidate.bridges.length}（原生 ${native.length}，删 ${removedNative.length}，加 ${candidate.bridges.length - native.length + removedNative.length}；${geometryNote}）`);
   for (const [k, f, cls, span, note] of lines) console.log(`  ${k.padStart(2)} ${f.padEnd(3, '　')} ${cls}  ${span.padEnd(16)} ${note}`);
   console.log(wrong.length ? `  ✗ ${char} 错笔 ${wrong.join('、')} — ${[...mechanisms].join('／') || '机制待定'}` : `  ✓ ${char} 各笔名形一致${options.all ? '' : '（用 --all 看逐笔提示）'}`);
+  // 已登记逐笔先验：按部件把已验收的同部件实例配准到本字，逐笔比墨迹归属与中线（位置、方向）。只读，索引缺失时提示构建命令。
+  try {
+    const priors = loadStrokePriors(ctx.dir, {root, rebuild: false});
+    if (!priors) console.log('  先验：没有可用索引（node scripts/production/build-stroke-priors.mjs）');
+    else {
+      const prior = verifyStrokePrior({char, glyph: candidate.glyph, sequence: candidate.sequence ?? candidates.entry(char).sequence, catalog, outline: read(fontFile(char))?.path, priors, guide: candidate.guide ?? null});
+      const mark = {ok: '✓', suspect: '？', wrong: '✗', insufficient: '－'};
+      for (const s of prior.strokes) if (s.verdict !== 'ok' || options.all) console.log(`     先验 ${String(s.stroke).padStart(2)} ${s.feature} ${mark[s.verdict]} ${strokePriorDetail(s)}${s.verdict === 'insufficient' ? `（${s.component} 没有可用实例或配准不可信）` : ''}`);
+      console.log(`  先验：${describeStrokePrior(prior)}（${prior.msecs} 毫秒，索引 ${prior.index_sha256.slice(0, 8)}）`);
+    }
+  } catch (error) { console.log(`  先验：核对失败 ${error.message}`); }
 } catch (error) { console.log(`  ✗ ${char} 读取失败：${error.message}`); if (process.env.READ_DEBUG) console.error(error.stack); }

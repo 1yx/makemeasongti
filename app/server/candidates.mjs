@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {hasMisassignedCrossing} from '../lib/bridges/crossing-ownership.mjs';
 import {CRITERION_VERSION,judgeAcceptance,validateCoverage} from '../lib/bridges/acceptance-judgment.mjs';
+import {judgeWithPrior} from '../lib/acceptance-with-prior.mjs';
+import {loadStrokePriors, priorMode} from '../lib/stroke-prior.mjs';
 import {loadFonts, extractGlyph} from '../lib/font-extract.mjs';
 import {skeleton} from '../lib/production-core.mjs';
 import {hasLeftRen, leftRenTemplate, componentBridgeTemplate} from '../lib/bridges/left-ren-template.mjs';
@@ -244,10 +246,17 @@ export function createCandidates(ctx, {generate, canApprove}) {
     validateCoverage(c.geometry);
     let atoms=null;
     try{atoms=skeleton(c.char,catalog.models);}catch{}
-    c.automatic_review=judgeAcceptance({char:c.char,glyph:c.glyph,sequence:entry(c.char).sequence,geometry:c.geometry,reasons:c.reasons,log:c.log,
-      reference:referenceFor(c.char)?.medians,guide:c.guide,revision:c.revision,atoms,shoulder_checks:c.shoulder_checks});
+    const inputs={char:c.char,glyph:c.glyph,sequence:entry(c.char).sequence,geometry:c.geometry,reasons:c.reasons,log:c.log,
+      reference:referenceFor(c.char)?.medians,guide:c.guide,revision:c.revision,atoms,shoulder_checks:c.shoulder_checks};
+    // 已登记逐笔先验（STROKE_PRIOR）：off 时与从前逐字段相同；report／enforce 时先算先验再套结论。索引只读现成的，缺失不在这里构建。
+    const mode=priorMode(),priors=mode==='off'?null:loadStrokePriors(dir,{root,rebuild:false});
+    const outline=priors?read(path.join(root,'data','font-inputs',c.char.codePointAt(0).toString(16)+'.json'))?.path:null;
+    c.automatic_review=priors&&outline?judgeWithPrior(inputs,{mode,prior:{char:c.char,glyph:c.glyph,sequence:inputs.sequence,catalog,outline,priors,guide:c.guide}}):judgeAcceptance(inputs);
+    c.prior=c.automatic_review.prior??null;
     c.reasons=c.automatic_review.reasons;
-    c.status=c.reasons.length?'needs_review':'machine_pass';
+    // 先验通过（enforce）时软原因仍在 reasons 里作出处，但不再要求人工：按判定结论定状态。
+    const satisfied=mode==='enforce'&&c.prior?.verdict==='pass'&&c.automatic_review.verdict==='machine_pass';
+    c.status=c.reasons.length&&!satisfied?'needs_review':'machine_pass';
   }
   function saveAutomatic(c) {
     if (c.status !== 'machine_pass' || !canApprove(c) || accepted(c)) return;
@@ -293,7 +302,8 @@ export function createCandidates(ctx, {generate, canApprove}) {
     const c = stored(char);
     const saved = read(files(char, 'reviews'));
     const approval = accepted(c);
-    const invalidAutomatic=saved?.decision==='automatic_pass'&&!saved.confirmed&&c?.reasons.some(r=>['stroke_playback_review','crossing_misassigned'].includes(r));
+    const invalidAutomatic=saved?.decision==='automatic_pass'&&!saved.confirmed&&c?.reasons.some(r=>['stroke_playback_review','crossing_misassigned'].includes(r))
+      &&!(c.automatic_review?.prior?.verdict==='pass'&&c.status==='machine_pass');
     // needs_review／skipped 是人工决定，与候选版本无关：重建后仍需展示，避免被当成“检查通过”。
     const review = approval || (!invalidAutomatic&&saved && (['needs_review', 'skipped'].includes(saved.decision) || (c && c.status !== 'stale' && saved.revision === c.revision)) ? saved : null);
     return {status: c?.status || 'not_generated', review: review?.decision || 'pending', accepted: !!approval, confirmed: !!review?.confirmed, reviewable: !approval && review?.decision !== 'needs_review' && review?.decision !== 'skipped' && canApprove(c), reason: review?.reason || '', reasons: c?.reasons || [], rejudged: review?.rejudged === true,

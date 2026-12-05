@@ -12,6 +12,7 @@ import {bridgeAbove, extract, endpointsFor, validateBridges, mergePieces, crossi
 import {validateManual} from '../lib/manual-core.mjs';
 import {createContext} from './context.mjs';
 import {createCandidates} from './candidates.mjs';
+import {loadStrokePriors, priorMode} from '../lib/stroke-prior.mjs';
 import {createBridgeStore} from './bridge-store.mjs';
 import {measureCandidate, measurementDiff} from './measure.mjs';
 import {repairFragmentedStrokes} from '../lib/bridges/fragment-repair.mjs';
@@ -238,6 +239,25 @@ const server = http.createServer(async (req, res) => {
       send(res, record); return;
     }
     if (url.pathname === '/api/quick-review') {send(res, quickReview.record(body)); return;}
+    if (url.pathname === '/api/prior/recheck') {
+      // 对已有几何检查结果、未过期的候选重跑判定（含已登记逐笔先验），不触发生成：通过的按规则自动落盘，其余更新状态与原因。
+      // 每次最多 50 字；人工决定与已验收产物照旧受保护。
+      if (typeof body.chars !== 'string') throw Error('需要 chars 字串');
+      const chars = [...new Set(body.chars)];
+      if (!chars.length || chars.length > 50) throw Error('每次 1～50 字');
+      const results = [];
+      for (const char of chars) {
+        cand.entry(char);
+        const c = cand.stored(char);
+        if (!c || ['stale', 'failed', 'awaiting_geometry'].includes(c.status) || !c.geometry || cand.accepted(c)) {results.push({char, skipped: c ? c.status : 'not_generated'}); continue;}
+        cand.applyReviewGate(c);
+        write(files(char, 'auto'), c);
+        cand.saveAutomatic(c);
+        index.updateStatusIndex(char);
+        results.push({char, status: c.status, prior: c.prior?.verdict ?? null, review: cand.summary(char).review, strokes: c.prior?.strokes?.filter(s => s.verdict !== 'ok').map(s => ({stroke: s.stroke, verdict: s.verdict})) ?? []});
+      }
+      send(res, {mode: priorMode(), index: loadStrokePriors(dir, {root, rebuild: false})?.sha256 ?? null, results}); return;
+    }
 
     // 以下路由绑定当前候选版本
     const char = cand.entry(body.char || String.fromCodePoint(parseInt((body.id || '').replace('production-', ''), 16) || NaN)).char;

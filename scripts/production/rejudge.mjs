@@ -13,6 +13,8 @@ import {fileURLToPath} from 'node:url';
 import {createContext} from '../../app/server/context.mjs';
 import {skeleton} from '../../app/lib/bridges/skeleton.mjs';
 import {judgeAcceptance,CRITERION_VERSION} from '../../app/lib/bridges/acceptance-judgment.mjs';
+import {judgeWithPrior} from '../../app/lib/acceptance-with-prior.mjs';
+import {loadStrokePriors, priorMode} from '../../app/lib/stroke-prior.mjs';
 import {launchBrowser,withStaticServer} from '../validation-browser.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -153,8 +155,12 @@ for(const row of results){
  const reference=fs.existsSync(refFile)?JSON.parse(fs.readFileSync(refFile,'utf8')).medians:null;
  let atoms=null;try{atoms=skeleton(char,catalog.models);}catch{}
  const reasons=candidateMatches?(candidate.reasons||[]).filter(r=>r!=='candidate_outdated'):[];
- const judgment=judgeAcceptance({char,glyph:product,sequence:catalog.characters[char].sequence,geometry:candidateMatches?candidate.geometry??null:null,
-  reasons,log:candidateMatches?candidate.log??null:null,reference,guide:candidateMatches?candidate.guide:null,uncovered:row.uncovered,revision:candidateMatches?candidate.revision:null,atoms});
+ const inputs={char,glyph:product,sequence:catalog.characters[char].sequence,geometry:candidateMatches?candidate.geometry??null:null,
+  reasons,log:candidateMatches?candidate.log??null:null,reference,guide:candidateMatches?candidate.guide:null,uncovered:row.uncovered,revision:candidateMatches?candidate.revision:null,atoms};
+ // 已登记逐笔先验（STROKE_PRIOR）与新候选入口同一口径：同一份索引、同一模式；结论里带索引哈希。
+ const mode=priorMode(),priors=mode==='off'?null:loadStrokePriors(dir,{root,rebuild:false});
+ const fontInput=priors?read(path.join(root,'data','font-inputs',code+'.json')):null;
+ const judgment=priors&&fontInput?judgeWithPrior(inputs,{mode,prior:{char,glyph:product,sequence:inputs.sequence,catalog,outline:fontInput.path,priors,guide:inputs.guide}}):judgeAcceptance(inputs);
  row.judgment=judgment;
  row.class=judgment.verdict==='machine_pass'?'pass':judgment.verdict==='insufficient'?'insufficient':'review';
  fresh.push(row);
@@ -166,7 +172,7 @@ for(const row of results)stream.write(JSON.stringify(row)+'\n');
 stream.end();
 await new Promise(ok=>stream.once('finish',ok));
 
-const summary={schema:1,criterion:CRITERION_VERSION,generated_at:new Date().toISOString(),frozen:frozenPath,scale:scope.length,
+const summary={schema:1,criterion:CRITERION_VERSION,prior:{mode:priorMode(),index:loadStrokePriors(dir,{root,rebuild:false})?.sha256??null},generated_at:new Date().toISOString(),frozen:frozenPath,scale:scope.length,
   reused,rejudged:fresh.length,browser_uncovered:useBrowser?needBrowser.length:0,browser_skipped:browserSkipped,
   classes:{pass:0,review:0,insufficient:0,missing_product:0},human_confirmed:0,
   review_by_signal:{suspect:0,uncovered:0,blocking:0,missing_evidence:0},insufficient_missing:{},top_suspect:[]};

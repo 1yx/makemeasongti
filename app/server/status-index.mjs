@@ -15,7 +15,7 @@ export function createStatusIndex(ctx, {stored, summary, confirmedLeftRen, canAp
     return {s: s.status, r: c?.reasons || [], v: s.review, a: s.accepted, c: s.confirmed, ok: canApprove(c),
       n: c?.glyph?.strokes?.length ?? null, e: c?.expected_count ?? null,
       m: c?.geometry ? [c.geometry.missing_px, c.geometry.overflow_px] : null, meth: c?.method || null,
-      ai: aiPrescreenVerdict(c, read(files(char, 'reviews')))};
+      ai: aiPrescreenVerdict(c, read(files(char, 'reviews'))), prior: c?.prior?.verdict ?? null};
   }
   function countsOf(rows) {
     const statuses = {}, reviews = {}; let accepted = 0;

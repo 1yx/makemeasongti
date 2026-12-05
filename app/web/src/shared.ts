@@ -17,6 +17,25 @@ export const labels: Record<string, string> = {
   shoulder_sharp_fold: '撇竖接缝尖折', shoulder_insufficient: '撇竖接缝证据不足',
 };
 
+// 已登记逐笔先验的结论（服务端 stroke-prior.mjs 的逐笔结果里页面用得到的字段）。
+export type PriorReview = {verdict?: string; index_sha256?: string; strokes?: {stroke: number; verdict: string;
+  missing?: {from: number; to: number; to_stroke?: number | null} | null; foreign?: {stroke: number; ratio: number} | null; median?: {issue?: string | null} | null}[]};
+
+// 先验的一句话说明：结论＋不符／可疑的笔号、缺段与去向（与服务端 describeStrokePrior 同口径）。
+export function priorNote(prior?: PriorReview | null): string {
+  if (!prior?.verdict) return '';
+  const pct = (v: number) => Math.round(v * 100) + '%';
+  const parts = (prior.strokes ?? []).filter(s => s.verdict === 'wrong' || s.verdict === 'suspect').map(s => {
+    const bits: string[] = [];
+    if (s.missing) bits.push(`缺段 ${pct(s.missing.from)}–${pct(s.missing.to)}${s.missing.to_stroke ? `→第 ${s.missing.to_stroke} 笔` : ''}`);
+    if (s.foreign) bits.push(`多出第 ${s.foreign.stroke} 笔的 ${pct(s.foreign.ratio)}`);
+    if (s.median?.issue) bits.push(s.median.issue);
+    return `第 ${s.stroke} 笔${bits.join('，')}`;
+  });
+  const label = prior.verdict === 'fail' ? '不符' : prior.verdict === 'pass' ? '通过' : '证据不全';
+  return `先验${label}${parts.length ? '：' + parts.join('；') : ''}`;
+}
+
 export async function api<T = any>(route: string, body?: any): Promise<T> {
   const response = await fetch(route, body === undefined ? undefined : {
     method: 'POST',
