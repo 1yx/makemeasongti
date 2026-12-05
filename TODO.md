@@ -13,5 +13,5 @@
 - [x] detect-undercovered-stroke-medians
 - [ ] recover-enclosure-corner-cuts
 - [x] recover-crossings-in-compound-glyphs
-- [ ] preserve-folded-stroke-continuity
+- [x] preserve-folded-stroke-continuity
 - [ ] repair-stroke-slot-correspondence

@@ -1,3 +1,5 @@
+import {repairFoldNeighbours} from './fold-neighbors.mjs';
+import {centerFallingTurn} from './fold-contour-cuts.mjs';
 import {pairedFrameRecovery,frameSlotsMatch} from './crossing-frame.mjs';
 import {repairCompoundCrossing} from './compound-crossing.mjs';
 import {birdShoulders,applyBirdShoulders,birdStrokeSlots} from './short-tailed-bird.mjs';
@@ -96,6 +98,17 @@ function coverageGap(path,median){
  for(const p of points){let best=Infinity;for(let k=1;k<median.length;k++){const d=toSegment(p,median[k-1],median[k]);if(d<best)best=d;if(!best)break;}if(best>worst)worst=best;}
  return worst;
 }
+// 已由整部件模板核对过的折笔，恢复重跑仍须覆盖折前、折后及收笔。
+function losesVerifiedFold(first,second,entry){
+ if(first.reasons.length||!first.component_templates?.some(t=>t.slot===null&&t.folded_contour)||first.raw.length!==entry.count)return false;
+ return entry.sequence.some(([feature],slot)=>{
+  if(!isHorizontalTurn(feature))return false;
+  const line=first.glyph.medians[slot];
+  if(!line?.length)return false;
+  return resample(line).some(p=>containsPoint(first.glyph.strokes[slot],p)&&!containsPoint(second.glyph.strokes[slot],p));
+ });
+}
+
 // 两遍生成：先按原流程；结果需要恢复（见 needsCrossingRecovery）时打开恢复开关重跑一遍，两遍里取合格的那个。
 // 草稿路径切分由草稿决定，只跑一遍。
 export function generate(input,entry,models,draft=null,template=null,reference=null,componentTemplate=null,gridSeed=null,allowLocalRepair=true){
@@ -112,7 +125,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  recoveryMode.on=true;
  let second;
  try{second=generateOnce(input,entry,models,draft,template,reference,componentTemplate,gridSeed,allowLocalRepair);}finally{recoveryMode.on=false;}
- const ok=acceptsCrossingRecovery(input,second,native,entry,first);
+ const ok=acceptsCrossingRecovery(input,second,native,entry,first)&&!losesVerifiedFold(first,second,entry);
  if(process.env.XG_DEBUG)console.error('[recover] second pass',second.method,second.raw.length,'regions reasons',second.reasons.join('|'),'accepted',ok);
  return ok?second:first;
  }finally{recoveryMode.on=previousMode;}
@@ -343,7 +356,7 @@ let shoulderSeam=null;
    }
   }
  }
- if(reusedRen){appliedComponents.push({template:componentTemplate,slots:leftSlots,medians:reusedRen.guide,
+ if(reusedRen){appliedComponents.push({template:componentTemplate,slots:leftSlots,medians:reusedRen.guide,foldedContour:reusedRen.foldedContour,
    paths:reusedRen.order.map(i=>reusedRen.result.raw[i]),reversed:reusedRen.reversed});usedSlots.add(componentSlot);reusedRen=null;}
  }
  if(appliedComponents.length&&layout?.operator==='⿰'&&(result.raw.length!==entry.count||input.deep_recovery)){
@@ -660,8 +673,8 @@ let shoulderSeam=null;
  // 部件模板同时携带中线：模板接管的折笔用模板按本字部件包围盒贴附后的有向中线
  // （纟 的撇折：描迹中线在折尖处直角折进笔尖，纠→纟 模板的中线走到笔尖再折回）；区域被后续步骤改动、或贴附中线落在区域外超过 6px 时沿用描迹中线。
  const templateMedian=slot=>{
-  // 只换描迹中线「直角折进笔尖」的撇折（折笔中线规则修不好的那种）：其余折笔与直线类笔画的描迹中线本来就是准的，不必换成来源字的。
-  if(entry.sequence[slot]?.[0]!=='撇折')return null;
+  const feature=entry.sequence[slot]?.[0];
+  if(feature!=='撇折'&&feature!=='横撇')return null;
   const region=order[slot],applied=appliedComponents.find(a=>a.slots.includes(slot));
   const i=applied?.slots.indexOf(slot),fitted=i>=0?applied.medians?.[i]:null;
   if(!fitted?.length||fitted.length<2||result.raw[region]!==applied.paths[i])return null;
@@ -670,8 +683,8 @@ let shoulderSeam=null;
   const traced0=result.medians[region];
   // 描迹中线按区域方向存放，先转成笔顺方向再与模板中线的端点对齐。
   const traced=traced0?.length>=2?(reversed[region]?[...traced0].reverse():traced0):null;
-  // 只换描迹中线「直角折进笔尖」的撇折（折笔中线规则修不好的那种）：其余折笔与直线类笔画的描迹中线本来就是准的，不必换成来源字的。
-  if(entry.sequence[slot]?.[0]!=='撇折')return null;
+  if(feature==='横撇')return applied.foldedContour&&applied.template.slot===null&&traced?centerFallingTurn(result.raw[region],traced):null;
+  if(!traced)return null;
   const a=fitted[0],b=fitted.at(-1),c=traced[0],d=traced.at(-1);
   const la=Math.hypot(b[0]-a[0],b[1]-a[1]),lc=Math.hypot(d[0]-c[0],d[1]-c[1]);
   if(la<1||lc<1)return null;
@@ -1131,6 +1144,21 @@ let shoulderSeam=null;
    if(guide.length===n)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
   }
  }
+ if(!draft&&!gridSeed&&allowLocalRepair&&!pixel_patches.length&&n===entry.count){
+  const fixed=repairFoldNeighbours(input,entry,{result,bridges,order,reversed,guide},transferredSlots);
+  if(fixed){
+   const lines=[...glyph.medians],strokes=[...glyph.strokes];
+   fixed.order.forEach((region,slot)=>{
+    if(fixed.result.raw[region]===result.raw[order[slot]]&&fixed.reversed[region]===reversed[order[slot]])return;
+    const line=fixed.result.medians[region];
+    strokes[slot]=fixed.result.strokes[region];
+    lines[slot]=fixed.reversed[region]?[...line].reverse():line;
+   });
+   ({result,bridges,order,reversed}=fixed);glyph={...glyph,strokes,medians:lines};
+   preserve_bridges=result.preserve_bridges;
+   if(guide.length===n)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
+  }
+ }
  // 两个槽位的偏差可能相抵：整字笔数凑对也要逐槽位核对，偏差的候选继续按笔数不符阻断。
  if(!draft&&input.deep_recovery&&scopes?.every(Boolean)&&guide.length===entry.count){
   // 相抵偏差的阻断只在槽位归属没有歧义时启用：两盒不重叠、每个区域都唯一落在一个盒里。
@@ -1159,7 +1187,8 @@ let shoulderSeam=null;
   ...(countSlots?{count_slots:countSlots}:{}),
  ...(shoulderSeam?{shoulder_seam:shoulderSeam}:{}),
  ...(outline_crossing?{outline_crossing:outline_crossing}:{}),
-  ...(component_template||slotTemplates.length?{component_template,component_templates:[...slotTemplates,...(derived?.template.parts?.map(({char,component,slot,sourceSlot,sha256,kind})=>({char,component,slot,sourceSlot,sha256,kind}))??(derived?[component_template]:[])),...appliedComponents.map(({template})=>({
+  ...(component_template||slotTemplates.length?{component_template,component_templates:[...slotTemplates,...(derived?.template.parts?.map(({char,component,slot,sourceSlot,sha256,kind})=>({char,component,slot,sourceSlot,sha256,kind}))??(derived?[component_template]:[])),...appliedComponents.map(({template,foldedContour})=>({
+   ...(foldedContour?{folded_contour:true}:{}),
    char:template.char,component:template.component,sourceSlot:template.sourceSlot,slot:template.slot,sha256:template.sha256
   }))]}:{}),
   glyph};

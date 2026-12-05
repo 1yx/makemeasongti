@@ -1,3 +1,4 @@
+import {foldedContourCuts} from './fold-contour-cuts.mjs';
 import {extract, endpointsFor, validateBridges} from '../bridge-core.mjs';
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {bounds, distance, fit, bridgeKey, cloudCost} from './shared.mjs';
@@ -466,6 +467,9 @@ function matchComponent(input, bridges, template, result) {
   }
   const direct=applyToScope(input,bridges,template,result,ordinary);
   if(!direct&&ordinary&&template.fallingTurns?.length){
+    const folded=foldedContourCuts(template,ordinary);
+    const verified=folded&&applyToScope(input,bridges,template,result,ordinary,true,folded);
+    if(verified)return {...verified,foldedContour:true};
     const cuts=recoveredCuts(template,ordinary,bridges);
     const match=cuts&&applyToScope(input,bridges,template,result,ordinary,true,cuts);
     if(match)return match;
@@ -534,6 +538,9 @@ function matchSideRegions(input, bridges, template, result, slot, requiredSeam, 
     if (!scope || requiredSeam && !scope.seams.some(b=>bridgeKey(b)===bridgeKey(requiredSeam))) continue;
     const match = applyToScope(input, bridges, template, result, scope, true);
     if (match) return match;
+    const cuts=foldedContourCuts(template,scope);
+    const verified=cuts&&applyToScope(input,bridges,template,result,scope,true,cuts);
+    if(verified)return {...verified,foldedContour:true};
   }
   return null;
 }

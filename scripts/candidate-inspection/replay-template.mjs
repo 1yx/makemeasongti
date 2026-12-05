@@ -27,10 +27,11 @@ for (const char of chars) {
   const local = bridges => bridges.filter(b => b.every(p => match.protectedPoints.has(p.join(',')))).map(key).sort();
   console.log(`   受保护桥集合与落盘一致：${JSON.stringify(local(match.bridges)) === JSON.stringify(local(stored.bridges))}（${local(match.bridges).length} 条）`);
   const [from, to] = options.strokes ? options.strokes.split('-').map(Number) : [];
-  const slots = from ? Array.from({length: to - from + 1}, (_, i) => from - 1 + i) : skeleton(char, catalog.models).flatMap((atom, i) => atom.path.includes(`${char}[${template.slot}]`) ? [i] : []);
+  const slots = skeleton(char, catalog.models).flatMap((atom, i) => template.slot === null || atom.path.includes(`${char}[${template.slot}]`) ? [i] : []);
   let same = 0;
-  const slotsIn = slots.filter(k => k < entry.count && match.order[k] !== undefined);
-  slotsIn.forEach((k, j) => {
+  const slotsIn = slots.filter((k,j) => k < entry.count && match.order[j] !== undefined && (!from || k+1>=from && k+1<=to));
+  slotsIn.forEach(k => {
+    const j = slots.indexOf(k), region = match.order[j];
     const path = match.result.strokes[region], line = match.result.medians[region];
     const directed = match.reversed[j] ? [...line].reverse() : line;
     const cost = cloudCost(resample(directed), resample(stored.glyph.medians[k]));

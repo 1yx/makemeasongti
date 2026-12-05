@@ -7,10 +7,12 @@
 
 ## 2. 实现
 
-- [ ] 2.1 （进展：痪 遍 屑 疗 重放见角部提案；玻 的 坡→皮@1 模板在 transferContour 取范围时就是 null，已记。）先重放角部修复后的痪、遍、屑、疗；对剩余错例记录坡／豫等来源模板在范围、端点配对与重切校验中的拒绝原因。
-- [ ] 2.2 比较原生与模板切法：在转角两侧及钩端取样，验证同一槽位的区域连续、中线按书写方向经过转角，邻笔不被吞入。无可靠模板时用相同条件筛选局部桥编辑。
+- [x] 2.1 先重放角部修复后的痪、遍、屑、疗；对剩余错例记录坡／豫等来源模板在范围、端点配对与重切校验中的拒绝原因。
+- [x] 2.2 比较原生与模板切法：在转角两侧及钩端取样，验证同一槽位的区域连续、中线按书写方向经过转角，邻笔不被吞入。无可靠模板时用相同条件筛选局部桥编辑。
 
 ## 3. 验收
 
-- [ ] 3.1 验玻懈象警，复跑皮、象、勹、⺈字族及 pnpm run test:templates 和 check-transfer-targets.mjs --production。
-- [ ] 3.2 逐笔核对探测点归属、笔序和有向中线，要求目标错笔消失、read.mjs 回读通过、1024 浏览器测量缺失和溢出各 ≤3。 运行 pnpm test 与 node scripts/production/check-review-gates.mjs，记录基线差异。
+- [x] 3.1 验玻懈象警，复跑皮、象、勹、⺈字族及 pnpm run test:templates 和 check-transfer-targets.mjs --production。
+- [x] 3.2 逐笔核对探测点归属、笔序和有向中线，要求目标错笔消失、read.mjs 回读通过、1024 浏览器测量缺失和溢出各 ≤3。 运行 pnpm test 与 node scripts/production/check-review-gates.mjs，记录基线差异。
+
+逐字验收与模板回归的基线差异见 [results.md](results.md)。
