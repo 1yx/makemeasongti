@@ -14,4 +14,4 @@
 - [ ] recover-enclosure-corner-cuts
 - [x] recover-crossings-in-compound-glyphs
 - [x] preserve-folded-stroke-continuity
-- [ ] repair-stroke-slot-correspondence
+- [x] repair-stroke-slot-correspondence

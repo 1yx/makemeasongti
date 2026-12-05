@@ -199,3 +199,82 @@ export function frameSlotsMatch(proof, strokes, sequence) {
       ['竖', '撇'].includes(sequence[owner(b.probes.above)]?.[0])
   );
 }
+
+// 两行横带贯穿同一竖时，沿横的下缘穿过连接桥，找到每个横折的实际起笔端。
+export function recoverPiercedFoldRows(input, entry, native, bands) {
+  if (
+    !bands.some((a, i) =>
+      bands
+        .slice(i + 1)
+        .some(
+          (b) =>
+            Math.abs(a.probes.center[0] - b.probes.center[0]) < 1 &&
+            Math.abs(a.probes.center[1] - b.probes.center[1]) > a.height
+        )
+    )
+  )
+    return null;
+  const edges = tool.svg
+    .convertSVGPathToPaths(input.path)
+    .flat()
+    .filter((e) => !e.control)
+    .map((e) => [e.start, e.end]);
+  const rails = [...edges, ...bands.flatMap((b) => b.connectors)].filter(([a, b]) => a[1] === b[1]);
+  function descends(p) {
+    return edges.some((pair) =>
+      pair.some((a, i) => near(a, p) && Math.abs(pair[1 - i][0] - p[0]) < 1 && pair[1 - i][1] < p[1] - 55)
+    );
+  }
+  const corners = [],
+    caps = [],
+    probes = [];
+  for (const cut of native) {
+    const [inner, outer] = [...cut].sort(byX);
+    const width = outer[0] - inner[0];
+    if (
+      width < 35 ||
+      width > 95 ||
+      inner[1] - outer[1] < 3 ||
+      inner[1] - outer[1] > 25 ||
+      !descends(inner) ||
+      !descends(outer)
+    )
+      continue;
+    let left = inner;
+    for (;;) {
+      const next = rails.flatMap((pair) => pair.filter((p, i) => near(pair[1 - i], left) && p[0] < left[0]));
+      if (next.length !== 1) break;
+      left = next[0];
+    }
+    if (inner[0] - left[0] < 100) continue;
+    const tops = rails
+      .map((pair) => [...pair].sort(byX))
+      .filter(
+        ([a, b]) => Math.abs(a[0] - left[0]) < 16 && a[1] > left[1] + 18 && a[1] < left[1] + 46 && b[0] - a[0] > 55
+      );
+    if (tops.length !== 1) continue;
+    const cap = [left, tops[0][0]];
+    if (![...native, ...edges].some((pair) => bridgeKey(pair) === bridgeKey(cap))) caps.push(cap);
+    corners.push(cut);
+    const middleY = (cap[0][1] + cap[1][1]) / 2;
+    probes.push([
+      [left[0] + 24, middleY],
+      [inner[0] - 24, middleY],
+      [(inner[0] + outer[0]) / 2, outer[1] - 45]
+    ]);
+  }
+  if (corners.length < 2 || corners.length !== entry.sequence.filter(([name]) => name === '横折').length)
+    return null;
+  const bridges = [...native.filter((c) => !corners.includes(c)), ...bands.flatMap((b) => b.connectors), ...caps];
+  const result = extract(input, bridges);
+  if (
+    result.raw.length !== entry.count ||
+    result.log.some((l) => l.cls === 'error') ||
+    result.medians.some((m) => !m) ||
+    !bands.every((b) => bandOwnedBy(b, result.raw, containsPoint))
+  )
+    return null;
+  const owners = probes.map((points) => result.raw.filter((path) => points.every((p) => containsPoint(path, p))));
+  if (owners.some((group) => group.length !== 1) || new Set(owners.flat()).size !== corners.length) return null;
+  return { result, bridges };
+}

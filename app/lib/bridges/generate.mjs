@@ -1,6 +1,6 @@
 import {repairFoldNeighbours} from './fold-neighbors.mjs';
 import {centerFallingTurn} from './fold-contour-cuts.mjs';
-import {pairedFrameRecovery,frameSlotsMatch} from './crossing-frame.mjs';
+import {pairedFrameRecovery,frameSlotsMatch,recoverPiercedFoldRows} from './crossing-frame.mjs';
 import {repairCompoundCrossing} from './compound-crossing.mjs';
 import {birdShoulders,applyBirdShoulders,birdStrokeSlots} from './short-tailed-bird.mjs';
 import {horizontalMedian} from './horizontal-median.mjs';
@@ -13,7 +13,7 @@ import {recoverOperandCounts} from './operand-counts.mjs';
 import {restoreStackedFrame} from './stacked-frame.mjs';
 import {compareCorrespondence,refineLocalCuts,undirectedTrajectory} from './local-cut-repair.mjs';
 import {proposeEnclosureCornerCuts,enclosureCornerCandidates,hasFoldedEnclosure,cornerProbes} from './enclosure-corner-cuts.mjs';
-import {refineCorrespondence} from './stroke-correspondence.mjs';
+import {refineCorrespondence,refineComponentSlots} from './stroke-correspondence.mjs';
 // 主生成流程：骨架 → 提取 → 桥搜索恢复 → 井字格精化 → 围栏精化 → 对应匹配 → 输出。
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {hasRetracedSeam,inkDifference} from './ink-coverage.mjs';
@@ -158,7 +158,10 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
   const hasFrame=entry.sequence.some(([name],i)=>name==='横折'&&entry.sequence[i-1]?.[0]==='竖');
   const frame=allowLocalRepair&&!template&&!gridSeed&&!wedges.length&&hasFrame&&
    pairedFrameRecovery(input,entry,nativeBridges,proposeCrossingBands(input,nativeBridges,{slantedFrame:true}).bands);
-  if(frame){
+  const rows=!frame&&allowLocalRepair&&!template&&!gridSeed&&recoverPiercedFoldRows(input,entry,nativeBridges,proposed.bands);
+  if(rows){
+   ({bridges,result}=rows);preserve_bridges=result.preserve_bridges;crossing_bands=proposed.bands;
+  }else if(frame){
    ({bridges,result,proof:frameProof}=frame);preserve_bridges=result.preserve_bridges;crossing_bands=frameProof.bands;
   }else if(proposed.added.length||wedges.length){
    const edited=bands=>[...bridges.filter(b=>!wedgeKeys.has(b.map(p=>p.join(',')).sort().join('|'))),...bands.flatMap(b=>b.connectors)];
@@ -877,6 +880,9 @@ let shoulderSeam=null;
    if(guide.length===n)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
    break search;
   }
+ }
+ if(!draft&&!derived&&!gridSeed&&n===entry.count&&refineComponentSlots(atoms,order,reversed,result.medians,transferredSlots)){
+  if(guide.length===n)scores=order.map((region,slot)=>cloudCost(resample(guide[slot]),resample(result.medians[region])));
  }
  if(draft&&!recovery){
   if(draft.order!==undefined){if(!Array.isArray(draft.order)||draft.order.length!==n||new Set(draft.order).size!==n||draft.order.some(i=>!Number.isInteger(i)||i<0||i>=n))throw Error('修桥草稿顺序无效');order=draft.order;}

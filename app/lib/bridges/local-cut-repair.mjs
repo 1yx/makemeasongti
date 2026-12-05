@@ -110,6 +110,16 @@ export function refineLocalCuts(input,entry,initial,reference,guide,locked,{corn
    if(cornerOnly)for(const [slot,region] of state.order.entries()){
     if(!locked.has(slot)&&nameCost(slot,state.result.medians[region]))order[slot]=-1;
    }
+   // 被分到横折槽的长竖可能带有衬尖，单靠折角罚分认不出来。
+   // 换角刀已使原竖槽失去区域时，把这个缺少上横臂的折槽一起交给重排。
+   if(corner&&order.some((j,i)=>j<0&&entry.sequence[i][0]==='竖')){
+    for(const [slot,j] of order.entries()){
+     if(j<0||locked.has(slot)||entry.sequence[slot][0]!=='横折')continue;
+     const line=state.result.medians[state.order[slot]], [left,bottom,right,top]=bounds(line);
+     const upper=line.filter(p=>p[1]>top-(top-bottom)*.2), arm=bounds(upper);
+     if(right-left<(top-bottom)*.35&&arm[2]-arm[0]<(top-bottom)*.25)order[slot]=-1;
+    }
+   }
    const slots=order.flatMap((j,i)=>j<0?[i]:[]);
    if(!slots.length||slots.length>4||slots.some(i=>locked.has(i))||slots.every(i=>current[i]<52))continue;
    const regions=paths.flatMap((_,j)=>order.includes(j)?[]:[j]);
