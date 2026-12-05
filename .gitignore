@@ -20,3 +20,6 @@ node_modules/
 
 # 快速审查审图页：1312 张 PNG 共 275MB，是 --prepare 的渲染产物（可重出），只入库人工判定 human-review.json
 data/ai-screen/*.png
+
+# 已登记逐笔先验的索引：由已验收产物收割，可随时重建（node scripts/production/build-stroke-priors.mjs），不入库
+data/priors/
