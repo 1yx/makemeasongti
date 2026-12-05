@@ -114,14 +114,25 @@ if (mode === '--score') {
   const human = read('data/ai-screen/human-review.json')?.reviews || {};
   const wilson = (k, n, z = 1.96) => { if (!n) return [null, null]; const p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [Math.max(0, c - h), Math.min(1, c + h)]; };
   const pct = v => v === null ? '-' : (100 * v).toFixed(1) + '%';
+  // 人在审查页按的 y／n 也算（reviewed_pass＝y；人工写入的 needs_review＝n），条件是验收记录绑的中线哈希等于核对时的产物哈希。
+  const judged = {};
+  for (const file of (sample.results || [])) for (const line of fs.readFileSync(path.resolve(root, file), 'utf8').split('\n').filter(Boolean)) { const r = JSON.parse(line); if (r.glyph_sha256) judged[r.char] = r.glyph_sha256; }
+  const humanVerdict = char => {
+    const entry = human[char];
+    if (entry?.decision && fs.existsSync(imageFile(char)) && entry.image_sha256 === sha(fs.readFileSync(imageFile(char)))) return entry.decision === 'pass' ? 'y' : 'n';
+    const review = read(`data/reviews/${code(char)}.json`);
+    if (!review?.decision || review.rejudged || /^历史复判/.test(review.reason || '') || review.glyph_sha256 !== judged[char]) return null;
+    if (review.decision === 'reviewed_pass') return 'y';
+    if (review.decision === 'needs_review') return 'n';
+    return null;
+  };
   const table = {};
   for (const [verdict, {population, sample: chars}] of Object.entries(sample.strata)) {
     const row = {population, sampled: chars.length, judged: 0, y: 0, n: 0, pending: []};
     for (const char of chars) {
-      const entry = human[char];
-      const bound = entry?.decision && fs.existsSync(imageFile(char)) && entry.image_sha256 === sha(fs.readFileSync(imageFile(char)));
-      if (!bound) { row.pending.push(char); continue; }
-      row.judged++; if (entry.decision === 'pass') row.y++; else row.n++;
+      const verdict = humanVerdict(char);
+      if (!verdict) { row.pending.push(char); continue; }
+      row.judged++; if (verdict === 'y') row.y++; else row.n++;
     }
     table[verdict] = row;
   }
@@ -137,7 +148,8 @@ if (mode === '--score') {
     ...Object.entries(table).map(([verdict, row]) => `| ${verdict} | ${row.population} | ${row.sampled} | ${row.judged} | ${row.y} | ${row.n} | ${pct(wrongRate(verdict))} |`), '',
     `放行精度（pass 层人按 y）${pct(precision)}，95% 区间 ${pct(plo)}–${pct(phi)}；拦下召回 ${pct(recall)}，95% 区间 ${pct(rlo)}–${pct(rhi)}（按各层积压字数加权估算）。`, '',
     `门槛：精度 ≥99% 且召回 ≥80%。${precision !== null && recall !== null && precision >= 0.99 && recall >= 0.8 ? '达标，可切 enforce。' : '未达标（或样本未判完）：保持 off／report。'}`, '',
-    `未判完：${Object.values(table).reduce((sum, row) => sum + row.pending.length, 0)} 字。`, ''];
+    `未判完：${Object.values(table).reduce((sum, row) => sum + row.pending.length, 0)} 字。`, '',
+    '顺序判 pass 层即可：前 N 个里出现 n 就停——n＝1 时精度的 95% 上界约 3／N（40 张里 1 个 n 约 7%），不到 99% 就不必再判。', ''];
   fs.mkdirSync(changeDir, {recursive: true});
   fs.writeFileSync(path.join(changeDir, 'evaluation.md'), lines.join('\n'));
   console.log(lines.slice(0, 12).join('\n'));
