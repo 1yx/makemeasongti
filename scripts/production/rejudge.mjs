@@ -160,7 +160,7 @@ for(const row of results){
  // 已登记逐笔先验（STROKE_PRIOR）与新候选入口同一口径：同一份索引、同一模式；结论里带索引哈希。
  const mode=priorMode(),priors=mode==='off'?null:loadStrokePriors(dir,{root,rebuild:false});
  const fontInput=priors?read(path.join(root,'data','font-inputs',code+'.json')):null;
- const judgment=priors&&fontInput?judgeWithPrior(inputs,{mode,prior:{char,glyph:product,sequence:inputs.sequence,catalog,outline:fontInput.path,priors,guide:inputs.guide}}):judgeAcceptance(inputs);
+ const judgment=judgeWithPrior(inputs,{mode,conventions:{catalog},...(priors&&fontInput?{prior:{char,glyph:product,sequence:inputs.sequence,catalog,outline:fontInput.path,priors,guide:inputs.guide}}:{})});
  row.judgment=judgment;
  row.class=judgment.verdict==='machine_pass'?'pass':judgment.verdict==='insufficient'?'insufficient':'review';
  fresh.push(row);

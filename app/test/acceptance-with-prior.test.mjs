@@ -27,7 +27,7 @@ test('先验关闭（off）时 judgeWithPrior 与 judgeAcceptance 逐字段相�
   const direct = judgeAcceptance(input), wrapped = judgeWithPrior(input, {mode: 'off', prior: {priors: {}}});
   const strip = ({prior, ...rest}) => rest;
   assert.deepEqual(strip(wrapped), direct);
-  assert.equal(wrapped.prior, null);
+  assert.equal(wrapped.prior ?? null, null, '什么都不命中时返回的就是共享判定原对象');
   const reported = judgeWithPrior(input, {mode: 'report', prior: null});
   assert.deepEqual(strip(reported), direct, 'report 模式不算先验时也不改结论');
 });

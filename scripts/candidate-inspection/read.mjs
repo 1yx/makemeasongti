@@ -14,6 +14,7 @@ import {resample, fit, bridgeKey} from '../../app/lib/bridges/shared.mjs';
 import {undercoveredMedianChecks} from '../../app/lib/bridges/stroke-geometry.mjs';
 import {loadStrokePriors, verifyStrokePrior, describeStrokePrior} from '../../app/lib/stroke-prior.mjs';
 import {strokePriorDetail} from '../../app/lib/acceptance-with-prior.mjs';
+import {conventionChecks} from '../../app/lib/conventions.mjs';
 
 const {chars, options} = parseArgs(process.argv.slice(2), {valueOptions: ['--cand'], flagOptions: ['--all']});
 if (!chars.length) throw Error('用法：node scripts/candidate-inspection/read.mjs 字 [字…] [--cand 候选.json] [--all]');
@@ -179,6 +180,12 @@ for (const char of chars) try {
   console.log(`\n== ${char} rev ${String(candidate.revision || '内存结果').slice(0, 8)} ${candidate.method} 桥 ${candidate.bridges.length}（原生 ${native.length}，删 ${removedNative.length}，加 ${candidate.bridges.length - native.length + removedNative.length}；${geometryNote}）`);
   for (const [k, f, cls, span, note] of lines) console.log(`  ${k.padStart(2)} ${f.padEnd(3, '　')} ${cls}  ${span.padEnd(16)} ${note}`);
   console.log(wrong.length ? `  ✗ ${char} 错笔 ${wrong.join('、')} — ${[...mechanisms].join('／') || '机制待定'}` : `  ✓ ${char} 各笔名形一致${options.all ? '' : '（用 --all 看逐笔提示）'}`);
+  // 部件切法约定：口、日 竖到顶到底，口右下角按位置，艹、木 交叉块归竖。只读。
+  try {
+    const conventions = conventionChecks({char, glyph: candidate.glyph, sequence: candidate.sequence ?? candidates.entry(char).sequence, catalog});
+    for (const hit of conventions.hits) console.log(`     约定 ✗ 第 ${hit.stroke} 笔 ${hit.feature} ${hit.rule}（${hit.confidence}）：${hit.detail}`);
+    if (conventions.hits.length) console.log(`  约定：${conventions.hits.length} 处不符（${conventions.criterion}）`);
+  } catch (error) { console.log(`  约定：检查失败 ${error.message}`); }
   // 已登记逐笔先验：按部件把已验收的同部件实例配准到本字，逐笔比墨迹归属与中线（位置、方向）。只读，索引缺失时提示构建命令。
   try {
     const priors = loadStrokePriors(ctx.dir, {root, rebuild: false});

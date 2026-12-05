@@ -1,13 +1,28 @@
-// 自动验收判定＋已登记逐笔先验。先按共享判定（judgeAcceptance，在算法哈希清单里）出结论，再套先验结论；
-// 本模块与 stroke-prior.mjs 都不在算法哈希清单里（app/server/context.mjs），启用或调整先验不让候选过期。
+// 共享判定（judgeAcceptance，在算法哈希清单里）之外的两层附加检查：部件切法约定（总是跑）与已登记逐笔先验（按开关）。
+// 本模块、conventions.mjs 与 stroke-prior.mjs 都不在算法哈希清单里（app/server/context.mjs）：只改判定不让候选过期。
 // 模式（STROKE_PRIOR）：off＝不算先验；report＝算并把结论附在判定上，不改结论；enforce＝先验通过且没有别的可疑时改判 machine_pass，先验不符时进复核。
+// 什么都不命中时返回的就是共享判定的原对象（与从前逐字段相同）。
 import {judgeAcceptance} from './bridges/acceptance-judgment.mjs';
 import {verifyStrokePrior, priorMode} from './stroke-prior.mjs';
+import {conventionChecks} from './conventions.mjs';
 
-export function judgeWithPrior(input, {prior: priorInput = null, mode = priorMode()} = {}) {
+export function judgeWithPrior(input, {prior: priorInput = null, mode = priorMode(), conventions: conventionsInput = null} = {}) {
   const judgment = judgeAcceptance(input);
-  if (mode === 'off' || !priorInput?.priors) return {...judgment, prior: null};
-  return applyStrokePrior(judgment, verifyStrokePrior(priorInput), mode);
+  const conventions = conventionsInput ? conventionChecks({...conventionsInput, char: input.char, glyph: input.glyph, sequence: input.sequence}) : null;
+  const prior = mode !== 'off' && priorInput?.priors ? verifyStrokePrior(priorInput) : null;
+  if (!(conventions?.hits.length) && !prior) return judgment;
+  return applyStrokePrior(applyConventions(judgment, conventions), prior, mode);
+}
+
+// 约定命中并入逐笔检查与可疑笔：须复核。规则名、笔号与度量都在条目里；不新增阻断原因码。
+export function applyConventions(judgment, conventions) {
+  if (!conventions?.hits.length) return judgment;
+  const checks = conventions.hits.map(({stroke, rule, detail, confidence}) => ({stroke, rule, detail, confidence}));
+  const suspect = [...new Set([...judgment.suspect_strokes, ...checks.map(check => check.stroke)])].sort((a, b) => a - b);
+  const soft = judgment.soft.includes('stroke_playback_review') ? judgment.soft : [...judgment.soft, 'stroke_playback_review'];
+  return {...judgment, stroke_checks: [...judgment.stroke_checks, ...checks], suspect_strokes: suspect, soft,
+    reasons: [...judgment.blocking, ...soft], requires_review: true, verdict: judgment.blocking.length ? judgment.verdict : 'needs_review',
+    conventions: {criterion: conventions.criterion, hits: conventions.hits}};
 }
 
 // 一笔的先验说明（判定里的逐笔检查条目、审查页、读字脚本共用）。

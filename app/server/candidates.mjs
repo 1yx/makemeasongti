@@ -249,10 +249,12 @@ export function createCandidates(ctx, {generate, canApprove}) {
     const inputs={char:c.char,glyph:c.glyph,sequence:entry(c.char).sequence,geometry:c.geometry,reasons:c.reasons,log:c.log,
       reference:referenceFor(c.char)?.medians,guide:c.guide,revision:c.revision,atoms,shoulder_checks:c.shoulder_checks};
     // 已登记逐笔先验（STROKE_PRIOR）：off 时与从前逐字段相同；report／enforce 时先算先验再套结论。索引只读现成的，缺失不在这里构建。
+    // 约定检查（口日竖到顶到底、交叉块归竖）总是跑；先验按开关、索引缺失不算。什么都不命中时判定与从前逐字段相同。
     const mode=priorMode(),priors=mode==='off'?null:loadStrokePriors(dir,{root,rebuild:false});
     const outline=priors?read(path.join(root,'data','font-inputs',c.char.codePointAt(0).toString(16)+'.json'))?.path:null;
-    c.automatic_review=priors&&outline?judgeWithPrior(inputs,{mode,prior:{char:c.char,glyph:c.glyph,sequence:inputs.sequence,catalog,outline,priors,guide:c.guide}}):judgeAcceptance(inputs);
+    c.automatic_review=judgeWithPrior(inputs,{mode,conventions:{catalog},...(priors&&outline?{prior:{char:c.char,glyph:c.glyph,sequence:inputs.sequence,catalog,outline,priors,guide:c.guide}}:{})});
     c.prior=c.automatic_review.prior??null;
+    if(!c.automatic_review.conventions)delete c.conventions;else c.conventions=c.automatic_review.conventions;
     c.reasons=c.automatic_review.reasons;
     // 先验通过（enforce）时软原因仍在 reasons 里作出处，但不再要求人工：按判定结论定状态。
     const satisfied=mode==='enforce'&&c.prior?.verdict==='pass'&&c.automatic_review.verdict==='machine_pass';
