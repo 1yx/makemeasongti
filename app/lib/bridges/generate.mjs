@@ -1,3 +1,4 @@
+import {recoverNeighbourSlots} from './enclosure-neighbours.mjs';
 import {repairFoldNeighbours} from './fold-neighbors.mjs';
 import {centerFallingTurn} from './fold-contour-cuts.mjs';
 import {pairedFrameRecovery,frameSlotsMatch,recoverPiercedFoldRows} from './crossing-frame.mjs';
@@ -112,6 +113,17 @@ function losesVerifiedFold(first,second,entry){
 // 两遍生成：先按原流程；结果需要恢复（见 needsCrossingRecovery）时打开恢复开关重跑一遍，两遍里取合格的那个。
 // 草稿路径切分由草稿决定，只跑一遍。
 export function generate(input,entry,models,draft=null,template=null,reference=null,componentTemplate=null,gridSeed=null,allowLocalRepair=true){
+ // 服务向每个字传入已确认的必模板，仅实际迁移时才参与生成路径选择。
+ const biTemplate=models[input.char]?.glyph.operandList?.at(-1)==='必'?template:null;
+ const args=[entry,models,draft,biTemplate,reference,componentTemplate];
+ const out=generateWithCrossings(input,...args,gridSeed,allowLocalRepair);
+ if(draft||gridSeed||!allowLocalRepair||biTemplate)return out;
+ return recoverNeighbourSlots(input,entry,out,
+  cuts=>generateWithCrossings(input,...args,cuts,allowLocalRepair),
+  ()=>input.deep_recovery&&input.semantic_recovery?out:generateWithCrossings({...input,deep_recovery:true,semantic_recovery:true},...args,gridSeed,allowLocalRepair));
+}
+
+function generateWithCrossings(input,entry,models,draft,template,reference,componentTemplate,gridSeed,allowLocalRepair){
  const run=()=>generateOnce(input,entry,models,draft,template,reference,componentTemplate,gridSeed,allowLocalRepair);
  const previousMode=recoveryMode.on;
  try{
@@ -917,9 +929,9 @@ let shoulderSeam=null;
     const segments=outlineSegments(result.raw[j]);
     const snapped=snapToOutline(snapToOutline(referenceGuide[i],segments),segments);
     const polygons=tool.svg.convertSVGPathToPaths(result.raw[j]).map(path=>tool.svg.getPolygonApproximation(path,4));
-    // 草稿与 deep 路径下，贴附后的参考中线必须整体落在区域内才替换，否则宁可保留追踪中线（灾 草稿曾把捺换成大半在区外的参考中线）；默认路径沿用原行为。
+    // 草稿与 deep 路径下，贴附后的参考中线必须整体落在区域内才替换，否则宁可保留追踪中线（灾 草稿曾把捺换成大半在区外的参考中线）；提的短斜段也须核对，避免换入出区的参考线。
     const inside=(point,margin)=>(!margin||[[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,2],[2,-2],[-2,-2]].every(d=>polygons.filter(poly=>tool.svg.polygonContainsPoint(poly,[point[0]+d[0],point[1]+d[1]])).length%2===1))&&polygons.filter(poly=>tool.svg.polygonContainsPoint(poly,point)).length%2===1;
-    if((draft||input.deep_recovery||byGap)&&!snapped.every(point=>inside(point,nearEdge&&!medianOutside)))continue;
+    if((draft||input.deep_recovery||byGap||entry.sequence[i][0]==='提')&&!snapped.every(point=>inside(point,nearEdge&&!medianOutside)))continue;
     // 因覆盖缺口而换时，换后的缺口必须更小。
     if(byGap&&coverageGap(result.raw[j],snapped)>=gap)continue;
     result.medians[j]=snapped;

@@ -9,6 +9,7 @@ import {loadFonts,extractGlyph} from '../../app/lib/font-extract.mjs';
 import {endpointsFor,extract} from '../../app/lib/bridge-core.mjs';
 import {applyComponentBridge} from '../../app/lib/bridges/left-ren-template.mjs';
 import {bounds,fit,distance} from '../../app/lib/bridges/shared.mjs';
+import {applyPixelPatches} from '../technical-validation/pixel-patches.mjs';
 import {generate} from '../../app/lib/production-core.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -42,8 +43,22 @@ for(const [source,cohort,count] of [['忆','noTemplate',148],['则','noTemplate'
    }
    if(ctx.read(ctx.files(char,'reviews'))?.confirmed){
     const final=ctx.read(path.join(ctx.dir,'reviewed',char+'.json'));
-    assert.deepEqual(strokes,final.strokes.slice(0,lines.length));
-    assert.deepEqual(structuredClone(lines),final.medians.slice(0,lines.length));
+    const slots=lines.map((_,i)=>i);
+    // 钅的三个横槽按自上而下验；历史人工记录可能交换其中两横（锡）。
+    if(template.component==='钅'){
+     const bars=slots.slice(1,4).sort((a,b)=>final.medians[b][0][1]-final.medians[a][0][1]);
+     slots.splice(1,3,...bars);
+    }
+    const saved=ctx.read(ctx.files(char,'auto'));
+    // 浏览器单像素修边按整字区域编号落盘。只往迁移笔上重放相应补丁，
+    // 然后与冻结产物逐笔精确比较，避免把边界像素当作部件桥发生了变化。
+    const patches=(saved?.pixel_patches??[]).flatMap(p=>{
+     const slot=slots.indexOf(saved.order.indexOf(p.stroke));
+     return slot<0?[]:[{...p,stroke:slot}];
+    });
+    const raw=patches.length?match.order.map(r=>match.result.raw[r]):strokes;
+    assert.deepEqual(applyPixelPatches(raw,patches),slots.map(i=>final.strokes[i]));
+    assert.deepEqual(structuredClone(lines),slots.map(i=>final.medians[i]));
    }
    // Include cases where a later whole-glyph count repair can reorder raw regions.
    if(fullGeneration||['快','悃','㥄','赋','铰','镯','钙'].includes(char)){
