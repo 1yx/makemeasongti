@@ -35,7 +35,7 @@
 ## 5. 评估与启用
 
 - [ ] 5.1 标定：`scripts/production/calibrate-stroke-priors.mjs` 在 d48c31b9 的 27 通过字与 32 退回字、`data/reviews` 可按 `judgmentBinding` 对上的人判、442 个人工验收字上回放，输出四格表、误报清单与阈值曲线到 change 目录 `calibration.md`。验证：27/27 放行、32/32 拦下、人工验收字全部通过；不满足则调阈值并记录每次调整。（已跑：280 字——cohort 正 27 放行 23、负 32 放行 1；人工验收 200 放行 145；人工退回且候选未变 21 放行 2（宥、锡，退回原因为空）。网格里拦下 ≥80% 的阈值只把放行提到 79.7%、拦下降到 83.0%，不如默认；收紧单项阈值拦下最多到 96.2%、放行 65.6%。漏放的 毓 宥 锡 三字各笔全过，阈值调不出来。结果见 `calibration.md`。未达「27/27、32/32、人工验收全过」，待前向抽样裁决后定）
-- [ ] 5.2 前向抽样：对仅软原因的积压跑核对，按 pass／fail／partial 抽 300／300／100，生成快速审查页 charList 链接交人裁决；回收后计算放行精度（含置信区间）与拦下召回，写入 change 目录 `evaluation.md`，附不一致字与笔号。验证：两份比例与样本清单、裁决记录一并落盘。
+- [ ] 5.2 前向抽样：对仅软原因的积压跑核对，按 pass／fail／partial 抽 300／300／100，生成快速审查页 charList 链接交人裁决；回收后计算放行精度（含置信区间）与拦下召回，写入 change 目录 `evaluation.md`，附不一致字与笔号。验证：两份比例与样本清单、裁决记录一并落盘。（2026-12-05 已抽样并出图：对 3,056 个未过期积压字核对得 pass 1,013／fail 1,914／partial 129，按 300／300／100 抽样，出图 676、沿用仍对得上图的旧判断 24；链接见 `sampling.md`，等人在快速审查页按 y／n 后跑 `node scripts/production/sample-stroke-priors.mjs --score`）
 - [ ] 5.3 启用或止损：精度 ≥99% 且召回 ≥80% 时切 enforce——批量重新核对、自动落盘、重建索引与状态索引、对历史 automatic_pass 复判并应用；不达标则保持 report 并记录原因。验证：启用后新增验收数与批量结果一致、`node scripts/build/validate.mjs` 零问题；不达标时验收数不变。
 - [ ] 5.4 回归与收尾：`pnpm run test`、`pnpm run test:specialized`、`node scripts/production/check-review-gates.mjs`、`check-generated.mjs` 抽查已验收字逐笔不变。验证：全部通过，实测数回填 ROADMAP「验证器」条目。
 
