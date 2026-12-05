@@ -20,7 +20,10 @@ export const DEFAULT_PARAMS = Object.freeze({
   coarse: 256, fine: 512,  // 搜索与逐笔度量的栅格边长
   tolerance: 4,            // 粗栅格配准的容差（像素，256 栅格下约 16 个字形单位，与逐笔度量的容差同量级）
   margin: 4,               // 逐笔度量里离本笔墨迹多远才算缺段或多出（fine 栅格像素）
-  refineShift: 12,         // 逐笔平移细化的范围（fine 栅格像素，步长 3）
+  refineShift: 12,         // 逐笔对齐在中点对齐之后再细调的范围（fine 栅格像素，步长 3）
+  medianFloor: 300,       // 中线偏差归一用的长度下限（字形单位）：短笔按这个长度算
+  medianOffsetSuspect: 0.10, medianOffsetHigh: 0.18, // 候选中线与对齐后参考中线的平均偏差（按参考中线长归一）的可疑档与高置信档
+  lengthRatioLow: 0.7, lengthRatioHigh: 1.4,          // 候选中线长／参考中线长的可疑范围
   radiusMax: 40,           // 站点半径上限（fine 栅格像素，约 80 个字形单位）
   shift: 12, shiftStep: 6, // 搜索平移范围与步长（字形单位）
   scales: [0.97, 1, 1.03], // 搜索缩放因子（x、y 各取一次）
@@ -46,7 +49,8 @@ export function paramsSha256(params = DEFAULT_PARAMS) {
 
 // 开关：off 不算先验；report 算并把结论写在候选上，不改判定；enforce 另按结论改判定（见 acceptance-with-prior.mjs）。
 export function priorMode(env = process.env) {
-  const mode = env.STROKE_PRIOR ?? 'report';
+  // 默认 off：评估达标前不改任何判定；report 收集结论；enforce 才按结论改判。
+  const mode = env.STROKE_PRIOR ?? 'off';
   if (!['off', 'report', 'enforce'].includes(mode)) throw Error('STROKE_PRIOR 只能是 off／report／enforce');
   return mode;
 }
@@ -465,17 +469,20 @@ function coverageProfile(reference, near, centres, radius, size, params, zone) {
     const [total, covered] = discCount([cx, cy], offsets, size, reference, null, near);
     profile.push(total < 4 ? null : covered / total);
   }
-  let best = [0, 0], start = -1;
+  // 最长连续低覆盖区段：接点区的站点（null）不打断区段——整笔都没了时缺段应报满，而不是被接点切成两截取其一。
+  let best = [0, 0], start = -1, last = -1;
   for (let i = 0; i <= profile.length; i++) {
-    const low = i < profile.length && profile[i] !== null && profile[i] < params.coverMin;
-    if (low && start < 0) start = i;
-    if (!low && start >= 0) { if (i - start > best[1] - best[0]) best = [start, i]; start = -1; }
+    const value = i < profile.length ? profile[i] : null;
+    const low = value !== null && value < params.coverMin;
+    if (low) { if (start < 0) start = i; last = i; }
+    if (value !== null && !low && start >= 0) { if (last + 1 - start > best[1] - best[0]) best = [start, last + 1]; start = -1; }
   }
+  if (start >= 0 && last + 1 - start > best[1] - best[0]) best = [start, last + 1];
   return {profile, run: best};
 }
 
 // 缺段内离候选本笔容差仍有距离的参考像素，落在了候选的哪一笔里（逐笔标签图）。
-function destination(reference, near, centres, radius, size, run, labels, zone) {
+function destination(reference, near, centres, radius, size, run, labels) {
   const offsets = disc(radius), counts = new Map();
   let total = 0;
   for (let s = run[0]; s < run[1]; s++) {
@@ -484,7 +491,8 @@ function destination(reference, near, centres, radius, size, run, labels, zone) 
       const x = cx + dx, y = cy + dy;
       if (x < 0 || y < 0 || x >= size || y >= size) continue;
       const q = y * size + x;
-      if (!reference[q] || near[q] || (zone && zone[q])) continue;
+      // 去向统计不看接点区：缺段已经成立，它的墨迹落在哪一笔就是哪一笔（整笔并进邻笔时邻笔恰是沿长边相接的那一笔）。
+      if (!reference[q] || near[q]) continue;
       total++;
       const label = labels[q];
       counts.set(label, (counts.get(label) || 0) + 1);
@@ -537,27 +545,54 @@ function shiftMask(mask, size, dx, dy) {
   return out;
 }
 
-// 逐笔平移细化：在 ±refineShift 像素（步长 3）内找让两个容差覆盖比例的较小者最大的平移。
-function refineShift(reference, nearReference, candidate, near, size, params) {
-  const a = maskBounds(reference, size), b = maskBounds(candidate, size);
-  if (!a || !b) return [0, 0];
-  const rx0 = Math.max(0, Math.min(a[0], b[0]) - params.refineShift), rx1 = Math.min(size - 1, Math.max(a[2], b[2]) + params.refineShift);
-  const ry0 = Math.max(0, Math.min(a[1], b[1]) - params.refineShift), ry1 = Math.min(size - 1, Math.max(a[3], b[3]) + params.refineShift);
+const polylineLength = points => points.slice(1).reduce((sum, p, j) => sum + Math.hypot(p[0] - points[j][0], p[1] - points[j][1]), 0);
+
+// 逐笔对齐。同一部件在不同字里比例会变（底部的 女 比独体的 女 扁，虫 的口比 翀 的口低），整部件的仿射对不齐每一笔：
+// 先把参考笔的中线中点平移到候选笔的中线中点（不依赖搜索范围），再在 ±refineShift 像素（步长 3）内细调，取「参考落进候选容差的比例」
+// 与「候选落进参考容差的比例」里较小者的最大值，平移越大略扣分。平移不改变笔形：半截或对调的笔仍对不齐。
+// 掩码的墨迹重心（像素坐标）。
+function centroid(mask, size) {
+  let x = 0, y = 0, n = 0;
+  for (let p = 0; p < mask.length; p++) if (mask[p]) { x += p % size; y += (p / size) | 0; n++; }
+  return n ? [x / n, y / n] : null;
+}
+
+function alignStroke(reference, nearReference, referenceMedian, candidate, near, candidateMedian, size, params) {
+  // 基准平移取两笔墨迹重心之差：重心只看墨迹，不看中线怎么描（人工描的中线起止点各有习惯，中点会差出一大截）。
+  const centreA = centroid(reference, size), centreB = centroid(candidate, size);
+  const base = centreA && centreB ? [Math.round(centreB[0] - centreA[0]), Math.round(centreB[1] - centreA[1])] : [0, 0];
+  const boxA = maskBounds(reference, size), boxB = maskBounds(candidate, size);
+  if (!boxA || !boxB) return {dx: base[0], dy: base[1], score: 0};
+  const rx0 = Math.max(0, Math.min(boxA[0] + base[0], boxB[0]) - params.refineShift), rx1 = Math.min(size - 1, Math.max(boxA[2] + base[0], boxB[2]) + params.refineShift);
+  const ry0 = Math.max(0, Math.min(boxA[1] + base[1], boxB[1]) - params.refineShift), ry1 = Math.min(size - 1, Math.max(boxA[3] + base[1], boxB[3]) + params.refineShift);
   const sample = (mask, x, y) => x >= 0 && y >= 0 && x < size && y < size ? mask[y * size + x] : 0;
   let best = {score: -1, dx: 0, dy: 0};
-  const step = params.refineShift > 12 ? 4 : 3;
-  for (let dy = -params.refineShift; dy <= params.refineShift; dy += step) for (let dx = -params.refineShift; dx <= params.refineShift; dx += step) {
+  for (let dy = -params.refineShift; dy <= params.refineShift; dy += 3) for (let dx = -params.refineShift; dx <= params.refineShift; dx += 3) {
+    const ox = base[0] + dx, oy = base[1] + dy;
     let total = 0, cover = 0, cTotal = 0, fill = 0;
     for (let y = ry0; y <= ry1; y++) for (let x = rx0; x <= rx1; x++) {
       const q = y * size + x;
-      if (sample(reference, x - dx, y - dy)) { total++; if (near[q]) cover++; }
-      if (candidate[q]) { cTotal++; if (sample(nearReference, x - dx, y - dy)) fill++; }
+      if (sample(reference, x - ox, y - oy)) { total++; if (near[q]) cover++; }
+      if (candidate[q]) { cTotal++; if (sample(nearReference, x - ox, y - oy)) fill++; }
     }
-    // 平移越大越扣一点分：分数相当时不把参考笔挪到邻笔上去。
     const score = total && cTotal ? Math.min(cover / total, fill / cTotal) - 0.001 * (Math.abs(dx) + Math.abs(dy)) : 0;
     if (score > best.score) best = {score, dx, dy};
   }
-  return [best.dx, best.dy];
+  return {dx: base[0] + best.dx, dy: base[1] + best.dy, score: round(best.score)};
+}
+
+// 中线一致性：候选中线与对齐后的参考中线各取 n 个站点逐一比距离。偏差按 max(参考中线长, medianFloor) 归一——
+// 点一类短笔的中线描法差异按自身长度算会显得很大。reversed＝首尾对调后明显更接近（运笔方向反了）；lengthRatio＝候选中线长／参考中线长。
+function medianAgreement(referenceStations, candidateStations, params) {
+  const n = referenceStations.length, length = polylineLength(referenceStations) || 1, scale = Math.max(length, params.medianFloor);
+  const distance = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  let forward = 0, backward = 0, worst = 0;
+  for (let i = 0; i < n; i++) {
+    const f = distance(referenceStations[i], candidateStations[i]);
+    forward += f; backward += distance(referenceStations[i], candidateStations[n - 1 - i]); if (f > worst) worst = f;
+  }
+  const reversed = backward < 0.7 * forward;
+  return {reversed, offset: (reversed ? backward : forward) / n / scale, maxOffset: reversed ? null : worst / scale, lengthRatio: polylineLength(candidateStations) / length};
 }
 
 // 核对一个部件组：预选实例（不用目标字自己的）、配准、逐笔度量。strokeList 为候选里属于该节点子树的笔画序号（升序），与实例的笔画按次序对应。
@@ -568,11 +603,11 @@ function verifyGroup({node, strokeList, char, glyph, sequence, guide, ink, inkDi
   const targetBox = outlineBounds(strokesOf);
   if (!targetBox) return insufficient('候选轮廓为空');
   const guideBox = guide?.length === glyph.strokes.length && strokeList.every(i => guide[i]?.length >= 2) ? bounds(strokeList.flatMap(i => guide[i])) : null;
+  // 预选先看结构位置（同部件在同样的结构位置上形态最接近），再看长宽比与尺寸（宋体笔画粗细不随部件缩放，尺寸相近笔重才对得上）。
+  const context = nodeContext(node);
   const targetRatio = ratioOf(targetBox), width = targetBox[2] - targetBox[0], height = targetBox[3] - targetBox[1];
   const usable = (components[node.name] || []).filter(instance => instance.char !== char && instance.strokes.length === strokeList.length);
   if (!usable.length) return insufficient('索引里没有本字以外、笔画数一致的实例');
-  // 预选先看结构位置（同部件在同样的结构位置上形态最接近），再看长宽比与尺寸（宋体笔画粗细不随部件缩放，尺寸相近笔重才对得上）。
-  const context = nodeContext(node);
   const similarity = instance => Math.abs(Math.log(ratioOf(instance.bbox) / targetRatio)) + 0.5 * (Math.abs(Math.log((instance.bbox[2] - instance.bbox[0]) / width)) + Math.abs(Math.log((instance.bbox[3] - instance.bbox[1]) / height)));
   const rank = instance => -contextMatch(context, (instance.context || '').split('|').filter(Boolean)) + 0.25 * similarity(instance);
   usable.sort((a, b) => rank(a) - rank(b));
@@ -595,64 +630,77 @@ function verifyGroup({node, strokeList, char, glyph, sequence, guide, ink, inkDi
   if (!best) return insufficient(tried ? '没有可用的实例产物' : '没有笔画数一致的实例');
   const group = {component: node.name, depth: node.depth, strokes: strokeList.map(i => i + 1), instance: {char: best.instance.char, strokes: best.instance.strokes}, quality: round(best.quality), source: best.source};
   if (best.quality < params.qualityMin) return {...group, trusted: false, reason: '配准不可信', rows: strokeList.map(i => ({stroke: i + 1, component: node.name, verdict: 'insufficient'}))};
-  const t = best.t, fine = params.fine;
+  const t = best.t, fine = params.fine, unit = 1024 / fine;
   const references = best.instance.strokes.map(i => rasterize([transformPath(best.product.strokes[i], t)], fine));
   const candidates = strokeList.map(i => candidateMasks(i));
   const area = mask => { let sum = 0; for (let q = 0; q < mask.length; q++) sum += mask[q]; return sum; };
-  const centresOf = best.instance.strokes.map((i, k) => {
-    const median = stations(best.product.medians[i].map(([x, y]) => [t.tx + t.sx * x, t.ty + t.sy * y]), params.stations);
-    const pixels = median.map(([x, y]) => [pixelX(x, fine), pixelY(y, fine)]);
-    const length = median.slice(1).reduce((sum, p, j) => sum + Math.hypot(p[0] - median[j][0], p[1] - median[j][1]), 0) * fine / 1024;
-    // 站点半径＝参考笔的半笔宽（面积／中线长的一半）。中线退化的点画会算出巨大的半径，须封顶：宋体没有比 80 单位更粗的笔。
-    return {pixels, radius: Math.min(params.radiusMax, Math.max(params.radiusMin, 0.5 * area(references[k]) / Math.max(1, length)))};
-  });
-  // 逐笔平移细化：同一部件在不同字里的笔画角度与比例会变（底部的 女 比独体的 女 扁），整部件的仿射对不齐每一笔。
-  // 每笔在 ±refineShift 像素内平移参考笔，取「参考落进候选容差的比例」与「候选落进参考容差的比例」里较小者的最大值；
-  // 平移不改变笔形，半截或对调的笔仍对不齐。细化后以平移后的参考笔、容差与站点做度量。
+  const referenceAreas = references.map(area), candidateAreas = candidates.map(area);
+  const referenceStations = best.instance.strokes.map(i => stations(best.product.medians[i].map(([x, y]) => [t.tx + t.sx * x, t.ty + t.sy * y]), params.stations));
+  const candidateStations = strokeList.map(i => stations(glyph.medians[i], params.stations));
+  // 逐笔对齐与容差。站点半径＝参考笔的半笔宽；容差取参考、候选两笔半笔宽里的较大者（小口的竖到大口会变粗，粗细差不不算多出）。
   const prepared = strokeList.map((strokeIndex, k) => {
-    const reference = references[k], candidate = candidates[k], {pixels, radius} = centresOf[k];
-    const nearReference = dilate(reference, fine, Math.max(params.margin, radius)), near = dilate(candidate, fine, Math.max(params.margin, radius));
-    const [dx, dy] = refineShift(reference, nearReference, candidate, near, fine, params);
-    return {reference: shiftMask(reference, fine, dx, dy), nearReference: shiftMask(nearReference, fine, dx, dy), candidate, near, radius, pixels: pixels.map(([x, y]) => [x + dx, y + dy]), shift: [dx, dy]};
+    const reference = references[k], candidate = candidates[k];
+    const referenceLength = polylineLength(referenceStations[k]) / unit, candidateLength = polylineLength(candidateStations[k]) / unit;
+    const radius = Math.min(params.radiusMax, Math.max(params.radiusMin, 0.5 * referenceAreas[k] / Math.max(1, referenceLength)));
+    const candidateRadius = Math.min(params.radiusMax, Math.max(params.radiusMin, 0.5 * candidateAreas[k] / Math.max(1, candidateLength)));
+    const margin = Math.max(params.margin, radius, candidateRadius);
+    const nearReference = dilate(reference, fine, margin), near = dilate(candidate, fine, margin);
+    const alignment = alignStroke(reference, nearReference, referenceStations[k], candidate, near, candidateStations[k], fine, params);
+    const shift = [alignment.dx, alignment.dy];
+    return {reference: shiftMask(reference, fine, shift[0], shift[1]), nearReference: shiftMask(nearReference, fine, shift[0], shift[1]), candidate, near, radius, margin, shift, alignment: alignment.score,
+      stations: referenceStations[k].map(([x, y]) => [pixelX(x, fine) + shift[0], pixelY(y, fine) + shift[1]])};
   });
   // 接点区：本笔参考与别的参考笔相触处外扩（两笔半径之和＋容差）。切法在这里本就有余地（交叉块归谁、接口挪一个衬线），不算缺段也不算多出。
+  // 两笔各自平移后可能被拉开，相触判定的容差取两笔平移量之差。
+  const zoneInfo = prepared.map(() => []);
   const zones = prepared.map((own, k) => {
     let zone = null;
-    // 两笔各自平移细化后可能不再相触（交叉处被拉开一个平移量），相触的判定要把平移范围算进去。
     prepared.forEach((other, k2) => {
       if (k2 === k) return;
-      const touching = dilate(other.reference, fine, params.refineShift + 2), touch = new Uint8Array(fine * fine);
+      const tolerance = Math.hypot(own.shift[0] - other.shift[0], own.shift[1] - other.shift[1]) + 2;
+      const touching = dilate(other.reference, fine, Math.min(48, tolerance)), touch = new Uint8Array(fine * fine);
       for (let q = 0; q < touch.length; q++) touch[q] = own.reference[q] && touching[q] ? 1 : 0;
-      const grown = dilate(touch, fine, own.radius + other.radius + params.margin + params.refineShift);
+      const grown = dilate(touch, fine, own.radius + other.radius + params.margin);
+      zoneInfo[k].push({other: strokeList[k2] + 1, touch: touch.reduce((a, b) => a + b, 0), tolerance: round(tolerance)});
       if (!zone) zone = grown; else for (let q = 0; q < zone.length; q++) zone[q] |= grown[q];
     });
     return zone;
   });
   const rows = strokeList.map((strokeIndex, k) => {
-    const {reference, nearReference, candidate, near, radius, pixels, shift} = prepared[k], zone = zones[k];
+    const {reference, nearReference, candidate, near, radius, margin, shift, alignment, stations: pixels} = prepared[k], zone = zones[k];
     const {profile, run} = coverageProfile(reference, near, pixels, radius, fine, params, zone);
     const missingRatio = (run[1] - run[0]) / params.stations;
-    const foreign = foreignInk(candidate, prepared.map(p => p.reference), prepared.map(p => p.pixels), prepared.map(p => p.radius), fine, k, params, zone);
-    let missing = null, verdict = 'ok';
+    const foreign = foreignInk(candidate, prepared.map(p => p.reference), prepared.map(p => p.stations), prepared.map(p => p.radius), fine, k, params, zone);
+    const median = medianAgreement(prepared[k].stations.map(([x, y]) => [x * unit, GLYPH_TOP - y * unit]), candidateStations[k], params);
+    let missing = null, extra = null, verdict = 'ok';
+    let destShare = 0;
     if (missingRatio >= params.missingSuspect) {
-      const dest = destination(reference, near, pixels, radius, fine, run, labels(), zone);
+      const dest = destination(reference, near, pixels, radius, fine, run, labels());
+      destShare = dest.share;
       missing = {from: round(run[0] / params.stations), to: round(run[1] / params.stations), ratio: round(missingRatio), to_stroke: dest.stroke, share: round(dest.share)};
       verdict = missingRatio >= params.missingHigh && dest.share >= params.destMin ? 'wrong' : 'suspect';
     }
-    let extra = null;
     if (foreign && foreign.ratio >= params.foreignSuspect) {
       extra = {stroke: strokeList[foreign.index] + 1, ratio: round(foreign.ratio), from: foreign.from < 0 ? null : round(foreign.from / params.stations), to: foreign.to < 0 ? null : round(foreign.to / params.stations)};
       if (foreign.ratio >= params.foreignHigh) verdict = 'wrong';
       else if (verdict === 'ok') verdict = 'suspect';
     }
-    return {stroke: strokeIndex + 1, feature: sequence[strokeIndex][0], component: node.name, verdict, missing, foreign: extra, shift,
-      profile: profile.map(v => v === null ? null : Math.round(v * 100))};
+    // 中线：方向反了是错；平均偏差或长度比超出可疑档进可疑，超出高置信档判不符。
+    const medianNote = {reversed: median.reversed, offset: round(median.offset), max_offset: round(median.maxOffset ?? 1), length_ratio: round(median.lengthRatio)};
+    let medianIssue = null;
+    const tooShort = median.lengthRatio < params.lengthRatioLow, tooLong = median.lengthRatio > params.lengthRatioHigh;
+    if (median.reversed) { medianIssue = '方向相反'; verdict = 'wrong'; }
+    else if (median.offset >= params.medianOffsetHigh || tooShort || tooLong) { medianIssue = tooShort ? `中线只有参考的 ${pct(median.lengthRatio)}` : tooLong ? `中线长达参考的 ${pct(median.lengthRatio)}` : `中线偏离 ${pct(median.offset)}`; verdict = 'wrong'; }
+    else if (median.offset >= params.medianOffsetSuspect) { medianIssue = `中线偏离 ${pct(median.offset)}`; if (verdict === 'ok') verdict = 'suspect'; }
+    return {stroke: strokeIndex + 1, feature: sequence[strokeIndex][0], component: node.name, verdict, missing, foreign: extra, shift, alignment, margin, median: {...medianNote, issue: medianIssue},
+      raw: {missingRatio: round3(missingRatio), destShare: round3(destShare), foreignRatio: round3(foreign?.ratio ?? 0), offset: round3(median.offset), lengthRatio: round3(median.lengthRatio), reversed: median.reversed, quality: best.quality},
+      zone: params.debug ? zoneInfo[k] : undefined, profile: profile.map(v => v === null ? null : Math.round(v * 100))};
   });
   return {...group, trusted: true, reason: null, transform: {sx: round(t.sx), sy: round(t.sy), tx: round(t.tx), ty: round(t.ty)}, rows};
 }
 
 // 核对一个候选。证据组＝树上有实例的每个节点（不含目标字自己的实例），核对它子树里的全部笔画；一笔同时被深浅几组覆盖时，
-// 取最深一组的可信结论（实例更具体）。全部笔画通过为 pass，有高置信不符为 fail，其余（可疑或证据不足）为 partial。
+// 取配准得分最高（并列取更深）的可信组（实例更合、更具体）。全部笔画通过为 pass，有高置信不符为 fail，其余（可疑或证据不足）为 partial。
 // outline 为目标字的原生轮廓路径（配准的目标墨迹），guide 为骨架引导的逐笔中线（缺时为 null），priors 为 loadStrokePriors 的结果。
 export function verifyStrokePrior({char, glyph, sequence, catalog, outline, priors, guide = null, params: overrides = {}}) {
   const started = performance.now();
@@ -668,13 +716,14 @@ export function verifyStrokePrior({char, glyph, sequence, catalog, outline, prio
     result.strokes = glyph.strokes.map((_, i) => ({stroke: i + 1, feature: sequence[i]?.[0] ?? null, verdict: 'insufficient'}));
     return finish();
   }
-  const depth = new Map(); located.nodes.forEach(node => { depth.set(node, node.parent ? depth.get(node.parent) + 1 : 0); });
+  const depth = new Map(); located.nodes.forEach(node => { depth.set(node, node.parent ? depth.get(node.parent) + 1 : 0); node.depth = depth.get(node); });
   const under = located.nodes.map(node => located.strokeNode.map((owner, i) => owner === node || isDescendant(owner, node) ? i : -1).filter(i => i >= 0));
   // 原生轮廓的多条子路径须合成一条路径再 even-odd 填充，否则孔洞（口、日的内部）会被各自的子路径填满。
   const ink = rasterize([Array.isArray(outline) ? outline.join(' ') : outline], params.coarse);
   const inkDilated = dilate(ink, params.coarse, params.tolerance);
   const maskCache = new Map();
-  const candidateMasks = i => { if (!maskCache.has(i)) maskCache.set(i, rasterize([glyph.strokes[i]], params.fine)); return maskCache.get(i); };
+  // 空轮廓（合成测试或失败候选）给空掩码，栅格器不收空路径。
+  const candidateMasks = i => { if (!maskCache.has(i)) maskCache.set(i, glyph.strokes[i] ? rasterize([glyph.strokes[i]], params.fine) : new Uint8Array(params.fine * params.fine)); return maskCache.get(i); };
   let labelMap = null;
   // 逐笔标签图只在需要判断去向时才建。
   const labels = () => {
@@ -692,11 +741,11 @@ export function verifyStrokePrior({char, glyph, sequence, catalog, outline, prio
   });
   // 没被任何组覆盖的笔：证据不足。
   located.strokeNode.forEach((node, i) => { if (!result.strokes.some(stroke => stroke.stroke === i + 1)) result.strokes.push({stroke: i + 1, feature: sequence[i][0], component: node.name, verdict: 'insufficient'}); });
-  // 一笔取最深可信组的结论。
+  // 一笔取「可信且配准得分最高、并列取更深」一组的结论。
   result.strokes = sequence.map((_, i) => {
     const rows = result.strokes.filter(stroke => stroke.stroke === i + 1);
-    const trusted = rows.filter(stroke => result.groups[stroke.group]?.trusted).sort((a, b) => result.groups[b.group].depth - result.groups[a.group].depth)[0];
-    return trusted ?? {...rows[0], verdict: 'insufficient'};
+    const chosen = rows.filter(stroke => result.groups[stroke.group]?.trusted).sort((a, b) => result.groups[b.group].quality - result.groups[a.group].quality || result.groups[b.group].depth - result.groups[a.group].depth)[0];
+    return chosen ?? {...rows[0], verdict: 'insufficient'};
   });
   const verdicts = new Set(result.strokes.map(stroke => stroke.verdict));
   result.verdict = verdicts.has('wrong') ? 'fail' : verdicts.size === 1 && verdicts.has('ok') ? 'pass' : 'partial';
@@ -718,8 +767,10 @@ export function describeStrokePrior(prior) {
     const bits = [];
     if (stroke.missing) bits.push(`缺段 ${pct(stroke.missing.from)}–${pct(stroke.missing.to)}${stroke.missing.to_stroke ? `→第 ${stroke.missing.to_stroke} 笔` : ''}`);
     if (stroke.foreign) bits.push(`多出第 ${stroke.foreign.stroke} 笔的 ${pct(stroke.foreign.ratio)}`);
+    if (stroke.median?.issue) bits.push(stroke.median.issue);
     parts.push(`第 ${stroke.stroke} 笔${bits.join('，')}`);
   }
   return `${label[prior.verdict]}${parts.length ? '：' + parts.join('；') : ''}`;
 }
 const pct = v => Math.round(v * 100) + '%';
+const round3 = v => Math.round(v * 1000) / 1000;

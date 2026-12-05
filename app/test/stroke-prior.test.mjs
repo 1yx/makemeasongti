@@ -115,3 +115,95 @@ test('每笔归属到部件节点：同名的两个部件各成节点，派生�
   assert.equal(zi.strokeNode[0].parent, zi.strokeNode[2]);
   assert.equal(zi.strokeNode[3].parent, zi.strokeNode[5]);
 });
+
+// ---------- 配准、逐笔度量与中线一致性：用真实已验收产物做实例，合成变形候选 ----------
+
+import {rasterize} from '../../scripts/technical-validation/raster-node.mjs';
+import {pathToSegments} from '../../scripts/technical-validation/raster-node.mjs';
+import {verifyStrokePrior} from '../lib/stroke-prior.mjs';
+
+const repo = new URL('../../', import.meta.url).pathname;
+const repoRead = file => JSON.parse(fs.readFileSync(path.join(repo, file), 'utf8'));
+const outline = char => repoRead('data/font-inputs/' + char.codePointAt(0).toString(16) + '.json').path;
+// 折线链线性变换后重新拼成路径串。
+const mapPath = (svgPath, map) => {
+  const lines = [];
+  let current = null;
+  for (const [x0, y0, x1, y1] of pathToSegments(svgPath)) {
+    if (!current || Math.abs(current.at(-1)[0] - x0) > 1e-6 || Math.abs(current.at(-1)[1] - y0) > 1e-6) { current = [[x0, y0]]; lines.push(current); }
+    current.push([x1, y1]);
+  }
+  return lines.map(line => 'M ' + line.map(map).map(p => p.map(v => v.toFixed(2)).join(' ')).join(' L ') + ' Z').join(' ');
+};
+const mapMedian = (median, map) => median.map(map);
+
+function priorFixture() {
+  const {dataDir} = fixture();
+  // 用真实的 女、口、子 三个已验收字做实例来源（如＝女＋口，好＝女＋子）。
+  for (const char of ['女', '口', '子']) {
+    const glyph = repoRead('data/reviewed/' + char + '.json');
+    fs.writeFileSync(path.join(dataDir, 'reviewed', char + '.json'), JSON.stringify(glyph));
+    fs.writeFileSync(path.join(dataDir, 'reviews', char.codePointAt(0).toString(16) + '.json'), JSON.stringify({char, decision: 'reviewed_pass', confirmed: true, glyph_sha256: sha(JSON.stringify(glyph))}));
+  }
+  // fixture 的小目录里已有同名部件的假数据：换成真实目录（只留 reviewed／reviews／priors）。
+  for (const name of fs.readdirSync(path.join(dataDir, 'reviewed'))) if (!['女', '口', '子'].includes(name.slice(0, -5))) fs.rmSync(path.join(dataDir, 'reviewed', name));
+  for (const name of fs.readdirSync(path.join(dataDir, 'reviews'))) if (!['女', '口', '子'].includes(String.fromCodePoint(parseInt(name.slice(0, -5), 16)))) fs.rmSync(path.join(dataDir, 'reviews', name));
+  // 去掉 fixture 的假目录，让收割用仓库的真实目录。
+  fs.rmSync(path.join(dataDir, 'catalog.json'));
+  const priors = loadStrokePriors(dataDir, {root: repo, rebuild: true});
+  const catalog = repoRead('data/catalog.json');
+  const verify = (char, glyph) => verifyStrokePrior({char, glyph, sequence: catalog.characters[char].sequence, catalog, outline: outline(char), priors});
+  return {verify, glyph: char => JSON.parse(JSON.stringify(repoRead('data/reviewed/' + char + '.json')))};
+}
+
+test('配准：实例部件平移几个单位、放大 2% 的合成候选仍配准可信并通过；把一笔并进邻笔则判不符并指出去向', () => {
+  const {verify, glyph} = priorFixture();
+  const base = verify('如', glyph('如'));
+  assert.equal(base.verdict, 'pass', '已验收产物自身应通过');
+  assert.ok(base.groups.length >= 2 && base.groups.every(group => group.trusted), '女、口 两组都配准可信');
+  // 如 的女（前三笔）整体平移 (5, −4) 并以部件中心放大 2%。
+  const moved = glyph('如');
+  const [x0, y0, x1, y1] = [100, 100, 480, 880], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const map = ([x, y]) => [cx + 1.02 * (x - cx) + 5, cy + 1.02 * (y - cy) - 4];
+  moved.strokes = moved.strokes.map((stroke, i) => i < 3 ? mapPath(stroke, map) : stroke);
+  moved.medians = moved.medians.map((median, i) => i < 3 ? mapMedian(median, map) : median);
+  const shifted = verify('如', moved);
+  assert.ok(shifted.groups.every(group => group.trusted && group.quality >= 0.8), JSON.stringify(shifted.groups));
+  assert.equal(shifted.verdict, 'pass');
+  // 把第 2 笔并进第 1 笔（第 2 笔轮廓清空、墨迹归第 1 笔）：第 2 笔整段缺失去向第 1 笔，第 1 笔多出。
+  const merged = glyph('如');
+  merged.strokes = [merged.strokes[0] + ' ' + merged.strokes[1], '', ...merged.strokes.slice(2)];
+  merged.medians = [merged.medians[0], [[300, 600], [301, 600]], ...merged.medians.slice(2)];
+  const result = verify('如', merged);
+  assert.equal(result.verdict, 'fail');
+  const second = result.strokes.find(stroke => stroke.stroke === 2), first = result.strokes.find(stroke => stroke.stroke === 1);
+  assert.equal(second.verdict, 'wrong');
+  assert.equal(second.missing.to_stroke, 1);
+  assert.ok(second.missing.ratio >= 0.6, '整笔都缺');
+  // 并进来的那一笔与邻笔沿长边相接，接点区里不另算「多出」：发现它靠的是被并空的那一笔。
+  assert.ok(['wrong', 'suspect'].includes(first.verdict));
+});
+
+test('中线一致性：中线只描一半、方向相反各判不符并说明；两笔对调判不符', () => {
+  const {verify, glyph} = priorFixture();
+  const half = glyph('如');
+  const full = half.medians[5];
+  half.medians[5] = full.slice(0, Math.max(2, Math.ceil(full.length / 2)));
+  const truncated = verify('如', half);
+  const stroke6 = truncated.strokes.find(stroke => stroke.stroke === 6);
+  assert.equal(stroke6.verdict, 'wrong');
+  assert.match(stroke6.median.issue, /中线只有参考的/);
+  const reversedGlyph = glyph('如');
+  reversedGlyph.medians[0] = [...reversedGlyph.medians[0]].reverse();
+  const reversed = verify('如', reversedGlyph);
+  const stroke1 = reversed.strokes.find(stroke => stroke.stroke === 1);
+  assert.equal(stroke1.verdict, 'wrong');
+  assert.equal(stroke1.median.issue, '方向相反');
+  const swapped = glyph('好');
+  [swapped.strokes[3], swapped.strokes[4]] = [swapped.strokes[4], swapped.strokes[3]];
+  [swapped.medians[3], swapped.medians[4]] = [swapped.medians[4], swapped.medians[3]];
+  const result = verify('好', swapped);
+  assert.equal(result.verdict, 'fail');
+  for (const number of [4, 5]) assert.equal(result.strokes.find(stroke => stroke.stroke === number).verdict, 'wrong');
+  assert.ok([truncated, reversed, result].every(item => item.msecs < 1500), `单字核对应在 1.5 秒内：${[truncated, reversed, result].map(item => item.msecs).join(',')}`);
+});
