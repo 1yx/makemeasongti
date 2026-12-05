@@ -11,7 +11,7 @@
 - [x] repair-residual-outside-medians
 - [x] stabilize-draft-region-mapping
 - [x] detect-undercovered-stroke-medians
-- [ ] recover-enclosure-corner-cuts
+- [x] recover-enclosure-corner-cuts
 - [x] recover-crossings-in-compound-glyphs
 - [x] preserve-folded-stroke-continuity
 - [x] repair-stroke-slot-correspondence
