@@ -1,75 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横的区域带进了 者 长撇的上段（长横右端上方那块从 (910,120) 斜下的墨）"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "wrong",
-        "issue": "撇槽位缺上段：中线从长横下缘 (589,337) 才起笔，长横以上那段在 3 的区域里"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4",
-    "at": "2026-12-03T10:48:06.373Z",
-    "revision": "3b38cf4824c5361e81c2afcbe815e7bed30e240a89458230c60051458d2802eb",
-    "glyph_sha256": "92227b639ed85f813d3ed9a5bdebcca69a7e5f43f97c5da82eb888c9512f1e58",
-    "product_sha256": "ddce263fbb74c5960cb26c0b7215d0d87334f0f568645970182faece968152b3",
-    "note": "12-03 重建后仍错：者 的长撇与长横交叉处，撇的上段归了横；日、灬 正确"
-  }
+  "char": "煮",
+  "revision": "0cd986d2c1d7cb98ae23b55bae3453f5fe15ef2f9e3a899856f4109e84ce0a91",
+  "glyph_sha256": "81ad28f9b3770a32f01b7092c08e4bc3a12b0b48a441d3f97df0f1aebef98f02",
+  "product_sha256": "a9b4090b844ed8b5f09be0fb3697303ab56b0b988ff5b06a9f6179c3ddf190af",
+  "decision": "automatic_pass",
+  "confirmed": true,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T03:41:31.711Z"
 }

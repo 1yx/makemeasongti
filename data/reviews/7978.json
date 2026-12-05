@@ -1,69 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横撇",
-        "verdict": "wrong",
-        "issue": "横撇的撇缺下半段(区域含尾段但中线未到)"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "wrong",
-        "issue": "点带进了撇的下半段(中线成折线)"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:09:07.654Z",
-    "revision": "bf6dafea8af509f0bd4c12f8108cc9edeaf6818d080b8760cc545547b07c8d69",
-    "glyph_sha256": "da8e40a62148131fd6fff6d52077e6d93f1856f92fa308f92b3bb8a8a3825728",
-    "product_sha256": "6098b7340eb4e48be07c2ea4de4d24470c26c7cbb52be99585321a193d4e0856"
-  }
+  "char": "祸",
+  "revision": "475c96ea97d650ab011b9ae1c11c96f1aeb66919e439f70fce2c9adb5e95cfbd",
+  "glyph_sha256": "0cd06d18a64b56dd8647f00c6ea741f018349b3bda4c391c7aa5797e023c8a92",
+  "product_sha256": "b50f6db9f063db5c7caac5f28a19f41de7b5ea92c0d7c76c115d74ede22bd50b",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T04:30:10.293Z"
 }

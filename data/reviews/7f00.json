@@ -1,69 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇折",
-        "verdict": "wrong",
-        "issue": "机器错笔（①原生切刀被后续步骤删除或改残）：撇折 删原生切刀1条@89,490；中线分段 横←63 撇↙320 捺↘29 横→177；起 304,84 止 237,337"
-      },
-      {
-        "stroke": 2,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:37:53.161Z",
-    "revision": "449e1c21fe2051d6e299bea79c05f6861ff9a56977c94d30bcba7ebc0e35ff3b",
-    "glyph_sha256": "1835aa8bcd944650b51b39173f6626a01ad5e3e5d60a6992563eacc7de5f87f2",
-    "product_sha256": "54861e4ba31c8302fc1ded1a5d58a67b0ea044eab53faab4e0ba1808dc5afb59",
-    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
-  }
+  "char": "缀",
+  "revision": "efd4b15d0717cfc88bd0188571d3f09ae22d637a0a1d4caa3de32162855c2041",
+  "glyph_sha256": "1835aa8bcd944650b51b39173f6626a01ad5e3e5d60a6992563eacc7de5f87f2",
+  "product_sha256": "f0807d3c8e9cce0d182079e54d7a682ef7038a4a749befec0dfd380b40197682",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T04:33:30.948Z"
 }

@@ -1,73 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "unsure",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
-      },
-      {
-        "stroke": 2,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
-      },
-      {
-        "stroke": 3,
-        "name": "横钩",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
-      },
-      {
-        "stroke": 5,
-        "name": "捺",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
-      },
-      {
-        "stroke": 7,
-        "name": "捺",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
-      },
-      {
-        "stroke": 9,
-        "name": "横折",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 6撇:横←91 撇↙268 平撇↙300"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:54:33.726Z",
-    "revision": "bd2c1e2d6da1f4904b2ca12cc4321a2e400a3970b4e56d75f3fea17e29fddd57",
-    "glyph_sha256": "a25248b9eed5f975e52a42d05d61d76eee0c99f940af11fae3a67d4f29efda90",
-    "product_sha256": "8c95c61225d90e9ee473df0cec6d798a5520dfef54efc7ffcb263c0c0e54c921",
-    "note": "人工 n 后复核改判"
-  }
+  "char": "容",
+  "revision": "79e7ab647dc36e16240dea0ac2e10c70de7cf1708ef5e2eefbd81d73f2b2aa26",
+  "glyph_sha256": "caf36dd700f8de5066572f965249ec48c09a78417c5328a03db5e1cf9d865bc3",
+  "product_sha256": "09279776ba20f20a44f5a88186172ff24f66335b8039828da6846e03cd27d243",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T04:09:36.368Z"
 }

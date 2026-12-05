@@ -1,48 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩横，没有竖；4=横带进了口的右竖，中线沿横向右再折向上"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T18:38:31.222Z",
-    "revision": "75cb319330d4a6da6a1c6caf0d56f32e8bb48693abdab1489e76f9993b9edb0e",
-    "glyph_sha256": "2107e6198bb51365cd6fcb9f2add2a9d9572956ba4ec7736b2dcf0f5dd13a8e4",
-    "product_sha256": "4cb6013b6a75b7ae7ac6aa09ccf991b91e370783e829207db47540e1045f2c71"
-  }
+  "char": "束",
+  "revision": "b12fd27825c60d860928455ee4fb4ac472eb2cde380833b2fd301d889336cb17",
+  "glyph_sha256": "139a42fd5f5ec5d09092f667f3cfba1324a41e5d7d06e544a64a91ef4302a058",
+  "product_sha256": "cd3fc9e763964a76792e5f546242c10c3b8795d11ab4a9fa42aae5756a329bf6",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T03:38:09.151Z"
 }

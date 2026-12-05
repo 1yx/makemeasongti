@@ -1,70 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖槽位带进了罒 的顶横左段：中线从 748,116 先沿顶横向左到 385,125 再下行到 357,402"
-      },
-      {
-        "stroke": 2,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折槽位的顶横只剩右段（763→891），右竖正确"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "平捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4",
-    "at": "2026-12-03T11:14:13.223Z",
-    "revision": "ab19a968f658a182ecdd324190dce7e53a77ca5b60848abc8d77d7ff5187eefe",
-    "glyph_sha256": "503b19be2778435765c778343c208118fc6550f3ebe96f3093f72b85e6342e70",
-    "product_sha256": "28c9d7c5ead1b602e89df8a7cc88349a714168d8792c79c1659120da0da7ffff",
-    "note": "12-03 重建后仍错：罒 的顶横被劈成 1/2；夕、辶 各笔正确（平捺 ∧ 形起笔正确）；与 read.mjs 错笔 1 一致"
-  }
+  "char": "逻",
+  "revision": "45bbe7ae45bc500d2a27de7dd3276ce9f89a5c9b17814cc27162182105c92823",
+  "glyph_sha256": "513569efa9f16cde12c683af7f16342f7fccbe64ae09ba580c11ab518963970a",
+  "product_sha256": "d9977486fd5791498e87e191e2b01f16a61ebefc7277733b1a5a7461b8e7cdf5",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-04T01:21:36.433Z"
 }

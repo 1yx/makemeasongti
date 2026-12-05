@@ -1,73 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横撇",
-        "verdict": "wrong",
-        "issue": "横撇槽位带进了口 的底横、右竖和顶横：22 点的中线从撇尾 83,644 上行到 452,426，再沿底横向右、沿右竖上行、沿顶横向左，最后才到横撇的横"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折槽位只剩口 的顶横（511,270→253,296，折笔无转折），右竖在 2 里"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横槽位只剩口 底横的左段（252,452→396,431）"
-      },
-      {
-        "stroke": 6,
-        "name": "平撇",
-        "verdict": "wrong",
-        "issue": "平撇槽位的中线只有 16 单位的小段（243,477），豕 的首撇没有单独的墨"
-      },
-      {
-        "stroke": 7,
-        "name": "弯钩",
-        "verdict": "wrong",
-        "issue": "弯钩槽位方向反：中线从钩尖 342,902 起笔，沿钩向右再沿竖上行到 445,485"
-      },
-      {
-        "stroke": 8,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4",
-    "at": "2026-12-03T11:14:13.215Z",
-    "revision": "7d87bb597798b5fd2bcf60f89f9c236aa1dea39e0507d3f8a818cec6667c5c60",
-    "glyph_sha256": "90e5260ba22157880252f19722b8dc10b6c3459ffaa2d9689781ceaea299e65a",
-    "product_sha256": "06023605eb101c96be589e73578baab61f4410e941e7bafc39a42d793edae025",
-    "note": "12-03 重建后仍错：口 被并进 2，豕 的首撇丢失、弯钩起止反；1撇、3竖、8/9/10 撇、11捺 正确；与 read.mjs 错笔 4 一致"
-  }
+  "char": "象",
+  "revision": "5f4a77a92e297c4f6e7f94686180c3fbfdd0a863a061489ed08b72a0ff451b44",
+  "glyph_sha256": "c1d023d401c9eba16898463e4c970c9493a0b200fdb95abb16e7a83a65ebab0a",
+  "product_sha256": "928a82a14bda636d5718336ca1ec84c840fd2adc112dd39c7a57f09c9a948c15",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T04:25:57.732Z"
 }

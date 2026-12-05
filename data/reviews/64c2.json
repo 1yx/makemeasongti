@@ -1,92 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 15,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 16,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T03:06:01.393Z",
-    "revision": "75c4aa5601d0be4b9177c221586793a8bcc4414fccacd8787749a82aed540721",
-    "glyph_sha256": "d8bfdb5c1b560193d905dd21ba305b690af3cd75f2fb1b8682267ec8bfa07ca8",
-    "product_sha256": "cbcf3ee9b245b9b5332b423f1a4f7a89df9965c8268ff673658ebc4918190cde"
-  }
+  "char": "擂",
+  "revision": "eeec9e1f5cbfa40b3c29041f020c29e7dd6873c8c081800c62d78901c9eeac30",
+  "glyph_sha256": "d8bfdb5c1b560193d905dd21ba305b690af3cd75f2fb1b8682267ec8bfa07ca8",
+  "product_sha256": "74798b4143c1c52b31172abe0819d190ca1e8e613a403cda457983ba10dea2c7",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T05:52:34.072Z"
 }

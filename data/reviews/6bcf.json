@@ -1,55 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "unsure",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，复看未发现明显错笔"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，复看未发现明显错笔"
-      },
-      {
-        "stroke": 3,
-        "name": "竖折",
-        "verdict": "unsure",
-        "issue": "人 n，复看未发现明显错笔"
-      },
-      {
-        "stroke": 4,
-        "name": "横折钩",
-        "verdict": "unsure",
-        "issue": "人 n，复看未发现明显错笔"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，复看未发现明显错笔"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，复看未发现明显错笔"
-      },
-      {
-        "stroke": 7,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，复看未发现明显错笔"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:45:55.886Z",
-    "revision": "979775a1806305f352a30c982b07dfc71e2b4e06f89f708a5b4be3eb2982babd",
-    "glyph_sha256": "904de84fa706406ae07b410aeae213f515ef1a26f9e4c2d541ca9e36ea1d9952",
-    "product_sha256": "1afcc84bf7dbb1b83dcf22f7dbb7584149123c782104eb4f859ba6179648112b",
-    "note": "人工 n 后复核改判"
-  }
+  "char": "每",
+  "revision": "955fb6a6ee2c7ecf5229ddbeb1bdbc70b8ce9b8214fca98ffab68edff4cc7cf0",
+  "glyph_sha256": "6f2ee0b1a28b2645a4eb3ce49209035e6b00cc5e2b55024229d99409825296b0",
+  "product_sha256": "9da01b6eb3eb72d04f31cc3c4daf5bf4108aeffd2e9aab6b4c8fcd121234e2fc",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T03:38:57.020Z"
 }

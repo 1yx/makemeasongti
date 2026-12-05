@@ -1,79 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "unsure",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 1横:横→789 提↗61 横→80｜8横:横→765 提↗64 横→81"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 1横:横→789 提↗61 横→80｜8横:横→765 提↗64 横→81"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 1横:横→789 提↗61 横→80｜8横:横→765 提↗64 横→81"
-      },
-      {
-        "stroke": 4,
-        "name": "平撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 1横:横→789 提↗61 横→80｜8横:横→765 提↗64 横→81"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 1横:横→789 提↗61 横→80｜8横:横→765 提↗64 横→81"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 1横:横→789 提↗61 横→80｜8横:横→765 提↗64 横→81"
-      },
-      {
-        "stroke": 7,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 1横:横→789 提↗61 横→80｜8横:横→765 提↗64 横→81"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 1横:横→789 提↗61 横→80｜8横:横→765 提↗64 横→81"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 1横:横→789 提↗61 横→80｜8横:横→765 提↗64 横→81"
-      },
-      {
-        "stroke": 10,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 1横:横→789 提↗61 横→80｜8横:横→765 提↗64 横→81"
-      },
-      {
-        "stroke": 11,
-        "name": "捺",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 1横:横→789 提↗61 横→80｜8横:横→765 提↗64 横→81"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:54:33.659Z",
-    "revision": "e8fa2ad85496777b7739eaeda5069de815ba311583152b9a5613f23387af99cc",
-    "glyph_sha256": "53f82ec2fded0d287ee238db06bc0126f132e89f8fcb6adb07c711958c74af3c",
-    "product_sha256": "6aebd8a7704f1e4c447d58082b719f56366962040beb563ac7e73ae3239c5da0",
-    "note": "人工 n 后复核改判"
-  }
+  "char": "菜",
+  "revision": "1ca5b17ce794e1c18622b3de1a5923f432e301ffc8d1c3b44e7a6bf19a5aa4fc",
+  "glyph_sha256": "f7bfbafea98bdb9581c16b2ef571a5595454e2eb66285f91a27b9227ef6f01b3",
+  "product_sha256": "af70f440d9b5bf8782b1830304bec7128cfb2be4162367a4562dd11ce1032e62",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T04:19:20.121Z"
 }

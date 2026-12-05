@@ -1,89 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "撇",
-        "verdict": "wrong",
-        "issue": "撇只剩顶端小段"
-      },
-      {
-        "stroke": 12,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了撇下段成Z形"
-      },
-      {
-        "stroke": 13,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 15,
-        "name": "平撇",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T02:52:32.626Z",
-    "revision": "236feb700e727a8409f636712863889a0b52ffe52e5540adc92d4d645078f278",
-    "glyph_sha256": "9525310cc7f81dc01ac2590d23b290a0ead1dc3ad5c6860ff9bc33e178aa8ac4",
-    "product_sha256": "ae334977d4a243d86baf3ad926b2dc4e72180f4c955dc82cd5eed08ebaaff441"
-  }
+  "char": "澎",
+  "revision": "70f488353d2bcc15f443bc1a093e4c78fd58e4ed059da1efa8a517e5dde77a5d",
+  "glyph_sha256": "4b41b125d5c891cd015df800a6aa49033d3b7afe58ba57bbb5b4b2f202dc4c93",
+  "product_sha256": "47525f9133f7043a7d1ff45778cb76c928f17b3718bde789f5ccc155e9b435a5",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T05:50:30.692Z"
 }

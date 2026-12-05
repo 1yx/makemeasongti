@@ -1,66 +1,11 @@
 {
   "char": "荒",
-  "revision": "6baf2ce4371a16248d5d0112d5931b95429429d624dbb47011526a2f7889a2d8",
-  "glyph_sha256": "3b0db311d7748f05a925febf69b6cb94f57823447d9c11bf4b69303f7a738dee",
+  "revision": "6512cd831cf8bbf7eb373cdedf66540666f49d77d33378d4d3c07bf12df8df31",
+  "glyph_sha256": "38d490ca8a1d5725d5aab076e278e993f1f5ac7c824facf9f887a892b1cc7999",
+  "product_sha256": "955c8fd3cfa3b11609109675798f928b5e426b524ceac886b30be2e0d0e08d99",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:17:43.833Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了竖折的竖，成 ⊢ 形；6=竖折只剩横，没有竖"
-      },
-      {
-        "stroke": 6,
-        "name": "竖折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:46:42.862Z",
-    "revision": "bb2948f82712c6dad70906b4062965757101003c24bb06d85586d1995db405c1",
-    "glyph_sha256": "6eafc6bfeedbbfc90be40a02b0d0e961c9854d06a7e6d9d65fa7fa5d18180c4d",
-    "product_sha256": "093f181dbb91355bf379f0c55fcb1b473a4739e5edd39aab4bc67293e37937da"
-  }
+  "updated_at": "2026-12-05T03:47:58.150Z"
 }

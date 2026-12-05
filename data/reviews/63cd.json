@@ -1,74 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横区域带进了撇的上段(未入中线)"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "撇",
-        "verdict": "wrong",
-        "issue": "撇缺上段(起点落在第10笔横上)"
-      },
-      {
-        "stroke": 12,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:17:42.485Z",
-    "revision": "5b4d6ffdcd20d9bd41c658cf22b27c908c922660f1231d8a87e23336c2913dcf",
-    "glyph_sha256": "c91488bf86dc3e65b8b05b42da76cf87e789b43430d16acdcc3135d12880ecb8",
-    "product_sha256": "e58e159b023780706171b338f4af6f9a095cf3ae6b4d3910c4e7a44116c8b7d1"
-  }
+  "char": "揍",
+  "revision": "1a1f32293e07104b804d32ca6e7d1ac9fac3d28f157d08f25fa06961c9e82c77",
+  "glyph_sha256": "9b9dc88c464c9496b469f7c5b1ead3cf4d5e3a32ebb1ab763112b92ebcbe1da4",
+  "product_sha256": "31770e9df25ebf3022d6dfabce5d66462a1bebb8066f0d5d75ad4efc2e94276a",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T04:34:47.261Z"
 }

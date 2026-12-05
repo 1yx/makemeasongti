@@ -1,82 +1,11 @@
 {
   "char": "尊",
-  "revision": "12e6fa6b198ea60adc3be444246b9f1dc450ebe09ca2d65569ab77aa82b0c2b4",
-  "glyph_sha256": "40fda21074b317b561763c4e7f785a6601ad08656d23e08ed246d90df22e4807",
+  "revision": "c5325a9b30cdac59d8b73364534b6cebbbdc3d27dcf881032301394f0389bc77",
+  "glyph_sha256": "06c79b6c97e8d457387d142f3431a3dad99dca4f41c0567d248862d27908e20a",
+  "product_sha256": "362f0ba8f700aaba9f8150ea81fbba12c0b337b8f1ff45bb96a4300d56d5b819",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T10:56:21.076Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了酉字顶横的左段(成 L 形,横被撇切开)"
-      },
-      {
-        "stroke": 5,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折的横只剩右段"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖弯",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:14:52.648Z",
-    "revision": "1fdfc17a9addd4d54a900000abff2abca77a779a2595f4ee29bd5ed2cc2739e2",
-    "glyph_sha256": "5c9940af4e3cdceb3a084063035fcc526f75e5bbdcad4dccdf08a42f8ecc8410",
-    "product_sha256": "63d432e3dc9a2c347d97aa608e24e965f34f999b3e7ed6660e6d1bc50f89938e"
-  }
+  "updated_at": "2026-12-05T04:49:43.274Z"
 }

@@ -1,63 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "平捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T14:19:19.659Z",
-    "revision": "b4a7a2745444a31c062c4bc75a48a76975b4ce757dd02e32fa5bbc53a6db4e2f",
-    "glyph_sha256": "6f753def1e35f14806ea1ee4176ae1821cae30b33abb248b48f0441f01a6e66e",
-    "product_sha256": "d1f73892f217101e9a9d11eb0508a77b6766c8853cf012623b647ec03dffb68b",
-    "note": "人撤回 n：辶平捺起笔衬线在左下角，∧形是正确的起笔；各笔沿用原判"
-  }
+  "char": "速",
+  "revision": "61589fb22611f96a7da0c03564c2374f17b1e9857a338893a3c3becebdde2696",
+  "glyph_sha256": "081ca64d1220f5eba0653f6b65cb7439181a900f87ae05ffae51ba13da1b91dd",
+  "product_sha256": "307ddb26375f9576d1604b64ec688e84346f2011027377b62a08266fb7e1389b",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T04:03:46.095Z"
 }

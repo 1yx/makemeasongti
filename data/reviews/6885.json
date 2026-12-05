@@ -1,79 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "unsure",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓205 撇↙250"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓205 撇↙250"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓205 撇↙250"
-      },
-      {
-        "stroke": 4,
-        "name": "捺",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓205 撇↙250"
-      },
-      {
-        "stroke": 5,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓205 撇↙250"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓205 撇↙250"
-      },
-      {
-        "stroke": 7,
-        "name": "竖折",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓205 撇↙250"
-      },
-      {
-        "stroke": 8,
-        "name": "横折钩",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓205 撇↙250"
-      },
-      {
-        "stroke": 9,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓205 撇↙250"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓205 撇↙250"
-      },
-      {
-        "stroke": 11,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 3撇:竖↓205 撇↙250"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:54:33.660Z",
-    "revision": "8487ae97b071e89679c6e5f8aa0145950d836631452a4ccdb75666d02e65cce2",
-    "glyph_sha256": "daed3f46459bf208ec72f7b70d6bc46c937246494991e38860aeeb8983d97f7d",
-    "product_sha256": "6e4229bfe369fe6dc4edec5b3164c5d5d7e7d7aed3f7f83f92f24295c2b37b87",
-    "note": "人工 n 后复核改判"
-  }
+  "char": "梅",
+  "revision": "b08a1965faa3b5fcc527cf725f2fa653679796b134d85c9e8d72c3f648a4d662",
+  "glyph_sha256": "6ab639aa010838f53e30d4f5a5051c27a2316e73faaa156bc5074d20a83bf709",
+  "product_sha256": "b2d6f0e9369a0590e04de69a4f4da8fc93aa199004fdcefd837022f31b80eb28",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T04:21:10.150Z"
 }

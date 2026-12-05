@@ -1,97 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 15,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 16,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 17,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T03:38:51.561Z",
-    "revision": "de2785fef137c32807b4abc80e9bd179751fb1f33348869b68a3a947e4badc64",
-    "glyph_sha256": "ca75d43a2e9fbffd355bdabe9e778f587683b5d37c6a3b253d8c0043f55e0e4d",
-    "product_sha256": "4e09bea53f3d178da47194f53582ab2dc5a825ef1f2a7f03009e79fd3bd3cf32"
-  }
+  "char": "瞳",
+  "revision": "75628725add0748a3e2517c173817fc4ccb7926494e0c5afc76d4e711570a8e2",
+  "glyph_sha256": "ca75d43a2e9fbffd355bdabe9e778f587683b5d37c6a3b253d8c0043f55e0e4d",
+  "product_sha256": "9016950b4c3b43e2553d99fc4ad1d4cc3a763c0a79b75e0ea35b4d17ea380693",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T06:04:21.240Z"
 }

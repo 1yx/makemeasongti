@@ -1,52 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:07:35.995Z",
-    "revision": "930658bb852dad1d3d09fd5b5d5a640d5e23cbd667223a8861ccd90e463ca377",
-    "glyph_sha256": "2bc9cca42ec1ad92056d8f06e38a4272fd934eb484302d4239d003c537382d51",
-    "product_sha256": "ec708c6425c4541d29495433a81c0ec872d4e1a1ec5ed2de00d440842b03feab"
-  }
+  "char": "垄",
+  "revision": "37a4a77e1d090a254797d22bbffcd4c38591c32200806162ebbadf64d2e8ff03",
+  "glyph_sha256": "2bc9cca42ec1ad92056d8f06e38a4272fd934eb484302d4239d003c537382d51",
+  "product_sha256": "0798dafae8842f0a76456a2d4e4ac94932dc67f45f56f4bd60b8beea1d59f1df",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T03:42:13.101Z"
 }

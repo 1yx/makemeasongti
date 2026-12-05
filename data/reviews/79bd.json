@@ -1,76 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖槽位带进了顶横的左段：中线从 (414,656) 先向左到 (173,675) 再下行到 (145,972)，成 L 形"
-      },
-      {
-        "stroke": 10,
-        "name": "横折钩",
-        "verdict": "wrong",
-        "issue": "横折钩槽位的顶横只剩右段（从右竖 (849,671) 向左到 481,682 为止），左段在 9 里"
-      },
-      {
-        "stroke": 11,
-        "name": "撇折",
-        "verdict": "wrong",
-        "issue": "撇折槽位方向反：从折的右端 (661,802) 起笔向左到 (282,805)，再折向上到撇顶 (571,599)"
-      },
-      {
-        "stroke": 12,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4",
-    "at": "2026-12-03T11:01:28.667Z",
-    "revision": "29d2b4178c18be4d967ede34b76934f8f3ab43e9b310baa932d3664ec34cdb25",
-    "glyph_sha256": "0dfd0ad93c59382bd61274c91b6d3420df9182d58e4582ba6247825ccc6a2005",
-    "product_sha256": "b48cc0a08ba708019b6eeb624b66b0ef71a38f835dfd3f43c552ddfe836f39c9",
-    "note": "12-03 重建后仍错：下部 凵 框的顶横被劈成 9/10，厶 的撇折起止反；人、乂、7竖折、8竖 正确；与 read.mjs 错笔 9 一致"
-  }
+  "char": "禽",
+  "revision": "c554c23b1da8065a9861f9e06dacfee6cdd22366c55748eda41160cb65651fcf",
+  "glyph_sha256": "4ac70137e4f9204b98a02179b9f682ab5fa0226cb3c08400f1304a1afd07812b",
+  "product_sha256": "ae5738dc35e8b6b726f6b8626c0aacb6611ad9263275eae716d7640f7bfd2bee",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T04:49:16.887Z"
 }

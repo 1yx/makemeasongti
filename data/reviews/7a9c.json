@@ -1,81 +1,11 @@
 {
   "char": "窜",
-  "revision": "805f25347fd4403943709294e86c148829d9bac9e93e4076da845fc4d3cd8178",
-  "glyph_sha256": "481c9943f5fc043927e2ed3df6148f4cffbde52528dda71f4586e42e8f5dad97",
+  "revision": "92797b9cd13f3544631bd64ac781116576fc56d375a0d6cd21b228ba1a93bd7a",
+  "glyph_sha256": "3d5b457bd00ce1d5be9e1e3fd50a9a5830cc750f20c9959403d0cf60246aaca9",
+  "product_sha256": "0b3e1330571cbf65196612741bd85e9c430b58a39a5340057e94043b576e7e00",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T18:50:01.039Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩横(右竖被分给8),8=横带进了口的右竖(成L形),10=横折只剩横(右竖被分给11),11=横带进了口的右竖(成L形)"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "竖",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:42:04.483Z",
-    "revision": "5c1615c13c35cb42eade29a1b110a4d3eb39bab6ef7288004da3fd54e48e4036",
-    "glyph_sha256": "06e026e80647f1915dd0d96ba2acbbe6613bd22286ae4f6afb0558ce4a721d25",
-    "product_sha256": "1e6a05544380ae90e44cf33858d06e24cf41d48e88a15475f42b712335dfdad4"
-  }
+  "updated_at": "2026-12-05T04:52:49.200Z"
 }

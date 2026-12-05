@@ -1,66 +1,11 @@
 {
   "char": "闺",
-  "revision": "d50f9ab135e46d48741a4d271df3a2cdfde286e3b77ea219571ab8d6d6b72d3d",
-  "glyph_sha256": "5ade467a18cb54ca20790331db9202bd0181d126e44dab88440fb2dc88d4842e",
+  "revision": "455e8fd73328ca1e37263c536ac8227a7e9f41ac4682a71ccef7d3a13a83345f",
+  "glyph_sha256": "46e5e8498b882e003bd2e0ff842ccbfa1334478ce8a3971853862cc664b29d82",
+  "product_sha256": "c28644d57e5ea93f060053271313c6a225e84cf3bfc75b7b42a177c94863c1f4",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T18:13:14.381Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了下竖的下半段，成 ⊢ 形；8=竖只剩上半段"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T20:06:25.991Z",
-    "revision": "f70e118e6a30c475d36ce2132f3e9a5c14b74e6b48bae8d5cbb42ff29c6007f9",
-    "glyph_sha256": "5eff482c6b504e94d92b63d725c5f7db1d29661384ce1b218be4acca55b45b65",
-    "product_sha256": "b10761967ebb58e0b8a3d1e2aa4cbf9dae972a82de41fff7f35bcef97cb6cfba"
-  }
+  "updated_at": "2026-12-05T03:51:29.183Z"
 }

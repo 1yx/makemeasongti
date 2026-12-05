@@ -1,83 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖只剩一点小段,6=横带进了白字左竖(成L形)"
-      },
-      {
-        "stroke": 5,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T02:13:28.947Z",
-    "revision": "25a5d6e8e166f79a44f8a20836d73456c9318ab130b28a2d360ab3054f9fcd92",
-    "glyph_sha256": "1bbb3a94b49c17ffca51c790a4facff2e0f228a3acc71826751c5e3e4ea2dca4",
-    "product_sha256": "1e1692a20a8e976c30d665c06bb97b9c07fe1d8004dab4e374891697ca6a68f0"
-  }
+  "char": "愿",
+  "revision": "4aaf61a92a0079b7fbb539e1a4f0ace8e5610594e5cce20537f46a3e0e5384d2",
+  "glyph_sha256": "4bda3fbfb89d31635c83a973647315bfd593721900f9c279eee90fc8524d770e",
+  "product_sha256": "3d7dbc1f343bb95f06573c7eec28dec5ab6ebb248d4311499a6134f7fb95caae",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T05:25:20.153Z"
 }

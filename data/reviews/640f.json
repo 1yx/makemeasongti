@@ -1,79 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折钩",
-        "verdict": "wrong",
-        "issue": "机器错笔（③横被斜笔切开或撇尾穿角）：横折钩 区域带岔（单侧198超出半宽15@882,482，多出面积18908）；删原生切刀2条@914,582/849,480；中线分段 横→412 竖↓273；起 470,301 止 854,601"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:37:53.172Z",
-    "revision": "00560e4320b483001a6f937f8859994146cac15b4d66901d06fba052a9a0268c",
-    "glyph_sha256": "3f4e87c39ddb2dfdd857c20735b03fc4730844e8c686dea038a90392b2e8bbb9",
-    "product_sha256": "3e8d7cd7ef5564e1219695277488ac99e30f53e3c4dac7b8aa3074caec9ca7a1",
-    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
-  }
+  "char": "搏",
+  "revision": "ec9758d98a209d6560a7019f7d4ee3cb0ec25931628d8c0dfef169f60053c95a",
+  "glyph_sha256": "c9d72c0d879ad265e7f865881334b67adfa0ff45efd6014c7d2cd05e918d9dbb",
+  "product_sha256": "5b403688a098eb72108289a774b6258bee499a1693b6ef79fccd90270d6b6ffb",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T04:57:39.495Z"
 }

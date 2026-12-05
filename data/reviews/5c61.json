@@ -1,79 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩横（中线 221,772→936,779），右竖分给了 2"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横槽位带进了右竖（中线沿中横向右再上行到 840,761，成 L 形）"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横槽位只剩右段（中线从 623 起），左段分给了 8"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "wrong",
-        "issue": "撇槽位带进了横的左段（中线先沿横从 259 走到 522，再折向左下作撇）"
-      },
-      {
-        "stroke": 9,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "撇点",
-        "verdict": "wrong",
-        "issue": "撇点槽位只剩下段的点（中线 437,80→917,-61 直落右下），上段的撇（楔形）在 12 的区域里"
-      },
-      {
-        "stroke": 11,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横的区域带进了撇点的上段楔形（从横上方 580,620 处斜下到左下），中线在交叉处折一下"
-      }
-    ],
-    "model": "glm-5.4",
-    "at": "2026-12-03T10:35:44.276Z",
-    "revision": "4921fc92b8a447e9e9d37e7dbb75963adee8db74493171a4a6fe58356953e7a6",
-    "glyph_sha256": "2d59638758c7a8d68b89dd67843aeb09cbb961fc391386b37e0c3030d6417dfe",
-    "product_sha256": "c4dcf2cf885578d2b91679b132816afd74f515a2abe046ddf17fe4b14bfcd86b",
-    "note": "12-03 重建后仍错：尸 的横折被拆、娄 字头的横被 7竖 劈成两半、女 的撇点被拆；与 read.mjs 错笔 1、8、10 一致"
-  }
+  "char": "屡",
+  "revision": "a1728327dd726f4f8ccd8319985dd1f1eb8b06e8b174e3b1cca8e194f6ebd9a6",
+  "glyph_sha256": "2e98bf357357f1bb7b875919a51bdeb61db9493fc5924b0647c9738959e6291c",
+  "product_sha256": "7d50d756c6fced79df5e83f28d69568baa60912bb0222efc2b32594aa75e24a5",
+  "decision": "automatic_pass",
+  "confirmed": true,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-05T03:36:25.488Z"
 }
