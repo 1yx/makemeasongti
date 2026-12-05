@@ -104,6 +104,7 @@ node scripts/candidate-inspection/read.mjs X --cand /tmp/ci/X-fix.json   # 读�
 
 - **读字脚本先于看图**：`read.mjs` 的强判据（名形矛盾、直笔带折 ≥70°、折笔无转折、钩缺失、区域带岔（单侧超半宽 55px 且多出面积 ≥2000px²）、中线出区）对已验收字误报 1/149；弱提示（参考覆盖、删原生切刀、接头加宽）只作线索。两个相同部件（蠢 的虫）串位读字看不出来，要对照来源或部件模板。
 - **参考中线是另一种字体**（makemeahanzi），按包围盒缩放后只能作提示；桥搜索／recoverContours 以它的代价做决定会删掉正确的原生切刀（推 编 犬）——给原生桥偏离计代价后保住。
+- **先验核对**：`read.mjs` 末尾的「先验」一段按部件把已验收的同部件实例配准到本字，逐笔给 ✓／？／✗、缺段起止与去向笔、中线偏离或方向相反；索引缺失先 `node scripts/production/build-stroke-priors.mjs`。它只看墨迹归属与中线，不判接缝与笔名规则。
 - **原生桥 vs 候选桥对照**是最快的定位手段：候选独有的斜切刀、原生独有被删的 T 口切刀，位置直接指向问题。
 - **页面标签**：端点标签 = 角端点列表的 base-36 序号；四码 `9AOM` = 四端点两两成矩形的四条桥；`+XY` 建桥、`−XY` 删桥；「断 2X 连 HX」这类指示用 `decode-editor.mjs` 翻译成坐标再用 `draft.mjs`。
 - **草稿字段语义**：`order／reversed` 按区域索引；`median_overrides` 按笔号（0 起）且整笔有向；草稿存在时 `/api/generate` 走草稿路径、模板不参与；`recovery_from_draft` 绑定草稿 `updated_at`。
