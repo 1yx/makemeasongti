@@ -5,13 +5,27 @@
 import {judgeAcceptance} from './bridges/acceptance-judgment.mjs';
 import {verifyStrokePrior, priorMode} from './stroke-prior.mjs';
 import {conventionChecks} from './conventions.mjs';
+import {directionContradictions} from './bridges/stroke-shape.mjs';
 
 export function judgeWithPrior(input, {prior: priorInput = null, mode = priorMode(), conventions: conventionsInput = null} = {}) {
   const judgment = judgeAcceptance(input);
   const conventions = conventionsInput ? conventionChecks({...conventionsInput, char: input.char, glyph: input.glyph, sequence: input.sequence}) : null;
   const prior = mode !== 'off' && priorInput?.priors ? verifyStrokePrior(priorInput) : null;
-  if (!(conventions?.hits.length) && !prior) return judgment;
-  return applyStrokePrior(applyConventions(judgment, conventions), prior, mode);
+  const direction = input.glyph?.medians?.length && Array.isArray(input.sequence) ? directionContradictions(input.sequence, input.glyph.medians) : [];
+  if (!(conventions?.hits.length) && !direction.length && !prior) return judgment;
+  return applyStrokePrior(applyConventions(applyDirection(judgment, direction), conventions), prior, mode);
+}
+
+// 方向语义（OpenSpec keep-native-cuts-and-stroke-direction）：点、撇、捺、横、竖、提 及其起笔的折笔与有向中线主方向相反的笔，
+// 并入逐笔检查与可疑笔：须复核。规则名、笔号与「某却向上」在条目里；不新增阻断原因码，候选不改写。
+export function applyDirection(judgment, hits) {
+  if (!hits.length) return judgment;
+  const checks = hits.map(({stroke, rule, detail}) => ({stroke, rule, detail}));
+  const suspect = [...new Set([...judgment.suspect_strokes, ...checks.map(check => check.stroke)])].sort((a, b) => a - b);
+  const soft = judgment.soft.includes('stroke_playback_review') ? judgment.soft : [...judgment.soft, 'stroke_playback_review'];
+  return {...judgment, stroke_checks: [...judgment.stroke_checks, ...checks], suspect_strokes: suspect, soft,
+    reasons: [...judgment.blocking, ...soft], requires_review: true, verdict: judgment.blocking.length ? judgment.verdict : 'needs_review',
+    direction: {criterion: 'stroke-shape-direction', hits}};
 }
 
 // 约定命中并入逐笔检查与可疑笔：须复核。规则名、笔号与度量都在条目里；不新增阻断原因码。
