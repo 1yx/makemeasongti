@@ -1,83 +1,13 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "平捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T14:19:19.669Z",
-    "revision": "84b615763a7805afe56a792e74ef6ac8dae45e6579375bc992cf959ec2ffdfcd",
-    "glyph_sha256": "23195386a868ff5408c2acb2850e8927c910a55fb44126b6553a805b3b16de09",
-    "product_sha256": "651d46f733be1a31f44c2711ab4af388606dae761625f67faaceaaf7dadf533c",
-    "note": "人撤回 n：辶平捺起笔衬线在左下角，∧形是正确的起笔；各笔沿用原判"
-  }
+  "char": "遭",
+  "glyph_sha256": "555cfadb672ae3ae3beaf57b184ea52cd3e7769e12ca04a9bb6217dc647eef67",
+  "product_sha256": "bd399eff66685beab374745b8749d4ab72aef9628744e3ac2d8155eb315cab9a",
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "2e8e1fec58c98cd16ae22dccdf17c106da34e7a4564b8b1477eda0556ffdd400",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-06T06:59:24.381Z"
 }
