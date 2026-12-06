@@ -1,5 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {colors, esc, revealMask, medianPath} from '../shared';
+import {locateStroke, strokeTimeline} from './timeline.mjs';
 
 interface Props {
   candidate: any;
@@ -11,8 +12,8 @@ interface Props {
   componentOnly?: boolean;
 }
 
-// 逐笔动画：与修桥区左画布一致的循环播放（600ms／笔），
-// 收尾停顿 900ms 展示完整字形与差异图层；每完成一轮回调 onPlayed(true)
+// 逐笔动画：运笔按中线弧长匀速循环播放（timeline.mjs：每笔时长＝弧长 × 0.4 ms，短笔下限 67 ms；
+// 修桥区左画布仍按 600ms／笔），收尾停顿 900ms 展示完整字形与差异图层；每完成一轮回调 onPlayed(true)
 // 作为人工验收的“完整播放”依据（替代原手动播放/勾选流程）。
 export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepair, onForceRegenerate, title, componentOnly}: Props) {
   const [phase, setPhase] = useState(1);
@@ -24,6 +25,7 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
   const start = useRef(0);
   const last = useRef(0);
   const frame = useRef(0);
+  const timeline = useMemo(() => strokeTimeline(candidate?.glyph?.medians), [candidate?.glyph?.medians]);
 
   useEffect(() => {
     start.current = performance.now();
@@ -34,8 +36,7 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
   useEffect(() => {
     if (!candidate?.glyph?.strokes?.length || !candidate.glyph.medians?.every(Boolean)) return;
     const loop = (now: number) => {
-      const n = candidate.glyph.strokes.length;
-      const draw = n * 600, hold = 900;
+      const draw = timeline.total, hold = 900;
       const t = (now - start.current) % (draw + hold);
       const p = t < draw ? t / draw : 1;
       if (p < last.current) onPlayed?.(true);
@@ -74,12 +75,12 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
     const c = candidate;
     if (!c?.glyph) return '';
     let out = `<path fill="#eee" d="${esc(c.path)}"/>`;
-    const position = phase * c.glyph.strokes.length;
+    const {index, progress} = locateStroke(timeline, phase * timeline.total);
     for (let i = 0; i < c.glyph.strokes.length; i++) {
-      if (phase < 1 && position <= i) continue;
+      if (phase < 1 && i > index) continue;
       const m = c.glyph.medians[i];
-      const p = position - i;
-      const partial = phase < 1 && p < 1 && m;
+      const p = i < index ? 1 : progress;
+      const partial = phase < 1 && p < 1 && m?.length >= 2;
       out += partial ? `<defs>${revealMask(m, p)}</defs>` : '';
       out += `<path d="${esc(c.glyph.strokes[i])}" fill="${colors[i % colors.length]}" ${partial ? 'mask="url(#reveal)"' : ''}/>`;
     }
@@ -102,7 +103,7 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
       out += `<image href="${enlarge ? difference.enlarged : difference.exact}" width="1024" height="1024" pointer-events="none" opacity="1"/>`;
     }
     return `<g transform="translate(0 900) scale(1 -1)">${out}</g>`;
-  }, [candidate, phase, showDifference, showMedians, enlarge, thicken, difference]);
+  }, [candidate, phase, timeline, showDifference, showMedians, enlarge, thicken, difference]);
 
   const mediansReady = candidate?.glyph?.medians?.length && candidate.glyph.medians.every(Boolean);
   const titleTag = title ? `<title>${esc(title)}</title>` : '';
