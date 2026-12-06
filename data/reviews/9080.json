@@ -1,103 +1,11 @@
 {
   "char": "邀",
-  "glyph_sha256": "f1f985bd5e664a76a2dcb59a2050f7ff43f97285e7d46d72f1d902a638829206",
-  "product_sha256": "0f2b51e8f936b9a2e5a46fb993bf65944b0021784eeaadd2769d6981894dbef1",
+  "glyph_sha256": "6f5bf39d03806ea68968ef255502bb0640c93b6807215899f5032691a17321b4",
+  "product_sha256": "50d344c63e8b714545e04efe0d868ceac26758d2f32ffa2bc38d70c8930b19a7",
   "confirmed_warnings": [],
-  "revision": "d80b4a1d3c0fc69815c1448d883ee5c3d07492638f1ef0f962a1924f3f3d8e97",
-  "decision": "needs_review",
-  "reason": "反文 的切分桥不对",
+  "revision": "aaed5ed76c7ed7d4932387cd68381354408102f767f04e66f79ff2e9ff026eb2",
+  "decision": "reviewed_pass",
+  "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-06T06:59:49.666Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了撇上段成V形"
-      },
-      {
-        "stroke": 12,
-        "name": "撇",
-        "verdict": "wrong",
-        "issue": "撇缺上段"
-      },
-      {
-        "stroke": 13,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 15,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 16,
-        "name": "平捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T03:22:39.523Z",
-    "revision": "a7bb047fa011a402a769d0a3dc483f3e6bbecb2a84a324fa598d77e2cdf85dd2",
-    "glyph_sha256": "f1f985bd5e664a76a2dcb59a2050f7ff43f97285e7d46d72f1d902a638829206",
-    "product_sha256": "0f2b51e8f936b9a2e5a46fb993bf65944b0021784eeaadd2769d6981894dbef1"
-  }
+  "updated_at": "2026-12-06T08:33:37.840Z"
 }

@@ -1,82 +1,11 @@
 {
   "char": "遂",
-  "glyph_sha256": "0148fb001b4b9b8ba80a0b567802a37ec6bf8ce0bfad95b371422357c5867cd7",
-  "product_sha256": "35d75e4f0b2735c79b4530ee939506f7723b68460e44f04a97f803421bf0e11b",
+  "glyph_sha256": "4254d9f4a5f4c8c49eb9db4369d2593b2ea55985a631da7a3fb40863c57bdaff",
+  "product_sha256": "19ee5a8fdd505da9d885e46e93945e33601672fd2b59662bf61ae192b7ed73e4",
   "confirmed_warnings": [],
-  "revision": "41088d22628a8541326eaf41e8cc72049b8b7b91a99fda2dd8d8605fba666b06",
-  "decision": "needs_review",
-  "reason": "第四笔的桥不对",
+  "revision": "4b3286f5151d8f7fb95e89bf92a16db6463f3087cf029a922ab0e8343aca9cfc",
+  "decision": "reviewed_pass",
+  "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-06T06:58:56.588Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "平撇",
-        "verdict": "wrong",
-        "issue": "平撇带进了弯钩顶部的斜段,5=弯钩缺顶部斜段(从交接点起笔)"
-      },
-      {
-        "stroke": 5,
-        "name": "弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "平捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:31:10.899Z",
-    "revision": "7770fd8096c1612072c54a5688586b35a2ba0205122ba0fb6fe335e3b07f97f7",
-    "glyph_sha256": "0148fb001b4b9b8ba80a0b567802a37ec6bf8ce0bfad95b371422357c5867cd7",
-    "product_sha256": "35d75e4f0b2735c79b4530ee939506f7723b68460e44f04a97f803421bf0e11b"
-  }
+  "updated_at": "2026-12-06T08:31:13.978Z"
 }
