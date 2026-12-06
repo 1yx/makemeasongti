@@ -1,70 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横折钩",
-        "verdict": "wrong",
-        "issue": "画成了口字的横折(应外框横折钩)"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "画成口字底横(折笔无转折)"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "画成了外框横折钩(8/10/11错位)"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:01:07.067Z",
-    "revision": "190fff8246b30bd0fdfd967cf8ee5b5630c4d1424f34ec1dfd4776106430726c",
-    "glyph_sha256": "acfac7d3991e5daf5cd18a91096e4f10539772c599b0e8aad47bb08079c780ad",
-    "product_sha256": "2ecc85a87b79efef10a33458b65f80f796e39466bd97e9af635629bff6b3b2c0"
-  }
+  "char": "淌",
+  "revision": "fc95a7040d9578b83397aab7b7346ae810ffdc0598c5080ded16d3b60d6a5043",
+  "glyph_sha256": "886aa82fa5484d8d5edca4a5e3eaf8eae251de32fbee06a8804d42e60ae64aa9",
+  "product_sha256": "07ff6de5650d22b2179fffe3b3150d38fe0f99b28c9c9ecc6c0acdb9b2ca950d",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-06T03:02:35.606Z"
 }

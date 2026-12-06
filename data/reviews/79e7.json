@@ -1,66 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖槽位分到的是 冂 的顶横＋左竖（中线从右上 (943,249) 沿顶横向左到 489,244 再下行到 450,545），中间的竖在 9 里"
-      },
-      {
-        "stroke": 7,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折槽位只剩右竖（847,269 下行到 847,545，折笔无转折），顶横在 6 里"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "wrong",
-        "issue": "撇槽位带进了中间的竖：中线从竖顶 (730,58) 下行到 666,498 才折向左下作撇"
-      },
-      {
-        "stroke": 10,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4",
-    "at": "2026-12-03T11:01:28.668Z",
-    "revision": "11c0a3dfe3bd63cd2f5cf04a63cd489d6979c577798985a11a18a5767c68277e",
-    "glyph_sha256": "893032afd97a6720eed512e64c5c73e4c005b8c491ea9518d2c2073e46f57209",
-    "product_sha256": "2170d048e9eb27056dba90147ae0d5f282bb3a69c301989131bb53581f8c7c85",
-    "note": "12-03 重建后仍错：央 的三笔错位；禾 旁、8横、10捺 正确；与 read.mjs 错笔 6、7 一致"
-  }
+  "char": "秧",
+  "revision": "d6552a45e005709fafd93affed8b96fc2e73530e7831d12cf5a8c837f80a8bc7",
+  "glyph_sha256": "cc04bc76182343e30b95a4a668f0855435a8468e656370c9748096a88d1a7744",
+  "product_sha256": "f42a0467f8e30f4c130574339fd80b5e3277426f8fa30fd74917bdded2cf8443",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-06T02:46:29.325Z"
 }
