@@ -43,3 +43,9 @@
 - 生成侧：`generate.mjs` 两道守卫（模板结果违反约定→退回默认路径；角部违反→补原生端点对的桥重切），`replay-backlog.mjs` 关／开同字对照：当前算法重建后 142 字有高置信违反，开守卫后 115——修好 27 字（退回默认 10、角部补刀 19），不弄坏。剩下 78 字在角部没有现成端点对（要构造端点）、24 字补刀条件不达标、口的右下角（可疑档）与交叉块 13 处未处理。
 
     node scripts/convention-validation/replay-backlog.mjs @data/tmp/convention-replay-list.txt --shard 0/4 --out data/tmp/replay.jsonl
+
+## 构造端点实验（2026-12-06，`construct-corner.mjs`）
+
+对约定回放里「角部没有现成端点对」的 78 字，在内存里试着自动构造：取口的内角端点，在它正上方的外框顶边上用 `applyExtraEndpoints`（页面「新增端点」同一函数）切开一个端点，连成桥，按草稿路径重切。结果 74 字可试、**0 字成功**：43 字在该角根本取不到凹角端点（洞的左上角不在原生端点表里），3 字重切抛错，28 字只有左下角违反、本实验未处理。自动构造端点仍是一项独立工作，不是补一刀。
+
+    node scripts/convention-validation/construct-corner.mjs @data/tmp/convention-replay-list.txt --shard 0/4 --out data/tmp/construct/c0.jsonl
