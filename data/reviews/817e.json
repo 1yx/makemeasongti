@@ -1,77 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "竖折折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T01:17:57.908Z",
-    "revision": "6c1d244618b3121b91bacf34278def59b6501c85ad13ad634aa93ae19172c015",
-    "glyph_sha256": "908226af67c7c3f8bfd4ceb5b20d559b2b9bf865988a183fc60a713ecacf02a1",
-    "product_sha256": "20f44e1d18ff221dc6d95794f48109472a7a7adfc6a40cf49bd3b6a19eb040bf"
-  }
+  "char": "腾",
+  "glyph_sha256": "0027fa11ecb693455a1f7497d4a81ff57b260342d42ef37d6feb10622027f769",
+  "product_sha256": "739743fcb9d99f877d81e9f18d29f40ca52bc73c4fd1dc3ded5a94258d155308",
+  "confirmed_warnings": [],
+  "revision": "36cac928f68c3029ca0b43d8ff006cc1778a56a7847bfa4f10c8d50cb2490b79",
+  "decision": "needs_review",
+  "reason": "第六笔和第七笔 缺少切分桥",
+  "confirmed": true,
+  "updated_at": "2026-12-06T08:56:52.426Z"
 }

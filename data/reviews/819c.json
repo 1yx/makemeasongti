@@ -1,82 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T02:34:15.975Z",
-    "revision": "6a561bcdd7f6fff502b412d8c194689f1ec5a1da7cd7b4232f581ebf073dd4ef",
-    "glyph_sha256": "3f752125eff297297ace207c5cfa55cf6ceafa3fce27468212aa99b535ac7bce",
-    "product_sha256": "97e2b424a96fbc20200ddf37a2ae8e3e2865ef03801f9a4c0d45f5b9ede57350"
-  }
+  "char": "膜",
+  "glyph_sha256": "5b93740b3b19eed1e6f0eecd9e4b3793e03bfaf902e3b091c45ee4f0042d6930",
+  "product_sha256": "e5ffa07ef6e1a3463dbc4e44082222adc8be44ac03264e45071b7cdcd6690f07",
+  "confirmed_warnings": [],
+  "revision": "df49c73bfe54e55bd1de4952d2b274377049d68bfda1a840b976e41834a3a928",
+  "decision": "needs_review",
+  "reason": "日 和 大 的切分桥不对",
+  "confirmed": true,
+  "updated_at": "2026-12-06T08:57:18.550Z"
 }
