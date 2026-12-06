@@ -30,7 +30,8 @@ list.forEach((char, i) => {
     const after = check(char, out);
     // 修后仍违反角部约定的，记下该角有没有现成的端点对可补（没有就得构造端点）。
     const pairsLeft = after.filter(h => h.confidence === 'high').length ? cornerRepairPairs(input, entry, ctx.catalog.models, out, after.filter(h => h.confidence === 'high')).length : 0;
-    fs.appendFileSync(outFile, JSON.stringify({char, tier: entry.tier, before: before.map(h => h.rule), after: after.map(h => h.rule), fallback: out.convention_fallback ?? null, repair: out.convention_repair ?? null, pairsLeft,
+    const highAfter = after.filter(h => h.confidence === 'high' && !/右下角/.test(h.rule));
+    fs.appendFileSync(outFile, JSON.stringify({char, tier: entry.tier, before: before.map(h => h.rule), after: after.map(h => h.rule), fallback: out.convention_fallback ?? null, repair: out.convention_repair ?? null, pairsLeft, highAfter: highAfter.length,
       method: out.method, template: out.component_template ? `${out.component_template.char}→${out.component_template.component}@${out.component_template.slot}` : null,
       count: `${out.raw?.length}/${entry.count}`, reasons: out.reasons}) + '\n');
     if (++done % 20 === 0) console.error(`shard ${shard}: ${done}`);

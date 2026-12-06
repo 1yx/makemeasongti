@@ -1,6 +1,9 @@
 import {recoverNeighbourSlots} from './enclosure-neighbours.mjs';
 import {conventionChecks} from '../conventions.mjs';
 import {cornerRepairPairs, CORNER_REPAIR_VERSION} from './corner-convention-repair.mjs';
+import {constructCornerCuts, CORNER_CONSTRUCTION_VERSION} from './corner-construction.mjs';
+import {applyExtraEndpoints} from '../bridge-core.mjs';
+import {measure, rasterize} from '../../../scripts/technical-validation/raster-node.mjs';
 import {BLOCKING} from './acceptance-judgment.mjs';
 import {repairFoldNeighbours} from './fold-neighbors.mjs';
 import {centerFallingTurn} from './fold-contour-cuts.mjs';
@@ -140,25 +143,49 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   :cornerRepair(input,entry,models,draft,biTemplate,reference,gridSeed,allowLocalRepair,neighbours,out);
 }
 
-// 角部补刀：口的左上、左下角该归竖却被横折或底横拿走时，把角上成对的原生凹角端点连成桥补进当前桥集，按草稿路径重切并照常做对应；
-// 只在笔数正确、无提取错误、约定命中消失且不带新阻断时采用。逐条候选桥试，最多三条。
+// 角部补刀：口的左上、左下角该归竖却被横折或底横拿走时，先把角上成对的原生凹角端点连成桥补进当前桥集，按草稿路径重切并照常做对应；
+// 没有可用端点对时再按约定构造切点（洞的内角顶点→外框边上的切分点，去掉把角分给别笔的旧桥）。两种都只在重切结果笔数正确、无提取错误、
+// 约定命中消失、不带新阻断、栅格几何门禁通过时采用（corner-construction：构造的还要过 1024 栅格测量）。逐条候选试。
 function cornerRepair(input,entry,models,draft,biTemplate,reference,gridSeed,allowLocalRepair,neighbours,out){
  const hits=conventionViolations(out,input,entry,models);
  const repairs=cornerRepairPairs(input,entry,models,out,hits);
- if(!repairs.length)return out;
  for(const repair of repairs){
-  const bridged=[...out.bridges,repair.bridge];
-  const trial=neighbours(generateWithCrossings(input,entry,models,{hash:input.hash,bridges:bridged,preserve_bridges:[]},biTemplate,reference,null,gridSeed,allowLocalRepair));
-  const remaining=conventionViolations(trial,input,entry,models);
-  const ok=trial&&trial.status!=='failed'&&trial.raw?.length===entry.count
-   &&!trial.reasons.some(r=>['stroke_count_mismatch','extraction_error','median_failed','crossing_misassigned'].includes(r))
-   &&!trial.reasons.some(r=>BLOCKING.includes(r)&&!out.reasons.includes(r))
-   &&!remaining.some(h=>h.component===repair.component&&h.stroke===repair.stroke&&/竖不到顶|竖不到底/.test(h.rule))
-   &&remaining.length<hits.length;
-  if(process.env.XG_DEBUG)console.error('[conventions] corner repair',repair.component,repair.rule,JSON.stringify(repair.bridge),'→',trial?.raw?.length+'/'+entry.count,'remaining',remaining.map(h=>h.rule).join('|'),'ok',!!ok);
-  if(ok)return {...trial,convention_repair:{version:CORNER_REPAIR_VERSION,stroke:repair.stroke,rule:repair.rule,component:repair.component,bridge:repair.bridge}};
+  const trial=neighbours(generateWithCrossings(input,entry,models,{hash:input.hash,bridges:[...out.bridges,repair.bridge],preserve_bridges:[]},biTemplate,reference,null,gridSeed,allowLocalRepair));
+  if(process.env.XG_DEBUG)console.error('[conventions] corner repair',repair.component,repair.rule,JSON.stringify(repair.bridge),'→',trial?.raw?.length+'/'+entry.count,'remaining',conventionViolations(trial,input,entry,models).map(h=>h.rule).join('|'));
+  if(acceptsRepair(out,trial,hits,repair,input,entry,models,false))return {...trial,convention_repair:{version:CORNER_REPAIR_VERSION,kind:'native-pair',stroke:repair.stroke,rule:repair.rule,component:repair.component,bridge:repair.bridge}};
+ }
+ // 构造切点：只在角上没有原生端点对、部件框也没被邻笔撑大时才会给出候选。
+ const built=constructCornerCuts(input,entry,models,out,hits).filter(cut=>!cut.failed);
+ for(const cut of built){
+  const stale=new Set((cut.stale||[]).map(bridgeKey));
+  const input2=applyExtraEndpoints(input,cut.extra);
+  const bridged=[...out.bridges.filter(b=>!stale.has(bridgeKey(b))),cut.bridge];
+  const trial=neighbours(generateWithCrossings(input2,entry,models,{hash:input.hash,bridges:bridged,preserve_bridges:[]},biTemplate,reference,null,gridSeed,allowLocalRepair));
+  if(process.env.XG_DEBUG)console.error('[conventions] corner construction',cut.component,cut.rule,JSON.stringify(cut.bridge),'stale',stale.size,'→',trial?.raw?.length+'/'+entry.count,'remaining',conventionViolations(trial,input,entry,models).map(h=>h.rule).join('|'));
+  if(acceptsRepair(out,trial,hits,cut,input,entry,models,true))return {...trial,convention_repair:{version:CORNER_CONSTRUCTION_VERSION,kind:'constructed',stroke:cut.stroke,rule:cut.rule,component:cut.component,bridge:cut.bridge,extra:cut.extra,removed:[...stale].length,flared:!!cut.flared}};
  }
  return out;
+}
+
+// 补刀结果的采用条件。tolerant（构造的切点）多两条：带衬线的角切口止于豁口，该笔的竖顶离框顶允许到 12%；并过 1024 栅格几何门禁。
+function acceptsRepair(out,trial,hits,repair,input,entry,models,tolerant){
+ if(!trial||trial.status==='failed'||trial.raw?.length!==entry.count)return false;
+ if(trial.reasons.some(r=>['stroke_count_mismatch','extraction_error','median_failed','crossing_misassigned'].includes(r)))return false;
+ if(trial.reasons.some(r=>BLOCKING.includes(r)&&!out.reasons.includes(r)))return false;
+ const remaining=conventionViolations(trial,input,entry,models);
+ if(remaining.length>=hits.length)return false;
+ if(remaining.some(h=>h.component===repair.component&&h.stroke===repair.stroke&&/竖不到顶|竖不到底/.test(h.rule))){
+  if(!tolerant||!repair.flared)return false;
+  const again=conventionChecks({char:input.char,glyph:trial.glyph,sequence:entry.sequence,catalog:{models}}).hits.find(h=>h.component===repair.component&&h.stroke===repair.stroke&&/竖不到顶|竖不到底/.test(h.rule));
+  if(process.env.XG_DEBUG)console.error('[conventions] flared re-check',again?.rule,again?.measure,again?.detail);
+  if(!again||again.measure>0.12)return false;
+ }
+ if(tolerant){
+  let geometry=null;
+  try{geometry=measure(trial.glyph.strokes,rasterize([input.path],1024),trial.glyph.medians,1024);}catch{return false;}
+  if(!geometry||geometry.missing_px>3||geometry.overflow_px>3||geometry.empty_strokes.length||geometry.fragmented_strokes.length||geometry.strokes.some(s=>s.median_points_outside>0))return false;
+ }
+ return true;
 }
 
 // 结果里高置信的约定命中（口、日 竖不到顶底，艹、木 交叉块归别笔）；口的右下角只是可疑档，不触发退回。

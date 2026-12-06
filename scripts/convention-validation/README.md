@@ -49,3 +49,7 @@
 对约定回放里「角部没有现成端点对」的 78 字，在内存里试着自动构造：取口的内角端点，在它正上方的外框顶边上用 `applyExtraEndpoints`（页面「新增端点」同一函数）切开一个端点，连成桥，按草稿路径重切。结果 74 字可试、**0 字成功**：43 字在该角根本取不到凹角端点（洞的左上角不在原生端点表里），3 字重切抛错，28 字只有左下角违反、本实验未处理。自动构造端点仍是一项独立工作，不是补一刀。
 
     node scripts/convention-validation/construct-corner.mjs @data/tmp/convention-replay-list.txt --shard 0/4 --out data/tmp/construct/c0.jsonl
+
+## 构造切点（2026-12-06，`app/lib/bridges/corner-construction.mjs`，openspec construct-corner-endpoints）
+
+内角取洞轮廓的顶点、外角取外框边上的切分点，前提是部件框留白均匀，校验不过不采用。回放 115 字：构造修好 1 字（嫦），连同原生端点对补刀修好 3 字。163 处角部命中里 94 处部件框被邻笔撑大（相邻笔并进来或区域对调），31 处没有洞，19 处角被挡，18 处可构造。「竖不到顶／不到底」多数不是角部的问题。
