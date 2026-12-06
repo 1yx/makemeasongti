@@ -49,6 +49,8 @@ import {recoverFoldMedian} from './fold-median.mjs';
 import {acuteFoldMedian,foldApproachDefect} from './acute-fold-median.mjs';
 import {applyFallingHook} from './falling-hook-template.mjs';
 import {applyPixelPatches} from '../../../scripts/technical-validation/pixel-patches.mjs';
+import {nativeCutRepair} from './native-cut-repair.mjs';
+import {directionRepair,directionRepairEnabled} from './direction-repair.mjs';
 import {strokeCoverage, pullMedianByCoverage, MEDIAN_PIXEL_COVERAGE} from './median-coverage.mjs';
 
 function refineTemplates(input,bridges,entry,result,guide){
@@ -126,10 +128,33 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   cuts=>generateWithCrossings(input,...args,cuts,allowLocalRepair),
   ()=>input.deep_recovery&&input.semantic_recovery?out:generateWithCrossings({...input,deep_recovery:true,semantic_recovery:true},...args,gridSeed,allowLocalRepair));
  const out=neighbours(generateWithCrossings(input,...args,gridSeed,allowLocalRepair));
- if(draft||gridSeed||!allowLocalRepair||biTemplate||process.env.CONVENTION_REPAIR==='off')return out;
- // 模板迁移后违反部件切法约定的（口、日 的竖不到顶底，艹、木 的交叉块归横）多是来源本身切得对、搬过来才坏（2026-12-06：
- // 违反字里 81% 走了部件迁移，来源违反的只有 2 个）。退回不带模板的默认路径，只在它约定干净、笔数正确且不带新阻断时采用；
- // 退不了（默认路径也违反或本就没用模板）再试角部补刀。
+ if(draft||gridSeed||!allowLocalRepair||biTemplate)return out;
+ const repaired=process.env.CONVENTION_REPAIR==='off'?out:conventionRepair(input,entry,models,draft,biTemplate,reference,componentTemplate,gridSeed,allowLocalRepair,neighbours,out);
+ // 守卫②（OpenSpec keep-native-cuts-and-stroke-direction）：对应完成后，方向语义明确的笔名与有向中线主方向相反的笔翻转方向（中线倒序、区域方向取反），
+ // 只在矛盾消失、相邻笔先验不变差、名形违例不增加时采用；DIRECTION_REPAIR=off 关闭。
+ const directionGuard=result=>directionRepairEnabled()&&result?.glyph?.medians?.length?directionRepair({input,entry,out:result,models}):result;
+ // 守卫①（OpenSpec keep-native-cuts-and-stroke-direction）：默认路径结果里共用了被弃原生切刀端点的后加桥，逐处换回原生切刀、按草稿路径重切并照常对应，
+ // 只在结构合格、栅格门禁通过且逐笔违例分（名形旗标、同部件先验笔长不符）严格下降时采用；NATIVE_CUT_REPAIR=off 关闭。
+ if(process.env.NATIVE_CUT_REPAIR==='off')return directionGuard(repaired);
+ // 模板接管的槽位由人工确认的来源保证：试切走草稿路径会丢掉模板记录，改动了这些槽位的笔画就不是最小修复，不采用；采用时把模板记录带过去。
+ const templateSlots=[...(repaired.component_templates??[])].map(t=>t.slot);
+ let protectedStrokes=null;
+ if(templateSlots.length){
+  let atoms=null;
+  try{atoms=skeleton(input.char,models);}catch{atoms=null;}
+  if(!atoms)return directionGuard(repaired);
+  protectedStrokes=new Set(templateSlots.includes(null)?entry.sequence.map((_,i)=>i+1):templateSlots.flatMap(slot=>atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${slot}]`)?[i+1]:[])));
+ }
+ return directionGuard(nativeCutRepair({input,entry,out:repaired,models,protectedStrokes,
+  rerun:bridges=>neighbours(generateWithCrossings(input,entry,models,{hash:input.hash,bridges,preserve_bridges:[]},biTemplate,reference,null,gridSeed,allowLocalRepair)),
+  structural:(before,trial)=>structuralOk(before,trial,entry),raster:trial=>rasterGateOk(trial,input),
+  extractWith:{native:()=>endpointsFor({...input,cap_precision:'native',cut_style:'straight'}).bridges,extract:bridges=>extract({...input,cap_precision:'native',cut_style:'straight'},bridges)}}));
+}
+
+// 约定守卫：模板迁移后违反部件切法约定的（口、日 的竖不到顶底，艹、木 的交叉块归横）多是来源本身切得对、搬过来才坏（2026-12-06：
+// 违反字里 81% 走了部件迁移，来源违反的只有 2 个）。退回不带模板的默认路径，只在它约定干净、笔数正确且不带新阻断时采用；
+// 退不了（默认路径也违反或本就没用模板）再试角部补刀。
+function conventionRepair(input,entry,models,draft,biTemplate,reference,componentTemplate,gridSeed,allowLocalRepair,neighbours,out){
  const violated=conventionViolations(out,input,entry,models);
  if(!violated.length)return out;
  if(!componentTemplate||!out.component_template)return cornerRepair(input,entry,models,draft,biTemplate,reference,gridSeed,allowLocalRepair,neighbours,out);
@@ -167,11 +192,23 @@ function cornerRepair(input,entry,models,draft,biTemplate,reference,gridSeed,all
  return out;
 }
 
-// 补刀结果的采用条件。tolerant（构造的切点）多两条：带衬线的角切口止于豁口，该笔的竖顶离框顶允许到 12%；并过 1024 栅格几何门禁。
-function acceptsRepair(out,trial,hits,repair,input,entry,models,tolerant){
+// 重切结果的结构条件：笔数正确、无提取／中线／错切错误、不带原结果没有的阻断原因（角部补刀与守卫①共用）。
+function structuralOk(out,trial,entry){
  if(!trial||trial.status==='failed'||trial.raw?.length!==entry.count)return false;
  if(trial.reasons.some(r=>['stroke_count_mismatch','extraction_error','median_failed','crossing_misassigned'].includes(r)))return false;
- if(trial.reasons.some(r=>BLOCKING.includes(r)&&!out.reasons.includes(r)))return false;
+ return !trial.reasons.some(r=>BLOCKING.includes(r)&&!out.reasons.includes(r));
+}
+
+// 1024 栅格几何门禁：缺失／溢出 ≤3 像素，无空笔、碎片、中线出区。
+function rasterGateOk(trial,input){
+ let geometry=null;
+ try{geometry=measure(trial.glyph.strokes,rasterize([input.path],1024),trial.glyph.medians,1024);}catch{return false;}
+ return !!geometry&&geometry.missing_px<=3&&geometry.overflow_px<=3&&!geometry.empty_strokes.length&&!geometry.fragmented_strokes.length&&!geometry.strokes.some(s=>s.median_points_outside>0);
+}
+
+// 补刀结果的采用条件。tolerant（构造的切点）多两条：带衬线的角切口止于豁口，该笔的竖顶离框顶允许到 12%；并过 1024 栅格几何门禁。
+function acceptsRepair(out,trial,hits,repair,input,entry,models,tolerant){
+ if(!structuralOk(out,trial,entry))return false;
  const remaining=conventionViolations(trial,input,entry,models);
  if(remaining.length>=hits.length)return false;
  if(remaining.some(h=>h.component===repair.component&&h.stroke===repair.stroke&&/竖不到顶|竖不到底/.test(h.rule))){
@@ -180,11 +217,7 @@ function acceptsRepair(out,trial,hits,repair,input,entry,models,tolerant){
   if(process.env.XG_DEBUG)console.error('[conventions] flared re-check',again?.rule,again?.measure,again?.detail);
   if(!again||again.measure>0.12)return false;
  }
- if(tolerant){
-  let geometry=null;
-  try{geometry=measure(trial.glyph.strokes,rasterize([input.path],1024),trial.glyph.medians,1024);}catch{return false;}
-  if(!geometry||geometry.missing_px>3||geometry.overflow_px>3||geometry.empty_strokes.length||geometry.fragmented_strokes.length||geometry.strokes.some(s=>s.median_points_outside>0))return false;
- }
+ if(tolerant&&!rasterGateOk(trial,input))return false;
  return true;
 }
 
@@ -219,6 +252,9 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
  if(!['straight','rounded'].includes(input.cut_style))throw Error('切口样式无效');
  const nativeBridges=endpointsFor(input).bridges;
  let bridges=nativeBridges,transfer=null;
+ // XG_DEBUG：按阶段打印桥集相对上一步的新增（+）与移除（−），定位某条桥在哪一步出现或消失。
+ let traced=null;
+ const trace=stage=>{if(!process.env.XG_DEBUG)return;const now=new Set(bridges.map(bridgeKey)),before=new Set((traced||[]).map(bridgeKey)),f=b=>b.map(p=>p.map(v=>+v.toFixed(1)).join(',')).join('→'),add=bridges.filter(b=>!before.has(bridgeKey(b))),del=(traced||[]).filter(b=>!now.has(bridgeKey(b)));console.error(`[trace] ${stage}: 桥 ${bridges.length} 区 ${result.raw.length}${add.length?' +'+add.map(f).join(' '):''}${del.length?' −'+del.map(f).join(' '):''}`);traced=bridges;};
  const reasons=[];
  if(draft){if(draft.hash!==input.hash)throw Error('修桥草稿来源已变化');bridges=draft.bridges;}
  else if(template&&models[input.char]?.glyph.operandList?.at(-1)==='必'){
@@ -231,6 +267,7 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
  }
  let preserve_bridges=draft?.preserve_bridges||[],result=extract({...input,preserve_bridges},bridges),recovery=null,search=null,searchGuide=null;
  preserve_bridges=result.preserve_bridges;
+ trace('原生切分');
  // 交叉带补全（OpenSpec recover-crossing-bands-before-stroke-matching）：原生侧切两侧的墨迹说明这是被穿过笔画的侧切、却缺连接桥时，
  // 在任何依赖笔数与对应的步骤之前先补齐并重切；重切后按带外四臂核对归属（横的左右臂同区、穿过的笔画上下臂同区），不合格的带不补。
  let crossing_bands=null,deferredBands=[],frameProof=null;
@@ -256,6 +293,7 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
    }
   }
  }
+ trace('交叉带补全');
  let atoms=null,guide=[];
  // 包围部件的角部（OpenSpec recover-enclosure-corner-cuts）：厂·广·尸·疒·户 的顶横与撇头连成一面时，在两个角端点间补一刀，
  // 区数不足时在两个角端点间补一刀（补后不超过笔数）；重切后用横臂、撇身、角块三个探测点核对归属，其余区域须原样。默认路径与深度路径都做；
@@ -265,6 +303,7 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
   const corner=proposeEnclosureCornerCuts(input,bridges,result,entry,{preserve_bridges});
   if(corner){bridges=corner.bridges;result=corner.result;preserve_bridges=result.preserve_bridges;enclosureCuts=corner.cuts;}
  }
+ trace('包围角部补刀');
  try{
   atoms=skeleton(input.char,models);
   if(atoms.length!==entry.count||atoms.some((a,i)=>a.feature!==entry.sequence[i][0]))throw Error('Skeleton sequence mismatch');
@@ -284,6 +323,7 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
    birdPaths=slots;bridges=cuts;result=trial;preserve_bridges=trial.preserve_bridges;
   }
  }
+ trace('隹肩');
  const layout=models[input.char]?.glyph;
  const outers=!draft&&layout?.operator==='⿰'&&atoms
   ?[outerContour(input,0),outerContour(input,1)]:null;
@@ -297,6 +337,7 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
    bridges=grid.bridges;result=grid.result;preserve_bridges=result.preserve_bridges;
   }
  }
+ trace('井字格模板');
  // 桥搜索恢复（笔数不符时）
  if((result.raw.length!==entry.count||(input.deep_recovery&&!draft&&result.log.some(l=>l.cls==='error')))&&draft?.auto_recovery!==false){
   const referenceUsable=reference&&reference.medians.length===entry.count;
@@ -310,6 +351,7 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
    if(recovery){bridges=recovery.bridges;preserve_bridges=recovery.preserve_bridges;result=extract({...input,preserve_bridges},bridges);preserve_bridges=result.preserve_bridges;}
   }
  }
+ trace('桥搜索');
  // 整字搜索耗尽后按槽位局部恢复：只在偏差槽位里试加、删、换桥的组合（OpenSpec recover-canonical-stroke-count）。
  const pathVerticesOf=path=>{const out=[];const re=/([MLQCZ])([^MLQCZ]*)/g;let m;while((m=re.exec(path))){const nums=(m[2].match(/-?\d+(?:\.\d+)?/g)||[]).map(Number),step=m[1]==='Q'?4:m[1]==='C'?6:2;if(m[1]==='Z')continue;for(let i=0;i+1<nums.length;i+=step)out.push(m[1]==='Q'?[nums[i+2],nums[i+3]]:m[1]==='C'?[nums[i+4],nums[i+5]]:[nums[i],nums[i+1]]);}return out.filter(p=>p.every(Number.isFinite));};
 let countSlots=null,outline_crossing=null;
@@ -328,6 +370,7 @@ let shoulderSeam=null;
    }catch{search={...(search??{}),local:{reason:'local_extraction_failed',...local}};}
   }else if(local)search={...(search??{}),local:{reason:local.reason,slots:local.slots,attempts:local.attempts,best:local.best??null}};
  }
+ trace('局部笔数恢复');
  if(scopes){
   // The two components can have opposite count errors that cancel in the
   // whole glyph. Resolve each against its own stroke sequence. Confirmed
@@ -359,6 +402,7 @@ let shoulderSeam=null;
     recovery=null;search=null;
    }
   }
+ trace('槽位精化');
  }else if(!draft){
   const refined=refineTemplates(input,bridges,entry,result,guide);
   bridges=refined.bridges;preserve_bridges=refined.result.preserve_bridges;result=refined.result;
@@ -366,6 +410,7 @@ let shoulderSeam=null;
   // 整字重切后区域数不再等于笔数时，桥搜索得到的笔序与区域不再对应（承：搜索得到 8 区，重切回 10 区），作废。
   if(result.raw.length!==entry.count)recovery=null;
  }
+ trace('整字模板重切');
  if(!draft){
   const corrected=applyVerifiedBridgeTemplate(input,bridges);
   if(corrected){
@@ -375,6 +420,7 @@ let shoulderSeam=null;
    recovery=null;
   }
  }
+ trace('已验证桥模板');
  if(!draft&&result.raw.length!==entry.count&&guide.length===entry.count&&entry.sequence.filter(([f])=>isHorizontalTurn(f)).length>=2){
   const grid=gridTemplate.apply(input,bridges,entry,result,guide,true);
   const folded=recoverMultipleFolds(input,grid?.bridges??bridges,entry,guide);
@@ -383,6 +429,7 @@ let shoulderSeam=null;
    recovery=null;search=null;
   }
  }
+ trace('多折恢复');
  if(!draft){
   const folded=refineHorizontalFolds(input,bridges,result,entry,reference,guide);
   if(folded){
@@ -391,6 +438,7 @@ let shoulderSeam=null;
    recovery=null;search=null;
   }
  }
+ trace('横折精化');
  if(!draft){
   const row=gridTemplate.restoreHorizontalRow(input,bridges,nativeBridges,entry);
   if(row){
@@ -398,18 +446,22 @@ let shoulderSeam=null;
    recovery=null;search=null;
   }
  }
+ trace('横行恢复');
  if(!draft){
   const grouped=refineNativeTurnGroups(input,bridges,entry);
   if(grouped){({bridges,result}=grouped);preserve_bridges=result.preserve_bridges;recovery=null;search=null;}
  }
+ trace('原生折组');
  if(!draft&&!gridSeed){
   const rows=gridTemplate.restoreFramedRows(input,bridges,entry);
   if(rows){({bridges,result}=rows);preserve_bridges=result.preserve_bridges;recovery=null;search=null;}
  }
+ trace('框行');
  if(gridSeed){
   bridges=gridSeed;result=extract(input,bridges);preserve_bridges=result.preserve_bridges;
   recovery=null;search=null;
  }
+ trace('井字种子');
  let component_template, reusedRen;
  const componentTemplateInput=componentTemplate;
  const appliedComponents=[];
@@ -445,6 +497,7 @@ let shoulderSeam=null;
  if(reusedRen){appliedComponents.push({template:componentTemplate,slots:leftSlots,medians:reusedRen.guide,foldedContour:reusedRen.foldedContour,
    paths:reusedRen.order.map(i=>reusedRen.result.raw[i]),reversed:reusedRen.reversed});usedSlots.add(componentSlot);reusedRen=null;}
  }
+ trace('部件模板');
  if(appliedComponents.length&&layout?.operator==='⿰'&&(result.raw.length!==entry.count||input.deep_recovery)){
   const outers=[outerContour(input,0),outerContour(input,1)];
   for(const slot of [0,1]){
@@ -478,6 +531,7 @@ let shoulderSeam=null;
    if(refined){bridges=refined.bridges;result=refined;preserve_bridges=refined.preserve_bridges;recovery=null;search=null;}
   }
  }
+ trace('部件槽位精化');
  // 槽位对应模板：右半边等槽位的整字来源模板（sourceSlot 为空）在部件与相邻部件相连、取不到范围时，
  // 仍借用它的有向中线——同一种字体的来源比 makemeahanzi 参考可靠：把该槽位各笔的参考中线换成按剩余区域包围盒缩放的来源中线，
 // 后续的整体对应与方向照常按参考中线决定。已由桥模板接管的槽位不重复处理。
@@ -582,6 +636,7 @@ let shoulderSeam=null;
    break;
   }
  }
+ trace('派生模板');
  if(!draft&&!derived&&result.raw.length===entry.count){
   for(const cycle of singleStrokeTriangles(bridges,result.raw)){
    const target=result.raw[cycle.i];
@@ -603,6 +658,7 @@ let shoulderSeam=null;
    break;
   }
  }
+ trace('单笔三角');
  // Resolve enclosed junction faces only after choosing all cuts; speculative
  // extractions during the bridge search do not need to rebuild their medians.
  if(!draft&&input.deep_recovery||draft?.recover_junctions){
@@ -652,10 +708,12 @@ let shoulderSeam=null;
    reasons.push('uncertain_stroke_correspondence');
   }
  }
+ trace('轮廓恢复');
  if(!draft&&!gridSeed&&!derived){
   const frame=restoreStackedFrame(input,entry,bridges,appliedComponents.flatMap(a=>a.paths));
   if(frame){({bridges,result}=frame);preserve_bridges=result.preserve_bridges;recovery=null;search=null;}
  }
+ trace('叠框');
  if(birdPaths.size&&!derived){
   let cuts=applyBirdShoulders(bridges,birdPlans),next=extract(input,cuts);
   const locked=new Map(birdPaths);
@@ -673,6 +731,7 @@ let shoulderSeam=null;
    recovery=null;search=null;
   }
  }
+ trace('隹肩锁定');
  const n=result.raw.length;
  let order=Array.from({length:n},(_,i)=>i),reversed=Array(n).fill(false),scores=[];
  if(n!==entry.count)reasons.push('stroke_count_mismatch');
@@ -807,6 +866,7 @@ let shoulderSeam=null;
    }
   }
  }
+ trace('肩部复核');
  const uncertainty=reasons.indexOf('uncertain_stroke_correspondence');
  // 模板接管的槽位由人工确认的来源保证，不按参考中线（另一种字体）的代价判不确定：其余槽位都在 96 以内就解除。
  if(uncertainty>=0&&order.every((region,slot)=>transferredSlots.has(slot)||!(scores[slot]>96)))reasons.splice(uncertainty,1);
@@ -820,6 +880,7 @@ let shoulderSeam=null;
    scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
   }
  }
+ trace('局部换刀');
  // 角部补刀的晚一步放在整字定稿前（接触／交叉修复之后），见下方 enclosureCornerCandidates 处。
  if(allowLocalRepair&&input.semantic_recovery&&!draft&&!gridSeed&&!derived&&n===entry.count&&guide.length===n&&result.medians.every(m=>m?.length)){
   const source=reference?.medians.length===n?reference.medians:guide;
@@ -846,6 +907,7 @@ let shoulderSeam=null;
    }
   }
  }
+ trace('语义轮廓恢复');
  if(allowLocalRepair&&input.semantic_recovery&&!draft&&!gridSeed&&!derived&&n===entry.count&&result.medians.every(m=>m?.length)&&guide.length===n){
   const source=reference?.medians.length===n?reference.medians:guide;
   const paired=recoverOperandCounts(input,entry,{result,bridges,order,reversed},scopes,atoms,source,transferredSlots);
@@ -865,6 +927,7 @@ let shoulderSeam=null;
    if(guide.length===n)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
   }
  }
+ trace('笔数配对');
  let deferredCrossing=false;
  // 派生模板（derived）接管的整字只允许交叉矩形修复：模板沿用来源的切法，交叉错切仍是缺陷（低 的氐横左段并在竖提里）。
  if(!draft&&!gridSeed&&n===entry.count){
@@ -878,6 +941,7 @@ let shoulderSeam=null;
    if(guide.length===n)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
   }
  }
+ trace('语义精化');
  // 折笔折角处的三角面（乳 横撇的笔头）：三条桥围成的面整体落在一笔内部，提取器沿三条切边绕行、把面排除在外（补面只能沿桥拼回），
 // 追踪中线只走两瓣中的一瓣（横撇只描到撇段和笔头，没走横段）。三条边都贴着同一笔、去掉后笔数不变、其余区域逐字不变时
 // 删去这三条桥：笔画复原、中线由追踪器走完整段折笔；补面后区域已相同时只去掉多余的桥。
@@ -912,6 +976,7 @@ let shoulderSeam=null;
    break;
   }
  }
+ trace('三角面');
  // 折角切刀（②′）：横撇等折笔在折角处被原生切刀切成两段，一段单独成区、中线没有转折，另一段并进了邻笔（乳 默认路径：B–C 切开横撇，
  // 撇段并在竖钩里）。两桥互换：去掉折角切刀，补回一条被删的原生切刀把并进邻笔的那一段分回来；其余区域逐字不变，
  // 新中线有转折且盖住整段，邻笔仍是完整的一笔；所有可行组合按两笔覆盖率里较低者择优。
@@ -964,6 +1029,7 @@ let shoulderSeam=null;
    break search;
   }
  }
+ trace('折角切刀');
  if(!draft&&!derived&&!gridSeed&&n===entry.count&&refineComponentSlots(atoms,order,reversed,result.medians,transferredSlots)){
   if(guide.length===n)scores=order.map((region,slot)=>cloudCost(resample(guide[slot]),resample(result.medians[region])));
  }
@@ -1109,6 +1175,7 @@ let shoulderSeam=null;
    }
   }
  }
+ trace('交叉修复');
  if(n===entry.count){
   const medians=[...result.medians];
   for(const [slot,region] of order.entries()){
@@ -1214,6 +1281,7 @@ let shoulderSeam=null;
    if(added.length===1){const cand=enclosureCornerCandidates(input,priorBridges,{terminal:hasFoldedEnclosure(entry)}).find(c=>bridgeKey(c.cut)===bridgeKey(added[0]));enclosureCuts=[...(enclosureCuts??[]).filter(k=>bridges.some(b=>bridgeKey(b)===bridgeKey(k.added))),{added:added[0],removed:removed[0]??null,...(cand?{probes:cornerProbes(cand)}:{})}];}
   }
  }
+ trace('包围角部终步');
  if(!draft&&!gridSeed&&allowLocalRepair&&n===entry.count&&!pixel_patches.length&&glyph.medians.every(m=>m?.length>=2)){
   const fix=repairCompoundCrossing(input,entry,{raw:result.raw,order,bridges,guide,bands:crossing_bands??[],lines:glyph.medians},transferredSlots);
   if(fix){
@@ -1262,6 +1330,7 @@ let shoulderSeam=null;
  if(frameProof&&!frameSlotsMatch(frameProof,glyph.strokes,entry.sequence))reasons.push('crossing_misassigned');
  // 直笔的起笔／收笔不绕行衬尖（丫 的竖从笔身起笔）。
  glyph={...glyph,medians:glyph.medians.map((line,k)=>line?trimSerifJog(entry.sequence[k]?.[0],line):line)};
+ trace('定稿');
  return {...input,...result,...(deferredBands.length?{deferred_bands:deferredBands}:{}),...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),...(crossing_bands?.length?{crossing_bands:crossingBandsRecord(crossing_bands)}:{}),...(enclosureCuts?.length?{enclosure_cuts:enclosureCuts}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
   stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},
   ...(recovery&&draft?{recovery_from_draft:draft.updated_at||null}:{}),

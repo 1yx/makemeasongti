@@ -15,26 +15,10 @@ import {undercoveredMedianChecks} from '../../app/lib/bridges/stroke-geometry.mj
 import {loadStrokePriors, verifyStrokePrior, describeStrokePrior} from '../../app/lib/stroke-prior.mjs';
 import {strokePriorDetail} from '../../app/lib/acceptance-with-prior.mjs';
 import {conventionChecks} from '../../app/lib/conventions.mjs';
+import {STRAIGHT, shapeClass, turns, polylineLength, strokeShapeFlags, directionContradictions} from '../../app/lib/bridges/stroke-shape.mjs';
 
 const {chars, options} = parseArgs(process.argv.slice(2), {valueOptions: ['--cand'], flagOptions: ['--all']});
 if (!chars.length) throw Error('用法：node scripts/candidate-inspection/read.mjs 字 [字…] [--cand 候选.json] [--all]');
-
-const STRAIGHT = {'横': 'h', '竖': 'v', '撇': 'd', '捺': 'd', '平撇': 'd', '竖撇': 'd', '提': 'd', '横钩': 'h', '竖钩': 'v'};
-const HOOK = /钩$/;
-const TURN = /折|弯|撇点/;
-const turnNamed = f => TURN.test(f) && !/竖撇/.test(f);
-const straightNamed = f => f in STRAIGHT && !turnNamed(f);
-const polylineLength = m => m.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - m[i][0], p[1] - m[i][1]), 0);
-const deg = r => r * 180 / Math.PI;
-
-// 中线走向分类：按起止向量；折笔另算转折。
-function shapeClass(m) {
-  const dx = Math.abs(m.at(-1)[0] - m[0][0]), dy = Math.abs(m.at(-1)[1] - m[0][1]);
-  if (Math.max(dx, dy) < 60) return '?';
-  if (dx >= 2.5 * dy) return 'h';
-  if (dy >= 2.5 * dx) return 'v';
-  return 'd';
-}
 // 区域面积（按环的有向面积求和，孔洞为负）：干净笔画的面积≈中位宽度×中线长，多出的面积就是并进来的别的笔画。
 function signedArea(polys) {
   return polys.reduce((sum, poly) => sum + poly.reduce((a, p, i) => { const q = poly[(i + 1) % poly.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2, 0);
@@ -57,22 +41,6 @@ function widthProfile(polys, median, turnAt) {
   const sorted = [...widths].map(x => x.w).sort((a, b) => a - b), middle = sorted[Math.floor(sorted.length / 2)];
   const widest = widths.reduce((a, b) => Math.max(b.lo, b.hi) > Math.max(a.lo, a.hi) ? b : a, widths[0]);
   return {median: middle, max: Math.max(widest.lo, widest.hi), min: Math.min(widest.lo, widest.hi), at: widest.at};
-}
-// 转折分析：中线重采样 48 点，在每点用前后各 4 点的弦夹角找最大转折（角度与两侧沿线长度）；
-// 另算末端钩（最后 6 点相对之前一段的偏转）和相对首尾弦的最大偏离（直笔是否被并成 L／T 形）。
-function turns(median) {
-  const pts = resample(median, 48), w = 4;
-  const chordAngle = (a, b) => { const la = Math.hypot(...a), lb = Math.hypot(...b); return la < 8 || lb < 8 ? 0 : deg(Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1]) / (la * lb))))); };
-  let best = {angle: 0, before: 0, after: 0};
-  for (let i = w; i < pts.length - w; i++) {
-    const angle = chordAngle([pts[i][0] - pts[i - w][0], pts[i][1] - pts[i - w][1]], [pts[i + w][0] - pts[i][0], pts[i + w][1] - pts[i][1]]);
-    if (angle > best.angle) best = {angle, at: pts[i], before: polylineLength(pts.slice(0, i + 1)), after: polylineLength(pts.slice(i))};
-  }
-  const last = pts.at(-1), hookAngle = chordAngle([pts.at(-7)[0] - pts.at(-17)[0], pts.at(-7)[1] - pts.at(-17)[1]], [last[0] - pts.at(-7)[0], last[1] - pts.at(-7)[1]]);
-  const hook = hookAngle >= 55 && polylineLength(pts.slice(-7)) >= 10;
-  const [x0, y0] = pts[0], [x1, y1] = last, L = Math.hypot(x1 - x0, y1 - y0) || 1;
-  const deviation = Math.max(...pts.map(([x, y]) => Math.abs((x1 - x0) * (y0 - y) - (x0 - x) * (y1 - y0)) / L)) / polylineLength(pts);
-  return {...best, hook, deviation};
 }
 const fmt = p => p.map(v => Math.round(v)).join(',');
 const near = (polys, p) => within(polys, p) || polys.some(poly => poly.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 8));
@@ -98,34 +66,21 @@ for (const char of chars) try {
   const regionStroke = region => (owner.find(([r]) => r === region)?.[1] ?? -1) + 1;
   const finalKeys = new Set(candidate.bridges.map(bridgeKey));
   const removedNative = native.filter(b => !finalKeys.has(bridgeKey(b)));
+  // 方向语义：点、撇、捺、横、竖、提 及其起笔的折笔，有向中线主方向与笔名相反（只报不判，见 stroke-shape.mjs）。
+  const directionHits = directionContradictions(entry.sequence, candidate.glyph.medians);
   const lines = [], wrong = [], mechanisms = new Set();
   for (const [k, [f]] of entry.sequence.entries()) {
     const region = candidate.order[k], m = candidate.glyph.medians[k], polys = polygons(candidate.raw[region]);
     const flags = [], hints = [];
     if (!m?.length) { flags.push('无中线'); wrong.push(k + 1); lines.push([`${k + 1}`, f, '—', '—', flags.join('；')]); continue; }
-    const cls = shapeClass(m), turn = turns(m), length = polylineLength(m);
-    const bigTurn = turn.angle >= 50 && Math.min(turn.before, turn.after) >= 40;
-    const merged = turn.angle >= 70 && Math.min(turn.before, turn.after) >= 70 && turn.deviation >= 0.18;
-    const shown = cls === 'h' ? '横' : cls === 'v' ? '竖' : cls === 'd' ? '斜' : '短';
-    // 名形
-    if (f === '点' && cls === 'h') flags.push('点呈横向（像横段）');
-    if (HOOK.test(f)) {
-      if (!turn.hook && !bigTurn) flags.push('钩缺失');
-    } else if (straightNamed(f)) {
-      const want = STRAIGHT[f];
-      const slant = Math.abs(m.at(-1)[0] - m[0][0]) / (Math.abs(m.at(-1)[1] - m[0][1]) || 1);
-      const steep = Math.abs(m.at(-1)[1] - m[0][1]) > Math.abs(m.at(-1)[0] - m[0][0]);
-      const bad = want === 'h' ? cls !== 'h' && (cls !== 'd' || steep)
-        : want === 'v' ? cls === 'h' || cls === 'd' && f !== '竖撇' && slant >= 0.6
-        : cls === 'h' && f !== '提' && f !== '平撇' && Math.abs(m.at(-1)[1] - m[0][1]) / (Math.abs(m.at(-1)[0] - m[0][0]) || 1) < 0.2;
-      if (bad) flags.push(`名形矛盾（${f}却呈${shown}向）`);
-      if (want === 'd' && cls === 'v') hints.push('撇近乎竖向');
-      if (want === 'v' && f === '竖' && cls === 'd' && turn.deviation < 0.12 && Math.abs(m.at(-1)[0] - m[0][0]) / (Math.abs(m.at(-1)[1] - m[0][1]) || 1) < 0.45) hints.push('竖略斜');
-      else if (want === 'v' && f === '竖' && cls === 'd' && turn.deviation < 0.12) flags.pop();
-      if (merged) flags.push(`直笔带折（${turn.angle.toFixed(0)}°）`);
-    } else if (turnNamed(f)) {
-      if (!(bigTurn || turn.hook)) flags.push('折笔无转折');
-    }
+    const cls = shapeClass(m), turn = turns(m), length = polylineLength(m), want = STRAIGHT[f];
+    // 名形：旗标在 stroke-shape.mjs，与生成侧守卫的评分共用；这里另给两条提示。
+    flags.push(...strokeShapeFlags(f, m));
+    const slant = Math.abs(m.at(-1)[0] - m[0][0]) / (Math.abs(m.at(-1)[1] - m[0][1]) || 1);
+    if (want === 'd' && cls === 'v') hints.push('撇近乎竖向');
+    if (want === 'v' && f === '竖' && cls === 'd' && turn.deviation < 0.12 && slant < 0.45) hints.push('竖略斜');
+    const contradiction = directionHits.find(h => h.stroke === k + 1);
+    if (contradiction) flags.push(contradiction.detail + '（方向与笔名相反）');
     // 区域
     if (guide) {
       const inside = guide.map(g => g.filter(p => within(polys, p)).length);

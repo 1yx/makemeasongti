@@ -53,3 +53,9 @@
 ## 构造切点（2026-12-06，`app/lib/bridges/corner-construction.mjs`，openspec construct-corner-endpoints）
 
 内角取洞轮廓的顶点、外角取外框边上的切分点，前提是部件框留白均匀，校验不过不采用。回放 115 字：构造修好 1 字（嫦），连同原生端点对补刀修好 3 字。163 处角部命中里 94 处部件框被邻笔撑大（相邻笔并进来或区域对调），31 处没有洞，19 处角被挡，18 处可构造。「竖不到顶／不到底」多数不是角部的问题。
+
+## 交点小块的归属（2026-12-06，`survey-junction-blocks.mjs`）
+
+三条原生切刀围成三角时，三角面（交点小块）在已验收产物里归哪一笔。已验收 3,966 字、原生三角 717 处：「竖类起笔×斜笔」172 处——竖拿小块 153（89.0%）、斜笔 16（9.3%）；按「竖起笔在斜笔下」细分主类 163 处也只有 93%（仉 伉 伙 殉 狉 甭 磨 者 胚 鞔 归撇）。不到 95%，生成侧不按归属改取（OpenSpec keep-native-cuts-and-stroke-direction 的守卫①′不做），还 的竖撇交点仍手修。
+
+    node scripts/convention-validation/survey-junction-blocks.mjs [字表|@文件] [--json 输出] [--workers N]
