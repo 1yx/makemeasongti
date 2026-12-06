@@ -1,50 +1,13 @@
 {
   "char": "邦",
-  "revision": "c0cff7f758e30b433b682d7d665ae26b2fd371109de064d3e6f3a3e0504ec94e",
-  "glyph_sha256": "1d8ca6930b526138c161d03506276fe3b94c483eb43bdbff8b093147c4614b7d",
-  "decision": "automatic_pass",
-  "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T10:59:26.699Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横撇弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T17:59:58.528Z",
-    "revision": "6f6cdc8a9d22cd1bf74831ca2ab8a0f9cf1fc23b343fa9da82afae00f043b937",
-    "glyph_sha256": "f38f652abed856ca5e7d2d8314ece0e277f06aee8782600a495378e8f0ccad3d",
-    "product_sha256": "779be9b632b42aad2d6556f7e294bff3381a626518ce9befe06a96d6b75bf187"
-  }
+  "glyph_sha256": "f38f652abed856ca5e7d2d8314ece0e277f06aee8782600a495378e8f0ccad3d",
+  "product_sha256": "63f3aa7a619db9cb4b4dbc1ac3e4555153d69d2ec119756ebca0b7b20cc85717",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "dad6c422d79051a237f01031b92866a6122ebeb0b89a3e579c007d28dfba1eb7",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-05T06:55:13.521Z"
 }

@@ -1,65 +1,11 @@
 {
   "char": "浑",
-  "revision": "24c8f938e159976d981870019407a952ae11eac1ac41cf014d3b94338702f3ae",
   "glyph_sha256": "2eeb32344440cee9dae2f3cb651105c4fde788f66a15cc4764ce88faf336e689",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "product_sha256": "903cbd95d61a90427a0f67ee39fdd70306529606ee81b652c99ec1cf2af47058",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:23:49.261Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T20:16:33.987Z",
-    "revision": "e30628984a120da3bcbbc20c754f10bf935a07ec873b3c4c6fb893935aaea680",
-    "glyph_sha256": "6c8900d932368eec3020e6e76e98154a1d2f06baa80f8d32fd5e05791adac9fa",
-    "product_sha256": "ec6f6522965787ab762094926a2a9eff298626bab1952d9c1d6bef34c42a1f7d"
-  }
+  "revision": "d14b401ce4bc926d53d1bff70bb02e0a55dbfc77942d88b3faf787ed67f1f448",
+  "decision": "needs_review",
+  "reason": "草稿为恢复的自动桥",
+  "confirmed": true,
+  "updated_at": "2026-12-05T07:04:08.918Z"
 }

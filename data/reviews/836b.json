@@ -1,65 +1,11 @@
 {
   "char": "荫",
-  "revision": "abc8df4fb491237ea553a7e42c99b8a43b7e1c59697e149b217266bd575ade8f",
-  "glyph_sha256": "93bed4661aab7e0dd86641184eea4fc04597fb67a7fd76a47f90a9eb8e3a0bcf",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "glyph_sha256": "403ea7c43b593fd3e040d88dd289cc62c660a712eaa3ab674d0d5b2e85cf761e",
+  "product_sha256": "3854c541acda67bb085c1d07132aeefd55bad628adc1996d184225ed1f7d70b1",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T18:07:58.432Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横撇弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:46:42.866Z",
-    "revision": "fc9f8bf934794bc79049de31ca0c462b161c34d27a6dbc591a8e8ae17e917699",
-    "glyph_sha256": "1fe9b72014b7f212fa517fcbc1212b1b78ea94eef66ca9c074fb5589aaece527",
-    "product_sha256": "0fb7566bd638732f9a5c073537b449f7fc288727f59f942541704e4b2be50903"
-  }
+  "revision": "a10f5f59d89f845eea4e62ac5615a6f0c5a7957b35456fc8e45798d03de41733",
+  "decision": "needs_review",
+  "reason": "耳刀旁 切分桥不对",
+  "confirmed": true,
+  "updated_at": "2026-12-05T07:00:50.853Z"
 }

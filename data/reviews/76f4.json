@@ -1,60 +1,11 @@
 {
   "char": "直",
-  "revision": "50bcb2d0ace72f0edd0a1482490cec2345e0e11a63ac45ef0985903726f7ecfe",
-  "glyph_sha256": "aba5ea0655bfb818d6e7f92937a7a906cd1282c21b434475b2facc78fd713a19",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "glyph_sha256": "998ad488795d306917788bb9717520051f959df45babd3f3f9746cfa24205c13",
+  "product_sha256": "d7e3aa603c51054a964619888cd2e11353f13f1daee185b22ea15520f836b559",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:09:40.067Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:02:12.230Z",
-    "revision": "8c014b05586df350ec3e5c5088cd76e963d0fac4149fe6e1e9b303c2e7737e37",
-    "glyph_sha256": "682f732ba3679d016748dd85671b9c51b1d987b3e00d2993217ffc0b7bff7303",
-    "product_sha256": "e380f30edff86b52476d41dd68c4875711774f52d636ca116c3f730074e6a9b1"
-  }
+  "revision": "bea901893111226d09ef59975703b419938b5cdc0f0681ad3aa66305ab551947",
+  "decision": "needs_review",
+  "reason": "笔顺不对",
+  "confirmed": true,
+  "updated_at": "2026-12-05T06:59:25.418Z"
 }

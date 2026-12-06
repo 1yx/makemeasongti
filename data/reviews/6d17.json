@@ -1,12 +1,15 @@
 {
   "char": "洗",
-  "revision": "630f79e2dd4f9ff4971053c0ff73a2c5b05d7b39e83d2d1aad11660e0eccc229",
-  "glyph_sha256": "3e09c11380958a1ba2cea834fde89a10f731d3fe66f35568cdaf227237ba3b8a",
-  "decision": "automatic_pass",
-  "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:23:37.806Z",
+  "glyph_sha256": "fb4e259ae2c76491dbb1d5f6b2043371cedd0d56700f792a575ef45a817a8754",
+  "product_sha256": "921839310b7bcbe3dc8ef1f4636f1c064d35755ca53d9859eef1b36f0b36a471",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "136792feeb92b5626c8d82658681e9efb8e342b85e4ff02974f76a4f88943acb",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-05T07:01:05.485Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [

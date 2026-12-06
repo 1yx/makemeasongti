@@ -1,12 +1,15 @@
 {
   "char": "苑",
-  "revision": "3e4176303f3cd2f2651ef6b6fd22254cbe3e37dfaf9338f48109aa016d835582",
-  "glyph_sha256": "c936c2b6ee58ea6ad87d9499dbcdda36227ccb0a886006df5bddceae2727a5a1",
-  "decision": "automatic_pass",
-  "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:09:36.262Z",
+  "glyph_sha256": "69ee1a9d44c45c32ee6b054a194e0efd349432f5768807c9f3d728ef7faa55ab",
+  "product_sha256": "37f410c9456f22469bc8d63e1992029c81270ed4726c5e78c86a82efbfc93b76",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "b2d8c9b13beff125dea2b4de4ee23e271c9ae6285891d90fef5f99d9b01d1a3a",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-05T06:59:13.804Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [

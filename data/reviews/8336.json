@@ -1,66 +1,14 @@
 {
   "char": "茶",
-  "revision": "326413be4cd9a3d9b0c64b6c7866aedb4d5775a7fc95259fce4ba1a84f03cbc7",
-  "glyph_sha256": "8259284d1a1eb5447331d0e6f28ae55b138603f0e6e4342505195a85e5988e4f",
-  "decision": "automatic_pass",
-  "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:17:42.589Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横只剩 9px 小块；7=竖钩带进了木的横，成 ⊢ 形"
-      },
-      {
-        "stroke": 7,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:34:36.792Z",
-    "revision": "1f22be07fd4b2db0e13a4c98673a183e4e1b70c1be2b579eeda6085fa6ab0ab1",
-    "glyph_sha256": "8744b166a64cdac941e5b1d6e170c099f1c0cc6ae4c5d12d428b1c440ebc677a",
-    "product_sha256": "5cbcf10b9a1d6273f332b331696fd630d6c4df5e9df446a39b5e371805a9d261"
-  }
+  "glyph_sha256": "ad80d4e94ceca6a9866a08f2d0678252c4263688162d810f489bdd022ca08067",
+  "product_sha256": "623dde08c44fc50fe9ec7834359532d20dffbc635695b0bac45669f1a284a193",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence",
+    "stroke_playback_review"
+  ],
+  "revision": "ad663375e8248aa1d4ba32440bea6d5e9ebd941331cfb4d6ac2b070ec16b0117",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-05T07:00:40.174Z"
 }

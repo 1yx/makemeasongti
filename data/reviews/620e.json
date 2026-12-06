@@ -1,12 +1,15 @@
 {
   "char": "戎",
-  "revision": "2cb807f5687c9d9bf72bc0e250db7aad40a8f5fe97e96c397a7b07ae447351ee",
-  "glyph_sha256": "34ac97936e84552e0192ba46363ec0b835546420bc34188f47fc70b1ff8b2516",
-  "decision": "automatic_pass",
-  "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T10:59:29.164Z",
+  "glyph_sha256": "57fdbc1601dde39da2825dd3cba215fda87fb934988b5f490da1815399a09add",
+  "product_sha256": "4ad1cda28246001a95eb25c8c18763d35ab3f9840ecada408efb9b0ac4071a3c",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "0723d1393e5d488d46d2adcd3d2af4ed2f326b1165f1e97ec55fac9b18f49aba",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-05T06:55:18.189Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [

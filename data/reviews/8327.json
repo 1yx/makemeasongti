@@ -1,66 +1,13 @@
 {
   "char": "茧",
-  "revision": "6f51e90e62ec0b0c314259d640a9e5cf4e0462c74351e4eaae3a29916bc2046b",
-  "glyph_sha256": "84715597a3d048938b84f552fd0457b68cdf184864b0c0716611b64071506f5c",
-  "decision": "automatic_pass",
-  "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T18:07:40.530Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩横，没有竖；6=横带进了口的右竖，成 ⊐ 形"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:34:36.792Z",
-    "revision": "7019caf881b2a8602bf9f930e67956a1978775ad96dbe28575bf43097d15c1a6",
-    "glyph_sha256": "35e6028e97f7d9c6712911c140233dd1784acbdcdefa39219d003017e39795a1",
-    "product_sha256": "91ad2ae08eaf241aee541aec199a79381ba7531376b6e1351f83da48af0ff978"
-  }
+  "glyph_sha256": "8c30f371738c7ceaebab3d6673a91b58463f6cdb71957b41a360b6f27cf36cce",
+  "product_sha256": "391cf414bf194dec7164a1080d5b5cc4e808fe639fcac6f1eca0665f5c557e88",
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "9b3e9ad372607ff7d0644ed7f01489552dafe7ea5d79fc4fa3ec746e16d5ba90",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-05T07:00:33.948Z"
 }
