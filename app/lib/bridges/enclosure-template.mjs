@@ -113,6 +113,7 @@ export function apply(input,bridges,entry){
  if(open)return applyOpenFrame(input,bridges,entry,endpoints);
  if(frameStart<0)return applyStraightLeftFrame(input,bridges,entry,endpoints);
  const enclosures=findEnclosureBridges(endpoints,seq,frameStart);
+ if(process.env.XG_DEBUG)console.error('[enclosure] frameStart',frameStart,'bridges in',bridges.length,'pairs',enclosures?.length??0);
  if(!enclosures)return null;
  const key=bridgeKey;
  // 移除围栏角附近的旧自动桥，保留远处内容（囚的人、国的玉、四的内部桥）
@@ -127,6 +128,7 @@ export function apply(input,bridges,entry){
  for(const combined of candidates){
   const unique=[...new Map(combined.map(b=>[key(b),b])).values()];
   const refined=extractFrame({...input,preserve_bridges:[]},unique,entry.count);
+  if(process.env.XG_DEBUG&&!refined){let regions='?';try{regions=extract({...input,preserve_bridges:[]},unique).raw.length;}catch{}console.error('[enclosure] candidate',candidates.indexOf(combined),'regions',regions,'/',entry.count,'errors',(()=>{try{return extract({...input,preserve_bridges:[]},unique).log.filter(l=>l.cls==='error').length;}catch{return '?'}})());}
   if(refined)return {bridges:unique,result:refined,enclosureBridges:enclosures};
  }
  return null;

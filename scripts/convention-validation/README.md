@@ -36,3 +36,10 @@
 
     node scripts/convention-validation/survey-accepted.mjs
     node scripts/convention-validation/scan-backlog.mjs
+
+## 修后（2026-12-06）
+
+- 验收侧：`app/lib/conventions.mjs`（阈值 10%，口的右下角按位置、只判可疑），命中进逐笔检查与可疑笔。已验收 4,169 字命中 83（2.0%），积压 2,957 字命中 394（13.3%）。
+- 生成侧：`generate.mjs` 两道守卫（模板结果违反约定→退回默认路径；角部违反→补原生端点对的桥重切），`replay-backlog.mjs` 关／开同字对照：当前算法重建后 142 字有高置信违反，开守卫后 115——修好 27 字（退回默认 10、角部补刀 19），不弄坏。剩下 78 字在角部没有现成端点对（要构造端点）、24 字补刀条件不达标、口的右下角（可疑档）与交叉块 13 处未处理。
+
+    node scripts/convention-validation/replay-backlog.mjs @data/tmp/convention-replay-list.txt --shard 0/4 --out data/tmp/replay.jsonl

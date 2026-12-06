@@ -1,4 +1,7 @@
 import {recoverNeighbourSlots} from './enclosure-neighbours.mjs';
+import {conventionChecks} from '../conventions.mjs';
+import {cornerRepairPairs, CORNER_REPAIR_VERSION} from './corner-convention-repair.mjs';
+import {BLOCKING} from './acceptance-judgment.mjs';
 import {repairFoldNeighbours} from './fold-neighbors.mjs';
 import {centerFallingTurn} from './fold-contour-cuts.mjs';
 import {pairedFrameRecovery,frameSlotsMatch,recoverPiercedFoldRows} from './crossing-frame.mjs';
@@ -116,11 +119,52 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  // 服务向每个字传入已确认的必模板，仅实际迁移时才参与生成路径选择。
  const biTemplate=models[input.char]?.glyph.operandList?.at(-1)==='必'?template:null;
  const args=[entry,models,draft,biTemplate,reference,componentTemplate];
- const out=generateWithCrossings(input,...args,gridSeed,allowLocalRepair);
- if(draft||gridSeed||!allowLocalRepair||biTemplate)return out;
- return recoverNeighbourSlots(input,entry,out,
+ const neighbours=out=>recoverNeighbourSlots(input,entry,out,
   cuts=>generateWithCrossings(input,...args,cuts,allowLocalRepair),
   ()=>input.deep_recovery&&input.semantic_recovery?out:generateWithCrossings({...input,deep_recovery:true,semantic_recovery:true},...args,gridSeed,allowLocalRepair));
+ const out=neighbours(generateWithCrossings(input,...args,gridSeed,allowLocalRepair));
+ if(draft||gridSeed||!allowLocalRepair||biTemplate||process.env.CONVENTION_REPAIR==='off')return out;
+ // 模板迁移后违反部件切法约定的（口、日 的竖不到顶底，艹、木 的交叉块归横）多是来源本身切得对、搬过来才坏（2026-12-06：
+ // 违反字里 81% 走了部件迁移，来源违反的只有 2 个）。退回不带模板的默认路径，只在它约定干净、笔数正确且不带新阻断时采用；
+ // 退不了（默认路径也违反或本就没用模板）再试角部补刀。
+ const violated=conventionViolations(out,input,entry,models);
+ if(!violated.length)return out;
+ if(!componentTemplate||!out.component_template)return cornerRepair(input,entry,models,draft,biTemplate,reference,gridSeed,allowLocalRepair,neighbours,out);
+ const plain=neighbours(generateWithCrossings(input,entry,models,draft,biTemplate,reference,null,gridSeed,allowLocalRepair));
+ const clean=plain&&plain.status!=='failed'&&plain.raw?.length===entry.count&&!conventionViolations(plain,input,entry,models).length
+  &&!plain.reasons.some(r=>['stroke_count_mismatch','extraction_error','median_failed','crossing_misassigned'].includes(r))
+  &&!plain.reasons.some(r=>BLOCKING.includes(r)&&!out.reasons.includes(r));
+ if(process.env.XG_DEBUG)console.error('[conventions] template result violates',violated.map(h=>h.rule).join('|'),'→ default path',plain?.method,plain?.raw?.length,'clean',!!clean);
+ // 默认路径约定干净就用它；否则留在带模板的结果上试角部补刀。
+ return clean?{...plain,convention_fallback:{from:out.component_template,violated:violated.map(({stroke,rule})=>({stroke,rule}))}}
+  :cornerRepair(input,entry,models,draft,biTemplate,reference,gridSeed,allowLocalRepair,neighbours,out);
+}
+
+// 角部补刀：口的左上、左下角该归竖却被横折或底横拿走时，把角上成对的原生凹角端点连成桥补进当前桥集，按草稿路径重切并照常做对应；
+// 只在笔数正确、无提取错误、约定命中消失且不带新阻断时采用。逐条候选桥试，最多三条。
+function cornerRepair(input,entry,models,draft,biTemplate,reference,gridSeed,allowLocalRepair,neighbours,out){
+ const hits=conventionViolations(out,input,entry,models);
+ const repairs=cornerRepairPairs(input,entry,models,out,hits);
+ if(!repairs.length)return out;
+ for(const repair of repairs){
+  const bridged=[...out.bridges,repair.bridge];
+  const trial=neighbours(generateWithCrossings(input,entry,models,{hash:input.hash,bridges:bridged,preserve_bridges:[]},biTemplate,reference,null,gridSeed,allowLocalRepair));
+  const remaining=conventionViolations(trial,input,entry,models);
+  const ok=trial&&trial.status!=='failed'&&trial.raw?.length===entry.count
+   &&!trial.reasons.some(r=>['stroke_count_mismatch','extraction_error','median_failed','crossing_misassigned'].includes(r))
+   &&!trial.reasons.some(r=>BLOCKING.includes(r)&&!out.reasons.includes(r))
+   &&!remaining.some(h=>h.component===repair.component&&h.stroke===repair.stroke&&/竖不到顶|竖不到底/.test(h.rule))
+   &&remaining.length<hits.length;
+  if(process.env.XG_DEBUG)console.error('[conventions] corner repair',repair.component,repair.rule,JSON.stringify(repair.bridge),'→',trial?.raw?.length+'/'+entry.count,'remaining',remaining.map(h=>h.rule).join('|'),'ok',!!ok);
+  if(ok)return {...trial,convention_repair:{version:CORNER_REPAIR_VERSION,stroke:repair.stroke,rule:repair.rule,component:repair.component,bridge:repair.bridge}};
+ }
+ return out;
+}
+
+// 结果里高置信的约定命中（口、日 竖不到顶底，艹、木 交叉块归别笔）；口的右下角只是可疑档，不触发退回。
+function conventionViolations(out,input,entry,models){
+ if(!out?.glyph?.strokes?.length)return [];
+ return conventionChecks({char:input.char,glyph:out.glyph,sequence:entry.sequence,catalog:{models}}).hits.filter(hit=>hit.confidence==='high');
 }
 
 function generateWithCrossings(input,entry,models,draft,template,reference,componentTemplate,gridSeed,allowLocalRepair){

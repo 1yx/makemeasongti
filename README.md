@@ -49,6 +49,7 @@ node scripts/build/validate.mjs             # build/validation.json
 - 已验收结果按最终内容冻结；算法或来源变化使未验收候选过期，重新生成后才可审查。
 - 几何检查：1024 栅格合成缺失／溢出各 ≤3 像素、无空笔画／碎片、中线采样点位于对应笔画内（试运行参数，校准见 `scripts/tolerance-calibration/`）。碎片只计面积 ≥20 px 的连通分量，针尖切成 1–2 px 的噪声岛不算；中线越界按采样点所在像素的覆盖率 ≥50% 判定，生成端按 ≥60% 预先收点（中间点向离边界足够远的锚点收，端点向邻点整数步最多 4 单位），见 `app/lib/bridges/median-coverage.mjs`，回归 `node --test app/test/raster-geometry-gates.test.mjs`。
 - 笔数与五类笔顺码以 TSV／hanzi-chai 展开为准（两者 8,105 字全量一致，并经 GF 0023-2020 原件抽样核对）；不采用 makemeahanzi medians 的笔数。
+- 部件切法约定（`scripts/convention-validation/` 的统计）：口、日的左竖到顶、到底（角块归竖）；口的右下角按位置——左旁的窄口横折脚落在底横上缘，其余横折到底；艹、木的横竖交叉块归竖。已验收数据里违反 1–3%。验收侧按此逐笔检查并报笔号（`app/lib/conventions.mjs`，不新增阻断原因码、不改算法哈希）；生成侧在模板迁移违反约定时退回默认路径，或在该角补一对原生凹角端点的桥重切（`corner-convention-repair.mjs`，`CONVENTION_REPAIR=off` 关闭）。
 - 已登记逐笔先验（实验，默认关闭）：从已验收产物收割与其他部件无接笔的部件实例（`node scripts/production/build-stroke-priors.mjs`，索引在 `data/priors/`，可重建、不入库），按部件配准到候选字后逐笔比墨迹归属与中线（位置、长度、方向），结论 pass／fail／partial 带笔号、缺段与去向。`STROKE_PRIOR=report` 只把结论附在判定上；`enforce` 时先验通过且没有其他可疑的候选可自动落盘，`POST /api/prior/recheck {chars}` 批量重判（不重建候选）。判定层不在算法哈希清单里。标定：`node scripts/production/calibrate-stroke-priors.mjs`。
 
 ## 修桥操作日志
