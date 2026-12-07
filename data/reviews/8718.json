@@ -1,83 +1,13 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了撇的上段(成L形),10=撇缺上段"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T02:13:28.949Z",
-    "revision": "2080bcbe9f4b2215873407ef6414846eeeb3d4a8bc48837bf985a07e5f018f12",
-    "glyph_sha256": "8522c22c0ef053cf39c935fc0c3129e1fa824b1452ed3aa16867183afc96a755",
-    "product_sha256": "3531000f5bf8cc1cebb90a0716c0103fb504dde6194ce695d1c594755df88f45"
-  }
+  "char": "蜘",
+  "glyph_sha256": "954e588065b17acf8715aee09a72a4477df126d5f1d0a3af4875a2b7c11ed2da",
+  "product_sha256": "2e7ea7addc9e448093251ca617c50227b6b67a4729b46070eab2363fab135b1e",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "964dfe4f3b496db013377df7b9782c95cd170fd07cb3f6800d2c5f7d85fabd2b",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-07T01:59:52.412Z"
 }
