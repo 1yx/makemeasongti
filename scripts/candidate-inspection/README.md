@@ -17,6 +17,7 @@
 | `decode-editor.mjs 字` | 解码修桥区当前显示的端点标签与桥（人工标记 `9AOM`、`+HD −EF` 的对照） |
 | `probe-regions.mjs 字 候选.json x,y …` / `rect:x0,x1,y0,y1` | 探测点的墨迹归属（哪些笔的区域包含它），核对交叉带、横外段 |
 | `radical-stats.mjs` | GSC ⿰ 字的部件统计：左右槽部件数、Unicode 编码分类、左部首字数与有效验收数 |
+| `tier1-radical-forms.mjs [--top N]` | 一级字按部首**写法**分组（在 data/tmp/tier1-radicals.json 的部首号分组上，把部首落到目录里的部件写法：氵／水、扌／手、火／灬……），输出 tier1-radical-forms.json 与前 N 组的字表、未验收清单到 data/tmp |
 | `simulate-semantic.mjs chars.txt` | 内存模拟「默认启用语义恢复」对未验收字阻断的解除情况 |
 | `replay-template.mjs 目标字… --template 来源字:来源槽:目标槽 [--strokes 起笔-止笔]` | 用已确认来源独立重放模板，与落盘候选比较受保护桥集合与逐笔轮廓／中线 |
 | `draft-diff.mjs 字… [--verbose] [--json 文件]` | 人工草稿与默认路径逐笔对照：内存重跑默认路径（不带草稿），列出与人工验收产物的桥集差异并归类（后加桥替换原生短切刀、跨交点连桥、二选一／三角、方向、对应、逐笔中线距离），末行给完成标准；`--all-drafts [--jobs N]` 跑 `data/bridges/` 全部草稿字并汇总，`--stored 字…\|@字表\|accepted` 只对落盘候选量两种特征（量测用，不重跑） |
