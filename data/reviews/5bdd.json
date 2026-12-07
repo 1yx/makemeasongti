@@ -1,86 +1,13 @@
 {
   "char": "寝",
-  "glyph_sha256": "e27485b0bd96df119b43c3a7c1b724448a8218dbc3bdbc949d0ef86632e195a2",
-  "product_sha256": "1622ed7d3f5ec03ca53592c7bc5c8d789098a5277031440b2b3ba44972b5156b",
-  "confirmed_warnings": [],
-  "revision": "8bafa91960b4e53e28158d1eba4009aa08375801029d5c8a44fab70074eb4a52",
-  "decision": "needs_review",
-  "reason": "未描述",
+  "glyph_sha256": "e39d6bdb937ee2308a30beea1a1485ca0df65f775d30c1003a55f8945d07c542",
+  "product_sha256": "0c5a1f14df8fd8de0dcdc1d5690e4ddbf8926b036bf7d31049a9001920103763",
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "4c0b5188d1c489b6226f0478cfe993ff5e5bae0c7605f98f7d2fa75ffa0b8e24",
+  "decision": "reviewed_pass",
+  "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-07T03:25:28.992Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T01:41:42.275Z",
-    "revision": "d6537be6d201173b00e297bb24b8ec06071ae5ccb05431e5c95f1a21bc8130a7",
-    "glyph_sha256": "e27485b0bd96df119b43c3a7c1b724448a8218dbc3bdbc949d0ef86632e195a2",
-    "product_sha256": "1622ed7d3f5ec03ca53592c7bc5c8d789098a5277031440b2b3ba44972b5156b"
-  }
+  "updated_at": "2026-12-07T03:43:51.270Z"
 }

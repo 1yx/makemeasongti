@@ -1,62 +1,11 @@
 {
   "char": "宠",
-  "glyph_sha256": "bf1e9ff5c66ee6ccb81ed418617fba1a28ee9f509a51799f7435617ea48f5423",
-  "product_sha256": "ca0bfaa8208574c946fcd566b8c36e7ad40371471d1c0dabc5463e134c88b6f8",
+  "glyph_sha256": "86cd89376f943af116a6648d541f651f4d52b470ad3ca42510d116464b1e38d1",
+  "product_sha256": "b0bdc2ab7340d6b03ca204f17d7df1ba89095f0ade6cf46908b0f469f80194c0",
   "confirmed_warnings": [],
-  "revision": "6ccd18e2ed904624b4e294a0c2bd871922d15d4fcc77848089b4599fb0565771",
-  "decision": "needs_review",
-  "reason": "未描述",
+  "revision": "4b0605bce7fb6fa96086f480d180b5a9e1f4935186f5deebcc74d7e7b623d345",
+  "decision": "reviewed_pass",
+  "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-07T03:24:59.216Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖弯钩",
-        "verdict": "wrong",
-        "issue": "竖弯钩带进了平撇穿过竖之后的尾段，区域带岔；7=平撇缺了尾段，到竖边就断了"
-      },
-      {
-        "stroke": 7,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:21:00.933Z",
-    "revision": "fbc97842a8da571c7d59d9db5f11e622352ec21362f31571df8421c68a06862b",
-    "glyph_sha256": "bf1e9ff5c66ee6ccb81ed418617fba1a28ee9f509a51799f7435617ea48f5423",
-    "product_sha256": "ca0bfaa8208574c946fcd566b8c36e7ad40371471d1c0dabc5463e134c88b6f8"
-  }
+  "updated_at": "2026-12-07T03:37:40.788Z"
 }
