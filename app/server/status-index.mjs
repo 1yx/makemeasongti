@@ -53,5 +53,6 @@ export function createStatusIndex(ctx, {stored, summary, confirmedLeftRen, canAp
     rows[char] = rowFor(char);
     writeStatusIndex(rows);
   }
-  return {loadStatusIndex, updateStatusIndex};
+  // rowFor 也交给 scripts/production/status.mjs --check 用，校验与写出同一口径。
+  return {loadStatusIndex, updateStatusIndex, rowFor};
 }
