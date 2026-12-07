@@ -1,72 +1,11 @@
 {
   "char": "胰",
-  "glyph_sha256": "d35534c2d9c8e229c9a5d5ca4fe6222bf90528e402f640580a7665e55115e567",
-  "product_sha256": "d72125d900b7cb1fac9c9d3e455a3421e97c144d16b665ebcff3ff53bfee5b23",
+  "glyph_sha256": "1a89eb5a72dced684e21b6a7c3df106cdedd2b816356b961fae01297553b9cc7",
+  "product_sha256": "09d9df4ab3ed3e402ace4bc009997bfa42a90cc55bef89b4de091bf1efb77252",
   "confirmed_warnings": [],
-  "revision": "d93ef3e933725f89dd6553cb11a06f304224fe5ca70fd1afed6054772a6b69f1",
-  "decision": "needs_review",
-  "reason": "第七笔切分桥不对",
+  "revision": "4d9d31a5bd5bf4e63949809157ff396d87e5bbedd5f6d9a0d03254e16d1e815d",
+  "decision": "reviewed_pass",
+  "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-06T08:55:56.386Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了竖折折钩的首段竖；8=竖折折钩缺了首段竖"
-      },
-      {
-        "stroke": 8,
-        "name": "竖折折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T21:16:03.748Z",
-    "revision": "637cf2d7013ccd09d8e7b924d57c3cb30ba112a57db79b7c708de61afe7c629d",
-    "glyph_sha256": "d35534c2d9c8e229c9a5d5ca4fe6222bf90528e402f640580a7665e55115e567",
-    "product_sha256": "d72125d900b7cb1fac9c9d3e455a3421e97c144d16b665ebcff3ff53bfee5b23"
-  }
+  "updated_at": "2026-12-06T23:38:22.475Z"
 }

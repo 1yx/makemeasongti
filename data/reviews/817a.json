@@ -1,90 +1,11 @@
 {
   "char": "腺",
-  "glyph_sha256": "26a84f6a48b9931aae6305a8ee789fcba0f801b995c1948f9120bf8644318abb",
-  "product_sha256": "7e20f8273be3b70bbd3322e5176546d6c605f6a194e257fdd589b48d2faf82d6",
+  "glyph_sha256": "defea39cc85618bcf649c8406b3af362d8be02f73378c818aaf2514bcbef576e",
+  "product_sha256": "099b4b95a28b75f6ef12e368d75d7bcfb72d548f8cfd2d7cf1ef7f7d1ea50060",
   "confirmed_warnings": [],
-  "revision": "58dc242ee8b5fc8f52178f045506ed29c92106bf060c5c745afa791e83a77e91",
-  "decision": "needs_review",
-  "reason": "白的最后一笔横 切分不对",
+  "revision": "730c71cc3509cb72fdeb61a53460630c0d33dd59891cf8fab85b458da17ca4a2",
+  "decision": "reviewed_pass",
+  "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-06T08:56:28.073Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折槽位带进了底横的右段：中线沿顶横向右、下行到 887,465 后反向向左到 725,456"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横槽位带进了捺的上段：中线沿底横向右到 698,476 后折向右下落到 768,690"
-      },
-      {
-        "stroke": 10,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "捺",
-        "verdict": "wrong",
-        "issue": "捺槽位缺上段：从平撇交点 (793,677) 才起笔，竖钩顶到交点那段在 9 里"
-      }
-    ],
-    "model": "glm-5.4",
-    "at": "2026-12-03T11:01:28.671Z",
-    "revision": "f2b33a5b0e4d4173eab74f63c0311c2469f9e4613cc3961b21fab769a0b4b2c3",
-    "glyph_sha256": "26a84f6a48b9931aae6305a8ee789fcba0f801b995c1948f9120bf8644318abb",
-    "product_sha256": "7e20f8273be3b70bbd3322e5176546d6c605f6a194e257fdd589b48d2faf82d6",
-    "note": "12-03 重建后仍错：白 的底横与 氵 的捺并笔、横折尾部反向；月、竖钩、横撇、平撇正确"
-  }
+  "updated_at": "2026-12-06T23:48:10.308Z"
 }
