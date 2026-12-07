@@ -1,92 +1,11 @@
 {
   "char": "赘",
-  "glyph_sha256": "8515909e1ce8d56dc07394d4360cc7d42e6149b05d92d1a1b7e9ce2e6eb6a02c",
-  "product_sha256": "7a89502bbd515d9ed8b15bec75668f58a87f0996d7cb9c582ff91850ce1ae699",
+  "glyph_sha256": "f2cc75e372e5ae8fad76870ca1784189691330ee7333a8f758af06344f2bf00b",
+  "product_sha256": "9d40a6a59daafb6250fc3f8fef86aae1298e4fdfbc0c03c2a8cb2be1ae00f56e",
   "confirmed_warnings": [],
-  "revision": "14636db87b3fb32774d9487974777b7be0965a055e8b34a147d000b9deded6c8",
-  "decision": "needs_review",
-  "reason": "第8笔，切分桥不对",
+  "revision": "cd63663aa208ae1ac7cfa77000c3395e58d1a1b2cfbba4468c1905a06af28be9",
+  "decision": "reviewed_pass",
+  "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-07T00:27:49.562Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4",
-    "at": "2026-12-03T11:14:13.222Z",
-    "revision": "32a4a64ff6517c6a795bccfb7df438dd91ab95955d1e6261bba46486746d59e3",
-    "glyph_sha256": "8515909e1ce8d56dc07394d4360cc7d42e6149b05d92d1a1b7e9ce2e6eb6a02c",
-    "product_sha256": "7a89502bbd515d9ed8b15bec75668f58a87f0996d7cb9c582ff91850ce1ae699",
-    "note": "12-03 重建后：左边 龶 三笔、4横、5横折钩、6撇 各归各位，攵 四笔、贝 四笔正确；9撇 × 10捺 交叉补带"
-  }
+  "updated_at": "2026-12-07T01:04:08.282Z"
 }
