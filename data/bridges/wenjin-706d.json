@@ -1,0 +1,87 @@
+{
+  "id": "production-706d",
+  "char": "灭",
+  "font": "WenJin",
+  "hash": "4e5177f1729cc943c3b9c1964f886495444ba72b4bd3bf6cd8dd68a025e9fb89",
+  "bridges": [
+    [
+      [
+        609.28,
+        310.272
+      ],
+      [
+        598.016,
+        332.8
+      ]
+    ],
+    [
+      [
+        533.504,
+        442.368
+      ],
+      [
+        539.648,
+        539.648
+      ]
+    ]
+  ],
+  "automatic_bridges": [
+    [
+      [
+        609.28,
+        310.272
+      ],
+      [
+        598.016,
+        332.8
+      ]
+    ]
+  ],
+  "preserve_bridges": [
+    [
+      [
+        609.28,
+        310.272
+      ],
+      [
+        598.016,
+        332.8
+      ]
+    ],
+    [
+      [
+        533.504,
+        442.368
+      ],
+      [
+        539.648,
+        539.648
+      ]
+    ]
+  ],
+  "auto_recovery": true,
+  "order": [
+    0,
+    1,
+    4,
+    2,
+    3
+  ],
+  "reversed": [
+    false,
+    true,
+    true,
+    true,
+    true
+  ],
+  "reference": {
+    "source": "makemeahanzi-medians",
+    "sha256": "9acc8b1424ba3b9fe63f36e10d84fe8cd1880424d16ee9959c55d841ba7b00ff",
+    "role": "bridge_search",
+    "resolved": true,
+    "score": 59.864102627103634,
+    "attempts": 79
+  },
+  "extra_endpoints": [],
+  "updated_at": "2026-12-07T03:02:49.012Z"
+}

@@ -1,0 +1,88 @@
+{
+  "id": "production-706b",
+  "char": "火",
+  "font": "WenJin",
+  "hash": "32567c67395e5cf4b3cdfce37d2fb37efcf9161a536d0c0df375ac2ee3df5f3c",
+  "bridges": [
+    [
+      [
+        604.16,
+        345.088
+      ],
+      [
+        596.992,
+        364.544
+      ]
+    ],
+    [
+      [
+        522.24,
+        560.128
+      ],
+      [
+        528.384,
+        815.104
+      ]
+    ]
+  ],
+  "automatic_bridges": [
+    [
+      [
+        604.16,
+        345.088
+      ],
+      [
+        596.992,
+        364.544
+      ]
+    ]
+  ],
+  "preserve_bridges": [
+    [
+      [
+        604.16,
+        345.088
+      ],
+      [
+        596.992,
+        364.544
+      ]
+    ],
+    [
+      [
+        522.24,
+        560.128
+      ],
+      [
+        528.384,
+        815.104
+      ]
+    ]
+  ],
+  "auto_recovery": true,
+  "order": [
+    0,
+    3,
+    1,
+    2
+  ],
+  "reversed": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "reference": {
+    "source": "makemeahanzi-medians",
+    "sha256": "ab6e0ecfecb24cec0410445984ffe3e2d821f8e1c32c609053d16e0e7c6d8d56",
+    "role": "correspondence",
+    "scores": [
+      76.17493588776884,
+      92.66158625351223,
+      35.9245026602823,
+      84.90659808176902
+    ]
+  },
+  "extra_endpoints": [],
+  "updated_at": "2026-12-07T03:02:25.996Z"
+}

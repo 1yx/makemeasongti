@@ -1,113 +1,11 @@
 {
   "char": "燥",
-  "glyph_sha256": "7ec05edc3ee3123227575ccef95cf177616d96ef0a7f0dd5d13c8d58159f5d52",
-  "product_sha256": "4e48ab1ed6c2feeda00966a1b5a08d3a3385ec6230dcd0731f2478d8365b3afd",
+  "glyph_sha256": "52b9c99a7049848f0560003f67a980df8ab8b581769ddc80721cce2cbaa99e57",
+  "product_sha256": "73552a0546106063b4bd7fdac77cf15b2867191e609feb142e108dbe7d256b98",
   "confirmed_warnings": [],
-  "revision": "093a7c62ce0399ed6d2c29a3093981bd5d557480ffc06d57bd400e394bee2cbe",
-  "decision": "needs_review",
-  "reason": "未描述",
+  "revision": "d54a9f340fe167754d5dcd21f252c474ff93af28809cdb315e28da2e3396f131",
+  "decision": "reviewed_pass",
+  "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-07T02:28:30.633Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩顶横"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了右竖成L形"
-      },
-      {
-        "stroke": 11,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖画成了口二字右上角小段"
-      },
-      {
-        "stroke": 12,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩顶横"
-      },
-      {
-        "stroke": 13,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横并进了左竖右竖成⊏形"
-      },
-      {
-        "stroke": 14,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横并进了捺"
-      },
-      {
-        "stroke": 15,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 16,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 17,
-        "name": "捺",
-        "verdict": "wrong",
-        "issue": "捺画成了横右段"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T03:55:30.456Z",
-    "revision": "546758f564dfc1f08c9df43eb97780960305250fc4509040e09563c33a5884e2",
-    "glyph_sha256": "7ec05edc3ee3123227575ccef95cf177616d96ef0a7f0dd5d13c8d58159f5d52",
-    "product_sha256": "4e48ab1ed6c2feeda00966a1b5a08d3a3385ec6230dcd0731f2478d8365b3afd"
-  }
+  "updated_at": "2026-12-07T03:00:39.731Z"
 }

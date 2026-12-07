@@ -1,72 +1,13 @@
 {
   "char": "烫",
-  "glyph_sha256": "7b0790d2faa112f7a72542f1e8f5f0024899521dfef7ee8abeaba606254a682c",
-  "product_sha256": "6970f1a5a7457ee29b673ae4b387955fd9dbfa569df6ad83758ce1c7867f8751",
-  "confirmed_warnings": [],
-  "revision": "6e880fbf5192c832df6638b3dbdcee458e9c22f434cdbd571f04a972a2f9025b",
-  "decision": "needs_review",
-  "reason": "未描述",
+  "glyph_sha256": "0706d61fcc1f75168a42ea7cfd4552365972bac329f1fb96044f1a618a043a1f",
+  "product_sha256": "cbc0d8211994e70542cc76fce41ab5ff6c24215bd2d9e147f2e4f8d40ad6e637",
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "e82a8e0e910c75dc149f3eac4297f21fc978078071986b97dea419c5bf2f72b0",
+  "decision": "reviewed_pass",
+  "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-07T02:26:58.087Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横折折折钩",
-        "verdict": "wrong",
-        "issue": "横折折折钩带进了长撇；5=只剩一小块（折角处的碎片）；6=撇槽位分到的是短撇（长撇被并进 4）；8=只剩一小块；9=撇槽位分到的是火的长撇（应为 8）；10=捺带进了火的短撇"
-      },
-      {
-        "stroke": 5,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T21:28:31.940Z",
-    "revision": "767f952d1fec9bef29215886c0cfaa3ee9bd90ef7189cfb4b7b60f2971880121",
-    "glyph_sha256": "7b0790d2faa112f7a72542f1e8f5f0024899521dfef7ee8abeaba606254a682c",
-    "product_sha256": "6970f1a5a7457ee29b673ae4b387955fd9dbfa569df6ad83758ce1c7867f8751"
-  }
+  "updated_at": "2026-12-07T02:41:33.508Z"
 }
