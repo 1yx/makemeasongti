@@ -19,8 +19,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const OUTPUT = 'build/site-manifest.json';
 export const SCHEMA = 1;
 // The 20 radicals the site lists (data/radicals/radicals.json) plus the rest of the tier-1 top 20 by
-// Kangxi radical. \uE0C6 is the left form of 足, \uE09E the bamboo top.
-export const DEFAULT_COMPONENTS = ['氵','木','口','扌','钅','亻','王','纟','土','讠','忄','月','女','虫','石','火','鱼','\uE0C6','犭','山','艹','辶','日','贝','宀','\uE09E'];
+// Kangxi radical. \uE0C6 is the left form of 足, \uE09E the bamboo top, 灬 the four-dot bottom form of 火 (its own page; the 火 page only lists characters whose top-level operand is 火).
+export const DEFAULT_COMPONENTS = ['氵','木','口','扌','钅','亻','王','纟','土','讠','忄','月','女','虫','石','火','鱼','\uE0C6','犭','山','艹','辶','日','贝','宀','\uE09E','灬'];
 // A component cut from a character is recentred and scaled to fill TARGET in the 1024 em box.
 export const TARGET = 896;
 export const MAX_SCALE = 2;
