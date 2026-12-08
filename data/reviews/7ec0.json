@@ -1,64 +1,11 @@
 {
   "char": "绀",
-  "revision": "78e371c6c1ecb889be8e31ea3c4099856ce03f42f99c63b122fd1949f38687be",
-  "glyph_sha256": "7a2231ea931e8d86fc3d42713d9dc28dc537c130004733d2d5af2bf9677f2264",
-  "product_sha256": "e4256f8e76ec6866277c31b8b100936cfc813bc33f12d81a7f342219e640e383",
+  "revision": "cae695cf09ae6826c4d188d346703982599f94cf63786c47606c7b7099c0da0b",
+  "glyph_sha256": "8d2240c17a24654d1f2d8568b2599d795ef8fc6cb926d9af6f5d9ee0d971ae4c",
+  "product_sha256": "f9b6b542bbc2882d00d25f5263e91426974d51f1e77ea99dc05ba628e70d0e88",
   "decision": "automatic_pass",
-  "confirmed": false,
+  "confirmed": true,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:29:52.953Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇折",
-        "verdict": "wrong",
-        "issue": "撇折的区域是实心三角"
-      },
-      {
-        "stroke": 2,
-        "name": "撇折",
-        "verdict": "wrong",
-        "issue": "撇折的区域是实心三角"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "unsure"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "unsure"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "unsure"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "unsure"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "unsure"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "unsure"
-      }
-    ],
-    "model": "",
-    "at": "2026-12-03T04:53:57.688Z",
-    "revision": "78e371c6c1ecb889be8e31ea3c4099856ce03f42f99c63b122fd1949f38687be",
-    "glyph_sha256": "7a2231ea931e8d86fc3d42713d9dc28dc537c130004733d2d5af2bf9677f2264",
-    "product_sha256": "e4256f8e76ec6866277c31b8b100936cfc813bc33f12d81a7f342219e640e383",
-    "note": "提、横、两竖、两横起止正确；横×两竖交叉矩形完整"
-  }
+  "updated_at": "2026-12-07T10:54:42.266Z"
 }

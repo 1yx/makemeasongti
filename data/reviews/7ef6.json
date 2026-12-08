@@ -1,80 +1,11 @@
 {
   "char": "绶",
-  "revision": "9b1bd664b09bc758683ed579d55bab95b03664befeeab18ebf52b374481b4724",
-  "glyph_sha256": "f36a6f358d21b9647e6a903a43edf6d43bfc38bfe27ae7e2ca222725b453de95",
-  "product_sha256": "ba076cabaafc355eb779c52f291b346b23ffcffaa0f3c34dcbfb0109fee95bc2",
+  "revision": "9f977dd38fd7e7a6d0d250877913ff13308ac74f8d34ca52710086c7ec08ea6f",
+  "glyph_sha256": "4f8b7bbc7e5d11ea884461fc5988794d7d15bdceaf652e036fe032d17092ebd7",
+  "product_sha256": "5306542eb96f1aa4331d07e5229b4e729f0e315e56c38d8ad1dbb4a1caa510fb",
   "decision": "automatic_pass",
-  "confirmed": false,
+  "confirmed": true,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:30:01.146Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇折",
-        "verdict": "wrong",
-        "issue": "撇折的区域是实心三角"
-      },
-      {
-        "stroke": 2,
-        "name": "撇折",
-        "verdict": "wrong",
-        "issue": "撇折的区域是实心三角"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "unsure"
-      },
-      {
-        "stroke": 4,
-        "name": "平撇",
-        "verdict": "unsure"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "unsure"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "unsure"
-      },
-      {
-        "stroke": 7,
-        "name": "撇",
-        "verdict": "unsure"
-      },
-      {
-        "stroke": 8,
-        "name": "点",
-        "verdict": "unsure"
-      },
-      {
-        "stroke": 9,
-        "name": "横钩",
-        "verdict": "unsure"
-      },
-      {
-        "stroke": 10,
-        "name": "横撇",
-        "verdict": "wrong",
-        "issue": "横撇槽位分到的是横与捺之间的实心楔形，中线 (429,349→317,-65) 斜穿；真正的横撇（横＋撇）在另一块灰色区域里"
-      },
-      {
-        "stroke": 11,
-        "name": "捺",
-        "verdict": "unsure"
-      }
-    ],
-    "model": "",
-    "at": "2026-12-03T04:53:57.689Z",
-    "revision": "9b1bd664b09bc758683ed579d55bab95b03664befeeab18ebf52b374481b4724",
-    "glyph_sha256": "f36a6f358d21b9647e6a903a43edf6d43bfc38bfe27ae7e2ca222725b453de95",
-    "product_sha256": "ba076cabaafc355eb779c52f291b346b23ffcffaa0f3c34dcbfb0109fee95bc2",
-    "note": "平撇、三点、点、横钩、捺起止正确；捺×横撇交叉菱形、撇折×撇折交叉处完整"
-  }
+  "updated_at": "2026-12-07T10:55:17.110Z"
 }
