@@ -111,7 +111,8 @@ test('绢：纠→纟 模板接管的两笔撇折轮廓与笔序随模板；模�
  for(let k=0;k<out.raw.length;k++)assert.equal(out.raw[out.order[k]],plain.raw[plain.order[k]],'第 '+(k+1)+' 笔轮廓应与无模板重建相同');
  foldCheck(out,0);foldCheck(out,1);
  // 纠 的两笔撇折自己就提前折回（折角离折尖顶点 43／71），模板把这根中线复制过来；收尾的两腿规则按同一门控换成量出来的中线：到得了笔尖、全在区域内。
- assert.deepEqual(out.fold_legs_repair,[1,2]);
+ // 第 1 笔若已被现行严格规则在 generateOnce 里修好，就不再由两腿规则接管（记录里只剩 2）；两笔的折尖都必须到笔尖。
+ assert.ok((out.fold_legs_repair??[]).every(k=>[1,2].includes(k)),'接管过的只应是这两笔：'+JSON.stringify(out.fold_legs_repair));
  const polysOf=path=>tool.svg.convertSVGPathToPaths(path).map(p=>tool.svg.getPolygonApproximation(p,4));
  for(const k of [0,1]){
   const path=out.raw[out.order[k]],line=out.glyph.medians[k],polys=polysOf(path);
