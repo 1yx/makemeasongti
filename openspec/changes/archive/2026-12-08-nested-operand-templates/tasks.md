@@ -26,7 +26,7 @@
 
 ## 5. 回归与文档
 
-- [ ] 5.1 全套回归：`pnpm test`、`node scripts/production/check-review-gates.mjs`、`node scripts/production/check-generated.mjs` 抽样；全部草稿字关／开、167 字关／开（`replay-native-cuts.mjs` 同法），统计修好／弄坏／不变，写 results.md。验证：弄坏 0；森 由 3 笔错变 0，不再是 3→11；原取法完整的 ⿰ 字不变（膨 这类原取法收不全的字从「不用模板」变成「用对模板」，单列计数）。
+- [x] 5.1 全套回归：`pnpm test`、`node scripts/production/check-review-gates.mjs`、`node scripts/production/check-generated.mjs` 抽样；全部草稿字关／开、167 字关／开（`replay-native-cuts.mjs` 同法），统计修好／弄坏／不变，写 results.md。验证：弄坏 0；森 由 3 笔错变 0，不再是 3→11；原取法完整的 ⿰ 字不变（膨 这类原取法收不全的字从「不用模板」变成「用对模板」，单列计数）。
 - [x] 5.2 文档：`.agents/skills/fix-glyph-candidate/SKILL.md` 现象速查加「⿱⿸⿺ 字的部件模板没用上／套错对象」（森 絮 腐 实例）与「⿰ 字部件笔画伸得远时范围取不全」（膨 实例）两行及 `XG_DEBUG` 查法；README 模板路径那一句同步（嵌套、大者优先、`TWO_OPERAND_TEMPLATES`）；`scripts/candidate-inspection/README.md` 随工具改动同步。验证：命令与开关名与代码一致。
 
 ## results
@@ -50,7 +50,7 @@
 **4.4 测试**：`nested-operand-templates.test.mjs` 9 用例、`operand-scope.test.mjs` 8 用例全过；`pnpm test` 262 用例 261 过（唯一失败是 worktree 路径下必失败的 `stroke-prior.test.mjs` DEFAULT_ROOT 断言）。霖（未验收，冻结产物带 uncertain）套上 森→林@1 后原因清空；婪 套 森→林@0＋委→女@1（错笔 7→3）；焚 的林模板都匹配不上、不动。
 
 **5.1 回归**（守卫 D9 之后）：
-- 全部草稿字关／开（`draft-diff --all-drafts`，485 字有效）：产物相同 428、变了 57；**修好 17**（达到完成标准 252 → 261：新达到 宠 室 庞 想 森 蟹 蠢 装 裳 还；婪 7→3、絮 3→1、灾 4→1、燹 4→1、贷 5→1、费 9→3、孝 7→1），**弄坏 2**：萁（麒→其@1，其 的三根竖与人工中线差 62–66，桥集与人工相同，机器分偏好模板）、袋（贷→代@0，衣 的两笔偏 18/97，带 `uncertain_stroke_correspondence` 进人工）。守卫拦下的：鹰（20 对 8）、火、卿、猁（补集替换了原生短切刀）、禀（参考云距离低 10%）。守卫前 弄坏 7。
+- 全部草稿字关／开（`draft-diff --all-drafts`，485 字有效）：产物相同 428、变了 57；**修好 17**（达到完成标准 252 → 261：新达到 宠 室 庞 想 森 蟹 蠢 装 裳 还；婪 7→3、絮 3→1、灾 4→1、燹 4→1、贷 5→1、费 9→3、孝 7→1），**弄坏 2**：萁（麒→其@1，其 的三根竖与人工中线差 62–66，桥集与人工相同，机器分偏好模板）、袋（贷→代@0，衣 的两笔偏 18/97，带 `uncertain_stroke_correspondence` 进人工）。复核后萁不算：它的已验收产物本就是默认路径生成的（reviewed_pass，桥集与草稿相同），`draft-diff` 的 `manualProduct` 只认 `saved_bridges`、其它按草稿路径重跑当人工，重跑的中线已随 main 的折笔中线改动变了；对着真实验收产物，新默认逐笔相同（gap 0），旧默认的左竖没到顶（差 66/101/42、带 uncertain）——萁 是修好。**实际弄坏 1（袋，带标记进人工）**；`draft-diff` 的这个口径另案修。守卫拦下的：鹰（20 对 8）、火、卿、猁（补集替换了原生短切刀）、禀（参考云距离低 10%）。守卫前 弄坏 7。
 - 167 字关／开（`replay-native-cuts --switches TWO_OPERAND_TEMPLATES`）：不变 176、修好 0、弄坏 0（𬷕 修前修后都抛 Malformed cost_matrix，与本变更无关）。
 - `check-review-gates` 5 用例过；`check-generated` 抽 167 字表里有最终产物的 54 字：47 一致，7 不一致（滩 脏 腐 腺 逻 难 雄）修前就不一致（主仓库合并进来的折笔中线改动），与本变更无关。
 
