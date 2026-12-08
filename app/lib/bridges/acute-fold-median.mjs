@@ -10,6 +10,140 @@
 //   原规则能重建的字（祭）和追踪中线本来可用的字（鲍 多 夕）都不受影响。
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 
+// 折尖帽中心：区域在折尖方向（撇折最左、横撇最右）最远顶点往里 10px 那一列里、贴着该顶点高度的那段连续区间（宽 12–120）的中点；不够宽就再往里（14、18、24、30、40）。
+export function foldCapCenter(feature, paths, polys) {
+ if (!['撇折', '横撇'].includes(feature) || !paths?.length) return null;
+ const inside = point => polys.filter(poly => tool.svg.polygonContainsPoint(poly, point)).length % 2 === 1;
+ const sign = feature === '横撇' ? 1 : -1;
+ const vertices = tool.svg.getPolygonApproximation(paths[0], 2);
+ const extreme = vertices.reduce((best, p) => sign * p[0] > sign * best[0] ? p : best, vertices[0]);
+ const ys = vertices.map(p => p[1]);
+ for (const inset of [10, 14, 18, 24, 30, 40]) {
+  const x = extreme[0] - sign * inset, runs = [];
+  let run = null;
+  for (let y = Math.min(...ys); y <= Math.max(...ys); y += 1) {
+   if (inside([x, y])) { if (!run) run = [y, y]; else run[1] = y; }
+   else if (run) { runs.push(run); run = null; }
+  }
+  if (run) runs.push(run);
+  const hit = runs.filter(([lo, hi]) => hi - lo >= 12 && hi - lo < 120).sort((a, b) => Math.abs((a[0] + a[1]) / 2 - extreme[1]) - Math.abs((b[0] + b[1]) / 2 - extreme[1]))[0];
+  if (hit) return [x, (hit[0] + hit[1]) / 2];
+ }
+ return null;
+}
+
+// 追踪中线自己的折角：撇折取最左点、横撇取最右点的下标。
+export function trackedFoldIndex(feature, median) {
+ const sign = feature === '横撇' ? 1 : -1;
+ return median.reduce((best, p, i) => sign * p[0] > sign * median[best][0] ? i : best, 0);
+}
+
+// 两腿按区域量（OpenSpec measure-fold-median-legs-from-region D1）：以帽中心为折尖顶点，沿每条腿的腿轴（顶点指向该腿追踪末端的方向）
+// 从腿的末端向顶点每约 30px 取一个垂直于腿轴的截面，截面与区域的交集可能分成两段（两腿之间的凹口），取中点最靠近腿轴的那一段的中点；
+// 越靠近顶点两腿越合成一块（笔尖楔子），截面会突然变宽，宽度超过前一个的 1.5 倍（或多出 20px）就停——最后一个量点用弦中点
+// （弦上点出区时沿法向找回）接回顶点，与放宽规则的补点同一做法。返回 {points, legs}：腿1（追踪起点→顶点）＋顶点＋腿2（顶点→追踪终点）
+// 的有向中线；腿轴上取不到截面、腿太短或接不回顶点时返回 null。
+export function measureFoldLegs(polys, cap, start, end, {step = 30, reach = 120, merge = 40} = {}) {
+ const inside = point => polys.filter(poly => tool.svg.polygonContainsPoint(poly, point)).length % 2 === 1;
+ const unit = v => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+ // 弦上点出区时沿弦的法向找回区域内（先向一侧、再向另一侧，各试到 40px）。
+ const recover = (p, normal) => {
+  if (inside(p)) return p;
+  for (let t = 1; t <= 40; t++) for (const sign of [1, -1]) { const q = [p[0] + normal[0] * t * sign, p[1] + normal[1] * t * sign]; if (inside(q)) return q; }
+  return null;
+ };
+ // 从腿的最后一个量点接到顶点：每约 30px 一个弦中点，顺序为 量点→顶点。
+ const bridge = (from, to) => {
+  const d = Math.hypot(to[0] - from[0], to[1] - from[1]), pieces = Math.ceil(d / step);
+  const normal = unit([-(to[1] - from[1]), to[0] - from[0]]);
+  const points = [];
+  for (let i = 1; i < pieces; i++) { const t = i / pieces, p = recover([from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t], normal); if (!p) return null; points.push(p); }
+  return points;
+ };
+ // 一条腿：从末端向顶点量，返回由外向内的量点与接回顶点的弦中点。
+ const leg = tip => {
+  const axis = unit([tip[0] - cap[0], tip[1] - cap[1]]), normal = [-axis[1], axis[0]];
+  const length = Math.hypot(tip[0] - cap[0], tip[1] - cap[1]);
+  const samples = [];
+  let previousWidth = null;
+  for (let d = length - step / 2; d >= merge; d -= step) {
+   const base = [cap[0] + axis[0] * d, cap[1] + axis[1] * d], runs = [];
+   let run = null;
+   for (let t = -reach; t <= reach; t += 1) {
+    const p = [base[0] + normal[0] * t, base[1] + normal[1] * t];
+    if (inside(p)) { if (!run) run = [t, t]; else run[1] = t; }
+    else if (run) { runs.push(run); run = null; }
+   }
+   if (run) runs.push(run);
+   // 只认有一定厚度、且中点离腿轴不超过半支笔宽的截面段；两段时取中点更靠近腿轴的（凹口另一侧是另一条腿）。
+   const hit = runs.filter(([lo, hi]) => hi - lo >= 8 && Math.abs((lo + hi) / 2) <= 60).sort((a, b) => Math.abs((a[0] + a[1]) / 2) - Math.abs((b[0] + b[1]) / 2))[0];
+   if (!hit) break;
+   const width = hit[1] - hit[0];
+   // 截面突然变宽：已进入两腿合成的笔尖楔子，停在这里，剩下的路用弦中点接回顶点。
+   if (previousWidth !== null && width > Math.max(previousWidth * 1.5, previousWidth + 20)) break;
+   previousWidth = width;
+   const m = (hit[0] + hit[1]) / 2;
+   samples.push([base[0] + normal[0] * m, base[1] + normal[1] * m]);
+  }
+  if (!samples.length) return null;
+  const link = bridge(samples.at(-1), cap);
+  if (!link) return null;
+  return {axis, samples, link};
+ };
+ const first = leg(start), second = leg(end);
+ if (!first || !second) return null;
+ // 腿1：起点→（量点由外向内，即采集顺序）→弦中点→顶点；腿2：顶点→弦中点（倒序）→（量点由内向外，即采集倒序）→终点。
+ const points = [[start[0], start[1]], ...first.samples, ...first.link, [cap[0], cap[1]], ...second.link.slice().reverse(), ...second.samples.slice().reverse(), [end[0], end[1]]];
+ return {points, legs: [first, second]};
+}
+
+// 折笔是否该走「两腿按区域量」：撇折看追踪折角（最左点）到区域折尖顶点的距离是否超过 20（到不了笔尖；帽中心按定义离顶点 10–40，
+// 不能拿来当门；最左点须是中线内部点，起笔／收笔不算折角），横撇只认追踪中线的折笔缺陷（pieFoldDefect／foldApproachDefect——横撇的折角是宽大的衬线角，离最右顶点 77–94 是正常的）。
+// 模板接管的撇折也走这条门（纠→纟 模板自己的两笔撇折就提前折回，136 个纟字套着它）：模板仍决定轮廓与笔序，只有到不了笔尖的中线被换。
+export function foldLegsTriggered(feature, path, median) {
+ if (!['撇折', '横撇'].includes(feature) || !path || !median || median.length < 3) return false;
+ if (feature === '横撇') return pieFoldDefect(median) || foldApproachDefect(median);
+ const paths = tool.svg.convertSVGPathToPaths(path);
+ if (!paths.length) return false;
+ const vertices = tool.svg.getPolygonApproximation(paths[0], 2);
+ const tip = vertices.reduce((best, p) => p[0] < best[0] ? p : best, vertices[0]);
+ const c = trackedFoldIndex(feature, median);
+ // 最左点是起笔或收笔时不是折角（东 的 𠃌 这类直角折，折角在起笔之后），不触发。
+ if (c === 0 || c === median.length - 1) return false;
+ return Math.hypot(median[c][0] - tip[0], median[c][1] - tip[1]) > 20;
+}
+
+// 两腿按区域量并校验采用：所有点在区域内（中间点留 1.5px 余量）、两腿沿各自轴线单调、两腿从顶点出发的夹角 < 80°、长度为追踪中线的 0.9–1.15 倍
+// （起止端与方向按构造与追踪中线相同）。不满足返回 null 并记原因（fold_legs_*）；FOLD_LEGS_REPAIR=off 关闭。
+export function foldLegsRepair(feature, path, median, debug = null) {
+ const fail = reason => { if (debug) debug(reason); return null; };
+ if (process.env.FOLD_LEGS_REPAIR === 'off') return fail('fold_legs_off');
+ if (!foldLegsTriggered(feature, path, median)) return fail('fold_legs_not_triggered');
+ const paths = tool.svg.convertSVGPathToPaths(path);
+ const polys = paths.map(p => tool.svg.getPolygonApproximation(p, 4));
+ const inside = point => polys.filter(poly => tool.svg.polygonContainsPoint(poly, point)).length % 2 === 1;
+ const cap = foldCapCenter(feature, paths, polys);
+ if (!cap) return fail('fold_legs_no_cap');
+ const start = median[0], end = median.at(-1);
+ const measured = measureFoldLegs(polys, cap, start, end);
+ if (!measured) return fail('fold_legs_unseparated');
+ const points = measured.points;
+ const margin = [[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+ if (!points.every((p, i) => inside(p) && (i === 0 || i === points.length - 1 || margin.every(d => inside([p[0] + d[0], p[1] + d[1]]))))) return fail('fold_legs_outside');
+ const unit = v => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+ const u1 = unit([start[0] - cap[0], start[1] - cap[1]]), u2 = unit([end[0] - cap[0], end[1] - cap[1]]);
+ if (u1[0] * u2[0] + u1[1] * u2[1] < Math.cos(80 * Math.PI / 180)) return fail('fold_legs_turn');
+ const at = points.findIndex(p => p[0] === cap[0] && p[1] === cap[1]);
+ const projection = (p, a, b) => ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / Math.hypot(b[0] - a[0], b[1] - a[1]);
+ const leg1 = points.slice(0, at + 1), leg2 = points.slice(at);
+ if (!(leg1.every((p, j) => !j || projection(p, start, cap) >= projection(leg1[j - 1], start, cap) - 0.5) && leg2.every((p, j) => !j || projection(p, cap, end) >= projection(leg2[j - 1], cap, end) - 0.5))) return fail('fold_legs_turn');
+ const length = line => line.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - line[i][0], p[1] - line[i][1]), 0);
+ const ratio = length(points) / length(median);
+ if (!(ratio >= 0.9 && ratio <= 1.15)) return fail('fold_legs_length');
+ if (debug) debug('fold_legs_adopted');
+ return points;
+}
+
 export function acuteFoldMedian(feature, path, median, debug = null) {
  const pie = () => buildFoldPie(feature, path, median, debug, false) || buildFoldPie(feature, path, median, debug, true);
  // 横撇的追踪中线有缺陷（只描到「右端→撇」、或在汇合处绕行）时先用 buildFoldPie：原规则按追踪中线的顺序分腿，遇到这种中线会把绕行原样拼回去。
@@ -26,6 +160,9 @@ export function acuteFoldMedian(feature, path, median, debug = null) {
  }
  if (feature === '横撇' && strict) { const p = pie(); if (p) return p; }
  if (debug) debug('tracer-kept');
+ // 两腿按区域量（OpenSpec measure-fold-median-legs-from-region）：上面的规则都没给出结果、而追踪中线确实到不了笔尖（撇折）或带折笔缺陷（横撇）时。
+ const legs = foldLegsRepair(feature, path, median, debug);
+ if (legs) return legs;
  return null;
 }
 
@@ -42,21 +179,8 @@ function buildFoldPie(feature, path, median, debug, relaxed) {
  const inside = point => polys.filter(poly => tool.svg.polygonContainsPoint(poly, point)).length % 2 === 1;
  const vertices = tool.svg.getPolygonApproximation(paths[0], 2);
  const unit = v => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
- // 折尖帽中心
- const extreme = vertices.reduce((best, p) => sign * p[0] > sign * best[0] ? p : best, vertices[0]);
- const ys = vertices.map(p => p[1]);
- let fold = null;
- for (const inset of [10, 14, 18, 24, 30, 40]) {
-  const x = extreme[0] - sign * inset, runs = [];
-  let run = null;
-  for (let y = Math.min(...ys); y <= Math.max(...ys); y += 1) {
-   if (inside([x, y])) { if (!run) run = [y, y]; else run[1] = y; }
-   else if (run) { runs.push(run); run = null; }
-  }
-  if (run) runs.push(run);
-  const hit = runs.filter(([lo, hi]) => hi - lo >= 12 && hi - lo < 120).sort((a, b) => Math.abs((a[0] + a[1]) / 2 - extreme[1]) - Math.abs((b[0] + b[1]) / 2 - extreme[1]))[0];
-  if (hit) { fold = [x, (hit[0] + hit[1]) / 2]; break; }
- }
+ // 折尖帽中心（foldCapCenter：与 scripts/candidate-inspection/fold-tip-scan.mjs 同一取法）
+ const fold = foldCapCenter(feature, paths, polys);
  if (!fold) return fail('no-fold');
  // 追踪中线自己的折角 = 其最左（横撇：最右）点；去掉它周围 60px 内的点。
  const c = median.reduce((best, p, i) => sign * p[0] > sign * median[best][0] ? i : best, 0);
@@ -183,21 +307,8 @@ function buildFold(feature, path, median, debug, relaxed) {
  const vertices = tool.svg.getPolygonApproximation(paths[0], 2);
  const start = median[0], end = median.at(-1);
  const unit = v => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
- // 折尖帽中心
- const extreme = vertices.reduce((best, p) => sign * p[0] > sign * best[0] ? p : best, vertices[0]);
- const ys = vertices.map(p => p[1]);
- let fold = null;
- for (const inset of [10, 14, 18, 24, 30, 40]) {
-  const x = extreme[0] - sign * inset, runs = [];
-  let run = null;
-  for (let y = Math.min(...ys); y <= Math.max(...ys); y += 1) {
-   if (inside([x, y])) { if (!run) run = [y, y]; else run[1] = y; }
-   else if (run) { runs.push(run); run = null; }
-  }
-  if (run) runs.push(run);
-  const hit = runs.filter(([lo, hi]) => hi - lo >= 12 && hi - lo < 120).sort((a, b) => Math.abs((a[0] + a[1]) / 2 - extreme[1]) - Math.abs((b[0] + b[1]) / 2 - extreme[1]))[0];
-  if (hit) { fold = [x, (hit[0] + hit[1]) / 2]; break; }
- }
+ // 折尖帽中心（foldCapCenter：与 scripts/candidate-inspection/fold-tip-scan.mjs 同一取法）
+ const fold = foldCapCenter(feature, paths, polys);
  if (!fold) return fail('no-fold');
  const u1 = unit([start[0] - fold[0], start[1] - fold[1]]), u2 = unit([end[0] - fold[0], end[1] - fold[1]]);
  if (u1[0] * u2[0] + u1[1] * u2[1] < Math.cos(80 * Math.PI / 180)) return fail('not-hairpin');

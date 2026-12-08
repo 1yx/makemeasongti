@@ -46,7 +46,7 @@ import {applyDerivedTemplate} from './derived-template.mjs';
 import {repairCrossingGroup} from './crossing-group.mjs';
 import {refineHorizontalFolds,isHorizontalTurn,refineNativeTurnGroups,recoverFoldComponents,recoverMultipleFolds} from './horizontal-fold-template.mjs';
 import {recoverFoldMedian} from './fold-median.mjs';
-import {acuteFoldMedian,foldApproachDefect} from './acute-fold-median.mjs';
+import {acuteFoldMedian,foldApproachDefect,foldLegsTriggered} from './acute-fold-median.mjs';
 import {applyFallingHook} from './falling-hook-template.mjs';
 import {applyPixelPatches} from '../../../scripts/technical-validation/pixel-patches.mjs';
 import {nativeCutRepair} from './native-cut-repair.mjs';
@@ -128,14 +128,17 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   cuts=>generateWithCrossings(input,...args,cuts,allowLocalRepair),
   ()=>input.deep_recovery&&input.semantic_recovery?out:generateWithCrossings({...input,deep_recovery:true,semantic_recovery:true},...args,gridSeed,allowLocalRepair));
  const out=neighbours(generateWithCrossings(input,...args,gridSeed,allowLocalRepair));
- if(draft||gridSeed||!allowLocalRepair||biTemplate)return out;
+ // 折笔中线在整字定稿前最后再处理一遍（OpenSpec measure-fold-median-legs-from-region D2′）：generateOnce 里的折笔循环在交叉修复、肩部接缝、模板与重试之前，
+ // 这些步骤会用新提取的中线重建结果；收尾这一遍只对到不了笔尖（撇折）或带折笔缺陷（横撇）的笔跑同一套规则，已到笔尖的不再动。
+ const foldPass=result=>foldMedianPass(result,entry,draft);
+ if(draft||gridSeed||!allowLocalRepair||biTemplate)return foldPass(out);
  const repaired=process.env.CONVENTION_REPAIR==='off'?out:conventionRepair(input,entry,models,draft,biTemplate,reference,componentTemplate,gridSeed,allowLocalRepair,neighbours,out);
  // 守卫②（OpenSpec keep-native-cuts-and-stroke-direction）：对应完成后，方向语义明确的笔名与有向中线主方向相反的笔翻转方向（中线倒序、区域方向取反），
  // 只在矛盾消失、相邻笔先验不变差、名形违例不增加时采用；DIRECTION_REPAIR=off 关闭。
  const directionGuard=result=>directionRepairEnabled()&&result?.glyph?.medians?.length?directionRepair({input,entry,out:result,models}):result;
  // 守卫①（OpenSpec keep-native-cuts-and-stroke-direction）：默认路径结果里共用了被弃原生切刀端点的后加桥，逐处换回原生切刀、按草稿路径重切并照常对应，
  // 只在结构合格、栅格门禁通过且逐笔违例分（名形旗标、同部件先验笔长不符）严格下降时采用；NATIVE_CUT_REPAIR=off 关闭。
- if(process.env.NATIVE_CUT_REPAIR==='off')return directionGuard(repaired);
+ if(process.env.NATIVE_CUT_REPAIR==='off')return foldPass(directionGuard(repaired));
  // 模板接管的槽位由人工确认的来源保证：试切走草稿路径会丢掉模板记录，改动了这些槽位的笔画就不是最小修复，不采用；采用时把模板记录带过去。
  const templateSlots=[...(repaired.component_templates??[])].map(t=>t.slot);
  let protectedStrokes=null;
@@ -145,10 +148,26 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   if(!atoms)return directionGuard(repaired);
   protectedStrokes=new Set(templateSlots.includes(null)?entry.sequence.map((_,i)=>i+1):templateSlots.flatMap(slot=>atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${slot}]`)?[i+1]:[])));
  }
- return directionGuard(nativeCutRepair({input,entry,out:repaired,models,protectedStrokes,
+ return foldPass(directionGuard(nativeCutRepair({input,entry,out:repaired,models,protectedStrokes,
   rerun:bridges=>neighbours(generateWithCrossings(input,entry,models,{hash:input.hash,bridges,preserve_bridges:[]},biTemplate,reference,null,gridSeed,allowLocalRepair)),
   structural:(before,trial)=>structuralOk(before,trial,entry),raster:trial=>rasterGateOk(trial,input),
-  extractWith:{native:()=>endpointsFor({...input,cap_precision:'native',cut_style:'straight'}).bridges,extract:bridges=>extract({...input,cap_precision:'native',cut_style:'straight'},bridges)}}));
+  extractWith:{native:()=>endpointsFor({...input,cap_precision:'native',cut_style:'straight'}).bridges,extract:bridges=>extract({...input,cap_precision:'native',cut_style:'straight'},bridges)}})));
+}
+
+// 折笔中线的收尾一遍：对撇折、横撇里追踪中线到不了笔尖或带折笔缺陷、且草稿没有整笔覆盖／手定端点的笔，跑 acuteFoldMedian（含两腿按区域量），
+// 替换 glyph.medians；记下替换的笔号（fold_legs_repair）。FOLD_LEGS_REPAIR=off 时不做。模板接管的撇折也走这条门：模板仍决定轮廓与笔序，
+// 只换到不了笔尖的中线（纠→纟 模板自己的两笔撇折就提前折回，136 个纟字套着它）。
+function foldMedianPass(result,entry,draft){
+ if(!result?.glyph?.medians?.length||process.env.FOLD_LEGS_REPAIR==='off')return result;
+ const medians=[...result.glyph.medians],repaired=[];
+ entry.sequence.forEach(([feature],i)=>{
+  if(!['撇折','横撇'].includes(feature)||!medians[i]||!result.glyph.strokes[i])return;
+  if(draft?.median_overrides?.[i]||draft?.median_endpoints?.some(p=>p.stroke===i))return;
+  if(!foldLegsTriggered(feature,result.glyph.strokes[i],medians[i]))return;
+  const line=acuteFoldMedian(feature,result.glyph.strokes[i],medians[i],process.env.XG_DEBUG?m=>console.error('[fold-legs]',entry.sequence[i][0],'第',i+1,'笔',m):null);
+  if(line){medians[i]=line;repaired.push(i+1);}
+ });
+ return repaired.length?{...result,glyph:{...result.glyph,medians},fold_legs_repair:[...new Set([...(result.fold_legs_repair??[]),...repaired])].sort((a,b)=>a-b)}:result;
 }
 
 // 约定守卫：模板迁移后违反部件切法约定的（口、日 的竖不到顶底，艹、木 的交叉块归横）多是来源本身切得对、搬过来才坏（2026-12-06：
@@ -1079,10 +1098,13 @@ let shoulderSeam=null;
  const pixel_patches=!recovery&&draft?.pixel_patches||[];
  result.strokes=applyPixelPatches(pixel_patches.length?result.raw:result.strokes,pixel_patches);
  // 撇折、横撇中线按「沿中心线走到折尖区域正中，再折回」重建（追踪中线会提前转弯或在折尖绕圈）；草稿整笔覆盖或手定端点的笔不动。
+ // 其中「两腿按区域量」接管过的笔挂在提取结果上（fold_legs_repair，随 ...result 进候选；恢复／桥搜索的第二遍沿用第一遍已修好的中线却不再触发，记录得跟着结果走）。
  for(let i=0;i<n;i++){
   if(!['撇折','横撇'].includes(entry.sequence[i]?.[0])||!result.medians[order[i]]||draft?.median_overrides?.[i]||draft?.median_endpoints?.some(p=>p.stroke===i))continue;
-  const line=acuteFoldMedian(entry.sequence[i][0],result.raw[order[i]],result.medians[order[i]]);
-  if(line)result.medians[order[i]]=line;
+  const logs=[];
+  const line=acuteFoldMedian(entry.sequence[i][0],result.raw[order[i]],result.medians[order[i]],m=>logs.push(m));
+  // 记录同时挂在提取结果上：恢复／桥搜索的第二遍会沿用第一遍已修好的中线却不再触发，记录要跟着结果走。
+  if(line){result.medians[order[i]]=line;if(logs.includes('fold_legs_adopted')){result.fold_legs_repair=[...new Set([...(result.fold_legs_repair??[]),i+1])].sort((a,b)=>a-b);if(process.env.XG_DEBUG)console.error('[fold-legs] early loop adopted stroke',i+1,logs.join('>'));}}
  }
  let glyph={char:input.char,strokes:order.map(i=>result.strokes[i]),
   medians:order.map(i=>result.medians[i]&&(reversed[i]?[...result.medians[i]].reverse():result.medians[i]))};

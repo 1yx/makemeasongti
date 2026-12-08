@@ -78,7 +78,8 @@ test('低：派生模板沿用的切法里氐的横左段并进竖提，补回�
 });
 
 // 纟 的撇折中线：描迹中线在折尖处直角折进笔尖（先竖直落到折段下沿、再水平伸到笔尖），折笔中线规则靠「折尖附近不向两侧中点靠」修好（哟，无模板）；
-// 有 纠→纟 部件模板时（绢），部件模板同时携带切分桥与中线，描迹中线有此缺陷的撇折改用模板按描迹端点做相似变换后的中线，轮廓与笔序不变。
+// 有 纠→纟 部件模板时（绢），部件模板同时携带切分桥与中线：轮廓与笔序随模板；模板中线来自 纠，而 纠 的两笔撇折自己就提前折回，
+// 所以到不了笔尖的模板中线在收尾被两腿按区域量替换（OpenSpec measure-fold-median-legs-from-region，决定 1）。
 import {foldApproachDefect} from '../lib/bridges/acute-fold-median.mjs';
 import {tool} from '../../scripts/upstream-vector-validation/tool.mjs';
 const foldCheck=(out,k)=>{
@@ -98,7 +99,7 @@ test('哟：纟 第 5 笔撇折中线走到笔尖再折回，不再直角折进�
  assert.equal(out.raw.length,9);
  foldCheck(out,3);foldCheck(out,4);
 });
-test('绢：纠→纟 模板接管的两笔撇折用模板中线（描迹中线直角折进笔尖时），轮廓与笔序不变',async t=>{
+test('绢：纠→纟 模板接管的两笔撇折轮廓与笔序随模板；模板中线到不了笔尖时改按区域量两腿（OpenSpec measure-fold-median-legs-from-region）',async t=>{
  const templates=candidates.automaticComponentsFor('绢');
  if(!templates.some(x=>x.char==='纠'&&x.component==='纟')){t.skip('没有已确认的 纠→纟 来源');return;}
  const input=await candidates.inputFor('绢');
@@ -109,8 +110,14 @@ test('绢：纠→纟 模板接管的两笔撇折用模板中线（描迹中线�
  assert.deepEqual(out.bridges,plain.bridges);
  for(let k=0;k<out.raw.length;k++)assert.equal(out.raw[out.order[k]],plain.raw[plain.order[k]],'第 '+(k+1)+' 笔轮廓应与无模板重建相同');
  foldCheck(out,0);foldCheck(out,1);
- // 模板中线来自 纠 的同名笔画：两笔撇折的采样点数与 纠 的相同（端点对齐后的相似变换不改点数）。
- const jiu=candidates.stored('纠');
- assert.equal(out.glyph.medians[0].length,jiu.glyph.medians[0].length);
- assert.equal(out.glyph.medians[1].length,jiu.glyph.medians[1].length);
+ // 纠 的两笔撇折自己就提前折回（折角离折尖顶点 43／71），模板把这根中线复制过来；收尾的两腿规则按同一门控换成量出来的中线：到得了笔尖、全在区域内。
+ assert.deepEqual(out.fold_legs_repair,[1,2]);
+ const polysOf=path=>tool.svg.convertSVGPathToPaths(path).map(p=>tool.svg.getPolygonApproximation(p,4));
+ for(const k of [0,1]){
+  const path=out.raw[out.order[k]],line=out.glyph.medians[k],polys=polysOf(path);
+  const xs=bounds(tool.svg.convertSVGPathToPaths(path).flat().flatMap(s=>[s.start,s.end]));
+  const tip=line.reduce((a,p)=>p[0]<a[0]?p:a,line[0]);
+  assert.ok(tip[0]-xs[0]<=20,'第 '+(k+1)+' 笔折尖应到笔尖（离区域最左顶点 '+Math.round(tip[0]-xs[0])+'）');
+  assert.ok(line.every(pt=>polys.filter(poly=>tool.svg.polygonContainsPoint(poly,pt)).length%2===1),'第 '+(k+1)+' 笔中线所有点应在区域内');
+ }
 });

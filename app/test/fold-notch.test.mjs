@@ -58,7 +58,7 @@ test('乳：默认与 deep 路径不经过语义恢复时，折角切刀 B–C �
 
 // 撇折追踪中线「直角折进笔尖」（系 的第 3 笔：先竖直落到折段下沿、再水平伸到笔尖，最左采样点离笔尖 87px）时，
 // 原规则因折段中心线是弯的、整段直连穿出笔画而放弃；放宽规则在折尖 60px 以外按弦中点补点、弦上点出区时沿法向找回，
-// 中线走到笔尖帽中心再折回；追踪中线本身可用的字（练，区域最左是交叉矩形的共享部分）不动。
+// 中线走到笔尖帽中心再折回；老规则对 练 返回 null（区域最左是交叉矩形的共享部分），两腿按区域量的规则可按门控替换它（见文末）。
 test('系：第 3 笔撇折中线走到笔尖再沿弯的折段中心线折回；练 的撇折保持追踪中线',async()=>{
  const out=await build('系',{deep_recovery:true,semantic_recovery:true});
  const [feature]=out.sequence[2];assert.equal(feature,'撇折');
@@ -74,5 +74,12 @@ test('系：第 3 笔撇折中线走到笔尖再沿弯的折段中心线折回�
  assert.ok(tips.length>=2,'折尖处应是回头折（折尖前后的点都在折尖附近）');
  const lian=await build('练',{deep_recovery:true,semantic_recovery:true});
  const tracer=extract(await candidates.inputFor('练'),lian.bridges).medians[lian.order[4]];
- assert.ok(JSON.stringify(lian.glyph.medians[4])===JSON.stringify(tracer)||JSON.stringify(lian.glyph.medians[4])===JSON.stringify([...tracer].reverse()),'练 第 5 笔撇折应保持追踪中线');
+ const measured=lian.glyph.medians[4];
+ const same=JSON.stringify(measured)===JSON.stringify(tracer)||JSON.stringify(measured)===JSON.stringify([...tracer].reverse());
+ // 老规则对 练 第 5 笔（东 的 𠃌）返回 null、保持追踪中线；两腿按区域量（OpenSpec measure-fold-median-legs-from-region）可以把直角折的两腿也量出来：
+ // 若被替换，须记在 fold_legs_repair 里，起止端与追踪中线一致、全在区域内。
+ const polys5=tool.svg.convertSVGPathToPaths(lian.raw[lian.order[4]]).map(p=>tool.svg.getPolygonApproximation(p,4));
+ const near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<=10;
+ const ends=(near(measured[0],tracer[0])&&near(measured.at(-1),tracer.at(-1)))||(near(measured[0],tracer.at(-1))&&near(measured.at(-1),tracer[0]));
+ assert.ok(same||(lian.fold_legs_repair?.includes(5)&&ends&&measured.every(pt=>polys5.filter(poly=>tool.svg.polygonContainsPoint(poly,pt)).length%2===1)),'练 第 5 笔撇折应保持追踪中线，或被两腿规则换成起止端一致、全在区域内的中线');
 });
