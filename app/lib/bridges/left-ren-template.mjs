@@ -484,16 +484,23 @@ const note = (notes, stage, detail) => { if (notes) notes.push({stage, detail});
 // 部分采用的最少配对率。
 export const PARTIAL_RATE = 0.75;
 
-export function applyComponentBridge(input, bridges, template, result, notes = null) {
+export function applyComponentBridge(input, bridges, template, result, notes = null, layout = null) {
   // The upstream extractor can reject an invalid subpath while probing a
   // possible boundary. A failed transfer leaves the caller's cuts intact.
-  try {return matchComponent(input, bridges, template, result, notes);}
+  try {return matchComponent(input, bridges, template, result, notes, layout);}
   catch (error) {note(notes, 'exception', error?.message ?? String(error)); return null;}
 }
 
-function matchComponent(input, bridges, template, result, notes = null) {
+function matchComponent(input, bridges, template, result, notes = null, layout = null) {
   if (!template) return null;
   const slot = template.slot === undefined ? 0 : template.slot;
+  // 槽位范围只有左右结构的取法（最左／最右轮廓、按横坐标排区域）；⿰ 以外的目标上它们会静默取错对象
+  // （森 ⿱ 的槽位 0 取到左下角的木），所以对非 ⿰ 目标不做桥迁移，只记原因（OpenSpec complete-stroke-junction-cuts 5.4）。
+  // 整字模板（slot 为空）用整字范围，不受此限。
+  if (slot !== null && layout?.operator && layout.operator !== '⿰' && process.env.TEMPLATE_LR_GATE !== 'off') {
+    note(notes, 'scope', `⿰ 以外的目标（${layout.operator}）没有槽位 ${slot} 的范围取法，不迁移`);
+    return null;
+  }
   const ordinary = transferContour(input, slot, notes);
   if(ordinary && (slot===null||template.sourceSlot===null)){
     const cuts=correspondingCuts(template,ordinary,notes);

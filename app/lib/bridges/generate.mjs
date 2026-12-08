@@ -517,14 +517,14 @@ let shoulderSeam=null;
  const leftSlots=atoms?.flatMap((atom,slot)=>componentSlot===null||atom.path.includes(`${input.char}[${componentSlot}]`)?[slot]:[]);
  if(!draft&&componentTemplate&&!usedSlots.has(componentSlot)&&leftSlots?.length===componentTemplate.medians.length){
   const notes=[];
-  let reused=applyComponentBridge(input,bridges,componentTemplate,result,notes);
+  let reused=applyComponentBridge(input,bridges,componentTemplate,result,notes,models[input.char]?.glyph);
   // Repair the remaining segmentation while protecting the transferred component.
   if(reused&&reused.result.raw.length!==entry.count){
    const ref=reference?.medians.length===entry.count?reference:null;
    const repaired=recoverBridge(input,reused.bridges,ref,entry.count,reused.result.preserve_bridges,ref?null:guide,reused.protectedPoints);
    if(repaired?.resolved){
     const fixed=extract(input,repaired.bridges);
-    const matched=applyComponentBridge(input,repaired.bridges,componentTemplate,fixed,notes);
+    const matched=applyComponentBridge(input,repaired.bridges,componentTemplate,fixed,notes,models[input.char]?.glyph);
     if(matched)reused={...matched,unchanged:false};
    }
   }
@@ -742,7 +742,7 @@ let shoulderSeam=null;
     let rebuilt=independent;
     for(const applied of appliedComponents){
      const restoreNotes=[];
-     const restored=applyComponentBridge(input,rebuilt.bridges,applied.template,rebuilt.result,restoreNotes);
+     const restored=applyComponentBridge(input,rebuilt.bridges,applied.template,rebuilt.result,restoreNotes,models[input.char]?.glyph);
      if(!restored&&restoreNotes.length)templateNotes.push(templateFailure(applied.template,restoreNotes));
      if(restored?.result.raw.length===entry.count&&restored.result.medians.every(Boolean)&&
         !restored.result.log.some(e=>e.cls==='error')&&inkDifference(input.path,restored.result.raw)<=64){
