@@ -40,13 +40,14 @@ function contourOwners(input) {
     endpointsFor({path}).endpoints.map(({point}) => [point.join(','), index])));
 }
 
-function transferContour(input, slot) {
+function transferContour(input, slot, notes = null) {
   if (slot !== null) {
     const scope = componentScope(input, outerContour(input, slot), outerContour(input, 1 - slot));
-    if (!scope) return null;
+    if (!scope) {note(notes, 'scope', `槽位 ${slot} 的轮廓取不到范围`); return null;}
     return {...scope, endpoints: endpointsFor(scope.input).endpoints};
   }
   const {endpoints} = endpointsFor(input);
+  if(!endpoints.length) note(notes, 'scope', '整字没有原生端点');
   return endpoints.length ? {input, endpoints, box: bounds(endpoints.map(e => e.point))} : null;
 }
 
@@ -247,14 +248,14 @@ function contourLandmarks(path){
     [{point:s.start,kind:kind(s)}]);
 }
 
-function correspondingCuts(template,contour){
-  if(!template.contours||template.contours.length!==contour.input.contours?.length)return null;
+function correspondingCuts(template,contour,notes=null){
+  if(!template.contours||template.contours.length!==contour.input.contours?.length){note(notes,'pair',`模板轮廓 ${template.contours?.length??0} 条、目标 ${contour.input.contours?.length??0} 条，对不上`);return null;}
   const target=contour.input.contours.map(contourLandmarks);
   const mapped=new Map(),used=new Set();
   const scale=distance(contour.box.slice(0,2),contour.box.slice(2));
-  for(const path of template.contours){
+  for(const [pathIndex,path] of template.contours.entries()){
     const source=contourLandmarks(path);
-    if(!source.length)return null;
+    if(!source.length){note(notes,'pair',`模板第 ${pathIndex+1} 条轮廓取不到角点`);return null;}
     const projected=fit(source.map(v=>v.point),template.box,contour.box);
     const options=[];
     for(const [index,vertices] of target.entries()){
@@ -268,12 +269,14 @@ function correspondingCuts(template,contour){
       }
     }
     options.sort((a,b)=>a.cost-b.cost);
-    if(!options.length||used.has(options[0].index)||options[1]?.cost-options[0].cost<scale*.01)return null;
+    if(!options.length){note(notes,'pair',`模板第 ${pathIndex+1} 条轮廓在目标里配不上（投影误差超过 ${(scale*.19).toFixed(0)}）`);return null;}
+    if(used.has(options[0].index)||options[1]?.cost-options[0].cost<scale*.01){note(notes,'pair',`模板第 ${pathIndex+1} 条轮廓的配对有歧义`);return null;}
     used.add(options[0].index);
     source.forEach((v,i)=>mapped.set(v.point.join(','),options[0].ordered[i].point));
   }
   const cuts=template.bridges.map(b=>b.map(p=>mapped.get(p.join(','))));
-  return cuts.every(b=>b.every(Boolean))?cuts:null;
+  if(!cuts.every(b=>b.every(Boolean))){note(notes,'pair',`模板切刀 ${cuts.filter(b=>!b.every(Boolean)).length}/${cuts.length} 条的端点没有落到目标端点上`);return null;}
+  return cuts;
 }
 
 // A narrowed contact may move much closer to its opposite endpoint in the
@@ -316,9 +319,10 @@ function matchesFallingTurn(line,guide){
     reach[0]-line.at(-1)[0]>(turn[0]-guide.at(-1)[0])*.6&&reach[1]-line.at(-1)[1]>drop*.6;
 }
 
-function applyToScope(input, bridges, template, result, contour, allowDetached = false, corresponding = null) {
+function applyToScope(input, bridges, template, result, contour, allowDetached = false, corresponding = null, notes = null) {
+  const fail = detail => {note(notes, 'apply', detail); return null;};
   try {
-    if (!contour || !template) return null;
+    if (!contour || !template) return fail('没有槽位范围或模板');
     const fitted = template.bridges.map(bridge => fit(bridge, template.box, contour.box));
     const {box, endpoints} = contour;
     const scale = Math.hypot(box[2] - box[0], box[3] - box[1]);
@@ -327,9 +331,20 @@ function applyToScope(input, bridges, template, result, contour, allowDetached =
     const cornerKeys = new Set(endpoints.filter(e=>e.corner).map(e=>e.point.join(',')));
     const owners = contour.input.contours?.length > 1 ? contourOwners(contour.input) : null;
     const gridBridges = new Map(), mappedPoints = new Map();
+    // 切刀逐桥配对（OpenSpec complete-stroke-junction-cuts 5.2，TEMPLATE_PARTIAL=on 打开，默认关）：配不上的那一条保留目标此处原有的原生切刀
+    // （中点在拟合切刀附近、方向一致），没有就少这一刀；配对率不足 PARTIAL_RATE 整体不采用。按包围盒缩放的模板切刀在 膨 的 彭 上离目标端点
+    // 26–150 单位（容差 100）、槽位里又没有原生切刀可保留，验证目标没达到，所以默认不启用。
+    const partial = !corresponding && process.env.TEMPLATE_PARTIAL === 'on' ? {paired: 0, total: template.bridges.length, substituted: [], dropped: [], grids: []} : null;
     for (const indices of corresponding ? [] : gridGroups(fitted)) {
       const group = indices.map(index => fitted[index]);
-      const mapped = mapGrid(group, uniquePoints, scale, owners, mappedPoints, indices.map(index=>!!template.acrossContours?.[index]));
+      let mapped;
+      try {mapped = mapGrid(group, uniquePoints, scale, owners, mappedPoints, indices.map(index=>!!template.acrossContours?.[index]));}
+      catch (error) {
+        // 井字格整体配不上（角点偏移超过容差）时，部分模式下这四刀退到逐刀配对；非部分模式照旧抛出。
+        if (!partial) throw error;
+        partial.grids.push(indices);
+        continue;
+      }
       for (const [i, index] of indices.entries()) {
         gridBridges.set(index, mapped[i]);
         for (const [j, point] of group[i].entries()) {
@@ -375,9 +390,20 @@ function applyToScope(input, bridges, template, result, contour, allowDetached =
       // have separate outlines in the target. The exact local count and
       // the subsequent region/median match must still verify the split.
       if (allowDetached && !pairs.length && Math.hypot(...vector) < scale * .025 &&
-          contour.input.contours.length > 1) return null;
+          contour.input.contours.length > 1) return fail(`模板切刀 ${index} 在目标里找不到对应端点`);
+      if (!pairs.length && partial) {
+        const mid = [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2], vector2 = [end[0] - start[0], end[1] - start[1]], length2 = Math.hypot(...vector2) || 1;
+        const native = endpointsFor(contour.input).bridges.map(b => {
+          const m = [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2], v = [b[1][0] - b[0][0], b[1][1] - b[0][1]], l = Math.hypot(...v) || 1;
+          return {b, d: distance(m, mid), dot: (v[0] * vector2[0] + v[1] * vector2[1]) / (l * length2)};
+        }).filter(x => x.d <= scale * 0.08 && x.dot >= 0.5).sort((a, b) => a.d - b.d)[0];
+        if (native) {partial.substituted.push(index); return native.b;}
+        partial.dropped.push(index);
+        return null;
+      }
       if (!pairs.length || alternative?.score - pairs[0].score < scale * 0.005)
         throw Error('Uncertain bridge endpoints');
+      if (partial) partial.paired++;
       mappedPoints.set(start.join(','), pairs[0].bridge[0]);
       mappedPoints.set(end.join(','), pairs[0].bridge[1]);
       return pairs[0].bridge;
@@ -391,7 +417,9 @@ function applyToScope(input, bridges, template, result, contour, allowDetached =
       const verified = candidates.map(b=>({b,split:splitComponent(contour,[...mapped,b],template.medians.length)})).filter(v=>v.split);
       if(verified.length===1){mapped=[...mapped,verified[0].b];local=verified[0].split;}
     }
-    if (!local) return null;
+    if (!local) return fail(`按模板切刀重切部件得不到 ${template.medians.length} 个区域${partial ? `（配对 ${partial.paired}/${partial.total}，替 ${partial.substituted.length}，缺 ${partial.dropped.length}，井字退逐刀 ${partial.grids.length}， mapped ${mapped.length} 条→${local ? '' : (splitComponent(contour, mapped)?.raw.length ?? (()=>{try{return extract({...contour.input, cut_style: 'straight'}, mapped).raw.length}catch{return '抛错'}})())} 区）` : ''}`);
+    if (partial && (partial.substituted.length || partial.dropped.length) && partial.paired / partial.total < PARTIAL_RATE)
+      return fail(`切刀配对率 ${partial.paired}/${partial.total} 不足 ${PARTIAL_RATE}`);
     const seamKeys = new Set(contour.seams?.map(bridgeKey));
     const retained = bridges.filter(bridge => {
       if (seamKeys.has(bridgeKey(bridge))) return true;
@@ -407,25 +435,25 @@ function applyToScope(input, bridges, template, result, contour, allowDetached =
     const previousErrors = errors(result);
     for (const error of errors(next)) {
       const index = previousErrors.indexOf(error);
-      if (index < 0) return null;
+      if (index < 0) return fail(`重切出现新的提取错误：${error}`);
       previousErrors.splice(index, 1);
     }
-    if (next.medians.filter(m => !m).length > result.medians.filter(m => !m).length) return null;
+    if (next.medians.filter(m => !m).length > result.medians.filter(m => !m).length) return fail('重切后缺中线的笔变多');
     const oldKeys = new Set(bridges.map(bridgeKey));
     const unchanged = combined.length === bridges.length && combined.every(bridge => oldKeys.has(bridgeKey(bridge)));
     const final = unchanged ? result : next;
     const indices = regionIndices(local, final);
-    if (!indices || indices.some(i => !final.medians[i])) return null;
+    if (!indices || indices.some(i => !final.medians[i])) return fail('部件区域在整字里找不到或没有中线');
     const guide = template.medians.map(median => fit(median, template.box, box));
     const costs = guide.map(median => indices.map(i => cloudCost(median, final.medians[i])));
     const assign = matrix => [...new tool.Hungarian(matrix.map(row => row.map(cost => -cost))).x_match];
     const match = assign(costs);
     const score = assignment => assignment.reduce((sum, col, row) => sum + costs[row][col], 0);
     const best = score(match);
-    if (best / match.length > scale * 0.075) return null;
+    if (best / match.length > scale * 0.075) return fail(`中线对应代价 ${(best / match.length).toFixed(1)} 超过 ${(scale * 0.075).toFixed(1)}`);
     for (const [row, col] of match.entries()) {
       const alternative = assign(costs.map((line, i) => line.map((cost, j) => i === row && j === col ? 1e6 : cost)));
-      if (alternative[row] !== col && score(alternative) - best < scale * 0.02) return null;
+      if (alternative[row] !== col && score(alternative) - best < scale * 0.02) return fail(`第 ${row + 1} 笔的中线对应有歧义`);
     }
     const order = match.map(i => indices[i]);
     const reversed = order.map((region, slot) => {
@@ -443,39 +471,46 @@ function applyToScope(input, bridges, template, result, contour, allowDetached =
     })) return null;
     // 有轮廓证据的端切（竖底平、横端一类）在替换后必须仍在或由等价边界替代：去 的 却模板曾把竖底平与撇颈换成一条斜切，竖带走了底横左段。
     const nextBridges = unchanged ? bridges : combined;
-    if (recoveryMode.on && !terminalCutsKept(input, nextBridges)) return null;
+    if (recoveryMode.on && !terminalCutsKept(input, nextBridges)) return fail('替换后没有保住全部端切');
     // guide：模板各笔按本字部件包围盒贴附后的有向中线（部件模板同时携带切分桥与中线，调用方据此替换描迹中线）。
-    return {bridges: nextBridges, result: final, unchanged, order, reversed, guide, protectedPoints: new Set(uniquePoints.map(p => p.join(',')))};
-  } catch { return null; }
+    return {bridges: nextBridges, result: final, unchanged, order, reversed, guide, protectedPoints: new Set(uniquePoints.map(p => p.join(','))),
+      ...(partial && (partial.substituted.length || partial.dropped.length || partial.grids.length) ? {partial} : {})};
+  } catch (error) { return fail(`异常：${error?.message ?? error}`); }
 }
 
-export function applyComponentBridge(input, bridges, template, result) {
+// 失败原因（OpenSpec complete-stroke-junction-cuts 5.1）：调用方传入数组时，匹配返回空的每个阶段记一条 {stage, detail}，
+// 由 generate.mjs 写进候选 log；不改变匹配本身。
+const note = (notes, stage, detail) => { if (notes) notes.push({stage, detail}); };
+// 部分采用的最少配对率。
+export const PARTIAL_RATE = 0.75;
+
+export function applyComponentBridge(input, bridges, template, result, notes = null) {
   // The upstream extractor can reject an invalid subpath while probing a
   // possible boundary. A failed transfer leaves the caller's cuts intact.
-  try {return matchComponent(input, bridges, template, result);}
-  catch {return null;}
+  try {return matchComponent(input, bridges, template, result, notes);}
+  catch (error) {note(notes, 'exception', error?.message ?? String(error)); return null;}
 }
 
-function matchComponent(input, bridges, template, result) {
+function matchComponent(input, bridges, template, result, notes = null) {
   if (!template) return null;
   const slot = template.slot === undefined ? 0 : template.slot;
-  const ordinary = transferContour(input, slot);
+  const ordinary = transferContour(input, slot, notes);
   if(ordinary && (slot===null||template.sourceSlot===null)){
-    const cuts=correspondingCuts(template,ordinary);
-    const match=cuts && applyToScope(input,bridges,template,result,ordinary,false,cuts);
+    const cuts=correspondingCuts(template,ordinary,notes);
+    const match=cuts && applyToScope(input,bridges,template,result,ordinary,false,cuts,notes);
     if(match)return match;
   }
-  const direct=applyToScope(input,bridges,template,result,ordinary);
+  const direct=applyToScope(input,bridges,template,result,ordinary,false,null,notes);
   if(!direct&&ordinary&&template.fallingTurns?.length){
     const folded=foldedContourCuts(template,ordinary);
-    const verified=folded&&applyToScope(input,bridges,template,result,ordinary,true,folded);
+    const verified=folded&&applyToScope(input,bridges,template,result,ordinary,true,folded,notes);
     if(verified)return {...verified,foldedContour:true};
     const cuts=recoveredCuts(template,ordinary,bridges);
-    const match=cuts&&applyToScope(input,bridges,template,result,ordinary,true,cuts);
+    const match=cuts&&applyToScope(input,bridges,template,result,ordinary,true,cuts,notes);
     if(match)return match;
   }
   if (direct || slot === null || template.sourceSlot !== slot || !input.contours?.length) return direct;
-  const scoped = matchSideRegions(input, bridges, template, result, slot);
+  const scoped = matchSideRegions(input, bridges, template, result, slot, undefined, result, bridges, notes);
   if (scoped) return scoped;
 
   // Whole-glyph count repair can remove a native seam and join a dot to
@@ -485,7 +520,7 @@ function matchComponent(input, bridges, template, result) {
   const keys=new Set(bridges.map(bridgeKey));
   if(native.length!==bridges.length||native.some(b=>!keys.has(bridgeKey(b)))){
     const nativeResult=extract(input,native);
-    const restored=matchSideRegions(input,bridges,template,result,slot,null,nativeResult,native);
+    const restored=matchSideRegions(input,bridges,template,result,slot,null,nativeResult,native,notes);
     if(restored)return restored;
   }
 
@@ -512,15 +547,16 @@ function matchComponent(input, bridges, template, result) {
         if(next.raw.length!==result.raw.length+1||next.log.some(e=>e.cls==='error')) continue;
         const matched=matchSideRegions(input,trial,template,next,slot,cut);
         if(!matched)continue;
-        if(resolved)return null;
+        if(resolved){note(notes,'serif-neck','衬尖相接处有两处窄颈，有歧义');return null;}
         resolved={...matched, unchanged:false};
       }
     }
   }
+  if (!resolved) note(notes, 'serif-neck', '衬尖相接处没有能分开两部件的窄颈');
   return resolved;
 }
 
-function matchSideRegions(input, bridges, template, result, slot, requiredSeam, scopeResult=result, scopeBridges=bridges) {
+function matchSideRegions(input, bridges, template, result, slot, requiredSeam, scopeResult=result, scopeBridges=bridges, notes = null) {
   // Native regions include detached strokes and the two faces of an existing
   // inter-component seam. Try adjacent regions on the requested side, then
   // replay the source bridges against that outline and verify the whole glyph.
@@ -536,11 +572,12 @@ function matchSideRegions(input, bridges, template, result, slot, requiredSeam, 
     try {scope = regionScope({...input, raw: scopeResult.raw, bridges:scopeBridges}, new Set(ranked.slice(0,n).map(r=>r.index)));}
     catch {continue;} // A partial subset can form an invalid polygon.
     if (!scope || requiredSeam && !scope.seams.some(b=>bridgeKey(b)===bridgeKey(requiredSeam))) continue;
-    const match = applyToScope(input, bridges, template, result, scope, true);
+    const match = applyToScope(input, bridges, template, result, scope, true, null, notes);
     if (match) return match;
     const cuts=foldedContourCuts(template,scope);
-    const verified=cuts&&applyToScope(input,bridges,template,result,scope,true,cuts);
+    const verified=cuts&&applyToScope(input,bridges,template,result,scope,true,cuts,notes);
     if(verified)return {...verified,foldedContour:true};
   }
+  note(notes, 'side-regions', `按模板笔数 ${count} 取相邻区域组合，没有能通过重切校验的`);
   return null;
 }

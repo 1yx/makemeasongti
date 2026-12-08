@@ -51,6 +51,8 @@ import {applyFallingHook} from './falling-hook-template.mjs';
 import {applyPixelPatches} from '../../../scripts/technical-validation/pixel-patches.mjs';
 import {nativeCutRepair} from './native-cut-repair.mjs';
 import {directionRepair,directionRepairEnabled} from './direction-repair.mjs';
+import {junctionOwnerRepair, junctionPairRepair, projectedCutRepair} from './junction-guards.mjs';
+const TWO_OPERAND = new Set(['⿰', '⿱', '⿸', '⿺', '⿿']);
 import {strokeCoverage, pullMedianByCoverage, MEDIAN_PIXEL_COVERAGE} from './median-coverage.mjs';
 
 function refineTemplates(input,bridges,entry,result,guide){
@@ -136,19 +138,38 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  // 守卫②（OpenSpec keep-native-cuts-and-stroke-direction）：对应完成后，方向语义明确的笔名与有向中线主方向相反的笔翻转方向（中线倒序、区域方向取反），
  // 只在矛盾消失、相邻笔先验不变差、名形违例不增加时采用；DIRECTION_REPAIR=off 关闭。
  const directionGuard=result=>directionRepairEnabled()&&result?.glyph?.medians?.length?directionRepair({input,entry,out:result,models}):result;
+ // 交点守卫（OpenSpec complete-stroke-junction-cuts）：①′ 亻肩三角的肩块归竖（junction_owner_repair）、②′ L 角补原生端点对并删折角切刀（junction_pair_repair）、③′ 跨切刀交点的长桥去桥并投影竖刀（projected_cut_repair）；重切同守卫①走草稿路径。
+ const junctionGuard=result=>{
+  if(!result?.bridges?.length||result.glyph?.medians?.length!==entry.count)return result;
+  const {endpoints,bridges:native}=endpointsFor({...input,cap_precision:'native',cut_style:'straight'});
+  const extractWith={extract:set=>extract({...input,cap_precision:'native',cut_style:'straight'},set)};
+  const countOf=set=>{const r=extractWith.extract(set);return r.log.some(l=>l.cls==='error')?-1:r.raw.length;};
+  const rerun=(bridges,inp=input)=>neighbours(generateWithCrossings(inp,entry,models,{hash:inp.hash,bridges,preserve_bridges:[]},biTemplate,reference,null,gridSeed,allowLocalRepair));
+  const common={input,entry,models,native,rerun,reference,structural:(a,b)=>structuralOk(a,b,entry),raster:trial=>rasterGateOk(trial,input),containsPoint};
+  let current=result;
+  if(process.env.JUNCTION_OWNER_REPAIR!=='off')current=junctionOwnerRepair({...common,out:current,countOf});
+  // ②′ L 角补原生端点对、删同一折笔折角处的切刀（junction_pair_repair）。
+  if(process.env.JUNCTION_PAIR_REPAIR!=='off')current=junctionPairRepair({...common,out:current,endpoints,extractWith});
+  // ③′ 跨切刀交点的长桥：去长桥，竖类笔顶仍带别笔时投影成竖刀（projected_cut_repair）。
+  if(process.env.PROJECTED_CUT_REPAIR!=='off')current=projectedCutRepair({...common,out:current});
+  // 守卫采用的结果来自重切，log 是那次重切的；原结果里的模板失败记录等 info 条目补回来（按 message 去重）。
+  if(current!==result){const seen=new Set((current.log??[]).map(l=>l.message));current={...current,log:[...(current.log??[]),...(result.log??[]).filter(l=>!seen.has(l.message))]};}
+  return directionGuard(current);
+ };
  // 守卫①（OpenSpec keep-native-cuts-and-stroke-direction）：默认路径结果里共用了被弃原生切刀端点的后加桥，逐处换回原生切刀、按草稿路径重切并照常对应，
  // 只在结构合格、栅格门禁通过且逐笔违例分（名形旗标、同部件先验笔长不符）严格下降时采用；NATIVE_CUT_REPAIR=off 关闭。
- if(process.env.NATIVE_CUT_REPAIR==='off')return foldPass(directionGuard(repaired));
- // 模板接管的槽位由人工确认的来源保证：试切走草稿路径会丢掉模板记录，改动了这些槽位的笔画就不是最小修复，不采用；采用时把模板记录带过去。
- const templateSlots=[...(repaired.component_templates??[])].map(t=>t.slot);
+ if(process.env.NATIVE_CUT_REPAIR==='off')return foldPass(junctionGuard(repaired));
+ // 切法真由部件模板接管的槽位（component_template：桥迁移采用的那个）由人工确认的来源保证：试切走草稿路径会丢掉模板记录，改动了这些槽位的笔画就不是最小修复，
+ // 不采用；采用时把模板记录带过去。只借了有向中线作引导线的槽位对应模板（component_templates 里 kind 为 slot_correspondence 的）不在此列。
+ const templateSlots=[repaired.component_template].filter(Boolean).map(t=>t.slot);
  let protectedStrokes=null;
  if(templateSlots.length){
   let atoms=null;
   try{atoms=skeleton(input.char,models);}catch{atoms=null;}
-  if(!atoms)return directionGuard(repaired);
+  if(!atoms)return junctionGuard(repaired);
   protectedStrokes=new Set(templateSlots.includes(null)?entry.sequence.map((_,i)=>i+1):templateSlots.flatMap(slot=>atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${slot}]`)?[i+1]:[])));
  }
- return foldPass(directionGuard(nativeCutRepair({input,entry,out:repaired,models,protectedStrokes,
+ return foldPass(junctionGuard(nativeCutRepair({input,entry,out:repaired,models,protectedStrokes,
   rerun:bridges=>neighbours(generateWithCrossings(input,entry,models,{hash:input.hash,bridges,preserve_bridges:[]},biTemplate,reference,null,gridSeed,allowLocalRepair)),
   structural:(before,trial)=>structuralOk(before,trial,entry),raster:trial=>rasterGateOk(trial,input),
   extractWith:{native:()=>endpointsFor({...input,cap_precision:'native',cut_style:'straight'}).bridges,extract:bridges=>extract({...input,cap_precision:'native',cut_style:'straight'},bridges)}})));
@@ -275,6 +296,10 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
  let traced=null;
  const trace=stage=>{if(!process.env.XG_DEBUG)return;const now=new Set(bridges.map(bridgeKey)),before=new Set((traced||[]).map(bridgeKey)),f=b=>b.map(p=>p.map(v=>+v.toFixed(1)).join(',')).join('→'),add=bridges.filter(b=>!before.has(bridgeKey(b))),del=(traced||[]).filter(b=>!now.has(bridgeKey(b)));console.error(`[trace] ${stage}: 桥 ${bridges.length} 区 ${result.raw.length}${add.length?' +'+add.map(f).join(' '):''}${del.length?' −'+del.map(f).join(' '):''}`);traced=bridges;};
  const reasons=[];
+ // 部件模板匹配失败的原因（OpenSpec complete-stroke-junction-cuts 5.1）：只记进候选 log，产物不变；匹配成功不记。
+ const templateNotes=[],templateScopeFailures=new Set();
+ const templateLabel=t=>`${t.char}→${t.component}@${t.slot}`;
+ const templateFailure=(t,notes)=>({cls:'info',message:`模板 ${templateLabel(t)} 匹配失败：`+(notes.length?notes.map(n=>`${n.stage}：${n.detail}`).join('；'):'未知阶段')});
  if(draft){if(draft.hash!==input.hash)throw Error('修桥草稿来源已变化');bridges=draft.bridges;}
  else if(template&&models[input.char]?.glyph.operandList?.at(-1)==='必'){
   transfer=transferBi(input,template);
@@ -491,17 +516,20 @@ let shoulderSeam=null;
  const componentSlot=componentTemplate?.slot===null?null:componentTemplate?.slot??0;
  const leftSlots=atoms?.flatMap((atom,slot)=>componentSlot===null||atom.path.includes(`${input.char}[${componentSlot}]`)?[slot]:[]);
  if(!draft&&componentTemplate&&!usedSlots.has(componentSlot)&&leftSlots?.length===componentTemplate.medians.length){
-  let reused=applyComponentBridge(input,bridges,componentTemplate,result);
+  const notes=[];
+  let reused=applyComponentBridge(input,bridges,componentTemplate,result,notes);
   // Repair the remaining segmentation while protecting the transferred component.
   if(reused&&reused.result.raw.length!==entry.count){
    const ref=reference?.medians.length===entry.count?reference:null;
    const repaired=recoverBridge(input,reused.bridges,ref,entry.count,reused.result.preserve_bridges,ref?null:guide,reused.protectedPoints);
    if(repaired?.resolved){
     const fixed=extract(input,repaired.bridges);
-    const matched=applyComponentBridge(input,repaired.bridges,componentTemplate,fixed);
+    const matched=applyComponentBridge(input,repaired.bridges,componentTemplate,fixed,notes);
     if(matched)reused={...matched,unchanged:false};
    }
   }
+  if(!reused&&notes.length){const entry=templateFailure(componentTemplate,notes);if(!templateNotes.some(n=>n.message===entry.message))templateNotes.push(entry);if(notes.some(n=>n.stage==='scope'))templateScopeFailures.add(templateLabel(componentTemplate));}
+  if(process.env.XG_DEBUG&&notes.length)console.error(`[template] ${templateLabel(componentTemplate)} 匹配失败：${notes.map(n=>n.stage+'：'+n.detail).join('；')}`);
   if(reused&&leftSlots.every(slot=>slot<reused.result.raw.length)){
    reusedRen=reused;
    component_template={char:componentTemplate.char??'亿',component:componentTemplate.component??'亻',sourceSlot:componentTemplate.sourceSlot,slot:componentSlot,sha256:componentTemplate.sha256};
@@ -559,16 +587,28 @@ let shoulderSeam=null;
   const taken=new Set(appliedComponents.flatMap(a=>a.slots));
   const takenRegions=new Set(appliedComponents.flatMap(a=>a.paths.map(path=>result.raw.indexOf(path))));
   for(const t of (Array.isArray(componentTemplateInput)?componentTemplateInput:[componentTemplateInput])){
-   if(!t||t.references||t.slot==null||t.sourceSlot!=null||usedSlots.has(t.slot)||!Array.isArray(t.medians))continue;
+   // 带来源槽位的模板（腐 ⿸府肉 收 俯→府@0）取不到槽位范围时退到这里，用它在该槽位的有向中线做对应（OpenSpec complete-stroke-junction-cuts 5.3）。
+   if(!t||t.references||t.slot==null||usedSlots.has(t.slot)||!Array.isArray(t.medians))continue;
+   // 只给 ⿰ 以外的两操作数结构用（⿰ 字的产物不因这条退回而变），且默认关：实验里按包围盒贴附的来源中线跨结构太粗
+   // （腐 6 笔偏、鹰 7→14、遮 ✓→3 笔偏），SLOT_GUIDE_FALLBACK=on 才开；关着时只保留「列出并尝试匹配、记录失败原因」。
+   const scopeUnavailable=process.env.SLOT_GUIDE_FALLBACK==='on'&&t.sourceSlot!=null&&layout?.operator!=='⿰'&&TWO_OPERAND.has(layout?.operator)&&templateScopeFailures.has(templateLabel(t));
+   if(t.sourceSlot!=null&&!scopeUnavailable)continue;
    const slots=atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${t.slot}]`)?[i]:[]);
    if(!slots.length||slots.length!==t.medians.length||slots.some(i=>taken.has(i))||t.medians.some(m=>!m||m.length<2))continue;
-   const remaining=result.raw.map((_,r)=>r).filter(r=>!takenRegions.has(r));
-   if(remaining.length!==slots.length)continue;
-   const box=bounds(remaining.flatMap(r=>tool.svg.convertSVGPathToPaths(result.raw[r]).flat().flatMap(seg=>[seg.start,seg.end])));
+   let box;
+   if(scopeUnavailable){
+    // 取不到范围：按骨架该槽位各笔的包围盒缩放来源中线，不依赖区域划分。
+    box=bounds(slots.map(i=>guide[i]).flat());
+   }else{
+    const remaining=result.raw.map((_,r)=>r).filter(r=>!takenRegions.has(r));
+    if(remaining.length!==slots.length)continue;
+    box=bounds(remaining.flatMap(r=>tool.svg.convertSVGPathToPaths(result.raw[r]).flat().flatMap(seg=>[seg.start,seg.end])));
+   }
    const from=bounds(t.medians.flat());
    slots.forEach((i,k)=>{guide[i]=resample(fit(t.medians[k],from,box));});
    usedSlots.add(t.slot);
-   slotTemplates.push({char:t.char,component:t.component,slot:t.slot,sourceSlot:t.sourceSlot,sha256:t.sha256,kind:'slot_correspondence'});
+   slotTemplates.push({char:t.char,component:t.component,slot:t.slot,sourceSlot:t.sourceSlot,sha256:t.sha256,kind:'slot_correspondence',...(scopeUnavailable?{fallback:'scope_unavailable'}:{})});
+   if(scopeUnavailable)templateNotes.push({cls:'info',message:`模板 ${templateLabel(t)} 取不到槽位范围，退到槽位对应模板`});
   }
  }
  let derived=null, pendingSplice=null;
@@ -701,7 +741,9 @@ let shoulderSeam=null;
    if(independent&&inkDifference(input.path,independent.result.raw)<=64){
     let rebuilt=independent;
     for(const applied of appliedComponents){
-     const restored=applyComponentBridge(input,rebuilt.bridges,applied.template,rebuilt.result);
+     const restoreNotes=[];
+     const restored=applyComponentBridge(input,rebuilt.bridges,applied.template,rebuilt.result,restoreNotes);
+     if(!restored&&restoreNotes.length)templateNotes.push(templateFailure(applied.template,restoreNotes));
      if(restored?.result.raw.length===entry.count&&restored.result.medians.every(Boolean)&&
         !restored.result.log.some(e=>e.cls==='error')&&inkDifference(input.path,restored.result.raw)<=64){
       rebuilt={...rebuilt,result:restored.result,bridges:restored.bridges};
@@ -1353,7 +1395,7 @@ let shoulderSeam=null;
  // 直笔的起笔／收笔不绕行衬尖（丫 的竖从笔身起笔）。
  glyph={...glyph,medians:glyph.medians.map((line,k)=>line?trimSerifJog(entry.sequence[k]?.[0],line):line)};
  trace('定稿');
- return {...input,...result,...(deferredBands.length?{deferred_bands:deferredBands}:{}),...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),...(crossing_bands?.length?{crossing_bands:crossingBandsRecord(crossing_bands)}:{}),...(enclosureCuts?.length?{enclosure_cuts:enclosureCuts}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
+ return {...input,...result,...(templateNotes.length?{log:[...(result.log??[]),...templateNotes]}:{}),...(deferredBands.length?{deferred_bands:deferredBands}:{}),...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),...(crossing_bands?.length?{crossing_bands:crossingBandsRecord(crossing_bands)}:{}),...(enclosureCuts?.length?{enclosure_cuts:enclosureCuts}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
   stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},
   ...(recovery&&draft?{recovery_from_draft:draft.updated_at||null}:{}),
   reference:search
