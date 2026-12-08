@@ -59,3 +59,9 @@
 三条原生切刀围成三角时，三角面（交点小块）在已验收产物里归哪一笔。已验收 3,966 字、原生三角 717 处：「竖类起笔×斜笔」172 处——竖拿小块 153（89.0%）、斜笔 16（9.3%）；按「竖起笔在斜笔下」细分主类 163 处也只有 93%（仉 伉 伙 殉 狉 甭 磨 者 胚 鞔 归撇）。不到 95%，生成侧不按归属改取（OpenSpec keep-native-cuts-and-stroke-direction 的守卫①′不做），还 的竖撇交点仍手修。
 
     node scripts/convention-validation/survey-junction-blocks.mjs [字表|@文件] [--json 输出] [--workers N]
+
+## 按位置分类（2026-12-07，complete-stroke-junction-cuts）
+
+原生三角按位置分：亻肩（竖挂在撇上，竖与撇同属名为 亻 的部件节点，含 府 俯 这类嵌套单人旁）67 处归竖 64（95.5%，归撇 3：仉 伉 伙）；竖挂斜（非亻）99 处归竖 90（90.9%）；竖尖伸出斜笔 164 处归竖 133（81.1%）；骑线 8、其它 386。约定按位置定：亻肩过了 95% 门槛，生成侧守卫①′（`junction-guards.mjs` 的 `junctionOwnerRepair`）只对这个位置改取让竖拿到肩块；其余位置不动。腋 腐 两个人工样板（竖短 48）都与多数一致。
+
+    node scripts/convention-validation/survey-junction-blocks.mjs [字表|@文件] [--json 输出] [--workers N]

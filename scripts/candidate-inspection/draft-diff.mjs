@@ -5,15 +5,20 @@
 //   node scripts/candidate-inspection/draft-diff.mjs --all-drafts [--jobs N] [--json 文件]      data/bridges 全部草稿字并汇总
 //   node scripts/candidate-inspection/draft-diff.mjs --stored 字…|@字表 [--json 文件]          只对落盘候选的桥集量两种特征（量测用，不重跑）
 // 逐笔中线距离 = 各自重采样 24 点后的 Hausdorff 距离；方向按同序／倒序平均距离判同／反。完成标准：每笔距离 ≤10、方向同、对应到人工同序号笔。
+// complete-stroke-junction-cuts 的三种特征也在这里量：三角二选一按位置（亻肩／竖挂斜／竖尖伸出斜笔／其它，junction-cuts.mjs）、两笔并成一块处
+// 未被采用的原生凹角端点对（相距 ≤60、连线在并块里、补上后两笔分开）、跨过已切交点的长桥（与 ≥2 条仍保留的原生切刀共端点、另一端在别的端点簇）。
 // 全部在内存中完成，不写候选、草稿、验收记录。
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads';
 import {generate} from '../../app/lib/production-core.mjs';
-import {endpointsFor} from '../../app/lib/bridge-core.mjs';
-import {distance, resample} from '../../app/lib/bridges/shared.mjs';
-import {ctx, candidates, read, parseArgs, charlist, codeOf, autoFile, root} from './lib.mjs';
+import {endpointsFor, extract} from '../../app/lib/bridge-core.mjs';
+import {distance, resample, fit} from '../../app/lib/bridges/shared.mjs';
+import {nativeTriangles, adjacentStrokes, trianglePosition, unusedCornerPairs, longBridgesOverCutJunction} from '../../app/lib/bridges/junction-cuts.mjs';
+import {componentTree, strokeNodes} from '../../app/lib/stroke-prior.mjs';
+import {turns} from '../../app/lib/bridges/stroke-shape.mjs';
+import {ctx, candidates, read, parseArgs, charlist, codeOf, autoFile, root, polygons, within, bounds} from './lib.mjs';
 
 export const RATIO = 2.5;
 export const CLUSTER = 40;
@@ -79,8 +84,70 @@ export async function defaultProduct(char) {
   const stored = read(autoFile(char));
   const templates = [candidates.previousComponentFor(char, stored?.component_template), ...candidates.automaticComponentsFor(char)].filter(Boolean);
   const out = generate({...input, deep_recovery: true, semantic_recovery: true}, entry, ctx.catalog.models, null, null, reference, templates);
-  const native = endpointsFor({...input, cap_precision: 'native', cut_style: 'straight'}).bridges;
-  return {out, native, entry, input};
+  const {endpoints, bridges: native} = endpointsFor({...input, cap_precision: 'native', cut_style: 'straight'});
+  return {out, native, entry, input, endpoints, reference};
+}
+
+// 部件叶节点名（一基笔号 → 节点名），按 hanzi-chai 展开；取不到返回 null。
+export function strokeNodeNames(char, sequence) {
+  const tree = componentTree(char, ctx.catalog.models);
+  const located = tree ? strokeNodes(sequence, tree, ctx.catalog.models) : null;
+  return located?.ok ? located.strokeNode.map(n => n?.name ?? null) : null;
+}
+// 区域多边形包含点 → 一基笔号（第一个包含它的笔）。
+const strokeAt = (candidate, point) => candidate.order.map((region, k) => within(polygons(candidate.raw[region]), point) ? k + 1 : null).filter(Boolean)[0] ?? 0;
+
+// 三角二选一按位置：原生三角里，默认与人工各留了哪条切刀；默认结果里三角面归谁。只返回取法不同的。
+export function triangleChoices(char, {out, native, entry}, manual) {
+  const names = entry.sequence.map(s => s[0]);
+  const strokeNode = strokeNodeNames(char, entry.sequence);
+  return nativeTriangles(native).flatMap(t => {
+    const kept = candidate => t.cuts.filter(c => candidate.bridges.some(b => sameBridge(b, c)));
+    const kd = kept(out), km = kept(manual);
+    if (kd.length === km.length && kd.every(c => km.some(m => sameBridge(m, c)))) return [];
+    const adj = adjacentStrokes(t, p => strokeAt(out, p));
+    const pos = trianglePosition({names, adjacent: adj, medians: out.glyph.medians, strokeNode});
+    return [{kind: pos.kind, component: pos.vertical && pos.slanted ? `${strokeNode?.[pos.vertical - 1] ?? '?'}/${names[pos.vertical - 1]}${names[pos.slanted - 1]}` : '-', vertical: pos.vertical, slanted: pos.slanted,
+      ownerDefault: strokeAt(out, t.centroid), ownerManual: strokeAt(manual, t.centroid), centroid: t.centroid.map(v => +v.toFixed(1))}];
+  });
+}
+
+// 两笔并成一块处的原生凹角端点对：直笔名（横、竖、撇、捺、点、提）的区域里中线却有明显转折（并进了邻笔的一段），
+// 该区域内有未采用的凹角端点对（相距 ≤60、连线中点落在区域内），补上后重切这块分成两块。参考中线只作提示（makemeahanzi 与文津的位置差得多，不作判据）。
+export function mergedRegionPairs({char, input, out, native, entry, reference, endpoints}) {
+  if (out.glyph?.medians?.length !== entry.count || out.raw?.length !== entry.count) return [];
+  const straight = name => ['横', '竖', '撇', '捺', '点', '提', '平撇', '平点', '竖撇'].includes(name);
+  const merged = [];
+  out.order.forEach((region, k) => {
+    const [name] = entry.sequence[k], m = out.glyph.medians[k];
+    if (!straight(name) || !m || m.length < 3) return;
+    const turn = turns(m);
+    if (turn.angle < 50 || Math.min(turn.before, turn.after) < 40) return;
+    merged.push({region, strokes: [k], turn: +turn.angle.toFixed(0)});
+  });
+  if (!merged.length) return [];
+  const pairs = unusedCornerPairs(endpoints, native, {maxDistance: 60});
+  const results = [];
+  for (const m of merged) {
+    const polys = polygons(out.raw[m.region]);
+    for (const {pair, length} of pairs) {
+      const mid = [(pair[0][0] + pair[1][0]) / 2, (pair[0][1] + pair[1][1]) / 2];
+      if (!within(polys, mid)) continue;
+      let r;
+      try { r = extract({...input, cap_precision: 'native', cut_style: 'straight'}, [...out.bridges, pair]); } catch { continue; }
+      if (r.log.some(l => l.cls === 'error')) continue;
+      // 分开：原来那一块的轮廓点，重切后落在两个不同的新区域里。
+      const vertices = polygons(out.raw[m.region]).flat();
+      const homes = new Set(vertices.map(p => r.raw.findIndex(path => within(polygons(path), p))).filter(i => i >= 0));
+      if (homes.size >= 2) results.push({pair, length: +length.toFixed(1), strokes: m.strokes.map(k => k + 1), turn: m.turn, countChange: r.raw.length - out.raw.length, split: homes.size});
+    }
+  }
+  return results;
+}
+
+// 跨过已切交点的长桥（junction-cuts.mjs）。
+export function longBridges(out, native) {
+  return longBridgesOverCutJunction(out.bridges, native).map(h => ({bridge: h.bridge, junction: h.junction, natives: h.natives.length, length: +h.length.toFixed(1), shortest: +h.shortest.toFixed(1), ratio: +h.ratio.toFixed(2)}));
 }
 
 // 一个字的对照结果。
@@ -90,6 +157,7 @@ export function diffChar(char, {out, native, entry}, manual) {
   const onlyDefault = out.bridges.filter(b => !manual.bridges.some(x => sameBridge(x, b)));
   const onlyManual = manual.bridges.filter(b => !out.bridges.some(x => sameBridge(x, b)));
   const differs = onlyDefault.length || onlyManual.length;
+  const positions = triangleChoices(char, {out, native, entry}, manual);
   // 只在默认路径里有、人工没留的那些替换／跨交点桥才算机制命中；人工也留的桥不是差异。
   const features = differs ? d.hits.filter(h => onlyDefault.some(b => sameBridge(b, h.bridge))) : [];
   const triangles = [];
@@ -117,6 +185,7 @@ export function diffChar(char, {out, native, entry}, manual) {
     replaces: features.filter(h => h.replaces.length).map(h => ({bridge: h.bridge, length: h.length, replaced: h.replaces, ratio: Math.max(...h.replaces.map(n => h.length / len(n)))})),
     crosses: features.filter(h => h.crosses).map(h => ({bridge: h.bridge, length: h.length})),
     triangles,
+    positions,
     onlyDefault: onlyDefault.filter(b => !features.some(h => sameBridge(h.bridge, b)) && !triangles.some(t => sameBridge(t.default, b))).map(mark),
     onlyManual: onlyManual.filter(b => !triangles.some(t => sameBridge(t.manual, b))).map(mark),
     strokes,
@@ -136,7 +205,8 @@ export async function compareChar(char) {
     const out = generate(d.input, d.entry, ctx.catalog.models, draft, null, candidates.referenceFor(char), null);
     manual = {candidate: out, source: 'regenerated'};
   }
-  return {...diffChar(char, d, manual.candidate), manualSource: manual.source, templates: d.out.component_templates?.length ?? 0, repair: d.out.native_cut_repair ?? null};
+  return {...diffChar(char, d, manual.candidate), manualSource: manual.source, templates: d.out.component_templates?.length ?? 0, repair: d.out.native_cut_repair ?? null,
+    pairs: mergedRegionPairs({char, input: d.input, out: d.out, native: d.native, entry: d.entry, reference: d.reference, endpoints: d.endpoints}), longBridges: longBridges(d.out, d.native)};
 }
 
 // 只对落盘候选量特征（修前积压或已验收字的底数）。
@@ -144,12 +214,14 @@ export async function storedFeatures(char) {
   const stored = candidates.stored(char);
   if (!stored?.bridges?.length) return {char, skipped: 'no_candidate'};
   const input = await candidates.inputFor(char);
-  const native = endpointsFor({...input, cap_precision: 'native', cut_style: 'straight'}).bridges;
+  const {endpoints, bridges: native} = endpointsFor({...input, cap_precision: 'native', cut_style: 'straight'});
   const f = bridgeFeatures(stored.bridges, native);
   const review = read(`data/reviews/${codeOf(char)}.json`);
   return {char, method: stored.method, accepted: !!candidates.accepted(stored), status: stored.status, reasons: stored.reasons,
     replaces: f.hits.filter(h => h.replaces.length).map(h => ({bridge: h.bridge, length: h.length, replaced: h.replaces})),
     crosses: f.hits.filter(h => h.crosses).map(h => ({bridge: h.bridge, length: h.length})),
+    pairs: stored.glyph?.medians?.length && stored.raw?.length === stored.expected_count ? mergedRegionPairs({char, input, out: stored, native, entry: {count: stored.expected_count, sequence: stored.sequence}, reference: candidates.referenceFor(char), endpoints}) : [],
+    longBridges: longBridges(stored, native),
     decision: review?.decision ?? null};
 }
 
@@ -177,6 +249,9 @@ function printReport(r, {verbose = false} = {}) {
   for (const h of r.replaces) console.log(`   [替换原生短切刀] 加 ${fmtB(h.bridge)} 长 ${h.length.toFixed(1)}，替掉 ${h.replaced.map(n => `${fmtB(n)}（${len(n).toFixed(1)}）`).join('、')}，长度比 ${h.ratio.toFixed(1)}`);
   for (const h of r.crosses) console.log(`   [跨交点连桥]     加 ${fmtB(h.bridge)} 长 ${h.length.toFixed(1)}，两端分属两个端点簇`);
   for (const t of r.triangles) console.log(`   [${t.closing ? '三角' : ''}二选一]     默认取${t.defaultNative ? '原生' : '后加'} ${fmtB(t.default)}，人工取${t.manualNative ? '原生' : '后加'} ${fmtB(t.manual)}，共用端点 ${fmt(t.shared)}${t.closing ? `，第三边 ${fmtB(t.closing)}` : ''}`);
+  for (const p of r.positions) console.log(`   [三角位置 ${p.kind}] 部件 ${p.component}：默认归第 ${p.ownerDefault} 笔，人工归第 ${p.ownerManual} 笔`);
+  for (const h of r.pairs) console.log(`   [L 角端点对]     候选 ${fmtB(h.pair)}（${h.length}）并块笔 ${h.strokes.join('、')}，补后区数 ${h.countChange >= 0 ? '+' : ''}${h.countChange}`);
+  for (const h of r.longBridges) console.log(`   [跨切刀交点长桥] ${fmtB(h.bridge)}（${h.length}）共端点原生 ${h.natives} 条，较短 ${h.shortest}，比值 ${h.ratio}`);
   for (const b of r.onlyDefault) console.log(`   [仅默认有]       ${b}`);
   for (const b of r.onlyManual) console.log(`   [仅人工有]       ${b}`);
   if (!r.bridges.same && !r.replaces.length && !r.crosses.length && !r.triangles.length && !r.onlyDefault.length && !r.onlyManual.length) console.log('   （桥集差异在容差内）');
@@ -199,9 +274,14 @@ function summarize(results) {
     `方向反 ${done.filter(r => r.reversedStrokes.length).length}：${done.filter(r => r.reversedStrokes.length).map(r => r.char).join('')}`,
     `对应到别笔 ${done.filter(r => r.mismatchedStrokes.length).length}：${done.filter(r => r.mismatchedStrokes.length).map(r => r.char).join('')}`,
     `中线偏差 >${TOLERANCE} ${done.filter(r => r.strokes.some(s => s.gap > TOLERANCE)).length}`,
+    `三角取法不同（按位置）${done.filter(r => r.positions.length).length}：${kinds(done, r => r.positions).join('；')}`,
+    `并块处可补的端点对 ${done.filter(r => r.pairs.length).length}：${done.filter(r => r.pairs.length).map(r => r.char).join('')}`,
+    `跨切刀交点的长桥 ${done.filter(r => r.longBridges.length).length}（桥长 ≥2×较短原生 ${done.filter(r => r.longBridges.some(h => h.ratio >= 2)).length}）：${done.filter(r => r.longBridges.length).map(r => r.char).join('')}`,
   ];
   return lines.join('\n');
 }
+// 位置分类汇总：kind × 默认结果里三角面归谁（归竖／归斜／归其他）。
+const kinds = (done, fn) => { const m = {}; for (const r of done) for (const p of fn(r)) { const k = p.kind + (p.ownerDefault === p.vertical ? '·默认归竖' : p.ownerDefault === p.slanted ? '·默认归斜' : '·默认归其他'); m[k] = (m[k] || 0) + 1; } return Object.entries(m).map(([k, v]) => k + ' ' + v); };
 
 function summarizeStored(results) {
   const done = results.filter(r => !r.skipped), acc = done.filter(r => r.accepted), rep = r => r.replaces.length, cro = r => r.crosses.length;
@@ -209,6 +289,8 @@ function summarizeStored(results) {
     `字数 ${results.length}（有效 ${done.length}）`,
     `替换原生短切刀 ${done.filter(rep).length}（已验收 ${acc.filter(rep).length}；已验收且非草稿路径 ${acc.filter(r => rep(r) && r.method !== 'saved_bridges').length}）：${done.filter(rep).map(r => r.char).join('')}`,
     `跨交点连桥 ${done.filter(cro).length}（已验收 ${acc.filter(cro).length}；已验收且非草稿路径 ${acc.filter(r => cro(r) && r.method !== 'saved_bridges').length}）：${done.filter(cro).map(r => r.char).join('')}`,
+    `跨切刀交点的长桥 ${done.filter(r => r.longBridges.length).length}（已验收 ${acc.filter(r => r.longBridges.length).length}；桥长 ≥2×较短原生 ${done.filter(r => r.longBridges.some(h => h.ratio >= 2)).length}，已验收 ${acc.filter(r => r.longBridges.some(h => h.ratio >= 2)).length}）：${done.filter(r => r.longBridges.some(h => h.ratio >= 2)).map(r => r.char).join('')}`,
+    `并块处可补的端点对 ${done.filter(r => r.pairs.length).length}（已验收 ${acc.filter(r => r.pairs.length).length}）：${done.filter(r => r.pairs.length).map(r => r.char).join('')}`,
   ].join('\n');
 }
 
@@ -227,7 +309,7 @@ if (invoked) {
   let results;
   if (jobs === 1 || chars.length === 1) {
     results = [];
-    for (const char of chars) { const r = await work(char); results.push(r); if (r.skipped) continue; if (mode === 'diff') printReport(r, {verbose: !!options.verbose}); else if (r.replaces.length || r.crosses.length) console.log(`${r.char} ${r.accepted ? 'acc' : r.status} ${r.method} 替原生 ${r.replaces.length} 跨交点 ${r.crosses.length}`); }
+    for (const char of chars) { const r = await work(char); results.push(r); if (r.skipped) continue; if (mode === 'diff') printReport(r, {verbose: !!options.verbose}); else if (r.replaces.length || r.crosses.length || r.pairs.length || r.longBridges.length) console.log(`${r.char} ${r.accepted ? 'acc' : r.status} ${r.method} 替原生 ${r.replaces.length} 跨交点 ${r.crosses.length} 端点对 ${r.pairs.length} 长桥 ${r.longBridges.length}`); }
   } else {
     // 多线程：每个字一个任务，按队列分发；结果按字表顺序汇总。
     const queue = [...chars], collected = new Map();

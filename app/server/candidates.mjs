@@ -13,6 +13,7 @@ import {productSha256, aiPrescreenVerdict} from '../lib/ai-prescreen.mjs';
 export function createCandidates(ctx, {generate, canApprove}) {
   const {root, dir, hash, read, write, files, catalog, catalogHash, algorithmHash, fontHashes, template} = ctx;
   const loading = new Map();
+  const TWO_OPERAND = new Set(['⿰', '⿱', '⿸', '⿺', '⿿']);
   let fontsCache;
   const getFonts = () => fontsCache ||= loadFonts(path.join(root, 'vendor/wenjin/ttf'));
 
@@ -136,7 +137,8 @@ export function createCandidates(ctx, {generate, canApprove}) {
       if(template)return template;
       throw Error('拼接部件缺少可用的人工确认来源');
     }
-    const local = (glyph, index) => glyph?.operator === '⿰' && [0, 1].includes(index) && glyph.operandList?.[index];
+    // 两操作数结构（⿰ ⿱ ⿸ ⿺ ⿿）的槽位都按操作数下标取；⿰ 以外的来源是 OpenSpec complete-stroke-junction-cuts 放宽进来的。
+    const local = (glyph, index) => TWO_OPERAND.has(glyph?.operator) && [0, 1].includes(index) && glyph.operandList?.[index];
     const component = slot === null ? source : local(from, slot);
     const destination = targetSlot === null ? target : local(to, targetSlot);
     if (!component || !destination || (slot === null && targetSlot === null && component === destination)) throw Error('部件或位置不匹配');
@@ -194,18 +196,26 @@ export function createCandidates(ctx, {generate, canApprove}) {
   }
   function automaticComponentsFor(target) {
     const glyph = catalog.models[target]?.glyph;
-    const positions = glyph?.operator === '⿰'
+    // ⿰ 目标只收 ⿰ 来源、同下标槽位（清单与从前逐项相同）；⿱ ⿸ ⿺ ⿿ 的目标按同名操作数收任何两操作数结构的来源，
+    // 来源槽位可以不同（腐 ⿸府肉 收 俯 ⿰亻府 的 府@1→@0），范围取不到时生成侧退到槽位对应模板。
+    const leftRight = glyph?.operator === '⿰';
+    // 整字位置（slot 为空）从前就有，保留；两操作数结构再加按操作数的槽位位置。
+    // TWO_OPERAND_TEMPLATES=off 关掉放宽（⿱ ⿸ ⿺ ⿿ 目标退回只找整字来源）。
+    const widen = process.env.TWO_OPERAND_TEMPLATES !== 'off' && TWO_OPERAND.has(glyph?.operator);
+    const positions = leftRight
       ? glyph.operandList.map((component, slot) => ({component, slot}))
-      : [{component: target, slot: null}];
+      : [{component: target, slot: null}, ...(widen ? glyph.operandList.map((component, slot) => ({component, slot})) : [])];
     const templates = [];
     for (const {component, slot} of positions) {
       const sources = slot === null ? [] : [{char: component, sourceSlot: null}];
       for (const char of catalog.inverted[component] || []) {
         if (char === target) continue;
         const model = catalog.models[char]?.glyph;
-        if (model?.operator !== '⿰') continue;
+        // 整字位置（slot 为空）与 ⿰ 目标只收 ⿰ 来源（与从前相同）；非 ⿰ 两操作数目标的槽位位置才收任何两操作数结构的来源。
+        if (slot === null || leftRight || !widen ? model?.operator !== '⿰' : !TWO_OPERAND.has(model?.operator)) continue;
         for (const [sourceSlot, part] of model.operandList.entries()) {
-          if (part === component && (slot === null || sourceSlot === slot)) sources.push({char, sourceSlot});
+          if (part !== component) continue;
+          if (slot === null || (leftRight ? sourceSlot === slot : true)) sources.push({char, sourceSlot});
         }
       }
       for (const {char, sourceSlot} of sources) {

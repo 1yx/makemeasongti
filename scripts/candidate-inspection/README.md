@@ -19,8 +19,8 @@
 | `radical-stats.mjs` | GSC ⿰ 字的部件统计：左右槽部件数、Unicode 编码分类、左部首字数与有效验收数 |
 | `simulate-semantic.mjs chars.txt` | 内存模拟「默认启用语义恢复」对未验收字阻断的解除情况 |
 | `replay-template.mjs 目标字… --template 来源字:来源槽:目标槽 [--strokes 起笔-止笔]` | 用已确认来源独立重放模板，与落盘候选比较受保护桥集合与逐笔轮廓／中线 |
-| `draft-diff.mjs 字… [--verbose] [--json 文件]` | 人工草稿与默认路径逐笔对照：内存重跑默认路径（不带草稿），列出与人工验收产物的桥集差异并归类（后加桥替换原生短切刀、跨交点连桥、二选一／三角、方向、对应、逐笔中线距离），末行给完成标准；`--all-drafts [--jobs N]` 跑 `data/bridges/` 全部草稿字并汇总，`--stored 字…\|@字表\|accepted` 只对落盘候选量两种特征（量测用，不重跑） |
+| `draft-diff.mjs 字… [--verbose] [--json 文件]` | 人工草稿与默认路径逐笔对照：内存重跑默认路径（不带草稿），列出与人工验收产物的桥集差异并归类（后加桥替换原生短切刀、跨交点连桥、二选一／三角及其位置（亻肩／竖挂斜／竖尖伸出斜笔）、L 角处可补的未采用原生端点对、跨切刀交点的长桥、方向、对应、逐笔中线距离），末行给完成标准；`--all-drafts [--jobs N]` 跑 `data/bridges/` 全部草稿字并汇总，`--stored 字…\|@字表\|accepted` 只对落盘候选量两种特征（量测用，不重跑） |
 | `direction-scan.mjs [字串\|@字表] [--accepted] [--backlog] [--json 文件]` | 方向语义扫描：对落盘候选的最终中线跑 `directionContradictions`（点、撇、捺、横、竖、提及其起笔的折笔与有向中线主方向相反），统计命中字与笔；缺省字表为全部已验收字 |
-| `replay-native-cuts.mjs 字串\|@字表 [--plain] [--json 文件] [--jobs N]` | 守卫①关／开对照：按默认路径（服务端同款模板，深度＋语义）内存各生成一次，比较逐笔违例分（名形旗标、先验不符）与守卫记录，汇总修好／弄坏／不变 |
+| `replay-native-cuts.mjs 字串\|@字表 [--plain] [--json 文件] [--jobs N] [--switches a,b]` | 生成侧守卫关／开对照：按默认路径（服务端同款模板，深度＋语义）内存各生成一次，比较逐笔违例分（名形旗标、先验不符）与守卫记录，汇总修好／弄坏／不变；`--switches` 选要对照的开关（缺省 NATIVE_CUT_REPAIR，交点守卫 JUNCTION_OWNER_REPAIR／JUNCTION_PAIR_REPAIR／PROJECTED_CUT_REPAIR） |
 
 端点标签规则：修桥区默认只显示角端点，标签是角端点列表的 base-36 序号（0–9、A–Z、10…）；四码（如 `9AOM`）表示四个端点两两成矩形的四条桥，`+XY` 建桥、`−XY` 删桥。
