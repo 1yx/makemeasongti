@@ -23,8 +23,9 @@
 ## 5. 模板路径（并行，不阻塞四字）
 
 - [x] 5.1 `applyComponentBridge` 返回 null 时把失败阶段与原因写进候选 `log`（槽位轮廓取不到范围、配对不上的条数与位置、重切校验、异常信息），`XG_DEBUG` 同步打印，产物不变。验证：膜 的 `log` 里有「馍→莫@1 匹配失败」与阶段；`pnpm test` 全绿。
-- [ ] 5.2 切刀逐桥配对：配上的采用、配不上的保留原生切刀，整体过笔数／提取／约定守卫／栅格门禁后采用并记下两类桥，采用率不足整体退回并记录；`TEMPLATE_PARTIAL=off`。验证：`replay-template.mjs 膜 --template 馍:1:1`、`膨 --template 彭:null:1` 非 null 且约定干净；`component_bridge_transfer` 字数、`pnpm run test:templates`、`check-transfer-targets.mjs --production` 不退。
-- [x] 5.3 `automaticComponentsFor` 的目标与来源结构放宽到两操作数（⿱ ⿸ ⿺ ⿿），取不到范围时退到槽位对应模板并记录。验证：腐 列出 俯→府@0；抽 20 个 ⿰ 字的模板清单与从前逐项相同。
+- [ ] 5.2 切刀逐桥配对：配上的采用、配不上的保留原生切刀，整体过笔数／提取／栅格门禁后采用并记下两类桥，采用率不足整体退回并记录。**机制已写（`TEMPLATE_PARTIAL=on` 打开，井字格整体配不上时退到逐刀，配对率 <0.75 整体不采用），默认关；验证目标未达到**——膨 的 彭 按包围盒缩放后切刀离目标端点 26–150 单位、槽位里又没有原生切刀可保留，`replay-template.mjs 膨 --template 彭:null:1` 仍为 null。不在本变更完成，要换配准方式另提案（results 5.2）。
+- [x] 5.3 `automaticComponentsFor` 的目标与来源结构放宽到两操作数（⿱ ⿸ ⿺ ⿿），按操作数列出同名已确认来源并尝试匹配、记失败原因；退到槽位对应引导线默认关（`SLOT_GUIDE_FALLBACK=on` 才开，实验里对 ⿱⿸⿺ 字不可靠）；`TWO_OPERAND_TEMPLATES=off` 关整个放宽。验证：腐 列出 俯→府@0；抽 20 个 ⿰ 字的模板清单与从前逐项相同。
+- [ ] 5.4 门槛：非 ⿰ 目标不再走左右结构的范围取法（`transferContour` 取最左／最右轮廓、`matchSideRegions` 按横坐标排区域），只列出、尝试、记 `scope` 原因，不迁移——⿰ 的取法套到 ⿱ 上会静默取错对象（森 的 朽→木@0 套到左下角的木，3→11）。验证：森 不再采用 朽→木@0（全部草稿字关／开 森 不再变差）；抽 20 个 ⿰ 字与拷 咖 伪 往 低 抛 逐字节不变；`pnpm test` 全绿。归档前完成；真正的范围取法由 nested-operand-templates 提供。
 
 ## 6. 回归与文档
 
