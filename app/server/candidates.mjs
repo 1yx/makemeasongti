@@ -8,12 +8,12 @@ import {loadStrokePriors, priorMode} from '../lib/stroke-prior.mjs';
 import {loadFonts, extractGlyph} from '../lib/font-extract.mjs';
 import {skeleton} from '../lib/production-core.mjs';
 import {hasLeftRen, leftRenTemplate, componentBridgeTemplate} from '../lib/bridges/left-ren-template.mjs';
+import {TWO_OPERAND, OPERAND_SOURCES, OPERAND_RESCUES, operandNodes, operandStrokes, operandRatio, operandPathsTo, resolveOperandPath, glyphBox} from '../lib/bridges/operand-scope.mjs';
 import {productSha256, aiPrescreenVerdict} from '../lib/ai-prescreen.mjs';
 
 export function createCandidates(ctx, {generate, canApprove}) {
   const {root, dir, hash, read, write, files, catalog, catalogHash, algorithmHash, fontHashes, template} = ctx;
   const loading = new Map();
-  const TWO_OPERAND = new Set(['⿰', '⿱', '⿸', '⿺', '⿿']);
   let fontsCache;
   const getFonts = () => fontsCache ||= loadFonts(path.join(root, 'vendor/wenjin/ttf'));
 
@@ -127,9 +127,18 @@ export function createCandidates(ctx, {generate, canApprove}) {
         references:slots.map((target,source)=>({target:reverse?source:target,source}))};
       return {...template,sha256:hash(JSON.stringify([candidate.revision,template]))};
     }
+  // 整字里某条下标路径的操作数各笔（骨架原子的下标）；整字（路径为空）就是全部笔。
+  const strokesAtPath = (char, path) => {
+    const atoms = skeleton(char, catalog.models);
+    return path === null ? atoms.map((_, i) => i) : operandStrokes(atoms, char, {path, ...resolveOperandPath(catalog.models, char, path)});
+  };
   function componentFor(target, source, slot, targetSlot = slot) {
     entry(source);
     const from = catalog.models[source]?.glyph, to = catalog.models[target]?.glyph;
+    // 槽位可以是下标路径（嵌套操作数，OpenSpec nested-operand-templates）：整数字符串槽位是 [slot] 的特例；整字为 null。
+    const sourcePath = slot === null ? null : [].concat(slot), targetPath = targetSlot === null ? null : [].concat(targetSlot);
+    const located = sourcePath === null ? {component: source} : resolveOperandPath(catalog.models, source, sourcePath);
+    const destination = targetPath === null ? target : resolveOperandPath(catalog.models, target, targetPath)?.component;
     if(slot===null && to?.type==='spliced_component' && to.operandList[targetSlot]===source ||
        targetSlot===null && from?.type==='spliced_component' && from.operandList[slot]===target){
       const reverse=targetSlot===null;
@@ -137,29 +146,26 @@ export function createCandidates(ctx, {generate, canApprove}) {
       if(template)return template;
       throw Error('拼接部件缺少可用的人工确认来源');
     }
-    // 两操作数结构（⿰ ⿱ ⿸ ⿺ ⿿）的槽位都按操作数下标取；⿰ 以外的来源是 OpenSpec complete-stroke-junction-cuts 放宽进来的。
-    const local = (glyph, index) => TWO_OPERAND.has(glyph?.operator) && [0, 1].includes(index) && glyph.operandList?.[index];
-    const component = slot === null ? source : local(from, slot);
-    const destination = targetSlot === null ? target : local(to, targetSlot);
-    if (!component || !destination || (slot === null && targetSlot === null && component === destination)) throw Error('部件或位置不匹配');
+    // 两操作数结构（⿰ ⿱ ⿸ ⿺ ⿿）的槽位都按操作数下标取，嵌套时沿路径逐级取；⿰ 以外的来源是 OpenSpec complete-stroke-junction-cuts 放宽进来的。
+    const component = located?.component;
+    if (!component || !destination || (sourcePath === null && targetPath === null && component === destination)) throw Error('部件或位置不匹配');
     if (component !== destination) {
       const references = relation(component, destination);
       const candidate = references.length && confirmedComponentSource(source);
       if (!candidate) throw Error('派生关系无可用的人工确认来源');
-      const slots = skeleton(source, catalog.models).flatMap((atom, i) =>
-        slot === null || atom.path.includes(`${source}[${slot}]`) ? [i] : []);
-      const localSource = slot === null ? {medians:candidate.glyph.medians, bridges:candidate.bridges}
-        : componentBridgeTemplate(candidate, slot, slots);
+      const slots = strokesAtPath(source, sourcePath);
+      const localSource = sourcePath === null ? {medians:candidate.glyph.medians, bridges:candidate.bridges}
+        : componentBridgeTemplate(candidate, sourcePath, slots);
       if (!localSource || !references.every(ref => localSource.medians[ref.source]?.length >= 2))
         throw Error('派生来源笔画不完整');
       const template = {char:source, component:destination, sourceSlot:slot, slot:targetSlot,
         references, medians:localSource.medians, bridges:localSource.bridges};
       return {...template, sha256:hash(JSON.stringify([candidate.revision, template]))};
     }
-    const defaultRen = slot === 0 && targetSlot === 0 && component === '亻' ? confirmedLeftRen() : null;
+    const defaultRen = sourcePath?.length === 1 && sourcePath[0] === 0 && targetPath?.length === 1 && targetPath[0] === 0 && component === '亻' ? confirmedLeftRen() : null;
     if (defaultRen) return defaultRen;
     const candidate = confirmedComponentSource(source);
-    if(!candidate && slot===null){
+    if(!candidate && sourcePath===null){
       const current=read(files(source,'auto')),review=accepted(current);
       if(review?.confirmed && review.glyph_sha256===hash(JSON.stringify(current.glyph)) &&
           fontHashes[current.font_file]===current.font_sha256){
@@ -170,10 +176,10 @@ export function createCandidates(ctx, {generate, canApprove}) {
       }
     }
     if (candidate) {
-      const slots = skeleton(source, catalog.models).flatMap((atom, i) =>
-        slot === null || atom.path.includes(`${source}[${slot}]`) ? [i] : []);
+      const slots = strokesAtPath(source, sourcePath);
       const template = componentBridgeTemplate(candidate, slot, slots, slot===null || targetSlot===null || slots.some(i=>candidate.sequence?.[i]?.[0]==='横撇'));
       if (template) {
+        // 身份沿用原来的写法（槽位按原值记），⿰ 字的模板 sha 与落盘记录不变。
         const identity = [candidate.hash, template, slot];
         if (targetSlot !== slot) identity.push(targetSlot);
         return {...template, char: source, component, sourceSlot: slot, slot: targetSlot, sha256: hash(JSON.stringify(identity))};
@@ -184,6 +190,10 @@ export function createCandidates(ctx, {generate, canApprove}) {
   function previousComponentFor(target, previous) {
     if (!previous) return null;
     const {char, component, slot} = previous;
+    if (Array.isArray(slot)) {
+      // 嵌套模板：上次的路径原样再建一次（来源路径随记录走）。
+      try {return componentFor(target, char, previous.sourceSlot ?? null, slot);} catch {return null;}
+    }
     let sourceSlot = previous.sourceSlot;
     if (sourceSlot === undefined) {
       const operands = catalog.models[char]?.glyph.operandList;
@@ -194,28 +204,71 @@ export function createCandidates(ctx, {generate, canApprove}) {
     try {return componentFor(target, char, sourceSlot, slot);}
     catch {return null;}
   }
+  // 嵌套操作数的来源（D4）：部件自身已确认，或含它的已确认字里它在某个两操作数路径上；排除目标字自身。
+  function confirmedSources(component, target) {
+    const sources = [];
+    if (catalog.characters[component] && confirmedComponentSource(component)) sources.push({char: component, sourcePath: null});
+    for (const char of catalog.inverted[component] || []) {
+      if (char === target || read(files(char, 'reviews'))?.confirmed !== true || !confirmedComponentSource(char)) continue;
+      for (const {path} of operandPathsTo(catalog.models, char, component)) sources.push({char, sourcePath: path});
+    }
+    return sources;
+  }
+  // 嵌套模板的套用计划（OpenSpec nested-operand-templates D3／D4）：自顶向下，节点有已确认来源就整体套用、否则拆到下一级；
+  // 来源排除目标字自身，按操作数引导框宽高比之差升序，每个操作数至多试 OPERAND_SOURCES 个。
+  function nestedOperandPlan(target) {
+    const shapeOf = char => {
+      const atoms = skeleton(char, catalog.models);
+      const box = glyphBox(read(path.join(root, 'data', 'font-inputs', char.codePointAt(0).toString(16) + '.json'))?.path ?? null);
+      const ratio = path => path === null ? operandRatio(atoms, atoms.map((_, i) => i), box) : operandRatio(atoms, strokesAtPath(char, path), box);
+      return {atoms, ratio};
+    };
+    const shapes = new Map();
+    const shape = char => {
+      if (!shapes.has(char)) shapes.set(char, shapeOf(char));
+      return shapes.get(char);
+    };
+    return operandNodes(catalog.models, target, name => confirmedSources(name, target).length > 0).flatMap(node => {
+      const strokes = operandStrokes(shape(target).atoms, target, node);
+      if (!strokes.length) return [];
+      const ratio = shape(target).ratio(node.path);
+      const sources = confirmedSources(node.component, target)
+        .map(source => ({...source, delta: Math.abs((shape(source.char).ratio(source.sourcePath) ?? ratio) - ratio)}))
+        .sort((a, b) => a.delta - b.delta);
+      return [{...node, strokes, ratio, sources}];
+    });
+  }
+  // 每字至多 OPERAND_RESCUES 份嵌套模板：先到先得（计划已按大者优先、宽高比差排序）。
+  function nestedTemplates(target) {
+    const templates = [];
+    for (const node of nestedOperandPlan(target)) {
+      for (const {char, sourcePath} of node.sources.slice(0, OPERAND_SOURCES)) {
+        if (templates.length >= OPERAND_RESCUES) return templates;
+        try {templates.push(componentFor(target, char, sourcePath, node.path));} catch {}
+      }
+      if (templates.length >= OPERAND_RESCUES) break;
+    }
+    return templates;
+  }
   function automaticComponentsFor(target) {
     const glyph = catalog.models[target]?.glyph;
-    // ⿰ 目标只收 ⿰ 来源、同下标槽位（清单与从前逐项相同）；⿱ ⿸ ⿺ ⿿ 的目标按同名操作数收任何两操作数结构的来源，
-    // 来源槽位可以不同（腐 ⿸府肉 收 俯 ⿰亻府 的 府@1→@0），范围取不到时生成侧退到槽位对应模板。
+    // ⿰ 目标只收 ⿰ 来源、同下标槽位（清单与从前逐项相同）；⿱ ⿸ ⿺ ⿿ 的目标按嵌套操作数收来源（按路径，大者优先）。
     const leftRight = glyph?.operator === '⿰';
-    // 整字位置（slot 为空）从前就有，保留；两操作数结构再加按操作数的槽位位置。
+    // 整字位置（slot 为空）从前就有，保留；⿰ 再加按操作数的槽位位置。
     // TWO_OPERAND_TEMPLATES=off 关掉放宽（⿱ ⿸ ⿺ ⿿ 目标退回只找整字来源）。
     const widen = process.env.TWO_OPERAND_TEMPLATES !== 'off' && TWO_OPERAND.has(glyph?.operator);
-    const positions = leftRight
-      ? glyph.operandList.map((component, slot) => ({component, slot}))
-      : [{component: target, slot: null}, ...(widen ? glyph.operandList.map((component, slot) => ({component, slot})) : [])];
+    const positions = leftRight ? glyph.operandList.map((component, slot) => ({component, slot})) : [{component: target, slot: null}];
     const templates = [];
     for (const {component, slot} of positions) {
       const sources = slot === null ? [] : [{char: component, sourceSlot: null}];
       for (const char of catalog.inverted[component] || []) {
         if (char === target) continue;
         const model = catalog.models[char]?.glyph;
-        // 整字位置（slot 为空）与 ⿰ 目标只收 ⿰ 来源（与从前相同）；非 ⿰ 两操作数目标的槽位位置才收任何两操作数结构的来源。
-        if (slot === null || leftRight || !widen ? model?.operator !== '⿰' : !TWO_OPERAND.has(model?.operator)) continue;
+        // 整字位置（slot 为空）与 ⿰ 目标只收 ⿰ 来源（与从前相同）。
+        if (model?.operator !== '⿰') continue;
         for (const [sourceSlot, part] of model.operandList.entries()) {
           if (part !== component) continue;
-          if (slot === null || (leftRight ? sourceSlot === slot : true)) sources.push({char, sourceSlot});
+          if (slot === null || sourceSlot === slot) sources.push({char, sourceSlot});
         }
       }
       for (const {char, sourceSlot} of sources) {
@@ -244,6 +297,7 @@ export function createCandidates(ctx, {generate, canApprove}) {
     if(glyph?.type==='spliced_component')
       glyph.operandList.forEach((part,slot)=>addSplice(part,target,slot,false));
     for(const parent of splicedParents.get(target)||[])addSplice(parent.char,parent.char,parent.slot,true);
+    if (!leftRight && widen) templates.push(...nestedTemplates(target));
     return templates;
   }
   function applyReviewGate(c) {
@@ -344,5 +398,5 @@ export function createCandidates(ctx, {generate, canApprove}) {
     if (metrics.strokes.some(s => s.median_points_outside)) reasons.push('median_points_outside');
     return reasons;
   }
-  return {applyReviewGate,confirmedBi, componentFor, automaticComponentsFor, componentVersion, refreshComponentStatus, previousComponentFor, confirmedLeftRen, leftRenFor, referenceFor, entry, inputFor, accepted, saveAutomatic, stored, summary, checked};
+  return {applyReviewGate,confirmedBi, componentFor, automaticComponentsFor, nestedOperandPlan, componentVersion, refreshComponentStatus, previousComponentFor, confirmedLeftRen, leftRenFor, referenceFor, entry, inputFor, accepted, saveAutomatic, stored, summary, checked};
 }

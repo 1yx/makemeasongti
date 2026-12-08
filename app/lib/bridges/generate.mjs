@@ -38,6 +38,7 @@ import * as wallSeparator from './wall-separator-template.mjs';
 import * as finalCleanup from './final-cleanup.mjs';
 import {applyVerifiedBridgeTemplate} from './verified-bridge-template.mjs';
 import {applyComponentBridge,outerContour} from './left-ren-template.mjs';
+import {operandStrokes, resolveOperandPath} from './operand-scope.mjs';
 import {shoulderInstances,refineShoulders,shoulderChecks,recoverShoulderSeam} from './ren-shoulder-apply.mjs';
 import {componentScope,refineScope} from './component-scope.mjs';
 import {hasMisassignedCrossing,misplacedCrossing} from './crossing-ownership.mjs';
@@ -49,7 +50,7 @@ import {recoverFoldMedian} from './fold-median.mjs';
 import {acuteFoldMedian,foldApproachDefect,foldLegsTriggered} from './acute-fold-median.mjs';
 import {applyFallingHook} from './falling-hook-template.mjs';
 import {applyPixelPatches} from '../../../scripts/technical-validation/pixel-patches.mjs';
-import {nativeCutRepair} from './native-cut-repair.mjs';
+import {nativeCutRepair, shapeViolations, priorViolations} from './native-cut-repair.mjs';
 import {directionRepair,directionRepairEnabled} from './direction-repair.mjs';
 import {junctionOwnerRepair, junctionPairRepair, projectedCutRepair} from './junction-guards.mjs';
 const TWO_OPERAND = new Set(['⿰', '⿱', '⿸', '⿺', '⿿']);
@@ -134,7 +135,42 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  // 这些步骤会用新提取的中线重建结果；收尾这一遍只对到不了笔尖（撇折）或带折笔缺陷（横撇）的笔跑同一套规则，已到笔尖的不再动。
  const foldPass=result=>foldMedianPass(result,entry,draft);
  if(draft||gridSeed||!allowLocalRepair||biTemplate)return foldPass(out);
- const repaired=process.env.CONVENTION_REPAIR==='off'?out:conventionRepair(input,entry,models,draft,biTemplate,reference,componentTemplate,gridSeed,allowLocalRepair,neighbours,out);
+ // 嵌套守卫（OpenSpec nested-operand-templates D9）：套上嵌套模板或 ⿰ 范围重取的字，再跑一遍不带这些的默认路径（⿰ 槽位模板照旧、范围不重取），
+ // 逐笔违例分（名形旗标、同部件先验不符、对应不确定）严格下降才让出；持平或更差留在带模板的结果上。试跑与草稿路径不做。
+ const nestedGuard=result=>{
+  const adopted=(result?.component_templates??[]).filter(t=>Array.isArray(t.path)||t.scope);
+  if(!adopted.length||input.scope_rescue===false)return result;
+  const plainInput={...input,scope_rescue:false};
+  const plainNeighbours=o=>recoverNeighbourSlots(plainInput,entry,o,
+   cuts=>generateWithCrossings(plainInput,...args,cuts,allowLocalRepair),
+   ()=>plainInput.deep_recovery&&plainInput.semantic_recovery?o:generateWithCrossings({...plainInput,deep_recovery:true,semantic_recovery:true},...args,gridSeed,allowLocalRepair));
+  const kept=(Array.isArray(componentTemplate)?componentTemplate:[componentTemplate]).filter(t=>t&&!Array.isArray(t.slot));
+  const plain=plainNeighbours(generateWithCrossings(plainInput,entry,models,draft,biTemplate,reference,kept.length?kept:null,gridSeed,allowLocalRepair));
+  // 违例分：名形旗标＋同部件先验不符＋对应不确定；平分时比各笔中线到参考中线（makemeahanzi）的云距离之和。
+  const score=r=>{if(!r?.glyph?.medians?.length)return [Infinity,Infinity];let s=shapeViolations(entry.sequence,r.glyph);const p=priorViolations({char:input.char,glyph:r.glyph,sequence:entry.sequence,models,outline:input.path,guide:r.guide});if(p)s+=p;if(r.reasons?.includes('uncertain_stroke_correspondence'))s+=1;
+   const ref=reference?.medians.length===entry.count?r.glyph.medians.reduce((sum,m,i)=>m?.length>1&&reference.medians[i]?.length>1?sum+cloudCost(resample(m),resample(reference.medians[i])):sum,0):Infinity;return [s,ref];};
+  // 结构项：后加长桥替换掉原生短切刀的处数（draft-diff 的「替换原生短切刀」：共用端点、|原生| ≤ |后加|/2.5），交点守卫认它是缺陷，并入违例分；
+  // 操作数之外的笔与不带模板时的中线偏差（套模板只能动操作数自己的笔，其余笔被桥搜索带偏超过 40 记下来）。
+  const native=endpointsFor({...input,cap_precision:'native',cut_style:'straight'}).bridges;
+  const present=r=>new Set(r.bridges.map(bridgeKey));
+  const replaced=r=>{const have=present(r);return native.filter(n=>!have.has(bridgeKey(n))&&r.bridges.some(b=>distance(...b)>=distance(...n)*2.5&&b.some(p=>n.some(q=>distance(p,q)<1.5)))).length;};
+  const operandStrokesOf=t=>{let nodes=null;try{nodes=skeleton(input.char,models);}catch{return new Set();}
+   return new Set(Array.isArray(t.path)?operandStrokes(nodes,input.char,{path:t.path,...resolveOperandPath(models,input.char,t.path)})
+    :t.slot==null?nodes.map((_,i)=>i):nodes.flatMap((atom,i)=>atom.path.includes(`${input.char}[${t.slot}]`)?[i]:[]));};
+  const outside=new Set(adopted.flatMap(t=>[...operandStrokesOf(t)]));
+  const moved=(r,p)=>entry.sequence.some((_,i)=>!outside.has(i)&&r.glyph.medians[i]?.length>1&&p.glyph.medians[i]?.length>1&&(()=>{const x=resample(r.glyph.medians[i]),y=resample(p.glyph.medians[i]);return Math.max(...x.map(a=>Math.min(...y.map(b=>distance(a,b)))),...y.map(a=>Math.min(...x.map(b=>distance(a,b)))))>40;})())?1:0;
+  // 结构项并入违例分（每处记 1）：套模板不该以「后加长桥替换原生短切刀」为代价。操作数之外被带偏只记下来供查。
+  const full=(r,p)=>{const v=score(r);return [v[0]+replaced(r),v[1],moved(r,p),replaced(r)];};
+  const withTemplates=full(result,plain),without=full(plain,result);
+  // 违例分（含替换原生短切刀处数）不带的严格低才让出；平分再比参考云距离（低 3% 以上）。
+  // 只靠 ⿰ 补集套上的（范围没有引导线核对）再加一条：替换了原生短切刀就让出。
+  const plainWins=(t,p)=>(adopted.every(x=>x.scope&&!Array.isArray(x.path))&&p[3]<t[3])||p[0]<t[0]||(p[0]===t[0]&&p[1]<t[1]*0.97);
+  if(process.env.XG_DEBUG)console.error(`[nested] 套用 ${adopted.map(t=>`${t.char}→${t.component}@${Array.isArray(t.path)?t.path.join('.'):t.slot}${t.scope?'('+t.scope+')':''}`).join(' ')}：违例分 ${withTemplates[0]}（替换原生 ${withTemplates[3]}、操作数外带偏 ${withTemplates[2]}、参考云距离 ${withTemplates[1].toFixed(0)}），不带 ${without[0]}（${without[3]}、${without[2]}、${without[1].toFixed(0)}）`);
+  const {scope_rescue,...rest}=plain;
+  return plainWins(withTemplates,without)?{...rest,nested_fallback:{from:adopted.map(t=>t.sha256),score:[withTemplates,without]}}:result;
+ };
+ const guarded=nestedGuard(out);
+ const repaired=process.env.CONVENTION_REPAIR==='off'?guarded:conventionRepair(input,entry,models,draft,biTemplate,reference,componentTemplate,gridSeed,allowLocalRepair,neighbours,guarded);
  // 守卫②（OpenSpec keep-native-cuts-and-stroke-direction）：对应完成后，方向语义明确的笔名与有向中线主方向相反的笔翻转方向（中线倒序、区域方向取反），
  // 只在矛盾消失、相邻笔先验不变差、名形违例不增加时采用；DIRECTION_REPAIR=off 关闭。
  const directionGuard=result=>directionRepairEnabled()&&result?.glyph?.medians?.length?directionRepair({input,entry,out:result,models}):result;
@@ -298,7 +334,7 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
  const reasons=[];
  // 部件模板匹配失败的原因（OpenSpec complete-stroke-junction-cuts 5.1）：只记进候选 log，产物不变；匹配成功不记。
  const templateNotes=[],templateScopeFailures=new Set();
- const templateLabel=t=>`${t.char}→${t.component}@${t.slot}`;
+ const templateLabel=t=>`${t.char}→${t.component}@${Array.isArray(t.slot)?t.slot.join('.'):t.slot}`;
  const templateFailure=(t,notes)=>({cls:'info',message:`模板 ${templateLabel(t)} 匹配失败：`+(notes.length?notes.map(n=>`${n.stage}：${n.detail}`).join('；'):'未知阶段')});
  if(draft){if(draft.hash!==input.hash)throw Error('修桥草稿来源已变化');bridges=draft.bridges;}
  else if(template&&models[input.char]?.glyph.operandList?.at(-1)==='必'){
@@ -510,21 +546,31 @@ let shoulderSeam=null;
  const componentTemplateInput=componentTemplate;
  const appliedComponents=[];
  const usedSlots=new Set();
+ // 已套模板的端点保护点累加（D6）：后一份模板与笔数不符时的桥搜索都不得动它们。
+ let protectedAll=new Set();
  for(const selectedTemplate of (Array.isArray(componentTemplate)?componentTemplate:[componentTemplate])){
  if(selectedTemplate?.references)continue;
  componentTemplate=selectedTemplate;
  const componentSlot=componentTemplate?.slot===null?null:componentTemplate?.slot??0;
- const leftSlots=atoms?.flatMap((atom,slot)=>componentSlot===null||atom.path.includes(`${input.char}[${componentSlot}]`)?[slot]:[]);
- if(!draft&&componentTemplate&&!usedSlots.has(componentSlot)&&leftSlots?.length===componentTemplate.medians.length){
+ // 嵌套模板（OpenSpec nested-operand-templates）的槽位是下标路径：笔按骨架路径取；它的笔已被先套的更大操作数全部接住时不再套。
+ const nested=Array.isArray(componentSlot);
+ const leftSlots=nested
+  ? operandStrokes(atoms,input.char,{path:componentSlot,...resolveOperandPath(models,input.char,componentSlot)})
+  : atoms?.flatMap((atom,slot)=>componentSlot===null||atom.path.includes(`${input.char}[${componentSlot}]`)?[slot]:[]);
+ const slotKey=nested?componentSlot.join('.'):componentSlot;
+ const covered=nested&&appliedComponents.some(a=>leftSlots.length&&leftSlots.every(s=>a.slots.includes(s)));
+ // 操作数（这些笔与它们的引导线）：范围按引导线归属取、范围一致性校验都要它。
+ const operand={strokes:leftSlots,guide,rescue:input.scope_rescue!==false};
+ if(!draft&&componentTemplate&&!covered&&!usedSlots.has(slotKey)&&leftSlots?.length===componentTemplate.medians.length){
   const notes=[];
-  let reused=applyComponentBridge(input,bridges,componentTemplate,result,notes,models[input.char]?.glyph);
+  let reused=applyComponentBridge(input,bridges,componentTemplate,result,notes,models[input.char]?.glyph,operand);
   // Repair the remaining segmentation while protecting the transferred component.
   if(reused&&reused.result.raw.length!==entry.count){
    const ref=reference?.medians.length===entry.count?reference:null;
-   const repaired=recoverBridge(input,reused.bridges,ref,entry.count,reused.result.preserve_bridges,ref?null:guide,reused.protectedPoints);
+   const repaired=recoverBridge(input,reused.bridges,ref,entry.count,reused.result.preserve_bridges,ref?null:guide,new Set([...protectedAll,...reused.protectedPoints??[]]));
    if(repaired?.resolved){
     const fixed=extract(input,repaired.bridges);
-    const matched=applyComponentBridge(input,repaired.bridges,componentTemplate,fixed,notes,models[input.char]?.glyph);
+    const matched=applyComponentBridge(input,repaired.bridges,componentTemplate,fixed,notes,models[input.char]?.glyph,operand);
     if(matched)reused={...matched,unchanged:false};
    }
   }
@@ -532,7 +578,10 @@ let shoulderSeam=null;
   if(process.env.XG_DEBUG&&notes.length)console.error(`[template] ${templateLabel(componentTemplate)} 匹配失败：${notes.map(n=>n.stage+'：'+n.detail).join('；')}`);
   if(reused&&leftSlots.every(slot=>slot<reused.result.raw.length)){
    reusedRen=reused;
-   component_template={char:componentTemplate.char??'亿',component:componentTemplate.component??'亻',sourceSlot:componentTemplate.sourceSlot,slot:componentSlot,sha256:componentTemplate.sha256};
+   protectedAll=new Set([...protectedAll,...reused.protectedPoints??[]]);
+   component_template={char:componentTemplate.char??'亿',component:componentTemplate.component??'亻',sourceSlot:componentTemplate.sourceSlot,slot:componentSlot,sha256:componentTemplate.sha256,
+    ...(nested?{path:componentSlot}:{}),...(reused.rescope?{scope:reused.rescope}:{})};
+   if(process.env.XG_DEBUG&&(nested||reused.rescope))console.error(`[template] 采用 ${templateLabel(componentTemplate)}${reused.rescope?'（'+reused.rescope+'）':''} 范围区域 [${(reused.regions??[]).map(i=>i+1).join(',')}] 中线代价 ${(reused.cost??NaN).toFixed(1)}（比尺度 ${(reused.costRatio??NaN).toFixed(3)}）引导点在内 ${(reused.inside??NaN).toFixed(2)}`);
    if(!reused.unchanged){
     bridges=reused.bridges;
     result=reused.result;
@@ -542,7 +591,7 @@ let shoulderSeam=null;
   }
  }
  if(reusedRen){appliedComponents.push({template:componentTemplate,slots:leftSlots,medians:reusedRen.guide,foldedContour:reusedRen.foldedContour,
-   paths:reusedRen.order.map(i=>reusedRen.result.raw[i]),reversed:reusedRen.reversed});usedSlots.add(componentSlot);reusedRen=null;}
+   paths:reusedRen.order.map(i=>reusedRen.result.raw[i]),reversed:reusedRen.reversed,operand,...(reusedRen.rescope?{scope:reusedRen.rescope}:{})});usedSlots.add(slotKey);reusedRen=null;}
  }
  trace('部件模板');
  if(appliedComponents.length&&layout?.operator==='⿰'&&(result.raw.length!==entry.count||input.deep_recovery)){
@@ -588,11 +637,12 @@ let shoulderSeam=null;
   const takenRegions=new Set(appliedComponents.flatMap(a=>a.paths.map(path=>result.raw.indexOf(path))));
   for(const t of (Array.isArray(componentTemplateInput)?componentTemplateInput:[componentTemplateInput])){
    // 带来源槽位的模板（腐 ⿸府肉 收 俯→府@0）取不到槽位范围时退到这里，用它在该槽位的有向中线做对应（OpenSpec complete-stroke-junction-cuts 5.3）。
-   if(!t||t.references||t.slot==null||usedSlots.has(t.slot)||!Array.isArray(t.medians))continue;
+   if(!t||t.references||t.slot==null||usedSlots.has(Array.isArray(t.slot)?t.slot.join('.'):t.slot)||!Array.isArray(t.medians))continue;
    // 只给 ⿰ 以外的两操作数结构用（⿰ 字的产物不因这条退回而变），且默认关：实验里按包围盒贴附的来源中线跨结构太粗
    // （腐 6 笔偏、鹰 7→14、遮 ✓→3 笔偏），SLOT_GUIDE_FALLBACK=on 才开；关着时只保留「列出并尝试匹配、记录失败原因」。
-   const scopeUnavailable=process.env.SLOT_GUIDE_FALLBACK==='on'&&t.sourceSlot!=null&&layout?.operator!=='⿰'&&TWO_OPERAND.has(layout?.operator)&&templateScopeFailures.has(templateLabel(t));
-   if(t.sourceSlot!=null&&!scopeUnavailable)continue;
+   // 嵌套模板（槽位是路径）不走这条对应：它取不到范围时同样只在这条退回开着时才借中线。
+   const scopeUnavailable=process.env.SLOT_GUIDE_FALLBACK==='on'&&(t.sourceSlot!=null||Array.isArray(t.slot))&&layout?.operator!=='⿰'&&TWO_OPERAND.has(layout?.operator)&&templateScopeFailures.has(templateLabel(t));
+   if(Array.isArray(t.slot)?!scopeUnavailable:t.sourceSlot!=null&&!scopeUnavailable)continue;
    const slots=atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${t.slot}]`)?[i]:[]);
    if(!slots.length||slots.length!==t.medians.length||slots.some(i=>taken.has(i))||t.medians.some(m=>!m||m.length<2))continue;
    let box;
@@ -742,7 +792,7 @@ let shoulderSeam=null;
     let rebuilt=independent;
     for(const applied of appliedComponents){
      const restoreNotes=[];
-     const restored=applyComponentBridge(input,rebuilt.bridges,applied.template,rebuilt.result,restoreNotes,models[input.char]?.glyph);
+     const restored=applyComponentBridge(input,rebuilt.bridges,applied.template,rebuilt.result,restoreNotes,models[input.char]?.glyph,applied.operand);
      if(!restored&&restoreNotes.length)templateNotes.push(templateFailure(applied.template,restoreNotes));
      if(restored?.result.raw.length===entry.count&&restored.result.medians.every(Boolean)&&
         !restored.result.log.some(e=>e.cls==='error')&&inkDifference(input.path,restored.result.raw)<=64){
@@ -1409,9 +1459,11 @@ let shoulderSeam=null;
   ...(countSlots?{count_slots:countSlots}:{}),
  ...(shoulderSeam?{shoulder_seam:shoulderSeam}:{}),
  ...(outline_crossing?{outline_crossing:outline_crossing}:{}),
-  ...(component_template||slotTemplates.length?{component_template,component_templates:[...slotTemplates,...(derived?.template.parts?.map(({char,component,slot,sourceSlot,sha256,kind})=>({char,component,slot,sourceSlot,sha256,kind}))??(derived?[component_template]:[])),...appliedComponents.map(({template,foldedContour})=>({
+  ...(component_template||slotTemplates.length?{component_template,component_templates:[...slotTemplates,...(derived?.template.parts?.map(({char,component,slot,sourceSlot,sha256,kind})=>({char,component,slot,sourceSlot,sha256,kind}))??(derived?[component_template]:[])),...appliedComponents.map(({template,foldedContour,scope})=>({
    ...(foldedContour?{folded_contour:true}:{}),
-   char:template.char,component:template.component,sourceSlot:template.sourceSlot,slot:template.slot,sha256:template.sha256
+   char:template.char,component:template.component,sourceSlot:template.sourceSlot,slot:template.slot,sha256:template.sha256,
+    // 嵌套模板记路径（OpenSpec nested-operand-templates D8）；⿰ 的范围收不全改走补集／引导线时记 scope。
+    ...(Array.isArray(template.slot)?{path:template.slot}:{}),...(scope?{scope}:{})
   }))]}:{}),
   glyph};
 }
