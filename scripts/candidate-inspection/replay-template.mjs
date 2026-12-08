@@ -19,7 +19,10 @@ for (const char of chars) {
   const input = {...await candidates.inputFor(char), cut_style: 'straight'};
   const native = endpointsFor(input).bridges;
   let match = null, error = '';
-  try { match = applyComponentBridge(input, native, template, extract(input, native)); } catch (e) { error = e.message; }
+  const notes = [];
+  // 与生成侧同口径：传目标字的结构，非 ⿰ 目标的槽位模板不做桥迁移（complete-stroke-junction-cuts 5.4）；失败原因与候选 log 相同。
+  try { match = applyComponentBridge(input, native, template, extract(input, native), notes, catalog.models[char]?.glyph); } catch (e) { error = e.message; }
+  if (!match && notes.length) error = notes.map(n => n.stage + '：' + n.detail).join('；');
   const stored = read(`data/auto/${char.codePointAt(0).toString(16)}.json`);
   console.log(`== ${char}：独立重放 ${match ? `匹配（桥 ${match.bridges.length}）` : 'null ' + error}；落盘 method ${stored?.method} 桥 ${stored?.bridges.length} 模板 ${JSON.stringify(stored?.component_templates?.map(t => t.char + '→' + t.component + '@' + t.slot))}`);
   if (!match) continue;

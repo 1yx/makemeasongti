@@ -3,6 +3,8 @@ import {extract, endpointsFor, validateBridges} from '../bridge-core.mjs';
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {bounds, distance, fit, bridgeKey, cloudCost} from './shared.mjs';
 import {componentScope} from './component-scope.mjs';
+import {regionScope, gridGroups} from './region-scope.mjs';
+import {operandScopeByGuide, operandRegions, scopeIncomplete, GUIDE_MIN} from './operand-scope.mjs';
 import {terminalCutsKept, recoveryMode} from './crossing-bands.mjs';
 
 export function hasLeftRen(model) {
@@ -66,47 +68,6 @@ function regionIndices(local, whole) {
   return indices.every(i => i >= 0) && new Set(indices).size === indices.length ? indices : null;
 }
 
-function regionScope(source, selected, includeCrossings = false) {
-  if (!source.contours?.length) return null;
-  const sides = new Map();
-  const segmentKey = s => bridgeKey([s.start, s.end]) + '/' + (s.control ?? '');
-  for (const [index, path] of source.raw.entries()) {
-    for (const segment of tool.svg.convertSVGPathToPaths(path).flat()) {
-      const key = segmentKey(segment);
-      sides.set(key, (sides.get(key) ?? 0) | (selected.has(index) ? 1 : 2));
-    }
-  }
-
-  // Cut only the seams shared by the two components, leaving internal cuts for replay.
-  const seams = source.bridges.filter(b => sides.get(bridgeKey(b) + '/') === 3);
-  if (includeCrossings) {
-    // At a crossing each component owns two opposite sides of the cell.
-    // Replay all four cuts to recover both overlapping component outlines.
-    for (const indices of gridGroups(source.bridges)) {
-      const edges = indices.map(i=>source.bridges[i]);
-      const owned = side => edges.filter(b=>sides.get(bridgeKey(b) + '/') === side);
-      const opposite = pair => pair.length===2 && new Set(pair.flat().map(p=>p.join(','))).size===4;
-      if (opposite(owned(1)) && opposite(owned(2))) seams.push(...edges);
-    }
-  }
-  const split = seams.length ? tool.stroke_extractor.getStrokes(source.path, seams) : null;
-  if (split?.log.some(entry => entry.cls === 'error')) return null;
-  const contours = [];
-  for (const path of split?.strokes ?? source.contours) {
-    // A shared seam supplies no evidence for either side.
-    const membership = tool.svg.convertSVGPathToPaths(path).flat().reduce((mask, segment) => {
-      const side = sides.get(segmentKey(segment));
-      return side === 3 ? mask : mask | (side ?? 0);
-    }, 0);
-    if (membership !== 1 && membership !== 2) return null;
-    if (membership === 1) contours.push(path);
-  }
-  if (!contours.length) return null;
-  const input = {...source, contours, path: contours.map(p => p.replace(/\s+Z$/, '')).join(' ') + ' Z'};
-  const {endpoints} = endpointsFor(input);
-  return {input, endpoints, box: bounds(endpoints.map(e => e.point)), seams};
-}
-
 export function componentBridgeTemplate(source, slot = 0, slots, includeContours = false) {
   function replay(contour) {
     if (!contour) return null;
@@ -117,7 +78,8 @@ export function componentBridgeTemplate(source, slot = 0, slots, includeContours
     if (!indices || slots?.some(i => !indices.includes(source.order[i]))) return null;
     return {contour, bridges, indices};
   }
-  let verified = replay(transferContour(source, slot));
+  // 槽位是下标路径（嵌套操作数）时没有「最左／最右轮廓」的取法，直接走按区域取范围的兜底。
+  let verified = Array.isArray(slot) ? null : replay(transferContour(source, slot));
   if (!verified && slot !== null && slots?.length) verified = replay(regionScope(source, new Set(slots.map(i => source.order[i]))));
   if (!verified && slot !== null && slots?.length) verified = replay(regionScope(source, new Set(slots.map(i => source.order[i])), true));
   if (!verified) return null;
@@ -134,30 +96,6 @@ export function componentBridgeTemplate(source, slot = 0, slots, includeContours
 }
 
 export const leftRenTemplate = componentBridgeTemplate;
-
-function gridGroups(bridges) {
-  const neighbors = new Map();
-  for (const [index, bridge] of bridges.entries()) {
-    const [a, b] = bridge.map(point => point.join(','));
-    if (!neighbors.has(a)) neighbors.set(a, new Map());
-    if (!neighbors.has(b)) neighbors.set(b, new Map());
-    neighbors.get(a).set(b, index);
-    neighbors.get(b).set(a, index);
-  }
-  const groups = new Map();
-  for (const [a, adjacent] of neighbors) {
-    for (const [b, ab] of adjacent) for (const [c, bc] of neighbors.get(b)) {
-      if (c === a) continue;
-      for (const [d, cd] of neighbors.get(c)) {
-        const da = adjacent.get(d);
-        if (d === b || da === undefined) continue;
-        const indices = [ab, bc, cd, da].sort((i, j) => i - j);
-        groups.set(indices.join(','), indices);
-      }
-    }
-  }
-  return groups.values();
-}
 
 function mapGrid(bridges, points, scale, owners, pinned, acrossContours, tolerance = 0.06) {
   const corners = [...new Map(bridges.flat().map(point => [point.join(','), point])).values()];
@@ -319,7 +257,7 @@ function matchesFallingTurn(line,guide){
     reach[0]-line.at(-1)[0]>(turn[0]-guide.at(-1)[0])*.6&&reach[1]-line.at(-1)[1]>drop*.6;
 }
 
-function applyToScope(input, bridges, template, result, contour, allowDetached = false, corresponding = null, notes = null) {
+function applyToScope(input, bridges, template, result, contour, allowDetached = false, corresponding = null, notes = null, operand = null) {
   const fail = detail => {note(notes, 'apply', detail); return null;};
   try {
     if (!contour || !template) return fail('没有槽位范围或模板');
@@ -417,7 +355,7 @@ function applyToScope(input, bridges, template, result, contour, allowDetached =
       const verified = candidates.map(b=>({b,split:splitComponent(contour,[...mapped,b],template.medians.length)})).filter(v=>v.split);
       if(verified.length===1){mapped=[...mapped,verified[0].b];local=verified[0].split;}
     }
-    if (!local) return fail(`按模板切刀重切部件得不到 ${template.medians.length} 个区域${partial ? `（配对 ${partial.paired}/${partial.total}，替 ${partial.substituted.length}，缺 ${partial.dropped.length}，井字退逐刀 ${partial.grids.length}， mapped ${mapped.length} 条→${local ? '' : (splitComponent(contour, mapped)?.raw.length ?? (()=>{try{return extract({...contour.input, cut_style: 'straight'}, mapped).raw.length}catch{return '抛错'}})())} 区）` : ''}`);
+    if (!local) return fail(`按模板切刀重切部件得不到 ${template.medians.length} 个区域（切刀 ${mapped.length}/${template.bridges.length} 条映射上${(()=>{try{const r=extract({...contour.input,cut_style:'straight'},mapped);return `，得到 ${r.raw.length} 区`}catch{return '，提取抛错'}})()}）${partial ? `（配对 ${partial.paired}/${partial.total}，替 ${partial.substituted.length}，缺 ${partial.dropped.length}，井字退逐刀 ${partial.grids.length}， mapped ${mapped.length} 条→${local ? '' : (splitComponent(contour, mapped)?.raw.length ?? (()=>{try{return extract({...contour.input, cut_style: 'straight'}, mapped).raw.length}catch{return '抛错'}})())} 区）` : ''}`);
     if (partial && (partial.substituted.length || partial.dropped.length) && partial.paired / partial.total < PARTIAL_RATE)
       return fail(`切刀配对率 ${partial.paired}/${partial.total} 不足 ${PARTIAL_RATE}`);
     const seamKeys = new Set(contour.seams?.map(bridgeKey));
@@ -444,6 +382,16 @@ function applyToScope(input, bridges, template, result, contour, allowDetached =
     const final = unchanged ? result : next;
     const indices = regionIndices(local, final);
     if (!indices || indices.some(i => !final.medians[i])) return fail('部件区域在整字里找不到或没有中线');
+    // 范围一致性校验（OpenSpec nested-operand-templates D7）：范围按引导线归属取时，重切后含该操作数 ≥6 个引导点的区域必须就是重切出的操作数区域。
+    let inside = 0, total = 0;
+    if (contour.byGuide && operand) {
+      // 操作数的引导点至少八成落在重切出的区域里，落到外面的每个区域不足 GUIDE_MIN 个点（套错了对象时它的点整片落在外面）。
+      const own = operandRegions(final, operand.guide, operand.strokes);
+      total = [...own.values()].reduce((sum, n) => sum + n, 0); inside = indices.reduce((sum, i) => sum + (own.get(i) ?? 0), 0);
+      const spilled = [...own].filter(([i, n]) => !indices.includes(i) && n >= GUIDE_MIN);
+      if (spilled.length || inside < total * 0.8 || total === 0)
+        return fail(`范围一致性：操作数引导点落在区域 [${[...own].map(([i, n]) => `${i + 1}:${n}`).join(' ')}]，重切出的操作数区域是 [${indices.map(i => i + 1)}]，落在里面 ${inside}/${total}`);
+    }
     const guide = template.medians.map(median => fit(median, template.box, box));
     const costs = guide.map(median => indices.map(i => cloudCost(median, final.medians[i])));
     const assign = matrix => [...new tool.Hungarian(matrix.map(row => row.map(cost => -cost))).x_match];
@@ -473,7 +421,7 @@ function applyToScope(input, bridges, template, result, contour, allowDetached =
     const nextBridges = unchanged ? bridges : combined;
     if (recoveryMode.on && !terminalCutsKept(input, nextBridges)) return fail('替换后没有保住全部端切');
     // guide：模板各笔按本字部件包围盒贴附后的有向中线（部件模板同时携带切分桥与中线，调用方据此替换描迹中线）。
-    return {bridges: nextBridges, result: final, unchanged, order, reversed, guide, protectedPoints: new Set(uniquePoints.map(p => p.join(','))),
+    return {bridges: nextBridges, result: final, unchanged, order, reversed, guide, cost: best / match.length, costRatio: best / match.length / scale, ...(contour.byGuide ? {regions: contour.regions, inside: inside / Math.max(total, 1)} : {}), protectedPoints: new Set(uniquePoints.map(p => p.join(','))),
       ...(partial && (partial.substituted.length || partial.dropped.length || partial.grids.length) ? {partial} : {})};
   } catch (error) { return fail(`异常：${error?.message ?? error}`); }
 }
@@ -484,16 +432,84 @@ const note = (notes, stage, detail) => { if (notes) notes.push({stage, detail});
 // 部分采用的最少配对率。
 export const PARTIAL_RATE = 0.75;
 
-export function applyComponentBridge(input, bridges, template, result, notes = null) {
+export function applyComponentBridge(input, bridges, template, result, notes = null, layout = null, operand = null) {
   // The upstream extractor can reject an invalid subpath while probing a
   // possible boundary. A failed transfer leaves the caller's cuts intact.
-  try {return matchComponent(input, bridges, template, result, notes);}
+  try {return matchComponent(input, bridges, template, result, notes, layout, operand);}
   catch (error) {note(notes, 'exception', error?.message ?? String(error)); return null;}
 }
 
-function matchComponent(input, bridges, template, result, notes = null) {
+// 在按引导线归属取的范围上套模板：整字来源先按轮廓角点对应，否则按操作数包围盒配准映射切刀；带折笔的再试折角切刀与恢复切刀。
+function applyGuided(input, bridges, template, result, scope, notes, operand) {
+  const cuts = template.sourceSlot === null ? correspondingCuts(template, scope, notes) : null;
+  const match = cuts && applyToScope(input, bridges, template, result, scope, false, cuts, notes, operand);
+  if (match) return match;
+  let direct = applyToScope(input, bridges, template, result, scope, false, null, notes, operand);
+  // 按引导线取的范围来自未切开的整字轮廓：目标里两笔相连而来源里分开时，允许补一条 ≤8 的原生窄颈切刀凑够区域数。
+  if (!direct && scope.byGuide) {
+    const extra = [];
+    const retried = applyToScope(input, bridges, template, result, scope, true, null, extra, operand);
+    if (retried) return retried;
+    if (process.env.XG_DEBUG) console.error(`[operand-scope] 允许补窄颈切刀重试：${extra.map(n => n.stage + '：' + n.detail).join('；')}`);
+  }
+  if (direct || !template.fallingTurns?.length) return direct;
+  const folded = foldedContourCuts(template, scope);
+  const verified = folded && applyToScope(input, bridges, template, result, scope, true, folded, notes, operand);
+  if (verified) return {...verified, foldedContour: true};
+  const recovered = recoveredCuts(template, scope, bridges);
+  return recovered && applyToScope(input, bridges, template, result, scope, true, recovered, notes, operand);
+}
+
+function matchComponent(input, bridges, template, result, notes = null, layout = null, operand = null) {
   if (!template) return null;
   const slot = template.slot === undefined ? 0 : template.slot;
+  // 嵌套模板（槽位是下标路径，OpenSpec nested-operand-templates）：范围只有「引导线归属」一种取法（D1），取不到不迁移。
+  if (Array.isArray(slot)) {
+    if (!operand?.strokes?.length) {note(notes, 'scope', `路径 ${slot.join('.')} 没有操作数的笔`); return null;}
+    const scope = operandScopeByGuide({input, bridges, result, guide: operand.guide, strokes: operand.strokes}, notes);
+    return scope ? applyGuided(input, bridges, template, result, scope, notes, operand) : null;
+  }
+  // 槽位范围只有左右结构的取法（最左／最右轮廓、按横坐标排区域）；⿰ 以外的目标上它们会静默取错对象
+  // （森 ⿱ 的槽位 0 取到左下角的木），所以对非 ⿰ 目标不做桥迁移，只记原因（OpenSpec complete-stroke-junction-cuts 5.4）。
+  // 整字模板（slot 为空）用整字范围，不受此限。
+  if (slot !== null && layout?.operator && layout.operator !== '⿰' && process.env.TEMPLATE_LR_GATE !== 'off') {
+    note(notes, 'scope', `⿰ 以外的目标（${layout.operator}）没有槽位 ${slot} 的范围取法，不迁移`);
+    return null;
+  }
+  const match = matchOrdinary(input, bridges, template, result, notes, slot, operand);
+  if (match) return match;
+  // ⿰ 的原取法收不全时（OpenSpec nested-operand-templates D2：部件笔画伸得远，最右轮廓的框收不全，膨 的 彭），
+  // 先试另一槽位的补集，再按引导线归属重取（D1）；原取法完整时一字不变。
+  if (slot === null || !input.contours?.length || !operand?.strokes?.length || operand.rescue === false) return null;
+  const ordinary = transferContour(input, slot);
+  if (!ordinary || !scopeIncomplete(template, ordinary)) return null;
+  const attempts = [];
+  for (const [kind, scope] of [['complement', complementScope(input, slot)], ['guide', null]]) {
+    const rescopeNotes = [];
+    const found = scope ?? operandScopeByGuide({input, bridges, result, guide: operand.guide, strokes: operand.strokes}, rescopeNotes);
+    const matched = found && applyGuided(input, bridges, template, result, found, rescopeNotes, operand);
+    if (matched) return {...matched, rescope: kind};
+    attempts.push(`${kind}：${rescopeNotes.map(n => n.stage + '：' + n.detail).join('；') || '取到范围但没通过'}`);
+  }
+  if (process.env.XG_DEBUG) console.error(`[template] 槽位 ${slot} 原取法范围不完整（凹角 ${ordinary.endpoints.filter(e => e.corner).length}、原生桥 ${endpointsFor(ordinary.input).bridges.length}），重取：${attempts.join('｜')}`);
+  return null;
+}
+
+// ⿰ 另一槽位的补集：最右（或最左）的轮廓不是该部件的外轮廓时（部件自身是 ⿰／⿱），原取法会收不全；
+// 另一槽位的取法完整时，不属于它的轮廓就都是这一槽位的。
+function complementScope(input, slot) {
+  const other = transferContour(input, 1 - slot);
+  if (!other) return null;
+  const others = new Set(other.input.contours);
+  const contours = input.contours.filter(path => !others.has(path));
+  if (!contours.length) return null;
+  const scoped = {...input, contours, path: contours.map(path => path.replace(/\s+Z$/, '')).join(' ') + ' Z'};
+  const {endpoints} = endpointsFor(scoped);
+  return {input: scoped, endpoints, box: bounds(endpoints.map(e => e.point)), complement: true};
+}
+
+// ⿰ 原取法（最左／最右轮廓、按横坐标排区域、衬尖窄颈）下的匹配，与从前相同。
+function matchOrdinary(input, bridges, template, result, notes, slot, operand) {
   const ordinary = transferContour(input, slot, notes);
   if(ordinary && (slot===null||template.sourceSlot===null)){
     const cuts=correspondingCuts(template,ordinary,notes);

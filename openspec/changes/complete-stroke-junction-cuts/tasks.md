@@ -23,8 +23,9 @@
 ## 5. 模板路径（并行，不阻塞四字）
 
 - [x] 5.1 `applyComponentBridge` 返回 null 时把失败阶段与原因写进候选 `log`（槽位轮廓取不到范围、配对不上的条数与位置、重切校验、异常信息），`XG_DEBUG` 同步打印，产物不变。验证：膜 的 `log` 里有「馍→莫@1 匹配失败」与阶段；`pnpm test` 全绿。
-- [ ] 5.2 切刀逐桥配对：配上的采用、配不上的保留原生切刀，整体过笔数／提取／约定守卫／栅格门禁后采用并记下两类桥，采用率不足整体退回并记录；`TEMPLATE_PARTIAL=off`。验证：`replay-template.mjs 膜 --template 馍:1:1`、`膨 --template 彭:null:1` 非 null 且约定干净；`component_bridge_transfer` 字数、`pnpm run test:templates`、`check-transfer-targets.mjs --production` 不退。
-- [x] 5.3 `automaticComponentsFor` 的目标与来源结构放宽到两操作数（⿱ ⿸ ⿺ ⿿），取不到范围时退到槽位对应模板并记录。验证：腐 列出 俯→府@0；抽 20 个 ⿰ 字的模板清单与从前逐项相同。
+- [ ] 5.2 切刀逐桥配对：配上的采用、配不上的保留原生切刀，整体过笔数／提取／栅格门禁后采用并记下两类桥，采用率不足整体退回并记录。**机制已写（`TEMPLATE_PARTIAL=on` 打开，井字格整体配不上时退到逐刀，配对率 <0.75 整体不采用），默认关；验证目标未达到**——膨 的 彭 按包围盒缩放后切刀离目标端点 26–150 单位、槽位里又没有原生切刀可保留，`replay-template.mjs 膨 --template 彭:null:1` 仍为 null。不在本变更完成，要换配准方式另提案（results 5.2）。
+- [x] 5.3 `automaticComponentsFor` 的目标与来源结构放宽到两操作数（⿱ ⿸ ⿺ ⿿），按操作数列出同名已确认来源并尝试匹配、记失败原因；退到槽位对应引导线默认关（`SLOT_GUIDE_FALLBACK=on` 才开，实验里对 ⿱⿸⿺ 字不可靠）；`TWO_OPERAND_TEMPLATES=off` 关整个放宽。验证：腐 列出 俯→府@0；抽 20 个 ⿰ 字的模板清单与从前逐项相同。
+- [x] 5.4 门槛：非 ⿰ 目标不再走左右结构的范围取法（`transferContour` 取最左／最右轮廓、`matchSideRegions` 按横坐标排区域），只列出、尝试、记 `scope` 原因，不迁移——⿰ 的取法套到 ⿱ 上会静默取错对象（森 的 朽→木@0 套到左下角的木，3→11）。验证：森 不再采用 朽→木@0（全部草稿字关／开 森 不再变差）；抽 20 个 ⿰ 字与拷 咖 伪 往 低 抛 逐字节不变；`pnpm test` 全绿。归档前完成；真正的范围取法由 nested-operand-templates 提供。
 
 ## 6. 回归与文档
 
@@ -91,12 +92,17 @@ D2／D3 阈值据此定：亻肩按 1.2 的一致率开；端点对与长桥只�
 - 放宽有开关：`TWO_OPERAND_TEMPLATES=off` 时 ⿱ ⿸ ⿺ ⿿ 目标退回只找整字来源（整字位置本就只收 ⿰ 来源，前后相同）。放宽会改变非 ⿰ 两操作数字的产物（它们从前只有整字来源）——现在只剩桥迁移这一条路：450 个草稿字里 袋（⿱）还（⿺）去 参（⿸）因此修好，**森（⿱）相对人工变差**（朽→木@0 的桥迁移被采用，3→11 笔错：顶上的 小木 太小，迁移校验的相对阈值拦不住），见 6.1。
 - 验证：腐 列出 俯→府@0（俯 已确认），匹配尝试后 log 有 scope 失败记录（不退回引导线），产物仍达到完成标准；20 个 ⿰ 字的清单前后逐项相同；喜（⿱）保留整字来源 嚭→喜 并多出按槽位的来源；去（非复合）的 却→去 整字模板不变（crossing-bands、component-roundtrip 用例）。
 
+### 5.4 门槛（`left-ren-template.mjs` 的 `matchComponent` 入口）
+
+- 槽位模板（slot 非 0 即 1）遇非 ⿰ 目标（`layout.operator !== '⿰'`）即记 `scope`：「⿰ 以外的目标（⿱）没有槽位 0 的范围取法，不迁移」并返回空；整字模板（slot 为空）用整字范围，不受影响；`TEMPLATE_LR_GATE=off` 解除，只为回退。`applyComponentBridge` 多收一个 `layout` 参数，`generate.mjs` 三处调用传 `models[input.char].glyph`，`replay-template.mjs` 同口径并打印原因。
+- 验证：`XG_DEBUG=1 draft-diff.mjs 森` 里 20 个 木@0／林@1 模板全部记 scope 不迁移；**门槛开／关对 109 个受影响的草稿字（⿱⿸⿺⿿ 且清单里有带来源槽位的模板）A/B：107 字逐笔相同，森 11→3（回到修前），还 0→1**——还 的「修好」本是 ⿰ 取法在 ⿺ 目标上套错对象碰巧对上人工产物，按「有范围取法才迁移」的决定让出，等 nested-operand-templates 用引导线范围取法把它修回来；去 参 袋 在开／关两臂相同（它们的改善来自守卫或 main 合并进来的折笔改动，不是模板）。⿰ 字门槛不触发；拷 咖 伪 往 低 抛 不变。
+
 ### 6.1 全套回归
 
-- `pnpm test`：代码定型后一跑 244 用例 243 过（`data/tmp/csjc-pnpm-test-5.log`）。唯一失败是环境性的、与本提案无关：`stroke-prior.test.mjs`「装载」断言 `DEFAULT_ROOT.endsWith('/makemeasongti/')`（worktree 路径下必失败，主仓库检出上通过）。关掉退回引导线后的最后一跑（`csjc-pnpm-test-6.log`）另有两个失败，都是 worktree 的数据与主仓库正在变动的数据不一致造成的：worktree 的 `data/auto` 是指向主仓库的 symlink，主仓库当天用新算法把全部 8,131 个候选重建了一遍并继续人工复核，而 worktree 里已提交的 `data/reviews`／`reviewed` 还是旧的——`crossing-bands`「去 的模板来源 却」要求 却 的候选与验收记录哈希一致（主仓库里已更新到新候选，这里没有），`rejudge`「辉 候选与产物一致」同理。dev 快进到 main、数据一致后这两条应恢复通过。高负载时还有一个计时断言（「单字核对 1.5 秒内」）会超时，单跑通过。新增 `app/test/junction-guards.test.mjs` 7 用例全过；`crossing-bands`（去 的 却 模板）、`component-roundtrip`（嚭→喜 整字模板）在修正 5.3 的条件后恢复通过。
+- `pnpm test`：代码定型后一跑 244 用例 243 过（`data/tmp/csjc-pnpm-test-5.log`）；5.4 门槛落地、合并 main 之后 246 用例 245 过（`data/tmp/gate-pnpm-test.log`）。唯一失败是环境性的、与本提案无关：`stroke-prior.test.mjs`「装载」断言 `DEFAULT_ROOT.endsWith('/makemeasongti/')`（worktree 路径下必失败，主仓库检出上通过）。关掉退回引导线后的最后一跑（`csjc-pnpm-test-6.log`）另有两个失败，都是 worktree 的数据与主仓库正在变动的数据不一致造成的：worktree 的 `data/auto` 是指向主仓库的 symlink，主仓库当天用新算法把全部 8,131 个候选重建了一遍并继续人工复核，而 worktree 里已提交的 `data/reviews`／`reviewed` 还是旧的——`crossing-bands`「去 的模板来源 却」要求 却 的候选与验收记录哈希一致（主仓库里已更新到新候选，这里没有），`rejudge`「辉 候选与产物一致」同理。dev 快进到 main、数据一致后这两条应恢复通过。高负载时还有一个计时断言（「单字核对 1.5 秒内」）会超时，单跑通过。新增 `app/test/junction-guards.test.mjs` 7 用例全过；`crossing-bands`（去 的 却 模板）、`component-roundtrip`（嚭→喜 整字模板）在修正 5.3 的条件后恢复通过。
 - `node scripts/production/check-review-gates.mjs`：已确认组误拦 []、待修组漏检 []，朔 衄 人工桥重放一致（`data/tmp/csjc-check-review-gates.log`）。
 - `node scripts/production/check-generated.mjs` 抽 117 个默认路径已验收字：不一致 34 字，与本提案之前同一抽样的 35 字相比只少（嘏 由不一致变一致），没有新增；这 34 字是既有漂移（桥搜索重跑不一致）。
-- 全部草稿字关／开对照（450 字，默认路径深度＋语义、带服务端同款模板；`data/tmp/csjc-all-before.json` 对 `csjc-all-after.json`，退回引导线还开着时）：不变 435，修好 8，弄坏 0；改了但仍未达标的 7 字里 **森(3→11) 鳌(4→8) 错笔增多**。随后按用户决定关掉 ⿱⿸⿺ 的退回引导线，对 83 个受影响的草稿字重量（`csjc-fallback83-off.json`）：鳌 回到修前（4）、去 参 新修好（桥迁移）、名 回到修前（5），袋 还 仍修好（靠桥迁移，不是退回），森 仍 3→11。合计：**修好 10（挪 煽 胰 腋 腐 腺 袋 还 去 参），弄坏 0，相对人工错笔增多 1（森：朽→木@0 桥迁移）**；要退回可 `TWO_OPERAND_TEMPLATES=off`。
+- 全部草稿字关／开对照（450 字，默认路径深度＋语义、带服务端同款模板；`data/tmp/csjc-all-before.json` 对 `csjc-all-after.json`，退回引导线还开着时；注意基线取自合并 main 之前的旧算法，后续对照里 ⿰ 字的变化——按 爱 邓 雄 馍 变差、却 柑 毵 烟 煽 琉 繇 线 臻 谿 飨 饿 馆 馈 变好——来自 main 合并进来的折笔中线改动与人工产物更新，与本变更无关，门槛本身的 A/B 见 5.4）：不变 435，修好 8，弄坏 0；改了但仍未达标的 7 字里 **森(3→11) 鳌(4→8) 错笔增多**。随后按用户决定关掉 ⿱⿸⿺ 的退回引导线，对 83 个受影响的草稿字重量（`csjc-fallback83-off.json`）：鳌 回到修前（4）、去 参 新修好（桥迁移）、名 回到修前（5），袋 还 仍修好（靠桥迁移，不是退回），森 仍 3→11。合计：**修好 10（挪 煽 胰 腋 腐 腺 袋 还 去 参），弄坏 0，相对人工错笔增多 1（森：朽→木@0 桥迁移）**；要退回可 `TWO_OPERAND_TEMPLATES=off`。
 - 167 字回放名单按开关独立对照（`replay-native-cuts.mjs --switches X`，其余开关全开）：三个开关各自 **不变 175、弄坏 0、采用 1**（①′ 腐；②′ 展 修好；③′ 腺 评分持平），𬷕 深度路径抛上游 `Malformed cost_matrix`（与本提案无关，守卫①的试切抛错按不采用处理）。关掉退回引导线后对名单里 97 个受影响的字重量：结论不变（①′ 只采用 腐、②′ 只采用 展，弄坏 0）。
 - 开销：每个带 ⿺／⿱ 结构、有已确认来源的字多出几十次模板匹配尝试（遥 的 66 个 辶 来源），全部草稿字回放从 22 分钟涨到约 30 分钟。
 

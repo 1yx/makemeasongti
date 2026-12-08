@@ -14,16 +14,16 @@
 
 - 对照与量测：用 `draft-diff.mjs`（keep-native-cuts 交付）对全部草稿字量三种特征——原生三角的取法（按位置分：竖挂在撇上／撇×竖起笔／其它）、未被采用的原生端点对（两笔并成一块而它们能分开）、跨交点长桥与两条原生斜刀共端点；在已验收字上量误报底数。
 - 三角择一按位置定约定：「竖挂在撇上」单列，先量已验收单人旁字里肩块归竖的一致率，≥95% 才开生成侧改取（竖拿肩块），记 `junction_owner_repair`；其余位置沿用 keep-native-cuts 的结论（89%，待人工定约定），不动。
-- L 角补原生端点对：结果里两笔并成一块、而该处有一对未被采用的原生凹角端点（相距 ≤60、连线沿一笔的边缘、能把两笔分开）时补这一刀重切；同一笔折角处拆开它的原生切刀在补刀后删掉（竖折折钩、横撇的折角）。
-- 跨交点长桥的判据补「与两条原生斜刀共端点、长度 ≥ 两倍较长的原生切刀」；换回原生斜刀后竖类笔的顶仍带着别笔时，从斜刀公共端点向被落笔的边投影构造切点、连成竖刀切开重切（页面「向上投影」的生成侧版本）。
-- 模板路径（并行）：`applyComponentBridge` 返回 null 时把失败阶段与原因写进候选 `log`；切刀逐桥配对、配上的采用；槽位与来源结构放宽到两操作数。
+- L 角补原生端点对：结果里直笔名的笔却有明显转折（并进了邻笔的一段）、而该处有一对未被采用的原生凹角端点（相距 ≤60、连线在并块里、补后这块分成两块）时补这一刀重切；同一笔折笔在折角处拆开它的原生切刀（两端都落在折笔与并块的边上）在补刀后删掉。
+- 跨交点长桥的判据补「与两条原生斜刀共端点、长度 ≥ 两倍**较短**的原生切刀」（原拟「较长」，腺 80 对 70 不成立）；去掉长桥单独重切会变坏，竖类笔的顶仍带着别笔时，从斜刀公共端点向正上方最近的边桥投影构造切点、经页面「向上投影」的同一机制注册交点、连成竖刀切开重切。
+- 模板路径（并行）：`applyComponentBridge` 返回 null 时把失败阶段与原因写进候选 `log`（已做）；切刀逐桥配对的机制已写但默认关（验证目标 膨 未达到）；槽位与来源结构放宽到两操作数（`TWO_OPERAND_TEMPLATES=off` 关闭）——只列出来源并尝试匹配、记原因，退到来源中线的引导线默认关（实验里对 ⿱⿸⿺ 字不可靠）；**⿰ 以外的桥迁移要等范围取法**：现有取法只认左右，套到 ⿱ 上会静默套错对象（森），归档前落门槛，嵌套模板另立 `nested-operand-templates`。
 - 回归：四字默认路径复现人工产物（`draft-diff` 逐笔中线距离 ≤10、方向同、笔序同）；腾 膜 膨、还 遂（keep-native-cuts 未解决的两处）与全部草稿字关／开对照；已验收字 `check-generated` 不变。
 
 ## Capabilities
 
 ### New Capabilities
 
-- `component-template-transfer`: 部件模板的可用与采用——匹配失败必留原因、切刀按桥配对可部分采用、槽位与来源覆盖两操作数结构，使有同位置已确认来源的字走模板路径而不是静默退回默认路径。
+- `component-template-transfer`: 部件模板的可用与采用——匹配失败必留原因；⿰ 以外的两操作数结构也列同位置已确认来源并尝试匹配，但 ⿰ 以外的桥迁移只在取到该操作数的范围时进行（左右结构的取法不再作用在它们上）；切刀逐桥配对可部分采用为可选开关。使修字者能查清每个字为什么没用上模板，也使 ⿱⿸⿺ 字不被套错对象。
 
 ### Modified Capabilities
 
@@ -32,6 +32,6 @@
 
 ## Impact
 
-- 代码：`app/lib/bridges/generate.mjs`（三角择一守卫①′按位置、L 角补对、长桥判据与投影切点；分别记 `junction_owner_repair`／`junction_pair_repair`／`projected_cut_repair`，开关各自独立，都进算法哈希）、`native-cut-repair.mjs`（判据）、`junction-faces.mjs`（原生三角与端点对）；`scripts/convention-validation/survey-junction-blocks.mjs`（按位置分类、单人旁肩单列）；模板：`left-ren-template.mjs`、`candidates.mjs`。测试夹具 腋 腐 胰 腺，对照 还 遂（同守卫、约定未定前不变）与已验收的单人旁字（借 什 化 俯），「不能弄坏」的交叉正例 拷 咖 伪 往 低 抛。
-- 数据：算法哈希变化使未验收候选过期；已验收 3,978 字不受影响；与其它待做的算法改动合批后再重建二三级。四字带人工草稿，默认路径修好后用 `draft-diff` 复核，不动草稿。
-- 文档：fix-glyph-candidate 技能的现象速查加「原生三角取了下斜刀」「L 角原生端点对没配上」「长桥与两条斜刀共端点」三类与实例；keep-native-cuts 的 results 补 亻肩 这个人工样板。
+- 代码：新模块 `app/lib/bridges/junction-cuts.mjs`（原生三角、位置分类、端点对、长桥的几何）与 `junction-guards.mjs`（三道守卫），`generate.mjs` 接线（分别记 `junction_owner_repair`／`junction_pair_repair`／`projected_cut_repair`，开关 `JUNCTION_OWNER_REPAIR`／`JUNCTION_PAIR_REPAIR`／`PROJECTED_CUT_REPAIR` 各自独立，都进算法哈希）；`scripts/convention-validation/survey-junction-blocks.mjs`（按位置分类、单人旁肩单列）；模板：`left-ren-template.mjs`（失败原因、逐刀配对开关）、`candidates.mjs`（两操作数来源、`TWO_OPERAND_TEMPLATES`）、`generate.mjs`（退回引导线 `SLOT_GUIDE_FALLBACK`，默认关）。测试夹具 腋 腐 胰 腺，对照 还 遂（约定未定前不变）与已验收的单人旁字（借 什 化 俯），「不能弄坏」的交叉正例 拷 咖 伪 往 低 抛。
+- 数据：算法哈希变化使未验收候选过期；已验收 3,978 字不受影响；与其它待做的算法改动合批后再重建二三级。四字带人工草稿，默认路径修好后用 `draft-diff` 复核，不动草稿。两操作数来源放宽会让 ⿱⿸⿺ 字的产物变化（袋 还 去 参 修好；森 因 ⿰ 取法套错对象变差，门槛落地前可用 `TWO_OPERAND_TEMPLATES=off` 退回）。
+- 文档：fix-glyph-candidate 技能的现象速查加「原生三角取了下斜刀」「L 角原生端点对没配上」「长桥与两条斜刀共端点」三类与实例；keep-native-cuts 的 results 补 亻肩 这个人工样板。实施中按量测改掉的几处（参考覆盖、两倍较短、并块判据、退回关掉）记在 results 里。
