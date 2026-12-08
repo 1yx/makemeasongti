@@ -5,7 +5,9 @@
 // 例：node scripts/candidate-inspection/replay-template.mjs 栈 贱 --template 线:1:1
 import {applyComponentBridge} from '../../app/lib/bridges/left-ren-template.mjs';
 import {extract, endpointsFor} from '../../app/lib/bridge-core.mjs';
-import {resample, cloudCost} from '../../app/lib/bridges/shared.mjs';
+import {resample, cloudCost, bounds, fit} from '../../app/lib/bridges/shared.mjs';
+import {operandStrokes, resolveOperandPath} from '../../app/lib/bridges/operand-scope.mjs';
+import {tool} from '../upstream-vector-validation/tool.mjs';
 import {catalog, candidates, read, parseArgs} from './lib.mjs';
 import {skeleton} from '../../app/lib/production-core.mjs';
 
@@ -18,19 +20,25 @@ for (const char of chars) {
   const entry = candidates.entry(char);
   const input = {...await candidates.inputFor(char), cut_style: 'straight'};
   const native = endpointsFor(input).bridges;
+  // 与生成侧同口径：传目标字的结构（非 ⿰ 目标的槽位模板不做桥迁移，complete-stroke-junction-cuts 5.4）与操作数的笔及引导线
+  // （范围收不全时的补集／引导线重取与一致性校验要它，nested-operand-templates）；失败原因与候选 log 相同。
+  const atoms = skeleton(char, catalog.models);
+  const slots = template.slot === null ? atoms.map((_, i) => i)
+    : Array.isArray(template.slot) ? operandStrokes(atoms, char, {path: template.slot, ...resolveOperandPath(catalog.models, char, template.slot)})
+    : atoms.flatMap((atom, i) => atom.path.includes(`${char}[${template.slot}]`) ? [i] : []);
+  const target = bounds(tool.svg.convertSVGPathToPaths(input.path).flat().flatMap(seg => [seg.start, seg.end]));
+  const guide = atoms.map(a => fit(a.points, bounds(atoms.flatMap(x => x.points)), [target[0], target[3], target[2], target[1]]));
   let match = null, error = '';
   const notes = [];
-  // 与生成侧同口径：传目标字的结构，非 ⿰ 目标的槽位模板不做桥迁移（complete-stroke-junction-cuts 5.4）；失败原因与候选 log 相同。
-  try { match = applyComponentBridge(input, native, template, extract(input, native), notes, catalog.models[char]?.glyph); } catch (e) { error = e.message; }
+  try { match = applyComponentBridge(input, native, template, extract(input, native), notes, catalog.models[char]?.glyph, {strokes: slots, guide, rescue: true}); } catch (e) { error = e.message; }
   if (!match && notes.length) error = notes.map(n => n.stage + '：' + n.detail).join('；');
   const stored = read(`data/auto/${char.codePointAt(0).toString(16)}.json`);
-  console.log(`== ${char}：独立重放 ${match ? `匹配（桥 ${match.bridges.length}）` : 'null ' + error}；落盘 method ${stored?.method} 桥 ${stored?.bridges.length} 模板 ${JSON.stringify(stored?.component_templates?.map(t => t.char + '→' + t.component + '@' + t.slot))}`);
+  console.log(`== ${char}：独立重放 ${match ? `匹配（桥 ${match.bridges.length}${match.rescope ? '，范围 ' + match.rescope : ''}）` : 'null ' + error}；落盘 method ${stored?.method} 桥 ${stored?.bridges.length} 模板 ${JSON.stringify(stored?.component_templates?.map(t => t.char + '→' + t.component + '@' + t.slot))}`);
   if (!match) continue;
   const key = b => b.map(p => p.join(',')).sort().join('|');
   const local = bridges => bridges.filter(b => b.every(p => match.protectedPoints.has(p.join(',')))).map(key).sort();
   console.log(`   受保护桥集合与落盘一致：${JSON.stringify(local(match.bridges)) === JSON.stringify(local(stored.bridges))}（${local(match.bridges).length} 条）`);
   const [from, to] = options.strokes ? options.strokes.split('-').map(Number) : [];
-  const slots = skeleton(char, catalog.models).flatMap((atom, i) => template.slot === null || atom.path.includes(`${char}[${template.slot}]`) ? [i] : []);
   let same = 0;
   const slotsIn = slots.filter((k,j) => k < entry.count && match.order[j] !== undefined && (!from || k+1>=from && k+1<=to));
   slotsIn.forEach(k => {
