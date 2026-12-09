@@ -29,7 +29,8 @@ const STRAIGHT_FORCED = 40;      // 横／竖／提的起笔腿放宽到的残�
 const STRAIGHT_TURN_MAX = 15;    // 直线腿内部（去掉两端各 40px）转角的 80 分位上限（度）
 const BLOCK_MAX = 300;          // 续段搜索时允许跳过的并笔块长度上限，更长就不是同一笔
 const LINE_END_DEV = 6;         // 直线腿两端各 20% 测站上外缘、内缘同向移动量（取较小一侧）的上限，超过即末端弯了、按曲线腿量
-const AXIS_SNAP = 8;             // 方向离横／竖轴不到此角度（度）就贴正
+const AXIS_SNAP = 8;             // 骨架拟合的方向离横／竖轴不到此角度（度）就贴正（量测站用）
+const AXIS_SNAP_TIGHT = 1.5;     // 测站中点拟合的方向离横／竖轴不到此角度（度）才贴正（最终方向用）
 const STATION_STEP = 6;          // 测站间距（字形单位）
 const WIDTH_JUMP = 1.25;         // 相邻有效测站宽度超过这个比例 + 4px 就是并笔区，停
 const GRAZE_MIN = 60;            // 射线与被击边的夹角小于此（度）算擦边，测站无效
@@ -616,6 +617,28 @@ export function pruneGraph(graph, scale, notes) {
   }
 }
 
+// 直线腿的方向按测站中点定（中点 = 外缘命中点向内半个截面宽）：对有效测站的中点做主成分分析，离横／竖轴不到 1.5° 才贴正——
+// 横折钩的竖段常斜 2°（手画「与外沿平行」，编 9、练 4），不能像原先 8° 以内都贴正；楔形的提、撇两边不平行，中点线的走向才是中线。
+// 中点的残差 ≤ 3 才用；中线过中点的质心。
+function refineLineByMidpoints(leg, valid, notes) {
+  const L = leg.line;
+  const midOf = s => add(s.fo.p, [-s.n[0], -s.n[1]], s.w / 2);
+  const M = valid.map(midOf), mid = M.slice(Math.floor(M.length * 0.1), Math.ceil(M.length * 0.9));
+  const mu = mid.reduce((acc, p) => add(acc, p, 1 / mid.length), [0, 0]);
+  let xx = 0, xy = 0, yy = 0;
+  for (const p of mid) { const d = sub(p, mu); xx += d[0] * d[0]; xy += d[0] * d[1]; yy += d[1] * d[1]; }
+  const phi = 0.5 * Math.atan2(2 * xy, xx - yy);
+  let d = [Math.cos(phi), Math.sin(phi)];
+  const n = [-d[1], d[0]];
+  const res = M.map(p => Math.abs(dot(sub(p, mu), n))).sort((x, y) => x - y);
+  if (res[Math.floor(res.length * 0.9)] > STRAIGHT_RESIDUAL) return;
+  if (Math.abs(d[1]) <= Math.sin(rad(AXIS_SNAP_TIGHT))) d = [Math.sign(d[0]) || 1, 0];
+  else if (Math.abs(d[0]) <= Math.sin(rad(AXIS_SNAP_TIGHT))) d = [0, Math.sign(d[1]) || 1];
+  if (dot(d, L.d) < 0) d = [-d[0], -d[1]];
+  leg.line = {...L, mu, d, n: [-d[1], d[0]]};
+  notes.push(`腿方向按测站中点 ${deg(Math.atan2(d[1], d[0])).toFixed(1)}°`);
+}
+
 // 切腿、逐腿量中线、腿间连接。返回 {start, end}（两端是否直线腿的延长线出墨迹处，端帽阶段用）与量好的中线。
 function measureLegs(ctx, mainPath) {
   const {rings, grid, scale, inside, D, name, notes, ring0} = ctx;
@@ -689,6 +712,15 @@ function measureLegs(ctx, mainPath) {
   // 外缘侧：横类→下，竖类→左，斜向下（撇、捺）的按较接近的轴——撇→左，捺→下；提→下
   const outerSide = d => Math.abs(d[1]) <= Math.abs(d[0]) * 0.6 ? [0, -1] : Math.abs(d[0]) <= Math.abs(d[1]) * 0.6 ? [-1, 0] : d[1] > 0 ? [0, -1] : d[0] > 0 ? [1, 0] : [-1, 0];
   const stride = Math.max(2, Math.round(STATION_STEP / step));
+  // 每条腿沿路径的弦方向；腿的起端／末端是否在拐角上、拐向哪边（cross(u, v) 的符号：>0 左转、<0 右转）
+  legs.forEach((leg, li) => { leg.chord = unit(sub(leg.points.at(-1), leg.points[0])); });
+  const turnAway = (li, atEnd) => {
+    const other = atEnd ? legs[li + 1] : legs[li - 1];
+    if (!other || legs[li].len < 40 || other.len < 40) return null;
+    const u = legs[li].chord, v = other.chord, c = cross(u, v);
+    if (Math.abs(c) < Math.sin(rad(20))) return null;
+    return c > 0 ? [u[1], -u[0]] : [-u[1], u[0]];   // 左转→右侧为外；右转→左侧为外（左法线 (−dy, dx)，右法线 (dy, −dx)）
+  };
   legs.forEach((leg, li) => {
     const f = leg.len >= 120 ? fitLine(leg.points) : null;
     const inner = turn.slice(leg.from + h, Math.max(leg.from + h + 1, leg.to - h));
@@ -772,6 +804,7 @@ function measureLegs(ctx, mainPath) {
       leg.stations = valid.map(s => ({i: s.i, p: s.p.map(v => Math.round(v * 10) / 10), w: Math.round(s.w * 10) / 10, outer: s.fo.p.map(v => Math.round(v)), inner: s.fi.p.map(v => Math.round(v))}));
       if (leg.endDev > LINE_END_DEV) leg.line = null;
     }
+    if (leg.line && valid.length) refineLineByMidpoints(leg, valid, notes);
     if (leg.line) {
       const L = leg.line;
       leg.center = valid.length ? valid.map(s => add(L.mu, L.d, dot(sub(s.p, L.mu), L.d))) : leg.points.map(p => add(L.mu, L.d, dot(sub(p, L.mu), L.d)));
@@ -837,14 +870,30 @@ function measureLegs(ctx, mainPath) {
     }
   }
   const segs = legs.map(leg => leg.center.slice());
-  // 两条直线腿相接：取两中线的交点
+  // 两条直线腿相接：拐角不是两中线的尖交点，而是沿折角衬线边方向切掉一角（编 5、编 9、乃 1 的画法）：切角线平行于拐角外侧的平直边，
+  // 离交点 0.2 × 两条腿的中位笔宽（朝拐角内侧），横段止于切角线、竖段从切角线起。
   for (let j = 1; j < legs.length; j++) {
     if (!(legs[j - 1].line && legs[j].line && segs[j - 1].length && segs[j].length)) continue;
-    const den = cross(legs[j - 1].line.d, legs[j].line.d);
+    const u = dot(legs[j - 1].line.d, legs[j - 1].chord) >= 0 ? legs[j - 1].line.d : [-legs[j - 1].line.d[0], -legs[j - 1].line.d[1]];
+    const v = dot(legs[j].line.d, legs[j].chord) >= 0 ? legs[j].line.d : [-legs[j].line.d[0], -legs[j].line.d[1]];
+    const den = cross(u, v);
     if (Math.abs(den) < 1e-6) continue;
-    const t = cross(sub(legs[j].line.mu, legs[j - 1].line.mu), legs[j].line.d) / den, P = add(legs[j - 1].line.mu, legs[j - 1].line.d, t);
-    segs[j - 1].push(P); segs[j].unshift(P);
-    notes.push(`腿 ${j}／${j + 1} 的拐角取两线交点 ${P.map(Math.round)}`);
+    const t = cross(sub(legs[j].line.mu, legs[j - 1].line.mu), v) / den, P = add(legs[j - 1].line.mu, u, t);
+    const awayPrev = den > 0 ? [u[1], -u[0]] : [-u[1], u[0]], awayNext = den > 0 ? [v[1], -v[0]] : [-v[1], v[0]];
+    const w = (median(legs[j - 1].stations.map(s => s.w)) + median(legs[j].stations.map(s => s.w))) / 2, c = 0.2 * w;
+    // 折角衬线边：拐角外侧离交点最近的平直边链（不与两条腿平行）；找不到就用两腿方向的角平分线
+    let e = unit(sub(v, u));
+    const chains = (rings.straight ?? []).filter(([ri, a0, a1]) => rings[ri] === ring0).map(([, a0, a1]) => ({a0, a1, mid: [(ring0[a0][0] + ring0[a1][0]) / 2, (ring0[a0][1] + ring0[a1][1]) / 2], len: polylineLength(ring0.slice(a0, a1 + 1))}))
+      .filter(ch => ch.len >= 8 && Math.hypot(ch.mid[0] - P[0], ch.mid[1] - P[1]) <= 1.5 * w + 20 && (dot(sub(ch.mid, P), awayPrev) > 0 || dot(sub(ch.mid, P), awayNext) > 0))
+      .map(ch => ({...ch, d: unit(sub(ring0[ch.a1], ring0[ch.a0]))})).filter(ch => Math.abs(cross(u, ch.d)) > 0.2 && Math.abs(cross(v, ch.d)) > 0.2).sort((x, y) => y.len - x.len);
+    let eUsed = chains.length ? chains[0].d : e;
+    const a = c / Math.abs(cross(u, eUsed));
+    let b = -a * cross(u, eUsed) / cross(v, eUsed);
+    if (b < 0) { eUsed = e; b = a * Math.abs(cross(u, e)) / Math.abs(cross(v, e)); }
+    const A1 = add(P, u, -a), A2 = add(P, v, b);
+    segs[j - 1] = segs[j - 1].filter(p => dot(sub(p, A1), u) <= 0.5); segs[j - 1].push(A1);
+    segs[j] = segs[j].filter(p => dot(sub(p, A2), v) >= -0.5); segs[j].unshift(A2);
+    notes.push(`腿 ${j}／${j + 1} 的拐角切角：交点 ${P.map(Math.round)}，横段止于 ${A1.map(Math.round)}、下一段从 ${A2.map(Math.round)} 起，切角线${chains.length ? '平行折角衬线边' : '取角平分线'}，离交点 ${c.toFixed(1)}`);
   }
   // 末端走向：末端往里 30px 那一段中线的走向（对末端指向外、对起端指向里）。圆头的骨架是一小段，但 30px 的局部走向已够稳。
   const legTrend = (pts2, atEnd) => {
