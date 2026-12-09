@@ -6,13 +6,13 @@
 
 - [x] 1.1 人工标准夹具：把仓库外 `~/Repositories/tmp/median-turn-exp/out/drawn-*.json` 整理成 `app/test/fixtures/hand-medians.json`（字、笔号、笔名、点集；练 1/2、东 3、乡 2、乃 1、编 3–12、元 4、七 2、化 4、光 6，共 19 笔）。验证：`jq '.[] | .char' app/test/fixtures/hand-medians.json` 列出 21 条，笔名与 `data/catalog.json` 的 sequence 一致。
 - [x] 1.2 新模块 `app/lib/bridges/outline-median.mjs`：移植原型的路径解析（含平直段记录）、栅格化、四方向并行细化、骨架图（剪短支／去平行链／打断小环）、最长主路径、按笔名定向、转角切腿、逐站截面、直线腿贴正、钩腿、撇折接头、端帽、圆头尾巴、平滑与收点、输出简化；导出 `outlineMedian(strokePath, feature, {oldMedian})` → `{points, notes}` 与画板要用的 `strokeOutlineInfo(strokePath, feature, median)`（外缘段、视框）；常量集中在文件头，算法注释写清每步的规则依据。验证：`node --test app/lib/bridges/outline-median.test.mjs`。
-- [x] 1.3 单元测试 `app/test/outline-median.test.mjs`：(a) 19 笔夹具逐笔从 `data/auto`／`data/reviewed` 取轮廓，新中线相对人工标准的最大偏差 ≤16 单位、所有点在本笔内；(b) 细化回归：2 像素宽斜线（两个方向）、竖带、尖楔形、实心块的骨架完整（斜线像素数不变、竖带到两端）；(c) 直笔横、竖的端点在两端边界上、竖不向右上衬线鼓出。验证：`node --test app/lib/bridges/outline-median.test.mjs` 全绿。
+- [x] 1.3 单元测试 `app/test/outline-median.test.mjs`：(a) 20 笔夹具（含 紧 第 6 笔，实施中补）逐笔从 `data/auto`／`data/reviewed` 取轮廓，新中线相对人工标准的最大偏差 ≤16 单位、所有点在本笔内；(b) 细化回归：2 像素宽斜线（两个方向）、竖带、尖楔形、实心块的骨架完整（斜线像素数不变、竖带到两端）；(c) 直笔横、竖的端点在两端边界上、竖不向右上衬线鼓出。验证：`node --test app/lib/bridges/outline-median.test.mjs` 全绿。
 
 ## 2. 接入生成器
 
 - [x] 2.1 `generate.mjs` 新增 `outlineMedianPass(result, entry, draft)`，包在 `generate()` 最外层两处 `return foldPass(junctionGuard(...))` 之外（`outlineMedianPass(foldPass(...))`；先合回 dev 的 `nestedGuard` 入口改动，不与之共行）：逐笔替换（草稿 `median_overrides`／手定端点跳过），替换前门禁（`strokeCoverage` 覆盖率 ≥60% 收点、无空笔、长度比 0.7–1.3），不通过沿用原中线并记原因；候选记 `median_source: 'outline-legs-v1'`、`median_notes`、`median_replaced`；`OUTLINE_MEDIANS=off` 时整段不跑且 `foldMedianPass` 恢复执行。验证：`XG_DEBUG=1` 生成 练 时日志列出 8 笔的替换说明；`OUTLINE_MEDIANS=off` 时 红 第 2 笔与从前逐点相同。
 - [x] 2.2 候选字段透传验证（不改 `candidates.mjs`：候选是 `candidate = generate(...)` 整体展开，`app/server/index.mjs` 204 行）：`data/auto/练.json` 里有 `median_source`／`median_notes`／`median_replaced`，`data/reviewed` 产物仍只有三字段。验证：`jq '.median_source' data/auto/7ec3.json` 为 `outline-legs-v1`，`jq 'keys' data/reviewed/练.json` 为 char／medians／strokes；`node --test app/test/production-api.test.mjs`。
-- [x] 2.3 更新现有回归的预期：`fold-notch.test.mjs`（练 第 5 笔改为新规则：撇段止于腋点、不折回到笔尖）、`fold-legs.test.mjs`、`crossing-group.test.mjs`（绢）、`nested-operand-templates.test.mjs`（森 的中线与人工产物比、容差 10，改为与新规则一致：生成中线对该字 19 笔夹具之外的笔只验在本笔内与方向，或对人工产物的容差按笔名重定，记录实测偏差）；每条在 `OUTLINE_MEDIANS=off` 下保留旧预期一条。验证：`pnpm test`、`pnpm test:templates` 全绿。
+- [x] 2.3 更新现有回归的预期：`fold-notch.test.mjs`（练 第 5 笔改为新规则：撇段止于脚中段、不折回到笔尖）、`fold-legs.test.mjs`、`crossing-group.test.mjs`（绢）、`nested-operand-templates.test.mjs`（森 的中线与人工产物比、容差 10，改为与新规则一致：生成中线对该字 19 笔夹具之外的笔只验在本笔内与方向，或对人工产物的容差按笔名重定，记录实测偏差）；每条在 `OUTLINE_MEDIANS=off` 下保留旧预期一条。验证：`pnpm test`、`pnpm test:templates` 全绿。
 - [x] 2.5 播放覆盖门禁随中线画法调整（design D8）：`uncoveredByMedians` 起收端顺延 50（geometry.js、raster-node.mjs 同口径）；`stroke-review.mjs` 不一致时的阈值 8000→10000（`measure.mjs` 的判定比对同步）；`undercovered-medians` 等用例按新阈值改预期。验证：`node --test app/test/undercovered-medians.test.mjs`，118 字抽样里新中线的复看率与旧中线持平（results 记数）。
 - [x] 2.6 生成端其它回归按新规则改基线（任务 2.3 之外的：production、bird-shoulder、ren-shoulder、native-cut-repair、junction-guards、rejected-splits、crossing-rectangle、component-roundtrip、nested-operand-templates、enclosure-neighbours、folded-continuity、fold-median、crossing-bands、median-outside、stroke-correspondence、server-measure、production-api、batch-shard、stroke-prior）：中线与冻结产物逐点相同的断言改走 `assertMedianLikeProduct`（开关关闭且产物未刷新时仍逐点），按旧中线写死的几何预期逐条核对新线是否合理再改；`check-generated.mjs` 的中线比对同口径。验证：`pnpm test` 开关两种状态都全绿（除读实时审查记录的清单用例）。
 - [x] 2.4 12 字回归（练 东 红 乡 系 口 鼎 乃 乙 飞 亿 边 女）与 dev 样板（膨 森）：新产物无出区点，钩类与旧中线差 ≤30、撇折类按两腿量；`nestedGuard` 的平分裁决（参考中线云距离低 3%、操作数外带偏 >40）在新中线上复验 膨 森 的套用结果不变；记录到 results。验证：`node scripts/production/check-generated.mjs` 对字集跑通，`XG_DEBUG=1 node --test app/test/nested-operand-templates.test.mjs` 的 `[nested]` 日志里 膨 森 仍套上／让出如前。
@@ -35,7 +35,16 @@
 
 - [x] 5.1 README「质量规则」补新规则与开关（`OUTLINE_MEDIANS`、刷新脚本、画板页）、目录速览加新文件；`GLYPHS.md` 记字集清单文件位置。验证：命令与开关名与代码一致。
 - [x] 5.2 `.agents/skills/fix-glyph-candidate/SKILL.md`／`read-glyph-candidate/SKILL.md` 速查：中线问题先看 `median_source` 与 `median_notes`，用画板预载修正；SCRIPT-ISSUES 新条目记录三字集重跑结果。验证：技能文件引用的脚本存在。
-- [x] 5.3 `openspec/changes/recompute-medians-from-outline/results.md`：19 笔偏差表、12 字回归、198 字刷新／重跑清单、备份位置、回滚命令。验证：文件存在且数字与 `build/validation.json`、`coverage.json` 一致。
+- [x] 5.3 `openspec/changes/recompute-medians-from-outline/results.md`：20 笔偏差表、12 字回归、198＋81 字刷新／重跑清单、备份位置、回滚命令。验证：文件存在且数字与 `build/validation.json`、`coverage.json` 一致。
+
+## 6. 实施中追加（用户在审查与画板上的反馈）
+
+- [x] 6.1 纟部一组 81 字（审查页 URL 的 charList）：已验收 74 字按轮廓量刷新中线（`data/tmp/rerun-si-20261208.charList.txt`，备份 `data/tmp/refresh-medians-si-20261208*/`，报告 `refresh-medians-si-20261208.json`），未验收 11 字 `drive --retry` 重新生成（纱 绎 缤 等 5 字自动验收，其余留在复看队列并带原因：对应不确定、缭 第 6 笔捺区域并进横折与并块）。验证：81 字中线全是 `outline-legs-v1`，`accepted()` 74 字成立。
+- [x] 6.2 撇折接头改按脚中段（design D9 ⑥、results 1）：紧 第 6 笔的手画指出自动线拐早了——折尖处多出的小腿使接头静默跳过。E＝撇收笔端边中点、N＝凹口（撇末站横向偏半笔宽）、M＝中点、A／S 为 M 在撇、折中线上的垂足；小腿并进接头；退化中线（总长 <20）不过门禁，`stroke-shape` 的转折分析对零长度中线不越界。验证：练 1、乡 2、紧 6 的 A／S 与手画偏差 ≤8；夹具增至 20 笔全过。
+- [x] 6.3 折角切角与竖段斜度（design D10）：两条直线腿相接沿折角衬线边切角（离交点 0.2×中位笔宽），直线腿最终方向按测站中点拟合、1.5° 内才贴正。验证：编 5、编 9、乃 1 的拐角与手画各差 ≤3；`pnpm test` 开关两种状态 268/269。
+- [x] 6.4 门禁放宽：长度比给短笔 40 单位绝对余量（繁 第 5 笔的点沿圆头尾巴多走 26 单位）；`refresh-accepted-medians.mjs --allow-playback-over`（素 索 肠 的播放覆盖超阈值全是衬线与折尖）；规格同步。验证：两组已验收产物 198／198、74／74 全部可更新。
+- [x] 6.5 回归修正：`stroke-junction-validation/validate.mjs` 的人工数据指纹改逐文件喂 sha256（data/auto 360MB 后拼接超字符串上限抛 RangeError）；测试辅助 `helpers/medians.mjs` 的 data 路径；开关关闭时对已刷新产物的逐点比改走 `assertMedianLikeProduct`（遂 遗 绢）；`check-generated`／`check-transfer-targets`／`audit-templates` 的中线比对同口径。验证：`stroke-junction-validation`、`native-cut-repair`、`crossing-group`、`junction-guards` 开关两种状态全过。
+- [x] 6.6 每次规则改动后重刷两组已验收产物、重新生成未验收字，重建索引／组装／终验／站点清单。验证：assemble 3995、validate 0 问题；月／贝／辶 数据已提交（`359af2fd`、`ed8d92dd`、`ea4c2e2e`），纟组数据与用户未提交的审查记录交织，留待用户一起提交。
 
 ## Workflow follow-up
 
