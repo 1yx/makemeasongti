@@ -33,7 +33,8 @@ const stratum=(reasons,judgment)=>{
  if(judgment?.blocking?.length||[...r].some(x=>GEOMETRY.includes(x)))return 'A';
  if(judgment?.crossing||r.has('crossing_misassigned'))return 'B';
  const correspondence=judgment?judgment.suspect_strokes.length>0:r.has('uncertain_stroke_correspondence');
- const playback=judgment?(judgment.uncovered!=null&&judgment.limit!=null&&judgment.uncovered>judgment.limit):r.has('stroke_playback_review');
+ // 播放门禁的信号：按参考形状的可疑笔之外的复看原因——区域鼓包见证（中线解释不了自己那笔的区域）或通用软标记；并集覆盖面积不再参与（median-bridge-witness）
+ const playback=judgment?(judgment.stroke_checks||[]).some(c=>c.rule==='区域鼓包')||(judgment.soft||[]).includes('stroke_playback_review')&&!correspondence:r.has('stroke_playback_review');
  if(correspondence&&playback)return 'C';
  if(correspondence)return 'D';
  return 'E';

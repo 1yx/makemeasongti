@@ -85,12 +85,18 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
       out += `<path d="${esc(c.glyph.strokes[i])}" fill="${colors[i % colors.length]}" ${partial ? 'mask="url(#reveal)"' : ''}/>`;
     }
     if (thicken) {
-      // 加粗中线（τ 门禁可视化）：固定宽 80、方头方角、半透明叠加。
-      // 未覆盖的墨保持原色——对应 τ = 原字面积 − 交集面积 的目视检查；宽/阈值优化归主 Agent。
-      for (const median of c.glyph.medians) {
-        if (!median?.length) continue;
-        out+=`<g data-thick-median="true" pointer-events="none"><path d="${medianPath(median)}" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="80" stroke-linecap="butt" stroke-linejoin="miter"/></g>`;
-      }
+      // 区域鼓包见证的可视化（OpenSpec median-bridge-witness）：每笔按自己的宽度画带（测站两侧边点连成的多边形），带外的墨保持原色；
+      // 鼓包处带裁平到笔身的 1.3 倍，超出的那块涂红。没有带的笔（开关关闭、算不出中线）退回固定 80 宽的加粗中线。
+      const flat = (a: number[]) => { const p: string[] = []; for (let i = 0; i + 1 < a.length; i += 2) p.push(`${a[i]},${a[i + 1]}`); return p.join(' '); };
+      c.glyph.medians.forEach((median: number[][], i: number) => {
+        if (!median?.length) return;
+        const band = c.witness_bands?.[i];
+        if (!band || band.outer.length < 6) { out+=`<g data-thick-median="true" pointer-events="none"><path d="${medianPath(median)}" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="80" stroke-linecap="butt" stroke-linejoin="miter"/></g>`; return; }
+        const rev: number[] = []; for (let k = band.inner.length - 2; k >= 0; k -= 2) rev.push(band.inner[k], band.inner[k + 1]);
+        out+=`<g data-thick-median="true" pointer-events="none"><polygon points="${flat(band.outer)} ${flat(rev)}" fill="rgba(0,0,0,0.35)" stroke="none"/>`;
+        for (const hot of band.hot as number[][]) out+=`<polygon data-bulge="true" points="${flat(hot)}" fill="rgba(255,59,48,0.75)" stroke="#c00" stroke-width="3"/>`;
+        out+=`</g>`;
+      });
     }
     if(showMedians){
       out+='<defs><marker id="median-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#111"/></marker></defs>';
@@ -114,7 +120,7 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
     {!componentOnly && <>
     <label><input type="checkbox" checked={showDifference} onChange={e => setShowDifference(e.target.checked)}/>显示合成差异：粉红为缺失，青蓝为溢出</label>
     <label><input type="checkbox" checked={enlarge} onChange={e => setEnlarge(e.target.checked)}/>放大差异标记（5×5）</label>
-    <label><input type="checkbox" checked={thicken} onChange={e => setThicken(e.target.checked)}/>显示加粗中线（宽80，τ 门禁）</label>
+    <label><input type="checkbox" checked={thicken} onChange={e => setThicken(e.target.checked)}/>显示宽度带（区域鼓包见证：带外的墨是中线解释不了的）</label>
     <button disabled={disabled || !candidate?.geometry || ['stale', 'failed'].includes(candidate.status)
       || candidate.raw?.length !== candidate.expected_count
       || !(candidate.geometry.missing_px || candidate.geometry.overflow_px || candidate.geometry.fragmented_strokes.length) || !candidate.bridges.length}

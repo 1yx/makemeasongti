@@ -49,6 +49,13 @@ const CAP_MAX = 150;             // 端帽（平直边链）的长度上限
 const CAP_REACH = 80;            // 端帽搜索：射线最长、顶点离命中点 ≤15、中点离末端 ≤40
 const SIMPLIFY_EPS = 1.2;        // 输出简化：近共线点去掉，保留拐点
 const SIMPLIFY_MAX_SEG = 90;     // 输出简化后一段的最长
+// 区域鼓包见证：中线能不能解释自己那笔的区域——错桥把别笔的墨切给这一笔时，笔身内部某一侧的半宽升起又回落（绿 第 6 笔横的下侧 15→37→15）。
+const BULGE_RATIO = 1.6;         // 单侧半宽超过应有宽度的这个倍数算升起
+const BULGE_SETTLE = 1.3;        // 升起的站在内部范围结束前要回落到这个倍数以内（衬线升到末端不回落，不算）
+const BULGE_WINDOW = 0.10;       // 曲线腿的应有宽度取前后各这个腿长比例（按测站数）的运行中位；直线腿取全腿内部的中位
+const BULGE_MARGIN = 1.0;        // 腿交界两侧、端帽范围之外各留这个笔宽不计
+const BULGE_MIN_STATIONS = 8;    // 有效测站少于此的腿不量（钩、点的短腿），记明
+const BULGE_MIN_AREA = 40;       // 超出面积（单位²）小于此不报
 
 // ---------- 向量 ----------
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
@@ -599,7 +606,7 @@ export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE,
     const v = pullIn(inInk(p) ? r : p, arr[i === 0 ? 1 : i - 1]);
     return inInk(v) ? v : p;
   });
-  return {points: out.length >= 2 ? out : null, notes, caps, legs: ctx.legs ?? [], skeleton, grid, dist};
+  return {points: out.length >= 2 ? out : null, notes, caps, legs: ctx.legs ?? [], profile: buildProfile(ctx.legProfiles ?? [], caps, out), skeleton, grid, dist};
 }
 
 // 剪短支（衬线毛刺）、去平行链、打断所有的环（钩尖的平端围成小环；宽笔身里细化剩下一张梯子网——脯 第 11 笔点的圆头——
@@ -796,6 +803,7 @@ function measureLegs(ctx, mainPath) {
   // 每条腿沿路径的弦方向（直线腿的走向要与它同向）
   legs.forEach((leg, li) => { leg.chord = unit(sub(leg.points.at(-1), leg.points[0])); });
   legs.forEach((leg, li) => {
+    leg.hook = li === hookLeg;
     const f = leg.len >= 120 ? fitLine(leg.points) : null;
     const inner = turn.slice(leg.from + h, Math.max(leg.from + h + 1, leg.to - h));
     const sorted = inner.slice().sort((a, b) => a - b);
@@ -864,6 +872,9 @@ function measureLegs(ctx, mainPath) {
     leg.center = [];
     leg.firstIdx = valid.length ? valid[0].i : leg.from; leg.lastIdx = valid.length ? valid.at(-1).i : leg.to;
     leg.runs = runs.length;
+    // 见证用：全部有效（射线两侧都命中且不擦边）的测站，带两侧边点与法向；续段之外的站（模块当作并笔块停下的地方）也带着，鼓包可能就在那里
+    const acceptedSet = new Set(accepted);
+    leg.profileStations = stations.map((s, k) => s.ok ? {i: s.i, p: s.p, n: s.n, outer: s.fo.p, inner: s.fi.p, run: acceptedSet.has(k)} : null).filter(Boolean);
     leg.allStations = stations.map(s => ({i: s.i, w: s.w == null ? null : Math.round(s.w * 10) / 10, ok: s.ok, grazing: s.fo && s.fi ? [Math.round(s.fo.grazing * 100) / 100, Math.round(s.fi.grazing * 100) / 100] : null}));
     if (leg.line && valid.length) {
       const L = leg.line;
@@ -1018,6 +1029,7 @@ function measureLegs(ctx, mainPath) {
   ctx.points = out.filter((p, i) => !i || Math.hypot(p[0] - out[i - 1][0], p[1] - out[i - 1][1]) > 0.3);
   ctx.legDirs = legDirs;
   ctx.dense = dense;
+  ctx.legProfiles = legs.map(leg => ({len: leg.len, straight: !!leg.line, hook: !!leg.hook, stations: leg.profileStations ?? []}));
   // 调试信息（画板参考层与排查用）：每条腿的测站范围、拟合直线与量出的中心点
   ctx.legs = legs.map(leg => ({from: leg.from, to: leg.to, len: Math.round(leg.len), valid: leg.validW?.length ?? null, stationCount: leg.allStations?.length ?? null, line: leg.line ? {mu: leg.line.mu.map(v => Math.round(v * 10) / 10), d: leg.line.d.map(v => Math.round(v * 1000) / 1000)} : null, endDev: leg.endDev ?? null, stations: leg.stations ?? null, allStations: leg.allStations ?? null, first: leg.firstIdx, last: leg.lastIdx, center: leg.center.map(p => p.map(v => Math.round(v * 10) / 10)), extend: leg.extend ?? null}));
   return straightEnds;
@@ -1202,6 +1214,129 @@ function applyCaps(ctx, straightEnds) {
 // 没给笔名时按 old 的起笔点定向（模板对应处只拿它来与模板中线比较：模板中线来自已验收产物或别的生成结果，都是同一套规则，
 // 而 extract() 的追踪中线是老规则，两种中线直接比 cloudCost 会对不上——extract() 在桥搜索里跑成百上千次，不能在那里重算）。
 // 结果按（笔名、轮廓路径、原中线长度）缓存：一次 generate() 里 generateOnce 会跑多遍（恢复、守卫的试切），同一笔的路径反复出现。
+// ---------- 区域鼓包见证 ----------
+// 剖面：每条腿的有效测站（位置、法向、两侧边点、是否在续段里）、端帽长度与产物中线。outlineMedian 返回它，缓存里随中线一起走。
+function buildProfile(legProfiles, caps, out) {
+  const r1 = v => Math.round(v * 10) / 10;
+  return {
+    legs: legProfiles.map((leg, j) => ({index: j + 1, len: Math.round(leg.len), straight: leg.straight, hook: leg.hook,
+      stations: leg.stations.map(s => ({i: s.i, p: s.p.map(r1), n: s.n.map(v => Math.round(v * 1000) / 1000), outer: s.outer.map(Math.round), inner: s.inner.map(Math.round), run: s.run}))})),
+    caps: (caps ?? []).map(c => ({side: c.side, len: Math.round(c.len)})),
+    out,
+  };
+}
+
+function nearestOnPolyline(p, line) {
+  let best = line[0], bestD = Infinity;
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], ex = b[0] - a[0], ey = b[1] - a[1], l2 = ex * ex + ey * ey;
+    const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / l2)) : 0;
+    const q = [a[0] + ex * t, a[1] + ey * t], d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (d < bestD) { bestD = d; best = q; }
+  }
+  return best;
+}
+
+const medianOrNull = arr => arr.length ? median(arr) : null;
+
+// 候选的 stroke_witness：每笔按剖面算好的见证（判定要用的部分：鼓包、短腿；带与热区不进候选）；模块算不出中线的笔记证据不足；
+// 没有轮廓或中线的笔为 null。判定前按当前轮廓重算（缓存命中时零成本）——拓扑修复、修桥改了区域，生成时算的会过期。
+export function strokeWitnessFor(strokes, medians, sequence) {
+  return (strokes ?? []).map((strokePath, i) => {
+    const old = medians?.[i];
+    if (!strokePath || !old?.length) return null;
+    const measured = outlineMedianForStroke(strokePath, sequence?.[i]?.[0], old);
+    return measured.line ? {bulges: measured.witness.bulges, short: measured.witness.short.map(({leg, reason}) => ({leg, reason}))} : {insufficient: measured.reason};
+  });
+}
+
+// 见证：对每条腿，在笔身内部（续段跨度内，再去掉端帽与腿交界的留边）的测站上，以产物中线为参考量单侧半宽；应有宽度直线腿取全腿内部的中位、
+// 曲线腿取前后各 BULGE_WINDOW 的运行中位。某一侧升起超过 BULGE_RATIO 倍、且在内部范围结束前回落到 BULGE_SETTLE 倍以内的，是一个鼓包——
+// 别笔的墨被切给了这一笔（升到末端不回落的是衬线一类的加宽，不算）。
+// 返回 {bulges, short, band, hot}：band 是整笔按测站边点连成的带（鼓包处裁平到 SETTLE 倍），hot 是每个鼓包超出带的那块多边形，页面照着画。
+export function regionBulgeWitness(profile) {
+  if (!profile?.out?.length || !profile.legs?.length) return null;
+  const bulges = [], short = [], hot = [], band = {outer: [], inner: []};
+  for (const leg of profile.legs) {
+    const r = witnessLeg(leg, profile);
+    bulges.push(...r.bulges); short.push(...r.short.map(({leg, reason}) => ({leg, reason}))); hot.push(...r.hot);
+    band.outer.push(...r.outer); band.inner.push(...r.inner);
+  }  return {bulges, short, band: {outer: band.outer.flat(), inner: band.inner.flat()}, hot};
+}
+
+// 短腿记明：{leg, reason}；跳过的腿只进带
+function witnessLeg(leg, profile) {
+  const S = leg.stations, none = {bulges: [], short: [], hot: []};
+  const measured = {outer: S.map(s => s.outer), inner: S.map(s => s.inner)};
+  // 钩腿整条就是与竖腿的交接块（厚角块），不量；有效测站太少的腿也不量。两者都只进带、记明
+  const skip = leg.hook ? '钩腿' : S.length < BULGE_MIN_STATIONS ? '有效测站不足' : null;
+  if (skip) return {...none, short: [{leg: leg.index, stations: S.length, reason: skip}], ...measured};
+  const along = [0];
+  for (let k = 1; k < S.length; k++) along.push(along[k - 1] + Math.hypot(S[k].p[0] - S[k - 1].p[0], S[k].p[1] - S[k - 1].p[1]));
+  const total = along.at(-1) || 1;
+  const width = s => Math.hypot(s.outer[0] - s.inner[0], s.outer[1] - s.inner[1]);
+  const runW = S.filter(s => s.run).map(width), w0 = medianOrNull(runW.length ? runW : S.map(width)) || 1;
+  const runAt = S.map((s, k) => s.run ? along[k] : null).filter(v => v != null);
+  // 以产物中线为参考量两侧半宽（直线腿是拟合直线、曲线腿是平滑过的中心线；一侧鼓出时中线不跟着走，所以用中线而不是测站中点做参考）
+  const ref = S.map(s => nearestOnPolyline(s.p, profile.out));
+  const H = {outer: [], inner: []};
+  for (const [sideName, sign] of [['outer', 1], ['inner', -1]]) H[sideName] = S.map((s, k) => sign * ((s[sideName][0] - ref[k][0]) * s.n[0] + (s[sideName][1] - ref[k][1]) * s.n[1]));
+  // 笔身内部：从两端起，两侧半宽都回到笔身 1.3 倍以内的第一站再留一个笔宽（起笔头、收笔衬线的影响比端帽链长）；续段跨度与端帽范围也作下限
+  // 端帽范围按端帽链全长计（撇、点的起笔头是斜面，中线起点就在头顶边上，整个头都是端帽区；横的端边只有三四十）
+  const capLen = side => profile.caps.find(c => c.side === side)?.len ?? 0;
+  const first = leg.index === 1, last = leg.index === profile.legs.length;
+  // 应有宽度（基线）：直线腿取中位（全局，或内部范围内的），曲线腿取前后各 BULGE_WINDOW 的运行中位（收尖是渐变的，全局中位在根部永远「没收住」）
+  const window = Math.max(2, Math.round(S.length * BULGE_WINDOW));
+  const baseline = (h, mask) => S.map((_, k) => {
+    if (!mask[k]) return null;
+    const m = medianOrNull(leg.straight ? h.filter((_, j) => mask[j]) : h.filter((_, j) => mask[j] && Math.abs(j - k) <= window));
+    return m != null && m > 0 ? m : null;
+  });
+  const all = S.map(() => true), baseAll = {outer: baseline(H.outer, all), inner: baseline(H.inner, all)};
+  const settled = S.map((_, k) => baseAll.outer[k] != null && baseAll.inner[k] != null && Math.abs(H.outer[k]) <= BULGE_SETTLE * baseAll.outer[k] && Math.abs(H.inner[k]) <= BULGE_SETTLE * baseAll.inner[k]);
+  const firstSettled = settled.indexOf(true), lastSettled = settled.lastIndexOf(true);
+  const startMargin = Math.max(runAt.length ? runAt[0] : 0, firstSettled >= 0 ? along[firstSettled] : 0, (first ? capLen('start') : 0) + BULGE_MARGIN * w0);
+  const endMargin = Math.max(runAt.length ? total - runAt.at(-1) : 0, lastSettled >= 0 ? total - along[lastSettled] : 0, (last ? capLen('end') : 0) + BULGE_MARGIN * w0);
+  const interior = S.map((_, k) => along[k] >= startMargin && along[k] <= total - endMargin);
+  const lastInterior = interior.lastIndexOf(true);
+  if (lastInterior - interior.indexOf(true) < 2) return {...none, short: [{leg: leg.index, stations: S.length, reason: '笔身内部测站不足'}], ...measured};
+  const spacing = k => k < S.length - 1 ? along[k + 1] - along[k] : along[k] - along[k - 1];
+  const clip = {outer: S.map(() => null), inner: S.map(() => null)};
+  const bulges = [], hot = [];
+  for (const [sideName, sign] of [['outer', 1], ['inner', -1]]) {
+    const edges = measured[sideName], h = H[sideName], base = baseline(h, interior);
+    let k = 0;
+    while (k <= lastInterior) {
+      if (base[k] == null || h[k] <= base[k] * BULGE_SETTLE) { k++; continue; }
+      let j = k, peak = k;
+      while (j <= lastInterior && base[j] != null && h[j] > base[j] * BULGE_SETTLE) { if (h[j] > h[peak]) peak = j; j++; }
+      if (j <= lastInterior && h[peak] > base[peak] * BULGE_RATIO) {
+        let area = 0;
+        for (let t = k; t < j; t++) { area += Math.max(0, h[t] - base[t] * BULGE_SETTLE) * spacing(t); clip[sideName][t] = base[t] * BULGE_SETTLE; }
+        if (area >= BULGE_MIN_AREA) {
+          bulges.push({leg: leg.index, s: Math.round(along[peak] / total * 100), side: dirName(sign > 0 ? S[peak].n : [-S[peak].n[0], -S[peak].n[1]]), h: Math.round(h[peak]), base: Math.round(base[peak]), area: Math.round(area)});
+          const outside = [], inside = [];
+          for (let t = k; t <= j; t++) {
+            const c = clip[sideName][t] ?? base[Math.min(t, j - 1)] * BULGE_SETTLE;
+            outside.push(edges[t]);
+            inside.push([ref[t][0] + sign * c * S[t].n[0], ref[t][1] + sign * c * S[t].n[1]].map(Math.round));
+          }
+          hot.push([...outside, ...inside.reverse()].flat());
+        }
+      }
+      k = j;
+    }
+  }
+  return {bulges, short: [], hot,
+    // 带只给页面叠加用：隔站抽样（测站间距 6 单位，抽后 12），首末站保留
+    outer: everyOther(S.map((s, k) => clip.outer[k] != null ? [ref[k][0] + clip.outer[k] * S[k].n[0], ref[k][1] + clip.outer[k] * S[k].n[1]].map(Math.round) : s.outer)),
+    inner: everyOther(S.map((s, k) => clip.inner[k] != null ? [ref[k][0] - clip.inner[k] * S[k].n[0], ref[k][1] - clip.inner[k] * S[k].n[1]].map(Math.round) : s.inner))};
+}
+
+const everyOther = pts => pts.filter((_, k) => k % 2 === 0 || k === pts.length - 1).flat();
+
+const dirName = n => Math.abs(n[1]) >= Math.abs(n[0]) ? (n[1] > 0 ? '上侧' : '下侧') : (n[0] > 0 ? '右侧' : '左侧');
+
 const MEDIAN_LENGTH_RATIO = [0.7, 1.3];
 const MEDIAN_LENGTH_SLACK = 40;    // 短笔的绝对余量（单位）：点的圆头尾巴沿中心线多走二三十单位是规则本身，不能按比例卡
 const OUTLINE_MEDIAN_CACHE = new Map();
@@ -1230,7 +1365,20 @@ function measureWithGate(path, feature, old) {
   // 退化的中线（各点重合、总长不足 20 单位）：名形旗标等消费方会按固定偏移取点，长度为零的重采样只剩一个点
   if (polylineLength(line) < 20) return {line: null, reason: `中线退化（总长 ${Math.round(polylineLength(line))}）`};
   if (line.some(p => coverage(p[0], p[1]) < MEDIAN_PIXEL_COVERAGE)) return {line: null, reason: '按像素覆盖收点后仍有采样点所在像素覆盖不足'};
-  return {line, reason: null};
+  // 剖面以收点后的最终中线为参考；见证跟着算一次，随缓存走
+  const profile = {...res.profile, out: line};
+  return {line, reason: null, profile, witness: regionBulgeWitness(profile)};
+}
+
+// ---------- 中线画板用的轮廓信息 ----------
+// 页面叠加用的带与热区：按候选的轮廓与中线从缓存的剖面取（候选只存判定结果）。
+export function witnessBandsFor(strokes, medians, sequence) {
+  return (strokes ?? []).map((strokePath, i) => {
+    const old = medians?.[i];
+    if (!strokePath || !old?.length) return null;
+    const measured = outlineMedianForStroke(strokePath, sequence?.[i]?.[0], old);
+    return measured.line ? {outer: measured.witness.band.outer, inner: measured.witness.band.inner, hot: measured.witness.hot} : null;
+  });
 }
 
 // ---------- 中线画板用的轮廓信息 ----------

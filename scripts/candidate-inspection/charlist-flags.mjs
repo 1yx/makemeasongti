@@ -10,6 +10,6 @@ for (const char of chars) {
   if (!c) { console.log(char, '没有候选'); continue; }
   const a = c.automatic_review || {};
   const checks = (a.stroke_checks || []).map(s => `${s.stroke}${s.rule}${s.detail ? '(' + String(s.detail).slice(0, 40) + ')' : ''}`).join(';');
-  console.log(char, 'status', c.status, '| suspect', JSON.stringify(a.suspect_strokes || []), '| uncovered', a.uncovered + '/' + a.limit,
+  console.log(char, 'status', c.status, '| suspect', JSON.stringify(a.suspect_strokes || []), '| uncovered', a.uncovered, '| 区域鼓包', (a.stroke_checks||[]).filter(c=>c.rule==='区域鼓包').length,
     '| blocking', JSON.stringify(a.blocking || []), '| checks', checks, '| scores', (c.scores || []).map(s => (s == null ? '-' : Math.round(s))).join(','));
 }

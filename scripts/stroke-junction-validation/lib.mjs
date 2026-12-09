@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {createContext} from '../../app/server/context.mjs';
 import {createCandidates} from '../../app/server/candidates.mjs';
 import {canApprove} from '../../app/lib/review-policy.mjs';
+import {strokeWitnessFor} from '../../app/lib/bridges/outline-median.mjs';
 import {generate, skeleton} from '../../app/lib/production-core.mjs';
 import {extract, endpointsFor} from '../../app/lib/bridge-core.mjs';
 import {bridgeKey} from '../../app/lib/bridges/shared.mjs';
@@ -366,7 +367,9 @@ export function compareGlyphs(generated, human, sequence) {
 // 自动验收回放：同一冻结候选上运行现行判定与两种拟议门禁——全字任一共边端转角超过阈值（naive），以及只看撇竖接缝（shoulder）。
 export function replayGate(candidate, entry, reference, proposal = {limit: 40}) {
   const current = judgeAcceptance({char: candidate.char, glyph: candidate.glyph, sequence: entry.sequence, geometry: candidate.geometry, reasons: (candidate.reasons ?? []).filter(r => r !== 'candidate_outdated'),
-    log: candidate.log, reference, guide: candidate.guide, uncovered: candidate.geometry?.median_uncovered_px, revision: candidate.revision,
+    log: candidate.log, reference, guide: candidate.guide, revision: candidate.revision,
+    // 区域鼓包见证按候选当前的轮廓与中线算（OpenSpec median-bridge-witness），与生产入口同口径
+    stroke_witness: strokeWitnessFor(candidate.glyph?.strokes, candidate.glyph?.medians, entry.sequence),
     shoulder_checks: candidate.shoulder_checks, atoms: null});
   const seams = sharedSeams(candidate.raw ?? []).map(({regions, seam}) => {
     const strokes = regions.map(r => (candidate.order?.[r] ?? r) + 1);

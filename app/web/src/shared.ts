@@ -14,6 +14,7 @@ export const labels: Record<string, string> = {
   component_contour_not_isolated: '部件与其他轮廓相连', large_anchor_displacement: '交叉位置偏移较大',
   composite_difference: '合成差异', empty_strokes: '空笔画', fragmented_strokes: '碎片笔画',
   median_points_outside: '中线采样点偏离',
+  median_undercovered: '中线覆盖不足', region_bulge: '区域鼓包（中线解释不了的墨）',
   shoulder_sharp_fold: '撇竖接缝尖折', shoulder_insufficient: '撇竖接缝证据不足',
 };
 

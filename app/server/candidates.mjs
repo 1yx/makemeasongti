@@ -10,6 +10,7 @@ import {skeleton} from '../lib/production-core.mjs';
 import {hasLeftRen, leftRenTemplate, componentBridgeTemplate} from '../lib/bridges/left-ren-template.mjs';
 import {TWO_OPERAND, OPERAND_SOURCES, OPERAND_RESCUES, operandNodes, operandStrokes, operandRatio, operandPathsTo, resolveOperandPath, glyphBox} from '../lib/bridges/operand-scope.mjs';
 import {productSha256, aiPrescreenVerdict} from '../lib/ai-prescreen.mjs';
+import {strokeWitnessFor} from '../lib/bridges/outline-median.mjs';
 
 export function createCandidates(ctx, {generate, canApprove}) {
   const {root, dir, hash, read, write, files, catalog, catalogHash, algorithmHash, fontHashes, template} = ctx;
@@ -313,7 +314,9 @@ export function createCandidates(ctx, {generate, canApprove}) {
     let atoms=null;
     try{atoms=skeleton(c.char,catalog.models);}catch{}
     const inputs={char:c.char,glyph:c.glyph,sequence:entry(c.char).sequence,geometry:c.geometry,reasons:c.reasons,log:c.log,
-      reference:referenceFor(c.char)?.medians,guide:c.guide,revision:c.revision,atoms,shoulder_checks:c.shoulder_checks};
+      reference:referenceFor(c.char)?.medians,guide:c.guide,revision:c.revision,atoms,shoulder_checks:c.shoulder_checks,
+      // 区域鼓包见证按当前轮廓重算（OpenSpec median-bridge-witness）：拓扑修复、修桥改过区域，生成时算的会过期；缓存命中时零成本。开关关闭不传（旧行为）
+      stroke_witness:process.env.OUTLINE_MEDIANS==='off'?null:(c.stroke_witness=strokeWitnessFor(c.glyph?.strokes,c.glyph?.medians,entry(c.char).sequence))};
     // 已登记逐笔先验（STROKE_PRIOR）：off 时与从前逐字段相同；report／enforce 时先算先验再套结论。索引只读现成的，缺失不在这里构建。
     // 约定检查（口日竖到顶到底、交叉块归竖）总是跑；先验按开关、索引缺失不算。什么都不命中时判定与从前逐字段相同。
     const mode=priorMode(),priors=mode==='off'?null:loadStrokePriors(dir,{root,rebuild:false});
@@ -370,7 +373,7 @@ export function createCandidates(ctx, {generate, canApprove}) {
     const c = stored(char);
     const saved = read(files(char, 'reviews'));
     const approval = accepted(c);
-    const invalidAutomatic=saved?.decision==='automatic_pass'&&!saved.confirmed&&c?.reasons.some(r=>['stroke_playback_review','crossing_misassigned'].includes(r))
+    const invalidAutomatic=saved?.decision==='automatic_pass'&&!saved.confirmed&&c?.reasons.some(r=>['stroke_playback_review','crossing_misassigned','region_bulge'].includes(r))
       &&!(c.automatic_review?.prior?.verdict==='pass'&&c.status==='machine_pass');
     // needs_review／skipped 是人工决定，与候选版本无关：重建后仍需展示，避免被当成“检查通过”。
     const review = approval || (!invalidAutomatic&&saved && (['needs_review', 'skipped'].includes(saved.decision) || (c && c.status !== 'stale' && saved.revision === c.revision)) ? saved : null);

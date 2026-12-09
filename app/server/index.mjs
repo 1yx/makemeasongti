@@ -18,7 +18,7 @@ import {measureCandidate, measurementDiff} from './measure.mjs';
 import {repairFragmentedStrokes} from '../lib/bridges/fragment-repair.mjs';
 import {repairCompositeMissing} from '../lib/bridges/composite-repair.mjs';
 import {pullOutsideMedianPoints} from '../lib/bridges/median-outside.mjs';
-import {outlineMedianForStroke} from '../lib/bridges/outline-median.mjs';
+import {outlineMedianForStroke, witnessBandsFor} from '../lib/bridges/outline-median.mjs';
 import {tracerRelative} from './candidate-directions.mjs';
 import {createTransferSample,sampleChars} from './transfer-sample.mjs';
 import {createStatusIndex} from './status-index.mjs';
@@ -32,6 +32,8 @@ const hash = s => crypto.createHash('sha256').update(s).digest('hex');
 
 const ctx = createContext(root, dir);
 const cand = createCandidates(ctx, {generate, canApprove});
+// 页面叠加用的区域鼓包带与热区：候选只存判定结果（stroke_witness），读取时从缓存的剖面附上；开关关闭不附
+const withBands = c => (!c?.glyph?.strokes?.length || process.env.OUTLINE_MEDIANS === 'off') ? c : {...c, witness_bands: witnessBandsFor(c.glyph.strokes, c.glyph.medians, cand.entry(c.char).sequence)};
 const transferSample = createTransferSample(ctx,cand);
 const bridge = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
 const index = createStatusIndex(ctx, {stored: cand.stored, summary: cand.summary, confirmedLeftRen: cand.confirmedLeftRen, canApprove});
@@ -128,7 +130,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/character') {
       const char = url.searchParams.get('char'), e = cand.entry(char);
       const candidate=cand.refreshComponentStatus(char,cand.stored(char));
-      send(res, {entry: e, models: Object.fromEntries(e.dependencies.map(c => [c, catalog.models[c]])), fallbacks: Object.fromEntries(e.dependencies.filter(c => catalog.fallbacks[c]).map(c => [c, catalog.fallbacks[c]])), ...cand.summary(char),candidate}); return;
+      send(res, {entry: e, models: Object.fromEntries(e.dependencies.map(c => [c, catalog.models[c]])), fallbacks: Object.fromEntries(e.dependencies.filter(c => catalog.fallbacks[c]).map(c => [c, catalog.fallbacks[c]])), ...cand.summary(char),candidate:withBands(candidate)}); return;
     }
     if (url.pathname === '/api/state') {
       const id = url.searchParams.get('id') || '', code = id.startsWith('production-') ? id.slice(11) : '';
@@ -228,7 +230,7 @@ const server = http.createServer(async (req, res) => {
       write(files(char, 'auto'), candidate);
       cand.saveAutomatic(candidate);
       index.updateStatusIndex(char);
-      send(res, candidate); return;
+      send(res, withBands(candidate)); return;
     }
     if (url.pathname === '/api/trace/save') {
       traceValidate(body);
@@ -347,7 +349,7 @@ const server = http.createServer(async (req, res) => {
       // Legacy page checks have geometry but no source marker.
       const source = candidate.measurement_source ?? candidate.geometry?.measurement_source;
       if (nodeOnly && candidate.geometry && source !== 'node') {
-        send(res, candidate);
+        send(res, withBands(candidate));
         return;
       }
       const nodeMetrics = measureCandidate(candidate);
@@ -406,7 +408,7 @@ const server = http.createServer(async (req, res) => {
       write(files(char, 'auto'), candidate);
       cand.saveAutomatic(candidate);
       index.updateStatusIndex(char);
-      send(res, candidate); return;
+      send(res, withBands(candidate)); return;
     }
     if (url.pathname === '/api/review') {
       if (!['reviewed_pass', 'needs_review', 'skipped'].includes(body.decision)) throw Error('审查状态无效');

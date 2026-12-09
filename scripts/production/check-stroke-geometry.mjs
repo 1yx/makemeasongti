@@ -29,7 +29,7 @@ const existingGate=(char,glyph)=>{
  const guide=atoms.map(a=>fit(a.points,box,[0,900,1024,-124]));
  const refFile=path.join(root,'vendor/makemeahanzi-medians',char+'.json');
  const reference=fs.existsSync(refFile)?JSON.parse(fs.readFileSync(refFile,'utf8')).medians:null;
- const signal=strokeReview(glyph,catalog.characters[char].sequence,reference,guide,0);
+ const signal=strokeReview(glyph,catalog.characters[char].sequence,reference,guide);
  return {suspect:signal?.suspect_strokes??[],crossing:!!misplacedCrossing(glyph,catalog.characters[char].sequence)};
 };
 const run=(char,glyph)=>strokeGeometryReview(glyph,catalog.characters[char].sequence,{atoms:skeleton(char,catalog.models)}).hits;
