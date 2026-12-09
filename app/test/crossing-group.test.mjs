@@ -124,7 +124,9 @@ test('绢：纠→纟 模板接管的两笔撇折轮廓与笔序随模板；中�
   const path=out.raw[out.order[k]],line=out.glyph.medians[k],polys=polysOf(path);
   const xs=bounds(tool.svg.convertSVGPathToPaths(path).flat().flatMap(s=>[s.start,s.end]));
   const tip=line.reduce((a,p)=>p[0]<a[0]?p:a,line[0]);
-  assert.ok(tip[0]-xs[0]<=(on?70:20),'第 '+(k+1)+' 笔折尖离区域最左顶点 '+Math.round(tip[0]-xs[0])+(on?'（应在腋点，≤ 70）':'（应到笔尖）'));
+  // 来源 纠 刷新过中线后，开关关闭时复制过来的模板中线也是新画法（撇止于脚中段，最左点在腋点），同样按 ≤ 70 验
+  const tipLimit=on||productRefreshed(readReview(join(root,'data'),'纠'))?70:20;
+  assert.ok(tip[0]-xs[0]<=tipLimit,'第 '+(k+1)+' 笔折尖离区域最左顶点 '+Math.round(tip[0]-xs[0])+(tipLimit===70?'（应在腋点，≤ 70）':'（应到笔尖）'));
   // 开关关闭时模板中线来自 纠 的产物；纠 刷新过中线后那根中线不再逐点贴 绢 的轮廓，这条只对未刷新的来源验
   if(on||!productRefreshed(readReview(join(root,'data'),'纠')))assert.ok(line.every(pt=>polys.filter(poly=>tool.svg.polygonContainsPoint(poly,pt)).length%2===1),'第 '+(k+1)+' 笔中线所有点应在区域内');
  }

@@ -1025,8 +1025,14 @@ function measureLegs(ctx, mainPath) {
 
 // 端帽（非直线腿的末端）：沿运笔方向打射线，取射线穿过的平直边链为端帽，端点 = 端帽中点内移 2px；
 // 没有端帽而末端是圆头（骨架止在圆头中心）的，沿尾巴中心线行进补点；偏离腿方向 ≥ 45° 的末梢截掉。
-// 起笔点：笔身中线（去掉端帽上的点后，离起端 30–90 单位的两点的走向）反向延长，与端帽边链的交点，内移 2；不可用时返回 null（调用方取端帽中点）。
-function axisOnCap(rest, cap, inside) {
+// 起笔点：笔身中线的走势反向延长，与端帽边链的交点，内移 2；不可用时返回 null（调用方取端帽中点）。
+// 走势取两个时间尺度的平均：切掉端帽上的点后离起端 30–90 单位的弦（笔身主体），和刚露出端帽那一段（离端帽线 ≥8 起、沿路径 60 单位）的最小二乘方向（起笔处的局部走向）。
+// 只取后者会被顶端几站的抖动带偏（编 7 偏 5），只取前者在笔身越走越斜时交点偏到端帽一头（斜钩 贷 4 落在边链 20% 处）；两者平均对 5 个手画起点的偏差是
+// 编 7 2.0、练 1 1.6、练 2 3.8、乡 2 4.4、纵 2 3.8（只取前者是 3.4／1.8／2.0／5.7／2.1）。
+// 走势与边链夹角不到 30°（平撇 竖着的端帽）返回 null 取端帽中点；局部走向与主体走向相差 ≥25° 时不用局部走向；交点落在边链两头 15% 之外时取边链上最近的可用点。
+// local 是起笔墨迹那条腿（不是起笔斜面细刺）的测站中心点序列，从头起取。
+function axisOnCap(ptsBefore, cut, local, cap, inside) {
+  const rest = ptsBefore.slice(cut);
   if (rest.length < 3) return null;
   const cum = [0];
   for (let i = 1; i < rest.length; i++) cum.push(cum.at(-1) + Math.hypot(rest[i][0] - rest[i - 1][0], rest[i][1] - rest[i - 1][1]));
@@ -1034,12 +1040,28 @@ function axisOnCap(rest, cap, inside) {
   if (total < 60) return null;
   const at = d => { let i = 1; while (i < cum.length - 1 && cum[i] < d) i++; return rest[i]; };
   const a = at(Math.min(30, total * 0.4)), b = at(Math.min(90, total * 0.8));
-  const u = unit(sub(a, b));
+  let u = unit(sub(a, b));
+  // 起笔处的局部走向：起笔墨迹那条腿刚露出端帽（离端帽线 ≥8）的一段、沿路径 60 单位，做最小二乘
+  let i0 = 0; while (i0 < local.length && segDist(local[i0], cap.C, cap.V) < 8) i0++;
+  const body = [];
+  for (let i = i0; i < local.length; i++) { if (body.length && Math.hypot(local[i][0] - local[i0][0], local[i][1] - local[i0][1]) > 60) break; body.push(local[i]); }
+  if (body.length >= 4) {
+    const n = body.length, mu = body.reduce((acc, p) => add(acc, p, 1 / n), [0, 0]);
+    let xx = 0, xy = 0, yy = 0;
+    for (const p of body) { const d = sub(p, mu); xx += d[0] * d[0]; xy += d[0] * d[1]; yy += d[1] * d[1]; }
+    const phi = 0.5 * Math.atan2(2 * xy, xx - yy), d = [Math.cos(phi), Math.sin(phi)];
+    const sign = dot(d, sub(body[0], body.at(-1))) >= 0 ? 1 : -1;
+    const local = [d[0] * sign, d[1] * sign];
+    // 局部走向只在与主体走向相差不到 25° 时才参与平均：差得多说明顶端那一段不是笔身（横撇 顶上是横、起笔斜面细刺贴着端帽）
+    if (dot(local, u) > Math.cos(rad(25))) u = unit(add(u, local));
+  }
   const e = sub(cap.V, cap.C), den = cross(u, e);
-  if (Math.abs(den) < Math.sin(rad(20)) * Math.hypot(e[0], e[1]) * Math.hypot(u[0], u[1])) return null;
+  // 走势与端帽夹角不到 30° 时交点极不稳定（平撇 竖着的端帽、近乎竖直的笔身：走向差几度交点就滑出几十），取端帽中点
+  if (Math.abs(den) < Math.sin(rad(30)) * Math.hypot(e[0], e[1]) * Math.hypot(u[0], u[1])) return null;
   const ac = sub(cap.C, a), t = cross(ac, e) / den, s = cross(ac, u) / den;
-  if (t < 0 || s < 0.15 || s > 0.85) return null;
-  const X = add(a, u, t), tangent = unit(e), normal = [-tangent[1], tangent[0]];
+  if (t < 0) return null;
+  // 交点落在边链两头 15% 之外（笔身中线几乎对着端帽的一端，如 横撇 竖直的撇对着斜端帽的尖角）就取边链上离它最近的可用点
+  const X = s >= 0.15 && s <= 0.85 ? add(a, u, t) : add(cap.C, e, Math.max(0.15, Math.min(0.85, s))), tangent = unit(e), normal = [-tangent[1], tangent[0]];
   return add(X, inside(add(X, normal, 2)) ? normal : [-normal[0], -normal[1]], 2);
 }
 function applyCaps(ctx, straightEnds) {
@@ -1183,9 +1205,12 @@ function applyCaps(ctx, straightEnds) {
     // 练 1／练 2／乡 2／纵 2 的手画起点都在这个交点上（取中点各偏 8／6／13／9）；交点落在边链两头 15% 之外或中线与边链夹角不到 20° 时仍取中点。
     let cut = 0;
     if (side === 'start') {
+      const before = pts;
       while (cut < pts.length && segDist(pts[cut], cap.C, cap.V) < cap.len / 2) cut++;
       pts = pts.slice(cut);
-      const M = axisOnCap(pts, cap, ctx.inside) ?? cap.M;
+      // 起笔墨迹的腿：切掉端帽上的点后剩下的第一个点所在的腿（起笔斜面里的细刺即使有六七十单位长、端帽直接找得到而不被去掉，也不算笔身）
+      const startLeg = ctx.legs.find(l => (l.center ?? []).some(p => p === pts[0])) ?? ctx.legs.find(l => l.len >= LEG_MIN) ?? ctx.legs[0];
+      const M = axisOnCap(before, cut, startLeg?.center ?? [], cap, ctx.inside) ?? cap.M;
       pts = [M, ...pts];
       cap = {...cap, M};
     }
