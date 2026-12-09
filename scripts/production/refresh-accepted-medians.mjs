@@ -2,9 +2,10 @@
 // 对字表里每个已验收的字，按笔画轮廓与笔名用新规则重算每一笔的中线（outlineMedianForStroke：横竖贴正、按腿量截面中点、拐角与接头按并笔几何、
 // 钩沿自身中心线、圆头尾巴弯到尖），过门禁后写回 data/reviewed（只改 medians），同步验收记录的产物哈希与来源、候选的中线／几何／判定／版本；
 // 切分桥、逐笔轮廓、笔序不动。任一门禁不通过的字保留原中线并列入清单；写回前把三份记录备份到可回查的目录；预演只报告不写入。
-//   node scripts/production/refresh-accepted-medians.mjs --file 字表 [--apply] [--backup data/tmp/目录] [--json 报告.json]
+//   node scripts/production/refresh-accepted-medians.mjs --file 字表 [--apply] [--allow-playback-over] [--backup data/tmp/目录] [--json 报告.json]
 // 字表：一行一组、连写或一字一行都收。门禁：新中线每个点所在像素覆盖达标、无空笔、长度是原中线的 0.7–1.3 倍（以上在 outlineMedianForStroke 内）、
-// 整字栅格测得的缺失／溢出不变、无中线越界点、播放覆盖（median_uncovered_px）不超过该字的门禁阈值（strokeReview：与参考一致 12500，否则 10000）；
+// 整字栅格测得的缺失／溢出不变、无中线越界点、长度与原中线相差不超过 30%（短笔另许 40 单位）、播放覆盖（median_uncovered_px）不超过该字的门禁阈值
+// （strokeReview：与参考一致 12500，否则 10000；--allow-playback-over 放行）；
 // 自动落盘且未经人工确认的字，重判后不得要求复看或带阻断原因。只读 data/catalog.json 与字体输入，不联网、不起浏览器。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +22,7 @@ import {productSha256} from '../../app/lib/ai-prescreen.mjs';
 const root = fileURLToPath(new URL('../../', import.meta.url)), dir = path.join(root, 'data');
 const args = process.argv.slice(2);
 const opt = (name, d) => args.includes(name) ? args[args.indexOf(name) + 1] : d;
-const file = opt('--file', null), apply = args.includes('--apply'), backup = opt('--backup', apply ? path.join('data', 'tmp', 'refresh-medians-' + new Date().toISOString().slice(0, 10).replace(/-/g, '')) : null), jsonOut = opt('--json', null);
+const file = opt('--file', null), apply = args.includes('--apply'), allowPlaybackOver = args.includes('--allow-playback-over'), backup = opt('--backup', apply ? path.join('data', 'tmp', 'refresh-medians-' + new Date().toISOString().slice(0, 10).replace(/-/g, '')) : null), jsonOut = opt('--json', null);
 if (args.includes('--help') || !file) { console.error('用法：node scripts/production/refresh-accepted-medians.mjs --file 字表 [--apply] [--backup 目录] [--json 报告.json]'); process.exit(2); }
 const ctx = createContext(root, dir), candidates = createCandidates(ctx, {canApprove});
 const chars = [...new Set(fs.readFileSync(path.resolve(root, file), 'utf8').split(/\s+/).filter(Boolean).join('').split(''))];
@@ -53,7 +54,8 @@ for (const char of chars) {
   const reference = candidates.referenceFor(char)?.medians ?? null;
   const playback = strokeReview({char, strokes, medians: next}, entry.sequence, reference, null, mNew.median_uncovered_px);
   const limit = playback?.limit ?? 10000;
-  if (mNew.median_uncovered_px > limit) { keep(`播放覆盖 ${mNew.median_uncovered_px} 超过门禁 ${limit}（原 ${mOld.median_uncovered_px}）`); continue; }
+  // 播放覆盖超过门禁：新中线不进衬线与折尖，衬线大的字基线抬高（design D8），--allow-playback-over 时放行并在报告里记下
+  if (mNew.median_uncovered_px > limit && !allowPlaybackOver) { keep(`播放覆盖 ${mNew.median_uncovered_px} 超过门禁 ${limit}（原 ${mOld.median_uncovered_px}）`); continue; }
   // 同步候选：中线、区域中线下标、区域方向标记、几何里与中线有关的项、来源与版本
   const glyph = {char, strokes, medians: next};
   const candidate = {...cand, glyph};
@@ -82,7 +84,7 @@ for (const char of chars) {
       continue;
     }
   }
-  const row = {char, replaced, deviations, uncovered: [mOld.median_uncovered_px, mNew.median_uncovered_px], limit, points: next.map(m => m.length)};
+  const row = {char, replaced, deviations, uncovered: [mOld.median_uncovered_px, mNew.median_uncovered_px], limit, playbackOver: mNew.median_uncovered_px > limit, points: next.map(m => m.length)};
   report.strokes[char] = row;
   if (!apply) { report.updated.push(char); continue; }
   const backupDir = path.resolve(root, backup ?? '');

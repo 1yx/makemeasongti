@@ -1027,6 +1027,7 @@ function applyCaps(ctx, straightEnds) {
 // 而 extract() 的追踪中线是老规则，两种中线直接比 cloudCost 会对不上——extract() 在桥搜索里跑成百上千次，不能在那里重算）。
 // 结果按（笔名、轮廓路径、原中线长度）缓存：一次 generate() 里 generateOnce 会跑多遍（恢复、守卫的试切），同一笔的路径反复出现。
 const MEDIAN_LENGTH_RATIO = [0.7, 1.3];
+const MEDIAN_LENGTH_SLACK = 40;    // 短笔的绝对余量（单位）：点的圆头尾巴沿中心线多走二三十单位是规则本身，不能按比例卡
 const OUTLINE_MEDIAN_CACHE = new Map();
 export function outlineMedianForStroke(path, feature = null, old) {
   const key = `${feature}\u0000${path}\u0000${Math.round(polylineLength(old))}`, hit = OUTLINE_MEDIAN_CACHE.get(key);
@@ -1043,7 +1044,7 @@ function measureWithGate(path, feature, old) {
   if (!res.points) return {line: null, reason: `算不出：${res.notes.at(-1) ?? ''}`};
   let line = res.points;
   const oldLength = polylineLength(old), length = polylineLength(line);
-  if (length < oldLength * MEDIAN_LENGTH_RATIO[0] || length > oldLength * MEDIAN_LENGTH_RATIO[1]) return {line: null, reason: `长度 ${Math.round(length)} 是原中线 ${Math.round(oldLength)} 的 ${(length / oldLength).toFixed(2)} 倍`};
+  if (length < oldLength * MEDIAN_LENGTH_RATIO[0] - MEDIAN_LENGTH_SLACK || length > oldLength * MEDIAN_LENGTH_RATIO[1] + MEDIAN_LENGTH_SLACK) return {line: null, reason: `长度 ${Math.round(length)} 是原中线 ${Math.round(oldLength)} 的 ${(length / oldLength).toFixed(2)} 倍`};
   let coverage;
   try { coverage = strokeCoverage(path); } catch { return {line: null, reason: '路径上游解析不支持，无法按像素覆盖核对'}; }
   const settled = q => [[3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]].every(d => coverage(q[0] + d[0], q[1] + d[1]) >= MEDIAN_PIXEL_COVERAGE);
