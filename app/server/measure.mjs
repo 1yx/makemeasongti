@@ -17,7 +17,7 @@ export function measurementDiff(browser, node) {
   const gates = m => [
     m.missing_px > 3, m.overflow_px > 3, m.fragmented_strokes.join(), m.empty_strokes.join(),
     m.strokes.map(s => s.median_points_outside > 0).join(),
-    m.median_uncovered_px > 8000, m.median_uncovered_px > 12500,
+    m.median_uncovered_px > 10000, m.median_uncovered_px > 12500,
   ].join('|');
   const same = gates(browser) === gates(node);
   const missing_px = node.missing_px - browser.missing_px, overflow_px = node.overflow_px - browser.overflow_px;

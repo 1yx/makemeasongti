@@ -28,6 +28,8 @@ export function strokeReview(glyph,sequence,reference,skeletonGuide,uncovered){
  }
  // A conservative allowance for serifs when *every* stroke agrees closely
  // with the reference. Both limits use the fixed 80-unit playback overlay.
- const limit=consistent?12500:8000;
+ // 中线按轮廓量（OpenSpec recompute-medians-from-outline）后不进起笔头、撇折不到笔尖，覆盖带（已顺延 50）外的衬线像素让基线抬高：
+ // 118 字抽样里旧中线 >8000 占 4%、新中线 >10000 占 5%（>8000 占 19%），不一致时的阈值按同一误报率从 8000 提到 10000。
+ const limit=consistent?12500:10000;
  return {uncovered,limit,suspect_strokes:suspect,requires_review:suspect.length>0||uncovered>limit};
 }

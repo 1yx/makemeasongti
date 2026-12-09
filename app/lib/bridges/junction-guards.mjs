@@ -80,8 +80,10 @@ export function junctionOwnerRepair({input, entry, out, models, native, contains
       const local = changed.every(k => k === pos.vertical || k === pos.slanted);
       const shape = {vertical: shapeOf(trial, pos.vertical), slanted: shapeOf(trial, pos.slanted)};
       // 竖拿到肩块要变长，撇不能被削短：另一条候选（撇竖直连的那刀）虽也让质心归竖，却切掉了撇尾。
+      // 撇的容差 20（原 10）：中线按轮廓量（OpenSpec recompute-medians-from-outline）后撇的长度算法变了，腋 的正确切法撇短 11；
+      // 错误的那条要短 400 多，容差放到 20 不影响区分。
       const len = k => polylineLength(trial.glyph.medians[k - 1]) - polylineLength(current.glyph.medians[k - 1]);
-      const grows = len(pos.vertical) > 10 && len(pos.slanted) >= -10;
+      const grows = len(pos.vertical) > 10 && len(pos.slanted) >= -20;
       const ok = ownerAfter === pos.vertical && local && grows && shape.vertical <= base.vertical && shape.slanted <= base.slanted;
       if (debug) console.error(`[junction-owner] 改取 ${fmt(cut)}（去 ${fmt(kept[0])}）：肩块归第 ${ownerAfter} 笔，改动笔 ${changed.join(',') || '-'}，竖长 ${len(pos.vertical).toFixed(0)} 撇长 ${len(pos.slanted).toFixed(0)}，名形 竖 ${base.vertical}→${shape.vertical} 撇 ${base.slanted}→${shape.slanted} → ${ok ? '可采用' : '不采用'}`);
       if (!ok) continue;

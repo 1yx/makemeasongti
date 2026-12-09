@@ -49,6 +49,8 @@ export function createCandidates(ctx, {generate, canApprove}) {
     const review = read(files(c.char, 'reviews'));
     const glyph = read(path.join(dir, 'reviewed', c.char + '.json'));
     if (review?.glyph_sha256 && review.glyph_sha256 !== hash(JSON.stringify(c.glyph))) return null;
+    // 产物哈希含桥、笔序与区域方向标记：人工改了方向（reversed）后，即使轮廓与中线逐点相同（中线按轮廓量后同轮廓必同中线），旧验收也不再沿用，修复改动须回到复看。
+    if (review?.product_sha256 && review.product_sha256 !== productSha256(c)) return null;
     if (review?.decision === 'automatic_pass' && !review.confirmed) {
       // 当前判据版本的记录以写入时的共享判定为准；旧记录沿用读取时的播放告警与交叉检查，由历史复判按版本重新分类。
       if (c.automatic_review?.criterion === CRITERION_VERSION) {

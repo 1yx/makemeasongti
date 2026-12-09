@@ -18,6 +18,8 @@ import {measureCandidate, measurementDiff} from './measure.mjs';
 import {repairFragmentedStrokes} from '../lib/bridges/fragment-repair.mjs';
 import {repairCompositeMissing} from '../lib/bridges/composite-repair.mjs';
 import {pullOutsideMedianPoints} from '../lib/bridges/median-outside.mjs';
+import {outlineMedianForStroke} from '../lib/bridges/outline-median.mjs';
+import {defaultReversed} from '../lib/bridges/shared.mjs';
 import {createTransferSample,sampleChars} from './transfer-sample.mjs';
 import {createStatusIndex} from './status-index.mjs';
 import {createQuickReview} from './quick-review.mjs';
@@ -292,13 +294,27 @@ const server = http.createServer(async (req, res) => {
       });
       next.pixel_patches=pixel_patches;
       next.median_endpoints=[...endpointUpdates.values()];
+      // 恢复原生切口换了轮廓：中线按轮廓量（OpenSpec recompute-medians-from-outline）时中线由轮廓决定，须跟着重算（草稿整笔覆盖或手定端点的笔不动，
+      // 含本次微调的端点）；旧中线的追踪算法对切法不敏感，从前沿用。区域方向标记随新中线的方向重算。
+      let mediansRecomputed=false;
+      if(process.env.OUTLINE_MEDIANS!=='off'){
+        const repairDraft=bridge.bridgeRead(candidate),reference=cand.referenceFor(char)?.medians;
+        const manual=i=>!!(repairDraft?.median_overrides?.[i]||(repairDraft?.median_endpoints??[]).some(p=>p.stroke===i)||median_endpoints.some(p=>p.stroke===i));
+        next.glyph.medians=next.glyph.medians.map((m,i)=>{if(!m||manual(i))return m;const r=outlineMedianForStroke(next.glyph.strokes[i],cand.entry(char).sequence[i]?.[0],m);return r.line??m;});
+        candidate.order.forEach((region,slot)=>{if(!manual(slot))next.reversed[region]=defaultReversed(cand.entry(char).sequence[slot]?.[0],next.glyph.medians[slot],reference?.[slot]);next.medians[region]=next.reversed[region]?[...next.glyph.medians[slot]].reverse():next.glyph.medians[slot];});
+        // 换了中线，页面带来的指标里与中线有关的项（逐笔点数、越界点数、uncovered）不再对应：按进程内测量补齐（页面下次打开会再测一遍），
+        // 其余指标仍以页面为准
+        const nodeMetrics=measureCandidate(next);
+        body.metrics={...body.metrics,median_uncovered_px:nodeMetrics.median_uncovered_px,strokes:body.metrics.strokes.map((s,i)=>({...s,median_points:nodeMetrics.strokes[i].median_points,median_points_outside:nodeMetrics.strokes[i].median_points_outside}))};
+        mediansRecomputed=true;
+      }
       const flags = cand.checked(body.metrics, next), before = candidate.geometry;
       const improved=body.metrics.missing_px+body.metrics.overflow_px<before.missing_px+before.overflow_px||
         body.metrics.fragmented_strokes.length<before.fragmented_strokes.length||
         body.metrics.strokes.some((s,i)=>s.median_points_outside<before.strokes[i].median_points_outside);
       if (flags.length || body.metrics.missing_px > before.missing_px || body.metrics.overflow_px > before.overflow_px || !improved)
         throw Error('恢复原生切口未通过检查或没有改善，原候选已保留');
-      next.geometry = {...body.metrics, measurement_source:'browser'};
+      next.geometry = {...body.metrics, measurement_source:'browser', ...(mediansRecomputed?{median_metrics:'node'}:{})};
       next.measurement_source = 'browser';
       delete next.measurement_diff;
       next.reasons = candidate.reasons.filter(r => !['composite_difference', 'empty_strokes', 'fragmented_strokes', 'median_points_outside'].includes(r));

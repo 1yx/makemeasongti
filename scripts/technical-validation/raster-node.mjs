@@ -99,7 +99,12 @@ export function uncoveredByMedians(original, medians, size) {
     if (area < 0) points.reverse();
     paths.push('M '+points.map(p=>p.join(' ')).join(' L ')+' Z');
   }
-  for (const line of medians) {
+  // 起收端各顺延 50 单位（与页面 geometry.js 同口径，OpenSpec recompute-medians-from-outline）：按轮廓量的中线不进起笔头、撇折不到笔尖，
+  // 衬线区离中线可达 50–60 单位；旧中线本就伸进起笔头，顺延出去是空白，计数不变。
+  const END_EXTENSION=50;
+  const extend=(from,to)=>{const d=[to[0]-from[0],to[1]-from[1]],l=Math.hypot(d[0],d[1])||1;return [to[0]+d[0]/l*END_EXTENSION,to[1]+d[1]/l*END_EXTENSION];};
+  for (const source of medians) {
+    const line = source?.length >= 2 ? [extend(source[1],source[0]),...source,extend(source.at(-2),source.at(-1))] : source;
     let previous = null;
     for (let i=1; i<(line?.length ?? 0); i++) {
       const [x,y] = line[i-1], [a,b] = line[i];
