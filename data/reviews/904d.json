@@ -1,13 +1,13 @@
 {
   "char": "遍",
-  "revision": "7b4c05c80a2acbba465c368cd0aedb32d2ec74c85110bcb38a50a87fc42739c4",
-  "glyph_sha256": "1f8397983a4b6776843e71c7120d5e7b717fad40df353b039b49fa61fc2c03b9",
-  "product_sha256": "f29afadf025a40e526c879edd2a9c27c49e21e455c582745c7a911c94b45f90c",
+  "revision": "5a8eda76725f0bfaa1ee452603d61cddfe84af4b047b6dbfd4c8ce1b58d23003",
+  "glyph_sha256": "dbdf33e0a2ab2d87cbde8761a901682562d2ed38344f8985a8c2bb269061614e",
+  "product_sha256": "ccbd8b5c67475fce48978a89d0ea6281c38fc552aef66edd892de1e6c91f668d",
   "decision": "automatic_pass",
   "confirmed": true,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-06T07:03:14.699Z",
+  "updated_at": "2026-12-09T03:12:39.058Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -78,5 +78,28 @@
     "glyph_sha256": "1f8397983a4b6776843e71c7120d5e7b717fad40df353b039b49fa61fc2c03b9",
     "product_sha256": "f29afadf025a40e526c879edd2a9c27c49e21e455c582745c7a911c94b45f90c",
     "note": "12-03 修桥草稿：户 的横与横折分开、冊 的横折钩合并，machine_pass"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "at": "2026-12-09T03:12:39.058Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "uncovered": [
+      2946,
+      4983
+    ],
+    "limit": 12500
   }
 }

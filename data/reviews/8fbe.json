@@ -1,15 +1,15 @@
 {
   "char": "达",
-  "glyph_sha256": "f5ff7c27c8ef8fbf98756878917125d2d45a8d98a52c668050beee1f0f43bae7",
-  "product_sha256": "fb3bb4cec0c44ee80f512a0111fc383ccfa5795f06065a06f73c9090e12f2cf0",
+  "glyph_sha256": "7876d06b4acf20b07b1e897f2beaf01c8d298111a223666729199e170d34a10f",
+  "product_sha256": "cb8720eba9aefeff9f7afe50a1463828e0def835f89d8992b0c4721cee150383",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "60383e59499121d2fc506c9b83e71c2b3c821dc6c29bf2a515394ade80918f1c",
+  "revision": "ef8a365547787dc6d9fa3424d8cbcf9309fa42c349fc0ea0a6de77414220ba50",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-01T14:15:32.323Z",
+  "updated_at": "2026-12-09T03:12:39.058Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -50,5 +50,22 @@
     "glyph_sha256": "f5ff7c27c8ef8fbf98756878917125d2d45a8d98a52c668050beee1f0f43bae7",
     "product_sha256": "fb3bb4cec0c44ee80f512a0111fc383ccfa5795f06065a06f73c9090e12f2cf0",
     "note": "人撤回 n：辶平捺起笔衬线在左下角，∧形是正确的起笔；各笔沿用原判"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "at": "2026-12-09T03:12:39.058Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "uncovered": [
+      2061,
+      4428
+    ],
+    "limit": 12500
   }
 }

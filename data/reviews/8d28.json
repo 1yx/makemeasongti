@@ -1,13 +1,13 @@
 {
   "char": "质",
-  "revision": "921a02761798019ebc16e039a21d8e5fb2d0ca0205aecd6805361cd4dfecc8be",
-  "glyph_sha256": "4cf4db5f86d1ee107dc1f20f7418072f0b6796c37a36b7c92bdbddf47a8a6f3a",
-  "product_sha256": "c06489e74993256a88bf82c04f056fd0f5de147d13d0d1c7fc6182231dfaa000",
+  "revision": "8fc56a2137c2112366846c7fdbb9ebc0092e4031852a6c8da2a0e19643027174",
+  "glyph_sha256": "f76fec40aed6170b060b64be4cc9eb4e8b98051d4beed454b3dd5adcc3615f76",
+  "product_sha256": "5f04f17cfcfa5b3524237cc4d3365d4310a7d8679364240c6fc3db5ac95dde8e",
   "decision": "automatic_pass",
   "confirmed": true,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-07T00:28:57.692Z",
+  "updated_at": "2026-12-09T03:12:39.058Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -58,5 +58,24 @@
     "glyph_sha256": "4cf4db5f86d1ee107dc1f20f7418072f0b6796c37a36b7c92bdbddf47a8a6f3a",
     "product_sha256": "c06489e74993256a88bf82c04f056fd0f5de147d13d0d1c7fc6182231dfaa000",
     "note": "12-03 修桥草稿：贝 的竖与横折对调（--order），machine_pass"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "at": "2026-12-09T03:12:39.058Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "uncovered": [
+      1675,
+      3527
+    ],
+    "limit": 10000
   }
 }

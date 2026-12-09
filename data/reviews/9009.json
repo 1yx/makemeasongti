@@ -1,13 +1,33 @@
 {
   "char": "选",
-  "glyph_sha256": "9e8ca4b8cce9b89c03c93ca385ff9baa06cddc4f607fc6553c29a1630880fdc1",
-  "product_sha256": "4f06cace8ff3777db54c57b9962c766f26cf2d0353590c11edf5d8303b66ad77",
+  "glyph_sha256": "f34b1c1e3266710c25ac597c74e22da1e0bd13c6a0606250ab8d02410b857156",
+  "product_sha256": "fd217d8cab4ad35e22513bb29077038e1936c0c2d72edaebb47662a6aa983613",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "01552fb66cebb37cdc8a39f6a28da499918d69c3482c6515d654751d94ebadb0",
+  "revision": "c420b106052dc3f80cbb5b459ca1daf7d762cfb044799389d0251aca87820fc4",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-06T07:01:11.772Z"
+  "updated_at": "2026-12-09T03:12:39.058Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "at": "2026-12-09T03:12:39.058Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "uncovered": [
+      2115,
+      5945
+    ],
+    "limit": 12500
+  }
 }
