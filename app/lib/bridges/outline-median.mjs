@@ -1,5 +1,5 @@
 // 逐笔中线只由笔画的轮廓与笔名决定（OpenSpec outline-stroke-medians）。零依赖，输入是该笔的轮廓路径与笔名，不读旧中线。
-// 规则（用户逐笔手画的 21 笔标准，见 app/test/fixtures/hand-medians.json）：
+// 规则（用户逐笔手画的 22 笔标准，见 app/test/fixtures/hand-medians.json）：
 //  1. 轮廓里外接框不到 3×3 的退化环（切口留下的点环、1×1 小环）不算墨迹 → 栅格化（scale=2）→ 欧氏距离变换 → 四方向并行细化得骨架
 //     → 收缩成「端点／交叉簇／像素链」图 → 剪短支、去平行链、打断小环、骨架端点延伸、断口桥接
 //     → 度为 1 的节点为路径端，两端间最长路径 = 主路径 → 按笔名定向（纯横、横钩、提、捺、卧钩起笔在左端；带折的横类在高的一端；竖类在上端；
@@ -14,7 +14,8 @@
 //     骨架点连接；撇折的接头在脚的中段（紧 6）：E = 撇收笔端边的中点、N = 凹口、M = E、N 的中点，撇止于 M 在撇中线延长线上的垂足 A，
 //     接头 A→S，折段从 M 在折中线上的垂足 S 起
 //  5. 非直线腿的末端：沿运笔方向打射线，取射线穿过的、顶点离命中点 ≤15px 的平直边链为端帽，端点 = 端帽中点内移 2px；
-//     骨架止在圆头中心的尾巴（点、捺尖）沿末端走向往墨迹里行进，每步取垂直截面中点并跟随中点转向，截面开始变宽处为止
+//     骨架止在圆头中心的尾巴（点、捺尖）沿末端走向往墨迹里行进，每步取垂直截面中点并跟随中点转向，截面开始变宽处为止；
+//     捺脚不算墨迹——捺的收笔不跟骨架进脚（拐进脚尖或横着到脚的右端），中线沿走势（过末三点的圆）延长到出墨迹处、回缩 1.5
 //  6. 轻度平滑（两端不动）；出区的点收进墨迹；输出按 Douglas–Peucker 去近共线点（保留拐点，过长的一段按 ≤90px 插点），坐标取整，
 //     取整后按偶奇规则仍须在本笔轮廓内，不在就沿中线往邻点收（最多 4）
 // 坐标一律用字形坐标（x 向右、y 向上，1024 栅格，基线 900）。
@@ -25,6 +26,8 @@ export const OUTLINE_MEDIAN_VERSION = 'outline-legs-v1';
 const RASTER_SCALE = 2;          // 栅格化倍率：1 单位 = 2 像素
 const SPUR_MAX = 25;             // 短于此（字形单位）的骨架支是衬线毛刺，剪掉
 const TINY_RING = 3;             // 外接框两边都不到这个长度的环是切口留下的退化环（点环、1×1 小环），不算墨迹
+const FOOT_COLLAPSE = 0.6;       // 捺脚：最宽处之后的截面宽塌到最宽的这个比例以下才算脚（笔尖是缓收，不会塌）
+const FOOT_INSET = 1.5;          // 捺的中线顺势延长到出墨迹处后往回收这么多（端点所在像素的覆盖率才够）
 
 const TURN_WINDOW = 40;          // 拐角检测的前后弦长
 const TURN_MIN = 45;             // 拐角的最小转角（度）
@@ -671,7 +674,50 @@ function refineLineByMidpoints(leg, valid, notes) {
   notes.push(`腿方向按测站中点 ${deg(Math.atan2(d[1], d[0])).toFixed(1)}°，位置过两端中点连线${Math.abs(shift) >= 1 ? `（较质心侧移 ${shift.toFixed(1)}）` : ''}`);
 }
 
-// 切腿、逐腿量中线、腿间连接。返回 {start, end}（两端是否直线腿的延长线出墨迹处，端帽阶段用）与量好的中线。
+// 捺脚不算墨迹（纵 第 7 笔，用户 2026-12-09 在画板保存）：捺的收笔处宽度鼓成脚，骨架在脚里拐弯——或拐进脚尖那条窄瓣（纵、从：宽度 97→62→49→…→11
+// 一路变窄，被当成笔尖跟到脚尖），或横着走到脚的右端（人、八）——两种都不是中线该去的地方。脚之前的中线沿自身的走势延长到出墨迹处为止：
+// 过末三个测站中点（间隔 6 站）的圆，沿圆走（圆不可用就沿末段切线），出墨迹处往回 FOOT_INSET。
+// 判脚：末腿是曲线腿、笔名带「捺」、单段测站，最宽的有效测站在腿的后 45% 里，且之后宽度塌到最宽的 FOOT_COLLAPSE 以下。
+function trimFootAlongCurve(leg, inside, notes) {
+  // 只看末尾连着的一段测站（被并笔块隔开的，前面的段不算）
+  const cw = leg.centerW ?? leg.validW ?? [];
+  let e = cw.length; while (e > 0 && cw[e - 1] == null) e--;
+  let b0 = e; while (b0 > 0 && cw[b0 - 1] != null) b0--;
+  const c = leg.center.slice(b0, e), w = cw.slice(b0, e);
+  if (c.length < 16) return false;
+  let kmax = Math.floor(c.length * 0.55);
+  for (let k = kmax + 1; k < c.length; k++) if (w[k] > w[kmax]) kmax = k;
+  if (!(w.at(-1) < FOOT_COLLAPSE * w[kmax]) || kmax < 16) return false;
+  // 取点停在峰前两站：峰前那一站的中点已被骨架在脚口的拐弯带偏；三点各隔 7 站（约 42 单位）——隔得再近圆半径小、出点偏右上（纵 7 偏 6），
+  // 隔得远则把更早的弯也带进来
+  const A = c[kmax - 16], B = c[kmax - 9], P = c[kmax - 2];
+  const u = unit(sub(P, B));
+  let stepAt = null;
+  const d = 2 * (A[0] * (B[1] - P[1]) + B[0] * (P[1] - A[1]) + P[0] * (A[1] - B[1]));
+  if (Math.abs(d) > 1e-6) {
+    const cx = ((A[0] ** 2 + A[1] ** 2) * (B[1] - P[1]) + (B[0] ** 2 + B[1] ** 2) * (P[1] - A[1]) + (P[0] ** 2 + P[1] ** 2) * (A[1] - B[1])) / d;
+    const cy = ((A[0] ** 2 + A[1] ** 2) * (P[0] - B[0]) + (B[0] ** 2 + B[1] ** 2) * (A[0] - P[0]) + (P[0] ** 2 + P[1] ** 2) * (B[0] - A[0])) / d;
+    const r = Math.hypot(A[0] - cx, A[1] - cy);
+    if (r < 5000) {
+      const ang0 = Math.atan2(P[1] - cy, P[0] - cx), radial = [P[0] - cx, P[1] - cy];
+      const sgn = (u[0] * radial[1] - u[1] * radial[0]) > 0 ? -1 : 1;
+      stepAt = n => [cx + r * Math.cos(ang0 + sgn * n * 0.5 / r), cy + r * Math.sin(ang0 + sgn * n * 0.5 / r)];
+    }
+  }
+  if (!stepAt) stepAt = n => add(P, u, n * 0.5);
+  const trail = [];
+  for (let n = 1; n <= 600; n++) { const q = stepAt(n); if (!inside(q)) break; trail.push(q); }
+  if (trail.length < 4) return false;
+  const kept = trail.slice(0, trail.length - Math.round(FOOT_INSET / 0.5));
+  const arc = kept.filter((_, i) => (i + 1) % Math.round(STATION_STEP / 0.5) === 0);
+  arc.push(kept.at(-1));
+  leg.center = [...leg.center.slice(0, b0), ...c.slice(0, kmax - 1), ...arc];
+  leg.footTrimmed = {from: P.map(Math.round), to: kept.at(-1).map(v => Math.round(v * 10) / 10), drop: c.length - kmax + 1};
+  notes.push(`捺脚不算墨迹：最宽测站 ${Math.round(w[kmax])} 之后宽度塌到 ${Math.round(w.at(-1))}，中线自 ${P.map(Math.round)} 沿走势延长到出墨迹处 ${kept.at(-1).map(v => Math.round(v * 10) / 10)}，去掉脚里 ${c.length - kmax + 1} 个中心点`);
+  return true;
+}
+
+// 切腿、逐腿量中线、腿间连接。返回 {start, end}（两端是否延长线出墨迹处，端帽阶段用）与量好的中线。
 function measureLegs(ctx, mainPath) {
   const {rings, grid, scale, inside, D, name, notes, ring0} = ctx;
   const rayHit = (p, d) => {
@@ -744,6 +790,7 @@ function measureLegs(ctx, mainPath) {
   // 外缘侧：横类→下，竖类→左，斜向下（撇、捺）的按较接近的轴——撇→左，捺→下；提→下
   const outerSide = d => Math.abs(d[1]) <= Math.abs(d[0]) * 0.6 ? [0, -1] : Math.abs(d[0]) <= Math.abs(d[1]) * 0.6 ? [-1, 0] : d[1] > 0 ? [0, -1] : d[0] > 0 ? [1, 0] : [-1, 0];
   const stride = Math.max(2, Math.round(STATION_STEP / step));
+  let straightEndsLeg = false;   // 末腿的中线已顺势延长到出墨迹处（捺脚），端帽阶段不再处理收端
   // 每条腿沿路径的弦方向（直线腿的走向要与它同向）
   legs.forEach((leg, li) => { leg.chord = unit(sub(leg.points.at(-1), leg.points[0])); });
   legs.forEach((leg, li) => {
@@ -847,14 +894,19 @@ function measureLegs(ctx, mainPath) {
         for (let j = Math.max(0, i - 2); j <= Math.min(pts.length - 1, i + 2); j++) { x += pts[j][0]; y += pts[j][1]; c++; }
         return [x / c, y / c];
       });
+      // 每个中心点对应测站的截面宽（并笔块里的连接点为 null），判捺脚用
+      const centerW = [];
       runs.forEach((run, r) => {
         if (r > 0) {
           const a = runs[r - 1].at(-1), b = run[0];
-          if (b > a + 1) leg.center.push(...smooth5(resampleN(dense.slice(a, b + 1), Math.max(2, Math.round((b - a) * step / STATION_STEP))).slice(1, -1)));
+          if (b > a + 1) { const bridge = smooth5(resampleN(dense.slice(a, b + 1), Math.max(2, Math.round((b - a) * step / STATION_STEP))).slice(1, -1)); leg.center.push(...bridge); centerW.push(...bridge.map(() => null)); }
         }
         leg.center.push(...smooth3(run.map(k => midOf(stations[k]))));
+        centerW.push(...run.map(k => stations[k].w));
       });
+      leg.centerW = centerW;
       if (!leg.center.length) leg.center = leg.points.slice();
+      if (li === legs.length - 1 && li !== hookLeg && /捺/.test(name ?? '') && trimFootAlongCurve(leg, inside, notes)) straightEndsLeg = true;
       // 钩腿只取到最低点
       if (li === hookLeg && leg.center.length > 2) {
         const y0 = leg.center[0][1];
@@ -935,7 +987,7 @@ function measureLegs(ctx, mainPath) {
   const legDirs = {start: legs[0].center.length > 2 ? legTrend(legs[0].center, false) : null, end: legs.at(-1).center.length > 2 ? legTrend(legs.at(-1).center, true) : null};
 
   // 拼接线：直线腿的外侧端延长到中心线出墨迹处；非直线相接处用两腿首末测站之间的骨架点连接
-  const straightEnds = {start: false, end: false};
+  const straightEnds = {start: false, end: straightEndsLeg};
   const out = [];
   legs.forEach((leg, j) => {
     let seg = segs[j];
@@ -1044,7 +1096,7 @@ function applyCaps(ctx, straightEnds) {
   // 本腿末端往里 30–120 单位的走向（指向笔画内部）；腿太短就取整条腿的弦。
 
   for (const side of ['start', 'end']) {
-    if (straightEnds[side]) { notes.push(`${side === 'start' ? '起' : '收'}端是直线腿的延长线出墨迹处，不过端帽`); continue; }
+    if (straightEnds[side]) { notes.push(`${side === 'start' ? '起' : '收'}端是延长线的出墨迹处，不过端帽`); continue; }
     const cap = capFor(side === 'start' ? pts[0] : pts.at(-1), endDir(side), side);
     if (!cap) {
       const lst = side === 'start' ? pts : [...pts].reverse();

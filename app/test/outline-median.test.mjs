@@ -1,5 +1,5 @@
 // 逐笔中线按轮廓量（outline-median.mjs）的回归：
-//  ① 21 笔人工标准（app/test/fixtures/hand-medians.json；含 紧 第 6 笔撇折——拐点在脚中段）：新中线相对手画中线的偏差 ≤16（等弧长 16 采样点 ↔ 手画点集，双向最大距离），
+//  ① 22 笔人工标准（app/test/fixtures/hand-medians.json；含 紧 第 6 笔撇折——拐点在脚中段）：新中线相对手画中线的偏差 ≤16（等弧长 16 采样点 ↔ 手画点集，双向最大距离），
 //     所有点在本笔内——按生产路径查：门禁（outlineMedianForStroke，含按像素覆盖收端点）须通过，查的是门禁后的线
 //  ② 细化不吃细尾巴：2 单位宽的斜线（两个方向）、竖带、尖楔形、实心块的骨架都完整
 //  ③ 横、竖：贴正、端点在两端边界上、位置在上下（左右）边的正中，不向衬线鼓出
@@ -34,7 +34,7 @@ const toLine = (p, line) => Math.min(...line.slice(1).map((b, i) => { const a = 
 // 偏差口径（与画线页核对同口径）：中线等弧长 16 个采样点到手画折线的最大距离，手画各点到中线的最大距离，取大者。
 export const deviation = (line, hand) => Math.max(...resampleN(line, 16).map(p => toLine(p, hand)), ...hand.map(p => toLine(p, line)));
 
-test('21 笔人工标准：新中线相对手画中线偏差 ≤16、起收端一致，所有点在本笔墨迹内', () => {
+test('22 笔人工标准：新中线相对手画中线偏差 ≤16、起收端一致，所有点在本笔墨迹内', () => {
   const rows = [];
   for (const {char, k, feature, points: hand} of fixtures) {
     const d = strokePath(char, k), res = outlineMedian(d, feature);
@@ -56,8 +56,8 @@ test('21 笔人工标准：新中线相对手画中线偏差 ≤16、起收端�
 
 test('人工标准覆盖的笔名', () => {
   const names = [...new Set(fixtures.map(s => s.feature))].sort();
-  assert.deepEqual(names, ['横', '横折', '横折钩', '横折折折钩', '撇', '撇折', '点', '竖', '竖弯钩', '竖钩', '提'].sort());
-  assert.equal(fixtures.length, 21);
+  assert.deepEqual(names, ['横', '横折', '横折钩', '横折折折钩', '撇', '撇折', '点', '竖', '竖弯钩', '竖钩', '提', '捺'].sort());
+  assert.equal(fixtures.length, 22);
 });
 
 // 合成形状：多边形路径
@@ -150,4 +150,20 @@ test('画板数据：环、平直段、外缘段与视框', () => {
   assert.equal(w, h);
   const all = info.rings.flat();
   assert.ok(x <= Math.min(...all.map(p => p[0])) && x + w >= Math.max(...all.map(p => p[0])) && y <= Math.min(...all.map(p => 900 - p[1])) && y + h >= Math.max(...all.map(p => 900 - p[1])));
+});
+
+test('捺脚不算墨迹：捺的收笔不进脚（不横着走到脚的右端、不拐进脚尖），中线沿走势延长到出墨迹处', () => {
+  // 纵 7 现存中线拐进脚尖 (941,-56)，人 2 横着走到脚的右端 (985,-16)，之 3 平捺上翘到脚的右端；新中线都止于顺势出墨迹处（纵 7 与手画差 5.7）
+  const expected = {'纵': [7, [970, -18]], '人': [2, [935, -38]], '从': [4, [954, -35]], '之': [3, [939, -10]], '近': [7, [951, -16]]};
+  for (const [char, [k, end]] of Object.entries(expected)) {
+    if (!fs.existsSync(path.join(data, 'reviewed', char + '.json'))) continue;
+    const name = char === '之' || char === '近' ? '平捺' : '捺';
+    const res = outlineMedian(strokePath(char, k), name);
+    assert.ok(res.notes.some(n => n.startsWith('捺脚不算墨迹')), `${char} 第 ${k} 笔应判出捺脚：${res.notes.join('；')}`);
+    assert.ok(Math.hypot(res.points.at(-1)[0] - end[0], res.points.at(-1)[1] - end[1]) <= 4, `${char} 第 ${k} 笔收笔应在 ${end} 附近，实际 ${res.points.at(-1)}`);
+    // 收笔前的走向不能拐：末段与前三点的走向夹角小（横着出锋或拐进脚尖都会 ≥20°）
+    const p = res.points, u = [p.at(-1)[0] - p.at(-4)[0], p.at(-1)[1] - p.at(-4)[1]], v = [p.at(-2)[0] - p.at(-4)[0], p.at(-2)[1] - p.at(-4)[1]];
+    const cos = (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v) || 1);
+    assert.ok(cos > Math.cos(Math.PI / 9), `${char} 第 ${k} 笔收笔处拐了 ${(Math.acos(Math.min(1, cos)) * 180 / Math.PI).toFixed(0)}°`);
+  }
 });
