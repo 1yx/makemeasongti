@@ -26,16 +26,16 @@
 
 ## 4. 中线画板
 
-- [ ] 4.1 服务端 `app/server/median-lab.mjs`：`GET /api/median-preview?char=&stroke=` 校验字在目录、笔号在范围，取候选（或已验收产物）该笔的轮廓、笔名、产物中线，调用 `outlineMedian`（开关关闭时与产物相同），返回环、平直段、外缘段、骨架、视框、产物中线、新中线、起收点；只读。验证：`curl 'http://127.0.0.1:4410/api/median-preview?char=练&stroke=1'` 返回上述字段，`data/` 无变化。
-- [ ] 4.2 页面 `app/web/src/median-lab/MedianLabPage.tsx` 与页签「中线画板」（`App.tsx` tabs、`#/median-lab?char=&stroke=`）：2048×2048 视框、预载新中线、点击加点／拖动改点／双击删点／撤销／清空、滚轮缩放与空格拖动平移（触屏双指）、JSON 文本框双向实时同步、复制／下载、参考层开关（外缘、骨架、产物中线、网格、定位点）。验证：`pnpm --dir app/web build` 通过；无头浏览器打开 `#/median-lab?char=元&stroke=4` 预载 23 点，文本框删一点后画板 22 点。
-- [ ] 4.3 审查页加「在画板打开」链接（当前字、可选手号）；页面样式沿用现有 `styles.css`。验证：从审查页点链接进入画板并预载该笔。
-- [ ] 4.4 构建 `app/web/dist` 并提交；`node --test app/test/production-api.test.mjs` 覆盖新接口（有候选的字返回字段、目录外字 400）。验证：`pnpm test` 全绿，`dist/` 入库。
+- [x] 4.1 服务端 `app/server/median-lab.mjs`：`GET /api/median-preview?char=&stroke=` 校验字在目录、笔号在范围，取候选（或已验收产物）该笔的轮廓、笔名、产物中线，调用 `outlineMedian`（开关关闭时与产物相同），返回环、平直段、外缘段、骨架、视框、产物中线、新中线、起收点；只读。验证：`curl 'http://127.0.0.1:4410/api/median-preview?char=练&stroke=1'` 返回上述字段，`data/` 无变化。
+- [x] 4.2 页面 `app/web/src/median-lab/MedianLabPage.tsx` 与页签「中线画板」（`App.tsx` tabs、`#/median-lab?char=&stroke=`）：2048×2048 视框、预载新中线、点击加点／拖动改点／双击删点／撤销／清空、滚轮缩放与空格拖动平移（触屏双指）、JSON 文本框双向实时同步、复制／下载、参考层开关（外缘、骨架、产物中线、网格、定位点）。验证：`pnpm --dir app/web build` 通过；无头浏览器打开 `#/median-lab?char=元&stroke=4` 预载 23 点，文本框删一点后画板 22 点。
+- [x] 4.3 审查页加「在画板打开」链接（当前字、可选手号）；页面样式沿用现有 `styles.css`。验证：从审查页点链接进入画板并预载该笔。
+- [x] 4.4 构建 `app/web/dist` 并提交；`node --test app/test/production-api.test.mjs` 覆盖新接口（有候选的字返回字段、目录外字 400）。验证：`pnpm test` 全绿，`dist/` 入库。
 
 ## 5. 文档与记录
 
-- [ ] 5.1 README「质量规则」补新规则与开关（`OUTLINE_MEDIANS`、刷新脚本、画板页）、目录速览加新文件；`GLYPHS.md` 记字集清单文件位置。验证：命令与开关名与代码一致。
-- [ ] 5.2 `.agents/skills/fix-glyph-candidate/SKILL.md`／`read-glyph-candidate/SKILL.md` 速查：中线问题先看 `median_source` 与 `median_notes`，用画板预载修正；SCRIPT-ISSUES 新条目记录三字集重跑结果。验证：技能文件引用的脚本存在。
-- [ ] 5.3 `openspec/changes/recompute-medians-from-outline/results.md`：19 笔偏差表、12 字回归、198 字刷新／重跑清单、备份位置、回滚命令。验证：文件存在且数字与 `build/validation.json`、`coverage.json` 一致。
+- [x] 5.1 README「质量规则」补新规则与开关（`OUTLINE_MEDIANS`、刷新脚本、画板页）、目录速览加新文件；`GLYPHS.md` 记字集清单文件位置。验证：命令与开关名与代码一致。
+- [x] 5.2 `.agents/skills/fix-glyph-candidate/SKILL.md`／`read-glyph-candidate/SKILL.md` 速查：中线问题先看 `median_source` 与 `median_notes`，用画板预载修正；SCRIPT-ISSUES 新条目记录三字集重跑结果。验证：技能文件引用的脚本存在。
+- [x] 5.3 `openspec/changes/recompute-medians-from-outline/results.md`：19 笔偏差表、12 字回归、198 字刷新／重跑清单、备份位置、回滚命令。验证：文件存在且数字与 `build/validation.json`、`coverage.json` 一致。
 
 ## Workflow follow-up
 
