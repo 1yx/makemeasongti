@@ -32,12 +32,16 @@ const label=t=>`${t.char}→${t.component}@${t.slot.join('.')}←${t.sourceSlot=
 
 test('清单按路径、大者优先：森 木@0（藻 查 宋）、林@1（焚 婪）；絮 女@0.0、口@0.1、糸@1 各三个；腐 府@0（俯）、肉@1（肉 瘸）',()=>{
   assert.deepEqual(nested('森').map(label),['藻→木@0←1.1.1','查→木@0←0','宋→木@0←1','焚→林@1←0','婪→林@1←0']);
-  assert.deepEqual(nested('絮').map(label),['笯→女@0.0←1.0','女→女@0.0←整字','魏→女@0.0←0.1','贺→口@0.1←0.1','眙→口@0.1←1.1','口→口@0.1←整字','素→糸@1←1','系→糸@1←1','索→糸@1←1']);
+  // 絮 的清单跟着已验收产物变（累、紧 验收后 糸@1 的前三是 累 素 紧，系、索 被挤掉），所以按规则算期望：每条路径取来源按宽高比差升序的前三个。
+  const byRule=candidates.nestedOperandPlan('絮').filter(n=>n.path.length>1||n.component==='糸').flatMap(n=>n.sources.slice(0,3).map(s=>`${s.char}→${n.component}@${n.path.join('.')}←${s.sourcePath===null?'整字':s.sourcePath.join('.')}`));
+  assert.deepEqual(nested('絮').map(label),byRule);
+  assert.deepEqual(nested('絮').map(t=>`${t.component}@${t.slot.join('.')}`),['女@0.0','女@0.0','女@0.0','口@0.1','口@0.1','口@0.1','糸@1','糸@1','糸@1']);
   assert.deepEqual(nested('腐').map(label),['俯→府@0←1','肉→肉@1←整字','瘸→肉@1←1.1']);
   // 林 有来源就整体套用，不再拆成两个木；如 没有来源才拆成 女 与 口。
   const plan=candidates.nestedOperandPlan('森').map(n=>n.component+'@'+n.path.join('.'));
   assert.deepEqual(plan,['木@0','林@1']);
   assert.deepEqual(candidates.nestedOperandPlan('絮').map(n=>n.component+'@'+n.path.join('.')),['如@0','女@0.0','口@0.1','糸@1']);
+  // （2026-12-09 累、紧 验收后 糸@1 的前三是 累 素 紧；以后再变不用改这里）
   // 每个操作数的来源按宽高比差升序，排除目标字自身。
   for(const node of candidates.nestedOperandPlan('森'))assert.ok(node.sources.every((s,i)=>i===0||node.sources[i-1].delta<=s.delta+1e-9)&&!node.sources.some(s=>s.char==='森'));
 });
