@@ -23,6 +23,7 @@ import {defaultReversed} from '../lib/bridges/shared.mjs';
 import {createTransferSample,sampleChars} from './transfer-sample.mjs';
 import {createStatusIndex} from './status-index.mjs';
 import {createQuickReview} from './quick-review.mjs';
+import {createMedianLab} from './median-lab.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const dir = process.env.DATA_DIR || path.join(root, 'data');
@@ -35,6 +36,8 @@ const transferSample = createTransferSample(ctx,cand);
 const bridge = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
 const index = createStatusIndex(ctx, {stored: cand.stored, summary: cand.summary, confirmedLeftRen: cand.confirmedLeftRen, canApprove});
 const quickReview = createQuickReview({dir, catalog: ctx.catalog, read: ctx.read, write: ctx.write, hash});
+// 中线画板：只读，取候选该笔的轮廓、笔名与产物中线，按轮廓量算中线与参考层（OpenSpec recompute-medians-from-outline）
+const medianLab = createMedianLab({catalog: ctx.catalog, candidates: cand});
 
 // ---- 静态文件 ----
 const dist = path.join(root, 'app/web/dist');
@@ -114,6 +117,7 @@ const server = http.createServer(async (req, res) => {
       send(res, {source: catalog.source, gsc_count: catalog.gsc_count, total: rows.length, rows: rows.slice(offset, offset + 20), counts: idx.counts}); return;
     }
     if (url.pathname === '/api/quick-review') {send(res, quickReview.list()); return;}
+    if (url.pathname === '/api/median-preview') {send(res, medianLab.preview(url.searchParams)); return;}
     if (url.pathname.startsWith(quickReview.prefix)) {quickReview.serve(url.pathname.slice(quickReview.prefix.length), req, res); return;}
     if (url.pathname === '/api/component-template') {
       const source = url.searchParams.get('char');
