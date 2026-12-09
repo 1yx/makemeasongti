@@ -14,7 +14,11 @@ import {createContext} from '../../app/server/context.mjs';
 import {createCandidates} from '../../app/server/candidates.mjs';
 import {canApprove} from '../../app/lib/review-policy.mjs';
 import {outlineMedianForStroke, OUTLINE_MEDIAN_VERSION, polylineLength} from '../../app/lib/bridges/outline-median.mjs';
-import {defaultReversed, resample, distance} from '../../app/lib/bridges/shared.mjs';
+import {resample, distance} from '../../app/lib/bridges/shared.mjs';
+import {createBridgeStore} from '../../app/server/bridge-store.mjs';
+import {syncRegionDirections} from '../../app/server/candidate-directions.mjs';
+import {generate} from '../../app/lib/production-core.mjs';
+import {extract, endpointsFor, validateBridges, mergePieces} from '../../app/lib/bridge-core.mjs';
 import {strokeReview} from '../../app/lib/bridges/stroke-review.mjs';
 import {measure, rasterize} from '../technical-validation/raster-node.mjs';
 import {productSha256} from '../../app/lib/ai-prescreen.mjs';
@@ -24,7 +28,7 @@ const args = process.argv.slice(2);
 const opt = (name, d) => args.includes(name) ? args[args.indexOf(name) + 1] : d;
 const file = opt('--file', null), apply = args.includes('--apply'), allowPlaybackOver = args.includes('--allow-playback-over'), backup = opt('--backup', apply ? path.join('data', 'tmp', 'refresh-medians-' + new Date().toISOString().slice(0, 10).replace(/-/g, '')) : null), jsonOut = opt('--json', null);
 if (args.includes('--help') || !file) { console.error('用法：node scripts/production/refresh-accepted-medians.mjs --file 字表 [--apply] [--backup 目录] [--json 报告.json]'); process.exit(2); }
-const ctx = createContext(root, dir), candidates = createCandidates(ctx, {canApprove});
+const ctx = createContext(root, dir), candidates = createCandidates(ctx, {canApprove}), bridge = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
 const chars = [...new Set(fs.readFileSync(path.resolve(root, file), 'utf8').split(/\s+/).filter(Boolean).join('').split(''))];
 const report = {version: OUTLINE_MEDIAN_VERSION, at: new Date().toISOString(), apply, backup, file, updated: [], kept: [], skipped: [], strokes: {}};
 
@@ -56,17 +60,14 @@ for (const char of chars) {
   const limit = playback?.limit ?? 10000;
   // 播放覆盖超过门禁：新中线不进衬线与折尖，衬线大的字基线抬高（design D8），--allow-playback-over 时放行并在报告里记下
   if (mNew.median_uncovered_px > limit && !allowPlaybackOver) { keep(`播放覆盖 ${mNew.median_uncovered_px} 超过门禁 ${limit}（原 ${mOld.median_uncovered_px}）`); continue; }
-  // 同步候选：中线、区域中线下标、区域方向标记、几何里与中线有关的项、来源与版本
+  // 同步候选：中线、区域中线下标、区域方向标记、几何里与中线有关的项、来源与版本。
+  // 方向标记 reversed[区域] 是修桥区的约定——相对「按当前切分桥重新提取的追踪中线」要不要反转（修桥区每次重新提取后套它定播放方向），
+  // 不能按新产物中线算（产物中线已是书写方向，算出来全 false，追踪中线与书写方向相反的笔就都倒着画）：按重新提取的追踪中线取，再把产物中线反着存回区域中线。
   const glyph = {char, strokes, medians: next};
   const candidate = {...cand, glyph};
-  candidate.medians = [...(cand.medians ?? [])];
-  entry.sequence.forEach(([feature], slot) => {
-    const region = cand.order?.[slot] ?? slot;
-    if (!replaced.includes(slot + 1)) return;
-    candidate.reversed = candidate.reversed ?? [...(cand.reversed ?? [])];
-    candidate.reversed[region] = defaultReversed(feature, next[slot], reference?.[slot]);
-  });
-  entry.sequence.forEach((_, slot) => { const region = cand.order?.[slot] ?? slot; if (candidate.medians[region]) candidate.medians[region] = candidate.reversed?.[region] ? [...next[slot]].reverse() : next[slot]; });
+  const state = bridge.bridgeState(bridge.bridgeInput(char), candidate);
+  const synced = syncRegionDirections(candidate, state, reference);
+  if (synced.mismatches.length) { keep(`修桥区展示方向与产物中线不一致：第 ${synced.mismatches.join('、')} 笔`); continue; }
   candidate.geometry = {...cand.geometry, median_uncovered_px: mNew.median_uncovered_px, strokes: (cand.geometry.strokes ?? []).map((s, i) => ({...s, median_points: next[i].length, median_points_outside: mNew.strokes[i].median_points_outside}))};
   candidate.median_source = OUTLINE_MEDIAN_VERSION;
   candidate.median_replaced = replaced;
@@ -84,7 +85,7 @@ for (const char of chars) {
       continue;
     }
   }
-  const row = {char, replaced, deviations, uncovered: [mOld.median_uncovered_px, mNew.median_uncovered_px], limit, playbackOver: mNew.median_uncovered_px > limit, points: next.map(m => m.length)};
+  const row = {char, replaced, deviations, uncovered: [mOld.median_uncovered_px, mNew.median_uncovered_px], limit, playbackOver: mNew.median_uncovered_px > limit, directionsResynced: synced.changed, points: next.map(m => m.length)};
   report.strokes[char] = row;
   if (!apply) { report.updated.push(char); continue; }
   const backupDir = path.resolve(root, backup ?? '');

@@ -19,7 +19,7 @@ import {repairFragmentedStrokes} from '../lib/bridges/fragment-repair.mjs';
 import {repairCompositeMissing} from '../lib/bridges/composite-repair.mjs';
 import {pullOutsideMedianPoints} from '../lib/bridges/median-outside.mjs';
 import {outlineMedianForStroke} from '../lib/bridges/outline-median.mjs';
-import {defaultReversed} from '../lib/bridges/shared.mjs';
+import {tracerRelative} from './candidate-directions.mjs';
 import {createTransferSample,sampleChars} from './transfer-sample.mjs';
 import {createStatusIndex} from './status-index.mjs';
 import {createQuickReview} from './quick-review.mjs';
@@ -306,7 +306,8 @@ const server = http.createServer(async (req, res) => {
         const repairDraft=bridge.bridgeRead(candidate),reference=cand.referenceFor(char)?.medians;
         const manual=i=>!!(repairDraft?.median_overrides?.[i]||(repairDraft?.median_endpoints??[]).some(p=>p.stroke===i)||median_endpoints.some(p=>p.stroke===i));
         next.glyph.medians=next.glyph.medians.map((m,i)=>{if(!m||manual(i))return m;const r=outlineMedianForStroke(next.glyph.strokes[i],cand.entry(char).sequence[i]?.[0],m);return r.line??m;});
-        candidate.order.forEach((region,slot)=>{if(!manual(slot))next.reversed[region]=defaultReversed(cand.entry(char).sequence[slot]?.[0],next.glyph.medians[slot],reference?.[slot]);next.medians[region]=next.reversed[region]?[...next.glyph.medians[slot]].reverse():next.glyph.medians[slot];});
+        // 区域方向标记是修桥区的约定：相对重新提取的追踪中线（result.medians），不能按已是书写方向的产物中线算，否则修桥区播放会倒过来
+        candidate.order.forEach((region,slot)=>{if(!manual(slot))next.reversed[region]=tracerRelative(cand.entry(char).sequence[slot]?.[0],result.medians[region],reference?.[slot]??next.glyph.medians[slot]);next.medians[region]=next.reversed[region]?[...next.glyph.medians[slot]].reverse():next.glyph.medians[slot];});
         // 换了中线，页面带来的指标里与中线有关的项（逐笔点数、越界点数、uncovered）不再对应：按进程内测量补齐（页面下次打开会再测一遍），
         // 其余指标仍以页面为准
         const nodeMetrics=measureCandidate(next);

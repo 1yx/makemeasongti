@@ -17,6 +17,7 @@ makemeasongti/
 │   │   ├── candidates.mjs        # 候选生命周期（entry/stored/accepted/checked）
 │   │   ├── bridge-store.mjs      # 修桥状态（bridgeState/Read/Write/logEdit）
 │   │   ├── status-index.mjs     # 状态索引
+│   │   ├── candidate-directions.mjs # 候选区域方向标记的约定（相对重新提取的追踪中线）、同步与修桥区方向核对
 │   │   ├── median-lab.mjs        # 中线画板：预览一笔的轮廓参考层，保存人工标准到 data/hand-medians/
 │   │   ├── quick-review.mjs      # 审图页快速审查记录
 │   │   └── transfer-sample.mjs   # ⿰ 样本登记

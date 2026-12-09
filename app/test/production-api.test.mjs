@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {outlineMedianForStroke} from '../lib/bridges/outline-median.mjs';
+import {directionMismatches} from '../server/candidate-directions.mjs';
 import {assertMedianLikeProduct} from './helpers/medians.mjs';
 // 与已验收产物比：轮廓与笔序逐点相同；中线按轮廓量开启后换了来源（冻结产物里是老算法的），逐笔验同向与在本笔内
 const assertGlyphLikeProduct=(candidate,char)=>{const final=JSON.parse(fs.readFileSync(`data/reviewed/${char}.json`));assert.deepEqual(candidate.glyph.strokes,final.strokes);candidate.glyph.medians.forEach((m,i)=>assertMedianLikeProduct(m,final.medians[i],candidate.glyph.strokes[i],`${char} 第 ${i+1} 笔中线`,{exact:true,char}));};
@@ -236,12 +237,14 @@ try{
  assert.deepEqual(repairedJudged.order,filled.order);
  assert.deepEqual(repairedJudged.reversed,filled.reversed);
  assert.deepEqual(repairedJudged.glyph.medians,filled.glyph.medians);
- // 开关关闭时边缘修正不改中线；中线按轮廓量时轮廓变了中线就重算（与轮廓对应），区域方向标记随之重算
+ // 开关关闭时边缘修正不改中线；中线按轮廓量时轮廓变了中线就重算（与轮廓对应）。区域方向标记不随中线变：它是修桥区的约定——相对重新提取的追踪中线
  if(process.env.OUTLINE_MEDIANS==='off')assert.deepEqual(filled.glyph.medians,ren.glyph.medians,'边缘修正不改中线');
  else filled.glyph.medians.forEach((m,i)=>assert.deepEqual(m,outlineMedianForStroke(filled.glyph.strokes[i],catalogData.characters['人'].sequence[i][0],m).line,`边缘修正后第 ${i+1} 笔中线按轮廓重算`));
  assert.deepEqual(filled.order,ren.order);
- // 第 1 笔是草稿整笔覆盖、方向标记不动；第 2 笔中线按笔名定向后不再倒序
- assert.deepEqual(filled.reversed,process.env.OUTLINE_MEDIANS==='off'?ren.reversed:ren.reversed.map((f,i)=>i===0?f:false));
+ // （按已是书写方向的新中线重算会得到全 false，描反了的追踪中线在修桥区就倒着画——2026-12-09 刷新脚本的回归）：第 1 笔是草稿整笔覆盖、第 2 笔按轮廓量重算，标记都与修补前相同；
+ // 修桥区（/api/state 重新提取后套标记）展示的方向须与产物中线一致
+ assert.deepEqual(filled.reversed,ren.reversed);
+ {const editorResponse=await fetch(repairBase+'/api/state?id=production-'+'人'.codePointAt(0).toString(16)),editor=await editorResponse.json();if(!Array.isArray(editor.reversed))throw new Error('/api/state '+editorResponse.status+' '+JSON.stringify(editor).slice(0,300));assert.deepEqual(editor.reversed,filled.reversed,'修桥区沿用候选的方向标记');assert.deepEqual(directionMismatches(filled,editor),[]);}
  const regenerated=(await call('/api/generate',{char:'人'})).value;
  assert.equal(regenerated.revision,filled.revision,'Regeneration retains the repaired boundaries and candidate version');
  assert.deepEqual(regenerated.automatic_review,filled.automatic_review,'Regeneration with previous geometry reproduces the same judgment');

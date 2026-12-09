@@ -1476,9 +1476,8 @@ let shoulderSeam=null;
  const outlined=outlineMedianPass({glyph,log:result.log},entry,draft);
  glyph=outlined.glyph;result.log=outlined.log;
  for(const key of ['median_source','median_replaced','median_notes'])if(outlined[key]!==undefined)result[key]=outlined[key];
- // 换过中线的笔方向已按笔名取书写方向：区域方向标记（reversed，原按追踪中线与参考中线比出）须重算，否则播放会把它倒过来
- // reversed 按区域下标（order[i] 是槽位 i 的区域）
- if(outlined.median_replaced?.length&&Array.isArray(result.reversed))result.reversed=result.reversed.map((flag,region)=>{const slot=order.indexOf(region);return outlined.median_replaced.includes(slot+1)?defaultReversed(entry.sequence[slot]?.[0],glyph.medians[slot],reference?.medians?.[slot]):flag;});
+ // 区域方向标记 reversed[区域] 不随中线替换而变：它是修桥区的约定——相对重新提取的追踪中线要不要反转，这里返回的就是这么算的；
+ // 按新中线重算会把追踪中线与书写方向相反的笔倒过来（刷新脚本的回归，见 app/server/candidate-directions.mjs）。
  trace('定稿');
  return {...input,...result,...(templateNotes.length?{log:[...(result.log??[]),...templateNotes]}:{}),...(deferredBands.length?{deferred_bands:deferredBands}:{}),...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),...(crossing_bands?.length?{crossing_bands:crossingBandsRecord(crossing_bands)}:{}),...(enclosureCuts?.length?{enclosure_cuts:enclosureCuts}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
   stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},
