@@ -2,11 +2,11 @@
   "char": "沌",
   "revision": "f28fbd9db37a563ba395b2e07eb12a831ed9ddb05eed0fb2516f92002d1e827c",
   "glyph_sha256": "ce0c947349d1562fe76b6ebf31e2fa2dda7bbf70becb00321675dbe3a3a91ddc",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-28T02:47:32.431Z",
+  "reason": "历史复判（判据 2026-12-10.1）：region_bulge；可疑笔号 3；区域鼓包：第 3 笔腿 1 35% 处左侧半宽 93，笔身 31",
+  "updated_at": "2026-12-09T23:30:33.887Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -53,5 +53,25 @@
     "note": "氵、屯的横×竖弯钩与竖折×竖弯钩交叉格、竖底接竖折横段右端、竖弯钩的弯钩都对",
     "product_sha256": "6e83d7b659aebf54d73dea86868178964a3f4f6a1a1cee9c8fa694659ccf17f4"
   },
-  "product_sha256": "6e83d7b659aebf54d73dea86868178964a3f4f6a1a1cee9c8fa694659ccf17f4"
+  "product_sha256": "6e83d7b659aebf54d73dea86868178964a3f4f6a1a1cee9c8fa694659ccf17f4",
+  "rejudged": {
+    "criterion": "2026-12-10.1",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      3
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 3,
+        "rule": "区域鼓包",
+        "detail": "腿 1 35% 处左侧半宽 93，笔身 31",
+        "confidence": "high"
+      }
+    ],
+    "blocking": [
+      "region_bulge"
+    ],
+    "missing_evidence": [],
+    "applied_at": "2026-12-09T23:30:33.887Z"
+  }
 }

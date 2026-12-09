@@ -2,10 +2,30 @@
   "char": "沿",
   "revision": "d2109937f136157ec9cd16e37f97fd855a5c28d2a42a69ff18fa66c2da6bbc90",
   "glyph_sha256": "34ce1ebe2303b3641780c445f3223f814969957b149f1943230558e8bd4cffdd",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-24T08:38:20.934Z",
-  "product_sha256": "910d227ef9b1575fcbf56c0d0d40434414717475aafe6ab8cd4653ac9009bbb4"
+  "reason": "历史复判（判据 2026-12-10.1）：region_bulge；可疑笔号 3；区域鼓包：第 3 笔腿 1 30% 处左侧半宽 99，笔身 31",
+  "updated_at": "2026-12-09T23:30:33.673Z",
+  "product_sha256": "910d227ef9b1575fcbf56c0d0d40434414717475aafe6ab8cd4653ac9009bbb4",
+  "rejudged": {
+    "criterion": "2026-12-10.1",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      3
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 3,
+        "rule": "区域鼓包",
+        "detail": "腿 1 30% 处左侧半宽 99，笔身 31",
+        "confidence": "high"
+      }
+    ],
+    "blocking": [
+      "region_bulge"
+    ],
+    "missing_evidence": [],
+    "applied_at": "2026-12-09T23:30:33.673Z"
+  }
 }

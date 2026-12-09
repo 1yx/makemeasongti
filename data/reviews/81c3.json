@@ -2,11 +2,11 @@
   "char": "臃",
   "revision": "4f7f231c73063e8d6c143825be6e1287a2e0cea492b1e4d425a2c4e32dc5dcbb",
   "glyph_sha256": "6a0e2d68ee971b8fb3d7601b9c97bd338c6b19c8b92830159809721a2f93a8b9",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-28T03:31:17.787Z",
+  "reason": "历史复判（判据 2026-12-10.1）：可疑笔号 8；证据不足：witness",
+  "updated_at": "2026-12-09T23:30:34.030Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -103,5 +103,25 @@
     "note": "月、隹 的点、横、两个撇折、两撇、竖、点、横×两竖交叉格、横、横 都对",
     "product_sha256": "3930c211e08b52d82de6cd8a07a69c9a1322a94ab0dafdd08c51dab7df5a4ae8"
   },
-  "product_sha256": "3930c211e08b52d82de6cd8a07a69c9a1322a94ab0dafdd08c51dab7df5a4ae8"
+  "product_sha256": "3930c211e08b52d82de6cd8a07a69c9a1322a94ab0dafdd08c51dab7df5a4ae8",
+  "rejudged": {
+    "criterion": "2026-12-10.1",
+    "verdict": "insufficient",
+    "suspect_strokes": [
+      8
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 8,
+        "rule": "见证证据不足",
+        "detail": "按像素覆盖收点后仍有采样点所在像素覆盖不足",
+        "confidence": "insufficient"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [
+      "witness"
+    ],
+    "applied_at": "2026-12-09T23:30:34.030Z"
+  }
 }

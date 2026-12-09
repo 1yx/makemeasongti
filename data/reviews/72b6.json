@@ -2,10 +2,30 @@
   "char": "状",
   "revision": "b939ae9d1e02d599bd5a1db4d6187130d51502d21dd421b68eff5094752c6bcb",
   "glyph_sha256": "89117e3c9dac14c03efec684c8ac145263c191d03f063ed278f0fe9b3ef26640",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-24T08:33:33.378Z",
-  "product_sha256": "976e84e5c4b7c68945800219b1743067b2c6158c6735ad3285eeba5938612a86"
+  "reason": "历史复判（判据 2026-12-10.1）：可疑笔号 6；证据不足：witness",
+  "updated_at": "2026-12-09T23:30:33.632Z",
+  "product_sha256": "976e84e5c4b7c68945800219b1743067b2c6158c6735ad3285eeba5938612a86",
+  "rejudged": {
+    "criterion": "2026-12-10.1",
+    "verdict": "insufficient",
+    "suspect_strokes": [
+      6
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 6,
+        "rule": "见证证据不足",
+        "detail": "按像素覆盖收点后仍有采样点所在像素覆盖不足",
+        "confidence": "insufficient"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [
+      "witness"
+    ],
+    "applied_at": "2026-12-09T23:30:33.632Z"
+  }
 }

@@ -3,11 +3,11 @@
   "revision": "86f1eed2dd286527ed7ef57d8f8ef52612aabce0083f4f39d365ccf2de762298",
   "glyph_sha256": "c3fe923b29b1f8048866c318e2d19ce70f017e6e3e640b7a2140ba56de18ea35",
   "product_sha256": "3362909efef1c33f885bf90f6c5992739049fd937fd516cc097166e2128ecda4",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-12-09T13:28:44.029Z",
+  "reason": "历史复判（判据 2026-12-10.1）：证据不足：log、geometry",
+  "updated_at": "2026-12-09T23:30:33.844Z",
   "median_refresh": {
     "version": "outline-legs-v1",
     "at": "2026-12-09T13:28:44.029Z",
@@ -31,5 +31,17 @@
       6427
     ],
     "limit": 12500
+  },
+  "rejudged": {
+    "criterion": "2026-12-10.1",
+    "verdict": "insufficient",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [
+      "log",
+      "geometry"
+    ],
+    "applied_at": "2026-12-09T23:30:33.844Z"
   }
 }

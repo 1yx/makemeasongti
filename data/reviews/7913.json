@@ -2,10 +2,28 @@
   "char": "礓",
   "revision": "14ca6f0f7c70478e13c81b723237d69b3624e5cd8a8a3ef5e95d17dc1b0c34f3",
   "glyph_sha256": "ac211cc5a06422c5c9b5bed6bf67cba7e372f5b709b2076b7d1401fa90def57a",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-24T11:32:08.029Z",
-  "product_sha256": "2fe5921e5fa06d316209b8f264dbfc1efa7aa88f479abaf7ce81cc741437870b"
+  "reason": "历史复判（判据 2026-12-10.1）：可疑笔号 4",
+  "updated_at": "2026-12-09T23:30:34.032Z",
+  "product_sha256": "2fe5921e5fa06d316209b8f264dbfc1efa7aa88f479abaf7ce81cc741437870b",
+  "rejudged": {
+    "criterion": "2026-12-10.1",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      4
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 4,
+        "rule": "口右下角横折不到底",
+        "detail": "横折的竖脚离底 11%（约定：横折到底，角块归横折）",
+        "confidence": "suspect"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-12-09T23:30:34.032Z"
+  }
 }

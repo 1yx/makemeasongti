@@ -2,10 +2,34 @@
   "char": "樗",
   "revision": "bfdba9aa416c35f07a123411d883883b2f05a3c2f6969b74cb36128e978ea079",
   "glyph_sha256": "2bcdbc8edef7dcd8ce0cb2e0d498faa8916148ecf4992c1ae5204477ec6dd0b0",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-24T11:00:47.432Z",
-  "product_sha256": "1cb5c3fd5488796e322448f12511c8dd30cd8fea5f37a44bb9c80d7c273c3150"
+  "reason": "历史复判（判据 2026-12-10.1）：可疑笔号 15；区域鼓包：第 15 笔腿 1 18% 处下侧半宽 47，笔身 16（折笔腿，待定标）；第 15 笔腿 1 18% 处上侧半宽 97，笔身 14（折笔腿，待定标）",
+  "updated_at": "2026-12-09T23:30:34.018Z",
+  "product_sha256": "1cb5c3fd5488796e322448f12511c8dd30cd8fea5f37a44bb9c80d7c273c3150",
+  "rejudged": {
+    "criterion": "2026-12-10.1",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      15
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 15,
+        "rule": "区域鼓包",
+        "detail": "腿 1 18% 处下侧半宽 47，笔身 16（折笔腿，待定标）",
+        "confidence": "medium"
+      },
+      {
+        "stroke": 15,
+        "rule": "区域鼓包",
+        "detail": "腿 1 18% 处上侧半宽 97，笔身 14（折笔腿，待定标）",
+        "confidence": "medium"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [],
+    "applied_at": "2026-12-09T23:30:34.018Z"
+  }
 }

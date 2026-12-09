@@ -2,10 +2,30 @@
   "char": "穆",
   "revision": "079f8433c39c1367925cbf45af75030d2b31f680853a9a1f020925b0c194e509",
   "glyph_sha256": "ca38324c2dd38e51c4f867918696d5a35be205d028d8de309dfbecf5c5719eca",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-24T09:38:25.711Z",
-  "product_sha256": "fb36bd2fcc631cb6382e352a80e6d310707a1e20b06c7d8d8193ff23d1b09067"
+  "reason": "历史复判（判据 2026-12-10.1）：可疑笔号 11；证据不足：witness",
+  "updated_at": "2026-12-09T23:30:33.855Z",
+  "product_sha256": "fb36bd2fcc631cb6382e352a80e6d310707a1e20b06c7d8d8193ff23d1b09067",
+  "rejudged": {
+    "criterion": "2026-12-10.1",
+    "verdict": "insufficient",
+    "suspect_strokes": [
+      11
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 11,
+        "rule": "见证证据不足",
+        "detail": "长度 43 是原中线 219 的 0.19 倍",
+        "confidence": "insufficient"
+      }
+    ],
+    "blocking": [],
+    "missing_evidence": [
+      "witness"
+    ],
+    "applied_at": "2026-12-09T23:30:33.855Z"
+  }
 }
