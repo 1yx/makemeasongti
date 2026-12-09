@@ -2,8 +2,9 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {api} from '../shared';
 
 // 中线画板（#/median-lab?char=元&stroke=4）：把一笔的轮廓放大到 2048×2048 的 SVG，预载按轮廓量（服务端 outline-median）算出的中线，
-// 在上面点击加点、拖动改点、双击删点，文本框里的字形坐标 JSON 与画板实时双向同步，复制或下载 JSON 作为该笔的人工标准。
-// 参考层：外缘（无衬线侧）、骨架、测站、现有产物中线、网格。只读：不写候选、草稿或验收记录。字形坐标 x 向右、y 向上，屏幕 y = 900 − y。
+// 在上面点击加点、拖动改点、双击删点，文本框里的字形坐标 JSON 与画板实时双向同步，「保存」（⌘S）把中线写到 data/hand-medians/<字>.json 作为该笔的人工标准；
+// 已保存过的笔再打开时预载保存的中线，可一键换回自动中线、可删除保存。
+// 参考层：外缘（无衬线侧）、骨架、测站、现有产物中线、网格。只写人工标准：不写候选、草稿或验收记录。字形坐标 x 向右、y 向上，屏幕 y = 900 − y。
 
 interface Leg {len: number; line: {mu: number[]; d: number[]} | null; endDev: number | null; stations: {i: number; p: number[]; w: number; outer: number[]; inner: number[]}[] | null; center: number[][]}
 interface Preview {
@@ -12,6 +13,7 @@ interface Preview {
   rings: number[][][]; straight: {ring: number; from: number; to: number; points: number[][]}[]; outer: number[][][]; viewBox: number[];
   old: number[][]; prefill: number[][]; notes: string[]; legs: Leg[]; skeleton: number[][];
   median_source: string | null; replaced: boolean;
+  saved: {points: number[][]; saved_at: string} | null; savedStrokes: number[];
 }
 
 const toScreen = (p: number[]): [number, number] => [p[0], 900 - p[1]];
@@ -57,8 +59,9 @@ export default function MedianLabPage({initialParams}: {initialParams: URLSearch
         const d = await api<Preview>(`/api/median-preview?char=${encodeURIComponent(char)}&stroke=${stroke}`);
         if (cancelled) return;
         setData(d); setView(d.viewBox); setError('');
-        setPoints(d.prefill.map(p => [...p])); historyRef.current = [];
-        setMessage(`${d.version ? `已预载按轮廓量（${d.version}）的中线` : '已预载产物中线'} ${d.prefill.length} 点，拖动修正即可${d.gated ? `；该笔未通过门禁（${d.gated}），产物里沿用追踪中线` : ''}`);
+        setPoints((d.saved?.points ?? d.prefill).map(p => [...p])); historyRef.current = [];
+        const auto = `${d.version ? `已预载按轮廓量（${d.version}）的中线` : '已预载产物中线'} ${d.prefill.length} 点，拖动修正即可${d.gated ? `；该笔未通过门禁（${d.gated}），产物里沿用追踪中线` : ''}`;
+        setMessage(d.saved ? `已预载你 ${new Date(d.saved.saved_at).toLocaleString('zh-CN', {hour12: false})} 保存的中线 ${d.saved.points.length} 点（可用「自动中线」换回）` : auto);
       } catch (e: any) {
         if (!cancelled) { setError(e.message || String(e)); setMessage(''); }
       }
@@ -140,6 +143,7 @@ export default function MedianLabPage({initialParams}: {initialParams: URLSearch
   useEffect(() => {
     const down = (evt: KeyboardEvent) => {
       const tag = (evt.target as HTMLElement)?.tagName;
+      if ((evt.metaKey || evt.ctrlKey) && evt.key === 's') { evt.preventDefault(); saveRef.current(); return; }
       if (tag === 'TEXTAREA' || tag === 'INPUT') return;
       if (evt.code === 'Space' && !spaceRef.current) { spaceRef.current = true; setSpace(true); evt.preventDefault(); }
       if ((evt.metaKey || evt.ctrlKey) && evt.key === 'z') { evt.preventDefault(); undo(); }
@@ -157,10 +161,25 @@ export default function MedianLabPage({initialParams}: {initialParams: URLSearch
     if (parsed) { suppressSync.current = true; setPoints(parsed); setTextError(''); }
     else setTextError('不是 [[x,y],…] 形式的 JSON，改好后画板会跟着更新');
   };
-  const copy = async () => { try { await navigator.clipboard.writeText(text); setMessage('已复制 JSON'); } catch { setMessage('复制失败，请手动选中文本框内容'); } };
-  const download = () => {
-    const blob = new Blob([text], {type: 'application/json'}), a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `median-${char}-${stroke}.json`; a.click();
+  // 保存到 data/hand-medians/<字>.json（服务端校验字、笔号、坐标）；文本框里的 JSON 不合法时画板上的点还是旧的，先不让保存
+  const save = async () => {
+    if (textError) { setMessage('文本框里的 JSON 有误，改好后画板会跟着更新，再保存'); return; }
+    if (pointsRef.current.length < 2) { setMessage('至少要两个点才能保存'); return; }
+    const savedPoints = pointsRef.current.map(p => p.map(v => Math.round(v * 10) / 10));
+    try {
+      const r = await api<{file: string; count: number; replaced: boolean; total: number}>('/api/median-save', {char, stroke, points: savedPoints});
+      setData(d => d ? {...d, saved: {points: savedPoints, saved_at: new Date().toISOString()}, savedStrokes: [...new Set([...d.savedStrokes, stroke])].sort((a, b) => a - b)} : d);
+      setMessage(`已保存到 ${r.file}：第 ${stroke} 笔 ${r.count} 点${r.replaced ? '（覆盖了之前的保存）' : ''}，这个字共 ${r.total} 笔有保存`);
+    } catch (e: any) { setMessage(`保存失败：${e.message || e}`); }
+  };
+  const saveRef = useRef(save); saveRef.current = save;
+  const unsave = async () => {
+    if (!data?.saved || !confirm(`删除已保存的 ${char} 第 ${stroke} 笔中线？`)) return;
+    try {
+      await api('/api/median-save', {char, stroke, remove: true});
+      setData(d => d ? {...d, saved: null, savedStrokes: d.savedStrokes.filter(k => k !== stroke)} : d);
+      setMessage(`已删除 ${char} 第 ${stroke} 笔的保存`);
+    } catch (e: any) { setMessage(`删除失败：${e.message || e}`); }
   };
   const toggle = (key: keyof typeof show) => setShow(s => ({...s, [key]: !s[key]}));
   const stats = useMemo(() => ({n: points.length, len: Math.round(lengthOf(points))}), [points]);
@@ -198,12 +217,13 @@ export default function MedianLabPage({initialParams}: {initialParams: URLSearch
                onKeyDown={e => { if (e.key === 'Enter' && [...input][0]) open([...input][0], 1); }}/>
         <button onClick={() => [...input][0] && open([...input][0], stroke)} disabled={![...input][0]}>加载</button>
       </div>
-      {data && <div className="strokes">{data.sequence.map((f, i) => <button key={i} className={i + 1 === stroke ? 'active' : ''} title={`第 ${i + 1} 笔 ${f}`} onClick={() => open(char, i + 1)}>{i + 1}<small>{f}</small></button>)}</div>}
+      {data && <div className="strokes">{data.sequence.map((f, i) => <button key={i} className={i + 1 === stroke ? 'active' : ''} title={`第 ${i + 1} 笔 ${f}`} onClick={() => open(char, i + 1)}>{i + 1}<small>{f}</small>{data.savedStrokes.includes(i + 1) ? <b className="saved" title="已保存人工标准">●</b> : null}</button>)}</div>}
       <p className="hint">在轮廓上<b>点击</b>加点，<b>拖动</b>已有点改位置，<b>双击</b>一个点删除；<b>滚轮</b>缩放，<b>按住空格拖动</b>平移（触屏：单指点／拖，双指缩放平移）；⌘Z 撤销。</p>
       <div className="row">
         <button onClick={undo}>撤销</button>
         <button onClick={() => { push(); setPoints([]); }} className="danger">清空</button>
-        <button onClick={() => setPoints(data?.prefill.map(p => [...p]) ?? [])}>恢复预载</button>
+        <button onClick={() => setPoints((data?.saved?.points ?? data?.prefill ?? []).map(p => [...p]))}>恢复预载</button>
+        {data?.saved && <button onClick={() => setPoints(data.prefill.map(p => [...p]))} title="换成没有保存时预载的那条（按轮廓量算出的，或产物中线）">自动中线</button>}
         <button onClick={() => setView(base)}>复位视图</button>
       </div>
       <fieldset><legend>参考层</legend>
@@ -218,8 +238,8 @@ export default function MedianLabPage({initialParams}: {initialParams: URLSearch
       </fieldset>
       <div className="stats">点数 <b>{stats.n}</b>　总长 <b>{stats.len}</b></div>
       <div className="row">
-        <button onClick={copy}>复制 JSON</button>
-        <button onClick={download}>下载 JSON</button>
+        <button onClick={save} disabled={textError ? true : undefined}>保存（⌘S）</button>
+        {data?.saved && <button onClick={unsave} className="danger">删除保存</button>}
       </div>
       <textarea value={text} onChange={e => onText(e.target.value)} spellCheck={false}
                 placeholder="字形坐标（x 向右、y 向上，1024 栅格，与 medians 同一坐标系）的 [[x,y],…]；改这里画板会实时跟着变"/>

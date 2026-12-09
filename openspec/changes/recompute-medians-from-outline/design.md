@@ -45,7 +45,7 @@
 新模块进入算法哈希后这些候选自动判 `stale`，`node scripts/production/drive.mjs --file <字表>` 走页面同一流程（生成→栅格检查→安全补齐→自动验收），门禁通过且无不确定对应的自动落盘，其余进复看队列并带原因。字表文件由 `tier1-radical-forms.mjs` 的输出生成（`--groups` 选 月／贝／辶 四组），存到 `data/tmp/` 并把清单内容记入 results。
 
 **D5 画板：新页签 `median-lab`「中线画板」+ `GET /api/median-preview?char=&stroke=`。**
-服务端新模块 `app/server/median-lab.mjs`：校验字在目录、笔号在范围，取候选（或已验收产物）该笔的 `strokes[k]`、笔名、产物中线，调用 `outlineMedian` 得新中线（开关关闭时与产物相同），并返回外缘段、骨架、视框（原型 `make-draw-page.mjs` 的 `outerEdgeByRule` 与视框取法搬成共享函数）。页面 `app/web/src/median-lab/MedianLabPage.tsx`：SVG 2048×2048 视框、点位编辑（点击／拖动／双击删／撤销／清空）、滚轮缩放与空格拖动平移（触屏双指）、JSON 文本框双向实时同步（输入即解析重绘、重绘时回写带保护）、复制／下载、参考层开关、`#/median-lab?char=&stroke=` 可从审查页「在画板打开」跳转。只读：不调用写接口。
+服务端新模块 `app/server/median-lab.mjs`：校验字在目录、笔号在范围，取候选（或已验收产物）该笔的 `strokes[k]`、笔名、产物中线，调用 `outlineMedian` 得新中线（开关关闭时与产物相同），并返回外缘段、骨架、视框（原型 `make-draw-page.mjs` 的 `outerEdgeByRule` 与视框取法搬成共享函数）。页面 `app/web/src/median-lab/MedianLabPage.tsx`：SVG 2048×2048 视框、点位编辑（点击／拖动／双击删／撤销／清空）、滚轮缩放与空格拖动平移（触屏双指）、JSON 文本框双向实时同步（输入即解析重绘、重绘时回写带保护）、参考层开关、`#/median-lab?char=&stroke=` 可从审查页「在画板打开」跳转；「保存」见 D11。只写人工标准，不调用候选、草稿、验收的写接口。
 备选「把 demo 的独立 HTML 直接放进 `public/`」被否：不能共享目录与候选数据、不能预载产物中线、与现有导航割裂。
 
 **D7 接入点改在 generateOnce 的定稿处（实施中修订 D2），模板对应处把追踪中线按同一规则量过再比。**
@@ -58,6 +58,8 @@
 细化实现改为查表＋边界表：删除规则与原型逐像素一致（629 笔核对），一笔从 170ms 降到 9ms，整字生成只比原来多约 20%。
 
 **D10 折角切角与竖段斜度（2026-12-09 用户在画板上指出）。** 用户对 练 的横折钩画法：横止于拐角前、接头「与衬线平行」、竖段「与外沿平行」——核对已有人工标准（编 5、编 9、乃 1）都如此：拐角不是两中线的尖交点，切角线平行于折角衬线边、离交点 0.2×笔宽（编 5／编 9 约 8.8、乃 1 约 14.6）；竖段不贴正到竖轴（练 的那笔斜 2.2°）。实现：直线腿的最终方向按测站中点做主成分分析，离轴不到 1.5° 才贴正（骨架拟合的 8° 贴正只用于量测站）；拐角切角线取拐角外侧离交点最近、不与两腿平行的平直边链方向，切点 A1＝P−a·u、A2＝P＋b·v（a＝c/|u×e|，b 使 A1A2 ∥ e），横段去掉 A1 之外的投影点、下一段去掉 A2 之前的。
+
+**D11 画板保存（2026-12-09 用户要求「保存后把中线 JSON 存到 ./data，不用再复制」）。** `POST /api/median-save`（`{char, stroke, points}` 或 `{char, stroke, remove: true}`）写 `data/hand-medians/<字>.json`：每字一份，`{schema: hand-median-v1, char, strokes: [{stroke, feature, points, saved_at}]}` 按笔号排，一点一行、一笔一行便于看 diff，先写临时文件再改名；同一笔再保存覆盖，删到没有笔画时删掉文件。校验与预览共用「字在目录、笔号在范围」，另加至少两个点、坐标是绝对值 ≤1500 的数字对，被拒时什么都不写。预载顺序：该笔已保存 → 预载保存的中线并在笔号上标 ●（可「自动中线」换回），否则预载自动中线——保存过的人再打开先看到自己画的那条，不会以为丢了。「复制 JSON」「下载 JSON」按钮删掉。审查页切到画板：`App.tsx` 的页签在 `review` 路由且 URL 带 `char` 时指向 `#/median-lab?char=<字>&stroke=1`，其余页签仍恢复各自最近一次的地址。
 
 **D6 测试夹具：20 笔人工标准入库。**
 `app/test/fixtures/hand-medians.json`（字、笔号、笔名、点集）由仓库外的 `out/drawn-*.json` 整理而成，作为 `outline-median.test.mjs` 的回归：每笔新中线相对人工标准的最大偏差 ≤16 单位、全部点在本笔内；另加合成形状的细化回归（2 像素斜线、竖带、尖楔形不被吃掉）。现有 `fold-notch.test.mjs`（练 第 5 笔）、`fold-legs.test.mjs`、`crossing-group.test.mjs`（绢）按新规则改预期，并在 `OUTLINE_MEDIANS=off` 下保留旧预期各一条。

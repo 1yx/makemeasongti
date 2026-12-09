@@ -45,6 +45,7 @@
 - [x] 6.4 门禁放宽：长度比给短笔 40 单位绝对余量（繁 第 5 笔的点沿圆头尾巴多走 26 单位）；`refresh-accepted-medians.mjs --allow-playback-over`（素 索 肠 的播放覆盖超阈值全是衬线与折尖）；规格同步。验证：两组已验收产物 198／198、74／74 全部可更新。
 - [x] 6.5 回归修正：`stroke-junction-validation/validate.mjs` 的人工数据指纹改逐文件喂 sha256（data/auto 360MB 后拼接超字符串上限抛 RangeError）；测试辅助 `helpers/medians.mjs` 的 data 路径；开关关闭时对已刷新产物的逐点比改走 `assertMedianLikeProduct`（遂 遗 绢）；`check-generated`／`check-transfer-targets`／`audit-templates` 的中线比对同口径。验证：`stroke-junction-validation`、`native-cut-repair`、`crossing-group`、`junction-guards` 开关两种状态全过。
 - [x] 6.6 每次规则改动后重刷两组已验收产物、重新生成未验收字，重建索引／组装／终验／站点清单。验证：assemble 3995、validate 0 问题；月／贝／辶 数据已提交（`359af2fd`、`ed8d92dd`、`ea4c2e2e`），纟组数据与用户未提交的审查记录交织，留待用户一起提交。
+- [x] 6.7 画板「保存」（用户：保存后存到 `./data`，不用再复制）：`POST /api/median-save` 写 `data/hand-medians/<字>.json`（按笔号、覆盖、删除、校验），预览回报已保存的笔并预载，「复制 JSON」「下载 JSON」删掉；审查页点页签「中线画板」带当前字的第 1 笔。验证：`node --test app/test/median-lab.test.mjs` 4 例（保存／覆盖／删除／拒绝，多笔文件的 JSON 合法）；无头浏览器从 `#/review?char=练` 点页签落到 `#/median-lab?char=练&stroke=1`，保存→重开预载→⌘S 覆盖→删除保存全通；`dist` 重建。
 
 ## Workflow follow-up
 

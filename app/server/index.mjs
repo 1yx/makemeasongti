@@ -37,7 +37,7 @@ const bridge = createBridgeStore(ctx, {generate, extract, endpointsFor, validate
 const index = createStatusIndex(ctx, {stored: cand.stored, summary: cand.summary, confirmedLeftRen: cand.confirmedLeftRen, canApprove});
 const quickReview = createQuickReview({dir, catalog: ctx.catalog, read: ctx.read, write: ctx.write, hash});
 // 中线画板：只读，取候选该笔的轮廓、笔名与产物中线，按轮廓量算中线与参考层（OpenSpec recompute-medians-from-outline）
-const medianLab = createMedianLab({catalog: ctx.catalog, candidates: cand});
+const medianLab = createMedianLab({catalog: ctx.catalog, candidates: cand, dataDir: path.join(root, 'data')});
 
 // ---- 静态文件 ----
 const dist = path.join(root, 'app/web/dist');
@@ -245,6 +245,7 @@ const server = http.createServer(async (req, res) => {
       send(res, record); return;
     }
     if (url.pathname === '/api/quick-review') {send(res, quickReview.record(body)); return;}
+    if (url.pathname === '/api/median-save') {send(res, body.remove ? medianLab.remove(body) : medianLab.save(body)); return;}
     if (url.pathname === '/api/prior/recheck') {
       // 对已有几何检查结果、未过期的候选重跑判定（含已登记逐笔先验），不触发生成：通过的按规则自动落盘，其余更新状态与原因。
       // 每次最多 50 字；人工决定与已验收产物照旧受保护。

@@ -10,7 +10,7 @@
 - `generate()` 定稿前用新规则替换**每一笔**的中线（模板接管的笔也替换；草稿 `median_overrides`／手定端点的笔不动），候选记 `median_source` 与逐笔说明；`OUTLINE_MEDIANS=off` 关闭。原有的折笔收尾（走到帽中心再折回）在新规则启用时不再执行。
 - 新脚本 `scripts/production/refresh-accepted-medians.mjs`：对已验收产物**保留切分桥与逐笔轮廓，只替换中线**——重算、过门禁（采样点在本笔墨迹内、无空笔、长度比合理）、备份后写回 `data/reviewed`，同步更新验收记录的产物哈希与候选；不通过的字保留原中线并列出。
 - 三组字用新规则重跑并进 `build/`：一级字按康熙部首写法分组（`data/tmp/tier1-radical-forms.json`）的 月（肉部写作月 74 + 月部 9 = 83）、贝 49、辶 66，共 198 字；加上用户审查中的纟部一组 81 字（审查页 URL 的 charList）。已验收的走刷新脚本（门禁不过的字保留；`--allow-playback-over` 放行播放覆盖超阈值——新中线不进衬线与折尖，衬线大的字基线抬高），未验收的按页面流程重新生成（`drive --retry`：门禁 → 自动落盘或留在复看队列并带原因）；之后重建状态索引、assemble、validate、站点清单。
-- web 新增页签「中线画板」：把仓库外的画线 demo 移植进现有页面（`#/median-lab?char=&stroke=`）——该笔轮廓放大到 2048×2048、预载新规则中线、点击加点／拖动改点／双击删点／撤销／缩放平移、文本框与 SVG 实时双向同步、复制或下载字形坐标 JSON、参考层（外缘、骨架、现有中线、网格）。
+- web 新增页签「中线画板」：把仓库外的画线 demo 移植进现有页面（`#/median-lab?char=&stroke=`）——该笔轮廓放大到 2048×2048、预载新规则中线、点击加点／拖动改点／双击删点／撤销／缩放平移、文本框与 SVG 实时双向同步、「保存」把字形坐标 JSON 写到 `data/hand-medians/<字>.json`（每字一份、按笔号，覆盖／删除；再打开预载已保存的）、参考层（外缘、骨架、现有中线、网格）。
 - 文档：README 质量规则与目录速览、SCRIPT-ISSUES、修字技能速查补新规则与开关名。
 
 ## Capabilities
@@ -26,7 +26,7 @@
 
 - `app/lib/bridges/`：新模块（自动进入 `algorithmHash`，全部未验收候选过期一次）；`generate.mjs` 收尾；`fold-median.mjs`／`acute-fold-median.mjs` 在新规则启用时不再替换中线（保留代码与开关，`OUTLINE_MEDIANS=off` 时恢复旧行为）。
 - 候选字段：`median_source`、`median_notes`；验收记录新增 `median_refresh` 来源字段；`data/reviewed`、`data/auto`、`data/reviews`、`auto-status.json` 在刷新与重跑后变化。
-- web：`app/web/src/median-lab/`（TSX）、`App.tsx` 页签；服务端 `app/server/median-lab.mjs` 与 `GET /api/median-preview`；`dist` 重新构建。
-- 测试：新单元测试（20 笔人工标准为夹具——19 笔画线页手画＋紧 第 6 笔在「中线画板」上画，偏差阈值 16px；合成形状的细化回归）；现有 `fold-notch.test.mjs`（练 第 5 笔）、`crossing-group.test.mjs`（绢）、`fold-legs.test.mjs` 的预期按新规则改；`pnpm test` 全绿。
+- web：`app/web/src/median-lab/`（TSX）、`App.tsx` 页签（从审查页切过去带当前字的第 1 笔）；服务端 `app/server/median-lab.mjs` 与 `GET /api/median-preview`、`POST /api/median-save`；新数据目录 `data/hand-medians/`；`dist` 重新构建。
+- 测试：新单元测试（20 笔人工标准为夹具——19 笔画线页手画＋紧 第 6 笔在「中线画板」上画，偏差阈值 16px；合成形状的细化回归；画板服务端的保存／覆盖／删除与拒绝）；现有 `fold-notch.test.mjs`（练 第 5 笔）、`crossing-group.test.mjs`（绢）、`fold-legs.test.mjs` 的预期按新规则改；`pnpm test` 全绿。
 - 数据与产物：198＋81 字重跑（已验收刷新 198＋74，未验收重新生成 11），`build/gsc_tier_*.txt`、`coverage.json`、`validation.json`、`site-manifest.json` 重导出。
 - 不在范围：横撇、撇点、横钩、横折提、横折弯钩、横斜钩、竖折等类型尚无人工标准——按同一规则产出，全量跑完后用「中线画板」逐类抽审；画板暂不把画线写回草稿（`median_overrides`），作为后续提案。

@@ -16,9 +16,12 @@ makemeasongti/
 │   │   ├── context.mjs           # 共享初始化（catalog/hash/font/文件路径）
 │   │   ├── candidates.mjs        # 候选生命周期（entry/stored/accepted/checked）
 │   │   ├── bridge-store.mjs      # 修桥状态（bridgeState/Read/Write/logEdit）
-│   │   └── status-index.mjs     # 状态索引
+│   │   ├── status-index.mjs     # 状态索引
+│   │   ├── median-lab.mjs        # 中线画板：预览一笔的轮廓参考层，保存人工标准到 data/hand-medians/
+│   │   ├── quick-review.mjs      # 审图页快速审查记录
+│   │   └── transfer-sample.mjs   # ⿰ 样本登记
 │   ├── web/                       # Vite+React+TS 前端（src/ 源码，dist/ 产物）
-│   │   └── src/review|trace|manual # 审查（含内嵌修桥）／描字（iPad）／逐笔轮廓修复
+│   │   └── src/review|trace|manual # 审查（含内嵌修桥）／描字（iPad）／逐笔轮廓修复／快速审查／中线画板（src/median-lab）
 │   ├── test/                      # 集成测试（spawn 服务器 + HTTP 请求）
 │   │   └── production-api.test.mjs
 │   └── lib/                       # 核心算法库（单元测试跟源码）
@@ -32,6 +35,8 @@ makemeasongti/
 │       └── bridges/               # 桥模板（每个模板一个文件）
 │           ├── shared.mjs         # 共用几何工具
 │           ├── skeleton.mjs       # hanzi-chai 骨架展开
+│           ├── outline-median.mjs  # 逐笔按轮廓量中线（outline-legs-v1，OpenSpec recompute-medians-from-outline）
+│           ├── generate.mjs        # 候选生成：拆笔、对应模板、定稿前替换中线
 │           ├── recovery.mjs       # 桥搜索恢复
 │           ├── grid-template.mjs      # 井字格模板（干/于/土）
 │           ├── enclosure-template.mjs # 围栏模板（口/囚/国）
@@ -80,6 +85,7 @@ makemeasongti/
 │   ├── reviews/{码点}.json         # 自动或人工验收记录，绑定候选版本与内容
 │   ├── manual/{码点}.json         # 逐笔轮廓修复草稿（十六进制码点）
 │   ├── manual/{字}.json           # 描字记录
+│   ├── hand-medians/{字}.json     # 中线画板保存的人工标准（每字一份、按笔号：stroke/feature/points/saved_at）
 │   └── run-log.jsonl              # 批量驱动运行日志，Git 忽略
 ├── build/                         # 发布数据与报告（从已验收单字组装，可重建）
 │   ├── gsc_tier_{1,2,3}.txt        # 每条仅含 char、strokes、medians

@@ -42,12 +42,14 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
 
+  // 在审查页看着某个字时，切到「中线画板」就打开这个字的第 1 笔（其余页签仍恢复各自最近一次的 URL）。
+  const labHash = route.name === 'review' && route.params.get('char') ? `#/median-lab?char=${encodeURIComponent(route.params.get('char')!)}&stroke=1` : null;
   const sampleChar = route.params.get('char');
   const round = route.params.get('round') === '1' || sample.slice(0,20).some(([ch])=>ch===sampleChar) ? '1' : '2';
   return <>
     <nav className="tabs">
       {tabs.map(t => (
-        <a key={t.name} href={route.name !== t.name ? lastHash.current[t.name] || `#/${t.name}` : `#/${t.name}`}
+        <a key={t.name} href={route.name !== t.name ? (t.name === 'median-lab' ? labHash : null) || lastHash.current[t.name] || `#/${t.name}` : `#/${t.name}`}
            className={route.name === t.name ? 'active' : ''}>{t.label}</a>
       ))}
       <span style={{marginLeft: 'auto', alignSelf: 'center', color: '#888', fontSize: 14}}>

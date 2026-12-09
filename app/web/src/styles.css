@@ -111,6 +111,7 @@ canvas.trace{width:100%;max-width:680px;height:auto;display:block;touch-action:n
 .median-lab-panel .strokes { display: flex; flex-wrap: wrap; gap: 4px; }
 .median-lab-panel .strokes button { padding: 2px 6px; display: inline-flex; gap: 3px; align-items: baseline; }
 .median-lab-panel .strokes small { color: #777; font-size: 11px; }
+.median-lab-panel .strokes b.saved { color: #06c; font-size: 8px; line-height: 1; }
 .median-lab-panel label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 13px; }
 .median-lab-panel .hint { color: #666; font-size: 12.5px; margin: 0; }
 .median-lab-panel .stats { font-variant-numeric: tabular-nums; color: #444; }

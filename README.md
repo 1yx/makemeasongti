@@ -46,7 +46,7 @@ node scripts/build/export-site-manifest.mjs  # build/site-manifest.json（chines
 
 ## 中线画板
 
-`#/median-lab?char=元&stroke=4` 把一笔的轮廓放大到 2048×2048，预载按轮廓量出的中线（见下），在上面点击加点、拖动改点、双击删点（⌘Z 撤销、滚轮缩放、空格拖动平移，触屏双指缩放），文本框里的字形坐标 JSON 与画板实时双向同步，可复制或下载作为该笔的人工标准；参考层可开关外缘（无衬线侧）、平直端边、骨架、测站、现有产物中线、网格。审查页笔顺列表里每笔有「画板」链接。页面只读（`GET /api/median-preview`），不写候选、草稿或验收记录。
+`#/median-lab?char=元&stroke=4` 把一笔的轮廓放大到 2048×2048，预载按轮廓量出的中线（见下），在上面点击加点、拖动改点、双击删点（⌘Z 撤销、滚轮缩放、空格拖动平移，触屏双指缩放），文本框里的字形坐标 JSON 与画板实时双向同步；「保存」（⌘S）把中线写到 `data/hand-medians/<字>.json` 作为该笔的人工标准（每字一份、按笔号，同一笔再保存即覆盖，「删除保存」去掉），再打开已保存过的笔时预载它（笔号上有 ●，可用「自动中线」换回）；参考层可开关外缘（无衬线侧）、平直端边、骨架、测站、现有产物中线、网格。审查页笔顺列表里每笔有「画板」链接；在审查页看着某个字时点页签「中线画板」，直接进这个字的第 1 笔。页面只写人工标准（`GET /api/median-preview`、`POST /api/median-save`），不写候选、草稿或验收记录。
 
 ## 质量规则
 
@@ -77,6 +77,7 @@ node scripts/build/export-site-manifest.mjs  # build/site-manifest.json（chines
 | `scripts/*-validation/` | 各阶段验证脚本与报告（字库、迁移、Phase 2、笔数差异、原件核对） |
 | `data/reviewed/` | 已验收三字段（产品数据） |
 | `data/auto/`、`data/reviews/`、`data/bridges/`、`data/manual/` | 候选和审查、修桥及描字记录。仓库跟踪部分候选，队列快照见 `data/auto-status.json` |
+| `data/hand-medians/` | 中线画板保存的人工标准：每字一份 `<字>.json`，按笔号排的 `{stroke, feature, points, saved_at}`，坐标同 `medians`（1024 栅格、y 向上） |
 | `build/` | 发布组装产物与覆盖／终验报告 |
 
 详细结构见 [STRUCTURE.md](STRUCTURE.md)，需求与流程见 [PRD.md](PRD.md)，进度见 [ROADMAP.md](ROADMAP.md)。
