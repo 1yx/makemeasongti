@@ -1,0 +1,1115 @@
+// 逐笔中线只由笔画的轮廓与笔名决定（OpenSpec outline-stroke-medians）。零依赖，输入是该笔的轮廓路径与笔名，不读旧中线。
+// 规则（用户逐笔手画的 19 笔标准，见 app/test/fixtures/hand-medians.json）：
+//  1. 栅格化（scale=2）→ 欧氏距离变换 → 四方向并行细化得骨架 → 收缩成「端点／交叉簇／像素链」图 → 剪短支、去平行链、打断小环
+//     → 度为 1 的节点为路径端，两端间最长路径 = 主路径 → 按笔名定向（纯横、横钩、提、捺、卧钩起笔在左端；带折的横类在高的一端；竖类在上端；
+//       其余取高的一端，差不多高时撇／点类在右上）
+//  2. 切腿：前后各 40px 的弦夹角 ≥ 45° 处是拐角；短于 100px 的腿并入邻腿，衬线一类的毛刺丢掉
+//  3. 每条腿只用它自己的两条边量中线：沿腿每 ~6px 一个测站，垂直于该处走向向两侧打射线，外缘侧按规则
+//     （横→下、竖／撇→左、点→右、提→下），中心点 = 外缘命中点 + 截面宽的一半；测站从腿中段向两端走，
+//     宽度突变（> 25% + 4px）或射线擦边就停——并笔区里本腿的边消失了。直线腿（横、竖、提，及折笔里直的段）贴正到横／竖轴、
+//     位置 = 外缘 + 截面宽中位数的一半、两端延长到中心线出墨迹处（末端两侧边同向弯出去的按曲线腿量）；钩腿按钩自己的上下边取中、只到最低点为止
+//  4. 相邻腿：两条直线腿相接取两中线交点；接弯腿处用并笔区里的骨架点连接；撇折的撇止于腋点 A、接头平行于脚左侧衬线边到脚心 B
+//     （B = 脚的内切圆心，A = 撇中线延长线与过 B 平行于衬线边的直线的交点），折段从 B 起
+//  5. 非直线腿的末端：沿运笔方向打射线，取射线穿过的、顶点离命中点 ≤15px 的平直边链为端帽，端点 = 端帽中点内移 2px；
+//     骨架止在圆头中心的尾巴（点、捺尖）沿末端走向往墨迹里行进，每步取垂直截面中点并跟随中点转向，截面开始变宽处为止
+//  6. 轻度平滑（两端不动）；出区的点收进墨迹；输出按 Douglas–Peucker 去近共线点（保留拐点，过长的一段按 ≤90px 插点），坐标取整
+// 坐标一律用字形坐标（x 向右、y 向上，1024 栅格，基线 900）。
+import {strokeCoverage, pullMedianByCoverage, MEDIAN_PIXEL_COVERAGE} from './median-coverage.mjs';
+
+// ---------- 可调常量 ----------
+export const OUTLINE_MEDIAN_VERSION = 'outline-legs-v1';
+const RASTER_SCALE = 2;          // 栅格化倍率：1 单位 = 2 像素
+const SPUR_MAX = 25;             // 短于此（字形单位）的骨架支是衬线毛刺，剪掉
+
+const TURN_WINDOW = 40;          // 拐角检测的前后弦长
+const TURN_MIN = 45;             // 拐角的最小转角（度）
+const LEG_MIN = 100;             // 短于此的腿并入邻腿
+const STRAIGHT_RESIDUAL = 3;     // 直线腿：中段 60% 拟合的 90 分位残差上限
+const STRAIGHT_FORCED = 40;      // 横／竖／提的起笔腿放宽到的残差
+const STRAIGHT_TURN_MAX = 15;    // 直线腿内部（去掉两端各 40px）转角的 80 分位上限（度）
+const BLOCK_MAX = 300;          // 续段搜索时允许跳过的并笔块长度上限，更长就不是同一笔
+const LINE_END_DEV = 6;         // 直线腿两端各 20% 测站上外缘、内缘同向移动量（取较小一侧）的上限，超过即末端弯了、按曲线腿量
+const AXIS_SNAP = 8;             // 方向离横／竖轴不到此角度（度）就贴正
+const STATION_STEP = 6;          // 测站间距（字形单位）
+const WIDTH_JUMP = 1.25;         // 相邻有效测站宽度超过这个比例 + 4px 就是并笔区，停
+const GRAZE_MIN = 60;            // 射线与被击边的夹角小于此（度）算擦边，测站无效
+const MAX_WIDTH = 220;           // 截面宽超过此视为射线打到了别的腿，测站无效
+const CAP_MAX = 150;             // 端帽（平直边链）的长度上限
+const CAP_REACH = 80;            // 端帽搜索：射线最长、顶点离命中点 ≤15、中点离末端 ≤40
+const SIMPLIFY_EPS = 1.2;        // 输出简化：近共线点去掉，保留拐点
+const SIMPLIFY_MAX_SEG = 90;     // 输出简化后一段的最长
+
+// ---------- 向量 ----------
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const add = (a, b, s = 1) => [a[0] + b[0] * s, a[1] + b[1] * s];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+const cross = (a, b) => a[0] * b[1] - a[1] * b[0];
+const unit = a => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; };
+const median = arr => arr.slice().sort((x, y) => x - y)[Math.floor(arr.length / 2)];
+const signedArea = ring => ring.reduce((s, p, i) => { const q = ring[(i + 1) % ring.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+const deg = r => r * 180 / Math.PI;
+const rad = d => d * Math.PI / 180;
+const N8 = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]];
+
+// ---------- 路径 → 环 ----------
+// SVG 路径（M L H V Q T C S Z）→ 顶点环数组；曲线按 ≤5 单位的弦长细分成折线。rings.straight 记录直线命令（L H V Z）落到的
+// [环号, 起点下标, 终点下标]，端帽与撇折接头靠它找笔画的平直端边（衬线边）。
+export function pathToRings(d) {
+  const tokens = d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) ?? [];
+  let i = 0, cmd = null, cur = [0, 0], start = [0, 0], ring = null, prevCtrl = null;
+  const rings = [], straight = [], pending = [];
+  const num = () => parseFloat(tokens[i++]);
+  const flush = () => {
+    if (ring && ring.length > 2) {
+      const id = rings.length;
+      for (const [a, b] of pending) if (a < ring.length && b < ring.length) straight.push([id, a, b]);
+      rings.push(ring);
+    }
+    ring = null; pending.length = 0;
+  };
+  const line = p => { if (ring) pending.push([ring.length - 1, ring.length]); ring.push(p); cur = p; prevCtrl = null; };
+  const cubic = (c1, c2, p) => {
+    const n = Math.max(6, Math.ceil((Math.hypot(...sub(c1, cur)) + Math.hypot(...sub(c2, c1)) + Math.hypot(...sub(p, c2))) / 5));
+    for (let k = 1; k <= n; k++) {
+      const t = k / n, a = (1 - t) ** 3, b = 3 * (1 - t) ** 2 * t, c = 3 * (1 - t) * t * t, e = t ** 3;
+      ring.push([a * cur[0] + b * c1[0] + c * c2[0] + e * p[0], a * cur[1] + b * c1[1] + c * c2[1] + e * p[1]]);
+    }
+    prevCtrl = c2; cur = p;
+  };
+  const quad = (c, p) => cubic([cur[0] + 2 * (c[0] - cur[0]) / 3, cur[1] + 2 * (c[1] - cur[1]) / 3], [p[0] + 2 * (c[0] - p[0]) / 3, p[1] + 2 * (c[1] - p[1]) / 3], p);
+  while (i < tokens.length) {
+    if (/^[a-zA-Z]$/.test(tokens[i])) cmd = tokens[i++];
+    if (!cmd) break;
+    const rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
+    const ox = rel ? cur[0] : 0, oy = rel ? cur[1] : 0;
+    const at = () => [ox + num(), oy + num()];
+    if (C === 'M') { const p = at(); flush(); ring = [p]; cur = p; start = p; cmd = rel ? 'l' : 'L'; }
+    else if (C === 'L') line(at());
+    else if (C === 'H') line([ox + num(), cur[1]]);
+    else if (C === 'V') line([cur[0], oy + num()]);
+    else if (C === 'Q') quad(at(), at());
+    else if (C === 'T') quad(prevCtrl ? [2 * cur[0] - prevCtrl[0], 2 * cur[1] - prevCtrl[1]] : [...cur], at());
+    else if (C === 'C') cubic(at(), at(), at());
+    else if (C === 'S') { const c1 = prevCtrl ? [2 * cur[0] - prevCtrl[0], 2 * cur[1] - prevCtrl[1]] : [...cur]; cubic(c1, at(), at()); }
+    else if (C === 'Z') { if (ring && Math.hypot(...sub(cur, start)) > 0.5) pending.push([ring.length - 1, 0]); flush(); cur = [...start]; }
+    else break;
+  }
+  flush();
+  rings.straight = straight;
+  return rings;
+}
+
+// ---------- 栅格 ----------
+export function boundsOf(rings, pad = 4) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const ring of rings) for (const [x, y] of ring) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  return [Math.floor(x0) - pad, Math.floor(y0) - pad, Math.ceil(x1) + pad, Math.ceil(y1) + pad];
+}
+
+// 扫描线栅格化（奇偶填充）：像素中心 (x0 + (c+0.5)/scale, y0 + (r+0.5)/scale)，行 r 对应 y 向上坐标。
+export function rasterize(rings, box, scale = 1) {
+  const [x0, y0, x1, y1] = box, w = Math.ceil((x1 - x0) * scale), h = Math.ceil((y1 - y0) * scale);
+  const data = new Uint8Array(w * h), xs = [], edges = [];
+  for (const ring of rings) for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length];
+    if (a[1] !== b[1]) edges.push(a[1] < b[1] ? [a, b] : [b, a]);
+  }
+  for (let r = 0; r < h; r++) {
+    const y = y0 + (r + 0.5) / scale;
+    xs.length = 0;
+    for (const [a, b] of edges) if (a[1] <= y && y < b[1]) xs.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]));
+    xs.sort((p, q) => p - q);
+    for (let k = 0; k + 1 < xs.length; k += 2) {
+      const c0 = Math.max(0, Math.ceil((xs[k] - x0) * scale - 0.5)), c1 = Math.min(w, Math.ceil((xs[k + 1] - x0) * scale - 0.5));
+      for (let c = c0; c < c1; c++) data[r * w + c] = 1;
+    }
+  }
+  return {w, h, data, x0, y0, scale};
+}
+
+// 一维平方距离变换（Felzenszwalb–Huttenlocher）。
+function edt1d(f, d, n, v, z) {
+  let k = 0;
+  v[0] = 0; z[0] = -Infinity; z[1] = Infinity;
+  for (let q = 1; q < n; q++) {
+    let s = (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+    while (s <= z[k]) { k--; s = (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); }
+    k++; v[k] = q; z[k] = s; z[k + 1] = Infinity;
+  }
+  k = 0;
+  for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) * (q - v[k]) + f[v[k]]; }
+}
+
+// 二维欧氏距离变换：墨迹内每个像素到最近的墨迹外像素的距离（像素单位）；墨迹外为 0。
+export function edt(grid, w, h) {
+  const INF = 1e12, n = Math.max(w, h), f = new Float64Array(n), d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
+  const g = new Float64Array(w * h), out = new Float64Array(w * h);
+  for (let c = 0; c < w; c++) {
+    for (let r = 0; r < h; r++) f[r] = grid[r * w + c] ? INF : 0;
+    edt1d(f, d, h, v, z);
+    for (let r = 0; r < h; r++) g[r * w + c] = d[r];
+  }
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) f[c] = g[r * w + c];
+    edt1d(f, d, w, v, z);
+    for (let c = 0; c < w; c++) out[r * w + c] = Math.sqrt(d[c]);
+  }
+  return out;
+}
+
+// ---------- 细化 ----------
+// 四方向并行细化（S、E、N、W 轮流）：每一轮只把「该方向邻居是背景」的边界像素当候选，条件是
+//   ① 前景邻居 ≥ 2（端头受保护）② 删掉后 3×3 内前景仍 8 连通（按真实 8 邻接：环上相邻，或相隔一位的两个轴向位置 N–E、E–S、S–W、W–N）。
+// 不用 Zhang–Suen：它会把 2 像素宽的斜线从两端蚕食掉（点的尾巴、撇尖、钩尖）。
+// 8 邻域位掩码（N NE E SE S SW W NW 对应 bit 0..7）的查找表：前景邻居数、按真实 8 邻接（环上相邻或相隔一位的两个轴向位置）是否连通、可删（≥2 个前景邻居且删后仍连通）。
+const RING8 = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]];
+const ADJ8 = RING8.map((_, i) => RING8.map((__, j) => { const d = Math.abs(i - j), m = Math.min(d, 8 - d); return m === 1 || (m === 2 && i % 2 === 0 && j % 2 === 0); }));
+const NEIGHBOR_COUNT = new Uint8Array(256), RING_CONNECTED = new Uint8Array(256), DELETABLE = new Uint8Array(256);
+for (let mask = 0; mask < 256; mask++) {
+  const idx = []; for (let i = 0; i < 8; i++) if (mask & (1 << i)) idx.push(i);
+  NEIGHBOR_COUNT[mask] = idx.length;
+  if (idx.length) { const seen = new Set([idx[0]]), st = [idx[0]]; while (st.length) { const q = st.pop(); for (const j of idx) if (!seen.has(j) && ADJ8[q][j]) { seen.add(j); st.push(j); } } RING_CONNECTED[mask] = seen.size === idx.length ? 1 : 0; }
+  DELETABLE[mask] = idx.length >= 2 && RING_CONNECTED[mask] ? 1 : 0;
+}
+
+export function thin(grid, w, h) {
+  const pad = 2, W = w + 2 * pad, H = h + 2 * pad, img = new Uint8Array(W * H);
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) img[(r + pad) * W + c + pad] = grid[r * w + c];
+  // 方向 S E N W 的邻居偏移（行、列）；行号向下为正，故 N 是 r-1
+  const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  // 位序与 RING8 一致：bit0=N(0,1) bit1=NE(1,1) bit2=E(1,0) bit3=SE(1,-1) bit4=S(0,-1) bit5=SW(-1,-1) bit6=W(-1,0) bit7=NW(-1,1)
+  const maskAt = (c, r) => (img[(r - 1) * W + c] ? 1 : 0) | (img[(r - 1) * W + c + 1] ? 2 : 0) | (img[r * W + c + 1] ? 4 : 0) | (img[(r + 1) * W + c + 1] ? 8 : 0) | (img[(r + 1) * W + c] ? 16 : 0) | (img[(r + 1) * W + c - 1] ? 32 : 0) | (img[r * W + c - 1] ? 64 : 0) | (img[(r - 1) * W + c - 1] ? 128 : 0);
+  // 候选只可能是挨着背景的前景像素：维护一个边界像素表，每轮只查表里的像素；删掉的像素周围的前景像素下一轮进入边界表。与逐像素全扫的删除规则相同。
+  // 边界表用动态数组：像素删掉后又可能重新成为边界，累计推入次数会超过像素总数（定长 typed array 越界写入会被静默丢弃，膏 第 9 笔的竖段就因此整个消失）
+  const inFrontier = new Uint8Array(W * H), frontier = [];
+  let tail = 0;
+  const push = i => { if (!inFrontier[i]) { inFrontier[i] = 1; frontier[tail++] = i; } };
+  for (let r = pad; r < pad + h; r++) for (let c = pad; c < pad + w; c++) {
+    const i = r * W + c;
+    if (img[i] && !(img[(r - 1) * W + c] && img[(r + 1) * W + c] && img[r * W + c - 1] && img[r * W + c + 1])) push(i);
+  }
+  for (let cycle = 0; cycle < 100000; cycle++) {
+    let changed = 0;
+    for (const [dc, dr] of DIRS) {
+      // 候选按删除前的图一次标出、一起删（真正的并行：同一轮里互相支撑的两个像素同时删，圆头里 2 像素宽的碎块才会被蚕食掉；
+      // 逐个复核再删会把碎块留下，脯 第 11 笔的点的主路径就在碎块里乱走）。代价是锥形末段会被蚕食，由 extendSkeletonEnds 补回。
+      const mark = [];
+      const count = tail;
+      for (let k = 0; k < count; k++) {
+        const i = frontier[k], r = (i - (i % W)) / W, c = i % W;
+        if (!img[i] || img[(r + dr) * W + c + dc]) continue;
+        if (DELETABLE[maskAt(c, r)]) mark.push(i);
+      }
+      for (const i of mark) {
+        img[i] = 0;
+        const r = (i - (i % W)) / W, c = i % W;
+        for (let dr2 = -1; dr2 <= 1; dr2++) for (let dc2 = -1; dc2 <= 1; dc2++) { const j = (r + dr2) * W + c + dc2; if (img[j]) push(j); }
+      }
+      changed += mark.length;
+      // 压缩边界表：去掉已删的像素
+      let write = 0;
+      for (let k = 0; k < tail; k++) { const i = frontier[k]; if (img[i]) frontier[write++] = i; else inFrontier[i] = 0; }
+      tail = write;
+    }
+    if (!changed) break;
+  }
+  const out = new Uint8Array(w * h);
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) out[r * w + c] = img[(r + pad) * W + c + pad];
+  return out;
+}
+
+// ---------- 骨架端点延伸 ----------
+// 四方向并行细化会从四个方向同时蚕食：端头每轮退 1 像素、两侧每轮共退 2 像素，两侧相遇时端头已退掉约半个笔宽（膏 第 9 笔横折的竖腿
+// 只剩 62 单位，比右上角起笔头的毛刺还短，最长路径就选了毛刺）。把粗端的骨架终点沿末端走向在墨迹里续到快出墨迹处：
+// 射线上各点的半宽须不低于端点半宽的 0.6（留在笔身里，不钻细缝，到端面前约 0.4 个半宽处停）、续出的长度 ≥ END_EXTEND_MIN；
+// 细端（毛刺、衬尖）不延伸。返回补上的像素数。
+const END_EXTEND_MIN = 20;        // 像素（scale 2 时 10 单位）
+const END_EXTEND_THICK = 14;      // 端点半宽（像素）低于此视为细端，不延伸
+export function extendSkeletonEnds(sk, grid, inside, D) {
+  const {w, h, x0, y0, scale} = grid;
+  const idx = (c, r) => r * w + c, inb = (c, r) => c >= 0 && r >= 0 && c < w && r < h;
+  const P = (c, r) => [x0 + (c + 0.5) / scale, y0 + (r + 0.5) / scale];
+  const nbrs = (c, r) => N8.map(([dc, dr]) => [c + dc, r + dr]).filter(([a, b]) => inb(a, b) && sk[idx(a, b)]);
+  const ends = [];
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) if (sk[idx(c, r)] && nbrs(c, r).length === 1) ends.push([c, r]);
+  let added = 0;
+  for (const e of ends) {
+    const dEnd = D(P(e[0], e[1]));
+    if (dEnd < END_EXTEND_THICK) continue;
+    // 沿链往回走 ≤ 8 步取末端方向
+    let cur = e, back = e;
+    const seen = new Set([e.join(',')]);
+    for (let k = 0; k < 8; k++) {
+      const nn = nbrs(cur[0], cur[1]).filter(p => !seen.has(p.join(',')));
+      if (nn.length !== 1) break;
+      back = cur; seen.add(cur.join(',')); cur = nn[0];
+    }
+    const dir = unit(sub(e, back));
+    if (dir[0] === 0 && dir[1] === 1 && back === e) continue;
+    let last = null, k = 1;
+    for (; k <= 400; k++) {
+      const q = [e[0] + dir[0] * k, e[1] + dir[1] * k];
+      if (!inb(Math.round(q[0]), Math.round(q[1]))) break;
+      const p = P(q[0], q[1]);
+      if (!inside(p) || D(p) < 0.6 * dEnd) break;
+      last = q;
+    }
+    if (!last || k - 1 < END_EXTEND_MIN) continue;
+    const steps = Math.ceil(Math.hypot(last[0] - e[0], last[1] - e[1]));
+    for (let t = 1; t <= steps; t++) {
+      const q = [Math.round(e[0] + (last[0] - e[0]) * t / steps), Math.round(e[1] + (last[1] - e[1]) * t / steps)];
+      if (!sk[idx(q[0], q[1])]) { sk[idx(q[0], q[1])] = 1; added++; }
+    }
+  }
+  return added;
+}
+
+// ---------- 骨架断口桥接 ----------
+// 细尾巴接圆头（脯 第 11 笔的点）这类颈口，细化后两侧的骨架之间会留下几个像素的断口：尾巴成了一个单独的连通分量，
+// 最长路径只在圆头的环里打转。把相距 ≤ GAP_MAX 像素、连线全程在墨迹里且半宽不低于两端较小者的一半（不穿过颈口外的细缝）的
+// 两个分量的最近一对像素连起来（每对分量只连一处）。
+const GAP_MAX = 40;                 // 像素（scale 2 时 20 单位；脯 第 11 笔点尾巴与圆头之间的断口 30 像素）
+export function bridgeSkeletonGaps(sk, grid, inside, D) {
+  const {w, h, x0, y0, scale} = grid, n = w * h;
+  const label = new Int32Array(n).fill(-1), comps = [];
+  for (let i = 0; i < n; i++) {
+    if (!sk[i] || label[i] >= 0) continue;
+    const id = comps.length, stack = [i], px = [];
+    label[i] = id;
+    while (stack.length) {
+      const p = stack.pop(); px.push(p);
+      const c = p % w, r = (p - c) / w;
+      for (const [dc, dr] of N8) { const c2 = c + dc, r2 = r + dr; if (c2 < 0 || r2 < 0 || c2 >= w || r2 >= h) continue; const q = r2 * w + c2; if (sk[q] && label[q] < 0) { label[q] = id; stack.push(q); } }
+    }
+    comps.push(px);
+  }
+  const P = (c, r) => [x0 + (c + 0.5) / scale, y0 + (r + 0.5) / scale];
+  const inb = (c, r) => c >= 0 && r >= 0 && c < w && r < h;
+  const segmentInside = (a, b) => { const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])), dMin = Math.min(D(P(a[0], a[1])), D(P(b[0], b[1]))) * 0.5; for (let t = 0; t <= steps; t++) { const c = Math.round(a[0] + (b[0] - a[0]) * t / steps), r = Math.round(a[1] + (b[1] - a[1]) * t / steps); if (!inside(P(c, r)) || D(P(c, r)) < dMin) return false; } return true; };
+  // 分格找近邻
+  const cell = GAP_MAX + 1, buckets = new Map();
+  comps.forEach((px, id) => px.forEach(p => { const c = p % w, r = (p - c) / w, key = Math.floor(c / cell) + ',' + Math.floor(r / cell); (buckets.get(key) ?? buckets.set(key, []).get(key)).push([c, r, id]); }));
+  const best = new Map();   // 分量对 → {d, a, b}
+  comps.forEach((px, id) => px.forEach(p => {
+    const c = p % w, r = (p - c) / w;
+    for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) {
+      for (const [c2, r2, id2] of buckets.get((Math.floor(c / cell) + dc) + ',' + (Math.floor(r / cell) + dr)) ?? []) {
+        if (id2 <= id) continue;
+        const d = Math.hypot(c2 - c, r2 - r);
+        if (d > GAP_MAX || d === 0) continue;
+        const key = id + ':' + id2, cur = best.get(key);
+        if (!cur || d < cur.d) best.set(key, {d, a: [c, r], b: [c2, r2]});
+      }
+    }
+  }));
+  let bridges = 0;
+  for (const {a, b} of best.values()) {
+    if (!segmentInside(a, b)) continue;
+    const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]));
+    for (let t = 1; t < steps; t++) { const c = Math.round(a[0] + (b[0] - a[0]) * t / steps), r = Math.round(a[1] + (b[1] - a[1]) * t / steps); if (inb(c, r) && !sk[r * w + c]) sk[r * w + c] = 1; }
+    bridges++;
+  }
+  return bridges;
+}
+
+// ---------- 骨架图 ----------
+// 骨架 → 图：端点（度 ≤ 1）、交叉簇（相连的度 ≥ 3 像素）、两者之间的像素链（同一条链从两端各发现一次，去重）。
+export function skeletonGraph(sk, w, h) {
+  const idx = (c, r) => r * w + c, inb = (c, r) => c >= 0 && r >= 0 && c < w && r < h;
+  const deg = new Uint8Array(w * h);
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) if (sk[idx(c, r)]) for (const [dc, dr] of N8) if (inb(c + dc, r + dr) && sk[idx(c + dc, r + dr)]) deg[idx(c, r)]++;
+  const nodeOf = new Int32Array(w * h).fill(-1), nodes = [], endpoints = [], clusters = [], seen = new Uint8Array(w * h);
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+    const i = idx(c, r);
+    if (!sk[i] || deg[i] < 3 || seen[i]) continue;
+    const stack = [i], pixels = [];
+    seen[i] = 1;
+    while (stack.length) {
+      const p = stack.pop();
+      pixels.push(p);
+      const pc = p % w, pr = (p - pc) / w;
+      for (const [dc, dr] of N8) { const q = idx(pc + dc, pr + dr); if (!inb(pc + dc, pr + dr) || !sk[q] || seen[q] || deg[q] < 3) continue; seen[q] = 1; stack.push(q); }
+    }
+    const id = nodes.length;
+    nodes.push({kind: 'junction', pixels});
+    clusters.push(id);
+    for (const p of pixels) nodeOf[p] = id;
+  }
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+    const i = idx(c, r);
+    if (!sk[i] || deg[i] > 1) continue;
+    const id = nodes.length;
+    nodes.push({kind: 'end', pixels: [i]});
+    nodeOf[i] = id;
+    endpoints.push(id);
+  }
+  const edges = [], used = new Set();
+  const walkFrom = (startPixel, fromNode) => {
+    const sc = startPixel % w, sr = (startPixel - sc) / w;
+    for (const [dc, dr] of N8) {
+      const c = sc + dc, r = sr + dr;
+      if (!inb(c, r)) continue;
+      const q = idx(c, r);
+      if (!sk[q]) continue;
+      if (nodeOf[q] >= 0) { if (nodeOf[q] !== fromNode) edges.push({from: fromNode, to: nodeOf[q], chain: [startPixel, q]}); continue; }
+      const pair = Math.min(startPixel, q) + ',' + Math.max(startPixel, q);
+      if (used.has(pair)) continue;
+      used.add(pair);
+      const chain = [startPixel, q];
+      let prev = startPixel, cur = q;
+      while (nodeOf[cur] < 0) {
+        const cc = cur % w, cr = (cur - cc) / w;
+        let next = -1;
+        for (const [dc2, dr2] of N8) {
+          const c2 = cc + dc2, r2 = cr + dr2;
+          if (!inb(c2, r2)) continue;
+          const q2 = idx(c2, r2);
+          if (!sk[q2] || q2 === prev || (nodeOf[q2] >= 0 && nodeOf[q2] === fromNode && chain.length <= 2)) continue;
+          next = q2;
+          break;
+        }
+        if (next < 0) break;
+        chain.push(next);
+        prev = cur;
+        cur = next;
+      }
+      edges.push({from: fromNode, to: nodeOf[cur] >= 0 ? nodeOf[cur] : fromNode, chain});
+    }
+  };
+  for (const e of endpoints) walkFrom(nodes[e].pixels[0], e);
+  for (const j of clusters) for (const p of nodes[j].pixels) walkFrom(p, j);
+  const uniq = new Map();
+  for (const e of edges) {
+    if (e.to === e.from) continue;
+    const key = e.chain.slice().sort((a, b) => a - b).join(',');
+    if (!uniq.has(key)) uniq.set(key, e);
+  }
+  return {nodes, edges: [...uniq.values()], endpoints, clusters, w, h};
+}
+
+// 图上最短路径（边权 = 链长），返回经过的边序列（带方向）。
+export function shortestPath(graph, from, to) {
+  const adj = new Map();
+  for (const e of graph.edges) {
+    (adj.get(e.from) ?? adj.set(e.from, []).get(e.from)).push({node: e.to, edge: e});
+    (adj.get(e.to) ?? adj.set(e.to, []).get(e.to)).push({node: e.from, edge: e});
+  }
+  const dist = new Map([[from, 0]]), prev = new Map(), queue = [from];
+  while (queue.length) {
+    queue.sort((a, b) => dist.get(a) - dist.get(b));
+    const u = queue.shift();
+    if (u === to) break;
+    for (const {node, edge} of adj.get(u) ?? []) {
+      const nd = dist.get(u) + edge.chain.length;
+      if (nd < (dist.get(node) ?? Infinity)) { dist.set(node, nd); prev.set(node, {u, edge}); if (!queue.includes(node)) queue.push(node); }
+    }
+  }
+  if (!dist.has(to)) return null;
+  const path = [];
+  for (let v = to; v !== from;) { const {u, edge} = prev.get(v); path.unshift({edge, forward: edge.from === u}); v = u; }
+  return path;
+}
+
+// ---------- 折线工具 ----------
+const toPoints = (chain, grid) => chain.map(i => { const c = i % grid.w, r = (i - c) / grid.w; return [grid.x0 + (c + 0.5) / grid.scale, grid.y0 + (r + 0.5) / grid.scale]; });
+export const polylineLength = pts => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+
+// 等弧长重采样成 n 个点（含两端）。
+export function resampleN(pts, n) {
+  const s = [0];
+  for (let i = 1; i < pts.length; i++) s.push(s.at(-1) + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const L = s.at(-1), out = [];
+  if (!L) return Array.from({length: n}, () => [...pts[0]]);
+  for (let k = 0; k < n; k++) {
+    const d = L * k / (n - 1);
+    let j = 1;
+    while (j < s.length - 1 && s[j] < d) j++;
+    const t = (d - s[j - 1]) / (s[j] - s[j - 1] || 1);
+    out.push([pts[j - 1][0] + (pts[j][0] - pts[j - 1][0]) * t, pts[j - 1][1] + (pts[j][1] - pts[j - 1][1]) * t]);
+  }
+  return out;
+}
+
+export const segDist = (p, a, b) => { const ab = sub(b, a), l2 = dot(ab, ab) || 1; const t = Math.max(0, Math.min(1, dot(sub(p, a), ab) / l2)); return Math.hypot(p[0] - a[0] - ab[0] * t, p[1] - a[1] - ab[1] * t); };
+
+// Douglas–Peucker 简化（去近共线点、保留拐点），过长的一段再按 ≤ maxSeg 插点。
+export function simplify(pts, eps, maxSeg = SIMPLIFY_MAX_SEG) {
+  if (pts.length < 3) return pts.slice();
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [i, j] = stack.pop();
+    let far = -1, dmax = 0;
+    for (let k = i + 1; k < j; k++) { const d = segDist(pts[k], pts[i], pts[j]); if (d > dmax) { dmax = d; far = k; } }
+    if (dmax > eps && far > 0) { keep[far] = 1; stack.push([i, far], [far, j]); }
+  }
+  const out = [];
+  for (let i = 0; i < pts.length; i++) if (keep[i]) {
+    if (out.length) { const a = out.at(-1), b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / maxSeg); for (let q = 1; q < n; q++) out.push([a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n]); }
+    out.push(pts[i]);
+  }
+  return out;
+}
+
+// 墨迹内判定（多边形偶奇）与距离变换的双线性插值。
+function sampler(rings, grid, dist) {
+  const inside = point => {
+    let c = 0;
+    for (const ring of rings) for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length];
+      if ((a[1] <= point[1] && point[1] < b[1]) || (b[1] <= point[1] && point[1] < a[1])) { const x = a[0] + (point[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]); if (x > point[0]) c++; }
+    }
+    return c % 2 === 1;
+  };
+  const D = point => {
+    const fx = (point[0] - grid.x0) * grid.scale - 0.5, fy = (point[1] - grid.y0) * grid.scale - 0.5;
+    const c0 = Math.floor(fx), r0 = Math.floor(fy);
+    if (c0 < 0 || r0 < 0 || c0 + 1 >= grid.w || r0 + 1 >= grid.h) return 0;
+    const tx = fx - c0, ty = fy - r0, at = (c, r) => dist[r * grid.w + c];
+    return (at(c0, r0) * (1 - tx) + at(c0 + 1, r0) * tx) * (1 - ty) + (at(c0, r0 + 1) * (1 - tx) + at(c0 + 1, r0 + 1) * tx) * ty;
+  };
+  return {inside, D};
+}
+
+// ---------- 主流程 ----------
+// 重算一笔的中线。strokePath 是该笔的轮廓路径，feature 是笔名（定向与腿的类型），options.direction.start 可代替笔名定向。
+// 返回 {points, notes, caps, legs, skeleton, grid, dist}；算不出时 points 为 null，notes 说明原因。
+// skeleton = {w, h, x0, y0, scale, data}：细化后的骨架位图（像素中心 = (x0 + (c+0.5)/scale, y0 + (r+0.5)/scale)），供调试与画板参考层。
+export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE, direction = null, eps = SIMPLIFY_EPS} = {}) {
+  const notes = [];
+  const rings = typeof strokePath === 'string' ? pathToRings(strokePath) : strokePath;
+  const name = typeof feature === 'string' ? feature : null;
+  const box = boundsOf(rings, 4);
+  const grid = rasterize(rings, box, scale);
+  const dist = edt(grid.data, grid.w, grid.h);
+  const skeletonData = thin(grid.data, grid.w, grid.h);
+  const skeleton = {w: grid.w, h: grid.h, x0: grid.x0, y0: grid.y0, scale, data: skeletonData};
+  const {inside, D} = sampler(rings, grid, dist);
+  // 粗端的骨架终点续到快出墨迹处（细化会从端头蚕食掉约半个笔宽）
+  const extended = extendSkeletonEnds(skeletonData, grid, inside, D);
+  // 颈口的断口连上（细尾巴接圆头）
+  const bridged = bridgeSkeletonGaps(skeletonData, grid, inside, D);
+  const graph = skeletonGraph(skeletonData, grid.w, grid.h);
+  pruneGraph(graph, scale, notes);
+
+  // 路径端 = 度为 1 的节点；取最长的一条为主路径。打断环之后网的边缘也会出现度为 1 的节点（它们本是交叉），细尾巴接圆头的笔
+  // （脯 第 11 笔的点）圆头里的网边缘互连成的主路径会把真正的尾巴丢掉：所以有真正骨架端点（kind 为 end）参与的路径里最长的一条
+  // 达到全局最长路径的 85% 以上时就取它。钩尖、横的左端常带小环或小簇，打断后是交叉簇而不是端点（膀 第 13 笔横折钩），
+  // 只有它们参与的那条要长得多时仍取全局最长的那条。
+  const degree = new Map();
+  for (const e of graph.edges) { degree.set(e.from, (degree.get(e.from) ?? 0) + 1); degree.set(e.to, (degree.get(e.to) ?? 0) + 1); }
+  const termini = [...degree.entries()].filter(([, d]) => d === 1).map(([n]) => n);
+  if (termini.length < 2) return {points: null, notes: [...notes, '骨架没有连通的两个路径端'], skeleton, grid, dist};
+  const realEnds = new Set(termini.filter(n => graph.nodes[n].kind === 'end'));
+  let best = null, bestReal = null;
+  for (let i = 0; i < termini.length; i++) for (let j = i + 1; j < termini.length; j++) {
+    const path = shortestPath(graph, termini[i], termini[j]);
+    if (!path) continue;
+    const length = path.reduce((s, e) => s + e.edge.chain.length, 0), real = realEnds.has(termini[i]) || realEnds.has(termini[j]);
+    if (!best || length > best.length) best = {path, length};
+    if (real && (!bestReal || length > bestReal.length)) bestReal = {path, length};
+  }
+  if (bestReal && bestReal.length >= 0.85 * best.length) best = bestReal;
+  if (!best) return {points: null, notes: [...notes, '骨架不连通'], skeleton, grid, dist};
+  notes.push(`主路径 ${Math.round(best.length / scale)}px，${termini.length} 个路径端${extended ? `，骨架端点延伸 ${extended} 像素` : ''}${bridged ? `，桥接断口 ${bridged} 处` : ''}`);
+  let pts = [];
+  for (const e of best.path) {
+    const chain = toPoints(e.forward ? e.edge.chain : [...e.edge.chain].reverse(), grid);
+    for (const p of chain) if (!pts.length || Math.hypot(p[0] - pts.at(-1)[0], p[1] - pts.at(-1)[1]) > 0.5) pts.push(p);
+  }
+
+  // 方向：按笔名。纯横、横钩、提类（提、竖提）、捺类（捺、平捺）、卧钩起笔在左端（横会上扬、提往右上、平捺右端略高，不能按高低定）；
+  // 带折的横类（横折、横折钩、横撇……）横在顶上，起笔在高的一端（横折钩的横可能被切进邻笔，左端就成了钩尖），两端差不多高再取左；
+  // 竖类起笔在上端；其余（撇、点、撇折、竖撇以外的弯钩、斜钩……）起笔在高的一端，差不多高时撇／点类在右上。
+  // 不给笔名时按 direction.start（旧中线的起笔点）定向。
+  if (name) {
+    const a = pts[0], b = pts.at(-1);
+    const leftStart = name === '横' || /提$/.test(name) || /捺$/.test(name) || name === '卧钩' || name === '横钩';
+    const higher = a[1] > b[1], left = a[0] < b[0], dy = Math.abs(a[1] - b[1]);
+    const startIsA = leftStart ? left : /^横/.test(name) ? (dy > 40 ? higher : left) : /^竖/.test(name) ? higher : dy > 20 ? higher : a[0] > b[0];
+    if (!startIsA) pts.reverse();
+  } else if (direction?.start) {
+    const d0 = Math.hypot(pts[0][0] - direction.start[0], pts[0][1] - direction.start[1]), d1 = Math.hypot(pts.at(-1)[0] - direction.start[0], pts.at(-1)[1] - direction.start[1]);
+    if (d1 < d0) pts.reverse();
+  }
+
+  const ctx = {rings, grid, scale, inside, D, name, notes, ring0: rings.slice().sort((x, y) => Math.abs(signedArea(y)) - Math.abs(signedArea(x)))[0]};
+  const straightEnds = measureLegs(ctx, pts);
+  if (!straightEnds) return {points: null, notes: [...notes, '切腿失败'], skeleton, grid, dist};
+  let {points, caps} = applyCaps(ctx, straightEnds);
+
+  // 轻度平滑（两端不动）+ 出区的点收进墨迹。先把「出去又绕回原处」的小游程去掉（宽笔身的骨架网里主路径会在网眼间绕一圈：
+  // 脯 第 11 笔点的圆头里 (872,752)→(859,762)→(875,752)）：两点相距 < EXCURSION_CLOSE 而中间走过的弧长 > 20 的，中间那段删掉。
+  const EXCURSION_CLOSE = 12;
+  for (let found = true; found && points.length > 2;) {
+    found = false;
+    for (let i = 0; i < points.length - 2 && !found; i++) for (let j = i + 2; j < points.length; j++) {
+      if (Math.hypot(points[i][0] - points[j][0], points[i][1] - points[j][1]) >= EXCURSION_CLOSE) continue;
+      if (polylineLength(points.slice(i, j + 1)) <= 20) break;
+      notes.push(`去掉 ${i + 1}→${j + 1} 点间绕回原处的游程`);
+      points = [...points.slice(0, i + 1), ...points.slice(j)];
+      found = true; break;
+    }
+  }
+  let line = resampleN(points, Math.max(6, Math.round(polylineLength(points) / 3)));
+  line = line.map((p, i) => {
+    if (i === 0 || i === line.length - 1) return p;
+    let x = 0, y = 0, c = 0;
+    for (let j = Math.max(0, i - 1); j <= Math.min(line.length - 1, i + 1); j++) { x += line[j][0]; y += line[j][1]; c++; }
+    return [x / c, y / c];
+  });
+  const centered0 = line.map(p => {
+    if (inside(p)) return p;
+    let bestP = null;
+    for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) { const q = [p[0] + dx, p[1] + dy]; if (inside(q) && (!bestP || D(q) > D(bestP))) bestP = q; }
+    if (bestP) notes.push(`点 ${p.map(Math.round)} 出区，收点`);
+    return bestP ?? p;
+  });
+  // 起收端的折返点：端点（端帽中点，或上面收进来的点）之后的第一个路径点若往回走（与后续走向夹角 > 90°），去掉——
+  // 端帽边落在轮廓的细刺上时端帽中点会出区，收点后跑到第一个路径点的后面
+  let centered = centered0;
+  const doublesBack = (a, b, c) => dot(sub(b, a), sub(c, b)) < 0;
+  while (centered.length > 2 && doublesBack(centered[0], centered[1], centered[2])) { notes.push(`起端折返点 ${centered[1].map(Math.round)} 去掉`); centered = [centered[0], ...centered.slice(2)]; }
+  while (centered.length > 2 && doublesBack(centered.at(-1), centered.at(-2), centered.at(-3))) { notes.push(`收端折返点 ${centered.at(-2).map(Math.round)} 去掉`); centered = [...centered.slice(0, -2), centered.at(-1)]; }
+  // 坐标取整（与产物里现有的中线一致）；取整后落到墨迹外的点保留原值
+  const out = simplify(centered, eps).map(p => { const r = [Math.round(p[0]), Math.round(p[1])]; return inside(r) ? r : p; });
+  return {points: out.length >= 2 ? out : null, notes, caps, legs: ctx.legs ?? [], skeleton, grid, dist};
+}
+
+// 剪短支（衬线毛刺）、去平行链、打断所有的环（钩尖的平端围成小环；宽笔身里细化剩下一张梯子网——脯 第 11 笔点的圆头——
+// 节点全是交叉、没有端点，不打成树最长路径就在网里打转）：每个环去掉最短的那条边，直到没有环为止。
+export function pruneGraph(graph, scale, notes) {
+  for (;;) {
+    const deg = new Map();
+    for (const e of graph.edges) { deg.set(e.from, (deg.get(e.from) ?? 0) + 1); deg.set(e.to, (deg.get(e.to) ?? 0) + 1); }
+    const at = graph.edges.findIndex(e => e.chain.length / scale <= SPUR_MAX && ((graph.nodes[e.from].kind === 'end' && deg.get(e.from) === 1) || (graph.nodes[e.to].kind === 'end' && deg.get(e.to) === 1)));
+    if (at < 0) break;
+    notes.push(`去掉 ${Math.round(graph.edges[at].chain.length / scale)}px 的短支`);
+    graph.edges.splice(at, 1);
+  }
+  for (;;) {
+    const seen = new Map();
+    const dup = graph.edges.find(e => { const key = Math.min(e.from, e.to) + '-' + Math.max(e.from, e.to); if (seen.has(key)) { e.twin = seen.get(key); return true; } seen.set(key, e); return false; });
+    if (dup) { const drop = dup.chain.length < dup.twin.chain.length ? dup : dup.twin; graph.edges.splice(graph.edges.indexOf(drop), 1); notes.push(`去掉平行链 ${Math.round(drop.chain.length / scale)}px`); continue; }
+    const adj = new Map();
+    for (const e of graph.edges) { (adj.get(e.from) ?? adj.set(e.from, []).get(e.from)).push({to: e.to, e}); (adj.get(e.to) ?? adj.set(e.to, []).get(e.to)).push({to: e.from, e}); }
+    const state = new Map(), stack = [];
+    let broken = false;
+    const dfs = (u, via) => {
+      state.set(u, 1); stack.push(u);
+      for (const {to, e} of adj.get(u) ?? []) {
+        if (e === via) continue;
+        if (state.get(to) === 1) {
+          const ring = [];
+          for (let i = stack.indexOf(to); i < stack.length; i++) { const a = stack[i], b = stack[i + 1] ?? to; const ed = graph.edges.find(x => (x.from === a && x.to === b) || (x.from === b && x.to === a)); if (ed) ring.push(ed); }
+          const total = ring.reduce((s, x) => s + x.chain.length, 0) / scale;
+          { const drop = ring.reduce((m, x) => x.chain.length < m.chain.length ? x : m); graph.edges.splice(graph.edges.indexOf(drop), 1); notes.push(`打断 ${Math.round(total)}px 的环`); broken = true; }
+          return;
+        }
+        if (!state.has(to)) dfs(to, e);
+        if (broken) return;
+      }
+      stack.pop(); state.set(u, 2);
+    };
+    for (let n = 0; n < graph.nodes.length; n++) { if (!state.has(n)) { dfs(n, null); if (broken) break; } }
+    if (!broken) break;
+  }
+}
+
+// 切腿、逐腿量中线、腿间连接。返回 {start, end}（两端是否直线腿的延长线出墨迹处，端帽阶段用）与量好的中线。
+function measureLegs(ctx, mainPath) {
+  const {rings, grid, scale, inside, D, name, notes, ring0} = ctx;
+  const rayHit = (p, d) => {
+    let best = null;
+    for (let i = 0; i < ring0.length; i++) {
+      const A = ring0[i], B = ring0[(i + 1) % ring0.length], e = sub(B, A), den = cross(d, e);
+      if (Math.abs(den) < 1e-9) continue;
+      const ac = sub(A, p), t = cross(ac, d) / den, s = cross(ac, e) / den;
+      if (t < 0 || t > 1 || s < 0.75) continue;
+      if (!best || s < best.s) { const en = unit([-e[1], e[0]]); best = {s, p: add(p, d, s), grazing: Math.abs(dot(d, en)), normal: dot(en, d) > 0 ? [-en[0], -en[1]] : en}; }
+    }
+    return best;
+  };
+  const lineExit = (mu, d, sign) => {
+    let hi = 0;
+    while (hi < 2000 && inside(add(mu, d, sign * (hi + 2)))) hi += 2;
+    if (hi >= 2000) return add(mu, d, 0);
+    let lo = hi;
+    for (let k = 0; k < 4; k++) { const mid = (lo + hi) / 2; if (inside(add(mu, d, sign * mid))) lo = mid; else hi = mid; }
+    return add(mu, d, sign * Math.max(0, lo - 0.5));
+  };
+  ctx.rayHit = rayHit;
+  ctx.lineExit = lineExit;
+
+  // 主路径按 2px 步长重采样；拐角 = 转角（前后各 40px 的弦夹角）的局部极大，按转角从大到小贪心选取，彼此至少隔 40px
+  const dense = resampleN(mainPath, Math.max(8, Math.round(polylineLength(mainPath) / 2)));
+  const dir = (a, b) => unit(sub(b, a)), step = polylineLength(dense) / (dense.length - 1), h = Math.max(2, Math.round(TURN_WINDOW / step));
+  const turn = new Array(dense.length).fill(0);
+  for (let i = h; i + h < dense.length; i++) turn[i] = Math.acos(Math.max(-1, Math.min(1, dot(dir(dense[i - h], dense[i]), dir(dense[i], dense[i + h])))));
+  const corners = [];
+  for (const i of turn.map((t, i) => [t, i]).filter(([t], i) => t >= rad(TURN_MIN) && i >= h && i + h < dense.length).sort((a, b) => b[0] - a[0]).map(([, i]) => i)) {
+    if (corners.every(c => Math.abs(c - i) >= h)) corners.push(i);
+  }
+  corners.sort((a, b) => a - b);
+  const bounds = [0, ...corners, dense.length - 1], legs = [];
+  for (let j = 0; j + 1 < bounds.length; j++) legs.push({from: bounds[j], to: bounds[j + 1], points: dense.slice(bounds[j], bounds[j + 1] + 1), len: polylineLength(dense.slice(bounds[j], bounds[j + 1] + 1))});
+  notes.push(`拐角 ${corners.map(i => dense[i].map(Math.round).join(',')).join(' ')}；腿长 ${legs.map(l => Math.round(l.len)).join('/')}`);
+
+  // 短腿并入邻腿：中间的短腿直接并；首尾的短腿与邻腿末端的走向比，拐出去 ≥ 35° 且比邻腿细得多（半宽不到 60%）才是衬线一类的毛刺
+  const chordDir = pts2 => unit(sub(pts2.at(-1), pts2[0]));
+  for (let j = 0; j < legs.length;) {
+    if (legs[j].len < LEG_MIN && legs.length > 1) {
+      const nb = legs[j - 1]?.len >= 60 ? [legs[j - 1], 'end'] : legs[j + 1]?.len >= 60 ? [legs[j + 1], 'start'] : null;
+      if (nb) {
+        const terminal = j === 0 || j === legs.length - 1;
+        const own = chordDir(legs[j].points), nbPts = nb[1] === 'end' ? nb[0].points.slice(-20) : nb[0].points.slice(0, 20), nbDir = nb[1] === 'end' ? chordDir(nbPts) : [-chordDir(nbPts)[0], -chordDir(nbPts)[1]];
+        const wShort = median(legs[j].points.map(p => D(p))), wNb = median(nb[0].points.map(p => D(p)));
+        const spur = !(/钩$/.test(name ?? '') && j === legs.length - 1) && dot(own, nbDir) < Math.cos(rad(35)) && wShort < 0.6 * wNb;
+        if (!terminal || spur) { if (terminal && spur) { nb[0].extend = nb[0].extend ?? {}; nb[0].extend[nb[1]] = true; } legs.splice(j, 1); continue; }
+      }
+    }
+    j++;
+  }
+  if (!legs.length) return null;
+
+  // 腿的类型：横／竖／提／平撇／竖撇整笔一条直线腿；以横／竖／提起笔的，起笔腿按直线量；名字以钩结尾的最后一条短腿（≤250px）是钩腿
+  const pureStraight = /^(横|竖|提|平撇|竖撇)$/.test(name ?? '') && !/撇/.test(name ?? '');
+  const forced = new Set(legs.length === 1 ? (pureStraight ? [0] : []) : /^(横|竖|提)/.test(name ?? '') ? [0] : []);
+  const hookLeg = /钩$/.test(name ?? '') && legs.at(-1).len <= 250 ? legs.length - 1 : -1;
+  // 直线拟合：中段 60% 做主轴，残差看整条腿的 90 分位（两端衬线的鼓包不影响，钩子那种大弯会）
+  const fitLine = points => {
+    const mid = points.slice(Math.floor(points.length * 0.2), Math.ceil(points.length * 0.8));
+    const mu = mid.reduce((a, p) => add(a, p, 1 / mid.length), [0, 0]);
+    let xx = 0, xy = 0, yy = 0;
+    for (const p of mid) { const d = sub(p, mu); xx += d[0] * d[0]; xy += d[0] * d[1]; yy += d[1] * d[1]; }
+    const phi = 0.5 * Math.atan2(2 * xy, xx - yy), d = [Math.cos(phi), Math.sin(phi)], n = [-d[1], d[0]];
+    const res = points.map(p => Math.abs(dot(sub(p, mu), n))).sort((a, b) => a - b);
+    return {mu, d, n, residual: res[Math.floor(res.length * 0.9)]};
+  };
+  // 外缘侧：横类→下，竖类→左，斜向下（撇、捺）的按较接近的轴——撇→左，捺→下；提→下
+  const outerSide = d => Math.abs(d[1]) <= Math.abs(d[0]) * 0.6 ? [0, -1] : Math.abs(d[0]) <= Math.abs(d[1]) * 0.6 ? [-1, 0] : d[1] > 0 ? [0, -1] : d[0] > 0 ? [1, 0] : [-1, 0];
+  const stride = Math.max(2, Math.round(STATION_STEP / step));
+  legs.forEach((leg, li) => {
+    const f = leg.len >= 120 ? fitLine(leg.points) : null;
+    const inner = turn.slice(leg.from + h, Math.max(leg.from + h + 1, leg.to - h));
+    const sorted = inner.slice().sort((a, b) => a - b);
+    leg.turnMax = sorted.length ? deg(sorted[Math.floor(sorted.length * 0.8)]) : 0;
+    leg.line = li === hookLeg ? null : f && f.residual <= (forced.has(li) ? STRAIGHT_FORCED : STRAIGHT_RESIDUAL) && leg.turnMax <= STRAIGHT_TURN_MAX ? f : null;
+    if (leg.line) {
+      if (Math.abs(leg.line.d[1]) <= Math.sin(rad(AXIS_SNAP))) leg.line.d = [Math.sign(leg.line.d[0]) || 1, 0];
+      else if (Math.abs(leg.line.d[0]) <= Math.sin(rad(AXIS_SNAP))) leg.line.d = [0, Math.sign(leg.line.d[1]) || 1];
+    }
+    // 钩腿的截面方向：整条腿的走向，离横／竖轴不到 20° 就贴正（截面就是竖直／水平的）
+    const hookDir0 = unit(sub(leg.points.at(-1), leg.points[0]));
+    const hookDir = Math.abs(hookDir0[1]) <= Math.sin(rad(20)) ? [Math.sign(hookDir0[0]) || 1, 0] : Math.abs(hookDir0[0]) <= Math.sin(rad(20)) ? [0, Math.sign(hookDir0[1]) || 1] : hookDir0;
+    const idx = [];
+    for (let i = leg.from + Math.floor(stride / 2); i < leg.to; i += stride) idx.push(i);
+    if (!idx.length) idx.push(Math.round((leg.from + leg.to) / 2));
+    const travel = dot(sub(dense[leg.to], dense[leg.from]), leg.line?.d ?? [1, 0]);
+    const stations = idx.map(i => {
+      // 钩腿：截面方向取整条腿的走向（常量）——钩是横向的，截面就是竖直的，厚角块也按竖直截面取中
+      const d = leg.line ? (travel >= 0 ? leg.line.d : [-leg.line.d[0], -leg.line.d[1]]) : li === hookLeg ? hookDir : dir(dense[Math.max(leg.from, i - h)], dense[Math.min(leg.to, i + h)]);
+      let n = [-d[1], d[0]];
+      if (dot(n, outerSide(d)) < 0) n = [-n[0], -n[1]];
+      const fo = rayHit(dense[i], n), fi = rayHit(dense[i], [-n[0], -n[1]]);
+      const w = fo && fi ? fo.s + fi.s : null;
+      // 被击的边要平行于腿（夹角 ≤ 60°），圆角开始处就停
+      return {i, p: dense[i], d, n, fo, fi, w, ok: !!(fo && fi) && w <= MAX_WIDTH && fo.grazing >= Math.cos(rad(GRAZE_MIN)) && fi.grazing >= Math.cos(rad(GRAZE_MIN))};
+    });
+    const midIdx = Math.floor(stations.length / 2);
+    // 从腿中段向两端走；中点那站无效（射线擦边）时改从离中点最近的有效站出发，否则整条腿一个测站都量不到（编 第 9 笔的钩腿曾因此有效测站 0/17）
+    let seed = midIdx;
+    if (!stations[seed].ok) { for (let d = 1; d < stations.length && seed === midIdx; d++) { if (stations[midIdx - d]?.ok) seed = midIdx - d; else if (stations[midIdx + d]?.ok) seed = midIdx + d; } }
+    let lo = seed, hi = seed;
+    if (stations[seed].ok) {
+      // 从腿中段向两端走：宽度突变就是并笔区，停；个别无效站（圆弧处射线擦边）跳过，最多连跳 3 个
+      const step0 = k => { const c = stations[k]; for (let n = 1; n <= 3; n++) { const q = stations[k - n]; if (!q) return null; if (!q.ok) continue; const grows = li !== hookLeg && q.w > c.w * WIDTH_JUMP + 4; return grows ? null : k - n; } return null; };
+      while (lo > 0) { const n = step0(lo); if (n === null) break; lo = n; }
+      const step1 = k => { const c = stations[k]; for (let n = 1; n <= 3; n++) { const q = stations[k + n]; if (!q) return null; if (!q.ok) continue; return q.w > c.w * WIDTH_JUMP + 4 ? null : k + n; } return null; };
+      while (hi < stations.length - 1) { const n = step1(hi); if (n === null) break; hi = n; }
+    }
+    // 中段之外：被并笔块隔开的续段。测站从腿中段往外走，一碰宽度突变（并笔块、衬线）就停；块另一边若还是同一笔（宽度相当的测站），
+    // 原先再也量不到——汁 第 3 笔提的尾巴与主体只差 40°（不到拐角门槛）没被切成两条腿，尾巴就丢了。这里接着往外找：
+    // 跳过块里的站并记下块的最大宽度，块之后宽度明显回落（≤ 块最大宽 ×0.8 − 4）且有效的站就是续段（衬线、并笔块是末端鼓出，之后不会再回落）；
+    // 跳过太长（> BLOCK_MAX）视为不是同一笔。
+    const middle = [];
+    for (let k = lo; k <= hi; k++) if (stations[k].ok) middle.push(k);
+    const runs = middle.length ? [middle] : [];
+    if (middle.length) {
+      // 只朝腿的自由端找（第一腿朝起笔、末腿朝收笔）：中间腿的两端都是与邻腿的交接块，越过去就续进邻腿了（练 的撇折折腿续进撇的范围）
+      for (const dirSign of [-1, 1]) {
+        if (dirSign < 0 ? leg !== legs[0] : leg !== legs.at(-1)) continue;
+        let k = dirSign < 0 ? lo - 1 : hi + 1, run = null, skipped = 0, blockMax = 0;
+        const fine = k => stations[k].ok && (blockMax ? stations[k].w <= blockMax * 0.8 - 4 : true);
+        while (k >= 0 && k < stations.length) {
+          if (fine(k)) { (run ??= []).push(k); skipped = 0; }
+          else { if (run) { if (run.length >= 2) runs.push(dirSign < 0 ? run.reverse() : run); run = null; } if (stations[k].w != null) blockMax = Math.max(blockMax, stations[k].w); if (++skipped * STATION_STEP > BLOCK_MAX) break; }
+          k += dirSign;
+        }
+        // 向起端方向（下标递减）收集的段要翻回沿路径的顺序
+        if (run && run.length >= 2) runs.push(dirSign < 0 ? run.reverse() : run);
+      }
+    }
+    runs.sort((a, b) => a[0] - b[0]);
+    const accepted = runs.flat(), valid = accepted.map(k => stations[k]);
+    const midOf = s => add(s.fo.p, [-s.n[0], -s.n[1]], s.w / 2);
+    leg.center = [];
+    leg.firstIdx = valid.length ? valid[0].i : leg.from; leg.lastIdx = valid.length ? valid.at(-1).i : leg.to;
+    leg.runs = runs.length;
+    leg.allStations = stations.map(s => ({i: s.i, w: s.w == null ? null : Math.round(s.w * 10) / 10, ok: s.ok, grazing: s.fo && s.fi ? [Math.round(s.fo.grazing * 100) / 100, Math.round(s.fi.grazing * 100) / 100] : null}));
+    if (leg.line && valid.length) {
+      const L = leg.line;
+      const nn = valid[Math.min(Math.max(0, middle.length ? middle[0] - accepted[0] : 0), valid.length - 1)].n;
+      const off = median(valid.map(s => dot(sub(s.fo.p, L.mu), nn))) - median(valid.map(s => s.w)) / 2;
+      L.mu = add(L.mu, nn, off); L.n = nn;
+      // 末端弯了就不是直线（系 第 3 笔撇折的折向右缓缓上翘，按水平线出墨迹会丢掉末梢）：两端各 20% 的有效测站上，
+      // 外缘、内缘的命中点沿法向相对全腿中位位置同向移动、较小的一侧也超过 LINE_END_DEV，就改按曲线腿量。
+      // 只看两侧边同向移动：衬线、起笔斜切面是单侧鼓出或切角（另一侧不动），骨架末梢还会沿边斜翘进角，这些都不算弯。
+      const along = p => dot(sub(p, L.mu), nn), q = Math.max(2, Math.floor(valid.length * 0.2));
+      const oAll = median(valid.map(s => along(s.fo.p))), iAll = median(valid.map(s => along(s.fi.p)));
+      const bend = region => { const o = median(region.map(s => along(s.fo.p))) - oAll, i = median(region.map(s => along(s.fi.p))) - iAll; return o * i > 0 ? Math.min(Math.abs(o), Math.abs(i)) : 0; };
+      leg.endDev = Math.max(bend(valid.slice(0, q)), bend(valid.slice(-q)));
+      leg.stations = valid.map(s => ({i: s.i, p: s.p.map(v => Math.round(v * 10) / 10), w: Math.round(s.w * 10) / 10, outer: s.fo.p.map(v => Math.round(v)), inner: s.fi.p.map(v => Math.round(v))}));
+      if (leg.endDev > LINE_END_DEV) leg.line = null;
+    }
+    if (leg.line) {
+      const L = leg.line;
+      leg.center = valid.length ? valid.map(s => add(L.mu, L.d, dot(sub(s.p, L.mu), L.d))) : leg.points.map(p => add(L.mu, L.d, dot(sub(p, L.mu), L.d)));
+      leg.straightLine = L;
+    } else {
+      // 曲线腿：中心点 = 外缘命中点向内半个截面宽。各段的中点按序拼接，段间用并笔块里的骨架点连接。
+      // 测站中点 3 站滑动平均（两端不动）：并笔块圆角刚结束处的几站内缘擦着圆角，中点会抖 ±4（琟 第 5 笔撇过肩块）；对弯曲半径 ≥30 的中心线影响可忽略
+      const smooth3 = pts => pts.map((p, i) => i === 0 || i === pts.length - 1 ? p : [(pts[i - 1][0] + p[0] + pts[i + 1][0]) / 3, (pts[i - 1][1] + p[1] + pts[i + 1][1]) / 3]);
+      const smooth5 = pts => pts.map((p, i) => {
+        if (i === 0 || i === pts.length - 1) return p;
+        let x = 0, y = 0, c = 0;
+        for (let j = Math.max(0, i - 2); j <= Math.min(pts.length - 1, i + 2); j++) { x += pts[j][0]; y += pts[j][1]; c++; }
+        return [x / c, y / c];
+      });
+      runs.forEach((run, r) => {
+        if (r > 0) {
+          const a = runs[r - 1].at(-1), b = run[0];
+          if (b > a + 1) leg.center.push(...smooth5(resampleN(dense.slice(a, b + 1), Math.max(2, Math.round((b - a) * step / STATION_STEP))).slice(1, -1)));
+        }
+        leg.center.push(...smooth3(run.map(k => midOf(stations[k]))));
+      });
+      if (!leg.center.length) leg.center = leg.points.slice();
+      // 钩腿只取到最低点
+      if (li === hookLeg && leg.center.length > 2) {
+        const y0 = leg.center[0][1];
+        let ext = 0;
+        leg.center.forEach((p, i) => { if (Math.abs(p[1] - y0) > Math.abs(leg.center[ext][1] - y0)) ext = i; });
+        leg.center = leg.center.slice(Math.min(ext, leg.center.length - 2));
+      }
+    }
+    notes.push(`腿 ${li + 1}：${leg.line ? '直线' : '曲线'}，有效测站 ${valid.length}/${stations.length}${runs.length > 1 ? `（被并笔块隔成 ${runs.length} 段）` : ''}${leg.endDev > LINE_END_DEV ? `（末端偏离直线 ${leg.endDev.toFixed(1)}，不按直线）` : ''}`);
+  });
+
+  // 撇折接头（练 1/2、乡 2 的画法）：B = 脚的内切圆心（撇腿末测站到折腿首测站之间骨架上 D 最大的点），
+  //   A = 撇中心线按末端走向的延长线 与 过 B 平行于「脚左侧衬线边」（含折尖顶点的平直边链）的直线的交点；撇段止于 A，折段从 B 起。
+  //   撇 = 最后一条腿之前最长的曲线腿；折 = 它后面那条。
+  let pieIdx = -1, pieLen = 0;
+  legs.forEach((l, i) => { if (i < legs.length - 1 && !l.line && l.center.length >= 3 && l.len > pieLen) { pieIdx = i; pieLen = l.len; } });
+  if (name === '撇折' && pieIdx >= 0 && pieIdx + 1 < legs.length) {
+    const pie = legs[pieIdx], zhe = legs[pieIdx + 1];
+    const tipV = ring0.reduce((b, p) => p[0] < b[0] ? p : b, ring0[0]);
+    const serif = (rings.straight ?? []).map(([ri, a0, a1]) => ({ri, a0, a1, len: polylineLength(rings[ri].slice(a0, a1 + 1))})).find(c => rings[c.ri] === ring0 && c.len >= 30 && (Math.hypot(ring0[c.a0][0] - tipV[0], ring0[c.a0][1] - tipV[1]) < 1 || Math.hypot(ring0[c.a1][0] - tipV[0], ring0[c.a1][1] - tipV[1]) < 1));
+    const j0 = Math.min(pie.lastIdx, dense.length - 1), j1 = Math.max(zhe.firstIdx, j0);
+    let B = null, bd = -1;
+    for (let i = j0; i <= j1; i++) if (D(dense[i]) > bd) { bd = D(dense[i]); B = dense[i]; }
+    if (serif && B) {
+      const e = unit(sub(ring0[serif.a1], ring0[serif.a0])), eIn = dot(e, [B[0] - tipV[0], B[1] - tipV[1]]) >= 0 ? e : [-e[0], -e[1]];
+      const cEnd = pie.center.at(-1), cPrev = pie.center.at(-3) ?? pie.center[0], t = unit(sub(cEnd, cPrev));
+      const den = cross(t, [-eIn[0], -eIn[1]]);
+      if (Math.abs(den) > 1e-6) {
+        const u = cross(sub(B, cEnd), [-eIn[0], -eIn[1]]) / den, A = add(cEnd, t, u);
+        if (u > -5 && Math.hypot(A[0] - B[0], A[1] - B[1]) < 200) { pie.center = [...pie.center, A]; zhe.center = [B, ...zhe.center]; notes.push(`撇折接头：撇止于 ${A.map(Math.round)}，沿脚左侧衬线方向接到脚心 ${B.map(Math.round)}`); }
+      }
+    }
+  }
+
+  const segs = legs.map(leg => leg.center.slice());
+  // 两条直线腿相接：取两中线的交点
+  for (let j = 1; j < legs.length; j++) {
+    if (!(legs[j - 1].line && legs[j].line && segs[j - 1].length && segs[j].length)) continue;
+    const den = cross(legs[j - 1].line.d, legs[j].line.d);
+    if (Math.abs(den) < 1e-6) continue;
+    const t = cross(sub(legs[j].line.mu, legs[j - 1].line.mu), legs[j].line.d) / den, P = add(legs[j - 1].line.mu, legs[j - 1].line.d, t);
+    segs[j - 1].push(P); segs[j].unshift(P);
+    notes.push(`腿 ${j}／${j + 1} 的拐角取两线交点 ${P.map(Math.round)}`);
+  }
+  // 末端走向：末端往里 30px 那一段中线的走向（对末端指向外、对起端指向里）。圆头的骨架是一小段，但 30px 的局部走向已够稳。
+  const legTrend = (pts2, atEnd) => {
+    const seq = atEnd ? [...pts2].reverse() : pts2.slice();
+    const cum = [0]; for (let i = 1; i < seq.length; i++) cum.push(cum.at(-1) + Math.hypot(seq[i][0] - seq[i - 1][0], seq[i][1] - seq[i - 1][1]));
+    const total = cum.at(-1);
+    const at = d => { let i = 1; while (i < cum.length - 1 && cum[i] < d) i++; return seq[i]; };
+    const d30 = Math.min(total, 30);
+    return atEnd ? unit(sub(at(0), at(d30))) : unit(sub(at(d30), at(0)));
+  };
+  const legDirs = {start: legs[0].center.length > 2 ? legTrend(legs[0].center, false) : null, end: legs.at(-1).center.length > 2 ? legTrend(legs.at(-1).center, true) : null};
+
+  // 拼接线：直线腿的外侧端延长到中心线出墨迹处；非直线相接处用两腿首末测站之间的骨架点连接
+  const straightEnds = {start: false, end: false};
+  const out = [];
+  legs.forEach((leg, j) => {
+    let seg = segs[j];
+    let link = [];
+    if (j > 0 && !(legs[j - 1].line && leg.line) && !(name === '撇折' && pieIdx >= 0)) {
+      const a = legs[j - 1].lastIdx, b = leg.firstIdx;
+      if (b > a + 1) link = resampleN(dense.slice(a, b + 1), Math.max(2, Math.round((b - a) * step / STATION_STEP))).slice(1, -1);
+      // 并笔区里的骨架点自身会左右摆动 ±2–4 单位（琟 第 5 笔撇过肩块时 x 来回 4）：5 点滑动平均抹平，两端不动
+      link = link.map((p, i) => {
+        if (i === 0 || i === link.length - 1) return p;
+        let x = 0, y = 0, c = 0;
+        for (let j = Math.max(0, i - 2); j <= Math.min(link.length - 1, i + 2); j++) { x += link[j][0]; y += link[j][1]; c++; }
+        return [x / c, y / c];
+      });
+    }
+    if (out.length && link.length) out.push(...link);
+    if (leg.line && seg.length) {
+      const L = leg.straightLine, sgn = dot(sub(dense[leg.to], dense[leg.from]), L.d) >= 0 ? 1 : -1;
+      if (j === 0 || leg.extend?.start) { const e0 = lineExit(L.mu, L.d, -sgn), t0 = dot(sub(e0, L.mu), L.d); seg = [e0, ...seg.filter(p => (dot(sub(p, L.mu), L.d) - t0) * sgn >= -0.5)]; straightEnds.start = true; }
+      if (j === legs.length - 1 || leg.extend?.end) { const e1 = lineExit(L.mu, L.d, sgn), t1 = dot(sub(e1, L.mu), L.d); seg = [...seg.filter(p => (t1 - dot(sub(p, L.mu), L.d)) * sgn >= -0.5), e1]; straightEnds.end = true; }
+    }
+    if (out.length && seg.length) out.push([...out.at(-1)], seg[0]);
+    out.push(...seg);
+  });
+  ctx.points = out.filter((p, i) => !i || Math.hypot(p[0] - out[i - 1][0], p[1] - out[i - 1][1]) > 0.3);
+  ctx.legDirs = legDirs;
+  ctx.dense = dense;
+  // 调试信息（画板参考层与排查用）：每条腿的测站范围、拟合直线与量出的中心点
+  ctx.legs = legs.map(leg => ({from: leg.from, to: leg.to, len: Math.round(leg.len), line: leg.line ? {mu: leg.line.mu.map(v => Math.round(v * 10) / 10), d: leg.line.d.map(v => Math.round(v * 1000) / 1000)} : null, endDev: leg.endDev ?? null, stations: leg.stations ?? null, allStations: leg.allStations ?? null, first: leg.firstIdx, last: leg.lastIdx, center: leg.center.map(p => p.map(v => Math.round(v * 10) / 10)), extend: leg.extend ?? null}));
+  return straightEnds;
+}
+
+// 端帽（非直线腿的末端）：沿运笔方向打射线，取射线穿过的平直边链为端帽，端点 = 端帽中点内移 2px；
+// 没有端帽而末端是圆头（骨架止在圆头中心）的，沿尾巴中心线行进补点；偏离腿方向 ≥ 45° 的末梢截掉。
+function applyCaps(ctx, straightEnds) {
+  const {rings, inside, D, scale, notes, ring0, rayHit, lineExit, legDirs} = ctx;
+  let pts = ctx.points;
+  const capsInfo = [];
+  const ring = ring0, n = ring.length;
+  // 平直边链：直线命令落到的连续顶点段（方向一致就接起来）
+  const chains = [];
+  let cur = null;
+  for (const [ri, a0, a1] of rings.straight ?? []) {
+    if (ri !== rings.indexOf(ring)) continue;
+    const d = unit(sub(ring[a1], ring[a0]));
+    if (cur && cur[1] === a0 && Math.abs(cross(cur[2], d)) < 0.02) { cur[1] = a1; cur[2] = d; } else { cur = [a0, a1, d]; chains.push(cur); }
+  }
+  const rayHit2 = (p, d) => {
+    let best = null;
+    for (let i = 0; i < n; i++) {
+      const A = ring[i], B = ring[(i + 1) % n], e = sub(B, A), den = cross(d, e);
+      if (Math.abs(den) < 1e-9) continue;
+      const ac = sub(A, p), t = cross(ac, d) / den, s = cross(ac, e) / den;
+      if (t < 0 || t > 1 || s <= 0 || s > CAP_REACH) continue;
+      if (!best || s < best.s) best = {s, p: add(p, d, s)};
+    }
+    return best;
+  };
+  const chainsAll = chains.map(([a0, a1]) => ({a0, a1, len: polylineLength(ring.slice(a0, a1 + 1)), mid: [(ring[a0][0] + ring[a1][0]) / 2, (ring[a0][1] + ring[a1][1]) / 2]})).filter(c => c.len >= 8 && c.len <= CAP_MAX);
+  const segIntersect = (p, d, A, B) => { const e = sub(B, A), den = cross(d, e); if (Math.abs(den) < 1e-9) return false; const ac = sub(A, p), t = cross(ac, d) / den, s = cross(ac, e) / den; return t >= 0 && t <= 1 && s > 0 && s <= CAP_REACH; };
+  const capFor = (endPoint, d, side) => {
+    const hit = rayHit2(endPoint, d), H = hit?.p ?? endPoint;
+    const dist = c => Math.hypot(c.mid[0] - endPoint[0], c.mid[1] - endPoint[1]);
+    // 端帽须与末端的运笔方向明显斜交（夹角 ≥ 25°）：与运笔方向平行的平直边是笔画的侧边，不是端帽——嚭 第 5 笔收笔处曾把竖段右侧
+    // 119 单位的直边（只有宽度的 1.8 倍，单靠长度分不开）当端帽，中线斜着跑到右缘中点截止。
+    const endUnit = unit(d);
+    const usable = chainsAll.filter(c => Math.abs(cross(unit(sub(ring[c.a1], ring[c.a0])), endUnit)) >= Math.sin(rad(25)));
+    if (!usable.length) return null;
+    // 三层候选：①射线穿过的 ②顶点离命中点 ≤ 15px 的 ③中点离末端 ≤ 40px 的；取离末端最近的
+    let cands = usable.filter(c => segIntersect(endPoint, d, ring[c.a0], ring[c.a1]));
+    if (!cands.length) cands = usable.filter(c => ring.slice(c.a0, c.a1 + 1).some(v => Math.hypot(v[0] - H[0], v[1] - H[1]) <= 15));
+    if (!cands.length) cands = usable.filter(c => dist(c) <= 40);
+    if (!cands.length) return null;
+    const c = cands.sort((x, y) => dist(x) - dist(y))[0];
+    const tangent = unit(sub(ring[c.a1], ring[c.a0])), normal = [-tangent[1], tangent[0]];
+    const inward = inside(add(c.mid, normal, 2)) ? normal : [-normal[0], -normal[1]];
+    return {C: ring[c.a0], V: ring[c.a1], M: add(c.mid, inward, 2), len: c.len};
+  };
+  // 沿中线从端点往回走 backUnits 到的那一点（端点起 reverse 序）。
+  const pointBack = (side, backUnits) => {
+    const seq = side === 'start' ? pts.slice() : [...pts].reverse();
+    let acc = 0;
+    for (let i = 1; i < seq.length; i++) {
+      const d = Math.hypot(seq[i][0] - seq[i - 1][0], seq[i][1] - seq[i - 1][1]);
+      if (acc + d >= backUnits) { const t = d ? (backUnits - acc) / d : 0; return [seq[i - 1][0] + (seq[i][0] - seq[i - 1][0]) * t, seq[i - 1][1] + (seq[i][1] - seq[i - 1][1]) * t]; }
+      acc += d;
+    }
+    return seq.at(-1);
+  };
+  // 本腿末端往里 30–120 单位的走向（指向笔画外）：起端取第一条腿、收端取最后一条腿，腿太短就取整条腿的弦。
+  // 端帽的方向判据用它：撇的起笔斜面与本腿走向大角度斜交，竖段右侧的直边则与走向平行（是侧边）；上翘的钩尖所在的腿走向朝上，与水平的顶尖面垂直。
+  // 不能用整条中线末端往回 40 个点（多腿的笔会跨进前一条腿），也不能只用末端 30 单位的局部走向（练 第 1 笔撇的骨架先沿头顶横走一段）。
+  const legDirection = side => {
+    const leg = (side === 'start' ? ctx.legs[0] : ctx.legs.at(-1)), c = leg?.center ?? [];
+    if (c.length < 2) return null;
+    const seq = side === 'start' ? c : [...c].reverse();
+    const cum = [0];
+    for (let i = 1; i < seq.length; i++) cum.push(cum.at(-1) + Math.hypot(seq[i][0] - seq[i - 1][0], seq[i][1] - seq[i - 1][1]));
+    const total = cum.at(-1);
+    const at = d => { if (d <= 0) return seq[0]; let i = 1; while (i < cum.length - 1 && cum[i] < d) i++; return seq[i]; };
+    const far = Math.min(total, 120), near = Math.min(total, 30);
+    return unit(sub(at(far), at(far - near < 10 ? 0 : near)));
+  };
+  // 指向笔画外的末端走向：本腿的走向；没有腿信息时退到端点往回 30 单位的局部走向。
+  const endDir = side => { const inward = legDirection(side); return inward ? [-inward[0], -inward[1]] : unit(sub(side === 'start' ? pts[0] : pts.at(-1), pointBack(side, 30))); };;
+  // 本腿末端往里 30–120 单位的走向（指向笔画内部）；腿太短就取整条腿的弦。
+
+  for (const side of ['start', 'end']) {
+    if (straightEnds[side]) { notes.push(`${side === 'start' ? '起' : '收'}端是直线腿的延长线出墨迹处，不过端帽`); continue; }
+    const cap = capFor(side === 'start' ? pts[0] : pts.at(-1), endDir(side), side);
+    if (!cap) {
+      const lst = side === 'start' ? pts : [...pts].reverse();
+      // 腿方向：本腿（起端取第一条腿、收端取最后一条腿）末端往里 30–120 单位的走向（指向笔画内部）。不能拿整条中线上末端往回 40–200 个点的弦：
+      // 多腿的笔会跨进前一条腿（练 第 5 笔撇折的折收笔上翘，按撇的走向就把它当成偏枝截掉了）。
+      // 「偏离腿方向的末梢」按末梢之前（往回 30–60 单位）的走向判：衬线毛刺是与笔画方向成一个折角的细刺；钩尖、收笔上翘是顺着曲线走的，不算。
+      const legDir = unit(sub(pointBack(side, 60), pointBack(side, 30)));
+      // 参照宽度取腿中段 60% 的中位半宽（短腿不足 20 个点时不能取固定下标，否则中位数为 undefined、圆头分支永不触发）
+      const widths = lst.slice(0, 200).map(p => D(p)), refW = median(widths.slice(Math.floor(widths.length * 0.2), Math.ceil(widths.length * 0.8))), endW = D(lst[0]);
+      if (endW >= 0.5 * refW) {
+        // 圆头一类的末端（骨架止在圆头中心）：沿腿末端的局部走向往墨迹里行进，每 6px 量一次垂直截面取中点，
+        // 下一步的方向取当前中点相对上一个中点的方向（尾巴会弯，这样能跟着尾巴的中心线走），最后一点落在出墨迹处内收 1px。
+        const d = legDirs[side];
+        if (d) {
+          const sign = side === 'start' ? -1 : 1;
+          const step = add(side === 'start' ? pts[0] : pts.at(-1), d, sign * 6);
+          if (inside(step)) {
+            const added = [];
+            let p = side === 'start' ? pts[0] : pts.at(-1), dir = [d[0] * sign, d[1] * sign], prevW = null, grow = 0;
+            const d0 = [d[0] * sign, d[1] * sign];
+            for (let i = 0; i < 80; i++) {
+              const q2 = add(p, dir, 6);
+              if (!inside(q2)) break;
+              // 截面垂直于当前走向 dir；下一步方向取当前中点相对上一个中点的方向，但不得偏离腿末端初始走向 30° 以上；弦连续两步变宽即到尾巴尖
+              const nrm = [-dir[1], dir[0]], fo = rayHit(q2, nrm), fi = rayHit(q2, [-nrm[0], -nrm[1]]);
+              if (!fo || !fi) break;
+              const w = fo.s + fi.s;
+              if (prevW !== null && w > prevW + 1) { grow++; if (grow >= 2) break; } else grow = 0;
+              if (prevW === null || w <= prevW + 1) prevW = w;
+              const m = add(fo.p, [-nrm[0], -nrm[1]], w / 2);
+              if (Math.hypot(m[0] - p[0], m[1] - p[1]) >= 2 && dot(unit(sub(m, p)), d0) >= Math.cos(rad(30))) dir = unit(sub(m, p));
+              added.push(m); p = m;
+            }
+            if (added.length) {
+              const tip = lineExit(p, dir, 1), last = inside(add(tip, dir, -1)) ? add(tip, dir, -1) : tip;
+              added.push(last);
+              pts = side === 'start' ? [...added.reverse(), ...pts] : [...pts, ...added];
+              notes.push(`${side === 'start' ? '起' : '收'}端是圆头：沿尾巴中心线补 ${added.length} 个点，末端 ${last.map(Math.round)}`);
+            }
+          }
+        }
+        continue;
+      }
+      // 没有端帽的末梢：偏离腿方向 ≥ 45° 的截掉
+      let cut = 0, arc = 0;
+      for (let i = 6; i < lst.length && arc < 100; i += 6) { const d = unit(sub(lst[i], lst[0])); arc = polylineLength(lst.slice(0, i + 1)); if (dot(d, legDir) >= Math.cos(rad(45))) break; cut = i; }
+      if (cut) { pts = side === 'start' ? pts.slice(cut) : pts.slice(0, pts.length - cut); notes.push(`${side === 'start' ? '起' : '收'}端没有端帽，截掉偏离腿方向的末梢 ${Math.round(arc)}px`); }
+      else notes.push(`${side === 'start' ? '起' : '收'}端没有端帽，保留骨架末端`);
+      continue;
+    }
+    // 有端帽：去掉落在端帽边上的路径点，端点 = 端帽中点内移 2px
+    let cut = 0;
+    if (side === 'start') { while (cut < pts.length && segDist(pts[cut], cap.C, cap.V) < cap.len / 2) cut++; pts = [cap.M, ...pts.slice(cut)]; }
+    else { while (cut < pts.length && segDist(pts.at(-1 - cut), cap.C, cap.V) < cap.len / 2) cut++; pts = [...pts.slice(0, pts.length - cut), cap.M]; }
+    capsInfo.push({side, ...cap});
+    notes.push(`${side === 'start' ? '起' : '收'}端帽 ${Math.round(cap.len)}px（${cap.C.map(Math.round)}→${cap.V.map(Math.round)}），去掉 ${cut} 个路径点，端点 ${cap.M.map(Math.round)}`);
+  }
+  return {points: pts, caps: capsInfo};
+}
+
+// ---------- 生成端接入用的量法（带门禁与缓存） ----------
+// 给生成器与模板对应用：按笔名量出该笔中线并过门禁——按像素覆盖收点（阈值 MEDIAN_PIXEL_COVERAGE，与定稿时同口径）后每个点仍须达标、
+// 无空笔、长度是原中线 old 的 0.7–1.3 倍；不通过返回 {line: null, reason}，调用方沿用原中线并记原因。
+// 没给笔名时按 old 的起笔点定向（模板对应处只拿它来与模板中线比较：模板中线来自已验收产物或别的生成结果，都是同一套规则，
+// 而 extract() 的追踪中线是老规则，两种中线直接比 cloudCost 会对不上——extract() 在桥搜索里跑成百上千次，不能在那里重算）。
+// 结果按（笔名、轮廓路径、原中线长度）缓存：一次 generate() 里 generateOnce 会跑多遍（恢复、守卫的试切），同一笔的路径反复出现。
+const MEDIAN_LENGTH_RATIO = [0.7, 1.3];
+const OUTLINE_MEDIAN_CACHE = new Map();
+export function outlineMedianForStroke(path, feature = null, old) {
+  const key = `${feature}\u0000${path}\u0000${Math.round(polylineLength(old))}`, hit = OUTLINE_MEDIAN_CACHE.get(key);
+  if (hit) return hit;
+  const answer = measureWithGate(path, feature, old);
+  if (OUTLINE_MEDIAN_CACHE.size >= 4000) OUTLINE_MEDIAN_CACHE.clear();
+  OUTLINE_MEDIAN_CACHE.set(key, answer);
+  return answer;
+}
+function measureWithGate(path, feature, old) {
+  let res;
+  try { res = outlineMedian(path, feature, feature ? {} : {direction: {start: old[0]}}); }
+  catch (error) { return {line: null, reason: `算不出：${error.message}`}; }
+  if (!res.points) return {line: null, reason: `算不出：${res.notes.at(-1) ?? ''}`};
+  let line = res.points;
+  const oldLength = polylineLength(old), length = polylineLength(line);
+  if (length < oldLength * MEDIAN_LENGTH_RATIO[0] || length > oldLength * MEDIAN_LENGTH_RATIO[1]) return {line: null, reason: `长度 ${Math.round(length)} 是原中线 ${Math.round(oldLength)} 的 ${(length / oldLength).toFixed(2)} 倍`};
+  let coverage;
+  try { coverage = strokeCoverage(path); } catch { return {line: null, reason: '路径上游解析不支持，无法按像素覆盖核对'}; }
+  const settled = q => [[3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]].every(d => coverage(q[0] + d[0], q[1] + d[1]) >= MEDIAN_PIXEL_COVERAGE);
+  const pulled = pullMedianByCoverage(line, coverage, settled, {});
+  if (pulled) line = pulled.line;
+  if (line.length < 2) return {line: null, reason: '收点后不足两点'};
+  if (line.some(p => coverage(p[0], p[1]) < MEDIAN_PIXEL_COVERAGE)) return {line: null, reason: '按像素覆盖收点后仍有采样点所在像素覆盖不足'};
+  return {line, reason: null};
+}
+
+// ---------- 中线画板用的轮廓信息 ----------
+// 外缘规则：横 → 下侧；竖、撇 → 左侧；提 → 下侧。轮廓顶点按最近的中线段归类，落在该侧的连续顶点段就是外缘。
+export function outerEdgeByRule(rings, median) {
+  const dense = [];
+  for (let i = 1; i < median.length; i++) for (let t = 0; t < 1; t += 0.1) dense.push([median[i - 1][0] + (median[i][0] - median[i - 1][0]) * t, median[i - 1][1] + (median[i][1] - median[i - 1][1]) * t, median[i][0] - median[i - 1][0], median[i][1] - median[i - 1][1]]);
+  if (median.length > 1) dense.push([...median.at(-1), median.at(-1)[0] - median.at(-2)[0], median.at(-1)[1] - median.at(-2)[1]]);
+  if (!dense.length) return [];
+  // 把中线按折角（前后 20px 弦夹角 > 60°）切成若干腿，每个点取所在腿的整体走向
+  const total = dense.length, spacing = polylineLength(median) / Math.max(1, total - 1), half = Math.max(1, Math.round(20 / spacing));
+  const dir = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  const cuts = [0];
+  for (let i = half; i < total - half; i++) { const u = dir(dense[i - half], dense[i]), v = dir(dense[i], dense[i + half]); if (u[0] * v[0] + u[1] * v[1] < Math.cos(rad(60)) && i - cuts.at(-1) > half) cuts.push(i); }
+  cuts.push(total - 1);
+  // 短腿（< 80px，收笔上翘一类的末梢）沿用它前面那条长腿的走向
+  const legs = [];
+  for (let c = 0; c + 1 < cuts.length; c++) {
+    const a = dense[cuts[c]], b = dense[cuts[c + 1]];
+    let dx = b[0] - a[0], dy = b[1] - a[1];
+    const len = polylineLength(dense.slice(cuts[c], cuts[c + 1] + 1));
+    if (Math.hypot(dx, dy) < 10) { const i = cuts[c], d = dir(dense[Math.max(0, i - half)], dense[Math.min(total - 1, i + half)]); dx = d[0]; dy = d[1]; }
+    legs.push({from: cuts[c], to: cuts[c + 1], dx, dy, len});
+  }
+  for (let c = 0; c < legs.length; c++) {
+    if (legs[c].len < 80 && legs.length > 1) { const ref = legs[c - 1]?.len >= 80 ? legs[c - 1] : legs[c + 1]; if (ref) { legs[c].dx = ref.dx; legs[c].dy = ref.dy; } }
+    for (let i = legs[c].from; i <= legs[c].to; i++) { dense[i][2] = legs[c].dx; dense[i][3] = legs[c].dy; }
+  }
+  const cleanDir = (dx, dy) => Math.abs(dx) >= 2 * Math.abs(dy) ? [0, -1] : (dx > 0 && dy > 0 && Math.abs(dx) > Math.abs(dy)) ? [0, -1] : [-1, 0];
+  const runs = [];
+  for (const ring of rings.slice().sort((a, b) => b.length - a.length).slice(0, 1)) {
+    const flags = ring.map(v => {
+      let best = null;
+      for (const d of dense) { const dist = Math.hypot(v[0] - d[0], v[1] - d[1]); if (!best || dist < best.dist) best = {dist, d}; }
+      const c = cleanDir(best.d[2], best.d[3]);
+      return (v[0] - best.d[0]) * c[0] + (v[1] - best.d[1]) * c[1] > 0;
+    });
+    // 起点取一个不在外缘上的顶点，避免首尾断开
+    const start = flags.findIndex(f => !f) >= 0 ? flags.findIndex(f => !f) : 0;
+    let cur = [];
+    for (let k = 0; k < ring.length; k++) { const i = (start + k) % ring.length; if (flags[i]) cur.push(ring[i]); else if (cur.length) { runs.push(cur); cur = []; } }
+    if (cur.length) runs.push(cur);
+  }
+  return runs;
+}
+
+// 画板数据：该笔的环（取到 0.1）、平直段、外缘段（按上面规则，以 median 归类）、正方形视框（屏幕 y = 900 − 字形 y）。
+export function strokeOutlineInfo(strokePath, median, {pad = 30} = {}) {
+  const rings = typeof strokePath === 'string' ? pathToRings(strokePath) : strokePath;
+  const round = p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10];
+  const all = rings.flat();
+  const bx0 = Math.min(...all.map(p => p[0])), bx1 = Math.max(...all.map(p => p[0])), by0 = Math.min(...all.map(p => p[1])), by1 = Math.max(...all.map(p => p[1]));
+  const side = Math.max(bx1 - bx0, by1 - by0) + 2 * pad, cx = (bx0 + bx1) / 2, cy = 900 - (by0 + by1) / 2;
+  const viewBox = [cx - side / 2, cy - side / 2, side, side].map(v => +v.toFixed(1));
+  return {
+    rings: rings.map(r => r.map(round)),
+    straight: (rings.straight ?? []).map(([ri, a0, a1]) => ({ring: ri, from: a0, to: a1, points: rings[ri].slice(a0, a1 + 1).map(round)})),
+    outer: (median?.length > 1 ? outerEdgeByRule(rings, median) : []).map(r => r.map(round)),
+    viewBox,
+  };
+}

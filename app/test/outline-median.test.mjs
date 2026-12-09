@@ -1,0 +1,130 @@
+// 逐笔中线按轮廓量（outline-median.mjs）的回归：
+//  ① 19 笔人工标准（app/test/fixtures/hand-medians.json）：新中线相对手画中线的偏差 ≤16（等弧长 16 采样点 ↔ 手画点集，双向最大距离），所有点在本笔内
+//  ② 细化不吃细尾巴：2 单位宽的斜线（两个方向）、竖带、尖楔形、实心块的骨架都完整
+//  ③ 横、竖：贴正、端点在两端边界上、位置在上下（左右）边的正中，不向衬线鼓出
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {outlineMedian, pathToRings, resampleN, boundsOf, rasterize, thin, strokeOutlineInfo} from '../lib/bridges/outline-median.mjs';
+import {strokeCoverage, MEDIAN_PIXEL_COVERAGE} from '../lib/bridges/median-coverage.mjs';
+
+const data = fileURLToPath(new URL('../../data/', import.meta.url));
+const fixtures = JSON.parse(fs.readFileSync(new URL('./fixtures/hand-medians.json', import.meta.url), 'utf8')).strokes;
+
+// 该笔的轮廓：已验收产物优先，其次候选。
+function strokePath(char, k) {
+  const reviewed = path.join(data, 'reviewed', `${char}.json`);
+  if (fs.existsSync(reviewed)) return JSON.parse(fs.readFileSync(reviewed, 'utf8')).strokes[k - 1];
+  const cand = JSON.parse(fs.readFileSync(path.join(data, 'auto', `${char.codePointAt(0).toString(16)}.json`), 'utf8'));
+  return cand.glyph.strokes[k - 1];
+}
+
+const inside = (rings, p) => {
+  let c = 0;
+  for (const ring of rings) for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length];
+    if ((a[1] <= p[1] && p[1] < b[1]) || (b[1] <= p[1] && p[1] < a[1])) { const x = a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]); if (x > p[0]) c++; }
+  }
+  return c % 2 === 1;
+};
+const toLine = (p, line) => Math.min(...line.slice(1).map((b, i) => { const a = line[i], ab = [b[0] - a[0], b[1] - a[1]], l2 = ab[0] ** 2 + ab[1] ** 2 || 1; const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / l2)); return Math.hypot(p[0] - a[0] - ab[0] * t, p[1] - a[1] - ab[1] * t); }));
+// 偏差口径（与画线页核对同口径）：中线等弧长 16 个采样点到手画折线的最大距离，手画各点到中线的最大距离，取大者。
+export const deviation = (line, hand) => Math.max(...resampleN(line, 16).map(p => toLine(p, hand)), ...hand.map(p => toLine(p, line)));
+
+test('19 笔人工标准：新中线相对手画中线偏差 ≤16、起收端一致，所有点在本笔墨迹内', () => {
+  const rows = [];
+  for (const {char, k, feature, points: hand} of fixtures) {
+    const d = strokePath(char, k), res = outlineMedian(d, feature);
+    assert.ok(res.points, `${char} 第 ${k} 笔 ${feature} 算不出中线：${res.notes.join('；')}`);
+    assert.ok(res.points.length >= 2);
+    const rings = pathToRings(d), coverage = strokeCoverage(d);
+    const outside = res.points.filter(p => !inside(rings, p) || coverage(p[0], p[1]) < MEDIAN_PIXEL_COVERAGE);
+    assert.equal(outside.length, 0, `${char} 第 ${k} 笔有点不在本笔内：${JSON.stringify(outside)}`);
+    const dev = deviation(res.points, hand), ends = Math.max(Math.hypot(res.points[0][0] - hand[0][0], res.points[0][1] - hand[0][1]), Math.hypot(res.points.at(-1)[0] - hand.at(-1)[0], res.points.at(-1)[1] - hand.at(-1)[1]));
+    assert.ok(ends <= 16, `${char} 第 ${k} 笔 ${feature} 起收端与手画不一致（偏 ${ends.toFixed(1)}）：起 ${JSON.stringify(res.points[0])} 收 ${JSON.stringify(res.points.at(-1))}`);
+    rows.push(`${char}${k}${feature} ${dev.toFixed(1)}`);
+    assert.ok(dev <= 16, `${char} 第 ${k} 笔 ${feature} 相对手画中线偏 ${dev.toFixed(1)}（>16）`);
+  }
+  console.log('人工标准偏差：' + rows.join('、'));
+});
+
+test('人工标准覆盖的笔名', () => {
+  const names = [...new Set(fixtures.map(s => s.feature))].sort();
+  assert.deepEqual(names, ['横', '横折', '横折钩', '横折折折钩', '撇', '撇折', '点', '竖', '竖弯钩', '竖钩', '提'].sort());
+  assert.equal(fixtures.length, 19);
+});
+
+// 合成形状：多边形路径
+const polygonPath = pts => 'M ' + pts.map(p => p.join(' ')).join(' L ') + ' Z';
+const skeletonPoints = (d) => {
+  const rings = pathToRings(d), grid = rasterize(rings, boundsOf(rings, 4), 2), sk = thin(grid.data, grid.w, grid.h), out = [];
+  for (let r = 0; r < grid.h; r++) for (let c = 0; c < grid.w; c++) if (sk[r * grid.w + c]) out.push([grid.x0 + (c + 0.5) / grid.scale, grid.y0 + (r + 0.5) / grid.scale]);
+  return out;
+};
+const extent = (pts, axis) => Math.max(...pts.map(p => p[axis])) - Math.min(...pts.map(p => p[axis]));
+const bar = (x0, y0, x1, y1, w) => { const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy), nx = -dy / l * w / 2, ny = dx / l * w / 2; return polygonPath([[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]]); };
+
+test('细化不吃细尾巴：2 单位宽的斜线骨架从一端通到另一端', () => {
+  for (const [a, b] of [[[100, 100], [400, 400]], [[100, 400], [400, 100]], [[500, 50], [760, 130]]]) {
+    const sk = skeletonPoints(bar(...a, ...b, 2));
+    assert.ok(sk.length >= 100, `骨架像素太少：${sk.length}`);
+    // 骨架在两端各 6 单位内都有像素，且沿轴向的跨度不短于长度的 94%
+    const near = (p) => sk.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) <= 6);
+    assert.ok(near(a) && near(b), `斜线 ${a}→${b} 的骨架没到两端`);
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    assert.ok(extent(sk, 0) >= Math.abs(b[0] - a[0]) * 0.94 && extent(sk, 1) >= Math.abs(b[1] - a[1]) * 0.94, `斜线 ${a}→${b} 的骨架跨度不足`);
+    assert.ok(len > 0);
+  }
+});
+
+test('细化：竖带的骨架在中轴上、尖楔形的骨架到顶点附近、实心块有骨架；竖的中线延长到两端出墨迹处', () => {
+  // 平端竖带：骨架离两端约半个带宽（四方向细化在收成 1 像素前每轮削掉一行），中线靠直线腿延长到出墨迹处补足
+  const bandPath = polygonPath([[100, 100], [130, 100], [130, 400], [100, 400]]), band = skeletonPoints(bandPath);
+  assert.ok(extent(band, 1) >= 270 && extent(band, 0) <= 8, `竖带骨架跨度 x ${extent(band, 0)} y ${extent(band, 1)}`);
+  const res = outlineMedian(bandPath, '竖');
+  assert.ok(res.points && res.points.length >= 2, '竖带应能算出中线');
+  assert.ok(res.points.every(p => inside(pathToRings(bandPath), p)), '竖带中线点须在墨迹内');
+  assert.ok(Math.abs(res.points[0][1] - 400) <= 3 && Math.abs(res.points.at(-1)[1] - 100) <= 3 && res.points.every(p => Math.abs(p[0] - 115) <= 3), `竖带中线 ${JSON.stringify(res.points)}`);
+  const wedge = skeletonPoints(polygonPath([[100, 100], [130, 100], [108, 300]]));
+  const apex = [108, 300];
+  assert.ok(Math.min(...wedge.map(p => Math.hypot(p[0] - apex[0], p[1] - apex[1]))) <= 10, '楔形骨架没伸到顶点附近');
+  const block = skeletonPoints(polygonPath([[100, 100], [180, 100], [180, 180], [100, 180]]));
+  assert.ok(block.length > 0, '实心块没有骨架');
+});
+
+test('横、竖：贴正、端点在两端边界上、位置在两边的正中、不向衬线鼓出', () => {
+  const midOfInk = (rings, axis, at) => {
+    // 沿垂直于 axis 的方向扫一条线，取墨迹段的中点
+    const other = 1 - axis, hits = [];
+    for (let t = -50; t <= 1100; t += 0.5) { const p = axis === 0 ? [at, t] : [t, at], q = axis === 0 ? [at, t + 0.5] : [t + 0.5, at]; if (inside(rings, p) !== inside(rings, q)) hits.push(t + 0.25); }
+    assert.ok(hits.length >= 2, '扫描线没穿过墨迹');
+    return (hits[0] + hits.at(-1)) / 2;
+  };
+  for (const [char, k, feature] of [['编', 6, '横'], ['编', 8, '竖'], ['编', 10, '横'], ['编', 11, '竖']]) {
+    const d = strokePath(char, k), res = outlineMedian(d, feature), rings = pathToRings(d), all = rings.flat();
+    assert.ok(res.points, `${char} 第 ${k} 笔算不出中线`);
+    const fixed = feature === '横' ? 1 : 0, run = 1 - fixed;
+    assert.ok(Math.max(...res.points.map(p => p[fixed])) - Math.min(...res.points.map(p => p[fixed])) <= 1.5, `${char} 第 ${k} 笔 ${feature} 没贴正`);
+    // 端点 = 中心线延长到出墨迹处：端点在内，沿走向再往外 3 单位出墨迹（bbox 的两端可能是起笔衬线的角，不算）
+    const s = res.points[0], e = res.points.at(-1), away = s[run] < e[run] ? -3 : 3;
+    assert.ok(inside(rings, s) && inside(rings, e), `${char} 第 ${k} 笔端点不在墨迹内：${JSON.stringify([s, e])}`);
+    assert.ok(!inside(rings, [s[0] + (run === 0 ? away : 0), s[1] + (run === 1 ? away : 0)]) && !inside(rings, [e[0] - (run === 0 ? away : 0), e[1] - (run === 1 ? away : 0)]), `${char} 第 ${k} 笔端点不是中心线出墨迹处：${JSON.stringify([s, e])}`);
+    const b0 = Math.min(...all.map(p => p[run])), b1 = Math.max(...all.map(p => p[run]));
+    const mid = (b0 + b1) / 2, centre = midOfInk(rings, run, mid);
+    assert.ok(Math.abs(res.points[0][fixed] - centre) <= 3 && Math.abs(res.points.at(-1)[fixed] - centre) <= 3, `${char} 第 ${k} 笔中线离两边正中 ${centre} 超过 3：${res.points[0][fixed]} / ${res.points.at(-1)[fixed]}`);
+  }
+});
+
+test('画板数据：环、平直段、外缘段与视框', () => {
+  const d = strokePath('练', 1), res = outlineMedian(d, '撇折');
+  const info = strokeOutlineInfo(d, res.points);
+  assert.ok(info.rings.length >= 1 && info.rings.every(r => r.length > 2));
+  assert.ok(info.straight.length >= 1 && info.straight.every(c => c.points.length >= 2), '撇折的轮廓应有平直端边（衬线边）');
+  assert.ok(info.outer.length >= 1, '应标出外缘段');
+  const [x, y, w, h] = info.viewBox;
+  assert.equal(w, h);
+  const all = info.rings.flat();
+  assert.ok(x <= Math.min(...all.map(p => p[0])) && x + w >= Math.max(...all.map(p => p[0])) && y <= Math.min(...all.map(p => 900 - p[1])) && y + h >= Math.max(...all.map(p => 900 - p[1])));
+});
