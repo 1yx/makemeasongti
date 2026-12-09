@@ -44,10 +44,15 @@ node scripts/build/export-site-manifest.mjs  # build/site-manifest.json（chines
 
 `#/quick-review` 只展示 `data/ai-screen/<码点>.png`（AI 预审的审图页），按字表顺序逐张判定：`y` 通过、`n` 不通过（默认随即跳到下一张，可取消勾选），`j`／`k` 上下一张，`h`／`l` 上下翻页（每页 20 张）。每次 `y`／`n` 立即经 `/api/quick-review` 写入 `data/ai-screen/human-review.json`（按字记最新判定、图片 SHA-256 与时间，改判保留 `history`）；它不写 `data/reviews`，不参与验收。URL 参数 `char`、`page`、`auto=0`，以及与审查页同写法的 `charList`（只看字表里的字，按给出顺序排列）；都不给时从第一张未判的开始。
 
+## 中线画板
+
+`#/median-lab?char=元&stroke=4` 把一笔的轮廓放大到 2048×2048，预载按轮廓量出的中线（见下），在上面点击加点、拖动改点、双击删点（⌘Z 撤销、滚轮缩放、空格拖动平移，触屏双指缩放），文本框里的字形坐标 JSON 与画板实时双向同步，可复制或下载作为该笔的人工标准；参考层可开关外缘（无衬线侧）、平直端边、骨架、测站、现有产物中线、网格。审查页笔顺列表里每笔有「画板」链接。页面只读（`GET /api/median-preview`），不写候选、草稿或验收记录。
+
 ## 质量规则
 
 - 自动检查完全通过即落盘 `automatic_pass`；仅有“笔画对应不确定”提示时仍须人工确认（`reviewed_pass`）。两者分开记录，人工记录不被自动验收覆盖。人工验收不再要求先完整播放一轮：点击验收（或 y／Enter）即视为人工确认，动画仅作核对手段。
 - 已验收结果按最终内容冻结；算法或来源变化使未验收候选过期，重新生成后才可审查。
+- 中线按轮廓量（`app/lib/bridges/outline-median.mjs`，OpenSpec recompute-medians-from-outline）：每一笔的中线只用该笔的轮廓与笔名决定——每条腿垂直于走向取截面、外缘（无衬线侧：横下、竖左、撇左、点右、提下）到内缘的正中，衬线不算墨迹；横、竖、提贴正，两端延长到中心线出墨迹处；两条直线腿相接取交点，接弯腿处用并笔区里的骨架弧连接，撇折的撇止于腋点、接头平行于脚左侧衬线边到脚心；钩沿自身上下边的中心线；圆头尾巴沿尾巴中心线弯到尖。生成器在定稿前替换每一笔（部件模板接管的笔也替换，草稿整笔覆盖或手定端点的笔不动），门禁不过（像素覆盖收点后仍有采样点不达标、长度不是原中线的 0.7–1.3 倍）的沿用追踪中线并记 `median_notes`；候选记 `median_source: outline-legs-v1`。`OUTLINE_MEDIANS=off` 关回追踪中线与原来的折笔收尾（走到帽中心再折回）。19 笔人工标准（`app/test/fixtures/hand-medians.json`）的偏差 ≤16（`node --test app/test/outline-median.test.mjs`）。已验收产物只换中线用 `node scripts/production/refresh-accepted-medians.mjs --file 字表 [--apply --backup 目录 --json 报告]`（切分桥、轮廓、笔序不动，验收记录与候选同步，预演只出报告）。播放覆盖带（离中线超过 40 单位的墨迹）起收端顺延 50，中线与参考不一致时的阈值 10000、一致时 12500。
 - 几何检查：1024 栅格合成缺失／溢出各 ≤3 像素、无空笔画／碎片、中线采样点位于对应笔画内（试运行参数，校准见 `scripts/tolerance-calibration/`）。碎片只计面积 ≥20 px 的连通分量，针尖切成 1–2 px 的噪声岛不算；中线越界按采样点所在像素的覆盖率 ≥50% 判定，生成端按 ≥60% 预先收点（中间点向离边界足够远的锚点收，端点向邻点整数步最多 4 单位），见 `app/lib/bridges/median-coverage.mjs`，回归 `node --test app/test/raster-geometry-gates.test.mjs`。
 - 笔数与五类笔顺码以 TSV／hanzi-chai 展开为准（两者 8,105 字全量一致，并经 GF 0023-2020 原件抽样核对）；不采用 makemeahanzi medians 的笔数。
 - 部件切法约定（`scripts/convention-validation/` 的统计）：口、日的左竖到顶、到底（角块归竖）；口的右下角按位置——左旁的窄口横折脚落在底横上缘，其余横折到底；艹、木的横竖交叉块归竖。已验收数据里违反 1–3%。验收侧按此逐笔检查并报笔号（`app/lib/conventions.mjs`，不新增阻断原因码、不改算法哈希）；生成侧在模板迁移违反约定时退回默认路径，或在该角补一对原生凹角端点的桥重切（`corner-convention-repair.mjs`，`CONVENTION_REPAIR=off` 关闭）。
@@ -66,9 +71,9 @@ node scripts/build/export-site-manifest.mjs  # build/site-manifest.json（chines
 | 路径 | 内容 |
 |---|---|
 | `app/server/` | 统一服务：React 前端 + 生产／修桥／人工修复／描字全部 API（:4410）；列表查询走状态索引（毫秒级） |
-| `app/web/` | Vite+React+TS 前端：审查（含内嵌修桥）／描字／逐笔轮廓修复 |
-| `app/lib/` | 字库展开、拆笔、桥模板和验收规则 |
-| `scripts/production/` | 目录准备、轮廓预提取、无头批量驱动、状态聚合与抽检 |
+| `app/web/` | Vite+React+TS 前端：审查（含内嵌修桥）／描字／逐笔轮廓修复／快速审查／中线画板 |
+| `app/lib/` | 字库展开、拆笔、桥模板、中线（追踪与按轮廓量）和验收规则 |
+| `scripts/production/` | 目录准备、轮廓预提取、无头批量驱动、状态聚合与抽检、已验收产物只换中线（refresh-accepted-medians） |
 | `scripts/*-validation/` | 各阶段验证脚本与报告（字库、迁移、Phase 2、笔数差异、原件核对） |
 | `data/reviewed/` | 已验收三字段（产品数据） |
 | `data/auto/`、`data/reviews/`、`data/bridges/`、`data/manual/` | 候选和审查、修桥及描字记录。仓库跟踪部分候选，队列快照见 `data/auto-status.json` |
