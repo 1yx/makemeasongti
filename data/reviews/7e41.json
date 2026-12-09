@@ -1,115 +1,42 @@
 {
-  "ai_prescreen": {
-    "verdict": "unsure",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 3,
-        "name": "竖折",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 4,
-        "name": "横折钩",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 7,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 10,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 11,
-        "name": "捺",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 12,
-        "name": "撇折",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 13,
-        "name": "撇折",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 14,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 15,
-        "name": "竖钩",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 16,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 17,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      }
+  "char": "繁",
+  "glyph_sha256": "592bd450213c0c4427360be43e020aa9a42332964469ba4e416cc2c876b863da",
+  "product_sha256": "0364dbeafa6bf6113c2f335e92605c04154e67b7d00cd08ec7bdf0c08e08c10e",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence",
+    "stroke_playback_review"
+  ],
+  "revision": "39ca08bd4c2188115825d9314f9b9289773e873034d1875bc1b814ee6a2b58dd",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-09T06:57:29.375Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "at": "2026-12-09T06:57:29.375Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
     ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:54:33.718Z",
-    "revision": "94e44b876f95980fa3f955ca5abf0abb95664e2c0947222b25340f700ef5bc30",
-    "glyph_sha256": "68bb69706c1adae00dc66d1c7a1e668efca72ad73f6949b4834ade6fae1cf0f1",
-    "product_sha256": "82f00b06f635265e7c39498201de254296e780b9867b6c7c3c975acda82675d9",
-    "note": "人工 n 后复核改判"
+    "uncovered": [
+      4162,
+      4162
+    ],
+    "limit": 10000
   }
 }

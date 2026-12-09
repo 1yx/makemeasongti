@@ -1,90 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "捺",
-        "verdict": "wrong",
-        "issue": "捺并进了日字右竖和底横成⊐形"
-      },
-      {
-        "stroke": 7,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩横折笔无转折"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横只剩左下角小段"
-      },
-      {
-        "stroke": 13,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 15,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T03:06:01.393Z",
-    "revision": "bd674dea73be0404fa62fb778787a7c2f4cb2633af2251bc50201585af0d3b3f",
-    "glyph_sha256": "214d0ee18b02904c5b9a9220c709f4ec85d1337c4e69b4955e816b205199eb99",
-    "product_sha256": "0bd4f63c36bad41dacb51f5825d1d3f6222b59271470b9a8883d80df7ef28050"
-  }
+  "char": "缭",
+  "glyph_sha256": "ffb7549c4bfb2b61cfc17be47e10672fb000af806e46d2a67abb0d9ec0bb9677",
+  "product_sha256": "d4d68fceef27d2929939d47b74cd51214df7c8132b8e9c5c5c983074d0329243",
+  "confirmed_warnings": [],
+  "revision": "56843fd516c9b5aabd0f567317aafc8a22bb514676c24309e60b939e2704effe",
+  "decision": "needs_review",
+  "reason": "未描述",
+  "confirmed": true,
+  "updated_at": "2026-12-08T05:35:18.285Z"
 }
