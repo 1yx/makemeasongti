@@ -8,6 +8,7 @@ import {createCandidates} from '../server/candidates.mjs';
 import {endpointsFor,extract} from '../lib/bridge-core.mjs';
 import {generate,skeleton} from '../lib/production-core.mjs';
 import {bridgeKey} from '../lib/bridges/shared.mjs';
+import {assertMedianLikeProduct} from './helpers/medians.mjs';
 import {birdShoulders} from '../lib/bridges/short-tailed-bird.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -31,7 +32,8 @@ for(const [char,slots] of Object.entries({彟:[9],氍:[10],罐:[15],雠:[0,10]})
    assert.ok(!keys.has(bridgeKey([plan.low,plan.row])));
    for(const i of [plan.slot,plan.slot+1]){
     assert.equal(actual.raw[actual.order[i]],manual.raw[draft.order[i]],'第 '+(i+1)+' 笔轮廓');
-    assert.equal(JSON.stringify(actual.glyph.medians[i]),JSON.stringify(final.medians[i]),'第 '+(i+1)+' 笔中线');
+    // 中线按轮廓量开启后与手修产物（老算法）的中线不再逐点相同：验同向、在本笔内、起收端相近。
+    assertMedianLikeProduct(actual.glyph.medians[i],final.medians[i],actual.glyph.strokes[i],char+' 第 '+(i+1)+' 笔中线',{exact:true,char});
    }
   }
  });

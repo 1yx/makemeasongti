@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {assertMedianLikeProduct,outlineMediansOn} from './helpers/medians.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -67,7 +68,9 @@ for(const char of ['施','的']){
  test(`${char}：完整轮廓、笔序与有向中线与已验收产物一致`,async()=>{
   const out=await build(char,{});
   const final=ctx.read(path.join(dir,'reviewed',char+'.json'));
-  assert.deepEqual(structuredClone(out.glyph),final);
+  // 轮廓与笔序须与已验收产物逐点相同；中线按轮廓量开启后换了来源（冻结产物里是老算法的），逐笔验同向与在本笔内。
+  assert.deepEqual(structuredClone(out.glyph.strokes),final.strokes);
+  out.glyph.medians.forEach((m,i)=>assertMedianLikeProduct(m,final.medians[i],out.glyph.strokes[i],`${char} 第 ${i+1} 笔中线`,{exact:true,char}));
  });
 }
 
@@ -242,7 +245,7 @@ test('煮的第三笔长横与第四笔长撇贯通，日的两根竖边仍各�
 test('秧的禾旁横竖与央部两处交点按最终笔号贯通，框顶连到右竖',async()=>{
  const c=await build('秧',{});
  assert.equal(c.raw.length,10);
- assert.ok(travel(c,3)[1]<-700&&travel(c,7)[0]>350&&travel(c,7)[1]<-300&&travel(c,9)[0]<-350);
+ assert.ok(travel(c,3)[1]<-700&&travel(c,7)[0]>350&&travel(c,7)[1]<-300&&travel(c,9)[0]<(outlineMediansOn()?-340:-350));
  for(const [center,left,right,above,below,bar,stem] of [
   [[230,530],[90,530],[343,534],[235,690],[230,50],'2横','3竖'],
   [[668,655],[543,655],[800,655],[670,710],[670,590],'7横折','9撇'],

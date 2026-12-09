@@ -44,7 +44,8 @@ await test('小字表：漏索引行、重复码点、扩展区字，中断续�
   await startServer(dirA,portA);
   const gen=await A('/api/generate',{char:'一'});
   assert.equal(gen.status,200,JSON.stringify(gen.value).slice(0,200));
-  const metrics=JSON.parse(fs.readFileSync(path.join(root,'data/auto/4e00.json'),'utf8')).geometry;
+  // 存档候选的逐笔 median_points 是老中线的点数；/api/check 按候选核对点数，中线按轮廓量（OpenSpec recompute-medians-from-outline）后点数不同，按新生成的候选更新
+  const metrics={...JSON.parse(fs.readFileSync(path.join(root,'data/auto/4e00.json'),'utf8')).geometry,strokes:JSON.parse(fs.readFileSync(path.join(root,'data/auto/4e00.json'),'utf8')).geometry.strokes.map((s,i)=>({...s,median_points:gen.value.glyph.medians[i].length}))};
   assert.equal((await A('/api/check',{char:'一',revision:gen.value.revision,metrics:{...metrics,median_uncovered_px:metrics.median_uncovered_px??500}})).status,200);
   const human=await A('/api/review',{char:'一',revision:gen.value.revision,decision:'reviewed_pass',confirmed:true});
   assert.equal(human.status,200,'人工先验收');

@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {createContext} from '../../app/server/context.mjs';
 import {createCandidates} from '../../app/server/candidates.mjs';
 import {generate,skeleton} from '../../app/lib/production-core.mjs';
+import {medianDifference,strictMedianCompare,readReview} from '../../app/lib/median-compare.mjs';
 import {loadFonts,extractGlyph} from '../../app/lib/font-extract.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url)),dir=path.join(root,'data');
@@ -55,11 +56,13 @@ const foldPage=new Set('汁朽叶扎针亿玖纠圾计忆肌奶虹矾灯鲍趴�
 let pageStrokeCount=0;
 for(const [ch,final] of reviewed){
  const e=c.entry(ch),g=models[ch].glyph,input=extractGlyph(fonts,ch),ref=c.referenceFor(ch);
+ // 中线只有生成端与产物是同一套规则时才逐点比（OpenSpec recompute-medians-from-outline，见 app/lib/median-compare.mjs）
+ const strictMedians=strictMedianCompare(readReview(path.join(root,'data'),ch));
+ const medianOk=(line,expected,strokePath)=>medianDifference(line,expected,strokePath,{strict:strictMedians,exact:true})===null;
  const build=templates=>generate(input,e,models,null,c.confirmedBi(),ref,templates);
  function compare(category,label,r,slots,expectedSource){
   const used=!expectedSource||r.component_templates?.some(t=>t.sha256===expectedSource.sha256);
-  const bad=slots.filter(i=>final?.strokes[i]!==r.glyph.strokes[i]||
-    JSON.stringify(final?.medians[i])!==JSON.stringify(r.glyph.medians[i]));
+  const bad=slots.filter(i=>final?.strokes?.[i]!==r.glyph.strokes?.[i]||!medianOk(r.glyph.medians?.[i],final?.medians?.[i],r.glyph.strokes?.[i]));
   const issues=[...(!used?['未采用来源']:[]),...(r.raw.length!==e.count?['笔数不符']:[]),
    ...(bad.length?['轮廓或有向中线不同，第 '+bad.map(i=>i+1).join('、')+' 笔']:[])];
   record(category,label,issues.join(' / '));
@@ -96,7 +99,7 @@ for(const [ch,final] of reviewed){
   // Compare raster-corrected finals at the same stage of production. Only
   // invoke the browser if the source was used and outlines need checking.
   if(generated.component_templates?.some(used=>used.sha256===t.sha256)&&
-     targetSlots.every(i=>JSON.stringify(generated.glyph.medians[i])===JSON.stringify(final?.medians[i]))&&
+     targetSlots.every(i=>medianOk(generated.glyph.medians?.[i],final?.medians?.[i],generated.glyph.strokes?.[i]))&&
      targetSlots.some(i=>generated.glyph.strokes[i]!==final?.strokes[i])){
    [generated.glyph]=await transferGlyphs([generated]);
   }

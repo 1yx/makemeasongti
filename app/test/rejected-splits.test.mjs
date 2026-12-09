@@ -12,6 +12,7 @@ import {createCandidates} from '../server/candidates.mjs';
 import {generate} from '../lib/production-core.mjs';
 import {bounds} from '../lib/bridges/shared.mjs';
 import {misplacedCrossing} from '../lib/bridges/crossing-ownership.mjs';
+import {assertMedianLikeProduct} from './helpers/medians.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const fault=process.env.REJECTED_SPLITS_FAULT;
@@ -46,8 +47,26 @@ const rebuild=async char=>{
 const final=char=>JSON.parse(fs.readFileSync(root+'data/reviewed/'+char+'.json','utf8'));
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 
-test('牌：无草稿重建与人工 22 条桥、12 笔一致',()=>{
- checkGenerated('牌','--bridges');
+test('牌：无草稿重建与人工 22 条桥、12 笔一致（中线按轮廓量时轮廓只验墨迹并集相同）',async()=>{
+ // 开关关闭（老流水线）：无草稿重建与冻结产物逐点一致。
+ execFileSync(process.execPath,['scripts/production/check-generated.mjs','牌','--bridges'],{cwd:root,stdio:'inherit',env:{...process.env,OUTLINE_MEDIANS:'off'}});
+ if(process.env.OUTLINE_MEDIANS==='off')return;
+ // 开关开启：迁移边界修复按「离哪条中线最近」把交界处的缺口像素归给某一笔去补；中线不进起笔头后，牌 第 2 笔（竖）头顶的缺口归到了第 3 笔（横），
+ // 逐笔轮廓与冻结产物不同、墨迹并集不变、桥相同（冻结产物不受影响：刷新只换中线；见 design D7）。
+ const {context,candidates}=setup();
+ const input=await candidates.inputFor('牌'),entry=candidates.entry('牌'),saved=candidates.stored('牌');
+ const templates=[candidates.previousComponentFor('牌',saved?.component_template)??candidates.leftRenFor('牌'),...candidates.automaticComponentsFor('牌')].filter(Boolean);
+ const c=generate(input,entry,context.catalog.models,null,candidates.confirmedBi(),candidates.referenceFor('牌'),templates);
+ const draft=JSON.parse(fs.readFileSync(root+'data/bridges/wenjin-'+ '牌'.codePointAt(0).toString(16)+'.json','utf8'));
+ const keys=cuts=>cuts.map(b=>b.map(p=>p.map(Math.round)).join(',')).sort();
+ assert.deepEqual(keys(c.bridges),keys(draft.bridges),'自动桥与人工桥相同');
+ assert.equal(c.glyph.strokes.length,12);
+ const final=JSON.parse(fs.readFileSync(root+'data/reviewed/牌.json','utf8'));
+ const {rasterize}=await import('../../scripts/technical-validation/raster-node.mjs');
+ const union=strokes=>rasterize(strokes,1024),a=union(c.glyph.strokes),b=union(final.strokes);
+ let diff=0;for(let i=0;i<a.length;i++)if(!!a[i]!==!!b[i])diff++;
+ assert.ok(diff<=3,`墨迹并集相差 ${diff} px`);
+ c.glyph.medians.forEach((m,i)=>assertMedianLikeProduct(m,final.medians[i],c.glyph.strokes[i],`牌 第 ${i+1} 笔中线`,{exact:true,char:'牌'}));
 });
 
 test('馞：退回重跑与人工 23 条桥、16 笔一致',()=>{
@@ -74,7 +93,7 @@ test('齉：第 15–19 笔穿框横、框壁与贯穿竖（落盘与无草稿�
  check(regenerated.glyph.medians);
  for(const i of [14,15,16,17,18]){
   assert.equal(regenerated.glyph.strokes[i],human.strokes[i],'齉 重建第 '+(i+1)+' 笔轮廓');
-  assert.ok(same(regenerated.glyph.medians[i],human.medians[i]),'齉 重建第 '+(i+1)+' 笔有向中线');
+  assertMedianLikeProduct(regenerated.glyph.medians[i],human.medians[i],regenerated.glyph.strokes[i],'齉 重建第 '+(i+1)+' 笔有向中线',{exact:true,char:'齉'});
  }
 });
 
@@ -94,7 +113,7 @@ test('牁：左右部件的横（落盘与无草稿重建）',async()=>{
  assert.ok(regenerated.component_templates?.some(t=>t.char==='牂'&&t.component==='爿'&&t.slot===0),'牁 采用牂的人工爿来源');
  for(let i=0;i<9;i++){
   assert.equal(regenerated.glyph.strokes[i],human.strokes[i],'牁 重建第 '+(i+1)+' 笔轮廓');
-  assert.ok(same(regenerated.glyph.medians[i],human.medians[i]),'牁 重建第 '+(i+1)+' 笔有向中线');
+  assertMedianLikeProduct(regenerated.glyph.medians[i],human.medians[i],regenerated.glyph.strokes[i],'牁 重建第 '+(i+1)+' 笔有向中线',{exact:true,char:'牁'});
  }
 });
 

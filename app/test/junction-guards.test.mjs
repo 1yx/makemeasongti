@@ -9,6 +9,7 @@ import {createContext} from '../server/context.mjs';
 import {createCandidates} from '../server/candidates.mjs';
 import {generate} from '../lib/production-core.mjs';
 import {resample, distance} from '../lib/bridges/shared.mjs';
+import {assertMedianLikeProduct} from './helpers/medians.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const ctx=createContext(root,root+'data');
@@ -54,7 +55,8 @@ for(const [char,stroke,slanted] of [['腋',8,7],['腐',5,4]]){
   const product=manual(char);
   for(const [i,[feature]] of candidates.entry(char).sequence.entries()){
    assert.equal(after.glyph.strokes[i],product.strokes[i],`第 ${i+1} 笔 ${feature} 轮廓与人工产物相同`);
-   assert.ok(gap(after.glyph.medians[i],product.medians[i])<=TOLERANCE,`第 ${i+1} 笔 ${feature} 中线有向距离 ≤${TOLERANCE}`);
+   // 中线按轮廓量开启后与人工产物的中线不再逐点相近：验同向、在本笔内、起收端相近。
+   assertMedianLikeProduct(after.glyph.medians[i],product.medians[i],after.glyph.strokes[i],`第 ${i+1} 笔 ${feature} 中线`,{tolerance:TOLERANCE,char});
   }
  });
 }
@@ -86,10 +88,11 @@ test('胰：横与竖折折钩并成一块，守卫②′补 L 角端点对并�
  assert.equal(roundPoints(site.pair),roundPoints([[522,475],[500,444]]),'补的是人工那一对原生凹角端点');
  assert.equal(roundPoints(site.removed),roundPoints([[416,341],[476,332]]),'删掉的是折角处拆开竖折折钩的原生切刀');
  assert.equal(json(site.strokes),json([7,8]));
- const product=manual('胰');
+ const char='胰',product=manual('胰');
  for(const [i,[feature]] of entry.sequence.entries()){
   assert.equal(after.glyph.strokes[i],product.strokes[i],`第 ${i+1} 笔 ${feature} 轮廓与人工产物相同`);
-  assert.ok(gap(after.glyph.medians[i],product.medians[i])<=TOLERANCE,`第 ${i+1} 笔 ${feature} 中线有向距离 ≤${TOLERANCE}`);
+  // 中线按轮廓量开启后与人工产物的中线不再逐点相近：验同向、在本笔内、起收端相近。
+  assertMedianLikeProduct(after.glyph.medians[i],product.medians[i],after.glyph.strokes[i],`第 ${i+1} 笔 ${feature} 中线`,{tolerance:TOLERANCE,char});
  }
 });
 
@@ -104,10 +107,11 @@ test('腺：水的接头加了跨交点长桥，守卫③′去长桥、投影�
  assert.equal(json(site.foot.map(v=>+v.toFixed(3))),json(read('bridges/wenjin-'+code('腺')+'.json').extra_endpoints[0].point.map(v=>+v.toFixed(3))),'垂足与人工草稿 extra_endpoints 的点相同');
  assert.equal(site.natives.length,2);
  assert.equal(json(site.strokes.slice().sort((a,b)=>a-b)),json([10,13]));
- const product=manual('腺');
+ const char='腺',product=manual('腺');
  for(const [i,[feature]] of candidates.entry('腺').sequence.entries()){
   assert.equal(after.glyph.strokes[i],product.strokes[i],`第 ${i+1} 笔 ${feature} 轮廓与人工产物相同`);
-  assert.ok(gap(after.glyph.medians[i],product.medians[i])<=TOLERANCE,`第 ${i+1} 笔 ${feature} 中线有向距离 ≤${TOLERANCE}`);
+  // 中线按轮廓量开启后与人工产物的中线不再逐点相近：验同向、在本笔内、起收端相近。
+  assertMedianLikeProduct(after.glyph.medians[i],product.medians[i],after.glyph.strokes[i],`第 ${i+1} 笔 ${feature} 中线`,{tolerance:TOLERANCE,char});
  }
 });
 

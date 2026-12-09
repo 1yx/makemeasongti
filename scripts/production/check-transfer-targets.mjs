@@ -11,6 +11,7 @@ import {applyComponentBridge} from '../../app/lib/bridges/left-ren-template.mjs'
 import {bounds,fit,distance} from '../../app/lib/bridges/shared.mjs';
 import {applyPixelPatches} from '../technical-validation/pixel-patches.mjs';
 import {generate} from '../../app/lib/production-core.mjs';
+import {outlineMedianForStroke} from '../../app/lib/bridges/outline-median.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const ctx=createContext(root,path.join(root,'data')), candidates=createCandidates(ctx,{});
@@ -65,7 +66,9 @@ for(const [source,cohort,count] of [['忆','noTemplate',148],['则','noTemplate'
     const actual=generate(input,candidates.entry(char),models,null,null,candidates.referenceFor(char),[template]);
     assert.ok(actual.component_templates?.some(t=>t.sha256===template.sha256),'整字未采用来源');
     assert.deepEqual(actual.glyph.strokes.slice(0,lines.length),strokes);
-    assert.deepEqual(structuredClone(actual.glyph.medians.slice(0,lines.length)),structuredClone(lines));
+    // 中线按轮廓量（OpenSpec recompute-medians-from-outline）时整字生成的中线在定稿处换成了按笔名量的，迁移来的追踪中线按同一规则量过再比
+    const expect=process.env.OUTLINE_MEDIANS==='off'?lines:lines.map((m,i)=>outlineMedianForStroke(strokes[i],candidates.entry(char).sequence[i][0],m).line??m);
+    assert.deepEqual(structuredClone(actual.glyph.medians.slice(0,lines.length)),structuredClone(expect));
    }
    passed++;
   }catch(error){failures.push(char);console.error(source+' → '+char,error.message.slice(0,200));}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {assertMedianLikeProduct} from './helpers/medians.mjs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createContext} from '../server/context.mjs';
@@ -84,7 +85,8 @@ const li=await build('勒',[liTemplate]);
 for(const slot of [9,10]){
  // Pixel patches in the approved whole glyph are applied after bridge extraction.
  assert.equal(li.glyph.strokes[slot],checkedLi.raw[checkedLi.order[slot]]);
- assert.equal(JSON.stringify(li.glyph.medians[slot]),JSON.stringify(checkedLi.glyph.medians[slot]));
+ // 存档候选的中线是老算法的（刷新前）：开关关闭且未刷新时逐点相同，否则验同向与在本笔内
+ assertMedianLikeProduct(li.glyph.medians[slot],checkedLi.glyph.medians[slot],li.glyph.strokes[slot],`勒 第 ${slot+1} 笔中线`,{exact:true,char:'勒'});
 }
 console.log('PASS: 劝 → 勒 transfers both crossing strokes and their ordered medians');
 
@@ -124,14 +126,19 @@ for(const [source,target,count] of [['针','钓',5],['酌','酗',7]]){
 for(const char of ['施','的']){
  const actual=await build(char,[]);
  const final=read(path.join(dir,'reviewed',char+'.json'));
- assert.deepEqual(structuredClone(actual.glyph),final,char+' 的完整轮廓、笔序与有向中线');
+ // 轮廓与笔序须与已验收产物逐点相同；中线按轮廓量开启后换了来源（冻结产物里是老算法的），逐笔验同向与在本笔内
+ assert.deepEqual(structuredClone(actual.glyph.strokes),final.strokes,char+' 的完整轮廓与笔序');
+ actual.glyph.medians.forEach((m,i)=>assertMedianLikeProduct(m,final.medians[i],actual.glyph.strokes[i],`${char} 第 ${i+1} 笔中线`,{exact:true,char}));
 }
 console.log('PASS: 针 → 钓、酌 → 酗 preserve reviewed cuts and ordered strokes; 施、的 reproduce both complete glyphs');
 
 // The horizontal head of right 卩 belongs to the hook, not the vertical.
 confirm(read(ctx.files('卯','auto')));
 const sealReview=read(path.join(dir,'reviewed','卯.json'));
-assert.deepEqual(structuredClone((await build('卯',[])).glyph),sealReview);
+const sealBuilt=await build('卯',[]);
+// 轮廓与笔序须与已验收产物逐点相同；中线按轮廓量开启后换了来源（冻结产物里是老算法的），逐笔验同向与在本笔内
+assert.deepEqual(structuredClone(sealBuilt.glyph.strokes),sealReview.strokes);
+sealBuilt.glyph.medians.forEach((m,i)=>assertMedianLikeProduct(m,sealReview.medians[i],sealBuilt.glyph.strokes[i],`卯 第 ${i+1} 笔中线`,{exact:true,char:'卯'}));
 for(const char of '卬印即却卸叩'){
  const source=candidates.componentFor(char,'卯',1);
  const actual=await build(char,[source]);
@@ -167,7 +174,7 @@ for(const char of '卬印即却卸叩'){
   const slots=skeleton(char,ctx.catalog.models).flatMap((atom,j)=>whole||atom.path.includes(`${char}[${sources[0].slot}]`)?[j]:[]);
   for(const j of slots){
    assert.equal(glyphs[i].strokes[j],final.strokes[j],char+' stroke '+(j+1));
-   assert.deepEqual(glyphs[i].medians[j],final.medians[j],char+' median '+(j+1));
+   assertMedianLikeProduct(glyphs[i].medians[j],final.medians[j],glyphs[i].strokes[j],char+' median '+(j+1),{exact:true,char});
   }
  }
  console.log('PASS: 嚭 ⇄ 喜、否, explicit and default sources, geometry and ordered medians');
@@ -211,7 +218,9 @@ for(const char of '卬印即却卸叩'){
  const char='师',source='帅';
  confirm(read(ctx.files(source,'auto')));
  const final=read(path.join(dir,'reviewed',source+'.json'));
- assert.deepEqual(structuredClone((await build(source,[])).glyph),final);
+ const sourceBuilt=await build(source,[]);
+ assert.deepEqual(structuredClone(sourceBuilt.glyph.strokes),final.strokes);
+ sourceBuilt.glyph.medians.forEach((m,i)=>assertMedianLikeProduct(m,final.medians[i],sourceBuilt.glyph.strokes[i],`${source} 第 ${i+1} 笔中线`,{exact:true,char:source}));
  const both=candidates.automaticComponentsFor(char).filter(t=>t.char===source);
  assert.deepEqual(both.map(t=>t.slot).sort(),[0,1]);
  for(const templates of [[],both.filter(t=>t.slot===1),both]){

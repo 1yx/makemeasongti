@@ -1,6 +1,7 @@
 // 嵌套操作数模板（OpenSpec nested-operand-templates 3.1–3.2、4.1–4.4）：清单按路径、大者优先、宽高比差排序；默认路径上 森（木＋林）、絮（女）、膨（彭，⿰ 范围收不全走补集）
 // 套上模板并与人工产物逐笔对照；霖 焚 婪 与冻结产物一致；TWO_OPERAND_TEMPLATES=off 退回只找整字来源、森 回到修前。生成一律不带草稿。
 import assert from 'node:assert/strict';
+import {assertMedianLikeProduct} from './helpers/medians.mjs';
 import {fileURLToPath} from 'node:url';
 import {test} from 'node:test';
 import {createContext} from '../server/context.mjs';
@@ -62,7 +63,8 @@ test('森 默认路径套上 查→木@0，与人工产物逐笔 ≤10（修前�
   const applied=(out.component_templates??[]).filter(t=>Array.isArray(t.path));
   assert.ok(applied.some(t=>t.char==='查'&&t.component==='木'&&t.path.join('.')==='0'),JSON.stringify(out.component_templates));
   const human=candidates.stored('森').glyph.medians;
-  out.glyph.medians.forEach((m,i)=>assert.ok(gap(m,human[i])<=TOLERANCE,`第 ${i+1} 笔偏 ${gap(m,human[i]).toFixed(1)}`));
+  // 中线按轮廓量开启后与人工产物（老算法）的中线不再逐点相近：验同向、在本笔内、起收端相近（开关关闭时仍 ≤10）
+  out.glyph.medians.forEach((m,i)=>assertMedianLikeProduct(m,human[i],out.glyph.strokes[i],`森 第 ${i+1} 笔`,{tolerance:TOLERANCE,char:'森'}));
   assert.equal(out.raw.length,12);
 });
 
