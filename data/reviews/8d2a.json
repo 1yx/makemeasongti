@@ -1,13 +1,32 @@
 {
   "char": "贪",
-  "glyph_sha256": "155bee4fc3b38ec3ef119c29d4a06ed9824dc7030325aa7da780eb4b5c4f8924",
-  "product_sha256": "c39d28a8bd92081bfe3e730ab7a3fa29a35776b68e573ca1f47c3bf537a21aa3",
+  "glyph_sha256": "d3df5ef4fecc947d3ead918d37c68a9c70c0a108718c7f25f5e261a6af35b4f8",
+  "product_sha256": "2424574527a83e575203f8f25af4feb9ff8734decf125022803aad439e383036",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "3dfd5c2e738d1f954b78e90c8ec782e744eb5058d9e0cf32f5f59b049dcbe37d",
+  "revision": "97ab71d4b84f52f33ef43d7d68fdb7867201952857595202628ffeafb5ddabad",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-07T00:52:11.512Z"
+  "updated_at": "2026-12-09T13:29:58.770Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "at": "2026-12-09T13:29:58.770Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "uncovered": [
+      5419,
+      5669
+    ],
+    "limit": 10000
+  }
 }

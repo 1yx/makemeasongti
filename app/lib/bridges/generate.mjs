@@ -40,6 +40,7 @@ import {applyVerifiedBridgeTemplate} from './verified-bridge-template.mjs';
 import {applyComponentBridge,outerContour} from './left-ren-template.mjs';
 import {operandStrokes, resolveOperandPath} from './operand-scope.mjs';
 import {shoulderInstances,refineShoulders,shoulderChecks,recoverShoulderSeam} from './ren-shoulder-apply.mjs';
+import {OUTLINE_MEDIAN_VERSION,outlineMedianForStroke} from './outline-median.mjs';
 import {componentScope,refineScope} from './component-scope.mjs';
 import {hasMisassignedCrossing,misplacedCrossing} from './crossing-ownership.mjs';
 import {applyThreeWayCrossing} from './three-way-crossing.mjs';
@@ -133,6 +134,8 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  const out=neighbours(generateWithCrossings(input,...args,gridSeed,allowLocalRepair));
  // 折笔中线在整字定稿前最后再处理一遍（OpenSpec measure-fold-median-legs-from-region D2′）：generateOnce 里的折笔循环在交叉修复、肩部接缝、模板与重试之前，
  // 这些步骤会用新提取的中线重建结果；收尾这一遍只对到不了笔尖（撇折）或带折笔缺陷（横撇）的笔跑同一套规则，已到笔尖的不再动。
+ // 逐笔中线按轮廓量（OpenSpec recompute-medians-from-outline D2）在 generateOnce 的定稿处生效（outlineMedianPass）：模板中线、各守卫的比较与
+ // 追踪中线才是同一套。新规则开启时这里的折笔收尾不做（foldMedianPass 里判），OUTLINE_MEDIANS=off 时反过来。
  const foldPass=result=>foldMedianPass(result,entry,draft);
  if(draft||gridSeed||!allowLocalRepair||biTemplate)return foldPass(out);
  // 嵌套守卫（OpenSpec nested-operand-templates D9）：套上嵌套模板或 ⿰ 范围重取的字，再跑一遍不带这些的默认路径（⿰ 槽位模板照旧、范围不重取），
@@ -212,10 +215,11 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
 }
 
 // 折笔中线的收尾一遍：对撇折、横撇里追踪中线到不了笔尖或带折笔缺陷、且草稿没有整笔覆盖／手定端点的笔，跑 acuteFoldMedian（含两腿按区域量），
-// 替换 glyph.medians；记下替换的笔号（fold_legs_repair）。FOLD_LEGS_REPAIR=off 时不做。模板接管的撇折也走这条门：模板仍决定轮廓与笔序，
+// 替换 glyph.medians；记下替换的笔号（fold_legs_repair）。FOLD_LEGS_REPAIR=off 时不做；中线按轮廓量开启时（OUTLINE_MEDIANS≠off）也不做——
+// 折笔中线由 outlineMedianPass 按两腿各自量，不再走到帽中心再折回。模板接管的撇折也走这条门：模板仍决定轮廓与笔序，
 // 只换到不了笔尖的中线（纠→纟 模板自己的两笔撇折就提前折回，136 个纟字套着它）。
 function foldMedianPass(result,entry,draft){
- if(!result?.glyph?.medians?.length||process.env.FOLD_LEGS_REPAIR==='off')return result;
+ if(!result?.glyph?.medians?.length||process.env.FOLD_LEGS_REPAIR==='off'||process.env.OUTLINE_MEDIANS!=='off')return result;
  const medians=[...result.glyph.medians],repaired=[];
  entry.sequence.forEach(([feature],i)=>{
   if(!['撇折','横撇'].includes(feature)||!medians[i]||!result.glyph.strokes[i])return;
@@ -225,6 +229,30 @@ function foldMedianPass(result,entry,draft){
   if(line){medians[i]=line;repaired.push(i+1);}
  });
  return repaired.length?{...result,glyph:{...result.glyph,medians},fold_legs_repair:[...new Set([...(result.fold_legs_repair??[]),...repaired])].sort((a,b)=>a-b)}:result;
+}
+
+// 逐笔中线按轮廓量（OpenSpec recompute-medians-from-outline）：在 generateOnce 的定稿处执行，每一笔的中线只用该笔的轮廓与笔名重新量出
+// （横竖贴正、按腿量截面中点、拐角与接头按并笔几何、钩沿自身中心线、圆头尾巴弯到尖），替换追踪中线；部件模板接管的笔也替换
+// （模板决定轮廓与笔序，中线由轮廓决定）；草稿整笔覆盖或手定端点的笔不动。替换前过门禁（见 outlineMedianForStroke）：不通过沿用原中线并记原因
+// （median_notes）。必须在定稿处而不是 generate() 最外层：模板中线在 generateOnce 里参与槽位对应并直接当该槽位的中线，
+// 后续的守卫、模板与重试拿到的都要是同一套中线。OUTLINE_MEDIANS=off 时不做，候选不记来源。
+function outlineMedianPass(result,entry,draft){
+ if(!result?.glyph?.medians?.length||process.env.OUTLINE_MEDIANS==='off')return result;
+ const medians=[...result.glyph.medians],replaced=[],notes={},log=[...(result.log??[])];
+ entry.sequence.forEach(([feature],i)=>{
+  const old=medians[i],path=result.glyph.strokes?.[i];
+  if(!path||!old?.length)return;
+  if(draft?.median_overrides?.[i]||draft?.median_endpoints?.some(p=>p.stroke===i))return;
+  const {line,reason}=outlineMedianForStroke(path,feature,old);
+  if(line){medians[i]=line;replaced.push(i+1);}
+  else{notes[i+1]=reason;if(process.env.XG_DEBUG)console.error('[outline-median]',entry.sequence[i]?.[0],'第',i+1,'笔','沿用原中线：',reason);}
+ });
+ if(replaced.length){
+  log.push({cls:'info',message:`中线按轮廓重算（${OUTLINE_MEDIAN_VERSION}）：第 ${replaced.join('、')} 笔`});
+  if(process.env.XG_DEBUG)console.error('[outline-median] 替换第',replaced.join('、'),'笔');
+ }
+ for(const [k,reason] of Object.entries(notes))log.push({cls:'info',message:`第 ${k} 笔中线沿用追踪中线（按轮廓量未通过：${reason}）`});
+ return {...result,glyph:{...result.glyph,medians},median_source:OUTLINE_MEDIAN_VERSION,median_replaced:replaced,median_notes:notes,log};
 }
 
 // 约定守卫：模板迁移后违反部件切法约定的（口、日 的竖不到顶底，艹、木 的交叉块归横）多是来源本身切得对、搬过来才坏（2026-12-06：
@@ -1444,6 +1472,12 @@ let shoulderSeam=null;
  if(frameProof&&!frameSlotsMatch(frameProof,glyph.strokes,entry.sequence))reasons.push('crossing_misassigned');
  // 直笔的起笔／收笔不绕行衬尖（丫 的竖从笔身起笔）。
  glyph={...glyph,medians:glyph.medians.map((line,k)=>line?trimSerifJog(entry.sequence[k]?.[0],line):line)};
+ // 逐笔中线按轮廓量（OpenSpec recompute-medians-from-outline D2）：定稿前替换每一笔的中线，后续的守卫、模板与重试拿到的都是同一套中线。
+ const outlined=outlineMedianPass({glyph,log:result.log},entry,draft);
+ glyph=outlined.glyph;result.log=outlined.log;
+ for(const key of ['median_source','median_replaced','median_notes'])if(outlined[key]!==undefined)result[key]=outlined[key];
+ // 区域方向标记 reversed[区域] 不随中线替换而变：它是修桥区的约定——相对重新提取的追踪中线要不要反转，这里返回的就是这么算的；
+ // 按新中线重算会把追踪中线与书写方向相反的笔倒过来（刷新脚本的回归，见 app/server/candidate-directions.mjs）。
  trace('定稿');
  return {...input,...result,...(templateNotes.length?{log:[...(result.log??[]),...templateNotes]}:{}),...(deferredBands.length?{deferred_bands:deferredBands}:{}),...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),...(crossing_bands?.length?{crossing_bands:crossingBandsRecord(crossing_bands)}:{}),...(enclosureCuts?.length?{enclosure_cuts:enclosureCuts}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
   stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},

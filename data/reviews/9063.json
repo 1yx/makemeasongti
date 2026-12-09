@@ -1,13 +1,13 @@
 {
   "char": "遣",
-  "revision": "0350c2ed8e12704262c4d93e994eb9ba654be2bd8c4fe24dabe93d66745cb0d7",
-  "glyph_sha256": "a9ad88c20466aa52234db89efe8e0245478221e0af3303f2ab454ccb8e92ec3d",
-  "product_sha256": "7ae2d3091f9febaff5acf4ec2c9a1905a8043ca8d87ac228a062a7ab5be91239",
+  "revision": "0c463e8adf2b345cdafb3a954ca3a8a79577ea10e925585fdcdae971b3ed09d3",
+  "glyph_sha256": "56471f505deb40c62400849267907eacd713eba32b801ccf7036f4f8be4e5722",
+  "product_sha256": "73a52c0dfdeea41786faeeb79499e6c1adba789363e542c5365c04bf0bd03bdf",
   "decision": "automatic_pass",
   "confirmed": true,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-06T07:04:57.881Z",
+  "updated_at": "2026-12-09T13:29:58.770Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -83,5 +83,29 @@
     "glyph_sha256": "a9ad88c20466aa52234db89efe8e0245478221e0af3303f2ab454ccb8e92ec3d",
     "product_sha256": "7ae2d3091f9febaff5acf4ec2c9a1905a8043ca8d87ac228a062a7ab5be91239",
     "note": "12-03 修桥草稿：1竖 方向翻正（--reversed），machine_pass"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "at": "2026-12-09T13:29:58.770Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "uncovered": [
+      7860,
+      7924
+    ],
+    "limit": 12500
   }
 }

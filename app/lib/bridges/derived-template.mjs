@@ -4,6 +4,13 @@ import {bounds, cloudCost, distance, fit} from './shared.mjs';
 import {hasMisassignedCrossing} from './crossing-ownership.mjs';
 import {mapComponentGrids} from './left-ren-template.mjs';
 import {recoverBridge} from './recovery.mjs';
+import {outlineMedianForStroke} from './outline-median.mjs';
+
+// 与模板中线比较用的追踪中线（OpenSpec recompute-medians-from-outline）：模板中线来自已验收产物或别的生成结果，可能是按轮廓量的新规则
+// （已刷新的产物、生成结果），也可能是老规则（未刷新的产物）；extract() 的追踪中线是老规则。两种画法的中线直接比 cloudCost 会对不上
+// （竖的起点差 60、撇折不到笔尖），所以每笔同时按老规则与新规则（把追踪中线按轮廓量一遍）各比一次，取较近的：模板中线是哪种画法，就按那种画法比。
+// 只用于比较，返回的 candidate 仍带追踪中线，定稿时再按笔名统一替换。extract() 在桥搜索里跑成百上千次，不能在那里重算。
+const styledMedians = candidate => process.env.OUTLINE_MEDIANS === 'off' ? candidate.medians : candidate.medians.map((m, region) => m && candidate.strokes?.[region] ? (outlineMedianForStroke(candidate.strokes[region], null, m).line ?? m) : m);
 
 // A hook crossing a vertical has ink on both sides of the vertical.
 // A short right-hand fragment can still get a low average cloud distance.
@@ -39,7 +46,8 @@ export function applyDerivedTemplate(input, result, bridges, template, guide, se
  function match(candidate, cuts) {
   if (candidate.raw.length !== mixed.length || candidate.medians.some(m => !m) ||
       candidate.log.some(item => item.cls === 'error')) return null;
-  const costs = mixed.map(line => candidate.medians.map(median => cloudCost(line, median)));
+  const styled = styledMedians(candidate);
+  const costs = mixed.map(line => styled.map((median, region) => Math.min(cloudCost(line, median), cloudCost(line, candidate.medians[region]))));
   const order = establishedOrder ?? [...new tool.Hungarian(costs.map(row => row.map(cost => -cost))).x_match];
   const scores = order.map((region, slot) => costs[slot][region]);
   const checkedScores = establishedOrder ? references.map(ref=>scores[ref.target]) : scores;
@@ -53,7 +61,7 @@ export function applyDerivedTemplate(input, result, bridges, template, guide, se
   }
   if (hasMisassignedCrossing(glyph, sequence)) return null;
   const reversed = order.map((region, slot) => {
-   const [a, b] = [candidate.medians[region][0], candidate.medians[region].at(-1)];
+   const [a, b] = [styled[region][0], styled[region].at(-1)];
    const [start, end] = [mixed[slot][0], mixed[slot].at(-1)];
    return distance(start,b)+distance(end,a)<distance(start,a)+distance(end,b);
   });

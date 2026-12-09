@@ -572,7 +572,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
         <p>{stateLine}</p>
         <ol className="seq">
           {entry?.sequence.map(([feature, source, index]: any, i: number) => (
-            <li key={i}>{feature} · 来源 {source} 第 {index + 1} 笔</li>
+            <li key={i}>{feature} · 来源 {source} 第 {index + 1} 笔{char ? <> · <a href={`#/median-lab?char=${encodeURIComponent(char)}&stroke=${i + 1}`} title="在中线画板里打开这一笔">画板</a></> : null}</li>
           ))}
         </ol>
         <button disabled={busy || !canApprove || (accepted && reviewConfirmed)} title={approvalReason()}

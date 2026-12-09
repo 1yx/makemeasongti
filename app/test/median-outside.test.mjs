@@ -19,7 +19,11 @@ const build = (char, flags = {deep_recovery: true, semantic_recovery: true}) => 
 const measureGlyph = (c, medians = c.glyph.medians) => measure(c.glyph.strokes, rasterize([c.path], 1024), medians.map(m => m || []), 1024);
 
 test('佽：第 8 笔的孤立越界点沿笔势收进已填像素，越界 1→0，缺失／溢出／uncovered 不变；连续越界不拉', () => {
-  const c = build('佽'), m0 = measureGlyph(c);
+  // 中线按轮廓量的新中线在定稿前已按像素覆盖收点，不再有越界点；这条用例验的是追踪中线上 pullOutsideMedianPoints 的行为，
+  // 所以候选用开关关闭时的追踪中线来建。
+  const saved=process.env.OUTLINE_MEDIANS;process.env.OUTLINE_MEDIANS='off';
+  let c;try{c=build('佽');}finally{saved===undefined?delete process.env.OUTLINE_MEDIANS:process.env.OUTLINE_MEDIANS=saved;}
+  const m0 = measureGlyph(c);
   assert.equal(m0.strokes.reduce((a, s) => a + s.median_points_outside, 0), 1, '修复前恰有 1 个越界点');
   const r = pullOutsideMedianPoints(c.glyph.strokes, c.glyph.medians);
   assert.equal(r.resolved, true); assert.equal(r.pulled.length, 1); assert.equal(r.pulled[0].stroke, 8);

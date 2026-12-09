@@ -1,15 +1,15 @@
 {
   "char": "贮",
-  "glyph_sha256": "2cbb1eaea28d78292ef7cb26b3c50516c0e49dd5459348ea5012969d84197799",
-  "product_sha256": "2ee95b922545359f9cd41af2edcaccf14673e05fc81bfe5c474251bfeba2107f",
+  "glyph_sha256": "dff60596f0a41c8b2caf5152f83df5c61c90ff0724cccbdef5eca8854f0675d7",
+  "product_sha256": "d62a08942c7cbedaf21342951fa527854d07f70db2f176cc9ac895a39b57e24e",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "7c7af5816b249b253fe2621e53501ceb176efe09836e296e6d9de2e7420cdff4",
+  "revision": "bc37c6551033fc5ca2e206964f97dcf2bf1a384dea684b05436030b2960cd9bb",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-06T15:13:25.517Z",
+  "updated_at": "2026-12-09T13:29:58.770Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -60,5 +60,24 @@
     "glyph_sha256": "2cbb1eaea28d78292ef7cb26b3c50516c0e49dd5459348ea5012969d84197799",
     "product_sha256": "2ee95b922545359f9cd41af2edcaccf14673e05fc81bfe5c474251bfeba2107f",
     "note": "12-03 重建后：贝 的左竖、横折、撇、点各归各位（竖 1 只到 y≈705，撇 3 从框内起笔，不再并行）；宀 与一正确"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "at": "2026-12-09T13:29:58.770Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "uncovered": [
+      5998,
+      6388
+    ],
+    "limit": 12500
   }
 }

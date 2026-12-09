@@ -100,10 +100,15 @@ function uncoveredByMedians(original,medians,size){
   ctx.setTransform(size/1024,0,0,-size/1024,0,900*size/1024);
   ctx.lineWidth=80;ctx.lineCap='butt';ctx.lineJoin='miter';
   ctx.beginPath();
+  // 起收端各顺延 END_EXTENSION 单位（OpenSpec recompute-medians-from-outline）：按轮廓量的中线不进起笔头、撇折不到笔尖，
+  // 衬线区离中线可达 50–60 单位，按 80 宽的覆盖带会被算成没盖住；顺延后正好盖住。旧中线本就伸进起笔头，顺延出去是空白，计数不变。
+  const END_EXTENSION=50;
   for(const line of medians){
     if(!line||line.length<2)continue;
-    ctx.moveTo(...line[0]);
+    const extend=(from,to)=>{const d=[to[0]-from[0],to[1]-from[1]],l=Math.hypot(d[0],d[1])||1;return [to[0]+d[0]/l*END_EXTENSION,to[1]+d[1]/l*END_EXTENSION];};
+    ctx.moveTo(...extend(line[1],line[0]));
     for(let i=1;i<line.length;i++)ctx.lineTo(...line[i]);
+    ctx.lineTo(...extend(line.at(-2),line.at(-1)));
   }
   ctx.stroke();
   const pixels=ctx.getImageData(0,0,size,size).data;

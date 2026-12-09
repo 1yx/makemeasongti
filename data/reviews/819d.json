@@ -1,15 +1,15 @@
 {
   "char": "膝",
-  "glyph_sha256": "8dd8b7925bef7a820a5b62a5d0ef7325f1118dad81bd0ab20c36683b6e4a7020",
-  "product_sha256": "c8b6ecd3c00843ca2c99ddbd6491f0ea265b7d83d73a21b63ad9ed31d83472d8",
+  "glyph_sha256": "dfee623a678d0a2f3945b67406232903a803fd28bc50e4ca5695d3a194bb956b",
+  "product_sha256": "50e28e47d2ebda579cbd240201cf4510681cf14950e1daaf2309c2e6e215b94a",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "7e3098cde74ea1d3c414eb9423fca720ec1e96bcb1ef286e1f328b674e4027b1",
+  "revision": "cf0980ec3e286103e3f172aee4ffd679f7057bfe09d724cbaaf5f4b31426d0dd",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-06T08:57:45.645Z",
+  "updated_at": "2026-12-09T13:29:58.770Z",
   "ai_prescreen": {
     "verdict": "unsure",
     "per_stroke": [
@@ -110,5 +110,31 @@
     "glyph_sha256": "8dd8b7925bef7a820a5b62a5d0ef7325f1118dad81bd0ab20c36683b6e4a7020",
     "product_sha256": "c8b6ecd3c00843ca2c99ddbd6491f0ea265b7d83d73a21b63ad9ed31d83472d8",
     "note": "人工 n 后复核改判"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "at": "2026-12-09T13:29:58.770Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "uncovered": [
+      4547,
+      4721
+    ],
+    "limit": 12500
   }
 }

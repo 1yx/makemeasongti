@@ -25,6 +25,8 @@ test('服务端：/api/measure 自测落盘且与冻结的浏览器指标一致�
     const frozen = JSON.parse(fs.readFileSync(path.join(root, 'app/test/fixtures/raster-samples/5341.json'), 'utf8'));
     const gen = (await call('/api/generate', {char: '十'})).value;
     assert.notEqual(gen.status, 'failed', gen.error);
+    // 冻结指标里的 median_points 是老中线的点数；候选的中线按轮廓量（OpenSpec recompute-medians-from-outline）点数不同，/api/check 要逐笔核对点数，按候选更新
+    const frozenMetrics={...frozen.metrics,strokes:frozen.metrics.strokes.map((s,i)=>({...s,median_points:gen.glyph.medians[i].length}))};
     const measured = await call('/api/measure', {char: '十', revision: gen.revision});
     assert.equal(measured.status, 200, JSON.stringify(measured.value).slice(0, 200));
     assert.equal(measured.value.measurement_source, 'node');
@@ -38,10 +40,10 @@ test('服务端：/api/measure 自测落盘且与冻结的浏览器指标一致�
     assert.equal(regenerated.status,'awaiting_geometry');
     assert.ok(!fs.existsSync(path.join(dir,'reviewed/十.json')));
     // ② /api/check：页面指标为准；页面与进程内差 ≤3 时不记差别，差 >3 时记 measurement_diff 且几何仍取页面值。
-    const agree = await call('/api/check', {char: '十', revision: measured.value.revision, metrics: frozen.metrics});
+    const agree = await call('/api/check', {char: '十', revision: measured.value.revision, metrics: frozenMetrics});
     assert.equal(agree.status, 200, JSON.stringify(agree.value).slice(0, 200));
     assert.equal(agree.value.measurement_diff, undefined);
-    const wrong = JSON.parse(JSON.stringify(frozen.metrics)); wrong.missing_px += 10; wrong.missing_ratio = wrong.missing_px / wrong.ink_px;
+    const wrong = JSON.parse(JSON.stringify(frozenMetrics)); wrong.missing_px += 10; wrong.missing_ratio = wrong.missing_px / wrong.ink_px;
     const diverged = await call('/api/check', {char: '十', revision: agree.value.revision, metrics: wrong});
     assert.equal(diverged.value.geometry.missing_px, wrong.missing_px, '以页面为准');
     assert.ok(diverged.value.measurement_diff && diverged.value.measurement_diff.missing_px < -3, JSON.stringify(diverged.value.measurement_diff));

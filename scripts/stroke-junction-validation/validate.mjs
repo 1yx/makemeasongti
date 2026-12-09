@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import * as L from './lib.mjs';
 import {launchBrowser as launch, withStaticServer as serve} from '../validation-browser.mjs';
 import {trialSeam} from '../../app/lib/bridges/ren-shoulder.mjs';
@@ -27,7 +28,14 @@ const started = Date.now();
 const report = {schema: 1, version: L.sha(JSON.stringify(samples)), algorithm: ctx.algorithmHash, criterion: L.CRITERION_VERSION, catalog: ctx.catalogHash,
   git: execFileSync('git', ['rev-parse', 'HEAD'], {cwd: L.root, encoding: 'utf8'}).trim(), matchTolerance: samples.matchTolerance,
   inputs: {}, sections: {}};
-const humanDataHash = () => L.sha(['data/reviews', 'data/reviewed', 'data/auto', 'data/bridges'].flatMap(d => fs.readdirSync(path.join(L.root, d)).sort().map(f => fs.readFileSync(path.join(L.root, d, f)))).map(b => b.toString('base64')).join(''));
+// 人工数据的指纹：逐文件喂进 sha256（目录顺序、文件名排序、每个文件先喂路径再喂字节）。原先把全部文件的 base64 拼成一个大字符串再哈希，
+// data/auto 到 8000 多个候选（360MB）后超过字符串长度上限直接抛 RangeError。
+const humanDataHash = () => {
+  const h = createHash('sha256');
+  for (const d of ['data/reviews', 'data/reviewed', 'data/auto', 'data/bridges'])
+    for (const f of fs.readdirSync(path.join(L.root, d)).sort()) { h.update(d + '/' + f + '\n'); h.update(fs.readFileSync(path.join(L.root, d, f))); }
+  return h.digest('hex');
+};
 const before = humanDataHash();
 
 // ---------- 1.1／1.2 冻结输入与盲测守卫 ----------

@@ -6,6 +6,8 @@ import {loadFonts,extractGlyph} from './font-extract.mjs';
 import {transferBi} from '../../scripts/radical-transfer-validation/run.mjs';
 import {applyComponentBridge,componentBridgeTemplate} from './bridges/left-ren-template.mjs';
 import {bridgeKey} from './bridges/shared.mjs';
+import {assertMedianLikeProduct,outlineMediansOn} from '../test/helpers/medians.mjs';
+import {outlineMedianForStroke} from './bridges/outline-median.mjs';
 const read=file=>JSON.parse(fs.readFileSync(new URL('../../'+file,import.meta.url)));
 const catalog=read('data/catalog.json'),template=read('data/components/必.json');
 assert.equal(strokeOrderRules.length,8);
@@ -95,13 +97,13 @@ const meter=generate(input('计'),catalog.characters['计'],catalog.models,null,
  read('vendor/makemeahanzi-medians/计.json'));
 const reviewedMeter=read('data/reviewed/计.json');
 assert.equal(meter.glyph.strokes[1],reviewedMeter.strokes[1],'横折提的起横应自动接回');
-assert.equal(JSON.stringify(meter.glyph.medians[1]),JSON.stringify(reviewedMeter.medians[1]));
+assertMedianLikeProduct(meter.glyph.medians[1],reviewedMeter.medians[1],meter.glyph.strokes[1],'计 横折提中线',{exact:true,char:'计'});
 // Generate from the font alone with the normal stroke-order reference.
 const abaloneReference=read('vendor/makemeahanzi-medians/鲍.json');
 const automaticAbalone=generate(input('鲍'),catalog.characters['鲍'],catalog.models,null,null,abaloneReference);
 const reviewedAbalone=read('data/reviewed/鲍.json');
 assert.deepEqual([...automaticAbalone.glyph.strokes],reviewedAbalone.strokes,'鲍全部十三笔的轮廓和笔序');
-assert.equal(JSON.stringify(automaticAbalone.glyph.medians),JSON.stringify(reviewedAbalone.medians),'鲍全部十三笔的有向中线');
+automaticAbalone.glyph.medians.forEach((m,i)=>assertMedianLikeProduct(m,reviewedAbalone.medians[i],automaticAbalone.glyph.strokes[i],`鲍 第 ${i+1} 笔中线`,{exact:true,char:'鲍'}));
 const abaloneDraft=read('data/bridges/wenjin-9c8d.json');
 assert.deepEqual(automaticAbalone.reasons,[]);
 assert.deepEqual(automaticAbalone.bridges.map(bridgeKey).sort(),abaloneDraft.bridges.map(bridgeKey).sort(),'鲍自动桥应与人工切口一致');
@@ -232,7 +234,10 @@ for (const [source, sourceSlot, sourceStrokes, target, targetSlot, targetStrokes
   for (const [i, region] of transferred.order.entries()) {
     const median = transferred.result.medians[region];
     assert.equal(transferred.result.strokes[region],target.glyph.strokes[targetStrokes[i]]);
-    assert.equal(JSON.stringify(transferred.reversed[i] ? [...median].reverse() : median),JSON.stringify(target.glyph.medians[targetStrokes[i]]));
+    // 模板迁移出的中线是追踪中线（老规则），整字生成的中线在定稿处已按轮廓量；同一笔轮廓按同一规则量出来才能逐点比。
+    const styledMedian = outlineMediansOn() ? (outlineMedianForStroke(transferred.result.strokes[region],target.sequence[targetStrokes[i]][0],median).line ?? median) : median;
+    // 按笔名量出的中线方向已是书写方向，不再随追踪中线的 reversed 翻转；两种方向都接受。
+    assert.ok([styledMedian,[...styledMedian].reverse()].some(m=>JSON.stringify(m)===JSON.stringify(target.glyph.medians[targetStrokes[i]])),'迁移后第 '+(i+1)+' 笔中线应与整字生成的中线逐点相同（允许倒序）');
   }
 }
 const one=generate(input('一'),catalog.characters['一'],catalog.models,null,template);
@@ -253,7 +258,10 @@ const jian=generate(input('建'),catalog.characters['建'],catalog.models,null,n
 if(jian.raw.length===8)assert.ok(Math.max(...jian.scores)<=128,'Do not accept the poor eight-region merge merely to satisfy the expected count');
 else{assert.ok(jian.reasons.includes('stroke_count_mismatch'));assert.equal(jian.reference.resolved,false);assert.ok(jian.reference.attempts>0,'Failed searches must remain visible and traceable');}
 const bi=generate(input('珌'),catalog.characters['珌'],catalog.models,read('data/bridges/wenjin-73cc.json'),template);
-assert.deepEqual(JSON.parse(JSON.stringify(bi.glyph)),read('data/reviewed/珌.json'),'Production must preserve the accepted glyph exactly');
+const acceptedBi=read('data/reviewed/珌.json');
+// 轮廓与笔序须与已验收产物逐点相同；中线按轮廓量开启后换了来源（冻结产物里是老算法的），逐笔验同向与在本笔内。
+assert.deepEqual(JSON.parse(JSON.stringify(bi.glyph.strokes)),acceptedBi.strokes,'Production must preserve the accepted outlines exactly');
+bi.glyph.medians.forEach((m,i)=>assertMedianLikeProduct(m,acceptedBi.medians[i],bi.glyph.strokes[i],`珌 第 ${i+1} 笔中线`,{exact:true,char:'珌'}));
 assert.equal(bi.stroke_order_policy.manual_override,true);
 const bu=generate(input('卜'),catalog.characters['卜'],catalog.models);
 assert.equal(bu.cap_precision,'native');assert.equal(bu.glyph.strokes.length,2);

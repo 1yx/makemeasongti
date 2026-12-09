@@ -5,6 +5,7 @@ import ReviewPage from './review/ReviewPage';
 import TracePage from './trace/TracePage';
 import ManualPage from './manual/ManualPage';
 import QuickReviewPage from './quick-review/QuickReviewPage';
+import MedianLabPage from './median-lab/MedianLabPage';
 
 type Route = {name: string; params: URLSearchParams};
 
@@ -23,6 +24,7 @@ const tabs = [
   {name: 'trace', label: '描字（iPad）'},
   {name: 'manual', label: '逐笔轮廓修复'},
   {name: 'quick-review', label: '快速审查'},
+  {name: 'median-lab', label: '中线画板'},
 ];
 
 export default function App() {
@@ -40,12 +42,14 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
 
+  // 在审查页看着某个字时，切到「中线画板」就打开这个字的第 1 笔（其余页签仍恢复各自最近一次的 URL）。
+  const labHash = route.name === 'review' && route.params.get('char') ? `#/median-lab?char=${encodeURIComponent(route.params.get('char')!)}&stroke=1` : null;
   const sampleChar = route.params.get('char');
   const round = route.params.get('round') === '1' || sample.slice(0,20).some(([ch])=>ch===sampleChar) ? '1' : '2';
   return <>
     <nav className="tabs">
       {tabs.map(t => (
-        <a key={t.name} href={route.name !== t.name ? lastHash.current[t.name] || `#/${t.name}` : `#/${t.name}`}
+        <a key={t.name} href={route.name !== t.name ? (t.name === 'median-lab' ? labHash : null) || lastHash.current[t.name] || `#/${t.name}` : `#/${t.name}`}
            className={route.name === t.name ? 'active' : ''}>{t.label}</a>
       ))}
       <span style={{marginLeft: 'auto', alignSelf: 'center', color: '#888', fontSize: 14}}>
@@ -55,6 +59,7 @@ export default function App() {
     {route.name === 'trace' ? <TracePage key={route.params.toString()} initialChar={route.params.get('char') || undefined} initialParams={route.params}/> :
      route.name === 'manual' ? <ManualPage initialChar={route.params.get('char') || undefined}/> :
      route.name === 'quick-review' ? <QuickReviewPage key={route.params.toString()} initialParams={route.params}/> :
+     route.name === 'median-lab' ? <MedianLabPage key={route.params.toString()} initialParams={route.params}/> :
      route.name==='review' && route.params.get('operator')==='⿰' && !route.params.has('component') && !route.params.has('charList') &&
        (!route.params.has('char') || sample.some(([ch])=>ch===route.params.get('char'))) ?
        <TransferSample key={round} initialChar={sampleChar} round={round}/> :

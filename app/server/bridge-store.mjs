@@ -35,7 +35,7 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     }
     return input;
   }
-  // 笔序／方向数组一律按区域索引（order[区号]＝槽位，reversed[区号]＝是否反转追踪中线）：草稿、候选、页面状态、draft.mjs 都如此。
+  // 笔序数组按槽位索引（order[槽位]＝区域），方向数组按区域索引（reversed[区域]＝是否反转「重新提取的追踪中线」，见 candidate-directions.mjs）：草稿、候选、页面状态、draft.mjs 都如此。
   // previous（改桥前的状态）只在桥集变了而 saved 没带有效笔序／方向时使用：按区域身份把它的对应带过来，其余区域用默认对应补齐（见 region-identity.mjs）。
   function bridgeState(input, saved, points = endpoints.get(input.id), previous = null) {
     if(saved?.recover_junctions)input={...input,recover_junctions:true};

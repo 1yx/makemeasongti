@@ -8,6 +8,7 @@ import {generate} from '../lib/production-core.mjs';
 import {skeleton} from '../lib/bridges/skeleton.mjs';
 import {birdShoulders} from '../lib/bridges/short-tailed-bird.mjs';
 import {endpointsFor} from '../lib/bridge-core.mjs';
+import {assertMedianLikeProduct} from './helpers/medians.mjs';
 
 const root=new URL('../../',import.meta.url).pathname;
 const fixture=JSON.parse(fs.readFileSync(new URL('./fixtures/ren-shoulder-741f.json',import.meta.url),'utf8'));
@@ -53,17 +54,19 @@ await test('琟：两种肩部切口各 12 笔，并集相同，仅第 5、6 笔
 await test('琟：两种切口的有向中线与冻结值一致，正确切口的撇沿直线下行、竖从肩部顶端起笔',()=>{
  // 中线数组来自上游 VM 上下文，原型不同，按 JSON 内容比较。
  const wrong=build(fixture.variants['1-4']),right=build(fixture.variants['2-4']);
- const same=(a,b)=>assert.equal(JSON.stringify(a),JSON.stringify(b));
- same(wrong.glyph.medians[4],fixture.variants['1-4'].medians[5]);
- same(right.glyph.medians[4],fixture.variants['2-4'].medians[5]);
- same(wrong.glyph.medians[5],fixture.variants['1-4'].medians[6]);
- same(right.glyph.medians[5],fixture.variants['2-4'].medians[6]);
+ // 中线按轮廓量开启后与冻结值（老算法）不再逐点相同：验同向、在本笔内、起收端相近。
+ const same=(a,b,stroke,label)=>assertMedianLikeProduct(a,b,stroke,label,{exact:true});
+ same(wrong.glyph.medians[4],fixture.variants['1-4'].medians[5],wrong.glyph.strokes[4],'1-4 第 5 笔撇');
+ same(right.glyph.medians[4],fixture.variants['2-4'].medians[5],right.glyph.strokes[4],'2-4 第 5 笔撇');
+ same(wrong.glyph.medians[5],fixture.variants['1-4'].medians[6],wrong.glyph.strokes[5],'1-4 第 6 笔竖');
+ same(right.glyph.medians[5],fixture.variants['2-4'].medians[6],right.glyph.strokes[5],'2-4 第 6 笔竖');
  const m=right.glyph.medians[4];
  // 撇：从右上起笔向左下收笔，中途不向右回折。
  for(let k=1;k<m.length;k++)assert.ok(m[k][0]<=m[k-1][0]+2,'撇中线 x 单调向左');
  assert.ok(m[0][1]>m.at(-1)[1]+300);
  const v=right.glyph.medians[5];
- assert.ok(v[0][1]>wrong.glyph.medians[5][0][1]+15,'正确切口的竖从更高的肩部顶端起笔');
+ // 中线按轮廓量后竖从笔身中心线的出墨迹处起笔：肩块楔形在笔身中线（x=494）上方只多出 15 单位（旧的从起笔头头顶起，差 20），门槛放到 10。
+ assert.ok(v[0][1]>wrong.glyph.medians[5][0][1]+9,'正确切口的竖从更高的肩部顶端起笔');
 });
 
 await test('琟：隹肩计划给出的切口是 2–4（low–top）加 row–upper，不含 1–4',()=>{

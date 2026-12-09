@@ -26,6 +26,8 @@ export function shapeClass(m){
 // 另算末端钩（最后 6 点相对之前一段的偏转）和相对首尾弦的最大偏离（直笔是否被并成 L／T 形）。
 export function turns(median){
  const pts=resample(median,48),w=4;
+ // 零长度的中线重采样后只剩一个点（各点重合），按无转折处理
+ if(pts.length<17)return {angle:0,before:0,after:0,hook:false,deviation:0};
  const chordAngle=(a,b)=>{const la=Math.hypot(...a),lb=Math.hypot(...b);return la<8||lb<8?0:deg(Math.acos(Math.max(-1,Math.min(1,(a[0]*b[0]+a[1]*b[1])/(la*lb)))));};
  let best={angle:0,before:0,after:0};
  for(let i=w;i<pts.length-w;i++){

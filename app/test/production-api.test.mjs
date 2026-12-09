@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict';
+import {outlineMedianForStroke} from '../lib/bridges/outline-median.mjs';
+import {directionMismatches} from '../server/candidate-directions.mjs';
+import {assertMedianLikeProduct} from './helpers/medians.mjs';
+// 与已验收产物比：轮廓与笔序逐点相同；中线按轮廓量开启后换了来源（冻结产物里是老算法的），逐笔验同向与在本笔内
+const assertGlyphLikeProduct=(candidate,char)=>{const final=JSON.parse(fs.readFileSync(`data/reviewed/${char}.json`));assert.deepEqual(candidate.glyph.strokes,final.strokes);candidate.glyph.medians.forEach((m,i)=>assertMedianLikeProduct(m,final.medians[i],candidate.glyph.strokes[i],`${char} 第 ${i+1} 笔中线`,{exact:true,char}));};
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -77,7 +82,9 @@ try{
  assert.equal((await call('/api/review',{...body,decision:'reviewed_pass',confirmed:true})).status,400,'Do not approve before geometry checks');
  assert.equal((await call('/api/check',{...body,revision:'stale',metrics:{}})).status,400);
  assert.equal((await call('/api/check',{...body,metrics:{ink_px:-1,strokes:[]}})).status,400);
- const measured=JSON.parse(fs.readFileSync('data/auto/4e00.json')).geometry;
+ // 存档候选的逐笔 median_points 是老中线的点数；/api/check 按候选核对点数，中线按轮廓量后点数不同，按新生成的候选更新
+ const stored=JSON.parse(fs.readFileSync('data/auto/4e00.json')).geometry;
+ const measured={...stored,strokes:stored.strokes.map((s,i)=>({...s,median_points:generated.value.glyph.medians[i].length}))};
  const insufficient=(await call('/api/check',{...body,metrics:{...measured,median_uncovered_px:undefined}})).value;
  assert.equal(insufficient.status,'needs_review');
  assert.equal(insufficient.automatic_review.verdict,'insufficient');
@@ -98,7 +105,8 @@ try{
  const san=(await call('/api/generate',{char:'三'})).value;
  assert.equal(san.glyph.strokes.length,3);
  assert.equal((await call('/api/review',{char:'三',revision:san.revision,decision:'needs_review',confirmed:true,reason:'人工审查需修复'})).status,200);
- const sanMetrics={...JSON.parse(fs.readFileSync('data/auto/4e09.json')).geometry,median_uncovered_px:500};
+ const sanStored=JSON.parse(fs.readFileSync('data/auto/4e09.json')).geometry;
+ const sanMetrics={...sanStored,strokes:sanStored.strokes.map((s,i)=>({...s,median_points:san.glyph.medians[i].length})),median_uncovered_px:500};
  assert.equal((await call('/api/check',{char:'三',revision:san.revision,metrics:sanMetrics})).value.status,'machine_pass');
  const sanAfter=(await call('/api/character?char=三')).value;
  assert.equal(sanAfter.candidate.status,'machine_pass');
@@ -201,6 +209,8 @@ try{
  fs.writeFileSync(path.join(dir,'bridges/wenjin-4eba.json'),JSON.stringify({...initialRen,preserve_bridges:[],cut_style:'rounded',median_overrides:{0:initialRen.glyph.medians[0]}}));
  const ren=(await call('/api/generate',{char:'人',force:true})).value;
  const renMetrics={median_uncovered_px:2251,ink_px:111393,missing_px:68,overflow_px:0,empty_strokes:[],fragmented_strokes:[],strokes:[{stroke:1,area_px:60522,components_4:1,median_points_outside:0,median_points:13},{stroke:2,area_px:50931,components_4:1,median_points_outside:0,median_points:15}]};
+ // 逐笔 median_points 按候选的中线点数（中线按轮廓量后与写死的 13 不同）
+ renMetrics.strokes.forEach((s,i)=>{s.median_points=ren.glyph.medians[i].length;});
  assert.equal((await call('/api/check',{char:'人',revision:ren.revision,metrics:renMetrics})).status,200);
  assert.equal((await call('/api/repair',{char:'人',revision:'old',metrics:renMetrics})).status,400);
  assert.equal((await call('/api/repair',{char:'人',revision:ren.revision,metrics:renMetrics})).status,400,'No improvement must preserve the existing candidate');
@@ -227,9 +237,14 @@ try{
  assert.deepEqual(repairedJudged.order,filled.order);
  assert.deepEqual(repairedJudged.reversed,filled.reversed);
  assert.deepEqual(repairedJudged.glyph.medians,filled.glyph.medians);
- assert.deepEqual(filled.glyph.medians,ren.glyph.medians,'边缘修正不改中线');
+ // 开关关闭时边缘修正不改中线；中线按轮廓量时轮廓变了中线就重算（与轮廓对应）。区域方向标记不随中线变：它是修桥区的约定——相对重新提取的追踪中线
+ if(process.env.OUTLINE_MEDIANS==='off')assert.deepEqual(filled.glyph.medians,ren.glyph.medians,'边缘修正不改中线');
+ else filled.glyph.medians.forEach((m,i)=>assert.deepEqual(m,outlineMedianForStroke(filled.glyph.strokes[i],catalogData.characters['人'].sequence[i][0],m).line,`边缘修正后第 ${i+1} 笔中线按轮廓重算`));
  assert.deepEqual(filled.order,ren.order);
+ // （按已是书写方向的新中线重算会得到全 false，描反了的追踪中线在修桥区就倒着画——2026-12-09 刷新脚本的回归）：第 1 笔是草稿整笔覆盖、第 2 笔按轮廓量重算，标记都与修补前相同；
+ // 修桥区（/api/state 重新提取后套标记）展示的方向须与产物中线一致
  assert.deepEqual(filled.reversed,ren.reversed);
+ {const editorResponse=await fetch(repairBase+'/api/state?id=production-'+'人'.codePointAt(0).toString(16)),editor=await editorResponse.json();if(!Array.isArray(editor.reversed))throw new Error('/api/state '+editorResponse.status+' '+JSON.stringify(editor).slice(0,300));assert.deepEqual(editor.reversed,filled.reversed,'修桥区沿用候选的方向标记');assert.deepEqual(directionMismatches(filled,editor),[]);}
  const regenerated=(await call('/api/generate',{char:'人'})).value;
  assert.equal(regenerated.revision,filled.revision,'Regeneration retains the repaired boundaries and candidate version');
  assert.deepEqual(regenerated.automatic_review,filled.automatic_review,'Regeneration with previous geometry reproduces the same judgment');
@@ -286,7 +301,7 @@ try{
  assert.equal(withTemplate.status, 200);
  assert.equal(withTemplate.value.component_template.char, '亿');
  assert.deepEqual(withTemplate.value.bridges, JSON.parse(fs.readFileSync('data/auto/4ec1.json')).bridges);
- assert.deepEqual(withTemplate.value.glyph, JSON.parse(fs.readFileSync('data/reviewed/仁.json')));
+ assertGlyphLikeProduct(withTemplate.value, "仁");
  const shi = await call('/api/generate', {char: '仕'});
  assert.equal(shi.status, 200);
  assert.equal(shi.value.component_template.char, '亿');
@@ -297,7 +312,7 @@ try{
  // Locate the right-side 十 grid from its native cuts, without a saved 什 draft.
  const correctedShi = await call('/api/generate', {char: '什'});
  assert.equal(correctedShi.status, 200);
- assert.deepEqual(correctedShi.value.glyph, JSON.parse(fs.readFileSync('data/reviewed/什.json')));
+ assertGlyphLikeProduct(correctedShi.value, "什");
  const shiDraft = JSON.parse(fs.readFileSync('data/bridges/wenjin-4ec0.json'));
  const bridgeSet = bridges => bridges.map(bridge => bridge.map(p => p.join(',')).sort().join('|')).sort();
  assert.deepEqual(bridgeSet(correctedShi.value.bridges), bridgeSet(shiDraft.bridges));
@@ -316,7 +331,7 @@ try{
  assert.deepEqual(syncedJi.value.glyph.strokes.slice(0, 2), beforeJi.value.glyph.strokes.slice(0, 2));
  const isolatedTen = await call('/api/generate', {char: '十', componentSource: '什', componentSlot: 1, targetSlot: null});
  assert.equal(isolatedTen.value.component_template?.slot, null);
- assert.deepEqual(isolatedTen.value.glyph, JSON.parse(fs.readFileSync('data/reviewed/十.json')));
+ assertGlyphLikeProduct(isolatedTen.value, "十");
  for (const file of ['auto/5341.json', 'reviewed/十.json', 'reviews/5341.json']) fs.copyFileSync('data/' + file, path.join(dir, file));
  const embeddedTen = await call('/api/generate', {char: '计', componentSource: '十', componentSlot: null, targetSlot: 1});
  assert.equal(embeddedTen.value.component_template?.char, '十');

@@ -1,13 +1,13 @@
 {
   "char": "迷",
-  "revision": "62df20901a65f299a152a9a672495d74ba886b4cdc46baf21afb02209a507bee",
-  "glyph_sha256": "77990553d6889fb1765b255f48fa2556f9d09d0ca705818ac8b7e282eff8525d",
-  "product_sha256": "ae2da5199b28e5a1237b8d8c22d4142193f1f9a8bea7f3a8e1ec5175587376a2",
+  "revision": "9a17f7360869bd744b8f4306a467b7c52a41776ac4d77f2fa569ad16b70b79c0",
+  "glyph_sha256": "f797d2a3596cb584c81083b0b9622ca9b3a17c9040f50022720f650b25fc8650",
+  "product_sha256": "b135e24294d86411cf106274acde35e2aa853ba4d5a1586cfd50fa453837c363",
   "decision": "automatic_pass",
   "confirmed": true,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-06T07:03:38.053Z",
+  "updated_at": "2026-12-09T13:29:58.770Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -63,5 +63,25 @@
     "glyph_sha256": "77990553d6889fb1765b255f48fa2556f9d09d0ca705818ac8b7e282eff8525d",
     "product_sha256": "ae2da5199b28e5a1237b8d8c22d4142193f1f9a8bea7f3a8e1ec5175587376a2",
     "note": "人撤回 n：辶平捺起笔衬线在左下角，∧形是正确的起笔；各笔沿用原判"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "at": "2026-12-09T13:29:58.770Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "uncovered": [
+      4146,
+      4252
+    ],
+    "limit": 12500
   }
 }
