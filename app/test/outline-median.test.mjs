@@ -1,5 +1,6 @@
 // 逐笔中线按轮廓量（outline-median.mjs）的回归：
-//  ① 20 笔人工标准（app/test/fixtures/hand-medians.json；含 紧 第 6 笔撇折——拐点在脚中段）：新中线相对手画中线的偏差 ≤16（等弧长 16 采样点 ↔ 手画点集，双向最大距离），所有点在本笔内
+//  ① 21 笔人工标准（app/test/fixtures/hand-medians.json；含 紧 第 6 笔撇折——拐点在脚中段）：新中线相对手画中线的偏差 ≤16（等弧长 16 采样点 ↔ 手画点集，双向最大距离），
+//     所有点在本笔内——按生产路径查：门禁（outlineMedianForStroke，含按像素覆盖收端点）须通过，查的是门禁后的线
 //  ② 细化不吃细尾巴：2 单位宽的斜线（两个方向）、竖带、尖楔形、实心块的骨架都完整
 //  ③ 横、竖：贴正、端点在两端边界上、位置在上下（左右）边的正中，不向衬线鼓出
 import test from 'node:test';
@@ -7,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {outlineMedian, pathToRings, resampleN, boundsOf, rasterize, thin, strokeOutlineInfo} from '../lib/bridges/outline-median.mjs';
+import {outlineMedian, outlineMedianForStroke, pathToRings, resampleN, boundsOf, rasterize, thin, strokeOutlineInfo} from '../lib/bridges/outline-median.mjs';
 import {strokeCoverage, MEDIAN_PIXEL_COVERAGE} from '../lib/bridges/median-coverage.mjs';
 
 const data = fileURLToPath(new URL('../../data/', import.meta.url));
@@ -33,17 +34,20 @@ const toLine = (p, line) => Math.min(...line.slice(1).map((b, i) => { const a = 
 // 偏差口径（与画线页核对同口径）：中线等弧长 16 个采样点到手画折线的最大距离，手画各点到中线的最大距离，取大者。
 export const deviation = (line, hand) => Math.max(...resampleN(line, 16).map(p => toLine(p, hand)), ...hand.map(p => toLine(p, line)));
 
-test('20 笔人工标准：新中线相对手画中线偏差 ≤16、起收端一致，所有点在本笔墨迹内', () => {
+test('21 笔人工标准：新中线相对手画中线偏差 ≤16、起收端一致，所有点在本笔墨迹内', () => {
   const rows = [];
   for (const {char, k, feature, points: hand} of fixtures) {
     const d = strokePath(char, k), res = outlineMedian(d, feature);
     assert.ok(res.points, `${char} 第 ${k} 笔 ${feature} 算不出中线：${res.notes.join('；')}`);
     assert.ok(res.points.length >= 2);
+    const gated = outlineMedianForStroke(d, feature, res.points);
+    assert.ok(gated.line, `${char} 第 ${k} 笔 ${feature} 没过门禁：${gated.reason}`);
+    const points = gated.line;
     const rings = pathToRings(d), coverage = strokeCoverage(d);
-    const outside = res.points.filter(p => !inside(rings, p) || coverage(p[0], p[1]) < MEDIAN_PIXEL_COVERAGE);
+    const outside = points.filter(p => !inside(rings, p) || coverage(p[0], p[1]) < MEDIAN_PIXEL_COVERAGE);
     assert.equal(outside.length, 0, `${char} 第 ${k} 笔有点不在本笔内：${JSON.stringify(outside)}`);
-    const dev = deviation(res.points, hand), ends = Math.max(Math.hypot(res.points[0][0] - hand[0][0], res.points[0][1] - hand[0][1]), Math.hypot(res.points.at(-1)[0] - hand.at(-1)[0], res.points.at(-1)[1] - hand.at(-1)[1]));
-    assert.ok(ends <= 16, `${char} 第 ${k} 笔 ${feature} 起收端与手画不一致（偏 ${ends.toFixed(1)}）：起 ${JSON.stringify(res.points[0])} 收 ${JSON.stringify(res.points.at(-1))}`);
+    const dev = deviation(points, hand), ends = Math.max(Math.hypot(points[0][0] - hand[0][0], points[0][1] - hand[0][1]), Math.hypot(points.at(-1)[0] - hand.at(-1)[0], points.at(-1)[1] - hand.at(-1)[1]));
+    assert.ok(ends <= 16, `${char} 第 ${k} 笔 ${feature} 起收端与手画不一致（偏 ${ends.toFixed(1)}）：起 ${JSON.stringify(points[0])} 收 ${JSON.stringify(points.at(-1))}`);
     rows.push(`${char}${k}${feature} ${dev.toFixed(1)}`);
     assert.ok(dev <= 16, `${char} 第 ${k} 笔 ${feature} 相对手画中线偏 ${dev.toFixed(1)}（>16）`);
   }
@@ -53,11 +57,30 @@ test('20 笔人工标准：新中线相对手画中线偏差 ≤16、起收端�
 test('人工标准覆盖的笔名', () => {
   const names = [...new Set(fixtures.map(s => s.feature))].sort();
   assert.deepEqual(names, ['横', '横折', '横折钩', '横折折折钩', '撇', '撇折', '点', '竖', '竖弯钩', '竖钩', '提'].sort());
-  assert.equal(fixtures.length, 20);
+  assert.equal(fixtures.length, 21);
 });
 
 // 合成形状：多边形路径
 const polygonPath = pts => 'M ' + pts.map(p => p.join(' ')).join(' L ') + ' Z';
+
+test('退化环不算墨迹：轮廓里外接框不到 3×3 的环丢掉（切口在并笔处留下的 1×1 小环、点环），全是退化环时留最大的那个', () => {
+  const band = polygonPath([[100, 100], [164, 100], [164, 800], [100, 800]]);
+  const onEdge = 'M163,554 L164,554 L164,553 L163,553 Z', dot = 'M10,10 L10.4,10 L10,10.4 Z';
+  assert.equal(pathToRings(band).length, 1);
+  assert.equal(pathToRings(band + onEdge).length, 1, '贴在边上的 1×1 小环要丢掉');
+  assert.equal(pathToRings(onEdge + band).length, 1);
+  assert.equal(pathToRings(band + onEdge).straight.length, 4, '平直边只登记留下的环');
+  assert.equal(pathToRings(dot + onEdge).length, 1, '全是退化环时留最大的那个');
+  // 小环在栅格上凿出的缺口会让细化长出长刺、主路径绕进去：竖的中线在并笔处鼓出（纽 第 5 笔鼓 8）。合成竖带与 纽 第 5 笔都应是一条直线。
+  for (const [d, where] of [[band + onEdge, '合成竖带'], [strokePath('纽', 5), '纽 第 5 笔']]) {
+    const res = outlineMedian(d, '竖');
+    assert.ok(res.points, where);
+    assert.ok(!res.notes.some(n => n.startsWith('拐角 ') && !n.includes('拐角 ；')), `${where}：不该有拐角——${res.notes.find(n => n.startsWith('拐角'))}`);
+    const [a, b] = [res.points[0], res.points.at(-1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const off = res.points.map(p => Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / L);
+    assert.ok(Math.max(...off) <= 2, `${where}：中线离首尾连线最多偏 ${Math.max(...off).toFixed(1)}`);
+  }
+});
 const skeletonPoints = (d) => {
   const rings = pathToRings(d), grid = rasterize(rings, boundsOf(rings, 4), 2), sk = thin(grid.data, grid.w, grid.h), out = [];
   for (let r = 0; r < grid.h; r++) for (let c = 0; c < grid.w; c++) if (sk[r * grid.w + c]) out.push([grid.x0 + (c + 0.5) / grid.scale, grid.y0 + (r + 0.5) / grid.scale]);

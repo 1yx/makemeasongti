@@ -47,6 +47,8 @@
 - [x] 6.6 每次规则改动后重刷两组已验收产物、重新生成未验收字，重建索引／组装／终验／站点清单。验证：assemble 3995、validate 0 问题；月／贝／辶 数据已提交（`359af2fd`、`ed8d92dd`、`ea4c2e2e`），纟组数据与用户未提交的审查记录交织，留待用户一起提交。
 - [x] 6.7 画板「保存」（用户：保存后存到 `./data`，不用再复制）：`POST /api/median-save` 写 `data/hand-medians/<字>.json`（按笔号、覆盖、删除、校验），预览回报已保存的笔并预载，「复制 JSON」「下载 JSON」删掉；审查页点页签「中线画板」带当前字的第 1 笔。验证：`node --test app/test/median-lab.test.mjs` 4 例（保存／覆盖／删除／拒绝，多笔文件的 JSON 合法）；无头浏览器从 `#/review?char=练` 点页签落到 `#/median-lab?char=练&stroke=1`，保存→重开预载→⌘S 覆盖→删除保存全通；`dist` 重建。
 
+- [x] 6.8 纽 第 5 笔（用户在画板保存的竖：两端相连的直线）查出三个问题（design D12）：切口退化环算进墨迹（`pathToRings` 丢弃 <3×3 的环）、末端弯判量按贴正后的方向（改按真实走向）、直线位置取最小二乘质心（改过两端中点连线的中点）、端点取整后偶奇规则下可能出墨迹（沿中线收点）；纽 5 入夹具（21 笔），夹具测试改查门禁后的线。验证：`outline-median.test.mjs` 7 例；两组 2669 笔门禁 0 不过，103 笔与旧中线差 >3 的逐类看过都是修好；两组重刷 74／198，assemble 3996、validate 0，`pnpm test` 开关两种状态 274/274。
+
 ## Workflow follow-up
 
 - 全部任务完成并复核后归档本 change（`openspec archive`），同步主规格 `glyph-median-recovery`。

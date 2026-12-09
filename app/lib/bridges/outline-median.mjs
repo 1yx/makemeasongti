@@ -1,18 +1,22 @@
 // 逐笔中线只由笔画的轮廓与笔名决定（OpenSpec outline-stroke-medians）。零依赖，输入是该笔的轮廓路径与笔名，不读旧中线。
-// 规则（用户逐笔手画的 19 笔标准，见 app/test/fixtures/hand-medians.json）：
-//  1. 栅格化（scale=2）→ 欧氏距离变换 → 四方向并行细化得骨架 → 收缩成「端点／交叉簇／像素链」图 → 剪短支、去平行链、打断小环
+// 规则（用户逐笔手画的 21 笔标准，见 app/test/fixtures/hand-medians.json）：
+//  1. 轮廓里外接框不到 3×3 的退化环（切口留下的点环、1×1 小环）不算墨迹 → 栅格化（scale=2）→ 欧氏距离变换 → 四方向并行细化得骨架
+//     → 收缩成「端点／交叉簇／像素链」图 → 剪短支、去平行链、打断小环、骨架端点延伸、断口桥接
 //     → 度为 1 的节点为路径端，两端间最长路径 = 主路径 → 按笔名定向（纯横、横钩、提、捺、卧钩起笔在左端；带折的横类在高的一端；竖类在上端；
 //       其余取高的一端，差不多高时撇／点类在右上）
 //  2. 切腿：前后各 40px 的弦夹角 ≥ 45° 处是拐角；短于 100px 的腿并入邻腿，衬线一类的毛刺丢掉
 //  3. 每条腿只用它自己的两条边量中线：沿腿每 ~6px 一个测站，垂直于该处走向向两侧打射线，外缘侧按规则
 //     （横→下、竖／撇→左、点→右、提→下），中心点 = 外缘命中点 + 截面宽的一半；测站从腿中段向两端走，
-//     宽度突变（> 25% + 4px）或射线擦边就停——并笔区里本腿的边消失了。直线腿（横、竖、提，及折笔里直的段）贴正到横／竖轴、
-//     位置 = 外缘 + 截面宽中位数的一半、两端延长到中心线出墨迹处（末端两侧边同向弯出去的按曲线腿量）；钩腿按钩自己的上下边取中、只到最低点为止
-//  4. 相邻腿：两条直线腿相接取两中线交点；接弯腿处用并笔区里的骨架点连接；撇折的撇止于腋点 A、接头平行于脚左侧衬线边到脚心 B
-//     （B = 脚的内切圆心，A = 撇中线延长线与过 B 平行于衬线边的直线的交点），折段从 B 起
+//     宽度突变（> 25% + 4px）或射线擦边就停——并笔区里本腿的边消失了；被并笔块隔开的续段接着量。直线腿（横、竖、提，及折笔里直的段）
+//     的方向取各测站中点（外缘命中点向内半个截面宽）的走向，离横／竖轴不到 1.5° 才贴正、位置过两端中点连线的中点，两端延长到中心线出墨迹处
+//     （末端两侧边同向弯出去的按曲线腿量）；钩腿按钩自己的上下边取中、只到最低点为止
+//  4. 相邻腿：两条直线腿相接沿折角衬线边切角（切角线平行于拐角外侧的平直边、离交点 0.2 × 中位笔宽；编 5、编 9、乃 1）；接弯腿处用并笔区里的
+//     骨架点连接；撇折的接头在脚的中段（紧 6）：E = 撇收笔端边的中点、N = 凹口、M = E、N 的中点，撇止于 M 在撇中线延长线上的垂足 A，
+//     接头 A→S，折段从 M 在折中线上的垂足 S 起
 //  5. 非直线腿的末端：沿运笔方向打射线，取射线穿过的、顶点离命中点 ≤15px 的平直边链为端帽，端点 = 端帽中点内移 2px；
 //     骨架止在圆头中心的尾巴（点、捺尖）沿末端走向往墨迹里行进，每步取垂直截面中点并跟随中点转向，截面开始变宽处为止
-//  6. 轻度平滑（两端不动）；出区的点收进墨迹；输出按 Douglas–Peucker 去近共线点（保留拐点，过长的一段按 ≤90px 插点），坐标取整
+//  6. 轻度平滑（两端不动）；出区的点收进墨迹；输出按 Douglas–Peucker 去近共线点（保留拐点，过长的一段按 ≤90px 插点），坐标取整，
+//     取整后按偶奇规则仍须在本笔轮廓内，不在就沿中线往邻点收（最多 4）
 // 坐标一律用字形坐标（x 向右、y 向上，1024 栅格，基线 900）。
 import {strokeCoverage, pullMedianByCoverage, MEDIAN_PIXEL_COVERAGE} from './median-coverage.mjs';
 
@@ -20,6 +24,7 @@ import {strokeCoverage, pullMedianByCoverage, MEDIAN_PIXEL_COVERAGE} from './med
 export const OUTLINE_MEDIAN_VERSION = 'outline-legs-v1';
 const RASTER_SCALE = 2;          // 栅格化倍率：1 单位 = 2 像素
 const SPUR_MAX = 25;             // 短于此（字形单位）的骨架支是衬线毛刺，剪掉
+const TINY_RING = 3;             // 外接框两边都不到这个长度的环是切口留下的退化环（点环、1×1 小环），不算墨迹
 
 const TURN_WINDOW = 40;          // 拐角检测的前后弦长
 const TURN_MIN = 45;             // 拐角的最小转角（度）
@@ -58,10 +63,14 @@ const N8 = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]
 export function pathToRings(d) {
   const tokens = d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) ?? [];
   let i = 0, cmd = null, cur = [0, 0], start = [0, 0], ring = null, prevCtrl = null;
-  const rings = [], straight = [], pending = [];
+  const rings = [], straight = [], pending = [], tiny = [];
   const num = () => parseFloat(tokens[i++]);
   const flush = () => {
     if (ring && ring.length > 2) {
+      // 外接框不到 TINY_RING 的环是切口留下的退化环（点环、1×1 的小环——已验收字里一万多个，真实墨迹里没有孔）：不算墨迹，
+      // 留着会在栅格上苗出一个缺口，细化从缺口长出长刺（纽 第 5 笔竖的中线在并笔处鼓出 8）。全是退化环时留最大的那个，免得笔画成空。
+      const w = Math.max(...ring.map(p => p[0])) - Math.min(...ring.map(p => p[0])), h = Math.max(...ring.map(p => p[1])) - Math.min(...ring.map(p => p[1]));
+      if (w < TINY_RING && h < TINY_RING) { tiny.push(ring); ring = null; pending.length = 0; return; }
       const id = rings.length;
       for (const [a, b] of pending) if (a < ring.length && b < ring.length) straight.push([id, a, b]);
       rings.push(ring);
@@ -96,6 +105,7 @@ export function pathToRings(d) {
     else break;
   }
   flush();
+  if (!rings.length && tiny.length) rings.push(tiny.reduce((a, r) => Math.max(...r.map(p => p[0])) - Math.min(...r.map(p => p[0])) + Math.max(...r.map(p => p[1])) - Math.min(...r.map(p => p[1])) > Math.max(...a.map(p => p[0])) - Math.min(...a.map(p => p[0])) + Math.max(...a.map(p => p[1])) - Math.min(...a.map(p => p[1])) ? r : a));
   rings.straight = straight;
   return rings;
 }
@@ -573,7 +583,17 @@ export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE,
   while (centered.length > 2 && doublesBack(centered[0], centered[1], centered[2])) { notes.push(`起端折返点 ${centered[1].map(Math.round)} 去掉`); centered = [centered[0], ...centered.slice(2)]; }
   while (centered.length > 2 && doublesBack(centered.at(-1), centered.at(-2), centered.at(-3))) { notes.push(`收端折返点 ${centered.at(-2).map(Math.round)} 去掉`); centered = [...centered.slice(0, -2), centered.at(-1)]; }
   // 坐标取整（与产物里现有的中线一致）；取整后落到墨迹外的点保留原值
-  const out = simplify(centered, eps).map(p => { const r = [Math.round(p[0]), Math.round(p[1])]; return inside(r) ? r : p; });
+  // 取整后须仍在墨迹内：栅格的 inside 按像素中心判，出墨迹处的端点、悬针尖取整后可能落在轮廓外不到 1 单位（编 第 8 笔）——
+  // 按与栅格化同一套偶奇规则再判一次，不在就沿中线往邻点收一点（最多 4 单位）。
+  const exact = p => { let c = false; for (const ring of rings) for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; if ((a[1] <= p[1] && p[1] < b[1]) || (b[1] <= p[1] && p[1] < a[1])) { if (a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]) > p[0]) c = !c; } } return c; };
+  const inInk = p => inside(p) && exact(p);
+  const pullIn = (p, q) => { const len = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; for (let s = 0.5; s <= 4; s += 0.25) { const v = add(p, sub(q, p), s / len); if (inInk(v)) return v; } return p; };
+  const out = simplify(centered, eps).map((p, i, arr) => {
+    const r = [Math.round(p[0]), Math.round(p[1])];
+    if (inInk(r)) return r;
+    const v = pullIn(inInk(p) ? r : p, arr[i === 0 ? 1 : i - 1]);
+    return inInk(v) ? v : p;
+  });
   return {points: out.length >= 2 ? out : null, notes, caps, legs: ctx.legs ?? [], skeleton, grid, dist};
 }
 
@@ -620,10 +640,16 @@ export function pruneGraph(graph, scale, notes) {
 // 直线腿的方向按测站中点定（中点 = 外缘命中点向内半个截面宽）：对有效测站的中点做主成分分析，离横／竖轴不到 1.5° 才贴正——
 // 横折钩的竖段常斜 2°（手画「与外沿平行」，编 9、练 4），不能像原先 8° 以内都贴正；楔形的提、撇两边不平行，中点线的走向才是中线。
 // 中点的残差 ≤ 3 才用；中线过中点的质心。
+const snapTight = (d, ref) => {
+  if (Math.abs(d[1]) <= Math.sin(rad(AXIS_SNAP_TIGHT))) d = [Math.sign(d[0]) || 1, 0];
+  else if (Math.abs(d[0]) <= Math.sin(rad(AXIS_SNAP_TIGHT))) d = [0, Math.sign(d[1]) || 1];
+  return dot(d, ref) < 0 ? [-d[0], -d[1]] : d;
+};
 function refineLineByMidpoints(leg, valid, notes) {
   const L = leg.line;
   const midOf = s => add(s.fo.p, [-s.n[0], -s.n[1]], s.w / 2);
-  const M = valid.map(midOf), mid = M.slice(Math.floor(M.length * 0.1), Math.ceil(M.length * 0.9));
+  const M = valid.map(midOf);
+  const mid = M.slice(Math.floor(M.length * 0.1), Math.ceil(M.length * 0.9));
   const mu = mid.reduce((acc, p) => add(acc, p, 1 / mid.length), [0, 0]);
   let xx = 0, xy = 0, yy = 0;
   for (const p of mid) { const d = sub(p, mu); xx += d[0] * d[0]; xy += d[0] * d[1]; yy += d[1] * d[1]; }
@@ -631,12 +657,18 @@ function refineLineByMidpoints(leg, valid, notes) {
   let d = [Math.cos(phi), Math.sin(phi)];
   const n = [-d[1], d[0]];
   const res = M.map(p => Math.abs(dot(sub(p, mu), n))).sort((x, y) => x - y);
-  if (res[Math.floor(res.length * 0.9)] > STRAIGHT_RESIDUAL) return;
-  if (Math.abs(d[1]) <= Math.sin(rad(AXIS_SNAP_TIGHT))) d = [Math.sign(d[0]) || 1, 0];
-  else if (Math.abs(d[0]) <= Math.sin(rad(AXIS_SNAP_TIGHT))) d = [0, Math.sign(d[1]) || 1];
-  if (dot(d, L.d) < 0) d = [-d[0], -d[1]];
-  leg.line = {...L, mu, d, n: [-d[1], d[0]]};
-  notes.push(`腿方向按测站中点 ${deg(Math.atan2(d[1], d[0])).toFixed(1)}°`);
+  if (res[Math.floor(res.length * 0.9)] > STRAIGHT_RESIDUAL) {
+    // 中点不共线（续段与主体差一个角度、并笔块边的干扰）：位置沿用按外缘定的，方向也不能留贴正的，回到骨架走向（只做 1.5° 的贴正）
+    if (L.d0) leg.line.d = snapTight(L.d0, L.d);
+    return;
+  }
+  d = snapTight(d, L.d);
+  // 位置不取最小二乘线的质心，而是过「两端中点连线」的中点（直笔两点一线：纽 第 5 笔竖带微弓，用户画的是两端相连的弦；
+  // 弓形带的最小二乘线与弦平行、偏向弓顶 2a/3，两端会差出 5）：两端各 12% 的测站中点取均值当端点。
+  const q = Math.max(2, Math.floor(M.length * 0.12)), mean = pts => pts.reduce((acc, p) => add(acc, p, 1 / pts.length), [0, 0]);
+  const A = mean(M.slice(0, q)), B = mean(M.slice(-q)), chordMid = add(A, sub(B, A), 0.5), shift = dot(sub(chordMid, mu), [-d[1], d[0]]);
+  leg.line = {...L, mu: add(mu, [-d[1], d[0]], shift), d, n: [-d[1], d[0]]};
+  notes.push(`腿方向按测站中点 ${deg(Math.atan2(d[1], d[0])).toFixed(1)}°，位置过两端中点连线${Math.abs(shift) >= 1 ? `（较质心侧移 ${shift.toFixed(1)}）` : ''}`);
 }
 
 // 切腿、逐腿量中线、腿间连接。返回 {start, end}（两端是否直线腿的延长线出墨迹处，端帽阶段用）与量好的中线。
@@ -712,15 +744,8 @@ function measureLegs(ctx, mainPath) {
   // 外缘侧：横类→下，竖类→左，斜向下（撇、捺）的按较接近的轴——撇→左，捺→下；提→下
   const outerSide = d => Math.abs(d[1]) <= Math.abs(d[0]) * 0.6 ? [0, -1] : Math.abs(d[0]) <= Math.abs(d[1]) * 0.6 ? [-1, 0] : d[1] > 0 ? [0, -1] : d[0] > 0 ? [1, 0] : [-1, 0];
   const stride = Math.max(2, Math.round(STATION_STEP / step));
-  // 每条腿沿路径的弦方向；腿的起端／末端是否在拐角上、拐向哪边（cross(u, v) 的符号：>0 左转、<0 右转）
+  // 每条腿沿路径的弦方向（直线腿的走向要与它同向）
   legs.forEach((leg, li) => { leg.chord = unit(sub(leg.points.at(-1), leg.points[0])); });
-  const turnAway = (li, atEnd) => {
-    const other = atEnd ? legs[li + 1] : legs[li - 1];
-    if (!other || legs[li].len < 40 || other.len < 40) return null;
-    const u = legs[li].chord, v = other.chord, c = cross(u, v);
-    if (Math.abs(c) < Math.sin(rad(20))) return null;
-    return c > 0 ? [u[1], -u[0]] : [-u[1], u[0]];   // 左转→右侧为外；右转→左侧为外（左法线 (−dy, dx)，右法线 (dy, −dx)）
-  };
   legs.forEach((leg, li) => {
     const f = leg.len >= 120 ? fitLine(leg.points) : null;
     const inner = turn.slice(leg.from + h, Math.max(leg.from + h + 1, leg.to - h));
@@ -728,6 +753,7 @@ function measureLegs(ctx, mainPath) {
     leg.turnMax = sorted.length ? deg(sorted[Math.floor(sorted.length * 0.8)]) : 0;
     leg.line = li === hookLeg ? null : f && f.residual <= (forced.has(li) ? STRAIGHT_FORCED : STRAIGHT_RESIDUAL) && leg.turnMax <= STRAIGHT_TURN_MAX ? f : null;
     if (leg.line) {
+      leg.line.d0 = [...leg.line.d];   // 贴正前的走向：末端弯不弯、最终方向都按它量，不能按贴正后的
       if (Math.abs(leg.line.d[1]) <= Math.sin(rad(AXIS_SNAP))) leg.line.d = [Math.sign(leg.line.d[0]) || 1, 0];
       else if (Math.abs(leg.line.d[0]) <= Math.sin(rad(AXIS_SNAP))) leg.line.d = [0, Math.sign(leg.line.d[1]) || 1];
     }
@@ -797,7 +823,9 @@ function measureLegs(ctx, mainPath) {
       // 末端弯了就不是直线（系 第 3 笔撇折的折向右缓缓上翘，按水平线出墨迹会丢掉末梢）：两端各 20% 的有效测站上，
       // 外缘、内缘的命中点沿法向相对全腿中位位置同向移动、较小的一侧也超过 LINE_END_DEV，就改按曲线腿量。
       // 只看两侧边同向移动：衬线、起笔斜切面是单侧鼓出或切角（另一侧不动），骨架末梢还会沿边斜翘进角，这些都不算弯。
-      const along = p => dot(sub(p, L.mu), nn), q = Math.max(2, Math.floor(valid.length * 0.2));
+      // 「法向」取贴正前走向的法向：截面是按贴正后的方向打的，斜 4° 的竖带（纽 第 5 笔）沿截面方向量两端会「同向移动」二十多，其实没弯。
+      const n0 = L.d0 ? [-L.d0[1], L.d0[0]] : nn;
+      const along = p => dot(sub(p, L.mu), n0), q = Math.max(2, Math.floor(valid.length * 0.2));
       const oAll = median(valid.map(s => along(s.fo.p))), iAll = median(valid.map(s => along(s.fi.p)));
       const bend = region => { const o = median(region.map(s => along(s.fo.p))) - oAll, i = median(region.map(s => along(s.fi.p))) - iAll; return o * i > 0 ? Math.min(Math.abs(o), Math.abs(i)) : 0; };
       leg.endDev = Math.max(bend(valid.slice(0, q)), bend(valid.slice(-q)));
