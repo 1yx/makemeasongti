@@ -4,9 +4,9 @@
 
 ## 1. 算法模块与人工标准夹具
 
-- [x] 1.1 人工标准夹具：把仓库外 `~/Repositories/tmp/median-turn-exp/out/drawn-*.json` 整理成 `app/test/fixtures/hand-medians.json`（字、笔号、笔名、点集；练 1/2、东 3、乡 2、乃 1、编 3–12、元 4、七 2、化 4、光 6，共 19 笔；实施中补 紧 第 6 笔、纽 第 5 笔、纵 第 7 笔，共 22 笔）。验证：`jq '.strokes[] | .char' app/test/fixtures/hand-medians.json` 列出 22 条，笔名与 `data/catalog.json` 的 sequence 一致。
+- [x] 1.1 人工标准夹具：把仓库外 `~/Repositories/tmp/median-turn-exp/out/drawn-*.json` 整理成 `app/test/fixtures/hand-medians.json`（字、笔号、笔名、点集；练 1/2、东 3、乡 2、乃 1、编 3–12、元 4、七 2、化 4、光 6，共 19 笔；实施中补 紧 第 6 笔、纽 第 5 笔、纵 第 7 笔、纵 第 2 笔，共 23 笔）。验证：`jq '.strokes[] | .char' app/test/fixtures/hand-medians.json` 列出 23 条，笔名与 `data/catalog.json` 的 sequence 一致。
 - [x] 1.2 新模块 `app/lib/bridges/outline-median.mjs`：移植原型的路径解析（含平直段记录）、栅格化、四方向并行细化、骨架图（剪短支／去平行链／打断小环）、最长主路径、按笔名定向、转角切腿、逐站截面、直线腿贴正、钩腿、撇折接头、端帽、圆头尾巴、平滑与收点、输出简化；导出 `outlineMedian(strokePath, feature, {oldMedian})` → `{points, notes}` 与画板要用的 `strokeOutlineInfo(strokePath, feature, median)`（外缘段、视框）；常量集中在文件头，算法注释写清每步的规则依据。验证：`node --test app/lib/bridges/outline-median.test.mjs`。
-- [x] 1.3 单元测试 `app/test/outline-median.test.mjs`：(a) 22 笔夹具（含 紧 6、纽 5、纵 7，实施中补）逐笔从 `data/auto`／`data/reviewed` 取轮廓，新中线相对人工标准的最大偏差 ≤16 单位、所有点在本笔内；(b) 细化回归：2 像素宽斜线（两个方向）、竖带、尖楔形、实心块的骨架完整（斜线像素数不变、竖带到两端）；(c) 直笔横、竖的端点在两端边界上、竖不向右上衬线鼓出。验证：`node --test app/lib/bridges/outline-median.test.mjs` 全绿。
+- [x] 1.3 单元测试 `app/test/outline-median.test.mjs`：(a) 23 笔夹具（含 紧 6、纽 5、纵 7、纵 2，实施中补）逐笔从 `data/auto`／`data/reviewed` 取轮廓，新中线相对人工标准的最大偏差 ≤16 单位、所有点在本笔内；(b) 细化回归：2 像素宽斜线（两个方向）、竖带、尖楔形、实心块的骨架完整（斜线像素数不变、竖带到两端）；(c) 直笔横、竖的端点在两端边界上、竖不向右上衬线鼓出。验证：`node --test app/lib/bridges/outline-median.test.mjs` 全绿。
 
 ## 2. 接入生成器
 
@@ -52,6 +52,8 @@
 - [x] 6.9 修桥区方向反（用户发现 纷、绍「切分桥后的笔顺错误」，design D13）：刷新脚本与 `/api/repair` 按新产物中线重算了 `reversed`，改为按重新提取的追踪中线取并把产物中线反着存回；删 `generate.mjs` 的死代码；加 `app/server/candidate-directions.mjs` 与测试。验证：两组 273 个刷新过的候选重跑后修桥区画反的从 228 字降到 0（进 是用户自己的 16 桥草稿）；纟组备份原值对照 69/69 字一致；`pnpm test` 开关两种状态 276/276。
 
 - [x] 6.10 捺脚不算墨迹（用户保存 纵 第 7 笔捺并确认规则，design D14）：捺／平捺的收笔不进脚（不拐进脚尖、不横着走到脚的右端），中线沿走势（过末三点的圆）延长到出墨迹处；纵 7 入夹具（22 笔）；加「捺脚不算墨迹」用例（纵 7、人 2、从 4、之 3、近 7）。验证：夹具全过（纵 7 偏差 5.7）；抽样 30 个捺带脚的 24 个全部改为顺势出点；两组重刷 75／198，assemble 3996、validate 0；`pnpm test` 开关两种状态 277/277。
+
+- [x] 6.11 起笔定法（用户保存 纵 第 2 笔撇折，design D15）：起笔斜面里的骨架细刺（首腿短、曲线、有效测站不到六成）去掉，从第二条腿起点沿走向找端帽；起笔一侧端点取笔身中线反向延长与端帽的交点（收笔仍取中点）；纵 2 入夹具（23 笔）。验证：夹具全过（纵 2 偏差 2.5，练 1／练 2／乡 2 的起笔与手画 2.9／5.2／7.1）；两组 2681 笔重算门禁 0 不过，831 笔变化（撇折 154、撇 309、平撇 51、提 74、点 82…）抽查 纷 4、胜 5、迭 1、贷 4、背 3、逮 6 都是去掉了起笔处的细刺；重刷 75／198，assemble 3996、validate 0；`pnpm test` 开关两种状态 277/277（三处按旧中线写的预期更新）。
 
 ## Workflow follow-up
 

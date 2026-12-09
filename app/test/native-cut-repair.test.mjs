@@ -11,7 +11,7 @@ import {createContext} from '../server/context.mjs';
 import {createCandidates} from '../server/candidates.mjs';
 import {generate} from '../lib/production-core.mjs';
 import {resample, distance, bridgeKey} from '../lib/bridges/shared.mjs';
-import {assertMedianLikeProduct, productRefreshed, readReview} from './helpers/medians.mjs';
+import {assertMedianLikeProduct, productRefreshed, readReview, outlineMediansOn} from './helpers/medians.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const ctx=createContext(root,root+'data');
@@ -73,7 +73,8 @@ test('遂：长桥处采用，二选一处先验变差不采用，保留该处�
  const near=(b,p)=>b.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<1.5);
  const choice=on.bridges.filter(b=>near(b,[720.9,396.3])&&near(b,[721.9,425]));
  assert.equal(choice.length,1,'二选一处保留默认取法');
- assert.deepEqual(record.sites[0].strokes,[4,5]);
+ // 中线按轮廓量后试切只改了第 4 笔的轮廓（原先第 4、5 笔都变）
+ assert.deepEqual(record.sites[0].strokes,outlineMediansOn()?[4]:[4,5]);
  // 「偏」按轮廓看（中线按轮廓量开启后与人工中线不再逐点相近，只有开关关闭时才按中线距离看）：第 8 笔轮廓仍与人工不同（属二选一处，未解决），第 4 笔换回原生切刀后与人工相同。
  const product=manual('遂');
  // 遂 的产物已按轮廓量刷新过中线后，开关关闭（追踪中线）与产物不再逐点相近，这两条只对未刷新的产物验

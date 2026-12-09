@@ -1,5 +1,5 @@
 // 逐笔中线只由笔画的轮廓与笔名决定（OpenSpec outline-stroke-medians）。零依赖，输入是该笔的轮廓路径与笔名，不读旧中线。
-// 规则（用户逐笔手画的 22 笔标准，见 app/test/fixtures/hand-medians.json）：
+// 规则（用户逐笔手画的 23 笔标准，见 app/test/fixtures/hand-medians.json）：
 //  1. 轮廓里外接框不到 3×3 的退化环（切口留下的点环、1×1 小环）不算墨迹 → 栅格化（scale=2）→ 欧氏距离变换 → 四方向并行细化得骨架
 //     → 收缩成「端点／交叉簇／像素链」图 → 剪短支、去平行链、打断小环、骨架端点延伸、断口桥接
 //     → 度为 1 的节点为路径端，两端间最长路径 = 主路径 → 按笔名定向（纯横、横钩、提、捺、卧钩起笔在左端；带折的横类在高的一端；竖类在上端；
@@ -14,6 +14,8 @@
 //     骨架点连接；撇折的接头在脚的中段（紧 6）：E = 撇收笔端边的中点、N = 凹口、M = E、N 的中点，撇止于 M 在撇中线延长线上的垂足 A，
 //     接头 A→S，折段从 M 在折中线上的垂足 S 起
 //  5. 非直线腿的末端：沿运笔方向打射线，取射线穿过的、顶点离命中点 ≤15px 的平直边链为端帽，端点 = 端帽中点内移 2px；
+//     起笔一侧（撇、撇折的头顶边）取「笔身中线沿走势反向延长与头顶边的交点」内移 2（练 1／2、乡 2、纵 2）；主路径从起笔斜面里的细刺出发时
+//     （首腿短、曲线、有效测站不到六成）去掉首腿，从第二条腿的起点沿走向找头顶边（纵 2）；
 //     骨架止在圆头中心的尾巴（点、捺尖）沿末端走向往墨迹里行进，每步取垂直截面中点并跟随中点转向，截面开始变宽处为止；
 //     捺脚不算墨迹——捺的收笔不跟骨架进脚（拐进脚尖或横着到脚的右端），中线沿走势（过末三点的圆）延长到出墨迹处、回缩 1.5
 //  6. 轻度平滑（两端不动）；出区的点收进墨迹；输出按 Douglas–Peucker 去近共线点（保留拐点，过长的一段按 ≤90px 插点），坐标取整，
@@ -857,6 +859,7 @@ function measureLegs(ctx, mainPath) {
     }
     runs.sort((a, b) => a[0] - b[0]);
     const accepted = runs.flat(), valid = accepted.map(k => stations[k]);
+    leg.validW = valid.map(s => s.w);
     const midOf = s => add(s.fo.p, [-s.n[0], -s.n[1]], s.w / 2);
     leg.center = [];
     leg.firstIdx = valid.length ? valid[0].i : leg.from; leg.lastIdx = valid.length ? valid.at(-1).i : leg.to;
@@ -1016,12 +1019,29 @@ function measureLegs(ctx, mainPath) {
   ctx.legDirs = legDirs;
   ctx.dense = dense;
   // 调试信息（画板参考层与排查用）：每条腿的测站范围、拟合直线与量出的中心点
-  ctx.legs = legs.map(leg => ({from: leg.from, to: leg.to, len: Math.round(leg.len), line: leg.line ? {mu: leg.line.mu.map(v => Math.round(v * 10) / 10), d: leg.line.d.map(v => Math.round(v * 1000) / 1000)} : null, endDev: leg.endDev ?? null, stations: leg.stations ?? null, allStations: leg.allStations ?? null, first: leg.firstIdx, last: leg.lastIdx, center: leg.center.map(p => p.map(v => Math.round(v * 10) / 10)), extend: leg.extend ?? null}));
+  ctx.legs = legs.map(leg => ({from: leg.from, to: leg.to, len: Math.round(leg.len), valid: leg.validW?.length ?? null, stationCount: leg.allStations?.length ?? null, line: leg.line ? {mu: leg.line.mu.map(v => Math.round(v * 10) / 10), d: leg.line.d.map(v => Math.round(v * 1000) / 1000)} : null, endDev: leg.endDev ?? null, stations: leg.stations ?? null, allStations: leg.allStations ?? null, first: leg.firstIdx, last: leg.lastIdx, center: leg.center.map(p => p.map(v => Math.round(v * 10) / 10)), extend: leg.extend ?? null}));
   return straightEnds;
 }
 
 // 端帽（非直线腿的末端）：沿运笔方向打射线，取射线穿过的平直边链为端帽，端点 = 端帽中点内移 2px；
 // 没有端帽而末端是圆头（骨架止在圆头中心）的，沿尾巴中心线行进补点；偏离腿方向 ≥ 45° 的末梢截掉。
+// 起笔点：笔身中线（去掉端帽上的点后，离起端 30–90 单位的两点的走向）反向延长，与端帽边链的交点，内移 2；不可用时返回 null（调用方取端帽中点）。
+function axisOnCap(rest, cap, inside) {
+  if (rest.length < 3) return null;
+  const cum = [0];
+  for (let i = 1; i < rest.length; i++) cum.push(cum.at(-1) + Math.hypot(rest[i][0] - rest[i - 1][0], rest[i][1] - rest[i - 1][1]));
+  const total = cum.at(-1);
+  if (total < 60) return null;
+  const at = d => { let i = 1; while (i < cum.length - 1 && cum[i] < d) i++; return rest[i]; };
+  const a = at(Math.min(30, total * 0.4)), b = at(Math.min(90, total * 0.8));
+  const u = unit(sub(a, b));
+  const e = sub(cap.V, cap.C), den = cross(u, e);
+  if (Math.abs(den) < Math.sin(rad(20)) * Math.hypot(e[0], e[1]) * Math.hypot(u[0], u[1])) return null;
+  const ac = sub(cap.C, a), t = cross(ac, e) / den, s = cross(ac, u) / den;
+  if (t < 0 || s < 0.15 || s > 0.85) return null;
+  const X = add(a, u, t), tangent = unit(e), normal = [-tangent[1], tangent[0]];
+  return add(X, inside(add(X, normal, 2)) ? normal : [-normal[0], -normal[1]], 2);
+}
 function applyCaps(ctx, straightEnds) {
   const {rings, inside, D, scale, notes, ring0, rayHit, lineExit, legDirs} = ctx;
   let pts = ctx.points;
@@ -1080,8 +1100,8 @@ function applyCaps(ctx, straightEnds) {
   // 本腿末端往里 30–120 单位的走向（指向笔画外）：起端取第一条腿、收端取最后一条腿，腿太短就取整条腿的弦。
   // 端帽的方向判据用它：撇的起笔斜面与本腿走向大角度斜交，竖段右侧的直边则与走向平行（是侧边）；上翘的钩尖所在的腿走向朝上，与水平的顶尖面垂直。
   // 不能用整条中线末端往回 40 个点（多腿的笔会跨进前一条腿），也不能只用末端 30 单位的局部走向（练 第 1 笔撇的骨架先沿头顶横走一段）。
-  const legDirection = side => {
-    const leg = (side === 'start' ? ctx.legs[0] : ctx.legs.at(-1)), c = leg?.center ?? [];
+  const legDirection = (side, legIndex = null) => {
+    const leg = (legIndex === null ? (side === 'start' ? ctx.legs[0] : ctx.legs.at(-1)) : ctx.legs[legIndex]), c = leg?.center ?? [];
     if (c.length < 2) return null;
     const seq = side === 'start' ? c : [...c].reverse();
     const cum = [0];
@@ -1097,7 +1117,18 @@ function applyCaps(ctx, straightEnds) {
 
   for (const side of ['start', 'end']) {
     if (straightEnds[side]) { notes.push(`${side === 'start' ? '起' : '收'}端是延长线的出墨迹处，不过端帽`); continue; }
-    const cap = capFor(side === 'start' ? pts[0] : pts.at(-1), endDir(side), side);
+    let cap = capFor(side === 'start' ? pts[0] : pts.at(-1), endDir(side), side);
+    // 起笔斜面里的细刺（纵 第 2 笔撇折）：主路径从斜面细刺的末端出发 (377,616)，沿斜面横走 57 单位才拐进笔身，端帽的射线朝错的方向找不到，
+    // 中线起笔处多出一小段横走。首腿短（不到 LEG_MIN）、是曲线腿、有效测站不到六成时，从第二条腿的起点沿它的走向往外找端帽；
+    // 找到（就是那条起笔斜面）就把首腿的点去掉，从端帽起笔。
+    if (!cap && side === 'start' && ctx.legs.length > 1 && ctx.legs[0].len < LEG_MIN && !ctx.legs[0].line && ctx.legs[0].valid != null && ctx.legs[0].valid < 0.6 * ctx.legs[0].stationCount) {
+      const inward = legDirection('start', 1), o = ctx.legs[1].center?.[0];
+      if (inward && o) {
+        const c2 = capFor(o, [-inward[0], -inward[1]], side);
+        const idx = pts.findIndex(p => Math.hypot(p[0] - o[0], p[1] - o[1]) < 2);
+        if (c2 && idx > 0) { cap = c2; pts = pts.slice(idx); notes.push(`起端：首腿是起笔斜面里的细刺（${ctx.legs[0].len} 单位，有效测站 ${ctx.legs[0].valid}/${ctx.legs[0].stationCount}），去掉它，从斜面起笔`); }
+      }
+    }
     if (!cap) {
       const lst = side === 'start' ? pts : [...pts].reverse();
       // 腿方向：本腿（起端取第一条腿、收端取最后一条腿）末端往里 30–120 单位的走向（指向笔画内部）。不能拿整条中线上末端往回 40–200 个点的弦：
@@ -1147,9 +1178,17 @@ function applyCaps(ctx, straightEnds) {
       else notes.push(`${side === 'start' ? '起' : '收'}端没有端帽，保留骨架末端`);
       continue;
     }
-    // 有端帽：去掉落在端帽边上的路径点，端点 = 端帽中点内移 2px
+    // 有端帽：去掉落在端帽边上的路径点，端点 = 端帽中点内移 2px。
+    // 起笔一侧（撇、撇折的头顶边）不取中点，取「笔身中线沿走势反向延长与头顶边的交点」内移 2：起笔斜面是斜的，中线交点偏在一侧——
+    // 练 1／练 2／乡 2／纵 2 的手画起点都在这个交点上（取中点各偏 8／6／13／9）；交点落在边链两头 15% 之外或中线与边链夹角不到 20° 时仍取中点。
     let cut = 0;
-    if (side === 'start') { while (cut < pts.length && segDist(pts[cut], cap.C, cap.V) < cap.len / 2) cut++; pts = [cap.M, ...pts.slice(cut)]; }
+    if (side === 'start') {
+      while (cut < pts.length && segDist(pts[cut], cap.C, cap.V) < cap.len / 2) cut++;
+      pts = pts.slice(cut);
+      const M = axisOnCap(pts, cap, ctx.inside) ?? cap.M;
+      pts = [M, ...pts];
+      cap = {...cap, M};
+    }
     else { while (cut < pts.length && segDist(pts.at(-1 - cut), cap.C, cap.V) < cap.len / 2) cut++; pts = [...pts.slice(0, pts.length - cut), cap.M]; }
     capsInfo.push({side, ...cap});
     notes.push(`${side === 'start' ? '起' : '收'}端帽 ${Math.round(cap.len)}px（${cap.C.map(Math.round)}→${cap.V.map(Math.round)}），去掉 ${cut} 个路径点，端点 ${cap.M.map(Math.round)}`);
