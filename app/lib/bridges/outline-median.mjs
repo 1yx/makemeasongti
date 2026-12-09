@@ -533,7 +533,7 @@ export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE,
     if (d1 < d0) pts.reverse();
   }
 
-  const ctx = {rings, grid, scale, inside, D, name, notes, ring0: rings.slice().sort((x, y) => Math.abs(signedArea(y)) - Math.abs(signedArea(x)))[0]};
+  const ctx = {rings, grid, scale, inside, D, dist, name, notes, ring0: rings.slice().sort((x, y) => Math.abs(signedArea(y)) - Math.abs(signedArea(x)))[0]};
   const straightEnds = measureLegs(ctx, pts);
   if (!straightEnds) return {points: null, notes: [...notes, '切腿失败'], skeleton, grid, dist};
   let {points, caps} = applyCaps(ctx, straightEnds);
@@ -805,29 +805,37 @@ function measureLegs(ctx, mainPath) {
     notes.push(`腿 ${li + 1}：${leg.line ? '直线' : '曲线'}，有效测站 ${valid.length}/${stations.length}${runs.length > 1 ? `（被并笔块隔成 ${runs.length} 段）` : ''}${leg.endDev > LINE_END_DEV ? `（末端偏离直线 ${leg.endDev.toFixed(1)}，不按直线）` : ''}`);
   });
 
-  // 撇折接头（练 1/2、乡 2 的画法）：B = 脚的内切圆心（撇腿末测站到折腿首测站之间骨架上 D 最大的点），
-  //   A = 撇中心线按末端走向的延长线 与 过 B 平行于「脚左侧衬线边」（含折尖顶点的平直边链）的直线的交点；撇段止于 A，折段从 B 起。
-  //   撇 = 最后一条腿之前最长的曲线腿；折 = 它后面那条。
+  // 撇折接头（练 1/2、乡 2、紧 6 的画法反推一致）：接头在脚的中段。E = 撇收笔端边（折尖处那条短的平直边，不是脚的长端面）的中点，
+  // N = 凹口（折的上缘尽头、撇下缘的起点；撇的测站正停在这里，横向偏半个笔宽），M = E、N 的中点；
+  // A = M 到撇中线（沿末端走向延长）的垂足，S = M 到折中线（沿折的首尾弦）的垂足；撇段接到 A，接头 A→S，折段从 S 起。
+  //   撇 = 最后一条腿之前最长的曲线腿；折 = 最后一条腿。折尖处骨架常多出一条几十单位的小腿（环打断后的残留，紧 第 6 笔 52 单位），
+  //   夹在撇、折之间：它并进接头，不单独出点。
   let pieIdx = -1, pieLen = 0;
   legs.forEach((l, i) => { if (i < legs.length - 1 && !l.line && l.center.length >= 3 && l.len > pieLen) { pieIdx = i; pieLen = l.len; } });
   if (name === '撇折' && pieIdx >= 0 && pieIdx + 1 < legs.length) {
-    const pie = legs[pieIdx], zhe = legs[pieIdx + 1];
+    const zheIdx = legs.length - 1, pie = legs[pieIdx], zhe = legs[zheIdx];
     const tipV = ring0.reduce((b, p) => p[0] < b[0] ? p : b, ring0[0]);
-    const serif = (rings.straight ?? []).map(([ri, a0, a1]) => ({ri, a0, a1, len: polylineLength(rings[ri].slice(a0, a1 + 1))})).find(c => rings[c.ri] === ring0 && c.len >= 30 && (Math.hypot(ring0[c.a0][0] - tipV[0], ring0[c.a0][1] - tipV[1]) < 1 || Math.hypot(ring0[c.a1][0] - tipV[0], ring0[c.a1][1] - tipV[1]) < 1));
-    const j0 = Math.min(pie.lastIdx, dense.length - 1), j1 = Math.max(zhe.firstIdx, j0);
-    let B = null, bd = -1;
-    for (let i = j0; i <= j1; i++) if (D(dense[i]) > bd) { bd = D(dense[i]); B = dense[i]; }
-    if (serif && B) {
-      const e = unit(sub(ring0[serif.a1], ring0[serif.a0])), eIn = dot(e, [B[0] - tipV[0], B[1] - tipV[1]]) >= 0 ? e : [-e[0], -e[1]];
-      const cEnd = pie.center.at(-1), cPrev = pie.center.at(-3) ?? pie.center[0], t = unit(sub(cEnd, cPrev));
-      const den = cross(t, [-eIn[0], -eIn[1]]);
-      if (Math.abs(den) > 1e-6) {
-        const u = cross(sub(B, cEnd), [-eIn[0], -eIn[1]]) / den, A = add(cEnd, t, u);
-        if (u > -5 && Math.hypot(A[0] - B[0], A[1] - B[1]) < 200) { pie.center = [...pie.center, A]; zhe.center = [B, ...zhe.center]; notes.push(`撇折接头：撇止于 ${A.map(Math.round)}，沿脚左侧衬线方向接到脚心 ${B.map(Math.round)}`); }
-      }
+    const chainsHere = (rings.straight ?? []).filter(([ri]) => rings[ri] === ring0).map(([, a0, a1]) => ({a0, a1, len: polylineLength(ring0.slice(a0, a1 + 1))}))
+      .filter(c => c.len >= 8 && (Math.hypot(ring0[c.a0][0] - tipV[0], ring0[c.a0][1] - tipV[1]) < 1.5 || Math.hypot(ring0[c.a1][0] - tipV[0], ring0[c.a1][1] - tipV[1]) < 1.5)).sort((x, y) => x.len - y.len);
+    const E = chainsHere.length ? [(ring0[chainsHere[0].a0][0] + ring0[chainsHere[0].a1][0]) / 2, (ring0[chainsHere[0].a0][1] + ring0[chainsHere[0].a1][1]) / 2] : tipV;
+    // 凹口 N 不必在环上找：撇的测站正停在内缘消失处，凹口沿撇方向的位置就是撇末站的位置，横向偏半个笔宽（朝折的一侧）。
+    const pieEnd0 = pie.center.at(-1), zheStart0 = zhe.center[0];
+    const tPie = unit(sub(pieEnd0, pie.center[Math.max(0, pie.center.length - 6)])), tZhe = unit(sub(zhe.center.at(-1), zheStart0));
+    let nInner = [-tPie[1], tPie[0]];
+    if (dot(nInner, sub(zheStart0, pieEnd0)) < 0) nInner = [-nInner[0], -nInner[1]];
+    const N = add(pieEnd0, nInner, D(pieEnd0) / scale), M = [(E[0] + N[0]) / 2, (E[1] + N[1]) / 2];
+    const foot = (P, P0, t) => add(P0, t, dot(sub(P, P0), t));
+    const A = foot(M, pieEnd0, tPie), S = foot(M, zheStart0, tZhe);
+    const aAlong = dot(sub(A, pieEnd0), tPie), eAlong = dot(sub(E, pieEnd0), tPie), sBack = dot(sub(S, zheStart0), tZhe);
+    // A 在撇末站之外、E 之内（沿撇方向），接头不过长；S 允许比折首站靠里一点（折的测站可能已伸进脚里）
+    const joint = aAlong > 0 && aAlong < eAlong + 30 && sBack < 40 && Math.hypot(A[0] - S[0], A[1] - S[1]) < 120 ? {A, S, M} : null;
+    if (!joint) notes.push(`撇折接头：几何不合（A 沿撇 ${aAlong.toFixed(0)}／E ${eAlong.toFixed(0)}，S 沿折 ${sBack.toFixed(0)}），不接`);
+    if (joint) {
+      pie.center = [...pie.center, joint.A]; zhe.center = [joint.S, ...zhe.center];
+      if (zheIdx > pieIdx + 1) { notes.push(`撇折接头：并掉折尖处 ${zheIdx - pieIdx - 1} 条小腿`); legs.splice(pieIdx + 1, zheIdx - pieIdx - 1); }
+      notes.push(`撇折接头（脚中段）：端边中点 ${E.map(v => Math.round(v))} 凹口 ${N.map(v => Math.round(v))}，撇止于 ${joint.A.map(v => Math.round(v))}，折从 ${joint.S.map(v => Math.round(v))} 起`);
     }
   }
-
   const segs = legs.map(leg => leg.center.slice());
   // 两条直线腿相接：取两中线的交点
   for (let j = 1; j < legs.length; j++) {
@@ -1051,6 +1059,8 @@ function measureWithGate(path, feature, old) {
   const pulled = pullMedianByCoverage(line, coverage, settled, {});
   if (pulled) line = pulled.line;
   if (line.length < 2) return {line: null, reason: '收点后不足两点'};
+  // 退化的中线（各点重合、总长不足 20 单位）：名形旗标等消费方会按固定偏移取点，长度为零的重采样只剩一个点
+  if (polylineLength(line) < 20) return {line: null, reason: `中线退化（总长 ${Math.round(polylineLength(line))}）`};
   if (line.some(p => coverage(p[0], p[1]) < MEDIAN_PIXEL_COVERAGE)) return {line: null, reason: '按像素覆盖收点后仍有采样点所在像素覆盖不足'};
   return {line, reason: null};
 }

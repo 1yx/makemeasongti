@@ -5,12 +5,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import path from 'node:path';
 import {test} from 'node:test';
 import {createContext} from '../server/context.mjs';
 import {createCandidates} from '../server/candidates.mjs';
 import {generate} from '../lib/production-core.mjs';
 import {resample, distance, bridgeKey} from '../lib/bridges/shared.mjs';
-import {assertMedianLikeProduct} from './helpers/medians.mjs';
+import {assertMedianLikeProduct, productRefreshed, readReview} from './helpers/medians.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const ctx=createContext(root,root+'data');
@@ -75,7 +76,8 @@ test('遂：长桥处采用，二选一处先验变差不采用，保留该处�
  assert.deepEqual(record.sites[0].strokes,[4,5]);
  // 「偏」按轮廓看（中线按轮廓量开启后与人工中线不再逐点相近，只有开关关闭时才按中线距离看）：第 8 笔轮廓仍与人工不同（属二选一处，未解决），第 4 笔换回原生切刀后与人工相同。
  const product=manual('遂');
- if(process.env.OUTLINE_MEDIANS==='off'){
+ // 遂 的产物已按轮廓量刷新过中线后，开关关闭（追踪中线）与产物不再逐点相近，这两条只对未刷新的产物验
+ if(process.env.OUTLINE_MEDIANS==='off'&&!productRefreshed(readReview(path.join(root,'data'),'遂'))){
   assert.ok(gap(on.glyph.medians[7],product.medians[7])>TOLERANCE,'第 8 笔仍偏（属二选一处，未解决）');
   assert.ok(gap(off.glyph.medians[3],product.medians[3])>TOLERANCE&&gap(on.glyph.medians[3],product.medians[3])<=TOLERANCE,'第 4 笔由偏变一致');
  }else{
@@ -116,7 +118,8 @@ test('遗：默认路径第 1 笔（贵 的竖）中线自下而上，守卫②�
  assert.equal(after.direction_repair.version,'direction-2026-12-06.1');
  assert.ok(before.glyph.medians[0][0][1]<before.glyph.medians[0].at(-1)[1],'修前第 1 笔起点在下');
  assert.ok(after.glyph.medians[0][0][1]>after.glyph.medians[0].at(-1)[1],'修后第 1 笔自上而下');
- assert.ok(after.glyph.medians[0].length===manual('遗').medians[0].length&&after.glyph.medians[0].every((p,i)=>Math.hypot(p[0]-manual('遗').medians[0][i][0],p[1]-manual('遗').medians[0][i][1])<0.5),'第 1 笔与人工产物中线相同');
+ // 产物刷新过中线后只验同向与在本笔内（见 helpers/medians.mjs）
+ assertMedianLikeProduct(after.glyph.medians[0],manual('遗').medians[0],after.glyph.strokes[0],'第 1 笔与人工产物中线相同',{exact:true,char:'遗'});
  // 中线与桥来自上游工具的 vm 上下文，数组原型不同，按 JSON 比较。
  for(const [i,[feature]] of candidates.entry('遗').sequence.entries())if(i)assert.equal(JSON.stringify(after.glyph.medians[i]),JSON.stringify(before.glyph.medians[i]),`第 ${i+1} 笔 ${feature} 不变`);
  assert.equal(JSON.stringify(after.bridges),JSON.stringify(before.bridges),'切法不变');

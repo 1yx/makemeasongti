@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {medianDifference, readReview, productRefreshed, outlineMediansOn, gap, sameDirection, insideStroke} from '../../lib/median-compare.mjs';
 
-export {gap, sameDirection, insideStroke, outlineMediansOn};
-const data = fileURLToPath(new URL('../../data/', import.meta.url));
+export {gap, sameDirection, insideStroke, outlineMediansOn, readReview, productRefreshed};
+const data = fileURLToPath(new URL('../../../data/', import.meta.url));
 
 export function assertMedianLikeProduct(line, expected, strokePath, label, {tolerance = 10, endTolerance = 80, exact = false, char} = {}) {
   const refreshed = char ? productRefreshed(readReview(data, char)) : false;
