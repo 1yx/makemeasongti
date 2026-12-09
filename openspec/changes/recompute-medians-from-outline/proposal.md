@@ -2,7 +2,7 @@
 
 ## Why
 
-现有中线来自追踪器（骨架追踪）加一串折笔补丁：起笔头处沿头顶边绕一小段、撇折在折尖「走到帽中心再折回」、横折拐角被肩部衬线顶出鼓包、钩不沿钩自己的中心线。用户逐笔手画了 19 笔标准（练 1/2、东 3、乡 2、乃 1、编 3–12、元 4、七 2、化 4、光 6），规则已经定型：**每条腿的中线只用它自己的两条边量——垂直于走向取截面、外缘（无衬线侧：横下、竖左、撇左、点右、提下）到内缘的正中；直笔两点一线到两端边界；直线腿相接取交点、接弯腿处用骨架弧连接；撇折的撇止于腋点、接头平行于脚左侧衬线到脚心；钩沿钩自己的上下边取中到最低点再回向钩尖；圆头尾巴沿尾巴中心线弯到尖。** 仓库外的原型（`~/Repositories/tmp/median-turn-exp/median-recompute.mjs`）对这 19 笔的偏差全部 ≤16px、多数 ≤7px，而现有产物对这些笔的偏差是 45–140px。需要把这套规则搬进仓库，让它成为产物中线的来源，并提供页面继续收集人工标准。
+现有中线来自追踪器（骨架追踪）加一串折笔补丁：起笔头处沿头顶边绕一小段、撇折在折尖「走到帽中心再折回」、横折拐角被肩部衬线顶出鼓包、钩不沿钩自己的中心线。用户逐笔手画了 20 笔标准（练 1/2、东 3、乡 2、乃 1、编 3–12、元 4、七 2、化 4、光 6），规则已经定型：**每条腿的中线只用它自己的两条边量——垂直于走向取截面、外缘（无衬线侧：横下、竖左、撇左、点右、提下）到内缘的正中；直笔两点一线到两端边界；直线腿相接取交点、接弯腿处用骨架弧连接；撇折的撇止于腋点、接头平行于脚左侧衬线到脚心；钩沿钩自己的上下边取中到最低点再回向钩尖；圆头尾巴沿尾巴中心线弯到尖。** 仓库外的原型（`~/Repositories/tmp/median-turn-exp/median-recompute.mjs`）对这 20 笔的偏差全部 ≤16px、多数 ≤7px，而现有产物对这些笔的偏差是 45–140px。需要把这套规则搬进仓库，让它成为产物中线的来源，并提供页面继续收集人工标准。
 
 ## What Changes
 
@@ -27,6 +27,6 @@
 - `app/lib/bridges/`：新模块（自动进入 `algorithmHash`，全部未验收候选过期一次）；`generate.mjs` 收尾；`fold-median.mjs`／`acute-fold-median.mjs` 在新规则启用时不再替换中线（保留代码与开关，`OUTLINE_MEDIANS=off` 时恢复旧行为）。
 - 候选字段：`median_source`、`median_notes`；验收记录新增 `median_refresh` 来源字段；`data/reviewed`、`data/auto`、`data/reviews`、`auto-status.json` 在刷新与重跑后变化。
 - web：`app/web/src/median-lab/`（TSX）、`App.tsx` 页签；服务端 `app/server/median-lab.mjs` 与 `GET /api/median-preview`；`dist` 重新构建。
-- 测试：新单元测试（19 笔人工标准为夹具，偏差阈值 16px；合成形状的细化回归）；现有 `fold-notch.test.mjs`（练 第 5 笔）、`crossing-group.test.mjs`（绢）、`fold-legs.test.mjs` 的预期按新规则改；`pnpm test` 全绿。
+- 测试：新单元测试（20 笔人工标准为夹具，偏差阈值 16px；合成形状的细化回归）；现有 `fold-notch.test.mjs`（练 第 5 笔）、`crossing-group.test.mjs`（绢）、`fold-legs.test.mjs` 的预期按新规则改；`pnpm test` 全绿。
 - 数据与产物：198 字重跑，`build/gsc_tier_*.txt`、`coverage.json`、`validation.json`、`site-manifest.json` 重导出。
 - 不在范围：横撇、撇点、横钩、横折提、横折弯钩、横斜钩、竖折等类型尚无人工标准——按同一规则产出，全量跑完后用「中线画板」逐类抽审；画板暂不把画线写回草稿（`median_overrides`），作为后续提案。
