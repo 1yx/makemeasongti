@@ -1,22 +1,22 @@
 {
   "schema": 2,
-  "algorithm_hash": "4ace87adf0a87fce6efaf34675cfc1e72b2cc940091233e44a6983b921456df8",
+  "algorithm_hash": "782ece2f170a248504248a16b6e96309f974b0241550431214eeebf4b977aa11",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "a6efd128d71534abce177f1d9b1c99af94d73543432dfad676887daa46acc79f",
-  "generated_at": "2026-12-09T08:39:30.936Z",
+  "generated_at": "2026-12-09T09:59:44.406Z",
   "counts": {
     "statuses": {
-      "machine_pass": 3656,
-      "needs_review": 346,
+      "machine_pass": 3662,
+      "needs_review": 340,
       "stale": 4129
     },
     "reviews": {
-      "automatic_pass": 3444,
+      "automatic_pass": 3445,
       "reviewed_pass": 551,
-      "pending": 4021,
+      "pending": 4020,
       "needs_review": 115
     },
-    "accepted": 3995
+    "accepted": 3996
   },
   "rows": {
     "一": {
@@ -14001,10 +14001,8 @@
       "prior": null
     },
     "肛": {
-      "s": "needs_review",
-      "r": [
-        "stroke_playback_review"
-      ],
+      "s": "machine_pass",
+      "r": [],
       "v": "automatic_pass",
       "a": true,
       "c": true,
@@ -44087,10 +44085,8 @@
       "prior": null
     },
     "绪": {
-      "s": "needs_review",
-      "r": [
-        "stroke_playback_review"
-      ],
+      "s": "machine_pass",
+      "r": [],
       "v": "reviewed_pass",
       "a": true,
       "c": true,
@@ -44176,10 +44172,8 @@
       "prior": null
     },
     "维": {
-      "s": "needs_review",
-      "r": [
-        "stroke_playback_review"
-      ],
+      "s": "machine_pass",
+      "r": [],
       "v": "automatic_pass",
       "a": true,
       "c": true,
@@ -50115,12 +50109,10 @@
       "prior": null
     },
     "缎": {
-      "s": "needs_review",
-      "r": [
-        "stroke_playback_review"
-      ],
-      "v": "pending",
-      "a": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
       "c": false,
       "ok": true,
       "n": 12,
@@ -60110,10 +60102,8 @@
       "prior": null
     },
     "赞": {
-      "s": "needs_review",
-      "r": [
-        "stroke_playback_review"
-      ],
+      "s": "machine_pass",
+      "r": [],
       "v": "automatic_pass",
       "a": true,
       "c": true,
@@ -61285,8 +61275,7 @@
     "繁": {
       "s": "needs_review",
       "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "uncertain_stroke_correspondence"
       ],
       "v": "reviewed_pass",
       "a": true,
@@ -62714,10 +62703,8 @@
       "prior": null
     },
     "赣": {
-      "s": "needs_review",
-      "r": [
-        "stroke_playback_review"
-      ],
+      "s": "machine_pass",
+      "r": [],
       "v": "reviewed_pass",
       "a": true,
       "c": true,
