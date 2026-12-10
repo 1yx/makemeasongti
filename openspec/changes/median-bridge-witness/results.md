@@ -62,3 +62,8 @@ main 在 d93e7958 之后是 recompute-medians-from-outline 的 D14–D17（捺�
 - 两组用本侧的刷新脚本重刷：中线不变、鼓包 0、候选带上 `stroke_witness`。
 - 历史复判预演（冻结清单 2175，新判 2135）：仍通过 1947、需复核 161、证据不足 27；`--apply --dry-run` 改写 0 条（176 条已应用或已变更、12 条人工确认）——本侧已应用的 225 条在合并后的状态下不需要增减。
 - `pnpm test` 开关两种状态 286/286（本侧两条见证用例原先只在开关开启时成立，改为按开关分档）；`test:templates` 仍卡在 `check-transfer-targets` 的 22 处（则 未刷新而 22 个贝部目标已刷新，main 既有，全量刷新后消失），3.7 仍不勾。assemble 3779、validate 0，站点清单 3779 字。
+
+## 9. 中线穿过并笔块之后（2026-12-10，recompute-medians-from-outline D20）
+
+缎 第 6 笔横的中线改成穿过「竖落在横上」接合块的直线之后，这类块从中线跟着鼓变成「中线解释不了的墨」：刷新过的 273 字里单腿鼓包由 0 变 2（绽 9、缴 14，上侧半宽 73 对笔身 30–35）；冻结清单复判新转 14 条未经人工确认的自动记录（12 条单腿横 `region_bulge` 阻断、2 条横钩的折笔腿鼓包只进可疑笔），已应用（`scripts/production/rejudge-apply-d20-20261210.jsonl`）。这些是已验收产物切口留下的块（竖的下端连着圆角留在横的区域里），按本 change 的设计报出来是对的：`region-bulge-witness.test.mjs` 的已验收字群用例改以 `KNOWN_CUT_DEFECTS`（资 2、绽 9、缴 14）列出已查明的切口缺陷，其余单腿命中仍须为零。站点清单 3779 → 3765 字；`status.mjs`：machine_pass 3428、needs_review 343、stale 4360。
+

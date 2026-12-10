@@ -6,7 +6,7 @@
 
 - [x] 1.1 人工标准夹具：把仓库外 `~/Repositories/tmp/median-turn-exp/out/drawn-*.json` 整理成 `app/test/fixtures/hand-medians.json`（字、笔号、笔名、点集；练 1/2、东 3、乡 2、乃 1、编 3–12、元 4、七 2、化 4、光 6，共 19 笔；实施中补 紧 第 6 笔、纽 第 5 笔、纵 第 7 笔、纵 第 2 笔、贷 第 4 笔、绕 第 5 笔、腕 第 9 笔、资 第 2 笔、腕 第 12 笔，编 第 7 笔换成重画的，共 28 笔）。验证：`jq '.strokes[] | .char' app/test/fixtures/hand-medians.json` 列出 28 条，笔名与 `data/catalog.json` 的 sequence 一致。
 - [x] 1.2 新模块 `app/lib/bridges/outline-median.mjs`：移植原型的路径解析（含平直段记录）、栅格化、四方向并行细化、骨架图（剪短支／去平行链／打断小环）、最长主路径、按笔名定向、转角切腿、逐站截面、直线腿贴正、钩腿、撇折接头、端帽、圆头尾巴、平滑与收点、输出简化；导出 `outlineMedian(strokePath, feature, {oldMedian})` → `{points, notes}` 与画板要用的 `strokeOutlineInfo(strokePath, feature, median)`（外缘段、视框）；常量集中在文件头，算法注释写清每步的规则依据。验证：`node --test app/lib/bridges/outline-median.test.mjs`。
-- [x] 1.3 单元测试 `app/test/outline-median.test.mjs`：(a) 28 笔夹具（含 紧 6、纽 5、纵 7、纵 2、贷 4、绕 5、腕 9、资 2、腕 12，实施中补）逐笔从 `data/auto`／`data/reviewed` 取轮廓，新中线相对人工标准的最大偏差 ≤16 单位、所有点在本笔内；(b) 细化回归：2 像素宽斜线（两个方向）、竖带、尖楔形、实心块的骨架完整（斜线像素数不变、竖带到两端）；(c) 直笔横、竖的端点在两端边界上、竖不向右上衬线鼓出。验证：`node --test app/lib/bridges/outline-median.test.mjs` 全绿。
+- [x] 1.3 单元测试 `app/test/outline-median.test.mjs`：(a) 29 笔夹具（含 紧 6、纽 5、纵 7、纵 2、贷 4、绕 5、腕 9、资 2、腕 12、缎 6，实施中补）逐笔从 `data/auto`／`data/reviewed` 取轮廓，新中线相对人工标准的最大偏差 ≤16 单位、所有点在本笔内；(b) 细化回归：2 像素宽斜线（两个方向）、竖带、尖楔形、实心块的骨架完整（斜线像素数不变、竖带到两端）；(c) 直笔横、竖的端点在两端边界上、竖不向右上衬线鼓出。验证：`node --test app/lib/bridges/outline-median.test.mjs` 全绿。
 
 ## 2. 接入生成器
 
@@ -61,6 +61,7 @@
 
 - [x] 6.14 与 dev 的 median-bridge-witness 合并（design D18）：`outline-median.mjs` 冲突按 dev 增量并入（`profile`／`witness` 返回、BULGE_* 常量），两组用新刷新脚本重刷（中线不变、鼓包 0），复判预演 0 条新改写，8 条冲突记录复判通过；assemble 3779、validate 0；`pnpm test` 开关两种状态 286/286。
 - [x] 6.15 急拐角出来那一点（用户保存 腕 第 12 笔竖弯钩，design D19）：弯腿靠拐角 0.3 倍笔宽内的中心点，在之后 0.3–1 倍笔宽是直线时投到这条直线上；腕 12 入夹具（28 笔）。验证：夹具全过（腕 12 偏差 0.7，化 4／光 6／元 4 的缓弯不变）；两组 2681 笔重算门禁 0 不过，8 笔小改（最大 4.7）；重刷 75／198，assemble 3779、validate 0；`pnpm test` 开关两种状态 286/286。
+- [x] 6.16 穿过并笔块的横（用户保存 缎 第 6 笔横，design D20）：腿中段两头都回到笔身宽的并笔块（竖落在横上的 T 字接合处）不算笔身——横、竖与折笔的直段按块外的站定直线、穿过块，曲线腿块里不取中点；缎 6 入夹具（29 笔）。验证：夹具全过（缎 6 偏差 2.7，紧 6／纵 7／编 3 不变）；两组 2681 笔重算门禁 0 不过，16 笔改动 > 3（最大 31.9）；重刷 75／198，刷新报告鼓包 2 处（绽 9、缴 14）；复判应用 14 条（12 条单腿横区域鼓包、2 条横钩可疑笔），见证用例的已验收字群把 绽 9、缴 14 列为已查明的切口缺陷；纟部未验收 6 字重生成；assemble 3765、validate 0；`pnpm test` 开关两种状态 286/286。
 
 ## Workflow follow-up
 
