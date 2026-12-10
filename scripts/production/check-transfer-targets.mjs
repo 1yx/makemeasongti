@@ -10,6 +10,7 @@ import {endpointsFor,extract} from '../../app/lib/bridge-core.mjs';
 import {applyComponentBridge} from '../../app/lib/bridges/left-ren-template.mjs';
 import {bounds,fit,distance} from '../../app/lib/bridges/shared.mjs';
 import {applyPixelPatches} from '../technical-validation/pixel-patches.mjs';
+import {rasterize} from '../technical-validation/raster-node.mjs';
 import {generate} from '../../app/lib/production-core.mjs';
 import {outlineMedianForStroke} from '../../app/lib/bridges/outline-median.mjs';
 
@@ -42,7 +43,8 @@ for(const [source,cohort,count] of [['忆','noTemplate',148],['则','noTemplate'
     const guide=fit(template.medians[i],template.box,box);
     assert.ok(distance(guide[0],line[0])<=tolerance&&distance(guide.at(-1),line.at(-1))<=tolerance,'第 '+(i+1)+' 笔起收点偏离');
    }
-   if(ctx.read(ctx.files(char,'reviews'))?.confirmed){
+   const review=ctx.read(ctx.files(char,'reviews'));
+   if(review?.confirmed){
     const final=ctx.read(path.join(ctx.dir,'reviewed',char+'.json'));
     const slots=lines.map((_,i)=>i);
     // 钅的三个横槽按自上而下验；历史人工记录可能交换其中两横（锡）。
@@ -58,8 +60,21 @@ for(const [source,cohort,count] of [['忆','noTemplate',148],['则','noTemplate'
      return slot<0?[]:[{...p,stroke:slot}];
     });
     const raw=patches.length?match.order.map(r=>match.result.raw[r]):strokes;
-    assert.deepEqual(applyPixelPatches(raw,patches),slots.map(i=>final.strokes[i]));
-    assert.deepEqual(structuredClone(lines),slots.map(i=>final.medians[i]));
+    // 轮廓按栅格比而不是按路径字符串比：迁移边界修复补了像素后会把笔画重新矢量化，顶点落点与线段类型变了、墨迹不变
+    // （赡 第 3、4 笔字符串不同、1024 栅格上 0 像素差），字符串精确相等会把描法差异当成形状差异。逐像素相同才算同一形状。
+    const replayed=applyPixelPatches(raw,patches);
+    for(const [k,i] of slots.entries()){
+     const a=rasterize([replayed[k]],1024),b=rasterize([final.strokes[i]],1024);
+     let diff=0;for(let p=0;p<a.length;p++)if(a[p]!==b[p])diff++;
+     assert.equal(diff,0,`第 ${i+1} 笔轮廓与冻结产物相差 ${diff} 像素`);
+    }
+    // 刷新过中线的产物（验收记录带 median_refresh）存的中线是按自己的轮廓量的，不是迁移来的模板中线经几何变换：模板中线按同一规则
+    // 在产物轮廓上重量过再比（与下面整字生成的比较同口径）；没刷新的产物存的就是迁移来的中线，照旧直接比。按数据判而不按开关：开关只管生成，
+    // 管不了已经存下来的中线是哪种来路。
+    const refreshed=!!review.median_refresh;
+    // 落盘的 JSON 表示不了 -0（Math.round(-0.4) 得 -0，存下来是 0），坐标层 v + 0 把 -0 归成 +0 再严格比
+    const measured=refreshed?lines.map((m,i)=>outlineMedianForStroke(final.strokes[slots[i]],candidates.entry(char).sequence[slots[i]][0],m).line??m).map(s=>s.map(p=>p.map(v=>v+0))):lines;
+    assert.deepEqual(structuredClone(measured),slots.map(i=>final.medians[i]));
    }
    // Include cases where a later whole-glyph count repair can reorder raw regions.
    if(fullGeneration||['快','悃','㥄','赋','铰','镯','钙'].includes(char)){
