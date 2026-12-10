@@ -4,7 +4,7 @@
 //  ② 剖面随缓存：同参两次调用的结果 JSON 逐字节相同
 //  ③ 折笔在腿交界与端帽处不报（练 1 撇折、练 6 横折钩、紫 6 竖弯钩）；在干净横的轮廓上贴一块三角就报
 //  ④ 算不出中线的笔没有剖面、没有见证
-//  ⑤ 已验收字群（data/reviews 带 median_refresh 的字）单腿笔名零命中——资 第 2 笔提的根部除外（模块也把它标成并笔块，疑似已验收字里的另一处桥错，待人工复看）
+//  ⑤ 已验收字群（data/reviews 带 median_refresh 的字）单腿笔名零命中（曾把 资 第 2 笔提根部的起笔瓣报成鼓包：那是宋体提合法的顿笔长瓣，不是毛刺；main 的 D17 把中线改进瓣后不再报）
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -115,7 +115,7 @@ test('生成接入：outlineMedianPass 对 绿 夹具的区域写 stroke_witness
   } finally { saved === undefined ? delete process.env.OUTLINE_MEDIANS : process.env.OUTLINE_MEDIANS = saved; }
 });
 
-test('已验收字群（刷新过中线的字）单腿笔名零命中，资 第 2 笔提的根部除外', t => {
+test('已验收字群（刷新过中线的字）单腿笔名零命中', t => {
   const reviews = path.join(data, 'reviews');
   const chars = fs.existsSync(reviews) ? fs.readdirSync(reviews).filter(f => f.endsWith('.json') && fs.readFileSync(path.join(reviews, f), 'utf8').includes('"median_refresh"')).map(f => String.fromCodePoint(parseInt(f, 16))) : [];
   if (!chars.length) { t.diagnostic('data/reviews 里没有刷新过中线的记录，跳过'); return; }
@@ -132,6 +132,6 @@ test('已验收字群（刷新过中线的字）单腿笔名零命中，资 第 
     });
   }
   assert.ok(chars.length >= 200, `刷新过的字 ${chars.length}`);
-  assert.deepEqual(hits.filter(h => !h.startsWith('资 第 2 笔')), []);
+  assert.deepEqual(hits, []);
   t.diagnostic(`单腿命中：${hits.join('；') || '无'}`);
 });
