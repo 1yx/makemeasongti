@@ -1,22 +1,22 @@
 {
   "schema": 2,
-  "algorithm_hash": "ab4642641b3c605f2b35feff9513fd25ec0507809669afc4255be1c7a893e94b",
+  "algorithm_hash": "54c0003f1e4fbe5441f342d7300a03c25b8571f4f5826b2d24ce242083d192aa",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "a6efd128d71534abce177f1d9b1c99af94d73543432dfad676887daa46acc79f",
-  "generated_at": "2026-12-10T05:26:32.551Z",
+  "generated_at": "2026-12-10T08:27:06.501Z",
   "counts": {
     "statuses": {
-      "machine_pass": 3444,
-      "needs_review": 341,
-      "stale": 4346
+      "machine_pass": 3428,
+      "needs_review": 343,
+      "stale": 4360
     },
     "reviews": {
-      "automatic_pass": 3228,
+      "automatic_pass": 3214,
       "reviewed_pass": 551,
-      "needs_review": 332,
+      "needs_review": 346,
       "pending": 4020
     },
-    "accepted": 3779
+    "accepted": 3765
   },
   "rows": {
     "一": {
@@ -16301,7 +16301,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -23675,7 +23675,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -39973,12 +39973,14 @@
       "prior": null
     },
     "颅": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
+      "s": "stale",
+      "r": [
+        "candidate_outdated"
+      ],
+      "v": "needs_review",
+      "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 11,
       "e": 11,
       "m": [
@@ -40374,12 +40376,14 @@
       "prior": null
     },
     "趾": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
+      "s": "stale",
+      "r": [
+        "candidate_outdated"
+      ],
+      "v": "needs_review",
+      "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 11,
       "e": 11,
       "m": [
@@ -44431,12 +44435,15 @@
       "prior": null
     },
     "绽": {
-      "s": "machine_pass",
-      "r": [],
+      "s": "needs_review",
+      "r": [
+        "region_bulge",
+        "stroke_playback_review"
+      ],
       "v": "automatic_pass",
       "a": true,
       "c": true,
-      "ok": true,
+      "ok": false,
       "n": 11,
       "e": 11,
       "m": [
@@ -44472,7 +44479,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -60897,12 +60904,15 @@
       "prior": null
     },
     "缴": {
-      "s": "machine_pass",
-      "r": [],
+      "s": "needs_review",
+      "r": [
+        "region_bulge",
+        "stroke_playback_review"
+      ],
       "v": "automatic_pass",
       "a": true,
       "c": true,
-      "ok": true,
+      "ok": false,
       "n": 16,
       "e": 16,
       "m": [
@@ -71306,12 +71316,14 @@
       "prior": null
     },
     "钕": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
+      "s": "stale",
+      "r": [
+        "candidate_outdated"
+      ],
+      "v": "needs_review",
+      "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 8,
       "e": 8,
       "m": [
@@ -79568,12 +79580,14 @@
       "prior": null
     },
     "陛": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
+      "s": "stale",
+      "r": [
+        "candidate_outdated"
+      ],
+      "v": "needs_review",
+      "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 9,
       "e": 9,
       "m": [
@@ -89821,12 +89835,14 @@
       "prior": null
     },
     "偕": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
+      "s": "stale",
+      "r": [
+        "candidate_outdated"
+      ],
+      "v": "needs_review",
+      "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 11,
       "e": 11,
       "m": [
@@ -95156,12 +95172,14 @@
       "prior": null
     },
     "铿": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
+      "s": "stale",
+      "r": [
+        "candidate_outdated"
+      ],
+      "v": "needs_review",
+      "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 12,
       "e": 12,
       "m": [
@@ -96186,12 +96204,14 @@
       "prior": null
     },
     "腚": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
+      "s": "stale",
+      "r": [
+        "candidate_outdated"
+      ],
+      "v": "needs_review",
+      "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 12,
       "e": 12,
       "m": [
@@ -99886,12 +99906,14 @@
       "prior": null
     },
     "碇": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
+      "s": "stale",
+      "r": [
+        "candidate_outdated"
+      ],
+      "v": "needs_review",
+      "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 13,
       "e": 13,
       "m": [
@@ -101186,12 +101208,14 @@
       "prior": null
     },
     "锨": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
+      "s": "stale",
+      "r": [
+        "candidate_outdated"
+      ],
+      "v": "needs_review",
+      "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 13,
       "e": 13,
       "m": [
@@ -105352,12 +105376,14 @@
       "prior": null
     },
     "暝": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
+      "s": "stale",
+      "r": [
+        "candidate_outdated"
+      ],
+      "v": "needs_review",
+      "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 14,
       "e": 14,
       "m": [
@@ -109022,12 +109048,14 @@
       "prior": null
     },
     "樘": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
+      "s": "stale",
+      "r": [
+        "candidate_outdated"
+      ],
+      "v": "needs_review",
+      "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 15,
       "e": 15,
       "m": [
@@ -109276,12 +109304,14 @@
       "prior": null
     },
     "龊": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
+      "s": "stale",
+      "r": [
+        "candidate_outdated"
+      ],
+      "v": "needs_review",
+      "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 15,
       "e": 15,
       "m": [
@@ -150074,12 +150104,14 @@
       "prior": null
     },
     "镤": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
+      "s": "stale",
+      "r": [
+        "candidate_outdated"
+      ],
+      "v": "needs_review",
+      "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 17,
       "e": 17,
       "m": [
@@ -151049,12 +151081,14 @@
       "prior": null
     },
     "鞮": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
+      "s": "stale",
+      "r": [
+        "candidate_outdated"
+      ],
+      "v": "needs_review",
+      "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 18,
       "e": 18,
       "m": [
