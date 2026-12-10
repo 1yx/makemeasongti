@@ -8,7 +8,8 @@
 //  3. 每条腿只用它自己的两条边量中线：沿腿每 ~6px 一个测站，垂直于该处走向向两侧打射线，外缘侧按规则
 //     （横→下、竖／撇→左、点→右、提→下），中心点 = 外缘命中点 + 截面宽的一半；测站从腿中段向两端走，
 //     宽度突变（> 25% + 4px）或射线擦边就停——并笔区里本腿的边消失了；被并笔块隔开的续段接着量；腿中段里两头都回到笔身宽的
-//     并笔块（竖落在横上的 T 字接合处）不算笔身——横、竖与折笔的直段按块外的站定直线、穿过块（缎 第 6 笔），曲线腿块里不取中点。直线腿（横、竖、提，及折笔里直的段）
+//     加宽不算笔身——横收笔的鳞（衬线：上缘升到峰、再沿斜的右侧面在末端前回到笔身宽，缎 第 6 笔）、竖落在横上的接合块同理——
+//     横、竖与折笔的直段按块外的站定直线、穿过块，曲线腿块里不取中点（衬线不算墨迹）。直线腿（横、竖、提，及折笔里直的段）
 //     的方向取各测站中点（外缘命中点向内半个截面宽）的走向，离横／竖轴不到 1.5° 才贴正、位置过两端中点连线的中点，两端延长到中心线出墨迹处
 //     （末端两侧边同向弯出去的按曲线腿量）；钩腿按钩自己的上下边取中、只到最低点为止
 //  4. 相邻腿：两条直线腿相接沿折角衬线边切角（切角线平行于拐角外侧的平直边、离交点 0.2 × 中位笔宽；编 5、编 9、乃 1）；接弯腿处用并笔区里的
@@ -54,6 +55,8 @@ const BULGE_WINDOW = 0.10;       // 曲线腿的应有宽度取前后各这个�
 const BULGE_MARGIN = 1.0;        // 腿交界两侧、端帽范围之外各留这个笔宽不计
 const BULGE_MIN_STATIONS = 8;    // 有效测站少于此的腿不量（钩、点的短腿），记明
 const BULGE_MIN_AREA = 40;       // 超出面积（单位²）小于此不报
+const BULGE_SERIF_NEAR = 1.5;    // 横腿端点的单侧（上侧）加宽离端点不到这个笔宽处起、总长不到 BULGE_SERIF_LEN 个笔宽的，是收笔的鳞／折角的肩，进端点留边
+const BULGE_SERIF_LEN = 4.5;
 const CAP_MAX = 150;             // 端帽（平直边链）的长度上限
 const CAP_REACH = 80;            // 端帽搜索：射线最长、顶点离命中点 ≤15、中点离末端 ≤40
 const SIMPLIFY_EPS = 1.2;        // 输出简化：近共线点去掉，保留拐点
@@ -948,9 +951,10 @@ function measureLegs(ctx, mainPath) {
       // 被击的边要平行于腿（夹角 ≤ 60°），圆角开始处就停
       return {i, p: dense[i], d, n, fo, fi, w, ok: !!(fo && fi) && w <= MAX_WIDTH && fo.grazing >= Math.cos(rad(GRAZE_MIN)) && fi.grazing >= Math.cos(rad(GRAZE_MIN))};
     });
-    // 并笔块：腿的中段里宽度超过本腿笔身宽的 1.25 倍 + 4、且沿路径两头都回到笔身宽（宽度的 0.6–1.25 倍 + 4 之间）的一段站。笔身宽取
-    // 有效测站宽度的 20 分位——横穿过竖、竖落在横上的 T 字接合处，块里的站宽度一路涨到笔身的两三倍（缎 第 6 笔横：30→80），
-    // 腿的中点就落在块里，从那里往两头走只会越走越窄、停不下来，块里的中点（外缘 + 局部半宽）跟着块的上缘鼓出 20，整条横被当成曲线。
+    // 加宽（块）：腿的中段里宽度超过本腿笔身宽的 1.25 倍 + 4、且沿路径两头都回到笔身宽（宽度的 0.6–1.25 倍 + 4 之间）的一段站。笔身宽取
+    // 有效测站宽度的 20 分位。实例是横收笔的鳞（衬线）：上缘从末端前约四个笔宽处升起、峰在末端前约两个半笔宽（缎 第 6 笔横：30→80）、
+    // 再沿斜的右侧面在末端前不到一个笔宽处回到笔身宽——腿的中点落在鳞里，从那里往两头走只会越走越窄、停不下来，鳞里的中点
+    // （外缘 + 局部半宽）跟着鳞的上缘鼓出 20，整条横被当成曲线。衬线不算墨迹，中线应当是穿过它的直线。竖落在横上的接合块同理。
     // 块里的站不当笔身：直线腿按非块的站定线、穿过块；曲线腿的块里不取中点。朝着一端一路变宽的（捺脚、提的起笔头、撇折的折脚）不是块：
     // 那是笔画自己的加粗，由端帽、捺脚、起笔、撇折接头的规则处理——它们后面跟着的是收尖的尖（宽度不到笔身的 0.6 倍），不是笔身；
     // 与邻腿相接的一头一个笔宽之内也不算块。
@@ -1025,7 +1029,7 @@ function measureLegs(ctx, mainPath) {
     // 只在腿里确有块站时再判：没有块的腿按骨架判成曲线有其原因（末端的圆头尾巴、别的笔伸进来的尾巴——缸 第 2 笔横右端的圆头），
     // 按笔身中点硬判成直线会斜着穿出墨迹；块没判出来的（撇与竖夹出的钝角三角，宽度涨得慢）也维持原判
     if (!leg.line && li !== hookLeg && leg.len >= 120 && body.length >= 6 && stations.some(s => s.block)) {
-      // 骨架在并笔块里绕了一下（T 字接合处块里的 Λ 形），按骨架拟合残差大、判成了曲线：按块外笔身站的中点再判一次直线（缎 第 6 笔横穿过竖）
+      // 骨架在加宽里绕了一下（鳞里的 Λ 形），按骨架拟合残差大、判成了曲线：按块外笔身站的中点再判一次直线（缎 第 6 笔横的鳞）
       const fm = fitLine(body.map(s => add(s.fo.p, [-s.n[0], -s.n[1]], s.w / 2)));
       if (fm.residual <= (forced.has(li) ? STRAIGHT_FORCED : STRAIGHT_RESIDUAL)) { leg.line = {...fm}; orientLine(); }
     }
@@ -1499,16 +1503,41 @@ function witnessLeg(leg, profile) {
   const first = leg.index === 1, last = leg.index === profile.legs.length;
   // 应有宽度（基线）：直线腿取中位（全局，或内部范围内的），曲线腿取前后各 BULGE_WINDOW 的运行中位（收尖是渐变的，全局中位在根部永远「没收住」）
   const window = Math.max(2, Math.round(S.length * BULGE_WINDOW));
+  // 直线腿的应有半宽取「笔身站」（宽度不超过全体 20 分位的 1.25 倍 + 4）的中位，不用全体／内部的中位：短横收笔的鳞（衬线）能占到六成测站，
+  // 中位被抬高一倍多，衬线在末端前二三十单位处斜着回到笔身宽时就算「回到了基线以内」，横自己的鳞被报成鼓包（绽 第 9 笔：基线 35 对笔身 15，
+  // 峰 73）。按笔身站取，衬线到末端都不回落，正是「衬线升到末端不回落，不算」。
+  const widths = S.map(width).sort((a, b) => a - b), q20 = widths.length ? widths[Math.floor(widths.length * 0.2)] : 0;
+  const bandSt = S.map(s => width(s) <= q20 * 1.25 + 4);
   const baseline = (h, mask) => S.map((_, k) => {
     if (!mask[k]) return null;
-    const m = medianOrNull(leg.straight ? h.filter((_, j) => mask[j]) : h.filter((_, j) => mask[j] && Math.abs(j - k) <= window));
+    const body = leg.straight ? h.filter((_, j) => bandSt[j]) : [];
+    const m = leg.straight && body.length >= 3 ? median(body) : medianOrNull(leg.straight ? h.filter((_, j) => mask[j]) : h.filter((_, j) => mask[j] && Math.abs(j - k) <= window));
     return m != null && m > 0 ? m : null;
   });
   const all = S.map(() => true), baseAll = {outer: baseline(H.outer, all), inner: baseline(H.inner, all)};
   const settled = S.map((_, k) => baseAll.outer[k] != null && baseAll.inner[k] != null && Math.abs(H.outer[k]) <= BULGE_SETTLE * baseAll.outer[k] && Math.abs(H.inner[k]) <= BULGE_SETTLE * baseAll.inner[k]);
   const firstSettled = settled.indexOf(true), lastSettled = settled.lastIndexOf(true);
-  const startMargin = Math.max(runAt.length ? runAt[0] : 0, firstSettled >= 0 ? along[firstSettled] : 0, (first ? capLen('start') : 0) + BULGE_MARGIN * w0);
-  const endMargin = Math.max(runAt.length ? total - runAt.at(-1) : 0, lastSettled >= 0 ? total - along[lastSettled] : 0, (last ? capLen('end') : 0) + BULGE_MARGIN * w0);
+  let startMargin = Math.max(runAt.length ? runAt[0] : 0, firstSettled >= 0 ? along[firstSettled] : 0, (first ? capLen('start') : 0) + BULGE_MARGIN * w0);
+  let endMargin = Math.max(runAt.length ? total - runAt.at(-1) : 0, lastSettled >= 0 ? total - along[lastSettled] : 0, (last ? capLen('end') : 0) + BULGE_MARGIN * w0);
+  // 横的收笔衬线（鳞）与折角的肩：横腿端部的上缘单侧鼓起，端点前不到一个笔宽处斜着回到笔身宽，按「回到基线以内」算它在内部就回落了，
+  // 横自己的鳞会被报成鼓包（绽 第 9 笔的鳞：峰 73 对笔身 15，末端前 32 单位处回到 43；暝 第 6 笔横钩的横腿接钩处同理）。
+  // 横腿两头贴着端点的这种单侧加宽不算笔身内部：离端点不到 BULGE_SERIF_NEAR 个笔宽处起、总长不到 BULGE_SERIF_LEN 个笔宽。
+  const chordLen = Math.hypot(S.at(-1).p[0] - S[0].p[0], S.at(-1).p[1] - S[0].p[1]) || 1;
+  const horizontal = leg.straight && Math.abs(S.at(-1).p[1] - S[0].p[1]) / chordLen <= 0.09;
+  if (horizontal) {
+    const meanY = side => S.reduce((t, s) => t + s[side][1], 0) / S.length;
+    const up = meanY('inner') > meanY('outer') ? 'inner' : 'outer', hUp = H[up], baseUp = baseAll[up];
+    const risen = k => k >= 0 && k < S.length && baseUp[k] != null && Math.abs(hUp[k]) > BULGE_SETTLE * baseUp[k];
+    const serifMargin = fromEnd => {
+      const dir = fromEnd ? -1 : 1, dist = k => fromEnd ? total - along[k] : along[k];
+      let k = fromEnd ? S.length - 1 : 0;
+      while (k >= 0 && k < S.length && dist(k) <= BULGE_SERIF_NEAR * w0 && !risen(k)) k += dir;
+      if (!risen(k) || dist(k) > BULGE_SERIF_NEAR * w0) return 0;
+      let j = k; while (risen(j + dir)) j += dir;
+      return dist(j) <= BULGE_SERIF_LEN * w0 ? dist(j) : 0;
+    };
+    startMargin = Math.max(startMargin, serifMargin(false)); endMargin = Math.max(endMargin, serifMargin(true));
+  }
   const interior = S.map((_, k) => along[k] >= startMargin && along[k] <= total - endMargin);
   const lastInterior = interior.lastIndexOf(true);
   if (lastInterior - interior.indexOf(true) < 2) return {...none, short: [{leg: leg.index, stations: S.length, reason: '笔身内部测站不足'}], ...measured};

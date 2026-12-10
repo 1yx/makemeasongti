@@ -59,11 +59,9 @@ test('重复重建收敛：空缓存、旧默认缓存、旧深度缓存三次�
       assert.ok(!HARD_REASONS.some(r => r === undefined));
     }
     // 显式换模式与已验收保护：已验收且无草稿的字，force 重建沿用验收产物。
-    // 用 烊 而不是 炘、郓：炘 的隔离生成候选（无模板时走 skeleton_guided_bridge）第 3 笔火的撇区域是整条左栏加一块脱开的楔子，
-    // 区域鼓包见证抓到了接缝处那一块（OpenSpec median-bridge-witness），按设计不能验收；郓 第 5 笔横里有竖落在横上的接合块，
-    // 中线改穿块的直线后（recompute-medians-from-outline D20）同样被见证拦下。这里要验的是重建收敛，不是门禁。
-    const char = '烊';
-    for (let i = 0; i < 60; i++) { if ((await call('/api/generate', {char})).value.status !== 'awaiting_geometry') break; await new Promise(r => setTimeout(r, 1000)); }
+    // 用 郓 而不是 炘：炘 的隔离生成候选（无模板时走 skeleton_guided_bridge）第 3 笔火的撇区域是整条左栏加一块脱开的楔子，
+    // 区域鼓包见证抓到了接缝处那一块（OpenSpec median-bridge-witness），按设计不能验收；这里要验的是重建收敛，不是门禁。
+    const char = REPRESENTATIVES[1];
     const current = (await call('/api/character?char=' + encodeURIComponent(char))).value.candidate;
     const metrics = {ink_px: 100000, missing_px: 0, overflow_px: 0, empty_strokes: [], fragmented_strokes: [], strokes: current.glyph.medians.map((m, i) => ({stroke: i + 1, area_px: 100, components_4: 1, small_components: 0, median_points_outside: 0, median_points: m.length}))};
     const checked = await call('/api/check', {char, revision: current.revision, metrics});

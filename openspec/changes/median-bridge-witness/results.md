@@ -63,7 +63,10 @@ main 在 d93e7958 之后是 recompute-medians-from-outline 的 D14–D17（捺�
 - 历史复判预演（冻结清单 2175，新判 2135）：仍通过 1947、需复核 161、证据不足 27；`--apply --dry-run` 改写 0 条（176 条已应用或已变更、12 条人工确认）——本侧已应用的 225 条在合并后的状态下不需要增减。
 - `pnpm test` 开关两种状态 286/286（本侧两条见证用例原先只在开关开启时成立，改为按开关分档）；`test:templates` 仍卡在 `check-transfer-targets` 的 22 处（则 未刷新而 22 个贝部目标已刷新，main 既有，全量刷新后消失），3.7 仍不勾。assemble 3779、validate 0，站点清单 3779 字。
 
-## 9. 中线穿过并笔块之后（2026-12-10，recompute-medians-from-outline D20）
+## 9. 横收笔的鳞曾被误报（2026-12-10，recompute-medians-from-outline D20 之后，design D10）
 
-缎 第 6 笔横的中线改成穿过「竖落在横上」接合块的直线之后，这类块从中线跟着鼓变成「中线解释不了的墨」：刷新过的 273 字里单腿鼓包由 0 变 2（绽 9、缴 14，上侧半宽 73 对笔身 30–35）；冻结清单复判新转 14 条未经人工确认的自动记录（12 条单腿横 `region_bulge` 阻断、2 条横钩的折笔腿鼓包只进可疑笔），已应用（`scripts/production/rejudge-apply-d20-20261210.jsonl`）。这些是已验收产物切口留下的块（竖的下端连着圆角留在横的区域里），按本 change 的设计报出来是对的：`region-bulge-witness.test.mjs` 的已验收字群用例改以 `KNOWN_CUT_DEFECTS`（资 2、绽 9、缴 14）列出已查明的切口缺陷，其余单腿命中仍须为零。站点清单 3779 → 3765 字；`status.mjs`：machine_pass 3428、needs_review 343、stale 4360。
+缎 第 6 笔横的中线改成直线之后，见证把 绽 9、缴 14 报成区域鼓包；当时误判为「竖的下端留在横的区域里」的切口缺陷，冻结清单复判新转 14 条未经人工确认的自动记录（12 条单腿横的 `region_bulge`：颅 趾 钕 陛 偕 铿 腚 碇 锨 龊 镤 鞮；2 条横钩的折笔腿鼓包：暝 6、樘 9）并已 `--apply`（`scripts/production/rejudge-apply-d20-20261210.jsonl`）。逐个把字体原样叠在逐笔区域边界上核对（`~/Repositories/tmp/median-turn-exp/out/d20/font-a.png`、`font-b.png`）：全是对应横自己收笔的鳞，没有别笔的墨——误报，`--rollback` 同一日志全部恢复。
 
+原因与修订（design D10）：直线腿的应有半宽取了全体中位，短横的鳞占到六成测站时中位被抬高一倍多，衬线在末端前回到基线以内就被当成「在笔身内部回落」；横钩横腿接钩处的鳞在交界前回落，被报进可疑笔；候选 `reasons` 里残留的 `region_bulge` 在判定输入里被当成阻断、判定结果又写回 reasons，一次命中永远洗不掉（绽、缴 的存档候选曾因此停在 needs_review，重跑判定后恢复）。
+
+标定：刷新过的 273 字单腿鼓包 2 → 0、折笔腿 0；`data/auto` 抽样 300 字 64 处／48 字 → 33 处／28 字，不再报的 31 处全在腿的两头三成以内（横收笔的鳞、竖的起笔头、折角的肩），新报 0。复判预演（`data/tmp/rejudge-d20-20261210.jsonl`）相对第 8 节：通过→非通过 0 条、非通过→通过 6 条（刨 叱 陇 狍 炝 龀），`--apply --dry-run` 改写 0 条；那 6 条的复看记录带 rejudged 标记，重新生成并通过当前判据后会再次自动落盘。`region-bulge-witness.test.mjs` 加两条用例（横收笔的鳞不报：绽 9、暝 6；残留的 region_bulge 不自带阻断），`pnpm test` 开关两种状态 288/288。站点清单 3779 字不变；`status.mjs`：machine_pass 3444、needs_review 341、stale 4346。

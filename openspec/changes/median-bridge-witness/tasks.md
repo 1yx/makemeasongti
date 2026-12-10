@@ -21,6 +21,7 @@
 - [x] 3.4 `scripts/production/refresh-accepted-medians.mjs` 删播放覆盖门禁与 `--allow-playback-over`，报告加每字鼓包列（只报告、不据此保留）；验证：对 273 字预演，0 字因播放覆盖保留，报告含鼓包数
 - [x] 3.5 逐个处理其余引用：`rejudge.mjs`、`check-review-gates.mjs`、`stroke-junction-validation/lib.mjs` 与 `validate.mjs`、`freeze-miscut-samples.mjs`、`verify-batch.mjs`、`manual-table.mjs`、`coverage-report.mjs`、`select-batch.mjs`、`shard-queue.mjs`、`check-stroke-geometry.mjs`、`candidate-inspection/lib.mjs`、`charlist-flags.mjs`、`simulate-semantic.mjs`；验证：`rejudge` 测试更新并通过；`rg -n 'uncovered|\.limit\b' app scripts --glob '!**/*.json'` 只剩诊断量 `median_uncovered_px` 与注释
 - [x] 3.6 历史复判：`rejudge` 预演 → 核对 → 应用 → 重建状态索引；验证：预演报告里自动落盘未确认记录的降级数与 2.2 的抽样一致量级；抽 10 个人工验收字核对 `data/reviews` 哈希未变；`node scripts/production/status.mjs` 无错
+- [x] 3.8 横收笔的鳞不报（design D10）：直线腿的应有半宽按笔身站取、横腿两端贴着端点的上侧加宽进端点留边、残留的 region_bulge 不自带阻断；验证：刷新过的 273 字单腿鼓包 0，抽样 64 → 33 处（不再报的都在腿的两头三成以内），复判 `--dry-run` 改写 0 条，误报时应用的 14 条已回滚，`region-bulge-witness.test.mjs` 10/10
 - [ ] 3.7 `pnpm test` 与 `pnpm test:templates` 全绿；验证：两套命令退出码 0
 
 ## 4. 页面

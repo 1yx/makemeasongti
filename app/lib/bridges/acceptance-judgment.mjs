@@ -20,7 +20,9 @@ export function judgeAcceptance({char,glyph,sequence,geometry=null,reasons=[],lo
  if(!glyph||!Array.isArray(glyph.strokes)||!Array.isArray(glyph.medians)||!Array.isArray(sequence))throw Error('判定输入不完整');
  const blocking=new Set(),carried=new Set();
  // 几何、交叉、笔数和提取错误由当前输入重新计算；其余生成阶段的原因随候选携带并视为阻断。
- const recomputed=[...GEOMETRY_FLAGS,'crossing_misassigned','stroke_count_mismatch','extraction_error'];
+ // 区域鼓包也按当前输入重新计算：见证在判定前按当前轮廓与中线重算（修桥、刷新中线之后可能已经干净），
+ // 候选 reasons 里残留的 region_bulge 不再自带阻断——否则一次命中就永远洗不掉（绽 第 9 笔的鳞曾被误报，中线规则改对后候选仍带着它）。
+ const recomputed=[...GEOMETRY_FLAGS,'crossing_misassigned','stroke_count_mismatch','extraction_error','region_bulge'];
  for(const reason of reasons){
   if(recomputed.includes(reason)||reason==='stroke_playback_review')continue;
   if(reason==='uncertain_stroke_correspondence')carried.add(reason);
