@@ -62,9 +62,9 @@ test('牌：无草稿重建与人工 22 条桥、12 笔一致（中线按轮廓�
  assert.deepEqual(keys(c.bridges),keys(draft.bridges),'自动桥与人工桥相同');
  assert.equal(c.glyph.strokes.length,12);
  const final=JSON.parse(fs.readFileSync(root+'data/reviewed/牌.json','utf8'));
- const {rasterize}=await import('../../scripts/technical-validation/raster-node.mjs');
+ const {rasterize,maskDiff}=await import('../../scripts/technical-validation/raster-node.mjs');
  const union=strokes=>rasterize(strokes,1024),a=union(c.glyph.strokes),b=union(final.strokes);
- let diff=0;for(let i=0;i<a.length;i++)if(!!a[i]!==!!b[i])diff++;
+ const {diff}=maskDiff(a,b);
  assert.ok(diff<=3,`墨迹并集相差 ${diff} px`);
  c.glyph.medians.forEach((m,i)=>assertMedianLikeProduct(m,final.medians[i],c.glyph.strokes[i],`牌 第 ${i+1} 笔中线`,{exact:true,char:'牌'}));
 });
