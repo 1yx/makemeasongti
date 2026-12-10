@@ -1,14 +1,14 @@
 {
   "schema": 2,
-  "algorithm_hash": "67526d5260bba15e8997694bec958161f77011062e19100ecab1c366f37cfc7c",
+  "algorithm_hash": "b78797e6633415e6d960c2d6384801759d60af67bc21dd7a2e1e36e4017fcc2b",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "a6efd128d71534abce177f1d9b1c99af94d73543432dfad676887daa46acc79f",
-  "generated_at": "2026-12-10T11:47:26.790Z",
+  "generated_at": "2026-12-10T16:02:17.590Z",
   "counts": {
     "statuses": {
       "machine_pass": 3444,
-      "needs_review": 341,
-      "stale": 4346
+      "needs_review": 335,
+      "stale": 4352
     },
     "reviews": {
       "automatic_pass": 3228,
@@ -44448,10 +44448,11 @@
       "prior": null
     },
     "绿": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "region_bulge",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
@@ -50238,15 +50239,16 @@
       "prior": null
     },
     "缅": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": true,
-      "ok": true,
+      "ok": false,
       "n": 12,
       "e": 12,
       "m": [
@@ -50275,10 +50277,11 @@
       "prior": null
     },
     "缉": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "region_bulge",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
@@ -50312,14 +50315,15 @@
       "prior": null
     },
     "缓": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": true,
-      "ok": true,
+      "ok": false,
       "n": 12,
       "e": 12,
       "m": [
@@ -57180,14 +57184,15 @@
       "prior": null
     },
     "缩": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": true,
-      "ok": true,
+      "ok": false,
       "n": 14,
       "e": 14,
       "m": [
@@ -59532,11 +59537,12 @@
       "prior": null
     },
     "缭": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "median_undercovered",
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
