@@ -32,11 +32,11 @@ await test('琟：两种肩部切口各 12 笔，并集相同，仅第 5、6 笔
    const page=await browser.newPage();
    await page.goto(origin+'/scripts/technical-validation/geometry.js');
    const result=await page.evaluate(async ({path,strokes})=>{
-    const {rasterize}=await import('/scripts/technical-validation/geometry.js');
+    const {rasterize,maskDiff}=await import('/scripts/technical-validation/geometry.js');
     const original=rasterize([path],1024);
     const [a,b]=strokes.map(s=>s.map(p=>rasterize([p],1024)));
     const unions=strokes.map(s=>rasterize(s,1024));
-    const diff=(x,y)=>{let n=0;for(let i=0;i<x.length;i++)if(x[i]!==y[i])n++;return n;};
+    const diff=(x,y)=>maskDiff(x,y).diff;
     const count=m=>m.reduce((n,v)=>n+v,0);
     return {perStroke:a.map((m,i)=>diff(m,b[i])),inkA:a.map(count),inkB:b.map(count),unionDiff:diff(unions[0],unions[1])};
    },{path:fixture.font_input.path,strokes:[wrong.glyph.strokes,right.glyph.strokes]});

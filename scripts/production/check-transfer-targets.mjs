@@ -10,7 +10,7 @@ import {endpointsFor,extract} from '../../app/lib/bridge-core.mjs';
 import {applyComponentBridge} from '../../app/lib/bridges/left-ren-template.mjs';
 import {bounds,fit,distance} from '../../app/lib/bridges/shared.mjs';
 import {applyPixelPatches} from '../technical-validation/pixel-patches.mjs';
-import {rasterize} from '../technical-validation/raster-node.mjs';
+import {rasterize, maskDiff} from '../technical-validation/raster-node.mjs';
 import {generate} from '../../app/lib/production-core.mjs';
 import {outlineMedianForStroke} from '../../app/lib/bridges/outline-median.mjs';
 
@@ -64,8 +64,7 @@ for(const [source,cohort,count] of [['忆','noTemplate',148],['则','noTemplate'
     // （赡 第 3、4 笔字符串不同、1024 栅格上 0 像素差），字符串精确相等会把描法差异当成形状差异。逐像素相同才算同一形状。
     const replayed=applyPixelPatches(raw,patches);
     for(const [k,i] of slots.entries()){
-     const a=rasterize([replayed[k]],1024),b=rasterize([final.strokes[i]],1024);
-     let diff=0;for(let p=0;p<a.length;p++)if(a[p]!==b[p])diff++;
+     const {diff}=maskDiff(rasterize([replayed[k]],1024),rasterize([final.strokes[i]],1024));
      assert.equal(diff,0,`第 ${i+1} 笔轮廓与冻结产物相差 ${diff} 像素`);
     }
     // 刷新过中线的产物（验收记录带 median_refresh）存的中线是按自己的轮廓量的，不是迁移来的模板中线经几何变换：模板中线按同一规则

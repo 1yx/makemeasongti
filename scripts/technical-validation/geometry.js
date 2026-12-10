@@ -94,6 +94,17 @@ function vectorize(labels, size, count) {
     return loops.join('');
   });
 }
+// 两张同尺寸掩码的像素差（按真值比）：diff＝不同的像素数；missing＝a 有而 b 没有；overflow＝b 有而 a 没有。
+// raster-node.mjs 有一份同口径的镜像，两份必须逐字节同口径（页面与进程内的一致性比对靠它）。
+function maskDiff(a, b) {
+  let diff = 0, missing = 0, overflow = 0;
+  for (let i = 0; i < a.length; i++) {
+    const x = !!a[i], y = !!b[i];
+    if (x !== y) diff++;
+    if (x && !y) missing++; else if (y && !x) overflow++;
+  }
+  return {diff, missing, overflow};
+}
 function uncoveredByMedians(original,medians,size){
   raster.width=raster.height=size;
   const ctx=raster.getContext('2d');
@@ -119,8 +130,7 @@ function uncoveredByMedians(original,medians,size){
 // 连通分量面积小于此像素数（按 1024 栅格计）视为栅格噪声，不计入碎片：针尖、锥形末端切成 1–2 px 的岛不是真断开。
 const SMALL_FRAGMENT_PX=20;
 function measure(paths, original, medians, size) {
-  const union=rasterize(paths,size); let missing=0, overflow=0, ink=0;
-  for(let i=0;i<union.length;i++) { ink+=original[i]; missing+=original[i]&&!union[i]?1:0; overflow+=union[i]&&!original[i]?1:0; }
+  const union=rasterize(paths,size), {missing,overflow}=maskDiff(original,union), ink=original.reduce((sum,v)=>sum+v,0);
   const queue=new Int32Array(union.length);
   const strokes=paths.map((path,s)=>{
     const mask=rasterize([path],size), areas=[];
@@ -440,4 +450,4 @@ function selfCheck() {
 function svgPath(path,color,extra='') { return `<path d="${path}" fill="${color}" fill-rule="evenodd" ${extra}/>`; }
 function medianPath(points) { return points.map((p,i)=>`${i?'L':'M'}${p[0]} ${p[1]}`).join(''); }
 
-export { uncoveredByMedians, assert, validMedians, rasterize, segmentDistanceSquared, assign, components, vectorize, measure, repairBoundary, repairMedianEndpoints, experiment, selfCheck, svgPath, medianPath };
+export { maskDiff, uncoveredByMedians, assert, validMedians, rasterize, segmentDistanceSquared, assign, components, vectorize, measure, repairBoundary, repairMedianEndpoints, experiment, selfCheck, svgPath, medianPath };

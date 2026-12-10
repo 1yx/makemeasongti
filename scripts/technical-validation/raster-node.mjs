@@ -86,6 +86,19 @@ function rasterizeEvenOdd(path, size, nonzero = false) {
   return mask;
 }
 
+// 两张同尺寸掩码的像素差（按真值比）：diff＝不同的像素数；missing＝a 有而 b 没有；overflow＝b 有而 a 没有。
+// measure 里 a 为原字形、b 为合成并集，missing／overflow 就是合成缺失／溢出；测试与脚本要问「墨迹是否相同」也用它，不再各写一遍逐像素循环。
+// 页面 geometry.js 有一份同口径的镜像（页面不能 import node 文件），两份必须逐字节同口径。
+export function maskDiff(a, b) {
+  let diff = 0, missing = 0, overflow = 0;
+  for (let i = 0; i < a.length; i++) {
+    const x = !!a[i], y = !!b[i];
+    if (x !== y) diff++;
+    if (x && !y) missing++; else if (y && !x) overflow++;
+  }
+  return {diff, missing, overflow};
+}
+
 // 中线按 80 单位宽（butt 端、miter 接）描边：折线两侧各偏移 40 围成多边形后 even-odd 填充（与页面 lineWidth=80 的描边口径近似）。
 export function uncoveredByMedians(original, medians, size) {
   const paths = [];
@@ -131,8 +144,7 @@ export function uncoveredByMedians(original, medians, size) {
   }
   if (!paths.length) return original.reduce((a,b)=>a+b,0);
   const stroked = rasterizeEvenOdd(paths.join(' '),size,true);
-  let uncovered = 0; for (let i = 0; i < original.length; i++) if (original[i] && !stroked[i]) uncovered++;
-  return uncovered;
+  return maskDiff(original, stroked).missing;
 }
 
 export const SMALL_FRAGMENT_PX = 20;
@@ -142,8 +154,7 @@ export function measure(paths, original, medians, size) {
   // 并集由逐笔掩码取或（页面逐路径填充的语义），顺便复用逐笔掩码算面积与连通分量。
   const queue = new Int32Array(size * size), union = new Uint8Array(size * size);
   const masks = paths.map(path => {const m = path ? rasterize([path], size) : new Uint8Array(size * size); for (let i = 0; i < m.length; i++) if (m[i]) union[i] = 1; return m;});
-  let missing = 0, overflow = 0, ink = 0;
-  for (let i = 0; i < union.length; i++) {ink += original[i]; if (original[i] && !union[i]) missing++; else if (union[i] && !original[i]) overflow++;}
+  const {missing, overflow} = maskDiff(original, union), ink = original.reduce((sum, v) => sum + v, 0);
   const strokes = paths.map((path, s) => {
     const mask = masks[s], areas = [];
     for (let i = 0; i < mask.length; i++) {
