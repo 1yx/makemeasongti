@@ -1,0 +1,135 @@
+// 中线按轮廓量的按需刷新（app/server/median-refresh.mjs，OpenSpec recompute-medians-from-outline D21）：审查页加载一个字时把它的中线换成新画的。
+//  ① 已验收产物（颅，两组之外、还没刷新过的）：产物、验收记录、候选三份一起换，切分桥与轮廓不动，验收记录带上 median_refresh（规则指纹），写回前备份；
+//     刷新后 accepted() 仍成立（哈希同步）；再刷一次是「已是新中线」，不重算
+//  ② 判为保留的（中：笔与笔名对不上，重判后带软标记）：产物不动，候选记一笔 kept，下次加载不再重算
+//  ③ 部件模板的来源 珌：跳过并说明原因，文件不动
+//  ④ 未验收的存档候选（𣸣）：只换候选（中线、判定、版本），不落产物
+//  ⑤ 预演不写任何文件
+// 记录从仓库 data/ 拷到临时目录，仓库数据不动。
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {test} from 'node:test';
+import {fileURLToPath} from 'node:url';
+import {createContext} from '../server/context.mjs';
+import {createCandidates} from '../server/candidates.mjs';
+import {createBridgeStore} from '../server/bridge-store.mjs';
+import {createMedianRefresh} from '../server/median-refresh.mjs';
+import {canApprove} from '../lib/review-policy.mjs';
+import {generate} from '../lib/production-core.mjs';
+import {extract, endpointsFor, validateBridges, mergePieces} from '../lib/bridge-core.mjs';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const repoData = path.join(root, 'data');
+const hex = char => char.codePointAt(0).toString(16);
+
+function copyRecords(dir, char, {accepted = true} = {}) {
+  for (const d of ['reviews', 'reviewed', 'auto', 'bridges']) fs.mkdirSync(path.join(dir, d), {recursive: true});
+  fs.copyFileSync(path.join(repoData, 'auto', hex(char) + '.json'), path.join(dir, 'auto', hex(char) + '.json'));
+  if (!accepted) return;
+  fs.copyFileSync(path.join(repoData, 'reviewed', char + '.json'), path.join(dir, 'reviewed', char + '.json'));
+  if (fs.existsSync(path.join(repoData, 'reviews', hex(char) + '.json'))) fs.copyFileSync(path.join(repoData, 'reviews', hex(char) + '.json'), path.join(dir, 'reviews', hex(char) + '.json'));
+}
+function setup(dir) {
+  const ctx = createContext(root, dir), candidates = createCandidates(ctx, {canApprove});
+  const bridge = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
+  return {ctx, candidates, refresh: createMedianRefresh({ctx, candidates, bridge, root})};
+}
+const read = (dir, p) => JSON.parse(fs.readFileSync(path.join(dir, p), 'utf8'));
+
+test('① 已验收产物 颅：加载时换成新中线，三份记录同步、带规则指纹、先备份；再刷是「已是新中线」', t => {
+  if (!fs.existsSync(path.join(repoData, 'auto', hex('颅') + '.json'))) { t.skip('仓库里没有 颅 的存档候选'); return; }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-mr-'));
+  try {
+    copyRecords(dir, '颅');
+    const before = read(dir, 'reviewed/颅.json'), beforeReview = read(dir, `reviews/${hex('颅')}.json`);
+    assert.ok(!JSON.stringify(beforeReview).includes('median_refresh') || beforeReview.median_refresh?.rules, '夹具前提：颅 要么没刷新过，要么带规则指纹（本用例用 --force）');
+    const {ctx, candidates, refresh} = setup(dir);
+    const backup = path.join(dir, 'backup');
+    const row = refresh.refreshChar('颅', {apply: true, backupDir: backup, force: true});
+    assert.equal(row.status, 'updated', row.reason);
+    const after = read(dir, 'reviewed/颅.json'), review = read(dir, `reviews/${hex('颅')}.json`), cand = read(dir, `auto/${hex('颅')}.json`);
+    assert.deepEqual(after.strokes, before.strokes, '逐笔轮廓不动');
+    assert.deepEqual(after.medians[1].map(p => Math.round(p[1])), [694, 694, 694, 694], '第 2 笔横是直线（收笔的鳞不算墨迹）');
+    assert.equal(review.median_refresh.rules, refresh.rules);
+    assert.equal(review.median_refresh.strokes.length, after.strokes.length);
+    assert.equal(cand.median_refresh.rules, refresh.rules);
+    assert.equal(cand.median_source, 'outline-legs-v1');
+    for (const p of ['reviewed/颅.json', `reviews/${hex('颅')}.json`, `auto/${hex('颅')}.json`]) assert.ok(fs.existsSync(path.join(backup, p)), `备份 ${p}`);
+    const stored = candidates.stored('颅');
+    assert.ok(candidates.accepted(stored), '刷新后仍是已验收（产物哈希与验收记录同步）');
+    assert.deepEqual(stored.glyph.medians, after.medians);
+    const again = refresh.refreshChar('颅', {apply: true});
+    assert.equal(again.status, 'current');
+  } finally { fs.rmSync(dir, {recursive: true, force: true}); }
+});
+
+test('② 判为保留的 中：产物不动，候选记一笔 kept，下次加载不再重算', t => {
+  if (!fs.existsSync(path.join(repoData, 'auto', hex('中') + '.json'))) { t.skip('仓库里没有 中 的存档候选'); return; }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-mr-'));
+  try {
+    copyRecords(dir, '中');
+    const before = fs.readFileSync(path.join(dir, 'reviewed/中.json'), 'utf8');
+    const {refresh} = setup(dir);
+    const row = refresh.refreshChar('中', {apply: true, force: true});
+    assert.equal(row.status, 'kept', row.reason);
+    assert.match(row.reason, /重判后不再自动通过/);
+    assert.equal(fs.readFileSync(path.join(dir, 'reviewed/中.json'), 'utf8'), before, '产物不动');
+    const cand = read(dir, `auto/${hex('中')}.json`);
+    assert.equal(cand.median_refresh.rules, refresh.rules);
+    assert.equal(cand.median_refresh.kept, row.reason);
+    assert.equal(refresh.refreshChar('中', {apply: true}).status, 'current');
+  } finally { fs.rmSync(dir, {recursive: true, force: true}); }
+});
+
+test('③ 部件模板的来源 珌：跳过并说明原因，文件不动', t => {
+  if (!fs.existsSync(path.join(repoData, 'reviewed/珌.json'))) { t.skip('仓库里没有 珌 的已验收产物'); return; }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-mr-'));
+  try {
+    copyRecords(dir, '珌');
+    const before = fs.readFileSync(path.join(dir, 'reviewed/珌.json'), 'utf8');
+    const {refresh} = setup(dir);
+    const row = refresh.refreshChar('珌', {apply: true, force: true});
+    assert.equal(row.status, 'skipped');
+    assert.match(row.reason, /部件模板的来源产物/);
+    assert.equal(fs.readFileSync(path.join(dir, 'reviewed/珌.json'), 'utf8'), before);
+    assert.equal(row.reason, refresh.refreshChar('珌', {apply: true}).reason, '没有记 kept／updated，每次都重新跳过');
+  } finally { fs.rmSync(dir, {recursive: true, force: true}); }
+});
+
+test('④ 未验收的存档候选 𣸣：只换候选，不落产物', t => {
+  if (!fs.existsSync(path.join(repoData, 'auto', hex('𣸣') + '.json')) || fs.existsSync(path.join(repoData, 'reviewed/𣸣.json'))) { t.skip('仓库里没有这样的候选'); return; }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-mr-'));
+  try {
+    copyRecords(dir, '𣸣', {accepted: false});
+    const before = read(dir, `auto/${hex('𣸣')}.json`);
+    const {refresh} = setup(dir);
+    const row = refresh.refreshChar('𣸣', {apply: true, force: true});
+    assert.equal(row.status, 'updated', row.reason);
+    const cand = read(dir, `auto/${hex('𣸣')}.json`);
+    assert.equal(cand.median_source, 'outline-legs-v1');
+    assert.equal(cand.median_refresh.rules, refresh.rules);
+    assert.ok(row.replaced.length > 0, `换 ${row.replaced.length} 笔`);
+    assert.deepEqual(cand.glyph.strokes, before.glyph.strokes, '轮廓不动');
+    assert.ok(!fs.existsSync(path.join(dir, 'reviewed/𣸣.json')), '不落产物（重判后仍是需复核）');
+    assert.equal(refresh.refreshChar('𣸣', {apply: true}).status, 'current');
+    // 批量脚本的口径：只处理已验收产物
+    assert.match(refresh.refreshChar('𣸣', {apply: false, force: true, acceptedOnly: true}).reason, /没有已验收产物/);
+  } finally { fs.rmSync(dir, {recursive: true, force: true}); }
+});
+
+test('⑤ 预演不写任何文件；规则指纹随中线模块的源码变', t => {
+  if (!fs.existsSync(path.join(repoData, 'auto', hex('颅') + '.json'))) { t.skip('仓库里没有 颅 的存档候选'); return; }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-mr-'));
+  try {
+    copyRecords(dir, '颅');
+    const snapshot = p => fs.readFileSync(path.join(dir, p), 'utf8');
+    const files = {reviewed: snapshot('reviewed/颅.json'), reviews: snapshot(`reviews/${hex('颅')}.json`), auto: snapshot(`auto/${hex('颅')}.json`)};
+    const {refresh} = setup(dir);
+    assert.equal(refresh.refreshChar('颅', {apply: false, force: true}).status, 'updated');
+    assert.deepEqual({reviewed: snapshot('reviewed/颅.json'), reviews: snapshot(`reviews/${hex('颅')}.json`), auto: snapshot(`auto/${hex('颅')}.json`)}, files, '预演不写');
+    assert.match(refresh.rules, /^[0-9a-f]{12}$/);
+    assert.equal(refresh.templateSource, '珌');
+  } finally { fs.rmSync(dir, {recursive: true, force: true}); }
+});

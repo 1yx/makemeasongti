@@ -14,6 +14,8 @@ interface Candidate {
   // 区域鼓包见证（中线解释不了自己那笔的区域）：候选存判定结果，页面叠加用的带与热区由服务端读取时从缓存的剖面附上
   stroke_witness?: ({bulges:{leg:number;s:number;side:string;h:number;base:number;area:number}[];short:{leg:number;reason:string}[]}|{insufficient:string}|null)[];
   witness_bands?: ({outer:number[];inner:number[];hot:number[][]}|null)[];
+  // 中线按轮廓量的按需刷新（OpenSpec recompute-medians-from-outline D21）：kept＝上次加载判为保留（原因）
+  median_refresh?: {version?:string; rules?:string; kept?:string; strokes?:number[]};
 }
 
 export default function ReviewPage({initialChar, initialParams}: {initialChar?: string; initialParams: URLSearchParams}) {
@@ -45,6 +47,8 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
   const [models, setModels] = useState<any>({});
   const [fallbacks, setFallbacks] = useState<any>({});
   const [candidate, setCandidate] = useState<Candidate | null>(null);
+  // /api/character 这次加载的中线刷新结果：kept 保留旧中线／skipped 不能刷新（如部件模板的来源）／error 出错沿用旧中线
+  const [medianRefresh, setMedianRefresh] = useState<{status:string; reason?:string}|null>(null);
   const [review, setReview] = useState('pending');
   const [accepted, setAccepted] = useState(false);
   const [reviewConfirmed, setReviewConfirmed] = useState(false);
@@ -94,6 +98,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     const data = await api('/api/character?char=' + encodeURIComponent(next));
     if (!loadSequencer.current.isCurrent(ticket)) return;
     setChar(next); setEntry(data.entry); setModels(data.models); setFallbacks(data.fallbacks);
+    setMedianRefresh(data.medianRefresh ?? null);
     setCandidate(data.candidate); setReview(data.review); setAccepted(data.accepted); setReviewConfirmed(!!data.confirmed); setReviewable(data.reviewable);
     setPlayed(false);
     setReviewReason(''); setPreviousFeedback(describePrevious(data.previous));
@@ -268,6 +273,13 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
       && g.strokes.every((s: any) => !s.median_points_outside);
   }, [candidate]);
 
+  // 中线按轮廓量的按需刷新没换成新中线时说明一句：保留的带原因（门禁不过、重判后不再自动通过、修桥区方向不一致……）
+  const medianNote = (): string => {
+    if (medianRefresh?.status === 'error') return `中线刷新出错，沿用旧中线：${medianRefresh.reason ?? ''}`;
+    if (medianRefresh?.status === 'skipped' && /部件模板的来源/.test(medianRefresh.reason ?? '')) return `中线未刷新：${medianRefresh.reason}`;
+    if (candidate?.median_refresh?.kept) return `中线未按轮廓量刷新，保留旧中线：${candidate.median_refresh.kept}`;
+    return '';
+  };
   const approvalReason = () => {
     if (accepted) return reviewConfirmed ? '已验收 ✓ 已人工确认' : '已自动验收 ✓（可追认人工确认）';
     if (!candidate) return '请先生成候选。';
@@ -584,6 +596,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
         <button disabled={busy || !canApprove || (accepted && reviewConfirmed)} title={approvalReason()}
                 onClick={() => task(() => review_('reviewed_pass'))}>验收通过</button>
         <p className="approval-reason" role="status">{approvalReason()}</p>
+        {medianNote() ? <p className="previous-feedback" role="note">{medianNote()}</p> : null}
         {previousFeedback ? <p className="previous-feedback" role="note">{previousFeedback}</p> : null}
         <label>本次意见（笔号、预期、实见；留空记为「未描述」） <input value={reviewReason} maxLength={2000}
                                     onChange={e => setReviewReason(e.target.value)}/></label>

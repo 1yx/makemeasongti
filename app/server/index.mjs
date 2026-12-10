@@ -24,6 +24,7 @@ import {createTransferSample,sampleChars} from './transfer-sample.mjs';
 import {createStatusIndex} from './status-index.mjs';
 import {createQuickReview} from './quick-review.mjs';
 import {createMedianLab} from './median-lab.mjs';
+import {createMedianRefresh} from './median-refresh.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const dir = process.env.DATA_DIR || path.join(root, 'data');
@@ -36,6 +37,9 @@ const cand = createCandidates(ctx, {generate, canApprove});
 const withBands = c => (!c?.glyph?.strokes?.length || process.env.OUTLINE_MEDIANS === 'off') ? c : {...c, witness_bands: witnessBandsFor(c.glyph.strokes, c.glyph.medians, cand.entry(c.char).sequence)};
 const transferSample = createTransferSample(ctx,cand);
 const bridge = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
+// 中线按轮廓量的按需刷新（OpenSpec recompute-medians-from-outline D21）：审查页加载一个字时先把它的中线换成新画的（已验收产物三份记录一起换、未验收候选只换候选），
+// 候选记规则指纹，刷新过且规则没变的不再重算；出错不挡页面（沿用旧中线）
+const medianRefresh = createMedianRefresh({ctx, candidates: cand, bridge, root});
 const index = createStatusIndex(ctx, {stored: cand.stored, summary: cand.summary, confirmedLeftRen: cand.confirmedLeftRen, canApprove});
 const quickReview = createQuickReview({dir, catalog: ctx.catalog, read: ctx.read, write: ctx.write, hash});
 // 中线画板：只读，取候选该笔的轮廓、笔名与产物中线，按轮廓量算中线与参考层（OpenSpec recompute-medians-from-outline）
@@ -129,8 +133,11 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/character') {
       const char = url.searchParams.get('char'), e = cand.entry(char);
+      // medianRefresh 随响应带给页面：保留（kept）／不能刷新（skipped，如部件模板的来源）／出错时页面给一句说明
+      const refreshed=process.env.OUTLINE_MEDIANS==='off'||process.env.MEDIAN_REFRESH==='off'?null:medianRefresh.ensureFresh(char);
+      if(refreshed&&!['current','skipped','error'].includes(refreshed.status))index.updateStatusIndex(char);
       const candidate=cand.refreshComponentStatus(char,cand.stored(char));
-      send(res, {entry: e, models: Object.fromEntries(e.dependencies.map(c => [c, catalog.models[c]])), fallbacks: Object.fromEntries(e.dependencies.filter(c => catalog.fallbacks[c]).map(c => [c, catalog.fallbacks[c]])), ...cand.summary(char),candidate:withBands(candidate)}); return;
+      send(res, {entry: e, models: Object.fromEntries(e.dependencies.map(c => [c, catalog.models[c]])), fallbacks: Object.fromEntries(e.dependencies.filter(c => catalog.fallbacks[c]).map(c => [c, catalog.fallbacks[c]])), ...cand.summary(char),medianRefresh:refreshed,candidate:withBands(candidate)}); return;
     }
     if (url.pathname === '/api/state') {
       const id = url.searchParams.get('id') || '', code = id.startsWith('production-') ? id.slice(11) : '';

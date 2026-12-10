@@ -19,6 +19,7 @@ makemeasongti/
 │   │   ├── status-index.mjs     # 状态索引
 │   │   ├── candidate-directions.mjs # 候选区域方向标记的约定（相对重新提取的追踪中线）、同步与修桥区方向核对
 │   │   ├── median-lab.mjs        # 中线画板：预览一笔的轮廓参考层，保存人工标准到 data/hand-medians/
+│   │   ├── median-refresh.mjs     # 中线按轮廓量的按需刷新（审查页加载时、批量脚本共用；规则指纹、门禁、三份记录同步与备份）
 │   │   ├── quick-review.mjs      # 审图页快速审查记录
 │   │   └── transfer-sample.mjs   # ⿰ 样本登记
 │   ├── web/                       # Vite+React+TS 前端（src/ 源码，dist/ 产物）

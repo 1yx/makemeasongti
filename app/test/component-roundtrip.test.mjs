@@ -8,6 +8,7 @@ import {extract,endpointsFor} from '../lib/bridge-core.mjs';
 import {applyComponentBridge} from '../lib/bridges/left-ren-template.mjs';
 import {bridgeKey} from '../lib/bridges/shared.mjs';
 import {generate,skeleton} from '../lib/production-core.mjs';
+import {outlineMedianForStroke} from '../lib/bridges/outline-median.mjs';
 
 // Keep both confirmations in memory. Only the source under test is available.
 const root=fileURLToPath(new URL('../../',import.meta.url)),dir=path.join(root,'data');
@@ -119,8 +120,11 @@ for(const [source,target,count] of [['针','钓',5],['酌','酗',7]]){
  assert.equal(match.order.length,count);
  for(const [i,region] of match.order.entries()){
   assert.equal(match.result.strokes[region],final.strokes[i]);
-  const line=match.result.medians[region];
-  assert.deepEqual(structuredClone(match.reversed[i]?[...line].reverse():line),final.medians[i]);
+  const line=match.reversed[i]?[...match.result.medians[region]].reverse():match.result.medians[region];
+  // 刷新过中线的产物（验收记录带 median_refresh）存的中线是按自己的轮廓量的，不是迁移来的模板中线：模板中线按同一规则在产物轮廓上重量过再比
+  // （与 scripts/production/check-transfer-targets.mjs 同口径，按数据判不按开关）；没刷新过的产物存的就是迁移来的中线，照旧直接比
+  const stored=read(ctx.files(target,'reviews'))?.median_refresh?outlineMedianForStroke(final.strokes[i],candidates.entry(target).sequence[i][0],line).line??line:line;
+  assert.deepEqual(structuredClone(stored.map(p=>p.map(v=>v+0))),final.medians[i]);
  }
 }
 for(const char of ['施','的']){
