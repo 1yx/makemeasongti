@@ -1,5 +1,5 @@
 // 逐笔中线只由笔画的轮廓与笔名决定（OpenSpec outline-stroke-medians）。零依赖，输入是该笔的轮廓路径与笔名，不读旧中线。
-// 规则（用户逐笔手画的 27 笔标准，见 app/test/fixtures/hand-medians.json）：
+// 规则（用户逐笔手画的 28 笔标准，见 app/test/fixtures/hand-medians.json）：
 //  1. 轮廓里外接框不到 3×3 的退化环（切口留下的点环、1×1 小环）不算墨迹 → 栅格化（scale=2）→ 欧氏距离变换 → 四方向并行细化得骨架
 //     → 收缩成「端点／交叉簇／像素链」图 → 剪短支、去平行链、打断小环、骨架端点延伸、断口桥接
 //     → 度为 1 的节点为路径端，两端间最长路径 = 主路径 → 按笔名定向（纯横、横钩、提、捺、卧钩起笔在左端；带折的横类在高的一端；竖类在上端；
@@ -1121,7 +1121,20 @@ function measureLegs(ctx, mainPath) {
     if (Math.abs(b) > w + 30) continue;
     const A1 = add(P, u, -a), A2 = add(P, v, b);
     segs[j - 1] = segs[j - 1].filter(p => dot(sub(p, A1), u) <= 0.5); segs[j - 1].push(A1);
-    segs[j] = segs[j].filter(p => dot(sub(p, A2), v) >= -0.5); segs[j].unshift(A2);
+    segs[j] = segs[j].filter(p => dot(sub(p, A2), v) >= -0.5);
+    // 急拐角（竖弯钩的竖接横段）里拐角块的内圆角把弯腿头一两站的内缘抬高、中线跟着鼓 2–3（腕 第 12 笔：头站宽 65 对笔身 57，
+    // 用户把那一点从 −21 改到横段上）。拐角之后 0.3–1 倍笔宽内的中心点若是一条直线（各自最小二乘的偏离都 ≤ 0.6），把前 0.3 倍笔宽内的
+    // 中心点投到这条直线；之后还在缓缓弯的（化 4 的弯是大半径的弧，手画也跟着弧走）是真实走向，不动。
+    if (!legs[j].line) {
+      const alongOf = p => dot(sub(p, A2), v), run = segs[j].filter(p => alongOf(p) > 0.3 * w && alongOf(p) <= w);
+      if (run.length >= 4) {
+        const n2 = run.length, mu2 = run.reduce((acc, p) => add(acc, p, 1 / n2), [0, 0]);
+        let xx2 = 0, xy2 = 0, yy2 = 0; for (const p of run) { const d = sub(p, mu2); xx2 += d[0] * d[0]; xy2 += d[0] * d[1]; yy2 += d[1] * d[1]; }
+        const d2 = unit([Math.cos(0.5 * Math.atan2(2 * xy2, xx2 - yy2)), Math.sin(0.5 * Math.atan2(2 * xy2, xx2 - yy2))]), nPerp = [-d2[1], d2[0]];
+        if (run.every(p => Math.abs(dot(sub(p, mu2), nPerp)) <= 0.6)) segs[j] = segs[j].map(p => alongOf(p) < 0.3 * w ? add(p, nPerp, -dot(sub(p, mu2), nPerp)) : p);
+      }
+    }
+    segs[j].unshift(A2);
     legs[j].chamferFrom = j - 1;
     notes.push(`腿 ${j}／${j + 1} 的拐角切角：交点 ${P.map(Math.round)}，横段止于 ${A1.map(Math.round)}、下一段从 ${A2.map(Math.round)} 起${legs[j].line ? '' : '（下一段按起笔 110 单位的直线）'}，切角线${chains.length ? '平行折角衬线边' : '取角平分线'}，离交点 ${c.toFixed(1)}`);
   }
