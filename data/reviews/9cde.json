@@ -1,13 +1,13 @@
 {
   "char": "鳞",
-  "glyph_sha256": "0a8282006e7438584be913e13dfc432c719780ee82daf5d269b8f4ddbc013910",
-  "product_sha256": "2612241566fba5a41ff75777753586ccae2c7e4d778a4e8bbb22f8d69c8def50",
+  "glyph_sha256": "a643f437586515935265fe958c5486bb010fabee8ff5116be9dede0d8a981f57",
+  "product_sha256": "a6a1f560168368db1132530bb608d8aa66e08793e182da4335fa9f4a29dccefb",
   "confirmed_warnings": [],
-  "revision": "350e815feceb3b1d841373b85e7b41e84f06846827bd4ab3747edd6ef38802a6",
+  "revision": "e748ca26c46db32d0e749875d0edc9c4eba418e9dfd7a2c1cb6094cf94dbb0a3",
   "decision": "reviewed_pass",
   "reason": "第16笔横撇，中线不对。",
   "confirmed": true,
-  "updated_at": "2026-11-28T12:26:26.259Z",
+  "updated_at": "2026-12-10T22:38:09.467Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -118,5 +118,37 @@
     "glyph_sha256": "0a8282006e7438584be913e13dfc432c719780ee82daf5d269b8f4ddbc013910",
     "note": "米的交叉矩形、撇根、捺根；舛 的横撇中线（新规则）左端起笔到右端再折回；ユ 的两处交叉格都对",
     "product_sha256": "2612241566fba5a41ff75777753586ccae2c7e4d778a4e8bbb22f8d69c8def50"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "c146f920dd7d",
+    "at": "2026-12-10T22:38:09.467Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "uncovered": [
+      2269,
+      6776
+    ],
+    "bulges": 0
   }
 }
