@@ -24,6 +24,16 @@ function closeContours(path) {
     const t = terms[i];
     if (t === 'M') { start = [terms[i + 1], terms[i + 2]]; current = [...start]; out.push(t, terms[i + 1], terms[i + 2]); i += 2; continue; }
     if (t === 'Q') { current = [terms[i + 3], terms[i + 4]]; out.push(t, terms[i + 1], terms[i + 2], terms[i + 3], terms[i + 4]); i += 4; continue; }
+    // 三次曲线（早期产物里带 C 的轮廓）：上游解析器只认 M／L／Q／Z，按两单位一段展平成 L——原先只带走了命令字母，解析器读不下去
+    if (t === 'C') {
+      const [x1, y1, x2, y2, x, y] = terms.slice(i + 1, i + 7).map(Number), [x0, y0] = current;
+      const n = Math.max(8, Math.ceil((Math.hypot(x1 - x0, y1 - y0) + Math.hypot(x2 - x1, y2 - y1) + Math.hypot(x - x2, y - y2)) / 2));
+      for (let k = 1; k <= n; k++) {
+        const u = k / n, a = (1 - u) ** 3, b = 3 * (1 - u) ** 2 * u, c = 3 * (1 - u) * u * u, e = u ** 3;
+        out.push('L', a * x0 + b * x1 + c * x2 + e * x, a * y0 + b * y1 + c * y2 + e * y);
+      }
+      current = [x, y]; i += 6; continue;
+    }
     if (t === 'L') { current = [terms[i + 1], terms[i + 2]]; out.push(t, terms[i + 1], terms[i + 2]); i += 2; continue; }
     if (t === 'Z') { if (start && current && (current[0] !== start[0] || current[1] !== start[1])) out.push('L', start[0], start[1]); if (i === terms.length - 1) out.push(t); start = null; current = null; continue; }
     out.push(t);
