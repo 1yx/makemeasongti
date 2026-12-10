@@ -3,11 +3,11 @@
   "glyph_sha256": "035ae67213ec52e7e059978c6c2cfd56642357d941395737124ccdfc0db5ea92",
   "product_sha256": "83ab5ada30be85271679e8ae05f43e8bf3adad2ca8e89e62512fd91eef4e3dfb",
   "confirmed_warnings": [],
-  "revision": "9f03070c4da9127dab5afc6d265c4f69b7688fab114a6cc788c4592d88fb874e",
+  "revision": "fda7672379150eb193b5e5adf87b9144f3cc7635e99a358769b183a236d96c20",
   "decision": "reviewed_pass",
   "reason": "目测是通过的。但不能通过验收通过的原因是“碎片笔画 1 笔；碎片笔画。”",
   "confirmed": true,
-  "updated_at": "2026-12-10T00:05:51.167Z",
+  "updated_at": "2026-12-10T01:07:42.919Z",
   "ai_prescreen": {
     "verdict": "unsure",
     "per_stroke": [
@@ -86,7 +86,7 @@
   },
   "median_refresh": {
     "version": "outline-legs-v1",
-    "at": "2026-12-10T00:05:51.167Z",
+    "at": "2026-12-10T01:07:42.919Z",
     "strokes": [
       1,
       2,
@@ -103,7 +103,7 @@
       13
     ],
     "uncovered": [
-      7508,
+      6066,
       6066
     ],
     "limit": 10000
