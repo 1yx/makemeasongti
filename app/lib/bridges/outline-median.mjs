@@ -1,5 +1,5 @@
 // 逐笔中线只由笔画的轮廓与笔名决定（OpenSpec outline-stroke-medians）。零依赖，输入是该笔的轮廓路径与笔名，不读旧中线。
-// 规则（用户逐笔手画的 26 笔标准，见 app/test/fixtures/hand-medians.json）：
+// 规则（用户逐笔手画的 27 笔标准，见 app/test/fixtures/hand-medians.json）：
 //  1. 轮廓里外接框不到 3×3 的退化环（切口留下的点环、1×1 小环）不算墨迹 → 栅格化（scale=2）→ 欧氏距离变换 → 四方向并行细化得骨架
 //     → 收缩成「端点／交叉簇／像素链」图 → 剪短支、去平行链、打断小环、骨架端点延伸、断口桥接
 //     → 度为 1 的节点为路径端，两端间最长路径 = 主路径 → 按笔名定向（纯横、横钩、提、捺、卧钩起笔在左端；带折的横类在高的一端；竖类在上端；
@@ -17,7 +17,8 @@
 //     起笔一侧（撇、撇折的头顶边）取「笔身中线沿走势反向延长与头顶边的交点」内移 2（练 1／2、乡 2、纵 2）；主路径从起笔斜面里的细刺出发时
 //     （首腿短、曲线、有效测站不到六成）去掉首腿，从第二条腿的起点沿走向找头顶边（纵 2）；
 //     骨架止在圆头中心的尾巴（点、捺尖）沿末端走向往墨迹里行进，每步取垂直截面中点并跟随中点转向，截面开始变宽处为止；
-//     捺脚不算墨迹——捺的收笔不跟骨架进脚（拐进脚尖或横着到脚的右端），中线沿走势（过末三点的圆）延长到出墨迹处、回缩 1.5
+//     捺脚不算墨迹——捺的收笔不跟骨架进脚（拐进脚尖或横着到脚的右端），中线沿走势（过末三点的圆）延长到出墨迹处、回缩 1.5；
+//     提的起笔瓣（资 第 2 笔：顿成的圆头长瓣挂在提的根部）不当笔端，量完腿后在根部沿瓣的骨架下去（两臂各离中线 4–8）再上来
 //  6. 轻度平滑（两端不动）；出区的点收进墨迹；输出按 Douglas–Peucker 去近共线点（保留拐点，过长的一段按 ≤90px 插点），坐标取整，
 //     取整后按偶奇规则仍须在本笔轮廓内，不在就沿中线往邻点收（最多 4）
 // 坐标一律用字形坐标（x 向右、y 向上，1024 栅格，基线 900）。
@@ -523,7 +524,7 @@ export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE,
   // 按最长路径它就被当成起笔端、真正的竖反而丢了。角刺的末端落在轮廓的钝角顶点上（内角 ≥ 55°），且离最近的交叉点很近（不超过 1.5 倍笔宽 + 40）；
   // 真正的笔端不会这样：粗端在端面正中（离顶点半个笔宽），尖端的楔角又很锐（撇尖、钩尖 < 50°）。这种端不当笔的一端，除非剩下的不够两个。
   const nodePos = n => { const ps = graph.nodes[n].pixels; return toPoints([Math.round(ps.reduce((t, p) => t + p, 0) / ps.length)], grid)[0]; };
-  const W = 2 * median([...skelD]);
+  const W = 2 * median([...skelD]) / scale;   // 字形单位（D 给的是栅格像素）
   const spurEnds = new Set();
   for (const n of allTermini) {
     const p = nodePos(n);
@@ -544,7 +545,37 @@ export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE,
     if (ok && L <= 1.5 * W + 40) spurEnds.add(n);
   }
   // 只是候选：去掉它之后的主路径，起笔段的走向得更符合笔名才采用（钩尖也是钝角顶点、也离拐角很近，化 第 4 笔竖弯钩的钩尖就是这样，不能去掉）
-  const termini = [...allTermini];
+  // 提的起笔瓣：宋体的提（次、冷 的提）起笔顿成一个圆头的长瓣挂在提的根部，上头还有一道细的入笔尾巴（资 第 2 笔：瓣 90 长、宽 24），
+  // 骨架在瓣里只有正中一根。用户画的：从尾巴左端进、沿瓣的左侧下去、到底转回来、沿右侧上来再提——所以瓣不当笔的一端（否则最长路径
+  // 把瓣当成起笔段、尾巴丢掉），量完腿后再把这一圈插回根部。判法：笔名带「提」，骨架真端点、圆头（端点 1 倍枝宽内没有平直端边），
+  // 到交叉点的枝长 ≥ 2 倍枝宽且 ≥ 40，交叉点度 ≥ 3 且瓣朝后挂着（与另外两枝的夹角都 ≥ 80°；带宽里打断梯子网留下的假端点与提同向，不算）。
+  const lobes = [];
+  if (/提/.test(name ?? '')) for (const n of allTermini) {
+    let cur = n, prev = null; const pixels = []; let reached = false;
+    for (let steps = 0; steps < 200; steps++) {
+      const e = graph.edges.find(e => (e.from === cur || e.to === cur) && e !== prev); if (!e) break;
+      const chain = e.from === cur ? e.chain : [...e.chain].reverse();
+      for (const i of chain) if (pixels.at(-1) !== i) pixels.push(i);
+      prev = e; cur = e.to === cur ? e.from : e.to;
+      if ((degree.get(cur) ?? 0) >= 3) { reached = true; break; }
+    }
+    if (!reached) continue;
+    const pts2 = pixels.map(i => toPoints([i], grid)[0]);
+    let L = 0; for (let i = 1; i < pts2.length; i++) L += Math.hypot(pts2[i][0] - pts2[i - 1][0], pts2[i][1] - pts2[i - 1][1]);
+    const half = pts2.map(p => D(p) / scale), wB = 2 * median(half);
+    if (!(L >= 2 * wB && L >= 40 && half[0] >= 0.35 * wB)) continue;
+    const endP = pts2[0];
+    if ((rings.straight ?? []).some(([ri, a0, a1]) => ri === 0 && polylineLength(rings[0].slice(a0, a1 + 1)) >= 8 && Math.hypot((rings[0][a0][0] + rings[0][a1][0]) / 2 - endP[0], (rings[0][a0][1] + rings[0][a1][1]) / 2 - endP[1]) <= wB)) continue;
+    // 瓣须「朝后」挂着：在交叉点处它与另外两条枝的夹角都 ≥ 80°（带宽里的假端点——打断梯子网留下的——与提同向，不算）
+    const lobeDir = unit(sub(pts2[pts2.length - 2] ?? pts2[0], pts2.at(-1)));
+    const others = graph.edges.filter(e => e !== prev && (e.from === cur || e.to === cur));
+    const away = others.map(e => { const ch = e.from === cur ? e.chain : [...e.chain].reverse(); const q = toPoints([ch[Math.min(ch.length - 1, 8)]], grid)[0]; return unit(sub(q, pts2.at(-1))); });
+    if (away.length < 2 || away.some(d => dot(lobeDir, d) > Math.cos(rad(80)))) continue;
+    lobes.push({end: n, junction: cur, pts: pts2, half});
+  }
+  const lobeEnds = new Set(lobes.map(lobe => lobe.end));
+  // 瓣不当笔端是定的（不像角刺还要看起笔段走向）；去掉后不够两个端时才留
+  const termini = allTermini.length - lobeEnds.size >= 2 ? allTermini.filter(n => !lobeEnds.has(n)) : [...allTermini];
   const realEnds = new Set(termini.filter(n => graph.nodes[n].kind === 'end'));
   let best = null, bestReal = null;
   for (let i = 0; i < termini.length; i++) for (let j = i + 1; j < termini.length; j++) {
@@ -578,6 +609,9 @@ export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE,
     if (alt && headEither(alt.path)) { best = alt; notes.push(`折角外尖的角刺不当笔端：${[...spurEnds].map(n => nodePos(n).map(Math.round)).join(' ')}（去掉后起笔段才是${name}）`); }
   }
   notes.push(`主路径 ${Math.round(best.length / scale)}px，${termini.length} 个路径端${extended ? `，骨架端点延伸 ${extended} 像素` : ''}${bridged ? `，桥接断口 ${bridged} 处` : ''}`);
+  // 提的起笔瓣：只留主路径真经过其交叉点的（尾巴→提 那条），其余忽略
+  const keptLobes = lobes.filter(lobe => best.path.some(e => e.edge.from === lobe.junction || e.edge.to === lobe.junction));
+  if (keptLobes.length) notes.push(`提的起笔瓣不当笔端：${keptLobes.map(lobe => lobe.pts[0].map(Math.round) + '（长 ' + Math.round(polylineLength(lobe.pts)) + '）').join(' ')}`);
   // 路径端多于两个时记下各端的位置与种类（真端点／打断环后留下的簇）和两条候选长度，排查主路径选错时看（腕 第 9 笔横撇）
   if (termini.length > 2) {
     const nodePos = n => { const ps = graph.nodes[n].pixels; return toPoints([Math.round(ps.reduce((t, p) => t + p, 0) / ps.length)], grid)[0].map(Math.round); };
@@ -604,7 +638,7 @@ export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE,
     if (d1 < d0) pts.reverse();
   }
 
-  const ctx = {rings, grid, scale, inside, D, dist, name, notes, ring0: rings.slice().sort((x, y) => Math.abs(signedArea(y)) - Math.abs(signedArea(x)))[0]};
+  const ctx = {rings, grid, scale, inside, D, dist, name, notes, lobes: keptLobes, ring0: rings.slice().sort((x, y) => Math.abs(signedArea(y)) - Math.abs(signedArea(x)))[0]};
   const straightEnds = measureLegs(ctx, pts);
   if (!straightEnds) return {points: null, notes: [...notes, '切腿失败'], skeleton, grid, dist};
   let {points, caps} = applyCaps(ctx, straightEnds);
@@ -621,6 +655,26 @@ export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE,
       points = [...points.slice(0, i + 1), ...points.slice(j)];
       found = true; break;
     }
+  }
+  // 提的起笔瓣：在主路径上离瓣的交叉点最近处插一圈——沿瓣的骨架下去（靠进笔那一侧偏 0.4 倍半宽）、到底转回（半圆）、沿另一侧上来
+  let detourTotal = 0;
+  for (const lobe of ctx.lobes) {
+    const J = lobe.pts.at(-1), S = [...lobe.pts].reverse();   // 从交叉点向瓣底
+    let at = 0; for (let i = 1; i < points.length; i++) if (Math.hypot(points[i][0] - J[0], points[i][1] - J[1]) < Math.hypot(points[at][0] - J[0], points[at][1] - J[1])) at = i;
+    if (Math.hypot(points[at][0] - J[0], points[at][1] - J[1]) > 25) continue;
+    // 走向取前后各 10 个点的弦：逐像素的弦在细小的左右抖动处会翻到对面，偏出去的两臂就来回跳、长度翻倍
+    const normals = S.map((p, i) => { const a = S[Math.max(0, i - 10)], b = S[Math.min(S.length - 1, i + 10)], t = unit(sub(b, a)); return [-t[1], t[0]]; });
+    const incoming = at > 0 ? unit(sub(points[at], points[at - 1])) : [1, 0];
+    // 下去的一臂在进笔来的那一侧（从尾巴过来，就顺着靠近尾巴的那侧下去），上来走另一侧
+    const sign = dot(normals[0], [-incoming[0], -incoming[1]]) >= 0 ? 1 : -1;
+    // 两臂只错开一点：资 第 2 笔的瓣宽 70，用户画的两臂相距 12（各离骨架中线 5–6），不是贴着瓣的两侧——顿笔的墨是压出来的，笔路只是下去又上来
+    const offset = lobe.pts.map((_, i) => Math.min(8, Math.max(4, 0.17 * lobe.half[i])));
+    const out = S.map((p, i) => add(p, normals[i], sign * offset[i]));
+    const dirEnd = unit(sub(S.at(-1), S.at(-2))), turn = add(S.at(-1), dirEnd, offset.at(-1));
+    const back = S.map((p, i) => add(p, normals[i], -sign * offset[i])).reverse();
+    points = [...points.slice(0, at + 1), ...out, turn, ...back, ...points.slice(at + 1)];
+    detourTotal += polylineLength([...out, turn, ...back]);
+    notes.push(`提的起笔瓣：在 ${J.map(Math.round)} 处下去再上来（两臂各离瓣的中线 ${offset[Math.floor(offset.length / 2)].toFixed(1)}，下去靠${sign > 0 ? '后' : '前'}一侧）`);
   }
   let line = resampleN(points, Math.max(6, Math.round(polylineLength(points) / 3)));
   line = line.map((p, i) => {
@@ -654,7 +708,7 @@ export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE,
     const v = pullIn(inInk(p) ? r : p, arr[i === 0 ? 1 : i - 1]);
     return inInk(v) ? v : p;
   });
-  return {points: out.length >= 2 ? out : null, notes, caps, legs: ctx.legs ?? [], skeleton, grid, dist};
+  return {points: out.length >= 2 ? out : null, notes, caps, legs: ctx.legs ?? [], skeleton, grid, dist, detour: detourTotal};
 }
 
 // 剪短支（衬线毛刺）、去平行链、打断所有的环（钩尖的平端围成小环；宽笔身里细化剩下一张梯子网——脯 第 11 笔点的圆头——
@@ -1326,8 +1380,9 @@ function measureWithGate(path, feature, old) {
   catch (error) { return {line: null, reason: `算不出：${error.message}`}; }
   if (!res.points) return {line: null, reason: `算不出：${res.notes.at(-1) ?? ''}`};
   let line = res.points;
-  const oldLength = polylineLength(old), length = polylineLength(line);
-  if (length < oldLength * MEDIAN_LENGTH_RATIO[0] - MEDIAN_LENGTH_SLACK || length > oldLength * MEDIAN_LENGTH_RATIO[1] + MEDIAN_LENGTH_SLACK) return {line: null, reason: `长度 ${Math.round(length)} 是原中线 ${Math.round(oldLength)} 的 ${(length / oldLength).toFixed(2)} 倍`};
+  // 提的起笔瓣绕一圈加的长度不算在长度比里（资 第 2 笔：绕一圈多了 280，原中线 509）；原中线若已带着这一圈（刷新过的产物），下限也按同样长度放宽
+  const oldLength = polylineLength(old), length = polylineLength(line) - (res.detour ?? 0), reported = polylineLength(line), detour = res.detour ?? 0;
+  if (length < oldLength * MEDIAN_LENGTH_RATIO[0] - MEDIAN_LENGTH_SLACK - detour || length > oldLength * MEDIAN_LENGTH_RATIO[1] + MEDIAN_LENGTH_SLACK) return {line: null, reason: `长度 ${Math.round(reported)} 是原中线 ${Math.round(oldLength)} 的 ${(length / oldLength).toFixed(2)} 倍`};
   let coverage;
   try { coverage = strokeCoverage(path); } catch { return {line: null, reason: '路径上游解析不支持，无法按像素覆盖核对'}; }
   const settled = q => [[3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]].every(d => coverage(q[0] + d[0], q[1] + d[1]) >= MEDIAN_PIXEL_COVERAGE);
