@@ -85,11 +85,23 @@ try{
  // 存档候选的逐笔 median_points 是老中线的点数；/api/check 按候选核对点数，中线按轮廓量后点数不同，按新生成的候选更新
  const stored=JSON.parse(fs.readFileSync('data/auto/4e00.json')).geometry;
  const measured={...stored,strokes:stored.strokes.map((s,i)=>({...s,median_points:generated.value.glyph.medians[i].length}))};
- const insufficient=(await call('/api/check',{...body,metrics:{...measured,median_uncovered_px:undefined}})).value;
+ // 证据缺口不自动放行：候选缺提取日志 → 判 insufficient、不落盘；覆盖面积不再是证据项（median-bridge-witness：并集覆盖不参与判定）。
+ // 生成的候选带 stroke_witness（判定前按当前轮廓重算，不信存下来的旧值——往里塞证据不足会被重算覆盖，见 acceptance-judgment 的单元测试）
+ const witnessFile=path.join(dir,'auto/4e00.json');
+ // 开关关闭（OUTLINE_MEDIANS=off）时没有 stroke_witness，这两句只在新规则开启时验
+ if(process.env.OUTLINE_MEDIANS!=='off'){
+ assert.ok(Array.isArray(generated.value.stroke_witness),'生成的候选带 stroke_witness');
+ assert.ok(generated.value.stroke_witness.every(w=>!w||Array.isArray(w.bulges)||typeof w.insufficient==='string'));
+ }
+ const logKept=JSON.parse(fs.readFileSync(witnessFile)).log;
+ const withLog=log=>{const c=JSON.parse(fs.readFileSync(witnessFile));c.log=log;fs.writeFileSync(witnessFile,JSON.stringify(c));};
+ withLog(null);
+ const insufficient=(await call('/api/check',{...body,metrics:measured})).value;
  assert.equal(insufficient.status,'needs_review');
  assert.equal(insufficient.automatic_review.verdict,'insufficient');
- assert.deepEqual(insufficient.automatic_review.missing_evidence,['uncovered']);
+ assert.ok(insufficient.automatic_review.missing_evidence.includes('log'));
  assert.equal((await call('/api/character?char=一')).value.review,'pending','Evidence gaps never save an automatic approval');
+ withLog(logKept);
  measured.median_uncovered_px=1491;
  assert.ok(measured,'First run the browser pilot to obtain real measurements');
  assert.equal((await call('/api/check',{...body,metrics:measured})).value.status,'machine_pass');

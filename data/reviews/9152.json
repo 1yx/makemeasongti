@@ -2,10 +2,37 @@
   "char": "酒",
   "revision": "3c9a2c4f9ae763245b7b0df54fcf7e8717a0e0ca6fac4bd14e775932c309d8b6",
   "glyph_sha256": "cb051575d8303f8c781f629225e8d1a5091dd49620996b351fd1478785fc2ad8",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-25T11:29:42.129Z",
-  "product_sha256": "d8e282f68aa6b94e69b59531e040012986131cb34c6254183a2758aa7c45f149"
+  "reason": "历史复判（判据 2026-12-10.1）：region_bulge；可疑笔号 3、7；区域鼓包：第 3 笔腿 1 33% 处左侧半宽 92，笔身 31；第 7 笔腿 1 31% 处右侧半宽 119，笔身 30",
+  "updated_at": "2026-12-09T23:30:33.780Z",
+  "product_sha256": "d8e282f68aa6b94e69b59531e040012986131cb34c6254183a2758aa7c45f149",
+  "rejudged": {
+    "criterion": "2026-12-10.1",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      3,
+      7
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 3,
+        "rule": "区域鼓包",
+        "detail": "腿 1 33% 处左侧半宽 92，笔身 31",
+        "confidence": "high"
+      },
+      {
+        "stroke": 7,
+        "rule": "区域鼓包",
+        "detail": "腿 1 31% 处右侧半宽 119，笔身 30",
+        "confidence": "high"
+      }
+    ],
+    "blocking": [
+      "region_bulge"
+    ],
+    "missing_evidence": [],
+    "applied_at": "2026-12-09T23:30:33.780Z"
+  }
 }

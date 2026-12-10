@@ -2,9 +2,29 @@
   "char": "润",
   "revision": "bdb680f2339f1d681c8003c316e59c58dfe73bde5e928759e9c58962776bfb00",
   "glyph_sha256": "e7678a33226fa5373ef4215f1f4bffbdcbe0a2a20573ca4de93d925832f97b19",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-27T06:54:44.578Z"
+  "reason": "历史复判（判据 2026-12-10.1）：region_bulge；可疑笔号 3；区域鼓包：第 3 笔腿 1 38% 处左侧半宽 91，笔身 32",
+  "updated_at": "2026-12-09T23:30:33.792Z",
+  "rejudged": {
+    "criterion": "2026-12-10.1",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      3
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 3,
+        "rule": "区域鼓包",
+        "detail": "腿 1 38% 处左侧半宽 91，笔身 32",
+        "confidence": "high"
+      }
+    ],
+    "blocking": [
+      "region_bulge"
+    ],
+    "missing_evidence": [],
+    "applied_at": "2026-12-09T23:30:33.792Z"
+  }
 }

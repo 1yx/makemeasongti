@@ -194,15 +194,16 @@ await withStaticServer(0,async origin=>{
   await page.goto(origin+'/scripts/technical-validation/geometry.js');
   const judge=async(char,glyph)=>{
    const input=read(path.join(root,'data/font-inputs',char.codePointAt(0).toString(16)+'.json'));
+   // 播放覆盖面积只作诊断记在样本里；门禁不再看它（OpenSpec median-bridge-witness）
    const uncovered=await page.evaluate(async ({path,medians})=>{
     const {rasterize,uncoveredByMedians}=await import('/scripts/technical-validation/geometry.js');
     return uncoveredByMedians(rasterize([path],1024),medians,1024);
    },{path:input.path,medians:glyph.medians});
    const refFile=path.join(root,'vendor/makemeahanzi-medians',char+'.json');
    const reference=fs.existsSync(refFile)?JSON.parse(fs.readFileSync(refFile,'utf8')).medians:null;
-   const gate=strokeReview(glyph,catalog.characters[char].sequence,reference,guideFor(char),uncovered);
+   const gate=strokeReview(glyph,catalog.characters[char].sequence,reference,guideFor(char));
    const crossing=misplacedCrossing(glyph,catalog.characters[char].sequence);
-   return {uncovered,limit:gate?.limit??null,suspect_strokes:gate?.suspect_strokes??null,requires_review:gate?.requires_review??null,
+   return {uncovered,suspect_strokes:gate?.suspect_strokes??null,requires_review:gate?.requires_review??null,
     crossing:crossing?{horizontal:crossing.horizontal+1,vertical:crossing.vertical+1}:null};
   };
   for(const type of result.types){

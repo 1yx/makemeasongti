@@ -69,14 +69,16 @@ await test('隔离副本：应用改写未经人工确认的 automatic_pass，�
  // 旧：未经确认的自动记录，复判为需复核；吃：复判后验收记录被改；亿：人工确认过的自动记录。
  const {dir,review}=isolate('旧吃亿');
  try{
-  rejudge(['--chars','旧吃亿','--out','data/tmp/rejudge-test.jsonl','--no-browser'],{DATA_DIR:dir});
+  rejudge(['--chars','旧吃亿','--out','data/tmp/rejudge-test.jsonl'],{DATA_DIR:dir});
   const resultFile=path.join(root,'data/tmp/rejudge-test.jsonl');
   const rows=fs.readFileSync(resultFile,'utf8').trim().split('\n').map(l=>JSON.parse(l));
   assert.deepEqual(rows.map(r=>[r.char,r.human_confirmed]),[['旧',false],['吃',false],['亿',true]]);
   // 应用步骤只依赖结果行里的类别与指纹：旧 的当前候选已是干净的，这里把它的行改回「需复核」以演练改写路径。
+  // 亿（人工确认过）在新判据下也干净了（原先靠覆盖面积超限进复看），同样改回「需复核」以演练人工确认的跳过。
   // 吃 的当前候选同样已干净，改回「证据不足」以演练指纹变化时的跳过。
   for(const r of rows)if(r.char==='吃')r.class='insufficient';
   for(const r of rows)if(r.char==='旧'){r.class='review';r.judgment={...(r.judgment||{}),verdict:'needs_review',suspect_strokes:[2],stroke_checks:[{stroke:2,rule:'竖画倾斜',detail:'演练'}],blocking:[],missing_evidence:[]};}
+  for(const r of rows)if(r.char==='亿'){r.class='review';r.judgment={...(r.judgment||{}),verdict:'needs_review',suspect_strokes:[],stroke_checks:[],blocking:[],missing_evidence:[]};}
   fs.writeFileSync(resultFile,rows.map(r=>JSON.stringify(r)).join('\n')+'\n');
   const chi=review('吃'),original=JSON.parse(fs.readFileSync(chi,'utf8'));
   fs.writeFileSync(chi,JSON.stringify({...original,updated_at:'2026-11-24T00:00:00.000Z'},null,2));
@@ -110,7 +112,7 @@ await test('隔离副本：应用改写未经人工确认的 automatic_pass，�
   // 复判本身只读：对副本运行前后哈希相同。
   const snap=()=>fs.readdirSync(path.join(dir,'reviews')).sort().map(f=>fs.statSync(path.join(dir,'reviews',f)).mtimeMs).join('|');
   const t0=snap();
-  const out=rejudge(['--chars','旧吃亿','--out','data/tmp/rejudge-test.jsonl','--no-browser'],{DATA_DIR:dir});
+  const out=rejudge(['--chars','旧吃亿','--out','data/tmp/rejudge-test.jsonl'],{DATA_DIR:dir});
   assert.match(out,/只读校验 通过/);
   assert.equal(snap(),t0);
  }finally{

@@ -2,10 +2,37 @@
   "char": "泡",
   "revision": "c46e7336357c349a411fdd20ae5913dfe7eaa7ed718cfdfcd61446a7bd57c112",
   "glyph_sha256": "cb24619827fc245da8bd28dd4b03d5332b648b563ec39256112ab400a4198fd0",
-  "decision": "automatic_pass",
+  "decision": "needs_review",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:14:00.724Z",
-  "product_sha256": "e5eb791974898c8bfa777642b7deb970758489cd6eea0dafa71354c09039d4db"
+  "reason": "历史复判（判据 2026-12-10.1）：region_bulge；可疑笔号 3、8；区域鼓包：第 3 笔腿 1 33% 处左侧半宽 94，笔身 32；第 8 笔腿 1 22% 处上侧半宽 51，笔身 15（折笔腿，待定标）",
+  "updated_at": "2026-12-09T23:30:33.674Z",
+  "product_sha256": "e5eb791974898c8bfa777642b7deb970758489cd6eea0dafa71354c09039d4db",
+  "rejudged": {
+    "criterion": "2026-12-10.1",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      3,
+      8
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 3,
+        "rule": "区域鼓包",
+        "detail": "腿 1 33% 处左侧半宽 94，笔身 32",
+        "confidence": "high"
+      },
+      {
+        "stroke": 8,
+        "rule": "区域鼓包",
+        "detail": "腿 1 22% 处上侧半宽 51，笔身 15（折笔腿，待定标）",
+        "confidence": "medium"
+      }
+    ],
+    "blocking": [
+      "region_bulge"
+    ],
+    "missing_evidence": [],
+    "applied_at": "2026-12-09T23:30:33.674Z"
+  }
 }

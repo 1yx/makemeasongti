@@ -284,7 +284,7 @@ export function coverageReport({root = DEFAULT_ROOT, dataDir = path.join(root, '
     backlog.coverable++; tier.coverable++; coverableChars.push(char);
     const review = candidate.automatic_review;
     const clean = !!review && !(review.suspect_strokes || []).length && !(review.stroke_checks || []).length
-      && !(review.uncovered != null && review.limit != null && review.uncovered > review.limit) && !(review.missing_evidence || []).length;
+      && !(review.missing_evidence || []).length;
     if (clean) { backlog.clean++; tier.clean++; backlog.pool++; tier.pool++; poolChars.push(char); }
   }
   // 没有证据的笔按它自己的节点名计，看缺的是哪些部件。

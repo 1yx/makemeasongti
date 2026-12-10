@@ -12,12 +12,12 @@ export function measureCandidate(candidate) {
 }
 
 // 页面指标与进程内指标的差别：只看门禁用到的量（missing／overflow、碎片／空笔／越界判定、逐笔分量数）。
+// 播放覆盖面积的两档阈值不再比对（OpenSpec median-bridge-witness：并集覆盖不参与判定）；区域鼓包见证只在服务端算、页面不重算，没有可比的。
 export function measurementDiff(browser, node) {
   if (!browser || !node) return null;
   const gates = m => [
     m.missing_px > 3, m.overflow_px > 3, m.fragmented_strokes.join(), m.empty_strokes.join(),
     m.strokes.map(s => s.median_points_outside > 0).join(),
-    m.median_uncovered_px > 10000, m.median_uncovered_px > 12500,
   ].join('|');
   const same = gates(browser) === gates(node);
   const missing_px = node.missing_px - browser.missing_px, overflow_px = node.overflow_px - browser.overflow_px;

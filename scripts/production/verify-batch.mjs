@@ -49,7 +49,7 @@ for(const char of chars){
   before:{accepted:b?.accepted??null,review:b?.review??null,status:b?.status,rejudged:rej?.class??null,rejudgedSuspect:rej?.judgment?.suspect_strokes??[]},
   after:{status:data.status,review,accepted:!!data.accepted,confirmed:!!data.confirmed,reviewable:!!data.reviewable,reason:data.reason,reasons,hard,soft,
    strokes:c?.glyph?.strokes?.length,expected:c?.expected_count,geometry:c?.geometry?[c.geometry.missing_px,c.geometry.overflow_px]:null,
-   method:c?.method,revision:c?.revision?.slice(0,12),criterion:ar?.criterion??null,verdict:ar?.verdict??null,suspect_strokes:ar?.suspect_strokes??[],stroke_checks:ar?.stroke_checks??[],blocking:ar?.blocking??[],crossing:ar?.crossing??null,missing_evidence:ar?.missing_evidence??[],uncovered:ar?.uncovered,limit:ar?.limit,
+   method:c?.method,revision:c?.revision?.slice(0,12),criterion:ar?.criterion??null,verdict:ar?.verdict??null,suspect_strokes:ar?.suspect_strokes??[],stroke_checks:ar?.stroke_checks??[],blocking:ar?.blocking??[],crossing:ar?.crossing??null,missing_evidence:ar?.missing_evidence??[],bulges:(ar?.stroke_checks||[]).filter(c=>c.rule==='区域鼓包').length,
    component_templates:(c?.component_templates||[]).map(t=>`${t.char}→${t.component}@${t.slot}`),draft:fs.existsSync(path.join(root,'data/bridges',`wenjin-${code}.json`)),log:read(files(char,'auto'))?.log?.filter(l=>l.cls==='error').map(l=>l.message)??[]},
   category});
 }

@@ -4,15 +4,15 @@
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "6b4ad118d7f0e2b9bf507d6226946eb95287d01462fae9f9e125c60ee7d571fe",
+  "revision": "ad537c3fc3884669de12939891221248e9ae829cff7149d9a64f430147327186",
   "decision": "reviewed_pass",
   "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 6、7；加粗中线未覆盖 9099（上限 8000）",
   "confirmed": true,
-  "updated_at": "2026-12-10T01:07:42.919Z",
+  "updated_at": "2026-12-10T01:49:17.159Z",
   "product_sha256": "9967e801b288fc8ee728416276affcd3f6b9f875faa77837da665709da8ad632",
   "median_refresh": {
     "version": "outline-legs-v1",
-    "at": "2026-12-10T01:07:42.919Z",
+    "at": "2026-12-10T01:49:17.159Z",
     "strokes": [
       1,
       2,
@@ -32,6 +32,6 @@
       4339,
       4339
     ],
-    "limit": 12500
+    "bulges": 0
   }
 }

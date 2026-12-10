@@ -30,6 +30,7 @@ await withStaticServer(0,async origin=>{
       JSON.stringify(current.medians)!==JSON.stringify(glyph.medians);
     (differs?changed:unchanged).push(char);
    }
+   // 播放覆盖面积只作诊断打印；门禁不再看它（OpenSpec median-bridge-witness），复看与否只按参考形状的可疑笔与交叉归属
    const uncovered=await page.evaluate(async ({path,medians})=>{
     const {rasterize,uncoveredByMedians}=await import('/scripts/technical-validation/geometry.js');
     return uncoveredByMedians(rasterize([path],1024),medians,1024);
@@ -38,7 +39,7 @@ await withStaticServer(0,async origin=>{
    const reference=fs.existsSync(root+ref)?read(ref).medians:null;
    const atoms=skeleton(char,catalog.models),box=bounds(atoms.flatMap(a=>a.points));
    const guide=atoms.map(a=>fit(a.points,box,[0,900,1024,-124]));
-   const gate=strokeReview(glyph,catalog.characters[char].sequence,reference,guide,uncovered);
+   const gate=strokeReview(glyph,catalog.characters[char].sequence,reference,guide);
    const crossing=misplacedCrossing(glyph,catalog.characters[char].sequence);
    const blocked=gate.requires_review||!!crossing;
    if('朔衄'.includes(char)){

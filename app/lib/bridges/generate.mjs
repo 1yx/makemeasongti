@@ -236,23 +236,27 @@ function foldMedianPass(result,entry,draft){
 // （模板决定轮廓与笔序，中线由轮廓决定）；草稿整笔覆盖或手定端点的笔不动。替换前过门禁（见 outlineMedianForStroke）：不通过沿用原中线并记原因
 // （median_notes）。必须在定稿处而不是 generate() 最外层：模板中线在 generateOnce 里参与槽位对应并直接当该槽位的中线，
 // 后续的守卫、模板与重试拿到的都要是同一套中线。OUTLINE_MEDIANS=off 时不做，候选不记来源。
-function outlineMedianPass(result,entry,draft){
+export function outlineMedianPass(result,entry,draft){
  if(!result?.glyph?.medians?.length||process.env.OUTLINE_MEDIANS==='off')return result;
- const medians=[...result.glyph.medians],replaced=[],notes={},log=[...(result.log??[])];
+ const medians=[...result.glyph.medians],replaced=[],notes={},log=[...(result.log??[])],witness=medians.map(()=>null);
  entry.sequence.forEach(([feature],i)=>{
   const old=medians[i],path=result.glyph.strokes?.[i];
   if(!path||!old?.length)return;
   if(draft?.median_overrides?.[i]||draft?.median_endpoints?.some(p=>p.stroke===i))return;
-  const {line,reason}=outlineMedianForStroke(path,feature,old);
-  if(line){medians[i]=line;replaced.push(i+1);}
-  else{notes[i+1]=reason;if(process.env.XG_DEBUG)console.error('[outline-median]',entry.sequence[i]?.[0],'第',i+1,'笔','沿用原中线：',reason);}
+  const measured=outlineMedianForStroke(path,feature,old);
+  // 区域鼓包见证随剖面一起算好了（缓存里）：中线解释不了自己那笔的区域＝别笔的墨被切给了它，判定只读这里的结果。
+  // 候选只存判定要用的部分（鼓包、短腿、证据不足）；带与热区多边形是页面叠加用的，读取时由服务端从缓存的剖面附上，不进 data/auto
+  witness[i]=measured.line?(({bulges,short})=>({bulges,short}))(measured.witness):{insufficient:measured.reason};
+  if(measured.line){medians[i]=measured.line;replaced.push(i+1);}
+  else{notes[i+1]=measured.reason;if(process.env.XG_DEBUG)console.error('[outline-median]',entry.sequence[i]?.[0],'第',i+1,'笔','沿用原中线：',measured.reason);}
  });
  if(replaced.length){
   log.push({cls:'info',message:`中线按轮廓重算（${OUTLINE_MEDIAN_VERSION}）：第 ${replaced.join('、')} 笔`});
   if(process.env.XG_DEBUG)console.error('[outline-median] 替换第',replaced.join('、'),'笔');
  }
  for(const [k,reason] of Object.entries(notes))log.push({cls:'info',message:`第 ${k} 笔中线沿用追踪中线（按轮廓量未通过：${reason}）`});
- return {...result,glyph:{...result.glyph,medians},median_source:OUTLINE_MEDIAN_VERSION,median_replaced:replaced,median_notes:notes,log};
+ for(const [i,w] of witness.entries())if(w?.bulges?.length)log.push({cls:'info',message:`第 ${i+1} 笔区域鼓包：${w.bulges.map(b=>`腿 ${b.leg} ${b.s}% ${b.side}半宽 ${b.h}（笔身 ${b.base}）`).join('；')}`});
+ return {...result,glyph:{...result.glyph,medians},median_source:OUTLINE_MEDIAN_VERSION,median_replaced:replaced,median_notes:notes,stroke_witness:witness,log};
 }
 
 // 约定守卫：模板迁移后违反部件切法约定的（口、日 的竖不到顶底，艹、木 的交叉块归横）多是来源本身切得对、搬过来才坏（2026-12-06：
@@ -1475,7 +1479,7 @@ let shoulderSeam=null;
  // 逐笔中线按轮廓量（OpenSpec recompute-medians-from-outline D2）：定稿前替换每一笔的中线，后续的守卫、模板与重试拿到的都是同一套中线。
  const outlined=outlineMedianPass({glyph,log:result.log},entry,draft);
  glyph=outlined.glyph;result.log=outlined.log;
- for(const key of ['median_source','median_replaced','median_notes'])if(outlined[key]!==undefined)result[key]=outlined[key];
+ for(const key of ['median_source','median_replaced','median_notes','stroke_witness'])if(outlined[key]!==undefined)result[key]=outlined[key];
  // 区域方向标记 reversed[区域] 不随中线替换而变：它是修桥区的约定——相对重新提取的追踪中线要不要反转，这里返回的就是这么算的；
  // 按新中线重算会把追踪中线与书写方向相反的笔倒过来（刷新脚本的回归，见 app/server/candidate-directions.mjs）。
  trace('定稿');

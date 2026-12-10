@@ -10,7 +10,10 @@ interface Candidate {
   char: string; status: string; reasons: string[]; method?: string; error?: string;
   expected_count: number; glyph: {char: string; strokes: string[]; medians: (number[][] | null)[]};
   deep_recovery?: boolean; raster_verify_tails?: boolean; raw?: string[]; bridges: any[]; order: number[]; reversed: boolean[]; path: string; revision: string;
-  automatic_review?: {prior?:import('../shared').PriorReview|null;criterion?:string;revision?:string|null;glyph_sha256?:string;uncovered:number|null;limit:number|null;suspect_strokes:number[];stroke_checks?:{stroke:number;rule:string;detail:string}[];crossing?:{horizontal:number;vertical:number}|null;blocking:string[];missing_evidence:string[];requires_review:boolean;verdict:string}; geometry?: any; reference?: any; accepted?: boolean; skipped?: string;
+  automatic_review?: {prior?:import('../shared').PriorReview|null;criterion?:string;revision?:string|null;glyph_sha256?:string;suspect_strokes:number[];stroke_checks?:{stroke:number;rule:string;detail:string;confidence?:string}[];crossing?:{horizontal:number;vertical:number}|null;blocking:string[];missing_evidence:string[];requires_review:boolean;verdict:string}; geometry?: any; reference?: any; accepted?: boolean; skipped?: string;
+  // 区域鼓包见证（中线解释不了自己那笔的区域）：候选存判定结果，页面叠加用的带与热区由服务端读取时从缓存的剖面附上
+  stroke_witness?: ({bulges:{leg:number;s:number;side:string;h:number;base:number;area:number}[];short:{leg:number;reason:string}[]}|{insufficient:string}|null)[];
+  witness_bands?: ({outer:number[];inner:number[];hot:number[][]}|null)[];
 }
 
 export default function ReviewPage({initialChar, initialParams}: {initialChar?: string; initialParams: URLSearchParams}) {
@@ -288,6 +291,8 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
         issues.push('部分笔画中线未生成');
       const blocking = candidate.reasons?.filter((r: string) => !['uncertain_stroke_correspondence','stroke_playback_review'].includes(r)) || [];
       for (const r of blocking) issues.push(labels[r] || r);
+      // 阻断时也列出逐笔检查的笔号与度量（区域鼓包在第几笔、哪一侧、多宽）
+      for(const c of candidate.automatic_review?.stroke_checks??[])if(!issues.some(i=>i.startsWith(`第 ${c.stroke} 笔${c.rule}`)))issues.push(`第 ${c.stroke} 笔${c.rule}：${c.detail}`);
       if (!issues.length) issues.push('存在对应不确定提示，建议完整播放核对笔顺后验收。');
       return issues.join('；') + '。';
     }
@@ -296,10 +301,11 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     if(gate?.requires_review){
       const notes=[];
       if(prior)notes.push(prior);
-      if(gate.uncovered!=null&&gate.limit!=null&&gate.uncovered>gate.limit)notes.push(`加粗中线未覆盖 ${gate.uncovered} 像素（上限 ${gate.limit}）`);
+      // 逐笔检查（区域鼓包、中线覆盖不足、名形、接缝）：笔号＋规则＋度量，审查者按笔号去复看
+      for(const c of gate.stroke_checks??[])notes.push(`第 ${c.stroke} 笔${c.rule}：${c.detail}`);
       if(gate.crossing)notes.push(`第 ${gate.crossing.horizontal}、${gate.crossing.vertical} 笔横竖交叉归属待核`);
-      if(gate.missing_evidence?.length)notes.push(`判定证据不足：${gate.missing_evidence.join('、')}`);
-      if(gate.suspect_strokes.length)notes.push(`请复看第 ${gate.suspect_strokes.join('、')} 笔的归属与运笔`);
+      if(gate.missing_evidence?.length)notes.push(`判定证据不足：${gate.missing_evidence.map(m=>({witness:'剖面（模块算不出中线）',reference_or_guide:'参考中线或骨架引导',geometry:'几何测量',log:'提取日志'}[m]??m)).join('、')}`);
+      if(gate.suspect_strokes.length&&!notes.some(n=>n.startsWith('第 ')))notes.push(`请复看第 ${gate.suspect_strokes.join('、')} 笔的归属与运笔`);
       return notes.join('；')+'。';
     }
     return '几何与笔数检查通过，可验收。'+(prior?`（${prior}）`:'');

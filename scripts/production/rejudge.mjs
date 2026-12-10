@@ -1,7 +1,7 @@
 // 历史自动产物的只读复判：对冻结清单里自动验收（automatic_pass）的字，用与生产相同的共享判定重新给出
 // 仍通过 / 需复核 / 证据不足三类结果，附原版本、原因和可疑笔号。全程只读 data/，运行前后比对哈希。
 //   node scripts/production/rejudge.mjs [--frozen 清单.json] [--chars 字串 | --file 每行一字] [--out 结果.jsonl]
-//                                     [--limit N] [--no-browser]
+//                                     [--limit N]
 //   node scripts/production/rejudge.mjs --apply 结果.jsonl [--dry-run] [--log 应用日志.jsonl]
 //   node scripts/production/rejudge.mjs --rollback 应用日志.jsonl
 // 断点续跑：结果文件里已有且指纹（产物哈希、验收修订、候选修订）未变的字直接沿用。
@@ -15,16 +15,16 @@ import {skeleton} from '../../app/lib/bridges/skeleton.mjs';
 import {judgeAcceptance,CRITERION_VERSION} from '../../app/lib/bridges/acceptance-judgment.mjs';
 import {judgeWithPrior} from '../../app/lib/acceptance-with-prior.mjs';
 import {loadStrokePriors, priorMode} from '../../app/lib/stroke-prior.mjs';
-import {launchBrowser,withStaticServer} from '../validation-browser.mjs';
+import {strokeWitnessFor} from '../../app/lib/bridges/outline-median.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const args=process.argv.slice(2);
 const option=(name,fallback)=>{const i=args.indexOf(name);return i<0?fallback:args[i+1];};
-for(let i=0;i<args.length;i++){const a=args[i];if(['--frozen','--chars','--file','--out','--limit','--apply','--rollback','--log'].includes(a)){if(!args[i+1]||args[i+1].startsWith('--'))throw Error(a+' 需要一个值');i++;}else if(!['--no-browser','--dry-run'].includes(a))throw Error('未知参数 '+a);}
+for(let i=0;i<args.length;i++){const a=args[i];if(['--frozen','--chars','--file','--out','--limit','--apply','--rollback','--log'].includes(a)){if(!args[i+1]||args[i+1].startsWith('--'))throw Error(a+' 需要一个值');i++;}else if(!['--dry-run'].includes(a))throw Error('未知参数 '+a);}
 const frozenPath=path.resolve(root,option('--frozen','scripts/production/left-right-frozen-20261124.json'));
 const outFile=path.resolve(root,option('--out',`scripts/production/rejudge-${new Date().toISOString().slice(0,10).replace(/-/g,'')}.jsonl`));
 const limit=Number(option('--limit',0));
-const useBrowser=!args.includes('--no-browser');
+
 const applyFile=option('--apply'),rollbackFile=option('--rollback');
 const dryRun=args.includes('--dry-run');
 if(applyFile&&rollbackFile)throw Error('--apply 与 --rollback 不能同时使用');
@@ -75,8 +75,10 @@ if(applyFile){
   const judgment=row.judgment||{};
   const signals=[...(judgment.blocking||[])];
   if(judgment.suspect_strokes?.length)signals.push(`可疑笔号 ${judgment.suspect_strokes.join('、')}`);
-  if(judgment.uncovered!=null&&judgment.uncovered>judgment.limit)signals.push(`加粗中线未覆盖 ${judgment.uncovered}（上限 ${judgment.limit}）`);
   if(judgment.missing_evidence?.length)signals.push(`证据不足：${judgment.missing_evidence.join('、')}`);
+  // 区域鼓包（中线解释不了自己那笔的区域）：附笔号与度量
+  const bulges=(judgment.stroke_checks||[]).filter(c=>c.rule==='区域鼓包');
+  if(bulges.length)signals.push(`区域鼓包：${bulges.map(c=>`第 ${c.stroke} 笔${c.detail}`).join('；')}`);
   const now=new Date().toISOString();
   const next={...current,decision:'needs_review',confirmed:false,reason:`历史复判（判据 ${row.criterion}）：${signals.join('；')||row.class}`,updated_at:now,
    rejudged:{criterion:row.criterion,verdict:judgment.verdict,suspect_strokes:judgment.suspect_strokes||[],stroke_checks:judgment.stroke_checks||[],blocking:judgment.blocking||[],missing_evidence:judgment.missing_evidence||[],applied_at:now}};
@@ -102,7 +104,6 @@ const done=new Map();
 if(fs.existsSync(outFile))for(const line of fs.readFileSync(outFile,'utf8').split('\n')){if(!line.trim())continue;const row=JSON.parse(line);if(row.char)done.set(row.char,row);}
 const results=[];
 let reused=0;
-const needBrowser=[];
 for(const char of scope){
  const code=char.codePointAt(0).toString(16);
  const productPath=dataPath('reviewed',char+'.json');
@@ -116,33 +117,12 @@ for(const char of scope){
  const prior=done.get(char);
  if(prior&&JSON.stringify(prior.fingerprint)===JSON.stringify(fingerprint)&&prior.criterion===CRITERION_VERSION){reused++;results.push(prior);continue;}
  const geometry=candidateMatches?candidate.geometry??null:null;
- const uncovered=geometry?.median_uncovered_px;
  const row={char,code,criterion:CRITERION_VERSION,fingerprint,human_confirmed:review?.confirmed===true,
-  evidence:{candidate_matches:candidateMatches,geometry:!!geometry,uncovered_measured:Number.isSafeInteger(uncovered)?'stored':'browser'},
+  evidence:{candidate_matches:candidateMatches,geometry:!!geometry},
   inputs:{sequence:catalog.characters[char]?.sequence?.length??0,reference:fs.existsSync(path.join(root,'vendor/makemeahanzi-medians',char+'.json'))}};
- if(!Number.isSafeInteger(uncovered))needBrowser.push({char,row,product});
- else row.uncovered=uncovered;
  results.push(row);
 }
-// 缺少覆盖面积的历史产物用审查页同款栅格器补测；其余指标沿用原产物。
-if(needBrowser.length&&useBrowser){
- await withStaticServer(0,async origin=>{
-  const browser=await launchBrowser();
-  try{
-   const page=await browser.newPage();
-   await page.goto(origin+'/scripts/technical-validation/geometry.js');
-   for(const {char,row,product} of needBrowser){
-    const input=read(path.join(root,'data/font-inputs',row.code+'.json'));
-    row.uncovered=await page.evaluate(async ({path,medians})=>{
-     const {rasterize,uncoveredByMedians}=await import('/scripts/technical-validation/geometry.js');
-     return uncoveredByMedians(rasterize([path],1024),medians,1024);
-    },{path:input.path,medians:product.medians});
-   }
-  }finally{await browser.close();}
- });
-}else if(needBrowser.length)for(const {row} of needBrowser)delete row.uncovered;
 
-let browserSkipped=needBrowser.length&&!useBrowser?needBrowser.length:0;
 const fresh=[];
 for(const row of results){
  if(row.class==='missing_product')continue;
@@ -155,8 +135,10 @@ for(const row of results){
  const reference=fs.existsSync(refFile)?JSON.parse(fs.readFileSync(refFile,'utf8')).medians:null;
  let atoms=null;try{atoms=skeleton(char,catalog.models);}catch{}
  const reasons=candidateMatches?(candidate.reasons||[]).filter(r=>r!=='candidate_outdated'):[];
+ // 区域鼓包见证按产物自己的轮廓与中线算（缓存里），不依赖候选是否对得上
+ const stroke_witness=strokeWitnessFor(product.strokes,product.medians,catalog.characters[char].sequence);
  const inputs={char,glyph:product,sequence:catalog.characters[char].sequence,geometry:candidateMatches?candidate.geometry??null:null,
-  reasons,log:candidateMatches?candidate.log??null:null,reference,guide:candidateMatches?candidate.guide:null,uncovered:row.uncovered,revision:candidateMatches?candidate.revision:null,atoms};
+  reasons,log:candidateMatches?candidate.log??null:null,reference,guide:candidateMatches?candidate.guide:null,stroke_witness,revision:candidateMatches?candidate.revision:null,atoms};
  // 已登记逐笔先验（STROKE_PRIOR）与新候选入口同一口径：同一份索引、同一模式；结论里带索引哈希。
  const mode=priorMode(),priors=mode==='off'?null:loadStrokePriors(dir,{root,rebuild:false});
  const fontInput=priors?read(path.join(root,'data','font-inputs',code+'.json')):null;
@@ -173,9 +155,9 @@ stream.end();
 await new Promise(ok=>stream.once('finish',ok));
 
 const summary={schema:1,criterion:CRITERION_VERSION,prior:{mode:priorMode(),index:loadStrokePriors(dir,{root,rebuild:false})?.sha256??null},generated_at:new Date().toISOString(),frozen:frozenPath,scale:scope.length,
-  reused,rejudged:fresh.length,browser_uncovered:useBrowser?needBrowser.length:0,browser_skipped:browserSkipped,
+  reused,rejudged:fresh.length,
   classes:{pass:0,review:0,insufficient:0,missing_product:0},human_confirmed:0,
-  review_by_signal:{suspect:0,uncovered:0,blocking:0,missing_evidence:0},insufficient_missing:{},top_suspect:[]};
+  review_by_signal:{suspect:0,bulge:0,blocking:0,missing_evidence:0},insufficient_missing:{},top_suspect:[]};
 const suspectCount=new Map();
 for(const row of results){
  if(row.class==='missing_product'){summary.classes.missing_product++;continue;}
@@ -185,7 +167,7 @@ for(const row of results){
  if(row.class==='review'){
   if(j.blocking.length)summary.review_by_signal.blocking++;
   if(j.suspect_strokes.length){summary.review_by_signal.suspect++;for(const s of j.suspect_strokes)suspectCount.set(s,(suspectCount.get(s)||0)+1);}
-  if(j.uncovered!=null&&j.limit!=null&&j.uncovered>j.limit)summary.review_by_signal.uncovered++;
+  if(j.stroke_checks.some(c=>c.rule==='区域鼓包'))summary.review_by_signal.bulge++;
  }
  if(row.class==='insufficient')for(const m of j.missing_evidence)summary.insufficient_missing[m]=(summary.insufficient_missing[m]||0)+1;
 }
@@ -194,7 +176,7 @@ const after=snapshot();
 const changed=WATCHED.filter(name=>JSON.stringify(before[name])!==JSON.stringify(after[name]));
 summary.read_only=changed.length===0;summary.changed_dirs=changed;
 fs.writeFileSync(outFile.replace(/\.jsonl$/,'.summary.json'),JSON.stringify(summary,null,1));
-console.log(`复判 ${scope.length} 字（沿用 ${reused}，新判 ${fresh.length}；浏览器补测覆盖面积 ${summary.browser_uncovered}${browserSkipped?`，跳过 ${browserSkipped}`:''}）：仍通过 ${summary.classes.pass}、需复核 ${summary.classes.review}、证据不足 ${summary.classes.insufficient}、缺产物 ${summary.classes.missing_product}；其中人工确认过的自动记录 ${summary.human_confirmed} 单列。`);
-console.log(`需复核构成：阻断 ${summary.review_by_signal.blocking}、可疑笔 ${summary.review_by_signal.suspect}、覆盖面积超限 ${summary.review_by_signal.uncovered}；证据不足缺项 ${JSON.stringify(summary.insufficient_missing)}；只读校验 ${summary.read_only?'通过（data/ 无变化）':'失败：'+changed.join(' ')}`);
+console.log(`复判 ${scope.length} 字（沿用 ${reused}，新判 ${fresh.length}）：仍通过 ${summary.classes.pass}、需复核 ${summary.classes.review}、证据不足 ${summary.classes.insufficient}、缺产物 ${summary.classes.missing_product}；其中人工确认过的自动记录 ${summary.human_confirmed} 单列。`);
+console.log(`需复核构成：阻断 ${summary.review_by_signal.blocking}、可疑笔 ${summary.review_by_signal.suspect}、区域鼓包 ${summary.review_by_signal.bulge}；证据不足缺项 ${JSON.stringify(summary.insufficient_missing)}；只读校验 ${summary.read_only?'通过（data/ 无变化）':'失败：'+changed.join(' ')}`);
 console.log(`结果 ${path.relative(root,outFile)}，汇总 ${path.relative(root,outFile.replace(/\.jsonl$/,'.summary.json'))}`);
 if(!summary.read_only)process.exitCode=1;

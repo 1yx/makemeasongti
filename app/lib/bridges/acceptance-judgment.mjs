@@ -6,17 +6,17 @@ import {strokeReview} from './stroke-review.mjs';
 import {misplacedCrossing} from './crossing-ownership.mjs';
 import {strokeGeometryReview,undercoveredMedianChecks} from './stroke-geometry.mjs';
 
-export const CRITERION_VERSION='2026-12-03.1';
+export const CRITERION_VERSION='2026-12-10.1';
 // 阻断原因存在时不能自动放行，也不能由人工直接验收。
 // 接缝：撇竖共边尖折或适用接缝证据不足时阻断；歧义只提示复看。中线覆盖不足的高置信命中（区域大而中线只是一段、区域只剩参考笔的一角）阻断，可疑档只进可疑笔。
-export const BLOCKING=['stroke_count_mismatch','medians_incomplete','extraction_error','composite_difference','empty_strokes','fragmented_strokes','median_points_outside','median_undercovered','crossing_misassigned','shoulder_sharp_fold','shoulder_insufficient'];
+export const BLOCKING=['stroke_count_mismatch','medians_incomplete','extraction_error','composite_difference','empty_strokes','fragmented_strokes','median_points_outside','median_undercovered','region_bulge','crossing_misassigned','shoulder_sharp_fold','shoulder_insufficient'];
 // 软性原因只要求人工播放确认。
 export const SOFT=['uncertain_stroke_correspondence','stroke_playback_review'];
 export const GEOMETRY_FLAGS=['composite_difference','empty_strokes','fragmented_strokes','median_points_outside'];
 
 const sha256=value=>crypto.createHash('sha256').update(value).digest('hex');
 
-export function judgeAcceptance({char,glyph,sequence,geometry=null,reasons=[],log=null,reference=null,guide=null,uncovered,revision=null,atoms=null,shoulder_checks=null}){
+export function judgeAcceptance({char,glyph,sequence,geometry=null,reasons=[],log=null,reference=null,guide=null,stroke_witness=null,revision=null,atoms=null,shoulder_checks=null}){
  if(!glyph||!Array.isArray(glyph.strokes)||!Array.isArray(glyph.medians)||!Array.isArray(sequence))throw Error('判定输入不完整');
  const blocking=new Set(),carried=new Set();
  // 几何、交叉、笔数和提取错误由当前输入重新计算；其余生成阶段的原因随候选携带并视为阻断。
@@ -49,14 +49,12 @@ export function judgeAcceptance({char,glyph,sequence,geometry=null,reasons=[],lo
   else if(check.status==='insufficient'){blocking.add('shoulder_insufficient');shoulder.push({strokes,rule:'撇竖接缝证据不足',detail:check.reason});}
   else if(check.status==='ambiguous')shoulder.push({strokes,rule:'撇竖接缝歧义',detail:check.reason,suspect:true});
  }
- const tau=uncovered??geometry?.median_uncovered_px;
- if(!Number.isSafeInteger(tau))missing.push('uncovered');
- const signal=strokeReview(glyph,sequence,reference,guide,tau);
+ // 可疑笔只按参考形状（没有参考用骨架引导）判；播放覆盖面积不再参与判定（OpenSpec median-bridge-witness）。
+ const signal=strokeReview(glyph,sequence,reference,guide);
  if(!signal){
-  if(Number.isSafeInteger(tau)&&!blocking.has('stroke_count_mismatch'))missing.push('reference_or_guide');
+  if(!blocking.has('stroke_count_mismatch'))missing.push('reference_or_guide');
  }
  const suspect=signal?.suspect_strokes??[];
- const limit=signal?.limit??null;
  // 按笔名的中线形状与重复部件检查：命中笔号并入可疑笔，规则与度量单独记录。
  const geometryReview=strokeGeometryReview(glyph,sequence,{atoms});
  // 中线覆盖不足：参考来源与参考比对相同（参考中线，缺时用骨架引导）；高置信命中阻断，可疑档并入可疑笔，缺参考只记证据不足。
@@ -65,17 +63,33 @@ export function judgeAcceptance({char,glyph,sequence,geometry=null,reasons=[],lo
   if(hit.confidence==='high')blocking.add('median_undercovered');
   else if(hit.confidence==='insufficient'&&!missing.includes('reference_or_guide'))missing.push('reference_or_guide');
  }
- const stroke_checks=[...geometryReview.hits,...coverageHits.filter(h=>h.confidence!=='insufficient'),...shoulder.flatMap(({strokes,rule,detail})=>strokes.map(stroke=>({stroke,rule,detail})))];
+ // 区域鼓包见证：中线解释不了自己那笔的区域——生成时按剖面算好（候选 stroke_witness[k]，中线按轮廓量开启时才有）。
+ // 单腿笔名的鼓包是桥把别笔的墨切给了它（绿 第 6 笔横），阻断；折笔腿的先进可疑笔（腿交界的厚角块还没定标，校准后改硬）。
+ // 模块算不出中线的笔没有剖面，记证据不足；开关关闭时没有 stroke_witness，不判也不记（旧行为）。
+ const singleLeg=feature=>!/折|钩|弯|横撇|撇点/.test(feature??'');
+ const witnessChecks=[];
+ if(Array.isArray(stroke_witness)&&stroke_witness.length===sequence.length){
+  for(const [k,w] of stroke_witness.entries()){
+   if(!w)continue;
+   if(w.insufficient){if(!missing.includes('witness'))missing.push('witness');witnessChecks.push({stroke:k+1,rule:'见证证据不足',detail:w.insufficient,confidence:'insufficient'});continue;}
+   for(const b of w.bulges??[]){
+    const high=singleLeg(sequence[k]?.[0]);
+    if(high)blocking.add('region_bulge');
+    witnessChecks.push({stroke:k+1,rule:'区域鼓包',detail:`腿 ${b.leg} ${b.s}% 处${b.side}半宽 ${b.h}，笔身 ${b.base}${high?'':'（折笔腿，待定标）'}`,confidence:high?'high':'medium'});
+   }
+  }
+ }
+ const stroke_checks=[...geometryReview.hits,...coverageHits.filter(h=>h.confidence!=='insufficient'),...witnessChecks,...shoulder.flatMap(({strokes,rule,detail})=>strokes.map(stroke=>({stroke,rule,detail})))];
+ for(const {stroke} of witnessChecks)if(!suspect.includes(stroke))suspect.push(stroke);
  for(const {stroke} of stroke_checks)if(!suspect.includes(stroke))suspect.push(stroke);
  for(const {strokes} of shoulder)for(const stroke of strokes)if(!suspect.includes(stroke))suspect.push(stroke);
  suspect.sort((a,b)=>a-b);
- const exceeds=Number.isSafeInteger(tau)&&Number.isSafeInteger(limit)&&tau>limit;
- const requires_review=suspect.length>0||exceeds||missing.length>0;
+ const requires_review=suspect.length>0||missing.length>0;
  const soft=[...carried];
  if(requires_review&&!soft.includes('stroke_playback_review'))soft.push('stroke_playback_review');
  const verdict=blocking.size?'needs_review':missing.length?'insufficient':requires_review?'needs_review':'machine_pass';
  return {criterion:CRITERION_VERSION,char,revision,glyph_sha256:sha256(JSON.stringify(glyph)),
-  blocking:[...BLOCKING.filter(r=>blocking.has(r)),...[...blocking].filter(r=>!BLOCKING.includes(r))],soft,suspect_strokes:suspect,stroke_checks,shoulder_checks:shoulder_checks??[],crossing,uncovered:Number.isSafeInteger(tau)?tau:null,limit,
+  blocking:[...BLOCKING.filter(r=>blocking.has(r)),...[...blocking].filter(r=>!BLOCKING.includes(r))],soft,suspect_strokes:suspect,stroke_checks,shoulder_checks:shoulder_checks??[],crossing,
   missing_evidence:missing,requires_review,verdict,reasons:[...BLOCKING.filter(r=>blocking.has(r)),...[...blocking].filter(r=>!BLOCKING.includes(r)),...soft]};
 }
 
