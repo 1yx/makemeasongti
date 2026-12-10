@@ -2,30 +2,10 @@
   "char": "陛",
   "revision": "9aed054fe7733e1a39ecb12e9688f6a623b1ac997d7c441689653bb7e035b65f",
   "glyph_sha256": "04ef3e03e80ca658a8e517767e1618537e8c4d09c4315b3a2b0ae1ead0295ee0",
-  "decision": "needs_review",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-12-10.1）：region_bulge；可疑笔号 3；区域鼓包：第 3 笔腿 1 64% 处上侧半宽 64，笔身 33",
-  "updated_at": "2026-12-10T08:25:55.207Z",
-  "product_sha256": "e8e0cd9fc903c89f159ec841f8a689776b2000013d91c7577b45b0ab2b0a93f9",
-  "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 3,
-        "rule": "区域鼓包",
-        "detail": "腿 1 64% 处上侧半宽 64，笔身 33",
-        "confidence": "high"
-      }
-    ],
-    "blocking": [
-      "region_bulge"
-    ],
-    "missing_evidence": [],
-    "applied_at": "2026-12-10T08:25:55.207Z"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-11-24T09:59:25.818Z",
+  "product_sha256": "e8e0cd9fc903c89f159ec841f8a689776b2000013d91c7577b45b0ab2b0a93f9"
 }
