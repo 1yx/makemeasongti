@@ -70,3 +70,5 @@ main 在 d93e7958 之后是 recompute-medians-from-outline 的 D14–D17（捺�
 原因与修订（design D10）：直线腿的应有半宽取了全体中位，短横的鳞占到六成测站时中位被抬高一倍多，衬线在末端前回到基线以内就被当成「在笔身内部回落」；横钩横腿接钩处的鳞在交界前回落，被报进可疑笔；候选 `reasons` 里残留的 `region_bulge` 在判定输入里被当成阻断、判定结果又写回 reasons，一次命中永远洗不掉（绽、缴 的存档候选曾因此停在 needs_review，重跑判定后恢复）。
 
 标定：刷新过的 273 字单腿鼓包 2 → 0、折笔腿 0；`data/auto` 抽样 300 字 64 处／48 字 → 33 处／28 字，不再报的 31 处全在腿的两头三成以内（横收笔的鳞、竖的起笔头、折角的肩），新报 0。复判预演（`data/tmp/rejudge-d20-20261210.jsonl`）相对第 8 节：通过→非通过 0 条、非通过→通过 6 条（刨 叱 陇 狍 炝 龀），`--apply --dry-run` 改写 0 条；那 6 条的复看记录带 rejudged 标记，重新生成并通过当前判据后会再次自动落盘。`region-bulge-witness.test.mjs` 加两条用例（横收笔的鳞不报：绽 9、暝 6；残留的 region_bulge 不自带阻断），`pnpm test` 开关两种状态 288/288。站点清单 3779 字不变；`status.mjs`：machine_pass 3444、needs_review 341、stale 4346。
+
+全量刷新试跑（recompute-medians-from-outline results 16，已回滚）时全量跑过见证：刷新过的 3472 字里单腿鼓包只有 资 2 和另外 4 处（冷 2、渐 3、漂 3、藻 6 的提根部一根约 75×35 的刺，字体里没有墨，同 资 2），已列入 `KNOWN_CUT_DEFECTS`；已验收字群的用例改成等距抽约 300 字。

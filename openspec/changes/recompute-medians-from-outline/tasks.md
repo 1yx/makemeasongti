@@ -67,3 +67,10 @@
 
 - 全部任务完成并复核后归档本 change（`openspec archive`），同步主规格 `glyph-median-recovery`。
 - 后续提案：横撇、撇点、横钩、横折提等类型的画板抽审；画板写回 `median_overrides`。
+
+## 7. 全量刷新（试跑后回滚，待办）
+
+- [ ] 7.1 模板迁移的对位不依赖中线画法：部件模板取自已验收产物，来源换上新中线后 针→钓、酌→酗 迁移来的中线偏五十来个单位、鲍 第 9／11／13 笔切法变了（results 16）；对位改按轮廓（角点、操作数包围盒）或模板保留一份参考画法的中线，`component-roundtrip`、`production.test`、煮 与 馥／馧 的回归钉复核后再改
+- [ ] 7.2 珌（「必」模板来源）：重新生成 `scripts/radical-transfer-validation/inputs.json` 并复核 31 个移植目标，更新 `data/components/必.json`，再单独刷新它
+- [ ] 7.3 保留字的处理：试跑里 373／3573 字保留旧中线——206 字重判后只带软标记（名形不符：产物的笔与目录笔名对不上）、104 字新中线的起笔端与参考方向相反（平点、竖、横折为主）、45 字重判后阻断、17 笔门禁不过；前两类要么按产物既定方向传 `direction`、要么明确保留并进复看
+- [ ] 7.4 以上就绪后重跑全量刷新（`refresh-accepted-medians.mjs --file data/tmp/refresh-all-20261210.charList.txt --apply --backup …`），再跑 `status`→`assemble`→`validate`→`export-site-manifest`、`test:templates`，勾掉 median-bridge-witness 的 3.7

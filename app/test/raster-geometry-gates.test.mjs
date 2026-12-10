@@ -95,6 +95,21 @@ test('3.1 像素覆盖估计：整像素 1、像素外 0、半像素三角形 �
   assert.ok(![NaN, Infinity].includes(strokeCoverage('M 0 0 L 1 0 L 1 1 Z')(NaN, 0)) && strokeCoverage('M 0 0 L 1 0 L 1 1 Z')(NaN, 0) === 0, '非有限坐标按 0');
 });
 
+test('3.1 带三次曲线（C）的轮廓也能量像素覆盖：上游解析器只认 M／L／Q／Z，曲线按两单位一段展平（早期产物 万 的第 2、3 笔）', () => {
+  // 四段三次曲线拼成的「圆」，圆心覆盖 1、圆外 0；原先 closeContours 只带走命令字母，解析器抛错，这类已验收字整字保留旧中线
+  const k = 0.5523 * 50, c = 200, r = 50;
+  const circle = `M ${c} ${c + r} C ${c + k} ${c + r} ${c + r} ${c + k} ${c + r} ${c} C ${c + r} ${c - k} ${c + k} ${c - r} ${c} ${c - r} C ${c - k} ${c - r} ${c - r} ${c - k} ${c - r} ${c} C ${c - r} ${c + k} ${c - k} ${c + r} ${c} ${c + r} Z`;
+  const cov = strokeCoverage(circle);
+  assert.equal(cov(c, c), 1); assert.equal(cov(c + 70, c), 0); assert.equal(cov(c + 48, c), 1);
+  assert.ok(cov(c + 49, c) >= 0.5 && cov(c + 52, c) === 0, `圆边内外：${cov(c + 49, c)}／${cov(c + 52, c)}`);
+  const g = JSON.parse(fs.readFileSync(new URL('../../data/reviewed/万.json', import.meta.url), 'utf8'));
+  assert.ok(g.strokes[1].includes(' C ') && g.strokes[2].includes(' C '), '万 的第 2、3 笔带三次曲线');
+  for (const [i, d] of [1, 2].map(i => [i, g.strokes[i]])) {
+    const inside = strokeCoverage(d);
+    assert.ok([0, 1].includes(inside(0, 0)) && !Number.isNaN(inside(500, 500)), `第 ${i + 1} 笔可量`);
+  }
+});
+
 test('3.1 端点收点规则：向邻点整数步进，首个覆盖达标即采用；4 单位内收不进保持原值', () => {
   const cov = strokeCoverage('M 0 0 L 300 0 L 300 60 L 0 60 Z');
   assert.deepEqual(pullEndpoint([-2, 30], [50, 30], cov), [0, 30]);

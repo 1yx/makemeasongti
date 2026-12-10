@@ -29,7 +29,8 @@ const opt = (name, d) => args.includes(name) ? args[args.indexOf(name) + 1] : d;
 const file = opt('--file', null), apply = args.includes('--apply'), backup = opt('--backup', apply ? path.join('data', 'tmp', 'refresh-medians-' + new Date().toISOString().slice(0, 10).replace(/-/g, '')) : null), jsonOut = opt('--json', null);
 if (args.includes('--help') || !file) { console.error('用法：node scripts/production/refresh-accepted-medians.mjs --file 字表 [--apply] [--backup 目录] [--json 报告.json]'); process.exit(2); }
 const ctx = createContext(root, dir), candidates = createCandidates(ctx, {canApprove}), bridge = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
-const chars = [...new Set(fs.readFileSync(path.resolve(root, file), 'utf8').split(/\s+/).filter(Boolean).join('').split(''))];
+const templateSource = JSON.parse(fs.readFileSync(path.join(root, 'scripts/radical-transfer-validation/inputs.json'), 'utf8')).source.char;
+const chars = [...new Set(Array.from(fs.readFileSync(path.resolve(root, file), 'utf8').split(/\s+/).filter(Boolean).join('')))]; // Array.from 按码点取：增补平面的字（𫄨 一类）不能按 UTF-16 码元拆成两半
 const report = {version: OUTLINE_MEDIAN_VERSION, at: new Date().toISOString(), apply, backup, file, updated: [], kept: [], skipped: [], strokes: {}};
 
 const gap = (a, b) => { const x = resample(a), y = resample(b); return Math.max(...x.map(p => Math.min(...y.map(q => distance(p, q)))), ...y.map(p => Math.min(...x.map(q => distance(p, q))))); };
@@ -38,6 +39,9 @@ for (const char of chars) {
   const reviewed = ctx.read(path.join(dir, 'reviewed', char + '.json')), review = ctx.read(ctx.files(char, 'reviews')), cand = ctx.read(ctx.files(char, 'auto'));
   if (!reviewed || !review || !['reviewed_pass', 'automatic_pass'].includes(review.decision)) { report.skipped.push({char, reason: '没有已验收产物（不在本批处理范围）'}); continue; }
   if (!cand?.glyph || !cand.path) { report.skipped.push({char, reason: '没有存档候选，无法同步'}); continue; }
+  // 部件模板的来源产物（必 ← 珌）被移植输入按哈希钉住（scripts/radical-transfer-validation/inputs.json、data/components/必.json、context 启动校验）：
+  // 刷新它会改哈希，服务端与脚本一起报「部件模板未准备或来源已变化」。要换它的中线，须重新生成并复核移植输入后再单独处理。
+  if (char === templateSource) { report.skipped.push({char, reason: '部件模板的来源产物（移植输入钉住了这一版的哈希），须重新生成并复核移植输入后再刷新'}); continue; }
   const entry = candidates.entry(char);
   if (reviewed.strokes?.length !== entry.count || reviewed.medians?.length !== entry.count) { report.skipped.push({char, reason: `产物笔数 ${reviewed.strokes?.length}／${reviewed.medians?.length} 与目录 ${entry.count} 不符`}); continue; }
   if (JSON.stringify(reviewed) !== JSON.stringify(cand.glyph)) { report.skipped.push({char, reason: '存档候选与冻结产物不一致（先核对再刷新）'}); continue; }
