@@ -11,7 +11,7 @@
 | 相邻项目 `../wubi` 的部首分组 | 某个部件分组（如「必」）有哪些字 | `scripts/radical-transfer-validation/wubi-reference.json` | 只用来核对迁移样本，不参与几何 |
 | 站点自带的部首清单 | 站点有哪几个部首页 | `scripts/build/export-site-manifest.mjs` 的 `DEFAULT_COMPONENTS` | `build/site-manifest.json` |
 
-前两个是主要来源，回答的是两个不同的问题：一个是「这个字由什么拼成」，一个是「这个字归哪个部首」。**更细的拆分必须两个来源一起处理**：kRSUnicode 只给部首号，同一部首号下的不同写法和位置（纟 在左、糸 在底，氵 与 水……）来自 hanzi-chai 的结构，单靠任何一方都分不出来（见第 2 节）。
+前两个是主要来源，回答的是两个不同的问题：一个是「这个字由什么拼成」，一个是「这个字归哪个部首」。**更细的拆分必须两个来源一起处理**：kRSUnicode 给部首号和部首的简化形式，写法的位置（在左、在底、本字、嵌套）来自 hanzi-chai 的结构，单靠任何一方都分不全（见第 2 节）。
 
 ## 1. 结构部件：hanzi-chai 的拆字字库
 
@@ -39,8 +39,11 @@
   - `tier1-top20-radical-forms.outstanding.charList.txt`：上面 20 组里未验收的字，三行（人工退回／过期／待定）
 - **用在哪**：审查页 URL 的 `charList` 参数直接吃这些行；按部首重刷已验收产物中线用的字表也从这里来（如 `data/tmp/rerun-moon-shell-20261208.charList.txt`：月 74 + 9、贝 49、辶 66）。
 - **只用分组，不用几何**：部首号只决定一个字归哪一组，不参与轮廓定位。
-- **更细的拆分要两个来源共同处理**：kRSUnicode 的值只有「部首号.余笔数」，没有写法，也没有位置；余笔数也分不开（左边的字和底下的字余笔数会撞）。纟（左）和 糸（底）都是 120 号，一级字里共 82 个，靠 hanzi-chai 的操作数结构才拆成 纟（⿰0 左）73 字和 糸（⿱1 底）9 字（系 素 索 紧 紊 累 紫 絮 繁）——`tier1-radical-forms.mjs` 做的就是这件事：先按 kRSUnicode 的部首号分组，再逐字落到目录里的部件写法与位置上。Unihan 的 kRSKangXi、kRSJapanese、kRSAdobe_Japan1_6 也都是「号.余笔」形式；部首符号另有专门字符（纟 U+7E9F、⺰ U+2EB0、糸字头 U+2EAF），但 kRSUnicode 不引用它们。离开结构来源，单靠 Unihan 分不出「旁」和「底」。
-- **核对时注意**：仓库里本地的 Unihan 是 `vendor/makemeahanzi-tool/public/unihan/` 带的旧版，只有 kRSKangXi 等同格式字段、没有 kRSUnicode；分组用的 Unihan 18.0 值不随仓库保存。
+- **kRSUnicode 的值是「部首号［撇号］.余笔数」**：撇号标的是部首的简化形式——' 是中国简化字形式（纟 对 糸、讠 对 言、鱼 对 魚），'' 是非中国简化形式（竜 对 龍），''' 是第二种非中国简化形式；一个字可归多个部首时用空格列出多个值；余笔数可以是负数。它不标位置。Unihan 18.0 共 103,000 字有值，其中带撇号的 3,878 字、多值的 459 字。
+- **所以纟 与 糸，kRSUnicode 自己分得开**：一级字里纟旁的字都是 120'（73 字），底下的 糸 都是 120（9 字：系 素 索 紧 紊 累 紫 絮 繁），与按结构分出的两组逐字相同。但这是「部首的简化形式」对「原形」之别，不是「左」对「底」之别：繁体 紅（糹 在左）与 索（糸 在底）都是 120，鱼 在左（鲜 195'.6）与 鱼 在底（鲁 195'.4）都是 195'。位置（在左、在底、本字、嵌套）只有 hanzi-chai 的结构里有。
+- **更细的拆分要两个来源共同处理**：我们生成 `tier1-radicals.json` 时只取了部首号、丢了撇号（纟、糸 都记成 120，合成一组 82 字），所以现在的写法拆分全靠 `tier1-radical-forms.mjs` 把每个字落到目录里对应部件的写法与位置上（纟 ⿰0 左 73 字、糸 ⿱1 底 9 字）。要把一个部首号拆成「写法＋位置」，必须 kRSUnicode 与 hanzi-chai 一起用；单靠 Unihan 只能分到「简化形式」这一层。
+- **kRSKangXi 与 kRSUnicode 的区别**：kRSKangXi 是《康熙字典》的归部与余笔（与 kKangXi 的字典页码位置一致；Provisional；单一值、无撇号；15.0 共 63,697 字），Unicode 15.1 起移出 Unihan。kRSUnicode 是 Unicode 的标准部首笔画数（Informative；以 ISO/IEC 10646 的规范值为主，另列合理 的多归部值；带撇号；18.0 共 103,000 字）。两者都有的 63,697 字里 1,759 字不同：一类是撇号（纟 康熙 120.0、Unicode 120'.0），一类是归部（卫 康熙 5.2、Unicode 26.1；U+27145 康熙 40.19、Unicode 140.19）。项目只用 kRSUnicode。kRSJapanese、kRSAdobe_Japan1_6 也是「号.余笔」形式；部首符号另有专门字符（纟 U+7E9F、⺰ U+2EB0、糸字头 U+2EAF），kRSUnicode 不引用它们。
+- **核对时注意**：仓库里本地的 Unihan 是 `vendor/makemeahanzi-tool/public/unihan/` 带的旧版（8.0，只有 kRSKangXi 等字段、没有 kRSUnicode）；分组用的 Unihan 18.0 值不随仓库保存，核对时从 unicode.org 取 `Unihan.zip`（kRSUnicode 在 `Unihan_IRGSources.txt` 里，不在 `Unihan_RadicalStrokeCounts.txt`）。
 
 ## 3. 次要来源
 
@@ -54,7 +57,7 @@
 | 口径 | 字数 | 说明 |
 |---|---:|---|
 | catalog 里含「纟」部件 | 77 | 多出 药、蕴、辫、哟——它们在 hanzi-chai 里含 纟，但康熙部首是 艸、辡、口；不含 素、索、累、系、紫、絮、繁、紊、紧——它们含的是底下的 糸 |
-| kRSUnicode 纟部首、写作 纟（左） | 73 | `tier1-radical-forms.charList.txt` 第 9 行 |
+| kRSUnicode 120'（部首 糸 的中国简化形式，即 纟，都在左） | 73 | `tier1-radical-forms.charList.txt` 第 9 行 |
 | 纟部重刷字表 `rerun-si-20261208.charList.txt` | 81 | 当时审查页用的清单：上面 73 字里的 72 个（绅 不在）加上 糸（底）写法的 9 个（素 索 累 系 紫 絮 繁 紊 紧） |
 
 所以「纟部字表 81 字全部通过」是按重刷字表说的；按 catalog 部件口径，药、蕴、辫、哟 不属于这一组，按康熙部首它们也另有归属。查一个字属于哪一组，先问清楚要的是结构还是部首。
