@@ -1,5 +1,5 @@
 // 逐笔中线只由笔画的轮廓与笔名决定（OpenSpec outline-stroke-medians）。零依赖，输入是该笔的轮廓路径与笔名，不读旧中线。
-// 规则（用户逐笔手画的 29 笔标准，见 app/test/fixtures/hand-medians.json）：
+// 规则（用户逐笔手画的 30 笔标准，见 app/test/fixtures/hand-medians.json）：
 //  1. 轮廓里外接框不到 3×3 的退化环（切口留下的点环、1×1 小环）不算墨迹 → 栅格化（scale=2）→ 欧氏距离变换 → 四方向并行细化得骨架
 //     → 收缩成「端点／交叉簇／像素链」图 → 剪短支、去平行链、打断小环、骨架端点延伸、断口桥接
 //     → 度为 1 的节点为路径端，两端间最长路径 = 主路径 → 按笔名定向（纯横、横钩、提、捺、卧钩起笔在左端；带折的横类在高的一端；竖类在上端；
@@ -17,7 +17,8 @@
 //     接头 A→S，折段从 M 在折中线上的垂足 S 起
 //  5. 非直线腿的末端：沿运笔方向打射线，取射线穿过的、顶点离命中点 ≤15px 的平直边链为端帽，端点 = 端帽中点内移 2px；
 //     起笔一侧（撇、撇折的头顶边）取「笔身中线沿走势反向延长与头顶边的交点」内移 2（练 1／2、乡 2、纵 2）；主路径从起笔斜面里的细刺出发时
-//     （首腿短、曲线、有效测站不到六成）去掉首腿，从第二条腿的起点沿走向找头顶边（纵 2）；
+//     （首腿短、曲线、有效测站不到六成，或横在笔身头上、与笔身走向差 30° 以上——撇的头被切给上一笔时骨架沿切口边横走，缩 2）
+//     去掉首腿，从第二条腿的起点沿走向找头顶边（纵 2）；以横、竖、提起笔的折笔不在此列，短的首腿就是笔名说的那一笔（赢 3）；
 //     骨架止在圆头中心的尾巴（点、捺尖）沿末端走向往墨迹里行进，每步取垂直截面中点并跟随中点转向，截面开始变宽处为止；
 //     捺脚不算墨迹——捺的收笔不跟骨架进脚（拐进脚尖或横着到脚的右端），中线沿走势（过末三点的圆）延长到出墨迹处、回缩 1.5；
 //     提的起笔瓣（资 第 2 笔：顿成的圆头长瓣挂在提的根部）不当笔端，量完腿后在根部沿瓣的骨架下去（两臂各离中线 4–8）再上来
@@ -1247,6 +1248,7 @@ function measureLegs(ctx, mainPath) {
   ctx.legDirs = legDirs;
   ctx.dense = dense;
   ctx.legProfiles = legs.map(leg => ({len: leg.len, straight: !!leg.line, hook: !!leg.hook, stations: leg.profileStations ?? []}));
+  ctx.name = name;
   // 调试信息（画板参考层与排查用）：每条腿的测站范围、拟合直线与量出的中心点
   ctx.legs = legs.map(leg => ({from: leg.from, to: leg.to, len: Math.round(leg.len), valid: leg.validW?.length ?? null, stationCount: leg.allStations?.length ?? null, line: leg.line ? {mu: leg.line.mu.map(v => Math.round(v * 10) / 10), d: leg.line.d.map(v => Math.round(v * 1000) / 1000)} : null, endDev: leg.endDev ?? null, stations: leg.stations ?? null, allStations: leg.allStations ?? null, first: leg.firstIdx, last: leg.lastIdx, center: leg.center.map(p => p.map(v => Math.round(v * 10) / 10)), extend: leg.extend ?? null}));
   return straightEnds;
@@ -1372,12 +1374,20 @@ function applyCaps(ctx, straightEnds) {
     // 起笔斜面里的细刺（纵 第 2 笔撇折）：主路径从斜面细刺的末端出发 (377,616)，沿斜面横走 57 单位才拐进笔身，端帽的射线朝错的方向找不到，
     // 中线起笔处多出一小段横走。首腿短（不到 LEG_MIN）、是曲线腿、有效测站不到六成时，从第二条腿的起点沿它的走向往外找端帽；
     // 找到（就是那条起笔斜面）就把首腿的点去掉，从端帽起笔。
-    if (!cap && side === 'start' && ctx.legs.length > 1 && ctx.legs[0].len < LEG_MIN && !ctx.legs[0].line && ctx.legs[0].valid != null && ctx.legs[0].valid < 0.6 * ctx.legs[0].stationCount) {
-      const inward = legDirection('start', 1), o = ctx.legs[1].center?.[0];
+    // 首腿横在笔身头上、与笔身的走向差 30° 以上时也是这种细刺，哪怕它的末端找得到一小段平边（缩 第 2 笔撇折：撇的头被切给了上一笔，
+    // 区域从切口斜边起，骨架沿着切口斜边横走到右端的 19 单位平边，有效测站恰好六成，中线就先横走 60 再拐进笔身——手画是从笔身中线与切口斜边的交点起笔；
+    // 赢 第 13 笔撇的骨架从头顶右侧沿着头顶边横走 25 才拐下来，同理）。
+    // 以横、竖、提起笔的折笔不在此列：短的首腿就是笔名说的那一笔（赢 第 3 笔竖折的竖只有 58，D16）。
+    const spur0 = ctx.legs[0], inward0 = ctx.legs.length > 1 ? legDirection('start', 1) : null;
+    // 首腿的走向按它的中心点序列（从主路径起端到并入笔身）取
+    const spurChord = spur0.center?.length >= 2 ? unit(sub(spur0.center.at(-1), spur0.center[0])) : null;
+    const sideways = !/^(横|竖|提)/.test(ctx.name ?? '') && !!(inward0 && spurChord && dot(spurChord, inward0) < Math.cos(rad(30)));
+    if ((!cap || sideways) && side === 'start' && ctx.legs.length > 1 && spur0.len < LEG_MIN && !spur0.line && spur0.valid != null && (spur0.valid < 0.6 * spur0.stationCount || sideways)) {
+      const inward = inward0, o = ctx.legs[1].center?.[0];
       if (inward && o) {
         const c2 = capFor(o, [-inward[0], -inward[1]], side);
         const idx = pts.findIndex(p => Math.hypot(p[0] - o[0], p[1] - o[1]) < 2);
-        if (c2 && idx > 0) { cap = c2; pts = pts.slice(idx); notes.push(`起端：首腿是起笔斜面里的细刺（${ctx.legs[0].len} 单位，有效测站 ${ctx.legs[0].valid}/${ctx.legs[0].stationCount}），去掉它，从斜面起笔`); }
+        if (c2 && idx > 0) { cap = c2; pts = pts.slice(idx); notes.push(`起端：首腿是起笔斜面里的细刺（${spur0.len} 单位，有效测站 ${spur0.valid}/${spur0.stationCount}${sideways ? '，横在笔身头上' : ''}），去掉它，从斜面起笔`); }
       }
     }
     if (!cap) {
