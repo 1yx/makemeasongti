@@ -44,6 +44,7 @@
 - **更细的拆分要两个来源共同处理**：分组文件按部首号分组（纟、糸 同为 120 号，一组 82 字），撇号按字记在每组的 `marks` 里；`tier1-radical-forms.mjs` 再把每个字落到目录里对应部件的写法与位置上（纟 ⿰0 左 73 字、糸 ⿱1 底 9 字），汇报时把两种口径对上。对得上的：纟／糸（120'／120）、讠／言（149'／149）、钅／金（167'／167）、饣／食（184'／184）——这些是部首的简化形式，Unihan 自己分得开。只能靠 hanzi-chai 的：扌／手、氵／水、忄／心、火／灬、刂／刀、⻊／足、犭／犬、衤／衣、礻／示、亻／人——撇号相同，差的是位置。要把一个部首号拆成「写法＋位置」，必须 kRSUnicode 与 hanzi-chai 一起用。
 - **kRSKangXi 与 kRSUnicode 的区别**：kRSKangXi 是《康熙字典》的归部与余笔（与 kKangXi 的字典页码位置一致；Provisional；单一值、无撇号；15.0 共 63,697 字），Unicode 15.1 起移出 Unihan。kRSUnicode 是 Unicode 的标准部首笔画数（Informative；以 ISO/IEC 10646 的规范值为主，另列合理 的多归部值；带撇号；18.0 共 103,000 字）。两者都有的 63,697 字里 1,759 字不同：一类是撇号（纟 康熙 120.0、Unicode 120'.0），一类是归部（卫 康熙 5.2、Unicode 26.1；U+27145 康熙 40.19、Unicode 140.19）。项目只用 kRSUnicode。kRSJapanese、kRSAdobe_Japan1_6 也是「号.余笔」形式；部首符号另有专门字符（纟 U+7E9F、⺰ U+2EB0、糸字头 U+2EAF），kRSUnicode 不引用它们。
 - **核对时注意**：分组用的 18.0 切片在 `scripts/candidate-inspection/inputs/`，随仓库入库，来源、哈希、许可见 [PROVENANCE.md](PROVENANCE.md)；`vendor/makemeahanzi-tool/public/unihan/` 是 8.0 版旧文件、没有 kRSUnicode，不要拿它核对。要换版本时从 unicode.org 取 `Unihan.zip`（kRSUnicode 在 `Unihan_IRGSources.txt` 里，不在 `Unihan_RadicalStrokeCounts.txt`），用 `--slice` 重做切片、`--check` 看分组变没变。
+- **Unihan 另有一列 `kTGH`，专门记录《通用规范汉字表》（2013）里每个字的级别和序号**：值是 `2013:序号`（一是 `2013:1`，不补零），一字一号、单一值，序号 1–8105 不重不漏；级别不另设字段，看序号落在哪一段——1–3500 一级、3501–6500 二级、6501–8105 三级。18.0 共 8,105 字有值，与 `vendor/gsc/gsc_tier_{1,2,3}.txt` 三张字表逐字相同（2026-12-11 核对；kTGH 不补零，与字表里的 `0001` 对比要按数值比）。它在 `Unihan.zip` 的 `Unihan_OtherMappings.txt` 里，仓库里目前没有它的切片。
 
 ## 3. 次要来源
 
