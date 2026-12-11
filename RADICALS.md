@@ -1,17 +1,17 @@
 # RADICALS — 部件与部首的来源
 
-> 本页记录「偏旁部首」在本仓库里的来源：哪个来源回答哪个问题、落在哪些文件、用在哪里，以及按不同口径算出的字表为什么不一样。各组字数取自对应文件的快照（`tier1-radical-forms` 为 2026-12-11，站点清单为同日重导出的 3,785 个已验收字），纟 的几种口径为 2026-12-11 核对。
+> 本页记录「偏旁部首」在本仓库里的来源：哪个来源回答哪个问题、落在哪些文件、用在哪里，以及按不同口径算出的字表为什么不一样。各组字数取自对应文件的快照（`tier1-radical-forms` 为 2026-12-09），纟 的几种口径为 2026-12-11 核对。
 
 ## 一览
 
 | 来源 | 回答的问题 | 落在哪 | 用在哪 |
 |---|---|---|---|
 | hanzi-chai 拆字字库（chaifen.app 0.4.0 快照） | 这个字由哪些部件拼成、每一笔归哪个部件、引用了哪个来源字 | `data/catalog.json` | 生成时的部件模板、左右来源、嵌套模板；站点清单里的笔归属 |
-| Unihan `kRSUnicode`（康熙部首号） | 这个字归哪个部首 | `scripts/candidate-inspection/inputs/unihan-18.0.0-kRSUnicode.txt`（切片）→ `data/tmp/tier1-radicals.json` → `data/tmp/tier1-radical-forms.json` | 审查页的部首字表、按部首重刷的字表；站点清单的归部键（`site-manifest-radical-classification`，已实现） |
+| Unihan `kRSUnicode`（康熙部首号） | 这个字归哪个部首 | `scripts/candidate-inspection/inputs/unihan-18.0.0-kRSUnicode.txt`（切片）→ `data/tmp/tier1-radicals.json` → `data/tmp/tier1-radical-forms.json` | 审查页的部首字表、按部首重刷的字表；站点清单的归部键（提案 `site-manifest-radical-classification`，待实现） |
 | 相邻项目 `../wubi` 的部首分组 | 某个部件分组（如「必」）有哪些字 | `scripts/radical-transfer-validation/wubi-reference.json` | 只用来核对迁移样本，不参与几何 |
-| 写法条目（本仓库导出） | 站点每个部首写法页：列哪些字、高亮哪几笔、页首大字 | `scripts/build/export-site-manifest.mjs` → `build/site-manifest.json` 的 `characters[char].radical／form` 与 `components[]` | chinese-typing-practice.com 的部首页；站点开哪几页仍由它的 `data/radicals/radicals.json` 决定 |
+| 站点自带的部首清单 | 站点有哪几个部首页 | `scripts/build/export-site-manifest.mjs` 的 `DEFAULT_COMPONENTS` | `build/site-manifest.json` |
 
-前两个是主要来源，回答的是两个不同的问题：一个是「这个字由什么拼成」，一个是「这个字归哪个部首」。**更细的拆分必须两个来源一起处理**：kRSUnicode 给部首号和部首的简化形式，写法的位置（在左、在底、本字、嵌套）来自 hanzi-chai 的结构，单靠任何一方都分不全（见第 2 节）。站点清单（schema 2）就是这两个来源合起来的产物：归部取 kRSUnicode 的号＋撇号，同一号下的几种写法按 hanzi-chai 的部件字拆成条目（见下文「站点清单」）。
+前两个是主要来源，回答的是两个不同的问题：一个是「这个字由什么拼成」，一个是「这个字归哪个部首」。**更细的拆分必须两个来源一起处理**：kRSUnicode 给部首号和部首的简化形式，写法的位置（在左、在底、本字、嵌套）来自 hanzi-chai 的结构，单靠任何一方都分不全（见第 2 节）。
 
 ## 1. 结构部件：hanzi-chai 的拆字字库
 
@@ -25,14 +25,14 @@
   - `fallbacks`、`skipped_references`：地区标签回退、越界引用跳过的留痕（弔 中 `弓[3]`），按上游规则处理、不静默
 - **用在哪**：
   - 生成：`app/server/candidates.mjs` 的 `componentFor` / `automaticComponentsFor` 按操作数找已验收的来源字取部件模板；左右部件分别匹配；独体字也可从结构字的对应局部取模板（见 [TSD.md](TSD.md)）。
-  - 站点清单：`export-site-manifest.mjs` 用 `models[*].glyph` 定每一笔归哪个顶层部件（⿰ 字的左操作数就是部首）。不能直接用 `sequence`，它标的是叶子部件（扌 是 E413 加 提），会让高亮的部首缺笔。站点按「笔画的 `parts` 在条目的 `ids` 里」高亮。
+  - 站点清单：`export-site-manifest.mjs` 用 `models[*].glyph` 定每一笔归哪个顶层部件（⿰ 字的左操作数就是部首）。不能直接用 `sequence`，它标的是叶子部件（扌 是 E413 加 提），会让高亮的部首缺笔。
   - 笔数与五类笔顺码与本地 TSV 全量一致（8,105 字），以两者为准，不采用 makemeahanzi medians 的笔数。
 - **不做什么**：hanzi-chai 的通用骨架坐标不当作文津字形的几何位置，只取结构。
 
 ## 2. 部首分组：Unihan kRSUnicode
 
 - **是什么**：Unihan 18.0 的 `kRSUnicode`，康熙 214 部首；一个字有多个值时取第一个。一级 3,500 字按它分组，206 个部首按字数降序，结果在 `data/tmp/tier1-radicals.json`（不入库；由 `scripts/candidate-inspection/tier1-radicals.mjs` 从入库的 18.0 切片 `scripts/candidate-inspection/inputs/unihan-18.0.0-kRSUnicode.txt` 生成，`--check` 核对现成文件，来源、哈希与许可见 [PROVENANCE.md](PROVENANCE.md)）。
-- **按写法再分**：`scripts/candidate-inspection/tier1-radical-forms.mjs` 在按部首号分组的基础上，把每个字的部首落到目录（hanzi-chai）里与该部首号对应的部件写法上——氵／水、扌／手、忄／心、讠／言、纟／糸、刂／刀、⻊／足、犭／犬、饣／食、衤／衣、礻／示、罒／网、火／灬、月（肉部）／月（月部）……——206 个部首号拆成 225 种写法，并记写法所在的位置（⿰0 左、⿱1 底、本字、嵌套在下一层）。定位规则只有一份，在 `scripts/candidate-inspection/radical-forms.mjs`（站点清单导出共用）：严格规则（位置变体表、阝 按位置分 阜 170 左／邑 163 右、肉部写成 月、部首本字），单一种写法的部首号里严格规则认不出的字再认变体部件（玩 的 王 对 玉、雷 的雨字头、靖 的 青 对 靑；多种写法的部首号不补，慕、才 定位不到）。
+- **按写法再分**：`scripts/candidate-inspection/tier1-radical-forms.mjs` 在按部首号分组的基础上，把每个字的部首落到目录（hanzi-chai）里与该部首号对应的部件写法上——氵／水、扌／手、忄／心、讠／言、纟／糸、刂／刀、⻊／足、犭／犬、饣／食、衤／衣、礻／示、罒／网、火／灬、月（肉部）／月（月部）……——206 个部首号拆成 224 种写法，并记写法所在的位置（⿰0 左、⿱1 底、本字、嵌套在下一层）。
 - **产出**（都在 `data/tmp`，不入库）：
   - `tier1-radical-forms.json`：全部分组
   - `tier1-top20-radical-forms.charList.txt`：按写法排名的前 20 组，一行一组：扌187 氵183 口175 木149 艹122 亻121 月(肉)74 讠74 纟73 土66 辶66 忄63 女58 钅58 日52 虫52 心50 贝49 宀48 火43
@@ -48,7 +48,7 @@
 ## 3. 次要来源
 
 - **`../wubi` 的部首分组**：`/api/radical-chars?pua=U%2BF08A` 与只读数据库查询（黑体部件匹配）。只用来核对 31 个迁移样本都属于「必」分组，快照在 `scripts/radical-transfer-validation/wubi-reference.json`；不修改该项目，黑体匹配位置不当作宋体坐标。
-- **站点自带的部首清单**：chinese-typing-practice.com 的 `data/radicals/radicals.json` 决定站点开哪几个部首页。以前 `export-site-manifest.mjs` 的 `DEFAULT_COMPONENTS` 写死 27 个部件；schema 2（`site-manifest-radical-classification`）起清单带全部有已验收字的写法条目（225 个，见下文），站点部首表每条写 `forms[]` 指向清单的条目 id。
+- **站点自带的部首清单**：chinese-typing-practice.com 的 `data/radicals/radicals.json` 列了 20 个部首，`export-site-manifest.mjs` 的 `DEFAULT_COMPONENTS` 再按一级字的康熙部首排名补到 27 个（\uE0C6 是 足 的左边写法，\uE09E 是竹字头，灬 单独一页）。它只决定站点有哪几个部首页；每页里列哪些字、高亮哪几笔，仍按上面第 1 条的 hanzi-chai 操作数结构。
 
 ## 站点清单与审查工具的分工
 
@@ -61,8 +61,6 @@
 > 也就是说 衔 字：它归行部（「双人旁」是我对行部的叫法），kRSUnicode 是 144，所以在 build 里只进行部条目「144」，不进钅的「167-0」；但在 review 的 .queue-structure 里，能拆出的三块 彳、钅、亍 都要出现。
 
 「双人旁」通指 彳（60 号），与 衔 的归部无关，只在这里记作用户的叫法，站点上不用。
-
-**清单的口径**（2026-12-11 实现，schema 2）：`build/site-manifest.json` 里每个已验收字带 `radical`（部首键）与 `form`（写法条目），`components[]` 是全部有已验收字的写法条目。按 3,785 个已验收字：206 个号 → 210 个键（21 个带撇号）→ 225 个写法条目，其中 218 个切出了字形（`2 3 6 23 45 103 197-0` 七个只有整字或认不出的字，没有样本，不上清单）。只有一种写法的键条目就是键，字一律归它（未、本 在木页上，不高亮；雷 的雨字头、玩 的 王 认出来照常高亮）；多种写法的键拆成「号-1」「号-2」（忄 `61-1`、心 `61-2`；月 `130-1`、肉 `130-2`；阝 在左 `170`、在右 `163-1`），定位不到的 18 个字 `form` 为 null、不上写法页（今令佥刁刃刍必慕才承拜永求泰罕衷袁裒）。归部全听 kRSUnicode：康熙与现代字典归部不同的 68 个字（产 亲 章 当 将 内 巡……）按 kRSUnicode 换页，名单与规模见 `openspec/changes/site-manifest-radical-classification/results.md`。高亮：条目的 `ids` 是高亮集合，笔画的 `parts` 在 `ids` 里的笔高亮，对认得出的字恰好高亮它自己的部首笔画。
 
 ## 两份口径算出的字表不一样
 
@@ -81,8 +79,7 @@
 - `scripts/production/prepare.mjs`：字库快照 → `data/catalog.json`
 - `app/lib/repertoire.mjs`：字库快照的读取与展开
 - `scripts/candidate-inspection/tier1-radicals.mjs` 与 `inputs/unihan-18.0.0-kRSUnicode.txt`：Unihan kRSUnicode 切片 → 按部首号分组（撇号进 marks）
-- `scripts/candidate-inspection/radical-forms.mjs`：部首写法的定位规则（分组脚本与站点清单导出共用）
 - `scripts/candidate-inspection/tier1-radical-forms.mjs`：部首号 → 部件写法分组
-- `scripts/build/export-site-manifest.mjs`：站点清单（schema 2：归部键、写法条目、逐笔归属、部首字形）
+- `scripts/build/export-site-manifest.mjs`：站点部首页清单（笔归属、部首页列表）
 - `scripts/chai-repertoire-validation/`：字库快照的核验报告
 - [GLYPHS.md](GLYPHS.md)：各字表的位置与数量；[PROVENANCE.md](PROVENANCE.md)：来源与许可
