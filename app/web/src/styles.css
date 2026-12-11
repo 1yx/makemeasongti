@@ -123,3 +123,20 @@ canvas.trace{width:100%;max-width:680px;height:auto;display:block;touch-action:n
 .median-lab-panel legend { color: #555; padding: 0 4px; font-size: 13px; }
 .median-lab-panel details ol { margin: 4px 0; padding-left: 18px; font-size: 12px; color: #444; }
 .median-lab-panel fieldset .row { margin-top: 6px; }
+/* 笔名走势（StrokeTrendsPage）：左边笔名列表，右边类表 */
+.trends { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 18px; align-items: start; }
+.trends .names { display: flex; flex-direction: column; gap: 2px; max-height: 84vh; overflow: auto; position: sticky; top: 8px; }
+.trends .names button { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; min-height: 34px; padding: 4px 10px; font-size: 15px; }
+.trends .names button[aria-current="true"] { background: #eef4ff; outline: 2px solid #369; }
+.trends .names small { color: #666; font-size: 13px; white-space: nowrap; }
+.trends .tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 6px 0 10px; font-size: 15px; }
+.trends table { border-collapse: collapse; width: 100%; }
+.trends th, .trends td { border-bottom: 1px solid #e3e3e3; padding: 6px 8px; text-align: left; vertical-align: top; font-size: 15px; }
+.trends tr.merged td { background: #f7fbff; }
+.trends .tag { display: inline-block; margin-left: 8px; padding: 0 6px; border: 1px solid #369; border-radius: 4px; font-size: 12px; color: #215b9a; }
+.trends .mark { display: inline-block; margin: 0 4px 4px 0; padding: 0 6px; border-radius: 4px; background: #fff3cd; border: 1px solid #e0c068; font-size: 13px; }
+.trends .names .mark { margin: 0 0 0 6px; background: #ffe082; }
+.trends .example { display: inline-block; margin: 0 12px 4px 0; white-space: nowrap; }
+.trends .example a { font-size: 13px; margin-right: 6px; }
+.trends svg.trend-icon { width: 44px; height: 44px; vertical-align: middle; background: #fafafa; border: 1px solid #ddd; border-radius: 4px; margin-right: 2px; }
+.trends .hint { font-size: 14px; color: #666; }

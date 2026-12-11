@@ -3,7 +3,7 @@
 // locateStroke 在两端夹紧，同一笔内进度随时长线性，累计运笔长度对时间的斜率不超过 1／MS_PER_UNIT。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {MIN_STROKE_MS, MS_PER_UNIT, locateStroke, medianLength, strokeTimeline} from '../../app/web/src/review/timeline.mjs';
+import {HOLD_MS, MIN_STROKE_MS, MS_PER_UNIT, locateStroke, medianLength, playhead, strokeTimeline} from '../../app/web/src/review/timeline.mjs';
 
 const horizontal = length => [[100, 500], [100 + length, 500]];
 
@@ -76,4 +76,24 @@ test('标定：中位长度的笔约 0.19 秒，整字中线总长约 5000 单�
   assert.equal(strokeTimeline([horizontal(464)]).total, 464 * MS_PER_UNIT);
   const total = strokeTimeline(Array.from({length: 10}, () => horizontal(500))).total;
   assert.ok(total > 1800 && total < 2200, `整字总时长 ${total} ms 偏离预期`);
+});
+
+test('playhead：从指过来的第 N 笔起播，播到结尾停顿一轮后照旧从头循环；起播前的负时间按 0 计', () => {
+  const timeline = strokeTimeline([horizontal(400), horizontal(100), horizontal(1000)]);
+  const {total, starts} = timeline;
+  assert.equal(HOLD_MS, 900);
+  assert.equal(playhead(0, timeline), 0);
+  assert.equal(locateStroke(timeline, playhead(0, timeline, starts[2])).index, 2, '第一帧落在第 3 笔');
+  assert.equal(locateStroke(timeline, playhead(-5, timeline, starts[2])).index, 2, '第一帧的时间戳比记下的起播时刻早也不掉回上一笔');
+  assert.equal(playhead(50, timeline, starts[2]), starts[2] + 50);
+  const firstSpan = total - starts[2] + HOLD_MS;
+  assert.equal(playhead(firstSpan - 1, timeline, starts[2]), total, '第一遍的收尾停在整字画完');
+  assert.equal(playhead(firstSpan, timeline, starts[2]), 0, '之后从头循环');
+  assert.equal(playhead(firstSpan + 10, timeline, starts[2]), 10);
+  assert.equal(locateStroke(timeline, playhead(firstSpan, timeline, starts[2])).index, 0);
+  // 不带 offset 时与原先的取余一样（收尾停顿里停在整字画完）
+  for (const base of [0, 5, total - 1, total, total + HOLD_MS - 1, total + HOLD_MS, total + HOLD_MS + 7, 3 * (total + HOLD_MS) + 11]) {
+    const t = base % (total + HOLD_MS);
+    assert.equal(playhead(base, timeline), t < total ? t : total, String(base));
+  }
 });

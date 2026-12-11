@@ -59,6 +59,9 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
   const loadSequencer = useRef(createLoadSequencer());
   const [message, setMessage] = useState('加载字库…');
   const [busy, setBusy] = useState(false);
+  // 从笔名走势页指过来的一笔（stroke 参数，一基）：越界或不给时与不带参数完全一样
+  const strokeParam = Number(initialParams.get('stroke'));
+  const focusStroke = Number.isInteger(strokeParam) && strokeParam >= 1 && strokeParam <= (candidate?.glyph?.strokes?.length ?? entry?.count ?? 0) ? strokeParam : null;
   const [progress, setProgress] = useState<'running' | {done: number; total: number} | null>(null);
   const [played, setPlayed] = useState(false);
   const [initializing, setInitializing] = useState(true);
@@ -582,8 +585,9 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     <main className="review">
       <section id="player-panel">
         <h2>{char ? `${char}${entry ? ` · ${entry.count} 笔 · ${entry.tier ? 'GSC ' + entry.tier + ' 级' : '扩展回归字'}` : ' · 加载中'}` : '选择目标字'}</h2>
-        <StrokePlayer candidate={candidate} onPlayed={ok => setPlayed(ok)}
+        <StrokePlayer candidate={candidate} onPlayed={ok => setPlayed(ok)} focusStroke={focusStroke}
                       disabled={busy} onAutoRepair={() => task(autoRepair)} onForceRegenerate={() => task(forceRegenerate)} title={metricsText}/>
+        {focusStroke && <p className="approval-reason" data-focus-note>来自走势页：第 {focusStroke} 笔，播放从它开始</p>}
       </section>
       <section id="review-panel">
         <h3>笔顺与审查</h3>

@@ -21,10 +21,11 @@ makemeasongti/
 │   │   ├── candidate-directions.mjs # 候选区域方向标记的约定（相对重新提取的追踪中线）、同步与修桥区方向核对
 │   │   ├── median-lab.mjs        # 中线画板：预览一笔的轮廓参考层，保存人工标准到 data/hand-medians/
 │   │   ├── median-refresh.mjs     # 中线按轮廓量的按需刷新（审查页加载时、批量脚本共用；规则指纹、门禁、三份记录同步与备份）
+│   │   ├── stroke-trends.mjs      # 笔名走势：读离线索引聚成类、合并与拆开写 merges.json、手画标准标记
 │   │   ├── quick-review.mjs      # 审图页快速审查记录
 │   │   └── transfer-sample.mjs   # ⿰ 样本登记
 │   ├── web/                       # Vite+React+TS 前端（src/ 源码，dist/ 产物）
-│   │   └── src/review|trace|manual # 审查（含内嵌修桥）／描字（iPad）／逐笔轮廓修复／快速审查／中线画板（src/median-lab）
+│   │   └── src/review|trace|manual # 审查（含内嵌修桥）／描字（iPad）／逐笔轮廓修复／快速审查／中线画板（src/median-lab）／笔名走势（src/stroke-trends）
 │   ├── test/                      # 集成测试（spawn 服务器 + HTTP 请求）
 │   │   └── production-api.test.mjs
 │   └── lib/                       # 核心算法库（单元测试跟源码）
@@ -34,11 +35,13 @@ makemeasongti/
 │       ├── manual-core.mjs        # 人工记录校验
 │       ├── repertoire.mjs        # 共用字库标签、引用及笔顺展开（原 Python 版已迁移）
 │       ├── font-extract.mjs      # 文津 TTF 轮廓提取（零依赖 glyf 解析，与 fontTools 字节级兼容）
+│       ├── stroke-trends-index.mjs # 笔名走势索引的生成与规则指纹（按笔缓存；脚本 build-stroke-trends 调用）
 │       ├── *.test.mjs             # 单元测试
 │       └── bridges/               # 桥模板（每个模板一个文件）
 │           ├── shared.mjs         # 共用几何工具
 │           ├── skeleton.mjs       # hanzi-chai 骨架展开
 │           ├── outline-median.mjs  # 逐笔按轮廓量中线（outline-legs-v1，OpenSpec recompute-medians-from-outline）
+│           ├── stroke-trends.mjs   # 走势签名：把按轮廓量出的新中线写成可读的走势类（OpenSpec stroke-name-trends）
 │           ├── generate.mjs        # 候选生成：拆笔、对应模板、定稿前替换中线
 │           ├── recovery.mjs       # 桥搜索恢复
 │           ├── grid-template.mjs      # 井字格模板（干/于/土）
@@ -76,7 +79,7 @@ makemeasongti/
 │   ├── archive/                # 已归档的历史验证脚本（cost/phase2/whole-bi/template-bridge）
 │   ├── build/                     # 发布组装与终验
 │   ├── inspect-char.mjs           # 单字生成状态查看（序列/桥/中线/骨架/几何，支持 --compare）
-│   └── production/                # 目录准备、无头批量驱动、状态聚合与抽检
+│   └── production/                # 目录准备、无头批量驱动、状态聚合与抽检；已验收产物只换中线（refresh-accepted-medians）；笔名走势索引（build-stroke-trends）
 │       └── check-generated.mjs   # 按字重新自动生成，对照最终 JSON
 ├── data/                          # 中间态、修桥草稿及已审单字
 │   ├── bridges/                   # wenjin-{码点}.json 草稿及同名字根的 -log.jsonl 操作日志
@@ -90,6 +93,7 @@ makemeasongti/
 │   ├── manual/{码点}.json         # 逐笔轮廓修复草稿（十六进制码点）
 │   ├── manual/{字}.json           # 描字记录
 │   ├── hand-medians/{字}.json     # 中线画板保存的人工标准（每字一份、按笔号：stroke/feature/points/saved_at）
+│   ├── stroke-trends/             # 笔名走势索引 index.json 与按笔缓存 cache.jsonl（可重建、不入库）；merges.json 合并组（入库）
 │   └── run-log.jsonl              # 批量驱动运行日志，Git 忽略
 ├── build/                         # 发布数据与报告（从已验收单字组装，可重建）
 │   ├── gsc_tier_{1,2,3}.txt        # 每条仅含 char、strokes、medians

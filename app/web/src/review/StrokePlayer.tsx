@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {colors, esc, revealMask, medianPath} from '../shared';
-import {locateStroke, strokeTimeline} from './timeline.mjs';
+import {locateStroke, playhead, strokeTimeline} from './timeline.mjs';
 
 interface Props {
   candidate: any;
@@ -10,12 +10,14 @@ interface Props {
   onForceRegenerate?: () => void;
   title?: string;
   componentOnly?: boolean;
+  // 从别的页面（笔名走势）指过来的一笔，一基：第一遍从这一笔起播，起点旁画一个带笔号的圆标；越界的调用方不传
+  focusStroke?: number | null;
 }
 
 // 逐笔动画：运笔按中线弧长匀速循环播放（timeline.mjs：每笔时长＝弧长 × 0.4 ms，短笔下限 67 ms；
 // 修桥区左画布仍按 600ms／笔），收尾停顿 900ms 展示完整字形与差异图层；每完成一轮回调 onPlayed(true)
 // 作为人工验收的“完整播放”依据（替代原手动播放/勾选流程）。
-export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepair, onForceRegenerate, title, componentOnly}: Props) {
+export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepair, onForceRegenerate, title, componentOnly, focusStroke = null}: Props) {
   const [phase, setPhase] = useState(1);
   const [showDifference, setShowDifference] = useState(true);
   const [showMedians, setShowMedians] = useState(true);
@@ -25,20 +27,25 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
   const start = useRef(0);
   const last = useRef(0);
   const frame = useRef(0);
+  // 这一轮动画第一帧落在第几笔（指过来的那一笔起播时就是它），只给页面核对用
+  const firstIndex = useRef<number | null>(null);
   const timeline = useMemo(() => strokeTimeline(candidate?.glyph?.medians), [candidate?.glyph?.medians]);
 
   useEffect(() => {
     start.current = performance.now();
     last.current = 0;
+    firstIndex.current = null;
     onPlayed?.(false);
   }, [candidate?.revision]);
 
   useEffect(() => {
     if (!candidate?.glyph?.strokes?.length || !candidate.glyph.medians?.every(Boolean)) return;
     const loop = (now: number) => {
-      const draw = timeline.total, hold = 900;
-      const t = (now - start.current) % (draw + hold);
+      const draw = timeline.total;
+      const offset = focusStroke && timeline.starts[focusStroke - 1] != null ? timeline.starts[focusStroke - 1] : 0;
+      const t = playhead(now - start.current, timeline, offset);
       const p = t < draw ? t / draw : 1;
+      if (firstIndex.current == null) firstIndex.current = locateStroke(timeline, p * draw).index + 1;
       if (p < last.current) onPlayed?.(true);
       last.current = p;
       setPhase(p);
@@ -108,13 +115,21 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
     if (showDifference && difference) {
       out += `<image href="${enlarge ? difference.enlarged : difference.exact}" width="1024" height="1024" pointer-events="none" opacity="1"/>`;
     }
-    return `<g transform="translate(0 900) scale(1 -1)">${out}</g>`;
-  }, [candidate, phase, timeline, showDifference, showMedians, enlarge, thicken, difference]);
+    // 指过来的那一笔：起点旁一个带笔号的圆标（屏幕坐标，不随 y 翻转；靠边时往里收）
+    let badge = '';
+    const focus = focusStroke ? c.glyph.medians?.[focusStroke - 1]?.[0] : null;
+    if (focus) {
+      const fx = Math.max(44, Math.min(980, focus[0] + 62)), fy = Math.max(44, Math.min(980, 900 - focus[1] - 62));
+      badge = `<g data-focus-stroke="${focusStroke}" pointer-events="none"><circle cx="${fx}" cy="${fy}" r="36" fill="#fff" stroke="#c62828" stroke-width="6"/><text x="${fx}" y="${fy}" font-size="42" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#c62828">${focusStroke}</text></g>`;
+    }
+    return `<g transform="translate(0 900) scale(1 -1)">${out}</g>` + badge;
+  }, [candidate, phase, timeline, showDifference, showMedians, enlarge, thicken, difference, focusStroke]);
 
   const mediansReady = candidate?.glyph?.medians?.length && candidate.glyph.medians.every(Boolean);
   const titleTag = title ? `<title>${esc(title)}</title>` : '';
   return <>
-    <svg className="glyph" viewBox="0 0 1024 1024" aria-label="逐笔动画"
+    <svg className="glyph" viewBox="0 0 1024 1024" aria-label="逐笔动画" data-focus-stroke={focusStroke ?? undefined} data-start-stroke={firstIndex.current ?? undefined}
+         data-current-stroke={mediansReady && phase < 1 ? locateStroke(timeline, phase * timeline.total).index + 1 : undefined}
          dangerouslySetInnerHTML={{__html: (mediansReady ? body : (candidate ? `<g transform="translate(0 900) scale(1 -1)"><path fill="#eee" d="${esc(candidate.path || '')}"/></g>` : '')) + titleTag}}/>
     <label><input type="checkbox" checked={showMedians} onChange={e => setShowMedians(e.target.checked)}/>显示中线与方向</label>
     {!componentOnly && <>
