@@ -8,6 +8,7 @@ import {extract,endpointsFor} from '../lib/bridge-core.mjs';
 import {applyComponentBridge} from '../lib/bridges/left-ren-template.mjs';
 import {bridgeKey} from '../lib/bridges/shared.mjs';
 import {generate,skeleton} from '../lib/production-core.mjs';
+import {outlineMedianForStroke} from '../lib/bridges/outline-median.mjs';
 
 // Keep both confirmations in memory. Only the source under test is available.
 const root=fileURLToPath(new URL('../../',import.meta.url)),dir=path.join(root,'data');
@@ -99,7 +100,9 @@ for (const [source, slot, count, cutCount] of [
  confirm(candidate);
  const part=candidates.componentFor(source,source,slot);
  const start=slot===0?0:candidate.order.length-count;
- assert.deepEqual(part.medians,candidate.glyph.medians.slice(start,start+count),source);
+ // 模板中线按轮廓量现量（OpenSpec template-correspondence-style-gap-allowance）：同一笔的轮廓与笔名量出的中线，量不出才退回产物中线；各笔方向仍是书写顺序
+ assert.deepEqual(part.names,candidate.sequence.slice(start,start+count).map(s=>s[0]),source);
+ assert.deepEqual(part.medians,candidate.glyph.medians.slice(start,start+count).map((m,i)=>outlineMedianForStroke(candidate.glyph.strokes[start+i],candidate.sequence[start+i][0],m).line??m),source);
  assert.equal(part.bridges.length,cutCount,source);
  assert.equal(part.component,ctx.catalog.models[source].glyph.operandList[slot]);
 }

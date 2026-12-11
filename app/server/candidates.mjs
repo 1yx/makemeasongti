@@ -7,7 +7,7 @@ import {judgeWithPrior} from '../lib/acceptance-with-prior.mjs';
 import {loadStrokePriors, priorMode} from '../lib/stroke-prior.mjs';
 import {loadFonts, extractGlyph} from '../lib/font-extract.mjs';
 import {skeleton} from '../lib/production-core.mjs';
-import {hasLeftRen, leftRenTemplate, componentBridgeTemplate} from '../lib/bridges/left-ren-template.mjs';
+import {hasLeftRen, leftRenTemplate, componentBridgeTemplate, withMedians} from '../lib/bridges/left-ren-template.mjs';
 import {TWO_OPERAND, OPERAND_SOURCES, OPERAND_RESCUES, operandNodes, operandStrokes, operandRatio, operandPathsTo, resolveOperandPath, glyphBox} from '../lib/bridges/operand-scope.mjs';
 import {productSha256, aiPrescreenVerdict} from '../lib/ai-prescreen.mjs';
 import {strokeWitnessFor} from '../lib/bridges/outline-median.mjs';
@@ -88,7 +88,7 @@ export function createCandidates(ctx, {generate, canApprove}) {
       const candidate = confirmedComponentSource(source);
       if (candidate) {
         const template = leftRenTemplate(candidate);
-        if (template) confirmedRen = {...template, sha256: hash(JSON.stringify([candidate.hash, template]))};
+        if (template) confirmedRen = withMedians(template, {sha256: hash(JSON.stringify([candidate.hash, template]))});
       }
       sourceVersion = version;
     }
@@ -185,7 +185,7 @@ export function createCandidates(ctx, {generate, canApprove}) {
         // 身份沿用原来的写法（槽位按原值记），⿰ 字的模板 sha 与落盘记录不变。
         const identity = [candidate.hash, template, slot];
         if (targetSlot !== slot) identity.push(targetSlot);
-        return {...template, char: source, component, sourceSlot: slot, slot: targetSlot, sha256: hash(JSON.stringify(identity))};
+        return withMedians(template, {char: source, component, sourceSlot: slot, slot: targetSlot, sha256: hash(JSON.stringify(identity))});
       }
     }
     throw Error(`「${source}」此位置没有人工确认且可复用的部件模板`);

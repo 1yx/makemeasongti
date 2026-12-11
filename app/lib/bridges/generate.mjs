@@ -37,7 +37,7 @@ import * as enclosureTemplate from './enclosure-template.mjs';
 import * as wallSeparator from './wall-separator-template.mjs';
 import * as finalCleanup from './final-cleanup.mjs';
 import {applyVerifiedBridgeTemplate} from './verified-bridge-template.mjs';
-import {applyComponentBridge,outerContour} from './left-ren-template.mjs';
+import {applyComponentBridge,outerContour,withMedians} from './left-ren-template.mjs';
 import {operandStrokes, resolveOperandPath} from './operand-scope.mjs';
 import {shoulderInstances,refineShoulders,shoulderChecks,recoverShoulderSeam} from './ren-shoulder-apply.mjs';
 import {OUTLINE_MEDIAN_VERSION,outlineMedianForStroke} from './outline-median.mjs';
@@ -593,7 +593,7 @@ let shoulderSeam=null;
  const covered=nested&&appliedComponents.some(a=>leftSlots.length&&leftSlots.every(s=>a.slots.includes(s)));
  // 操作数（这些笔与它们的引导线）：范围按引导线归属取、范围一致性校验都要它。
  const operand={strokes:leftSlots,guide,rescue:input.scope_rescue!==false};
- if(!draft&&componentTemplate&&!covered&&!usedSlots.has(slotKey)&&leftSlots?.length===componentTemplate.medians.length){
+ if(!draft&&componentTemplate&&!covered&&!usedSlots.has(slotKey)&&leftSlots?.length===componentTemplate.medians?.length){
   const notes=[];
   let reused=applyComponentBridge(input,bridges,componentTemplate,result,notes,models[input.char]?.glyph,operand);
   // Repair the remaining segmentation while protecting the transferred component.
@@ -669,14 +669,15 @@ let shoulderSeam=null;
   const takenRegions=new Set(appliedComponents.flatMap(a=>a.paths.map(path=>result.raw.indexOf(path))));
   for(const t of (Array.isArray(componentTemplateInput)?componentTemplateInput:[componentTemplateInput])){
    // 带来源槽位的模板（腐 ⿸府肉 收 俯→府@0）取不到槽位范围时退到这里，用它在该槽位的有向中线做对应（OpenSpec complete-stroke-junction-cuts 5.3）。
-   if(!t||t.references||t.slot==null||usedSlots.has(Array.isArray(t.slot)?t.slot.join('.'):t.slot)||!Array.isArray(t.medians))continue;
+   // 模板中线是第一次用到才量的（componentBridgeTemplate），先看 count，不动 medians
+   if(!t||t.references||t.slot==null||usedSlots.has(Array.isArray(t.slot)?t.slot.join('.'):t.slot)||!((t.count??(Array.isArray(t.medians)?t.medians.length:0))>0))continue;
    // 只给 ⿰ 以外的两操作数结构用（⿰ 字的产物不因这条退回而变），且默认关：实验里按包围盒贴附的来源中线跨结构太粗
    // （腐 6 笔偏、鹰 7→14、遮 ✓→3 笔偏），SLOT_GUIDE_FALLBACK=on 才开；关着时只保留「列出并尝试匹配、记录失败原因」。
    // 嵌套模板（槽位是路径）不走这条对应：它取不到范围时同样只在这条退回开着时才借中线。
    const scopeUnavailable=process.env.SLOT_GUIDE_FALLBACK==='on'&&(t.sourceSlot!=null||Array.isArray(t.slot))&&layout?.operator!=='⿰'&&TWO_OPERAND.has(layout?.operator)&&templateScopeFailures.has(templateLabel(t));
    if(Array.isArray(t.slot)?!scopeUnavailable:t.sourceSlot!=null&&!scopeUnavailable)continue;
    const slots=atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${t.slot}]`)?[i]:[]);
-   if(!slots.length||slots.length!==t.medians.length||slots.some(i=>taken.has(i))||t.medians.some(m=>!m||m.length<2))continue;
+   if(!slots.length||slots.length!==(t.count??t.medians.length)||slots.some(i=>taken.has(i))||(t.count==null&&t.medians.some(m=>!m||m.length<2)))continue;
    let box;
    if(scopeUnavailable){
     // 取不到范围：按骨架该槽位各笔的包围盒缩放来源中线，不依赖区域划分。
@@ -699,7 +700,7 @@ let shoulderSeam=null;
   // When direct endpoint mapping fails, verify the same component against the
   // target segmentation using the confirmed stroke order and directions.
   const equivalent=available.filter(t=>t&&!t.references&&(t.sourceSlot===null||t.slot===null))
-   .map(t=>({...t,references:t.medians.map((_,index)=>({target:index,source:index})),kind:'correspondence'}));
+   .map(t=>withMedians(t,{references:t.medians.map((_,index)=>({target:index,source:index})),kind:'correspondence'}));
   const parts=[...new Map(available.filter(t=>t?.kind==='spliced'&&!usedSlots.has(t.slot)).map(t=>[t.slot,t])).values()];
   const sources=[...equivalent,...available.filter(t=>t?.kind!=='spliced')];
   if(parts.length){
@@ -727,13 +728,13 @@ let shoulderSeam=null;
      const targetBox=bounds(endpointsFor(input).endpoints.map(e=>e.point));
      seed=reference.medians.map(line=>fit(line,sourceBox,targetBox));
     }
-    fitted=applyDerivedTemplate(input,result,bridges,{...template,alignStrokeBounds:seed!==guide},seed,entry.sequence);
+    fitted=applyDerivedTemplate(input,result,bridges,withMedians(template,{alignStrokeBounds:seed!==guide}),seed,entry.sequence);
     if(!fitted&&template.sourceSlot!=null&&seed===guide&&reference?.medians.length===entry.count){
      const targetBox=bounds(endpointsFor(input).endpoints.map(e=>e.point));
      const sourceBox=bounds(reference.medians.flat());
      const referenced=new Set(template.references.map(ref=>ref.target));
      const referenceGuide=reference.medians.map((line,i)=>referenced.has(i)?fit(line,sourceBox,targetBox):guide[i]);
-     fitted=applyDerivedTemplate(input,result,bridges,{...template,alignStrokeBounds:true},referenceGuide,entry.sequence,false);
+     fitted=applyDerivedTemplate(input,result,bridges,withMedians(template,{alignStrokeBounds:true}),referenceGuide,entry.sequence,false);
     }
    }else{
     const scope=componentScope(input,outerContour(input,template.slot),outerContour(input,1-template.slot));
@@ -750,7 +751,7 @@ let shoulderSeam=null;
       return localFit?{...localFit.result,bridges:localFit.bridges}:{...current,bridges:cuts};
      });
     if(!localFit)continue;
-    const wholeTemplate={...template,references:template.references.map(ref=>({...ref,target:slots[ref.target]}))};
+    const wholeTemplate=template.references?withMedians(template,{references:template.references.map(ref=>({...ref,target:slots[ref.target]}))}):template;
     const referenceLines=reference?.medians.length===entry.count?reference.medians:null;
     const opposite=componentScope(input,outerContour(input,1-template.slot),outerContour(input,template.slot));
     const otherLines=referenceLines?.filter((_,i)=>!slots.includes(i));
