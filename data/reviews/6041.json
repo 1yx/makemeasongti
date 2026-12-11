@@ -1,13 +1,13 @@
 {
   "char": "恁",
-  "revision": "2b151202ab58b489f77c4f762d4776faa2dfbffea4cbf22bd32fea160c798f0c",
-  "glyph_sha256": "d75bec5826cb74b1c2353b0f3a927e729b1e7115d06f39cd5dadee581c07190e",
-  "product_sha256": "8a4cae0a5449479d2f768b59f391fcc5d84db5c02ffbbd93d5412fe718ce3e8c",
+  "revision": "65f3bd13699437bf54b3aaa6a25a5713cc14a7e1fe8e215d40377ead474bf1b8",
+  "glyph_sha256": "69bd9163e225a04f22acaf38dd7438b450dea4e9a0f4cdfe6dfea5b9f5a82732",
+  "product_sha256": "57a3b3a2d3f24e3d2a237571a3e454637ace5bde6d4a22a063d831c6c894a371",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:48:17.963Z",
+  "updated_at": "2026-12-11T08:28:31.673Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -68,5 +68,27 @@
     "glyph_sha256": "d75bec5826cb74b1c2353b0f3a927e729b1e7115d06f39cd5dadee581c07190e",
     "product_sha256": "8a4cae0a5449479d2f768b59f391fcc5d84db5c02ffbbd93d5412fe718ce3e8c",
     "note": "AI 预审 12-03：任＋心 10 笔逐笔看过，均正确"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "8084932a9bd5",
+    "at": "2026-12-11T08:28:31.673Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "uncovered": [
+      1614,
+      5208
+    ],
+    "bulges": 0
   }
 }

@@ -1,13 +1,13 @@
 {
   "char": "咸",
-  "glyph_sha256": "e402c1dbcf2e44671ab2dce0519451b1b8543dce1a0f05cd89abca6a670c8c1c",
-  "product_sha256": "8d58b9672513b84afa992111fe935e77ae09ece7bf762523fe86dd8ce765307e",
+  "glyph_sha256": "94e146375a15ffc76b51dbceab1b4c4f0c72c93c26e5a821bced721158491df7",
+  "product_sha256": "9b6163c58c3fde16552da3af3f3bf806f8bb02046a12db1dc5d2d264244ff552",
   "confirmed_warnings": [],
-  "revision": "d61950759ac13cb20ee65ae1cbb5d8c652c8cdd9d42b869d9a27c1630d150752",
+  "revision": "35bd35b3a00f8f4561455f91805965f8f3083394120864380eab5d9bfe310baa",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-05T06:53:59.800Z",
+  "updated_at": "2026-12-11T08:28:31.673Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -63,5 +63,26 @@
     "glyph_sha256": "e402c1dbcf2e44671ab2dce0519451b1b8543dce1a0f05cd89abca6a670c8c1c",
     "product_sha256": "8d58b9672513b84afa992111fe935e77ae09ece7bf762523fe86dd8ce765307e",
     "note": "12-03 退回「第4笔运笔方向错误」：草稿 区8 方向标志漏翻（竖自下而上），改为 1,0,1,1,0,1,1,0,1 后 4竖 自上而下；machine_pass，等用户按 y"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "8084932a9bd5",
+    "at": "2026-12-11T08:28:31.673Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "uncovered": [
+      3135,
+      6059
+    ],
+    "bulges": 0
   }
 }

@@ -1,15 +1,15 @@
 {
   "char": "叼",
-  "glyph_sha256": "af76b4af091c5d93108dbfcf001930aac089274a60af8e8e39749bc63e26b929",
-  "product_sha256": "f0a228caba43b34758535df2b4eddc3da3734efd79ad67009393c65d8fd941c4",
+  "glyph_sha256": "d14d6b92b18478a53e4d3afd25b6de974ac872fa779e86fabdf39e29277073ad",
+  "product_sha256": "33d92356c30a97963ce2c44e5ab43db64e927842be7f675025d3f2f1136f8eb8",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "1800241abb747952682871fa6a01ab041af8eb050d6e026d45a678014236d3fc",
+  "revision": "f31707fb7d77df47b227b8131b4b268ca88b14bf1e880295e407e17edc3dec87",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-11-28T17:24:37.069Z",
+  "updated_at": "2026-12-11T08:28:31.673Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -45,5 +45,22 @@
     "glyph_sha256": "af76b4af091c5d93108dbfcf001930aac089274a60af8e8e39749bc63e26b929",
     "product_sha256": "f0a228caba43b34758535df2b4eddc3da3734efd79ad67009393c65d8fd941c4",
     "note": "口的竖、横折、横；刁 的横折钩、提（起笔贴着竖钩）都对"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "8084932a9bd5",
+    "at": "2026-12-11T08:28:31.673Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "uncovered": [
+      2719,
+      3732
+    ],
+    "bulges": 0
   }
 }

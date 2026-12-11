@@ -1,13 +1,13 @@
 {
   "char": "岱",
-  "revision": "3cb0287bc34f6bcf0c6fef3bd7f80fd9e0f3e82bc9dcb36d4f7eb9b8cca14e49",
-  "glyph_sha256": "345fe215a2f931617c32c57402c8cba2996d1ad944720fc7f2b8945b89e3d3e6",
-  "product_sha256": "0aaa6242b748d5a93046f0dc431534d755324bcba906082984f8d928c2d1769f",
+  "revision": "3851e77596ed1b57154047cb87569ad3a6c97295ff06cc81b1a2c7997823c7be",
+  "glyph_sha256": "e0cfe419c330246feeb20d63c0916f220b47210b56d88ddd0149868526c86c8c",
+  "product_sha256": "c9113270e32ec7cb3a93446336d332d6342c295845d5373ce3baac2d45e43bce",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:24:11.895Z",
+  "updated_at": "2026-12-11T08:28:31.673Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -58,5 +58,25 @@
     "glyph_sha256": "345fe215a2f931617c32c57402c8cba2996d1ad944720fc7f2b8945b89e3d3e6",
     "product_sha256": "0aaa6242b748d5a93046f0dc431534d755324bcba906082984f8d928c2d1769f",
     "note": "AI 预审 12-03：代＋山 8 笔逐笔看过，斜钩钩向、竖折拐点、山的三笔起止均正确"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "8084932a9bd5",
+    "at": "2026-12-11T08:28:31.673Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "uncovered": [
+      2716,
+      6748
+    ],
+    "bulges": 0
   }
 }

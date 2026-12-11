@@ -1,13 +1,32 @@
 {
   "char": "低",
-  "glyph_sha256": "3ffa86008111d5b9e6b615e3b2f6163cf0c4d79cc316aabb355f38e974cab152",
+  "glyph_sha256": "41e391859948f4ab93d3d66dc58e13393477b4ddadef6dd64a096f3bacd5e5f8",
   "confirmed_warnings": [
     "stroke_playback_review"
   ],
-  "revision": "bf7a499601ce20840a38b30e75189e9ef0a95c8416036ad65c4b76e4f17da9c9",
+  "revision": "ad7bd4499da668088382b34805045730bffd37929f7837195f95d4a261c741ad",
   "decision": "reviewed_pass",
   "reason": "第三笔和第四笔的切分桥不对；第四笔和第五笔的切分桥不对；第五笔和第六笔的切分桥不对；",
   "confirmed": true,
-  "updated_at": "2026-11-27T14:37:04.218Z",
-  "product_sha256": "94cd22c5756823406c7bd9c020199472f5945f4d4f75ecd213676baf3c02ce7e"
+  "updated_at": "2026-12-11T08:28:31.673Z",
+  "product_sha256": "83fb836fe1db81c102614d9d248b16e48feeda72b9d54fa6b087209756a4f9e3",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "8084932a9bd5",
+    "at": "2026-12-11T08:28:31.673Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "uncovered": [
+      7149,
+      9600
+    ],
+    "bulges": 0
+  }
 }

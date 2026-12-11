@@ -1,13 +1,13 @@
 {
   "char": "逖",
-  "revision": "178a666d43734d0a714cda634036fead39493b243c2d782f89adc16332b73ad7",
-  "glyph_sha256": "040986d3e2413b11720e4a82f239ae91ae76e9f6d0dd796ce65475b7e46a5aca",
-  "product_sha256": "9f1efdaec077dbd7a8e84a2c557d9a08838da8bc773cb8c39591f365425040ed",
+  "revision": "870fe77d6f896bb3a8baa34e96b9ddf749e10832a1f8c792ffb44f86b8c9319e",
+  "glyph_sha256": "4057ef6ce59b014da2d96766aabd45f4334cc8b5901cad850011d002f3638d99",
+  "product_sha256": "18da23f97071bdc7b508e5e3213efdf06137a5c32c6e4fe17db4a19fa3334da6",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:33:38.450Z",
+  "updated_at": "2026-12-11T08:28:31.673Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -68,5 +68,27 @@
     "glyph_sha256": "040986d3e2413b11720e4a82f239ae91ae76e9f6d0dd796ce65475b7e46a5aca",
     "product_sha256": "9f1efdaec077dbd7a8e84a2c557d9a08838da8bc773cb8c39591f365425040ed",
     "note": "AI 预审 12-03：犭弯钩、火四笔、辶两笔逐笔看过，起止点正确"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "8084932a9bd5",
+    "at": "2026-12-11T08:28:31.673Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "uncovered": [
+      1487,
+      3429
+    ],
+    "bulges": 0
   }
 }

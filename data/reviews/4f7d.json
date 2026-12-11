@@ -1,13 +1,13 @@
 {
   "char": "佽",
-  "revision": "40c7292efcb61ed9097d0e33911ad4bf58e97d897bea7893987b52d874a65816",
-  "glyph_sha256": "aa6bb7372483f301ecc882a2cf81cca7d95f88243d9c4412d19cdb8267eb8813",
-  "product_sha256": "6d667ce3e239888b2bee3b1200bae5c8511778ed58465797e9b6d7b119bb8ebc",
+  "revision": "66fb8979028831ac66e9804f6b49321b591ccc14cb11eacb7c7b8f1da6b82f5c",
+  "glyph_sha256": "c55974e0972aa2ab2127932e4e6005151f4398c4e7ef8f8ff32af59166d05dd8",
+  "product_sha256": "339bc81dad6fea32c58249b802570fd34094dd922ec8811c56a9514f2f5f6728",
   "decision": "automatic_pass",
   "confirmed": true,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T08:24:31.990Z",
+  "updated_at": "2026-12-11T08:28:31.673Z",
   "ai_prescreen": {
     "verdict": "fail",
     "per_stroke": [
@@ -60,5 +60,25 @@
     "glyph_sha256": "aa6bb7372483f301ecc882a2cf81cca7d95f88243d9c4412d19cdb8267eb8813",
     "product_sha256": "6d667ce3e239888b2bee3b1200bae5c8511778ed58465797e9b6d7b119bb8ebc",
     "note": "亻两笔、平点、撇、撇、捺起止正确；撇×竖、撇×横撇交叉矩形完整"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "8084932a9bd5",
+    "at": "2026-12-11T08:28:31.673Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "uncovered": [
+      3835,
+      3817
+    ],
+    "bulges": 0
   }
 }
