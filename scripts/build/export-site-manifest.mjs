@@ -35,7 +35,8 @@ export const TARGET = 896;
 export const MAX_SCALE = 2;
 const NUMBER = /-?\d*\.?\d+(?:e[+-]?\d+)?/gi;
 
-const round = (v, d) => { const k = 10 ** d; return Math.round(v * k) / k; };
+// -0 归正：JSON 落盘后 -0 读回来是 0，deepStrictEqual 按 Object.is 区分两者——样本字刷新后中线上出现 -0 时，清单测试「与发布文件同步」会因此失败
+const round = (v, d) => { const k = 10 ** d, r = Math.round(v * k) / k; return r === 0 ? 0 : r; };
 
 // Stroke ownership per the hanzi-chai decomposition in catalog.models.
 export class Ownership {

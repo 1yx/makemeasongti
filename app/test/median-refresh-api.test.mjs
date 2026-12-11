@@ -1,6 +1,7 @@
 // 审查页加载时按需刷新中线（OpenSpec recompute-medians-from-outline D21）：/api/character?char=X 对还没刷新过的已验收字，
 // 返回的候选里就是按轮廓量算出的中线，并且产物、验收记录、候选已落盘；再请求一次不重算（候选带规则指纹）。
-// 用仓库里第一个「人工确认过、有存档候选、验收记录没刷新过」的字（人工确认过的刷新不看重判结果，只有门禁能拦），把三份记录拷到隔离的 DATA_DIR 起服务端；仓库数据不动。
+// 用仓库里第一个「人工确认过、有存档候选」的字（人工确认过的刷新不看重判结果，只有门禁能拦），把三份记录拷到隔离的 DATA_DIR，
+// 在副本里抹掉刷新记录（候选与验收记录的 median_refresh）当作「没刷新过」，再起服务端；仓库数据不动——全量刷新之后仓库里已经没有没刷新过的已验收字。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,27 +15,30 @@ const dataDir = path.join(root, 'data');
 const hex = char => char.codePointAt(0).toString(16);
 async function freePort() { const probe = net.createServer(); await new Promise((r, j) => { probe.once('error', j); probe.listen(0, '127.0.0.1', r); }); const port = probe.address().port; await new Promise(r => probe.close(r)); return port; }
 
-function unrefreshedAccepted() {
+function confirmedAccepted() {
   const reviews = path.join(dataDir, 'reviews');
   for (const f of fs.readdirSync(reviews).sort()) {
     if (!f.endsWith('.json')) continue;
     const text = fs.readFileSync(path.join(reviews, f), 'utf8');
-    if (text.includes('median_refresh')) continue;
     let review; try { review = JSON.parse(text); } catch { continue; }
     if (!['reviewed_pass', 'automatic_pass'].includes(review.decision) || !review.confirmed) continue;
     const char = String.fromCodePoint(parseInt(f, 16));
     if (char === '珌' || !fs.existsSync(path.join(dataDir, 'auto', f)) || !fs.existsSync(path.join(dataDir, 'reviewed', char + '.json'))) continue;
+    // 判为保留的字（候选的刷新记录带 kept）在副本里也抹掉记录，刷新会重新算；门禁不过会再次保留，那就换下一个
+    try { if (JSON.parse(fs.readFileSync(path.join(dataDir, 'auto', f), 'utf8')).median_refresh?.kept) continue; } catch {}
     return char;
   }
   return null;
 }
 
 test('审查页加载时按需刷新：/api/character 对没刷新过的已验收字返回新中线并落盘，再请求不重算', async t => {
-  const char = unrefreshedAccepted();
-  if (!char) { t.diagnostic('仓库里已验收字都刷新过了，跳过'); return; }
+  const char = confirmedAccepted();
+  if (!char) { t.diagnostic('仓库里没有带存档候选的已验收字，跳过'); return; }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-mr-api-'));
   for (const d of ['reviews', 'reviewed', 'auto', 'bridges']) fs.mkdirSync(path.join(dir, d), {recursive: true});
   for (const [from, to] of [[`auto/${hex(char)}.json`, `auto/${hex(char)}.json`], [`reviewed/${char}.json`, `reviewed/${char}.json`], [`reviews/${hex(char)}.json`, `reviews/${hex(char)}.json`]]) fs.copyFileSync(path.join(dataDir, from), path.join(dir, to));
+  // 副本里抹掉刷新记录：候选的 median_refresh 与验收记录的 median_refresh，当作没刷新过
+  for (const rel of [`auto/${hex(char)}.json`, `reviews/${hex(char)}.json`]) { const p = path.join(dir, rel), j = JSON.parse(fs.readFileSync(p, 'utf8')); delete j.median_refresh; fs.writeFileSync(p, JSON.stringify(j)); }
   const before = JSON.parse(fs.readFileSync(path.join(dir, 'reviewed', char + '.json'), 'utf8'));
   const port = await freePort(), base = 'http://127.0.0.1:' + port;
   const child = spawn(process.execPath, ['app/server/index.mjs'], {cwd: root, env: {...process.env, PORT: String(port), DATA_DIR: dir, OUTLINE_MEDIANS: 'on'}, stdio: ['ignore', 'pipe', 'pipe']});
