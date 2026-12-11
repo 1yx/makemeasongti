@@ -8,6 +8,7 @@ makemeasongti/
 ├── ROADMAP.md                     # 实施计划与已验证进展
 ├── PROVENANCE.md                  # 第三方材料来源与许可
 ├── GLYPHS.md                      # 字形数据清单
+├── RADICALS.md                    # 部件与部首的来源（hanzi-chai 拆字字库、Unihan kRSUnicode）
 ├── STRUCTURE.md                   # 项目目录结构
 ├── KEYWORDS.md                    # 关键词术语表
 ├── app/                           # React 统一应用 + 核心算法库（2026-11-16 重构）
