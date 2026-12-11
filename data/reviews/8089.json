@@ -1,13 +1,31 @@
 {
   "char": "肉",
-  "glyph_sha256": "9d376d666739b850b1ef788c43b370929df67981bb326e0f8e1ba79a0d6cbae2",
-  "product_sha256": "88715e0c57553bb8a8f5c35afffb50d1eeac6a0fe679ba2c83925c43a30c6456",
+  "glyph_sha256": "0af2b0d632b2bd902576b75ac9d4527b432a8873c6ff46081cfa48ec94538b33",
+  "product_sha256": "b55971ac64c139980a6a2d8b0879e3359fb1ddcb5add698c47834e115c651a03",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "8369e18ba3e272e6c67f25751c0a518393637f571f2794167fa2d401c9ae0c10",
+  "revision": "a05967e5eb2d8709d268e121424bea9963aef85a261b0ace5a49ef415f78989f",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-06T09:01:34.521Z"
+  "updated_at": "2026-12-11T07:23:23.874Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "e34385387846",
+    "at": "2026-12-11T07:23:23.874Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "uncovered": [
+      1555,
+      3680
+    ],
+    "bulges": 0
+  }
 }
