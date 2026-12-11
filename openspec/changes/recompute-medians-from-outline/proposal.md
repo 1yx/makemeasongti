@@ -27,6 +27,6 @@
 - `app/lib/bridges/`：新模块（自动进入 `algorithmHash`，全部未验收候选过期一次）；`generate.mjs` 收尾；`fold-median.mjs`／`acute-fold-median.mjs` 在新规则启用时不再替换中线（保留代码与开关，`OUTLINE_MEDIANS=off` 时恢复旧行为）。
 - 候选字段：`median_source`、`median_notes`；验收记录新增 `median_refresh` 来源字段；`data/reviewed`、`data/auto`、`data/reviews`、`auto-status.json` 在刷新与重跑后变化。
 - web：`app/web/src/median-lab/`（TSX）、`App.tsx` 页签（从审查页切过去带当前字的第 1 笔）；服务端 `app/server/median-lab.mjs` 与 `GET /api/median-preview`、`POST /api/median-save`；新数据目录 `data/hand-medians/`；`dist` 重新构建。
-- 测试：新单元测试（29 笔人工标准为夹具——19 笔画线页手画＋紧 第 6 笔、纽 第 5 笔、纵 第 7 笔、纵 第 2 笔、贷 第 4 笔、绕 第 5 笔、腕 第 9 笔、资 第 2 笔、腕 第 12 笔、缎 第 6 笔在「中线画板」上画后保存，偏差阈值 16px，按门禁后的线查；合成形状的细化回归；画板服务端的保存／覆盖／删除与拒绝）；现有 `fold-notch.test.mjs`（练 第 5 笔）、`crossing-group.test.mjs`（绢）、`fold-legs.test.mjs` 的预期按新规则改；`pnpm test` 全绿。
+- 测试：新单元测试（31 笔人工标准为夹具——19 笔画线页手画＋紧 第 6 笔、纽 第 5 笔、纵 第 7 笔、纵 第 2 笔、贷 第 4 笔、绕 第 5 笔、腕 第 9 笔、资 第 2 笔、腕 第 12 笔、缎 第 6 笔、缩 第 2 笔、腐 第 5 笔在「中线画板」上画后保存，偏差阈值 16px，按门禁后的线查；合成形状的细化回归；画板服务端的保存／覆盖／删除与拒绝）；现有 `fold-notch.test.mjs`（练 第 5 笔）、`crossing-group.test.mjs`（绢）、`fold-legs.test.mjs` 的预期按新规则改；`pnpm test` 全绿。
 - 数据与产物：198＋81 字重跑（已验收刷新 198＋74，未验收重新生成 11），`build/gsc_tier_*.txt`、`coverage.json`、`validation.json`、`site-manifest.json` 重导出。
 - 不在范围：横撇、撇点、横钩、横折提、横折弯钩、横斜钩、竖折等类型尚无人工标准——按同一规则产出，全量跑完后用「中线画板」逐类抽审；画板暂不把画线写回草稿（`median_overrides`），作为后续提案。

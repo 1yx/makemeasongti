@@ -6,7 +6,7 @@
 
 - [x] 1.1 人工标准夹具：把仓库外 `~/Repositories/tmp/median-turn-exp/out/drawn-*.json` 整理成 `app/test/fixtures/hand-medians.json`（字、笔号、笔名、点集；练 1/2、东 3、乡 2、乃 1、编 3–12、元 4、七 2、化 4、光 6，共 19 笔；实施中补 紧 第 6 笔、纽 第 5 笔、纵 第 7 笔、纵 第 2 笔、贷 第 4 笔、绕 第 5 笔、腕 第 9 笔、资 第 2 笔、腕 第 12 笔，编 第 7 笔换成重画的，共 28 笔）。验证：`jq '.strokes[] | .char' app/test/fixtures/hand-medians.json` 列出 28 条，笔名与 `data/catalog.json` 的 sequence 一致。
 - [x] 1.2 新模块 `app/lib/bridges/outline-median.mjs`：移植原型的路径解析（含平直段记录）、栅格化、四方向并行细化、骨架图（剪短支／去平行链／打断小环）、最长主路径、按笔名定向、转角切腿、逐站截面、直线腿贴正、钩腿、撇折接头、端帽、圆头尾巴、平滑与收点、输出简化；导出 `outlineMedian(strokePath, feature, {oldMedian})` → `{points, notes}` 与画板要用的 `strokeOutlineInfo(strokePath, feature, median)`（外缘段、视框）；常量集中在文件头，算法注释写清每步的规则依据。验证：`node --test app/lib/bridges/outline-median.test.mjs`。
-- [x] 1.3 单元测试 `app/test/outline-median.test.mjs`：(a) 29 笔夹具（含 紧 6、纽 5、纵 7、纵 2、贷 4、绕 5、腕 9、资 2、腕 12、缎 6，实施中补）逐笔从 `data/auto`／`data/reviewed` 取轮廓，新中线相对人工标准的最大偏差 ≤16 单位、所有点在本笔内；(b) 细化回归：2 像素宽斜线（两个方向）、竖带、尖楔形、实心块的骨架完整（斜线像素数不变、竖带到两端）；(c) 直笔横、竖的端点在两端边界上、竖不向右上衬线鼓出。验证：`node --test app/lib/bridges/outline-median.test.mjs` 全绿。
+- [x] 1.3 单元测试 `app/test/outline-median.test.mjs`：(a) 31 笔夹具（含 紧 6、纽 5、纵 7、纵 2、贷 4、绕 5、腕 9、资 2、腕 12、缎 6、缩 2、腐 5，实施中补）逐笔从 `data/auto`／`data/reviewed` 取轮廓，新中线相对人工标准的最大偏差 ≤16 单位、所有点在本笔内；(b) 细化回归：2 像素宽斜线（两个方向）、竖带、尖楔形、实心块的骨架完整（斜线像素数不变、竖带到两端）；(c) 直笔横、竖的端点在两端边界上、竖不向右上衬线鼓出。验证：`node --test app/lib/bridges/outline-median.test.mjs` 全绿。
 
 ## 2. 接入生成器
 
