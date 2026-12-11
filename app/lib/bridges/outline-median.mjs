@@ -1,5 +1,5 @@
 // 逐笔中线只由笔画的轮廓与笔名决定（OpenSpec outline-stroke-medians）。零依赖，输入是该笔的轮廓路径与笔名，不读旧中线。
-// 规则（用户逐笔手画的 30 笔标准，见 app/test/fixtures/hand-medians.json）：
+// 规则（用户逐笔手画的 31 笔标准，见 app/test/fixtures/hand-medians.json）：
 //  1. 轮廓里外接框不到 3×3 的退化环（切口留下的点环、1×1 小环）不算墨迹 → 栅格化（scale=2）→ 欧氏距离变换 → 四方向并行细化得骨架
 //     → 收缩成「端点／交叉簇／像素链」图 → 剪短支、去平行链、打断小环、骨架端点延伸、断口桥接
 //     → 度为 1 的节点为路径端，两端间最长路径 = 主路径 → 按笔名定向（纯横、横钩、提、捺、卧钩起笔在左端；带折的横类在高的一端；竖类在上端；
@@ -11,7 +11,8 @@
 //     加宽不算笔身——横收笔的鳞（衬线：上缘升到峰、再沿斜的右侧面在末端前回到笔身宽，缎 第 6 笔）、竖落在横上的接合块同理——
 //     横、竖与折笔的直段按块外的站定直线、穿过块，曲线腿块里不取中点（衬线不算墨迹）；鳞的斜面收到末端、没回到笔身宽的（右端与邻笔的下端并在一起，缎 第 7 笔）同理。直线腿（横、竖、提，及折笔里直的段）
 //     的方向取各测站中点（外缘命中点向内半个截面宽）的走向，离横／竖轴不到 1.5° 才贴正、位置过两端中点连线的中点，两端延长到中心线出墨迹处
-//     （末端两侧边同向弯出去的按曲线腿量）；钩腿按钩自己的上下边取中、只到最低点为止
+//     （末端两侧边同向弯出去的按曲线腿量）；重定方向与共线判定只用笔身站——宽度在笔身宽（有效站宽度的众数）0.9 倍到 1.1 倍 + 2 之间的站，
+//     被斜切的起收边截短的端站中点朝长边一侧偏，不进（腐 第 5 笔竖的起笔一头是撇的下缘斜切过来的）；钩腿按钩自己的上下边取中、只到最低点为止
 //  4. 相邻腿：两条直线腿相接沿折角衬线边切角（切角线平行于拐角外侧的平直边、离交点 0.2 × 中位笔宽；编 5、编 9、乃 1）；接弯腿处用并笔区里的
 //     骨架点连接；撇折的接头在脚的中段（紧 6）：E = 撇收笔端边的中点、N = 凹口、M = E、N 的中点，撇止于 M 在撇中线延长线上的垂足 A，
 //     接头 A→S，折段从 M 在折中线上的垂足 S 起
@@ -47,6 +48,7 @@ const AXIS_SNAP = 8;             // 骨架拟合的方向离横／竖轴不到�
 const AXIS_SNAP_TIGHT = 1.5;     // 测站中点拟合的方向离横／竖轴不到此角度（度）才贴正（最终方向用）
 const STATION_STEP = 6;          // 测站间距（字形单位）
 const WIDTH_JUMP = 1.25;         // 相邻有效测站宽度超过这个比例 + 4px 就是并笔区，停
+const BODY_WIDTH_MIN = 0.9;      // 笔身站：截面宽不到笔身宽的这个比例的站，是被斜切的起收边截短的，不进直线的定线与共线判定
 const GRAZE_MIN = 60;            // 射线与被击边的夹角小于此（度）算擦边，测站无效
 const MAX_WIDTH = 220;           // 截面宽超过此视为射线打到了别的腿，测站无效
 // 区域鼓包见证：中线能不能解释自己那笔的区域——错桥把别笔的墨切给这一笔时，笔身内部某一侧的半宽升起又回落（绿 第 6 笔横的下侧 15→37→15）。
@@ -1042,8 +1044,21 @@ function measureLegs(ctx, mainPath) {
     const body = valid.filter(s => !s.block);
     // 笔名先定的直线在这里重定：按笔身站（贴着笔身宽的站）的中点拟合——鳞、并笔块、别的笔伸进来的三角都因为变宽而不进拟合；
     // 这样的站不足 6 个或残差太大（真不是直线）才退回按骨架的判定
+    // 笔身宽（定线用）：有效测站里出现最多的截面宽（1 单位一档）。腿的起收两头常被斜切边截短、或挂着块，分位数与中位数都会被带偏——
+    // 腐 第 5 笔竖：起笔的一头是撇的下缘斜切过来的，头五站的截面只有 34–55（笔身 62），再加上骨架爬进撇尾时量的窄站，20 分位只有 50；
+    // 笔身各站的宽度相同，是众数。笔身站 = 宽度在笔身宽 0.9 倍到 1.1 倍 + 2 之间的站：宽的是块，窄的是被斜切边截短的（中点朝长边一侧偏出 4–14）
+    const widthBins = new Map();
+    for (const s of valid) { const b = Math.round(s.w); widthBins.set(b, (widthBins.get(b) ?? 0) + 1); }
+    const modeWidth = [...widthBins].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? null;
+    const fullWidth = s => modeWidth != null && s.w >= BODY_WIDTH_MIN * modeWidth && s.w <= modeWidth * 1.1 + 2;
+    const twoSided = body.filter(fullWidth), oneSided = body.filter(s => wBand && s.w <= wBand * 1.1 + 2);
+    // 笔身站还要占有效站的大半、铺在腿的大半段上才拿来定方向：渐粗的腿（提）、两头尖中间宽的楔形横（裒 7）众数只落在粗的一段，
+    // 卡出来是局部的几站，按它们量走向不稳，不如按全腿
+    const spread = list => list.length >= 2 ? list.at(-1).i - list[0].i : 0;
+    const bodyStations = twoSided.length >= 6 && twoSided.length >= 0.5 * body.length && spread(twoSided) >= 0.6 * Math.max(1, spread(body)) ? twoSided : null;
+    // 这样的站不足 6 个退回只卡宽的（原口径），残差太大（真不是直线）才退回按骨架的判定
     if (leg.line?.byName) {
-      const bandFit = body.filter(s => wBand && s.w <= wBand * 1.1 + 2);
+      const bandFit = bodyStations ?? oneSided;
       const fm = bandFit.length >= 6 ? fitLine(bandFit.map(s => add(s.fo.p, [-s.n[0], -s.n[1]], s.w / 2))) : null;
       if (fm && fm.residual <= STRAIGHT_FORCED) { leg.line = {...fm, byName: true}; orientLine(); } else leg.line = skelLine;
     }
@@ -1056,7 +1071,7 @@ function measureLegs(ctx, mainPath) {
     }
     // 定线只用贴着笔身宽的站：紧挨着块的两站宽度只涨了两三成、没到块的门槛，却已被块的肩部抬高（缎 6：横右段紧挨块的两站 36／41，中点偏 2–4）
     // 只在腿里确有块站时才收紧（没有块的腿——挑、撇这类一路收尖的——尖端几站的中点本来就有几个单位的抖，收紧后反而占了两成、过不了残差）
-    const tight = (stations.some(s => s.block) || leg.line?.byName) && leg.line ? body.filter(s => wBand && s.w <= wBand * 1.1 + 2) : body;
+    const tight = (stations.some(s => s.block) || leg.line?.byName) && leg.line ? oneSided : body;
     const fitStations = leg.line && body.length >= 6 ? (tight.length >= 6 ? tight : body) : valid;
     if (leg.line && valid.length) {
       const L = leg.line;
@@ -1075,7 +1090,9 @@ function measureLegs(ctx, mainPath) {
       leg.stations = valid.map(s => ({i: s.i, p: s.p.map(v => Math.round(v * 10) / 10), w: Math.round(s.w * 10) / 10, outer: s.fo.p.map(v => Math.round(v)), inner: s.fi.p.map(v => Math.round(v))}));
       if (leg.endDev > LINE_END_DEV) leg.line = null;
     }
-    if (leg.line && valid.length) refineLineByMidpoints(leg, fitStations, notes);
+    // 位置、末端弯不弯（endDev）仍按上面这套站看（收尖的尾巴要留着查弯）；重定方向与共线判定用笔身站——被斜切边截短的端站中点不可靠，
+    // 进了共线判定会把残差顶过线、退回骨架的斜向（腐 第 5 笔竖：90 分位残差 5.0 > 3，中线跟着从撇尾斜着下来的骨架斜了 5.6°，用户画的是竖直的 366）
+    if (leg.line && valid.length) refineLineByMidpoints(leg, bodyStations ?? fitStations, notes);
     if (leg.line) {
       const L = leg.line;
       leg.center = valid.length ? valid.map(s => add(L.mu, L.d, dot(sub(s.p, L.mu), L.d))) : leg.points.map(p => add(L.mu, L.d, dot(sub(p, L.mu), L.d)));

@@ -1,5 +1,5 @@
 // 逐笔中线按轮廓量（outline-median.mjs）的回归：
-//  ① 30 笔人工标准（app/test/fixtures/hand-medians.json；含 紧 第 6 笔撇折——拐点在脚中段）：新中线相对手画中线的偏差 ≤16（等弧长 16 采样点 ↔ 手画点集，双向最大距离），
+//  ① 31 笔人工标准（app/test/fixtures/hand-medians.json；含 紧 第 6 笔撇折——拐点在脚中段）：新中线相对手画中线的偏差 ≤16（等弧长 16 采样点 ↔ 手画点集，双向最大距离），
 //     所有点在本笔内——按生产路径查：门禁（outlineMedianForStroke，含按像素覆盖收端点）须通过，查的是门禁后的线
 //  ② 细化不吃细尾巴：2 单位宽的斜线（两个方向）、竖带、尖楔形、实心块的骨架都完整
 //  ③ 横、竖：贴正、端点在两端边界上、位置在上下（左右）边的正中，不向衬线鼓出
@@ -34,7 +34,7 @@ const toLine = (p, line) => Math.min(...line.slice(1).map((b, i) => { const a = 
 // 偏差口径（与画线页核对同口径）：中线等弧长 16 个采样点到手画折线的最大距离，手画各点到中线的最大距离，取大者。
 export const deviation = (line, hand) => Math.max(...resampleN(line, 16).map(p => toLine(p, hand)), ...hand.map(p => toLine(p, line)));
 
-test('30 笔人工标准：新中线相对手画中线偏差 ≤16、起收端一致，所有点在本笔墨迹内', () => {
+test('31 笔人工标准：新中线相对手画中线偏差 ≤16、起收端一致，所有点在本笔墨迹内', () => {
   const rows = [];
   for (const {char, k, feature, points: hand} of fixtures) {
     const d = strokePath(char, k), res = outlineMedian(d, feature);
@@ -57,7 +57,7 @@ test('30 笔人工标准：新中线相对手画中线偏差 ≤16、起收端�
 test('人工标准覆盖的笔名', () => {
   const names = [...new Set(fixtures.map(s => s.feature))].sort();
   assert.deepEqual(names, ['横', '横折', '横折钩', '横折折折钩', '撇', '撇折', '点', '竖', '竖弯钩', '竖钩', '提', '捺', '斜钩', '横撇'].sort());
-  assert.equal(fixtures.length, 30);
+  assert.equal(fixtures.length, 31);
 });
 
 // 合成形状：多边形路径
@@ -182,4 +182,19 @@ test('笔名先定走势：横、竖起头的第一条腿是直线，直不直�
     assert.ok(tilt <= 2, `${char} 第 ${k} 笔${name}应贴着轴，离轴 ${tilt.toFixed(1)}°`);
     assert.ok(len >= 100, `${char} 第 ${k} 笔两端都到出墨迹处`);
   }
+});
+
+test('斜切的起笔边截短的端站不进定线：腐 第 5 笔竖的起笔一头是撇的下缘斜切过来的，中线仍竖直、在笔身正中', () => {
+  // 笔身的两条边竖直（x 335／396），起笔的端边从左上斜向右上：头五站的截面只有 34–55，中点朝右偏出 4–14。
+  // 改前：这些站进了共线判定（90 分位残差 5.0 > 3），直线被否掉、退回从撇尾斜着下来的骨架走向，中线斜 5.6°（(375,571)→(352,343)）；用户画的是竖直的 366
+  const d = strokePath('腐', 5), res = outlineMedian(d, '竖');
+  assert.ok(res.points, res.notes.join('；'));
+  assert.ok(res.notes.some(n => /^腿 1：直线/.test(n)), `应是直线腿：${res.notes.join('；')}`);
+  const gated = outlineMedianForStroke(d, '竖', res.points);
+  assert.ok(gated.line, gated.reason);
+  const p = gated.line;
+  for (const q of p) assert.ok(Math.abs(q[0] - 366) <= 1, `各点应在笔身正中（x≈366）：${JSON.stringify(p.map(q => q.map(Math.round)))}`);
+  assert.ok(Math.abs(p[0][0] - p.at(-1)[0]) <= 1, `竖应竖直：${JSON.stringify(p.map(q => q.map(Math.round)))}`);
+  // 两端落在中心线与两条斜切端边的交点上（手画的起收点），各差不到 4
+  assert.ok(Math.abs(p[0][1] - 560) <= 4 && Math.abs(p.at(-1)[1] - 345) <= 4, `起收端应在出墨迹处：${JSON.stringify([p[0], p.at(-1)].map(q => q.map(Math.round)))}`);
 });
