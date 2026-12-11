@@ -13,7 +13,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const {options} = parseArgs(process.argv.slice(2), {valueOptions: ['--top', '--out', '--groups']});
 const top = Number(options.top ?? 20), outDir = path.resolve(root, options.out ?? 'data/tmp');
 const groupsFile = path.resolve(root, options.groups ?? 'data/tmp/tier1-radicals.json');
-if (!fs.existsSync(groupsFile)) throw Error(`缺 ${groupsFile}：先按 Unihan kRSUnicode 生成分组（见 GLYPHS.md）`);
+if (!fs.existsSync(groupsFile)) throw Error(`缺 ${groupsFile}：先按 Unihan kRSUnicode 生成分组（node scripts/candidate-inspection/tier1-radicals.mjs）`);
+// 分组文件里每组的 marks 是 kRSUnicode 的撇号（部首的简化形式：' 中国简化……）→ 该形式的字；汇报时对上，看 Unihan 的「形式」与目录的「写法＋位置」是否一致
+const markOf = new Map();
+for (const g of read(path.relative(root, groupsFile))) for (const [mark, chars] of Object.entries(g.marks ?? {})) for (const ch of chars ?? []) markOf.set(ch, `${g.r}${mark}`);
+const markSummary = g => { if (!markOf.size) return ''; const c = {}; for (const ch of g.chars) { const k = markOf.get(ch) ?? '无值'; c[k] = (c[k] || 0) + 1; } return `  kRSUnicode ${Object.entries(c).map(([k, n]) => `${k}:${n}`).join(' ')}`; };
 
 // 位置变体的部首号（康熙）；不是字表里的字，只能手写。U+E09E 是竹头、U+E0C6 是左足旁（目录里的私用区部件）。
 const VARIANTS = {'氵': 85, '扌': 64, '忄': 61, '钅': 167, '纟': 120, '讠': 149, '灬': 86, '亻': 9, '艹': 140, '辶': 162, '\uE09E': 118, '\uE0C6': 157,
@@ -99,11 +103,11 @@ fs.writeFileSync(path.join(outDir, `tier1-top${top}-radical-forms.outstanding.ch
 const byRadical = new Map();
 for (const g of all) { if (!byRadical.has(g.r)) byRadical.set(g.r, []); byRadical.get(g.r).push(g); }
 console.log(`一级 ${radicalOf.size} 字，${byRadical.size} 个部首号拆成 ${all.length} 种写法；前 ${top} 名：`);
-head.forEach((g, i) => console.log(`  ${String(i + 1).padStart(2)}. ${g.form}（部首号 ${g.r}，${g.unified}）${g.n} 字  ${Object.entries(g.positions).map(([p, n]) => `${p}:${n}`).join(' ')}`));
+head.forEach((g, i) => console.log(`  ${String(i + 1).padStart(2)}. ${g.form}（部首号 ${g.r}，${g.unified}）${g.n} 字  ${Object.entries(g.positions).map(([p, n]) => `${p}:${n}`).join(' ')}${markSummary(g)}`));
 console.log('\n一个部首号下不止一种写法的：');
 for (const [r, gs] of [...byRadical.entries()].sort((a, b) => b[1][0].n - a[1][0].n)) {
   if (gs.length < 2) continue;
-  console.log(`  ${unifiedOf.get(r)}（${r}）：${gs.map(g => `${g.form}${g.n}（${Object.entries(g.positions).map(([p, n]) => `${p}:${n}`).join('/')}）`).join('  ')}`);
+  console.log(`  ${unifiedOf.get(r)}（${r}）：${gs.map(g => `${g.form}${g.n}（${Object.entries(g.positions).map(([p, n]) => `${p}:${n}`).join('/')}）${markSummary(g).trim()}`).join('  ')}`);
 }
 const dropped = kangxi.slice(0, top).map(g => g.r).filter(r => !head.some(g => g.r === r));
 console.log(`\n原先前 ${top} 名里掉出的部首号：${dropped.map(r => `${unifiedOf.get(r)}(${r})`).join(' ') || '无'}`);

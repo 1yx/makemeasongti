@@ -68,6 +68,7 @@ makemeasongti/
 │   ├── stroke-cap-validation/     # 笔端补全实验
 │   ├── upstream-vector-validation/ # 原生矢量拆笔验证、共用 tool.mjs
 │   ├── radical-transfer-validation/ # “珌→必”31 字迁移脚本、报告与播放对照
+│   ├── candidate-inspection/      # 审查页同口径的字表工具：按部首号分组（tier1-radicals.mjs）、按写法分组、缩略图表；inputs/ 是 Unihan 18.0.0 的 kRSUnicode 切片
 │   ├── chai-repertoire-validation/ # 实际字库、GSC 展开与笔顺核对脚本和报告
 │   ├── count-mismatch-validation/ # 18 个笔数差异字逐字核对
 │   ├── standards-verification/    # GF 0023-2020 原件获取与转录抽样核对

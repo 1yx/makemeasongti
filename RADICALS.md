@@ -7,7 +7,7 @@
 | 来源 | 回答的问题 | 落在哪 | 用在哪 |
 |---|---|---|---|
 | hanzi-chai 拆字字库（chaifen.app 0.4.0 快照） | 这个字由哪些部件拼成、每一笔归哪个部件、引用了哪个来源字 | `data/catalog.json` | 生成时的部件模板、左右来源、嵌套模板；站点清单里的笔归属 |
-| Unihan `kRSUnicode`（康熙部首号） | 这个字归哪个部首 | `data/tmp/tier1-radicals.json` → `data/tmp/tier1-radical-forms.json` | 审查页的部首字表、按部首重刷的字表 |
+| Unihan `kRSUnicode`（康熙部首号） | 这个字归哪个部首 | `scripts/candidate-inspection/inputs/unihan-18.0.0-kRSUnicode.txt`（切片）→ `data/tmp/tier1-radicals.json` → `data/tmp/tier1-radical-forms.json` | 审查页的部首字表、按部首重刷的字表 |
 | 相邻项目 `../wubi` 的部首分组 | 某个部件分组（如「必」）有哪些字 | `scripts/radical-transfer-validation/wubi-reference.json` | 只用来核对迁移样本，不参与几何 |
 | 站点自带的部首清单 | 站点有哪几个部首页 | `scripts/build/export-site-manifest.mjs` 的 `DEFAULT_COMPONENTS` | `build/site-manifest.json` |
 
@@ -31,7 +31,7 @@
 
 ## 2. 部首分组：Unihan kRSUnicode
 
-- **是什么**：Unihan 18.0 的 `kRSUnicode`，康熙 214 部首；一个字有多个值时取第一个。一级 3,500 字按它分组，206 个部首按字数降序，结果在 `data/tmp/tier1-radicals.json`（不入库；生成办法见 [GLYPHS.md](GLYPHS.md)）。
+- **是什么**：Unihan 18.0 的 `kRSUnicode`，康熙 214 部首；一个字有多个值时取第一个。一级 3,500 字按它分组，206 个部首按字数降序，结果在 `data/tmp/tier1-radicals.json`（不入库；由 `scripts/candidate-inspection/tier1-radicals.mjs` 从入库的 18.0 切片 `scripts/candidate-inspection/inputs/unihan-18.0.0-kRSUnicode.txt` 生成，`--check` 核对现成文件，来源、哈希与许可见 [PROVENANCE.md](PROVENANCE.md)）。
 - **按写法再分**：`scripts/candidate-inspection/tier1-radical-forms.mjs` 在按部首号分组的基础上，把每个字的部首落到目录（hanzi-chai）里与该部首号对应的部件写法上——氵／水、扌／手、忄／心、讠／言、纟／糸、刂／刀、⻊／足、犭／犬、饣／食、衤／衣、礻／示、罒／网、火／灬、月（肉部）／月（月部）……——206 个部首号拆成 224 种写法，并记写法所在的位置（⿰0 左、⿱1 底、本字、嵌套在下一层）。
 - **产出**（都在 `data/tmp`，不入库）：
   - `tier1-radical-forms.json`：全部分组
@@ -41,9 +41,9 @@
 - **只用分组，不用几何**：部首号只决定一个字归哪一组，不参与轮廓定位。
 - **kRSUnicode 的值是「部首号［撇号］.余笔数」**：撇号标的是部首的简化形式——' 是中国简化字形式（纟 对 糸、讠 对 言、鱼 对 魚），'' 是非中国简化形式（竜 对 龍），''' 是第二种非中国简化形式；一个字可归多个部首时用空格列出多个值；余笔数可以是负数。它不标位置。Unihan 18.0 共 103,000 字有值，其中带撇号的 3,878 字、多值的 459 字。
 - **所以纟 与 糸，kRSUnicode 自己分得开**：一级字里纟旁的字都是 120'（73 字），底下的 糸 都是 120（9 字：系 素 索 紧 紊 累 紫 絮 繁），与按结构分出的两组逐字相同。但这是「部首的简化形式」对「原形」之别，不是「左」对「底」之别：繁体 紅（糹 在左）与 索（糸 在底）都是 120，鱼 在左（鲜 195'.6）与 鱼 在底（鲁 195'.4）都是 195'。位置（在左、在底、本字、嵌套）只有 hanzi-chai 的结构里有。
-- **更细的拆分要两个来源共同处理**：我们生成 `tier1-radicals.json` 时只取了部首号、丢了撇号（纟、糸 都记成 120，合成一组 82 字），所以现在的写法拆分全靠 `tier1-radical-forms.mjs` 把每个字落到目录里对应部件的写法与位置上（纟 ⿰0 左 73 字、糸 ⿱1 底 9 字）。要把一个部首号拆成「写法＋位置」，必须 kRSUnicode 与 hanzi-chai 一起用；单靠 Unihan 只能分到「简化形式」这一层。
+- **更细的拆分要两个来源共同处理**：分组文件按部首号分组（纟、糸 同为 120 号，一组 82 字），撇号按字记在每组的 `marks` 里；`tier1-radical-forms.mjs` 再把每个字落到目录里对应部件的写法与位置上（纟 ⿰0 左 73 字、糸 ⿱1 底 9 字），汇报时把两种口径对上。对得上的：纟／糸（120'／120）、讠／言（149'／149）、钅／金（167'／167）、饣／食（184'／184）——这些是部首的简化形式，Unihan 自己分得开。只能靠 hanzi-chai 的：扌／手、氵／水、忄／心、火／灬、刂／刀、⻊／足、犭／犬、衤／衣、礻／示、亻／人——撇号相同，差的是位置。要把一个部首号拆成「写法＋位置」，必须 kRSUnicode 与 hanzi-chai 一起用。
 - **kRSKangXi 与 kRSUnicode 的区别**：kRSKangXi 是《康熙字典》的归部与余笔（与 kKangXi 的字典页码位置一致；Provisional；单一值、无撇号；15.0 共 63,697 字），Unicode 15.1 起移出 Unihan。kRSUnicode 是 Unicode 的标准部首笔画数（Informative；以 ISO/IEC 10646 的规范值为主，另列合理 的多归部值；带撇号；18.0 共 103,000 字）。两者都有的 63,697 字里 1,759 字不同：一类是撇号（纟 康熙 120.0、Unicode 120'.0），一类是归部（卫 康熙 5.2、Unicode 26.1；U+27145 康熙 40.19、Unicode 140.19）。项目只用 kRSUnicode。kRSJapanese、kRSAdobe_Japan1_6 也是「号.余笔」形式；部首符号另有专门字符（纟 U+7E9F、⺰ U+2EB0、糸字头 U+2EAF），kRSUnicode 不引用它们。
-- **核对时注意**：仓库里本地的 Unihan 是 `vendor/makemeahanzi-tool/public/unihan/` 带的旧版（8.0，只有 kRSKangXi 等字段、没有 kRSUnicode）；分组用的 Unihan 18.0 值不随仓库保存，核对时从 unicode.org 取 `Unihan.zip`（kRSUnicode 在 `Unihan_IRGSources.txt` 里，不在 `Unihan_RadicalStrokeCounts.txt`）。
+- **核对时注意**：分组用的 18.0 切片在 `scripts/candidate-inspection/inputs/`，随仓库入库，来源、哈希、许可见 [PROVENANCE.md](PROVENANCE.md)；`vendor/makemeahanzi-tool/public/unihan/` 是 8.0 版旧文件、没有 kRSUnicode，不要拿它核对。要换版本时从 unicode.org 取 `Unihan.zip`（kRSUnicode 在 `Unihan_IRGSources.txt` 里，不在 `Unihan_RadicalStrokeCounts.txt`），用 `--slice` 重做切片、`--check` 看分组变没变。
 
 ## 3. 次要来源
 
@@ -66,6 +66,7 @@
 
 - `scripts/production/prepare.mjs`：字库快照 → `data/catalog.json`
 - `app/lib/repertoire.mjs`：字库快照的读取与展开
+- `scripts/candidate-inspection/tier1-radicals.mjs` 与 `inputs/unihan-18.0.0-kRSUnicode.txt`：Unihan kRSUnicode 切片 → 按部首号分组（撇号进 marks）
 - `scripts/candidate-inspection/tier1-radical-forms.mjs`：部首号 → 部件写法分组
 - `scripts/build/export-site-manifest.mjs`：站点部首页清单（笔归属、部首页列表）
 - `scripts/chai-repertoire-validation/`：字库快照的核验报告
