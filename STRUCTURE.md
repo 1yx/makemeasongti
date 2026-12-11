@@ -68,7 +68,7 @@ makemeasongti/
 │   ├── stroke-cap-validation/     # 笔端补全实验
 │   ├── upstream-vector-validation/ # 原生矢量拆笔验证、共用 tool.mjs
 │   ├── radical-transfer-validation/ # “珌→必”31 字迁移脚本、报告与播放对照
-│   ├── candidate-inspection/      # 审查页同口径的字表工具：按部首号分组（tier1-radicals.mjs）、按写法分组、缩略图表；inputs/ 是 Unihan 18.0.0 的 kRSUnicode 切片
+│   ├── candidate-inspection/      # 审查页同口径的字表工具：按部首号分组（tier1-radicals.mjs）、按写法分组、缩略图表；radical-forms.mjs 是部首写法的定位规则，分组脚本与站点清单导出共用；inputs/ 是 Unihan 18.0.0 的 kRSUnicode 切片
 │   ├── chai-repertoire-validation/ # 实际字库、GSC 展开与笔顺核对脚本和报告
 │   ├── count-mismatch-validation/ # 18 个笔数差异字逐字核对
 │   ├── standards-verification/    # GF 0023-2020 原件获取与转录抽样核对
@@ -93,6 +93,7 @@ makemeasongti/
 │   └── run-log.jsonl              # 批量驱动运行日志，Git 忽略
 ├── build/                         # 发布数据与报告（从已验收单字组装，可重建）
 │   ├── gsc_tier_{1,2,3}.txt        # 每条仅含 char、strokes、medians
+│   ├── site-manifest.json          # 给 chinese-typing-practice.com 的清单（schema 2：部首键、写法条目、逐笔归属、部首字形）
 │   ├── coverage.json               # 覆盖清单与缺口
 │   └── validation.json             # 终验报告
 ├── schema.ts                      # 产物类型定义

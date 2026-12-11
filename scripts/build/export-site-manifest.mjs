@@ -1,26 +1,34 @@
 // Export the manifest chinese-typing-practice.com reads for its /radicals/ pages.
-// Site contract: src/lib/radicals/manifest.ts in that repo (radical-pages design D3).
+// Site contract: src/lib/radicals/manifest.ts in that repo (radical-pages design D3; radical-membership-by-manifest for schema 2).
 //   node scripts/build/export-site-manifest.mjs           write build/site-manifest.json
 //   node scripts/build/export-site-manifest.mjs --check   exit 1 when the file is stale
-// Inputs: build/gsc_tier_{1,2,3}.txt, data/catalog.json, data/auto-status.json. Output only;
-// nothing here is part of algorithmHash, so exporting never marks candidates stale.
-// Re-run after assemble.mjs: the site refuses a manifest whose fingerprint differs from the release.
+// Inputs: build/gsc_tier_{1,2,3}.txt, data/catalog.json, data/auto-status.json and the Unihan 18.0 kRSUnicode slice
+// (scripts/candidate-inspection/inputs/, read through scripts/candidate-inspection/radical-forms.mjs). Output only;
+// nothing here is part of algorithmHash, so exporting never marks candidates stale. Re-run after assemble.mjs: the site
+// refuses a manifest whose fingerprint differs from the release.
 //
 // parts[i] is the id of the top-level operand owning stroke i (for a ⿰ character the left operand is
 // the radical). catalog `sequence` cannot be used directly: it labels strokes with leaf components
 // (扌 is E413 plus 提), which would leave highlighted radicals missing strokes.
+//
+// schema 2. characters[char] = {tier, radical, form, parts}. radical is the kRSUnicode key: the Kangxi radical number,
+// or "number-0" for its primed (Chinese simplified) form (纟 对 糸 is "120-0" 对 "120"). form is the entry the character
+// belongs to: the key itself when the key has a single form, "number-1", "number-2", … when it has several (忄／心),
+// null when a multi-form key cannot place it (慕). components[] has one entry per form that has accepted characters,
+// in (number, form) order; id is the component character of that form, ids every top-level component id the form
+// takes (⻊ stays U+E0C6, the bottom 肉 form U+E0D2 belongs to 月), so the site highlights strokes whose part is in ids.
+// The locating rules are the ones in scripts/candidate-inspection/radical-forms.mjs, shared with the review grouping script.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {Repertoire} from '../../app/lib/repertoire.mjs';
+import {RadicalForms, tablesFromSlice, numberOfKey, SLICE} from '../candidate-inspection/radical-forms.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+export {SLICE};
 export const OUTPUT = 'build/site-manifest.json';
-export const SCHEMA = 1;
-// The 20 radicals the site lists (data/radicals/radicals.json) plus the rest of the tier-1 top 20 by
-// Kangxi radical. \uE0C6 is the left form of 足, \uE09E the bamboo top, 灬 the four-dot bottom form of 火 (its own page; the 火 page only lists characters whose top-level operand is 火).
-export const DEFAULT_COMPONENTS = ['氵','木','口','扌','钅','亻','王','纟','土','讠','忄','月','女','虫','石','火','鱼','\uE0C6','犭','山','艹','辶','日','贝','宀','\uE09E','灬'];
+export const SCHEMA = 2;
 // A component cut from a character is recentred and scaled to fill TARGET in the 1024 em box.
 export const TARGET = 896;
 export const MAX_SCALE = 2;
@@ -162,31 +170,127 @@ export function pickSource(id, candidates) {
   return ranked[0] ?? null;
 }
 
-export function buildManifest({components = DEFAULT_COMPONENTS, now = new Date(), dir = root} = {}) {
-  const release = readRelease(dir);
+// 部件字的先后：字表里的字在前，私用区的位置变体在后，各自按码点升序。
+const isPua = id => [...id].every(c => c.codePointAt(0) >= 0xE000 && c.codePointAt(0) <= 0xF8FF);
+const byId = (a, b) => isPua(a) - isPua(b) || byCodePoints(a, b);
+const keyOrder = (a, b) => numberOfKey(a) - numberOfKey(b) || (a.length > b.length ? 1 : a.length < b.length ? -1 : 0);
+
+// 归部：一批字的部首键（kRSUnicode 第一个值；切片里没有的字报错，不猜）。
+export function radicalKeys(chars, slice = path.join(root, SLICE)) {
+  const {keys} = tablesFromSlice(JSON.parse(fs.readFileSync(path.join(root, 'data/catalog.json'), 'utf8')), slice);
+  return new Map([...chars].map(ch => {
+    const key = keys.get(ch);
+    if (!key) throw Error(`已验收字 ${ch} 不在 kRSUnicode 切片里（${path.basename(slice)}），无法归部`);
+    return [ch, key];
+  }));
+}
+
+// 按键与写法分组，生成写法条目。只有一种写法的键，条目就是键；多种写法的键，条目为「号-1」「号-2」……（已验收字数降序、
+// 部件字码点升序），定位不到的字 form 为 null。条目的 id 是这一种写法的部件字：部首本字在前（竹、足、邑），其次严格规则
+// 认出的部件字（字表里的字在前、私用区的在后），然后是部首本字的顶层部件（本字是合体字时整字才高亮得了），最后是变体部件。
+// ids 是站点的高亮集合（笔画的 parts 在 ids 里的笔高亮），对认得出的字要恰好高亮它们自己的部首笔画：会多高亮出别的字的
+// 非部首笔画的部件不收（贝 的 人 会高亮 负 的头），因此高亮不了的字记进 dropped。认不出的字若自己的部件恰好是变体部件
+// （天、王），会被整字高亮——变体部件作高亮集合的自然结果。
+// members 是这一种写法里可以高亮的字：{char, numbers: 这个字里属于该写法的笔序（0 起）, canonical: 高亮的是不是条目的 id}。
+// 藏在下一层的字认得出、归条目，但没有可高亮的笔，不在 members 里；单一种写法的键里整字与认不出的字同样归条目。
+// 返回 {entries, formOf, dropped}，entries 按键（号升序，不带撇号的在前）、写法序号排列。
+export function formEntries(byKey, parts, forms) {
+  const entries = [], formOf = new Map(), dropped = [];
+  for (const key of [...byKey.keys()].sort(keyOrder)) {
+    const chars = byKey.get(key), r = numberOfKey(key);
+    const {single, label, results} = forms.classify(chars, r);
+    // 每种写法一组：chars 是这一种写法的全部已验收字（编号按字数），members 是定位到顶层、可以高亮的字
+    const groups = new Map();
+    for (const ch of chars) {
+      const x = results.get(ch);
+      if (single) formOf.set(ch, key);
+      if (x.id === null) continue;
+      const l = single ? label : x.label;
+      if (!groups.has(l)) groups.set(l, {label: l, chars: [], self: [], strict: new Set(), variant: new Set(), operands: new Set(), members: []});
+      const g = groups.get(l);
+      g.chars.push(ch);
+      // 只收顶层的部件（self 或第一层）：高亮只到顶层
+      const matched = x.pos === 'self' ? null : x.depth === 1 ? (x.variant ? x.ids : [x.id]) : [];
+      const numbers = parts[ch].flatMap((p, i) => (matched === null || matched.includes(p)) ? [i] : []);
+      if (!numbers.length) continue;
+      g.members.push({char: ch, numbers, self: x.pos === 'self'});
+      if (x.pos === 'self') { g.self.push(ch); for (const p of new Set(parts[ch])) g.operands.add(p); }
+      else for (const id of new Set(parts[ch].filter(p => matched.includes(p)))) (x.variant ? g.variant : g.strict).add(id);
+    }
+    const candidates = g => [...new Set([...g.self, ...[...g.strict].sort(byId), ...[...g.operands].sort(byId), ...[...g.variant].sort(byId)])];
+    const list = [...groups.values()];
+    if (!single) list.sort((a, b) => b.chars.length - a.chars.length || byId(candidates(a)[0] ?? forms.unifiedOf.get(r), candidates(b)[0] ?? forms.unifiedOf.get(r)));
+    // 一个字都认不出的键也有条目（没有样本字，导出时报告缺失）
+    if (single && !list.length) list.push({label, chars: [], self: [], strict: new Set(), variant: new Set(), operands: new Set(), members: []});
+    list.forEach((g, i) => {
+      // ids 恰好高亮每个认得出的字自己的部首笔画：成员除自己的部首笔画外一笔都不能多，藏在下一层的字（部首在某个顶层
+      // 部件里面）一笔都不能高亮——会多高亮的部件不收。认不出的字（整字）不参与：它们的部首笔画本来就说不上，
+      // 若自己的部件恰好是本键的变体部件（天、王），会被整字高亮，这是变体部件作高亮集合的自然结果。
+      const own = new Map(g.members.map(m => [m.char, m.numbers]));
+      const harm = new Map();
+      for (const ch of g.chars) parts[ch].forEach((p, i) => { if (!(own.get(ch) ?? []).includes(i)) harm.set(p, (harm.get(p) ?? 0) + 1); });
+      const ids = candidates(g).filter(id => !harm.has(id));
+      const form = single ? key : `${r}-${i + 1}`;
+      for (const ch of g.chars) formOf.set(ch, form);
+      const members = [];
+      for (const m of g.members) {
+        const numbers = m.numbers.filter(i => ids.includes(parts[m.char][i]));
+        // 部首本字要么整字高亮，要么不高亮（只高亮一半等于声称另一半不是部首）
+        if (!numbers.length || (m.self && numbers.length !== parts[m.char].length)) { dropped.push(`${form}←${m.char}`); continue; }
+        members.push({char: m.char, numbers, self: m.self, canonical: m.self || numbers.every(i => parts[m.char][i] === ids[0])});
+      }
+      entries.push({radical: key, form, label: g.label, ids, members});
+    });
+  }
+  return {entries, formOf, dropped};
+}
+
+// dir is the project root the inputs are read from; slice lets a test hand in a doctored copy of the kRSUnicode slice.
+export function buildManifest({now = new Date(), dir = root, slice = path.join(dir, SLICE)} = {}) {
+  const release = readRelease(dir).sort((a, b) => byCodePoints(a.char, b.char));
   const readAt = p => JSON.parse(fs.readFileSync(path.join(dir, p), 'utf8'));
   const catalog = readAt('data/catalog.json');
   const status = readAt('data/auto-status.json');
   const ownership = new Ownership(catalog);
+  const tables = tablesFromSlice(catalog, slice);
+  const forms = new RadicalForms(catalog, tables);
   const byChar = new Map(release.map(g => [g.char, g]));
   const parts = {};
   for (const g of release) parts[g.char] = ownership.parts(g.char);
-  const used = new Map(components.map(id => [id, []]));
-  for (const g of release) for (const id of new Set(parts[g.char])) if (used.has(id)) used.get(id).push(g);
+  // 归部与写法条目
+  const byKey = new Map();
+  for (const g of release) {
+    const key = tables.keys.get(g.char);
+    if (!key) throw Error(`已验收字 ${g.char} 不在 kRSUnicode 切片里（${path.basename(slice)}），无法归部`);
+    if (!byKey.has(key)) byKey.set(key, []);
+    byKey.get(key).push(g.char);
+  }
+  const {entries, formOf, dropped} = formEntries(byKey, parts, forms);
+  // 部件字形：样本字先挑高亮的是条目 id（部首本字或通行写法）的字，没有再放宽到变体部件；挑法沿用（人工验收字，其次笔数少、级别低、码点小）
   const exported = [];
   const missing = [];
-  for (const id of components) {
-    const source = pickSource(id, used.get(id).map(g => ({char: g.char, tier: g.tier, strokeCount: g.strokes.length, reviewed: status.rows?.[g.char]?.v === 'reviewed_pass' ? 1 : 0})));
-    if (!source) { missing.push(id); continue; }
-    const glyph = byChar.get(source.char);
-    const numbers = parts[source.char].flatMap((p, i) => p === id ? [i] : []);
+  const fromVariant = [];
+  for (const e of entries) {
+    const info = m => ({char: m.char, tier: byChar.get(m.char).tier, strokeCount: byChar.get(m.char).strokes.length, reviewed: status.rows?.[m.char]?.v === 'reviewed_pass' ? 1 : 0});
+    const canonical = e.members.filter(m => m.canonical);
+    const member = pickSource(e.ids[0], canonical.map(info)) ?? pickSource(e.ids[0], e.members.map(info));
+    if (!member) { missing.push(e.form); continue; }
+    const m = e.members.find(x => x.char === member.char);
+    if (!m.canonical) fromVariant.push(`${e.form}←${m.char}`);
+    const glyph = byChar.get(m.char);
+    const numbers = m.numbers;
+    // 样本字的笔序与归属自洽：这些笔的顶层部件都是本条目可高亮的部件
+    if (!numbers.length || numbers.some(i => !e.ids.includes(parts[m.char][i]))) throw Error(`条目 ${e.form}（${e.ids.join(' ')}）的样本字 ${m.char} 的笔序与归属不符`);
     const whole = pathBBox(glyph.strokes);
     const n = normalize(numbers.map(i => glyph.strokes[i]), numbers.map(i => glyph.medians[i]), [(whole[0] + whole[2]) / 2, (whole[1] + whole[3]) / 2]);
     exported.push({
-      id,
-      source: source.char,
+      id: e.ids[0],
+      radical: e.radical,
+      form: e.form,
+      ids: e.ids,
+      source: m.char,
       stroke_numbers: numbers.map(i => i + 1),
-      stroke_features: numbers.map(i => catalog.characters[source.char].sequence[i][0]),
+      stroke_features: numbers.map(i => catalog.characters[m.char].sequence[i][0]),
       strokes: n.strokes,
       medians: n.medians,
       normalization: {scale: round(n.scale, 4), from: n.from.map(v => round(v, 1)), to: n.to.map(v => round(v, 1))},
@@ -197,16 +301,15 @@ export function buildManifest({components = DEFAULT_COMPONENTS, now = new Date()
     generated_at: now.toISOString(),
     release: {accepted: release.length, release_sha256: releaseFingerprint(release)},
     components: exported,
-    characters: Object.fromEntries(release.map(g => [g.char, {tier: g.tier, parts: parts[g.char]}])),
+    characters: Object.fromEntries(release.map(g => [g.char, {tier: g.tier, radical: tables.keys.get(g.char), form: formOf.get(g.char) ?? null, parts: parts[g.char]}])),
   };
-  return {manifest, missing};
+  return {manifest, missing, fromVariant, dropped};
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  const {manifest, missing} = buildManifest();
+  const {manifest, missing, fromVariant, dropped} = buildManifest();
   const file = path.join(root, OUTPUT);
-  const show = c => `${[...c.id].map(x => x.codePointAt(0) >= 0xE000 ? `U+${x.codePointAt(0).toString(16).toUpperCase()}` : x).join('')}←${c.source}(${c.stroke_numbers.length}笔 ×${c.normalization.scale})`;
   if (process.argv.includes('--check')) {
     const current = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
     const same = current && JSON.stringify({...current, generated_at: 0}) === JSON.stringify({...manifest, generated_at: 0});
@@ -214,8 +317,12 @@ if (isMain) {
     console.log(`${OUTPUT} 与发布文件一致`);
   } else {
     fs.writeFileSync(file, JSON.stringify(manifest) + '\n');
-    console.log(`${OUTPUT}: ${manifest.release.accepted} 字，指纹 ${manifest.release.release_sha256.slice(0, 8)}，部件 ${manifest.components.length} 个`);
-    console.log(manifest.components.map(show).join('  '));
+    const all = Object.values(manifest.characters);
+    const keys = new Set(all.map(c => c.radical)), forms = new Set(all.map(c => c.form).filter(f => f !== null));
+    const unplaced = Object.entries(manifest.characters).filter(([, c]) => c.form === null).map(([ch]) => ch);
+    console.log(`${OUTPUT}: ${manifest.release.accepted} 字，指纹 ${manifest.release.release_sha256.slice(0, 8)}；部首 ${new Set([...keys].map(numberOfKey)).size} 个号 → ${keys.size} 个键 → ${forms.size} 个写法条目（切出字形 ${manifest.components.length} 个）；定位不到（form 为 null）${unplaced.length} 字：${unplaced.join('') || '无'}`);
+    if (fromVariant.length) console.log(`样本字取自变体部件的条目 ${fromVariant.length} 个：${fromVariant.join(' ')}`);
+    if (dropped.length) console.log(`认出了写法、但高亮会多带别的字的笔画而没高亮的字 ${dropped.length} 个：${dropped.join(' ')}`);
   }
-  if (missing.length) console.warn(`没有已验收样本字的部件：${missing.join(' ')}`);
+  if (missing.length) console.warn(`没有已验收样本字的写法条目：${missing.join(' ')}`);
 }
