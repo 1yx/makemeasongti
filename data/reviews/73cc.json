@@ -1,11 +1,32 @@
 {
   "char": "珌",
-  "revision": "2f64ea5c01c65971dc1884e5a6cb0e61421a74be53e2f2f93fb2f3eff07b0b2d",
-  "glyph_sha256": "4d7109e07e4ad10419bd8468cc6d67938a0e34a91e22c9420b67be7342a2019e",
+  "revision": "dd17f46f6d3bbb56db13fdb3abd3eea2325038375450caeb10fdf036e863b18b",
+  "glyph_sha256": "6d15597d6eb241f37c8105af54aaa006cefd51299c6bfcec2e4e54ddc1d18d0b",
   "confirmed_warnings": [],
   "decision": "reviewed_pass",
   "reason": "人工修桥后完整播放验收（首个验收样本）。2026-11-16 批量驱动因旧候选哈希失配误写 automatic_pass，已按原人工结论恢复；几何 0／1 像素与原验收内容一致。",
   "confirmed": true,
-  "updated_at": "2026-11-15T17:23:45.353Z",
-  "product_sha256": "7e0e75b64f2ad68bb52cb7e546cfc20a28c2ce982a9c0f433e0aa0e3a1f00db6"
+  "updated_at": "2026-12-11T15:12:28.708Z",
+  "product_sha256": "d7841557f5d8f3e610e9512ccd6dc33e668ed1163df2e5cb8206e747f94168f1",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "8084932a9bd5",
+    "at": "2026-12-11T15:12:28.708Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "uncovered": [
+      1276,
+      4087
+    ],
+    "bulges": 0
+  }
 }
