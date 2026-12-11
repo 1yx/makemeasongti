@@ -78,7 +78,8 @@ test('齉：第 15–19 笔穿框横、框壁与贯穿竖（落盘与无草稿�
  const check=lines=>{
   const [horizontal,left,fold,base,stem]=lines.slice(14,19);
   const [x0,,x1]=bounds(left),[axis,bottom,,top]=bounds(stem);
-  assert.ok(x0<x1&&x1<axis&&horizontal[0][0]<x0&&horizontal.at(-1)[0]>axis);
+  // 左壁的竖按笔名是直线（design D22），中线的左右界可以重合（x0===x1）；横的起笔要在左壁中线之左、收笔过贯穿竖
+  assert.ok(x0<=x1&&x1<axis&&horizontal[0][0]<x0&&horizontal.at(-1)[0]>axis);
   const corner=fold.findIndex(p=>p[0]>axis&&p[1]>base[0][1]);
   assert.ok(corner>0&&fold[0][0]<axis&&fold.at(-1)[1]<base[0][1]);
   assert.ok(base[0][0]<axis&&base.at(-1)[0]>axis&&top>horizontal[0][1]&&bottom<base[0][1]);

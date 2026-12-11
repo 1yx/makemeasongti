@@ -9,7 +9,7 @@
 //     （横→下、竖／撇→左、点→右、提→下），中心点 = 外缘命中点 + 截面宽的一半；测站从腿中段向两端走，
 //     宽度突变（> 25% + 4px）或射线擦边就停——并笔区里本腿的边消失了；被并笔块隔开的续段接着量；腿中段里两头都回到笔身宽的
 //     加宽不算笔身——横收笔的鳞（衬线：上缘升到峰、再沿斜的右侧面在末端前回到笔身宽，缎 第 6 笔）、竖落在横上的接合块同理——
-//     横、竖与折笔的直段按块外的站定直线、穿过块，曲线腿块里不取中点（衬线不算墨迹）。直线腿（横、竖、提，及折笔里直的段）
+//     横、竖与折笔的直段按块外的站定直线、穿过块，曲线腿块里不取中点（衬线不算墨迹）；鳞的斜面收到末端、没回到笔身宽的（右端与邻笔的下端并在一起，缎 第 7 笔）同理。直线腿（横、竖、提，及折笔里直的段）
 //     的方向取各测站中点（外缘命中点向内半个截面宽）的走向，离横／竖轴不到 1.5° 才贴正、位置过两端中点连线的中点，两端延长到中心线出墨迹处
 //     （末端两侧边同向弯出去的按曲线腿量）；钩腿按钩自己的上下边取中、只到最低点为止
 //  4. 相邻腿：两条直线腿相接沿折角衬线边切角（切角线平行于拐角外侧的平直边、离交点 0.2 × 中位笔宽；编 5、编 9、乃 1）；接弯腿处用并笔区里的
@@ -926,7 +926,16 @@ function measureLegs(ctx, mainPath) {
     const inner = turn.slice(leg.from + h, Math.max(leg.from + h + 1, leg.to - h));
     const sorted = inner.slice().sort((a, b) => a - b);
     leg.turnMax = sorted.length ? deg(sorted[Math.floor(sorted.length * 0.8)]) : 0;
-    leg.line = li === hookLeg ? null : f && f.residual <= (forced.has(li) ? STRAIGHT_FORCED : STRAIGHT_RESIDUAL) && leg.turnMax <= STRAIGHT_TURN_MAX ? f : null;
+    const skelLine = li === hookLeg ? null : f && f.residual <= (forced.has(li) ? STRAIGHT_FORCED : STRAIGHT_RESIDUAL) && leg.turnMax <= STRAIGHT_TURN_MAX ? f : null;
+    leg.line = skelLine;
+    // 笔名先定走势：横、竖起头的第一条腿是直线，直不直不由骨架的转角说了算——骨架会爬进收笔的鳞、别的笔伸进来的三角，转角一超就判成曲线，
+    // 中线随骨架鼓（缎 第 6、7 笔横）。先按弦的方向（离轴不到 8° 贴正）给一条暂定直线好量测站，量完按笔身站的中点重定（见下）。
+    const byName = li !== hookLeg && /^(横|竖)/.test(name ?? '') && leg.len >= (forced.has(li) ? LEG_MIN : 60) && (forced.has(li) || headDirOk);
+    if (byName && !leg.line) {
+      const c = leg.chord, d = Math.abs(c[1]) <= Math.sin(rad(AXIS_SNAP)) ? [Math.sign(c[0]) || 1, 0] : Math.abs(c[0]) <= Math.sin(rad(AXIS_SNAP)) ? [0, Math.sign(c[1]) || 1] : c;
+      const mid = leg.points.slice(Math.floor(leg.points.length * 0.2), Math.ceil(leg.points.length * 0.8));
+      leg.line = {mu: mid.reduce((a, p) => add(a, p, 1 / mid.length), [0, 0]), d, n: [-d[1], d[0]], residual: 0, byName: true};
+    }
     const orientLine = () => {
       if (!leg.line) return;
       leg.line.d0 = [...leg.line.d];   // 贴正前的走向：末端弯不弯、最终方向都按它量，不能按贴正后的
@@ -974,7 +983,11 @@ function measureLegs(ctx, mainPath) {
       // 前侧：往回走过块与笔身之间的肩部（宽度在笔身宽与块门槛之间），只数贴着笔身宽的站
       let before = 0; for (let t = k - 1; t >= 0 && inBand[t]; t--) if (stations[t].w <= wBand * 1.1 + 2) before++;
       const after = count(j, 1, t => inBand[t]);
-      if ((peak - k) * step <= 1.2 * (wBand ?? 0) && (j - 1 - peak) * step <= 1.2 * (wBand ?? 0) && before >= 2 && after >= 2) for (let t = k; t < j; t++) runOk[t] = true;
+      const rise = (peak - k) * step <= 1.2 * (wBand ?? 0), endW = stations[j - 1].w, peakW = stations[peak].w;
+      // 鳞收到末端：横的右端与邻笔的下端（撇的短桩）并在一起，鳞的斜面到末端也没回到笔身宽（缎 第 7 笔横：30→81→42）——升得快、峰后回落、
+      // 末端仍是笔身宽。朝末端一路变粗的捺脚涨得慢、峰在末端，提到尖的收笔末梢塌到笔身宽以下，垂露竖的鼓在末站才最宽，都不是这个形状。
+      const terminalSerif = j === stations.length && before >= 2 && rise && endW >= 0.9 * wBand && peakW - endW >= 0.2 * (peakW - wBand);
+      if (rise && (j - 1 - peak) * step <= 1.2 * (wBand ?? 0) && before >= 2 && after >= 2 || terminalSerif) for (let t = k; t < j; t++) runOk[t] = true;
       k = j;
     }
     // 只在横、竖和折笔的直段上找块：点、捺、提、撇本身就是一头粗一头细的水滴，宽度沿程单调变，块的两头找不到平的笔身（纳 第 7 笔点的头被当成过块）
@@ -1026,16 +1039,23 @@ function measureLegs(ctx, mainPath) {
     leg.profileStations = stations.map((s, k) => s.ok ? {i: s.i, p: s.p, n: s.n, outer: s.fo.p, inner: s.fi.p, run: acceptedSet.has(k)} : null).filter(Boolean);
     leg.allStations = stations.map(s => ({i: s.i, w: s.w == null ? null : Math.round(s.w * 10) / 10, ok: s.ok, grazing: s.fo && s.fi ? [Math.round(s.fo.grazing * 100) / 100, Math.round(s.fi.grazing * 100) / 100] : null}));
     const body = valid.filter(s => !s.block);
+    // 笔名先定的直线在这里重定：按笔身站（贴着笔身宽的站）的中点拟合——鳞、并笔块、别的笔伸进来的三角都因为变宽而不进拟合；
+    // 这样的站不足 6 个或残差太大（真不是直线）才退回按骨架的判定
+    if (leg.line?.byName) {
+      const bandFit = body.filter(s => wBand && s.w <= wBand * 1.1 + 2);
+      const fm = bandFit.length >= 6 ? fitLine(bandFit.map(s => add(s.fo.p, [-s.n[0], -s.n[1]], s.w / 2))) : null;
+      if (fm && fm.residual <= STRAIGHT_FORCED) { leg.line = {...fm, byName: true}; orientLine(); } else leg.line = skelLine;
+    }
     // 只在腿里确有块站时再判：没有块的腿按骨架判成曲线有其原因（末端的圆头尾巴、别的笔伸进来的尾巴——缸 第 2 笔横右端的圆头），
     // 按笔身中点硬判成直线会斜着穿出墨迹；块没判出来的（撇与竖夹出的钝角三角，宽度涨得慢）也维持原判
-    if (!leg.line && li !== hookLeg && leg.len >= 120 && body.length >= 6 && stations.some(s => s.block)) {
+    if (!leg.line && li !== hookLeg && leg.len >= LEG_MIN && body.length >= 6 && stations.some(s => s.block)) {
       // 骨架在加宽里绕了一下（鳞里的 Λ 形），按骨架拟合残差大、判成了曲线：按块外笔身站的中点再判一次直线（缎 第 6 笔横的鳞）
       const fm = fitLine(body.map(s => add(s.fo.p, [-s.n[0], -s.n[1]], s.w / 2)));
       if (fm.residual <= (forced.has(li) ? STRAIGHT_FORCED : STRAIGHT_RESIDUAL)) { leg.line = {...fm}; orientLine(); }
     }
     // 定线只用贴着笔身宽的站：紧挨着块的两站宽度只涨了两三成、没到块的门槛，却已被块的肩部抬高（缎 6：横右段紧挨块的两站 36／41，中点偏 2–4）
     // 只在腿里确有块站时才收紧（没有块的腿——挑、撇这类一路收尖的——尖端几站的中点本来就有几个单位的抖，收紧后反而占了两成、过不了残差）
-    const tight = stations.some(s => s.block) ? body.filter(s => wBand && s.w <= wBand * 1.1 + 2) : body;
+    const tight = (stations.some(s => s.block) || leg.line?.byName) && leg.line ? body.filter(s => wBand && s.w <= wBand * 1.1 + 2) : body;
     const fitStations = leg.line && body.length >= 6 ? (tight.length >= 6 ? tight : body) : valid;
     if (leg.line && valid.length) {
       const L = leg.line;

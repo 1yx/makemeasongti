@@ -167,3 +167,19 @@ test('捺脚不算墨迹：捺的收笔不进脚（不横着走到脚的右端�
     assert.ok(cos > Math.cos(Math.PI / 9), `${char} 第 ${k} 笔收笔处拐了 ${(Math.acos(Math.min(1, cos)) * 180 / Math.PI).toFixed(0)}°`);
   }
 });
+
+test('笔名先定走势：横、竖起头的第一条腿是直线，直不直按笔身站的中点判、不按骨架——鳞、并笔块、别的笔伸进来的三角都不让中线鼓出来', () => {
+  // 缎 7 现存中线随骨架绕鳞鼓出 22（30→81→42，鳞的斜面收到末端）；紫 2、绰 5 的鳞在末端前回到笔身宽；膏 3、8 的竖随骨架拐进下端的尾巴。
+  // 名称说它是横／竖，中线就是穿过笔身的直线：各点离首尾连线不超过 3，走向离轴不到 2°
+  const expected = [['缎', 6, '横'], ['缎', 7, '横'], ['繁', 9, '横'], ['绑', 5, '横'], ['紫', 2, '横'], ['绰', 5, '横'], ['膏', 3, '竖'], ['膏', 8, '竖']];
+  for (const [char, k, name] of expected) {
+    if (!fs.existsSync(path.join(data, 'reviewed', char + '.json'))) continue;
+    const res = outlineMedian(strokePath(char, k), name);
+    assert.ok(res.notes.some(n => /^腿 1：直线/.test(n)), `${char} 第 ${k} 笔应是直线腿：${res.notes.join('；')}`);
+    const p = res.points, a = p[0], b = p.at(-1), u = [b[0] - a[0], b[1] - a[1]], len = Math.hypot(...u);
+    for (const q of p) assert.ok(Math.abs((q[0] - a[0]) * u[1] - (q[1] - a[1]) * u[0]) / len <= 3, `${char} 第 ${k} 笔各点应在一条直线上：${JSON.stringify(p.map(q => q.map(Math.round)))}`);
+    const tilt = Math.atan2(name === '横' ? Math.abs(u[1]) : Math.abs(u[0]), name === '横' ? Math.abs(u[0]) : Math.abs(u[1])) * 180 / Math.PI;
+    assert.ok(tilt <= 2, `${char} 第 ${k} 笔${name}应贴着轴，离轴 ${tilt.toFixed(1)}°`);
+    assert.ok(len >= 100, `${char} 第 ${k} 笔两端都到出墨迹处`);
+  }
+});
