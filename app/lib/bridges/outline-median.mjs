@@ -561,8 +561,10 @@ export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE,
   // 只是候选：去掉它之后的主路径，起笔段的走向得更符合笔名才采用（钩尖也是钝角顶点、也离拐角很近，化 第 4 笔竖弯钩的钩尖就是这样，不能去掉）
   // 提的起笔瓣：宋体的提（次、冷 的提）起笔顿成一个圆头的长瓣挂在提的根部，上头还有一道细的入笔尾巴（资 第 2 笔：瓣 90 长、宽 24），
   // 骨架在瓣里只有正中一根。用户画的：从尾巴左端进、沿瓣的左侧下去、到底转回来、沿右侧上来再提——所以瓣不当笔的一端（否则最长路径
-  // 把瓣当成起笔段、尾巴丢掉），量完腿后再把这一圈插回根部。判法：笔名带「提」，骨架真端点、圆头（端点 1 倍枝宽内没有平直端边），
+  // 把瓣当成起笔段、尾巴丢掉），量完腿后再把这一圈插回根部。判法：笔名带「提」，骨架真端点、圆头（端点的半宽 ≥ 枝宽的 0.3，且端点 1 倍枝宽内没有平直端边），
   // 到交叉点的枝长 ≥ 2 倍枝宽且 ≥ 40，交叉点度 ≥ 3 且瓣朝后挂着（与另外两枝的夹角都 ≥ 80°；带宽里打断梯子网留下的假端点与提同向，不算）。
+  // 端点半宽的门槛原是 0.35：瓣的圆头在 0.335 以上、提尖在 0.28 以下，0.35 卡在圆头那一簇的临界上——润、沉、潮、冷 等 32 笔的圆头是 0.335–0.349，差一点没判上，
+  // 中线从瓣底起笔（用户 2026-12-11：汁 是标准，氵 的提画法要一致）；挂到 0.30，两簇的正中。竖提 的竖顶也在 0.30 上下，被「近旁有平直端边」挡在外面。
   const lobes = [];
   if (/提/.test(name ?? '')) for (const n of allTermini) {
     let cur = n, prev = null; const pixels = []; let reached = false;
@@ -577,7 +579,7 @@ export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE,
     const pts2 = pixels.map(i => toPoints([i], grid)[0]);
     let L = 0; for (let i = 1; i < pts2.length; i++) L += Math.hypot(pts2[i][0] - pts2[i - 1][0], pts2[i][1] - pts2[i - 1][1]);
     const half = pts2.map(p => D(p) / scale), wB = 2 * median(half);
-    if (!(L >= 2 * wB && L >= 40 && half[0] >= 0.35 * wB)) continue;
+    if (!(L >= 2 * wB && L >= 40 && half[0] >= 0.30 * wB)) continue;
     const endP = pts2[0];
     if ((rings.straight ?? []).some(([ri, a0, a1]) => ri === 0 && polylineLength(rings[0].slice(a0, a1 + 1)) >= 8 && Math.hypot((rings[0][a0][0] + rings[0][a1][0]) / 2 - endP[0], (rings[0][a0][1] + rings[0][a1][1]) / 2 - endP[1]) <= wB)) continue;
     // 瓣须「朝后」挂着：在交叉点处它与另外两条枝的夹角都 ≥ 80°（带宽里的假端点——打断梯子网留下的——与提同向，不算）

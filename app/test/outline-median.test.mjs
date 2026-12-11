@@ -198,3 +198,21 @@ test('斜切的起笔边截短的端站不进定线：腐 第 5 笔竖的起笔�
   // 两端落在中心线与两条斜切端边的交点上（手画的起收点），各差不到 4
   assert.ok(Math.abs(p[0][1] - 560) <= 4 && Math.abs(p.at(-1)[1] - 345) <= 4, `起收端应在出墨迹处：${JSON.stringify([p[0], p.at(-1)].map(q => q.map(Math.round)))}`);
 });
+
+test('氵 的提都带起笔瓣：润、沉、潮、冷 的提与 汁 同一种画法（起点在入笔尾巴，沿瓣下去再上来），提尖、竖顶不当瓣', () => {
+  // 瓣的圆头：端点半宽 ÷ 枝宽在 0.335 以上，提尖在 0.28 以下；门槛原是 0.35，卡在圆头那一簇的临界上——润、沉、潮、冷 等 32 笔的圆头是 0.335–0.349，
+  // 差一点没判上，中线从瓣底起笔（y≈−70）。挂到 0.30 之后与 汁（0.35 以上，一直是对的）同一种画法（用户 2026-12-11：汁 是标准）。
+  for (const [char, k] of [['汁', 3], ['润', 3], ['沉', 3], ['潮', 3], ['冷', 2], ['冼', 2]]) {
+    const res = outlineMedian(strokePath(char, k), '提');
+    assert.ok(res.points, res.notes.join('；'));
+    assert.ok(res.notes.some(n => n.startsWith('提的起笔瓣：')), `${char} 第 ${k} 笔应带起笔瓣：${res.notes.join('；')}`);
+    const ys = res.points.map(p => p[1]);
+    assert.ok(ys[0] > 150, `${char} 第 ${k} 笔应从入笔尾巴起笔（y > 150）：${res.points[0].map(Math.round)}`);
+    const low = ys.indexOf(Math.min(...ys)), back = ys.findIndex((y, i) => i > low && y > 100);
+    assert.ok(Math.min(...ys) < 0 && back >= low + 2, `${char} 第 ${k} 笔应先下到瓣底再上来：${JSON.stringify(res.points.map(p => p.map(Math.round)))}`);
+    assert.ok(ys.at(-1) > 600, `${char} 第 ${k} 笔沿提到尖端`);
+  }
+  const min = outlineMedian(strokePath('民', 3), '竖提');
+  assert.ok(!min.notes.some(n => n.startsWith('提的起笔瓣')), `竖提 的竖顶（端点半宽也在 0.30 上下）有平直端边，不当瓣：${min.notes.filter(n => /瓣/.test(n)).join('；')}`);
+  assert.ok(min.points[0][1] > 780, `民 第 3 笔从竖顶起笔：${min.points[0].map(Math.round)}`);
+});
