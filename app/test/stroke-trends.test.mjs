@@ -7,8 +7,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {binAngle, angleGap, windowDirection, legCuts, hookTailStart, trendSignature, trendFor, TREND} from '../lib/bridges/stroke-trends.mjs';
+import {binAngle, angleGap, windowDirection, legCuts, hookTailStart, trendSignature, trendFor, TREND} from '../lib/stroke-trends.mjs';
 import {outlineMedianForStroke} from '../lib/bridges/outline-median.mjs';
+
+// 这个模块不进 app/lib/bridges/：context.mjs 的 algorithmHash 把那个目录下每个 .mjs 都算进去，签名不参与生成，
+// 放进去会让未验收的候选无谓地过期（第一次提交就踩了：machine_pass 3449 → 3448、stale 4346 → 4347）
+test('签名模块不在 algorithmHash 的清单里（app/lib/bridges/ 下没有它）', () => {
+  const bridges = fs.readdirSync(path.join(fileURLToPath(new URL('../../', import.meta.url)), 'app/lib/bridges'));
+  assert.ok(!bridges.some(f => /stroke-trends/.test(f)), bridges.join(' '));
+});
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));

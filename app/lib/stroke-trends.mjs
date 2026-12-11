@@ -1,4 +1,5 @@
 // 走势签名（OpenSpec stroke-name-trends，design D1、D2）：把一笔按轮廓量出的新中线归到一个可读的走势类。
+// 放在 app/lib/ 根下而不进 bridges/：context.mjs 的 algorithmHash 把 bridges/ 下每个 .mjs 都算进去，签名不参与生成，不该让未验收的候选因它过期。
 // 签名只用最终中线的点与剖面的腿（条数、直／曲、钩标记、测站中点），不读测站的边点、骨架：
 //   - 起笔头不算一腿：撇、提、平撇的起笔头在剖面里是紧挨着的第一条短曲腿（长 40–70，比 TREND.headMax 短），最终中线从头顶中点直接进笔身、
 //     并不沿着它走，这条腿去掉，不进签名；
@@ -12,7 +13,7 @@
 //     ——最后两成已经在折角块里、或者正拐进钩；
 //   - 不足 TREND.shortLeg 单位的腿只记直／曲。
 // 角度是 1024 栅格（y 向上）里中线前进方向的度数，取 (-180, 180]：横 0、竖 -90、撇 -120 前后、捺 -45 前后、提 30 前后。
-import {polylineLength} from './outline-median.mjs';
+import {polylineLength} from './bridges/outline-median.mjs';
 
 export const TREND = Object.freeze({start: [0.1, 0.3], end: [0.8, 1], endBeforeJoint: [0.6, 0.8], startBin: 10, endBin: 20, endOffset: 10, flat: 15,
   shortLeg: 40, headMax: 100, hookMax: 320, hookWhole: 260, hookMin: 25, hookTurn: 60, align: 25, settle: 40, smooth: 10});

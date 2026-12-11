@@ -7,7 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {outlineMedianForStroke, polylineLength} from './bridges/outline-median.mjs';
-import {trendFor} from './bridges/stroke-trends.mjs';
+import {trendFor} from './stroke-trends.mjs';
 import {medianRulesHash} from '../server/median-refresh.mjs';
 
 export const DEFAULT_ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -16,7 +16,7 @@ export const BUILD_COMMAND = 'node scripts/production/build-stroke-trends.mjs';
 
 // 规则指纹：<中线规则哈希>.<签名模块源码哈希前 8 位>
 export function trendRulesHash(root = DEFAULT_ROOT) {
-  const own = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'app/lib/bridges/stroke-trends.mjs'))).digest('hex').slice(0, 8);
+  const own = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'app/lib/stroke-trends.mjs'))).digest('hex').slice(0, 8);
   return `${medianRulesHash(root)}.${own}`;
 }
 

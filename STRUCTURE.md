@@ -36,12 +36,12 @@ makemeasongti/
 │       ├── repertoire.mjs        # 共用字库标签、引用及笔顺展开（原 Python 版已迁移）
 │       ├── font-extract.mjs      # 文津 TTF 轮廓提取（零依赖 glyf 解析，与 fontTools 字节级兼容）
 │       ├── stroke-trends-index.mjs # 笔名走势索引的生成与规则指纹（按笔缓存；脚本 build-stroke-trends 调用）
+│       ├── stroke-trends.mjs       # 走势签名：把按轮廓量出的新中线写成可读的走势类（OpenSpec stroke-name-trends）；不放进 bridges/，那里的每个文件都进 algorithmHash
 │       ├── *.test.mjs             # 单元测试
 │       └── bridges/               # 桥模板（每个模板一个文件）
 │           ├── shared.mjs         # 共用几何工具
 │           ├── skeleton.mjs       # hanzi-chai 骨架展开
 │           ├── outline-median.mjs  # 逐笔按轮廓量中线（outline-legs-v1，OpenSpec recompute-medians-from-outline）
-│           ├── stroke-trends.mjs   # 走势签名：把按轮廓量出的新中线写成可读的走势类（OpenSpec stroke-name-trends）
 │           ├── generate.mjs        # 候选生成：拆笔、对应模板、定稿前替换中线
 │           ├── recovery.mjs       # 桥搜索恢复
 │           ├── grid-template.mjs      # 井字格模板（干/于/土）

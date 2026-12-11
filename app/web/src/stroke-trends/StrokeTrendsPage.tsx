@@ -2,7 +2,7 @@ import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {api} from '../shared';
 
 // 笔名走势（#/stroke-trends?name=横折钩）：每个笔名下，已验收字里的每一笔按走势签名自动归成类（服务端读离线生成的索引，app/lib/stroke-trends-index.mjs；
-// 签名的算法在 app/lib/bridges/stroke-trends.mjs）。类按笔数排、全部列出；每类最多 10 个不同字的样例，链到审查页与中线画板的同一笔；
+// 签名的算法在 app/lib/stroke-trends.mjs）。类按笔数排、全部列出；每类最多 10 个不同字的样例，链到审查页与中线画板的同一笔；
 // 含手画标准（data/hand-medians，按字 + 笔号查表）的类带标记。合并模式里可以把同一笔名下的几个类并成一组（写 stroke-trends/merges.json），合并组可以拆开。
 // 页面只读索引：索引缺失或规则指纹过期时只显示提示与生成命令。走势表只展示，不驱动中线算法。
 

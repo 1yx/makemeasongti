@@ -82,6 +82,7 @@
 
 ## 用法与维护
 
+- 签名模块在 `app/lib/stroke-trends.mjs`（lib 根下），不在 `app/lib/bridges/`：`context.mjs` 的 `algorithmHash` 把 bridges/ 下每个 `.mjs` 都算进去，签名不参与生成，放进去会让未验收的候选无谓地过期（第一次提交踩了：起一次服务，快照里 machine_pass 3449 → 3448、stale 4346 → 4347）。移出后 `algorithmHash` 回到 main 的 `8bc41c7c…`，有回归用例守着。
 - 中线规则（`outline-median.mjs`、`median-coverage.mjs`）或签名模块（`stroke-trends.mjs`）一改，规则指纹变，页面只显示「索引不可用」与生成命令，要重跑 `node scripts/production/build-stroke-trends.mjs`（全量约 19 分钟）。这次实现中途并入了 main 的中线改动，索引就是按并入后的规则重量的一遍。
 - 新增已验收字后重跑同一命令即可（只算新字，秒级）。`data/stroke-trends/` 不入库；几个 worktree 用符号链接共用主仓库的那一份（`.git/info/exclude` 里照 `data/priors` 的写法忽略了链接本身）。
 - 合并组 `data/stroke-trends/merges.json` 入库，目前还没有（页面上没做过合并）。
