@@ -77,12 +77,12 @@
 ## 页面与接口
 
 - 截图：`data/tmp/stroke-trends-20261212/trends-横折钩.png`、`trends-撇.png`、`trends-横.png`（1440×1100），`review-两-stroke3.png`（审查页 `stroke=3`：第 3 笔起点旁的笔号圆标）。
-- 回归：`app/test/stroke-trends.test.mjs`（签名，10 例）、`stroke-trends-index.test.mjs`（索引与缓存，3 例）、`stroke-trends-server.test.mjs`（聚 class、过期、合并拆开、标记，5 例）、`stroke-trends-page.test.mjs`（Playwright：走势页、合并与拆开、索引缺失、审查页 stroke 参数，4 例）、`stroke-timeline.test.mjs` 加 `playhead` 一例。`pnpm test` 322/322；`OUTLINE_MEDIANS=off` 下 321/322，唯一没过的是 `stroke-prior` 的「单字核对应在 1.5 秒内」计时断言（满负载时超时，单跑两次都过，与本次改动无关）。
+- 回归：`app/test/stroke-trends.test.mjs`（签名，11 例）、`stroke-trends-index.test.mjs`（索引、缓存量测结果、换签名不重量，4 例）、`stroke-trends-server.test.mjs`（聚 class、过期、合并拆开、标记，5 例）、`stroke-trends-page.test.mjs`（Playwright：走势页、合并与拆开、索引缺失、审查页 stroke 参数，4 例）、`stroke-timeline.test.mjs` 加 `playhead` 一例。`pnpm test` 在功能提交（b567291a）时 322/322；`OUTLINE_MEDIANS=off` 下 321/322，唯一没过的是 `stroke-prior` 的「单字核对应在 1.5 秒内」计时断言（满负载时超时，单跑两次都过）。改成缓存量测结果之后 324 个用例过 322 个：没过的 `median-refresh` ①（颅）是夹具问题——它读的是「活的候选（符号链接到 main）＋本分支已提交的产物和验收记录」，main 里 颅 的三份记录 13:36 被按需刷新过、还没提交，两边对不上；在 main 里单跑 5/5，main 的数据提交并并入后自然恢复。
 - 顺手改了一处既有测试：`stroke-prior.test.mjs` 断言仓库根以 `/makemeasongti/` 结尾，在 worktree 里不成立，改成允许 `.worktrees/<名字>/`。
 
 ## 用法与维护
 
 - 签名模块在 `app/lib/stroke-trends.mjs`（lib 根下），不在 `app/lib/bridges/`：`context.mjs` 的 `algorithmHash` 把 bridges/ 下每个 `.mjs` 都算进去，签名不参与生成，放进去会让未验收的候选无谓地过期（第一次提交踩了：起一次服务，快照里 machine_pass 3449 → 3448、stale 4346 → 4347）。移出后 `algorithmHash` 回到 main 的 `8bc41c7c…`，有回归用例守着。
-- 中线规则（`outline-median.mjs`、`median-coverage.mjs`）或签名模块（`stroke-trends.mjs`）一改，规则指纹变，页面只显示「索引不可用」与生成命令，要重跑 `node scripts/production/build-stroke-trends.mjs`（全量约 19 分钟）。这次实现中途并入了 main 的中线改动，索引就是按并入后的规则重量的一遍。
-- 新增已验收字后重跑同一命令即可（只算新字，秒级）。`data/stroke-trends/` 不入库；几个 worktree 用符号链接共用主仓库的那一份（`.git/info/exclude` 里照 `data/priors` 的写法忽略了链接本身）。
+- 规则指纹是「中线规则哈希 + 签名模块源码哈希」，任一改了页面都只显示「索引不可用」与生成命令，要重跑 `node scripts/production/build-stroke-trends.mjs`。代价分两档：**中线规则改了**（`outline-median.mjs`、`median-coverage.mjs`）缓存全失效，全量重量约 19–24 分钟（实测 1131 秒、1391 秒、1410 秒三回）；**只改签名模块**（`stroke-trends.mjs`）缓存全部命中，只把四万笔重新归类，实测 0.9 秒（含解析 8.7 MB 缓存）。缓存里存的是量测结果（最终中线的点、每条腿的直／曲／钩／长度／首末测站中点），签名建索引时现算；第一版存的是签名字符串，签名模块改一行注释就全作废、重量了 23 分钟，当天改掉。
+- 新增已验收字后重跑同一命令即可（只算新字，秒级）。从缓存重建的索引与现场算的逐字节相同（除生成时间）。`data/stroke-trends/` 不入库；几个 worktree 用符号链接共用主仓库的那一份（`.git/info/exclude` 里照 `data/priors` 的写法忽略了链接本身）。
 - 合并组 `data/stroke-trends/merges.json` 入库，目前还没有（页面上没做过合并）。

@@ -44,7 +44,34 @@ test('索引：同一批字跑两遍逐字节相同，第二遍全部命中缓�
   assert.equal(Object.keys(a.classes).length, 33);
   assert.equal(a.classChanges.length, 0, '第一次生成没有可比的旧索引');
   assert.equal(typeof BUILD_COMMAND, 'string');
-  assert.ok(fs.readFileSync(path.join(dir, 'cache.jsonl'), 'utf8').split('\n').filter(Boolean).length >= a.strokes, '缓存逐笔落盘');
+  const lines = fs.readFileSync(path.join(dir, 'cache.jsonl'), 'utf8').split('\n').filter(Boolean);
+  assert.ok(lines.length >= a.strokes, '缓存逐笔落盘');
+  // 缓存里存量测结果（第二版），不存签名：每行要么带中线的点与各腿的精简形，要么带算不出的原因
+  const rows = lines.map(l => JSON.parse(l));
+  assert.ok(rows.every(e => e.v === 2 && typeof e.k === 'string' && (e.m ? Array.isArray(e.m.line) && e.m.line.length >= 2 && Array.isArray(e.m.legs) : typeof e.r === 'string')));
+  const withLine = rows.find(e => e.m);
+  assert.ok(withLine.m.legs.every(l => typeof l[0] === 'boolean' && typeof l[1] === 'boolean' && typeof l[2] === 'number' && (l[3] === null || (Array.isArray(l[3]) && l[3].length === 2))));
+  assert.ok(!('s' in withLine), '不再存签名字符串');
+  assert.ok(lines.every(l => !/"s":/.test(l)));
+});
+
+test('签名规则变了不用重量中线：缓存存的是量测结果，换个签名函数只是把每一笔重新归类', () => {
+  const dir = tmp('songti-trends-index-sig-');
+  const live = build(dir);
+  assert.equal(live.cache.miss, live.strokes);
+  const indexFile = path.join(dir, 'index.json'), first = fs.readFileSync(indexFile, 'utf8');
+  const swapped = build(dir, {signature: () => ({sig: 'X'})});
+  assert.equal(swapped.cache.hit, live.strokes, '全部命中，一笔都没重量');
+  assert.equal(swapped.cache.miss, 0);
+  const index = JSON.parse(fs.readFileSync(indexFile, 'utf8'));
+  for (const [name, v] of Object.entries(index.names)) {
+    assert.deepEqual(Object.keys(v.sigs), v.sigs.X ? ['X'] : [], name);
+  }
+  assert.equal(index.names['横折钩'].sigs.X.length, 5);
+  // 换回真正的签名函数、全部走缓存：结果与第一次（现场算的）逐字节相同，量测结果来回转不丢信息
+  const cached = build(dir);
+  assert.equal(cached.cache.hit, live.strokes);
+  assert.equal(fs.readFileSync(indexFile, 'utf8'), first);
 });
 
 test('--force 清空缓存重算；规则指纹变了的索引报类数变化', () => {

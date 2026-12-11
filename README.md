@@ -52,7 +52,7 @@ node scripts/build/export-site-manifest.mjs  # build/site-manifest.json（chines
 
 `#/stroke-trends?name=横折钩`：每个笔名下，已验收字里的每一笔按**走势签名**自动归成类。签名只用按轮廓量出的新中线的点来算（`app/lib/stroke-trends.mjs`，不进算法哈希）：每条腿一节、用「>」连起来，直线腿记方向（10° 档），曲线腿记起笔（10%–30%）与收笔（80%–100%）两个方向（起 10° 档、收 20° 档，差不到 15° 只记一个），钩只记「钩」，起笔头不算一腿；角度是中线前进的方向（横 0、竖 -90、撇 -120 前后），例如 `0 > -90 > 钩`、`-120~-150`。类按笔数排、全部列出（不设占比门槛），33 个笔名全有（已验收笔数很少的排在末尾、写明共几笔）；每类最多 10 个不同字的样例，「审查」「画板」两个链接直接打开那一笔——审查页的 `#/review?char=字&stroke=N` 从这一笔起播、起点旁标出笔号；含手画标准（`data/hand-medians/`，按字 + 笔号查表，不重量手画的中线）的类带标记。走势表只展示，不驱动中线算法。
 
-索引离线生成：`node scripts/production/build-stroke-trends.mjs`（`app/lib/stroke-trends-index.mjs`：全部已验收字逐笔现场算中线，第一次约 20 分钟；按笔缓存，规则不变时只补新字、不到一秒；`--chars 字表` 只处理这些字、`--force` 重算、`--json 报告`）。索引与缓存在 `data/stroke-trends/`，带规则指纹（中线规则加签名模块的源码哈希），可重建、不入库；规则一改页面只提示过期与生成命令，重新生成后再看。合并模式里可以把同一笔名下的几个类并成一组，存 `data/stroke-trends/merges.json`（入库）：成员按「字 + 笔号」记并附签名，同签名的新笔自动进组，可拆开。服务端 `app/server/stroke-trends.mjs`：`GET /api/stroke-trends`、`POST /api/stroke-trends/merge`、`POST /api/stroke-trends/unmerge`。
+索引离线生成：`node scripts/production/build-stroke-trends.mjs`（`app/lib/stroke-trends-index.mjs`：全部已验收字逐笔现场算中线，第一次约 20 分钟；按笔缓存量测结果，中线规则不变时只补新字、几秒钟出索引——签名每次从量测结果现算，改签名规则也不用重量中线；`--chars 字表` 只处理这些字、`--force` 重算、`--json 报告`）。索引与缓存在 `data/stroke-trends/`，带规则指纹（中线规则加签名模块的源码哈希），可重建、不入库；规则一改页面只提示过期与生成命令，重新生成后再看。合并模式里可以把同一笔名下的几个类并成一组，存 `data/stroke-trends/merges.json`（入库）：成员按「字 + 笔号」记并附签名，同签名的新笔自动进组，可拆开。服务端 `app/server/stroke-trends.mjs`：`GET /api/stroke-trends`、`POST /api/stroke-trends/merge`、`POST /api/stroke-trends/unmerge`。
 
 ## 质量规则
 

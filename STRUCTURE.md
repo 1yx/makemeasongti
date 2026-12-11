@@ -35,7 +35,7 @@ makemeasongti/
 │       ├── manual-core.mjs        # 人工记录校验
 │       ├── repertoire.mjs        # 共用字库标签、引用及笔顺展开（原 Python 版已迁移）
 │       ├── font-extract.mjs      # 文津 TTF 轮廓提取（零依赖 glyf 解析，与 fontTools 字节级兼容）
-│       ├── stroke-trends-index.mjs # 笔名走势索引的生成与规则指纹（按笔缓存；脚本 build-stroke-trends 调用）
+│       ├── stroke-trends-index.mjs # 笔名走势索引的生成与规则指纹（按笔缓存量测结果，建索引时算签名；脚本 build-stroke-trends 调用）
 │       ├── stroke-trends.mjs       # 走势签名：把按轮廓量出的新中线写成可读的走势类（OpenSpec stroke-name-trends）；不放进 bridges/，那里的每个文件都进 algorithmHash
 │       ├── *.test.mjs             # 单元测试
 │       └── bridges/               # 桥模板（每个模板一个文件）
