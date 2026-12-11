@@ -7,7 +7,7 @@
 | 来源 | 回答的问题 | 落在哪 | 用在哪 |
 |---|---|---|---|
 | hanzi-chai 拆字字库（chaifen.app 0.4.0 快照） | 这个字由哪些部件拼成、每一笔归哪个部件、引用了哪个来源字 | `data/catalog.json` | 生成时的部件模板、左右来源、嵌套模板；站点清单里的笔归属 |
-| Unihan `kRSUnicode`（康熙部首号） | 这个字归哪个部首 | `scripts/candidate-inspection/inputs/unihan-18.0.0-kRSUnicode.txt`（切片）→ `data/tmp/tier1-radicals.json` → `data/tmp/tier1-radical-forms.json` | 审查页的部首字表、按部首重刷的字表 |
+| Unihan `kRSUnicode`（康熙部首号） | 这个字归哪个部首 | `scripts/candidate-inspection/inputs/unihan-18.0.0-kRSUnicode.txt`（切片）→ `data/tmp/tier1-radicals.json` → `data/tmp/tier1-radical-forms.json` | 审查页的部首字表、按部首重刷的字表；站点清单的归部键（提案 `site-manifest-radical-classification`，待实现） |
 | 相邻项目 `../wubi` 的部首分组 | 某个部件分组（如「必」）有哪些字 | `scripts/radical-transfer-validation/wubi-reference.json` | 只用来核对迁移样本，不参与几何 |
 | 站点自带的部首清单 | 站点有哪几个部首页 | `scripts/build/export-site-manifest.mjs` 的 `DEFAULT_COMPONENTS` | `build/site-manifest.json` |
 
@@ -49,6 +49,18 @@
 
 - **`../wubi` 的部首分组**：`/api/radical-chars?pua=U%2BF08A` 与只读数据库查询（黑体部件匹配）。只用来核对 31 个迁移样本都属于「必」分组，快照在 `scripts/radical-transfer-validation/wubi-reference.json`；不修改该项目，黑体匹配位置不当作宋体坐标。
 - **站点自带的部首清单**：chinese-typing-practice.com 的 `data/radicals/radicals.json` 列了 20 个部首，`export-site-manifest.mjs` 的 `DEFAULT_COMPONENTS` 再按一级字的康熙部首排名补到 27 个（\uE0C6 是 足 的左边写法，\uE09E 是竹字头，灬 单独一页）。它只决定站点有哪几个部首页；每页里列哪些字、高亮哪几笔，仍按上面第 1 条的 hanzi-chai 操作数结构。
+
+## 站点清单与审查工具的分工
+
+2026-12-11 定，原话如下（提案见 `openspec/changes/site-manifest-radical-classification/`）：
+
+> 目前 build 导出到站点的清单，是展示给汉语初学者用的。归部用 Unihan 18.0 的 kRSUnicode 号加撇号，键放在清单里：不带撇号的号就是键，带撇号的是「号-0」。一个号有几种写法的（忄／心、火／灬、扌／手），和 hanzi-chai 搭配拆成多个写法条目，同级放在清单里，从「号-1」起递增。
+>
+> 而 review 里 .queue-structure 展示的，是我们自己审查用的快速定位小工具，不变：取 GSC 三张字表与目录结构的交集，按操作数和槽位定，⿰ 结构、第 0 槽是某个部件。
+>
+> 也就是说 衔 字：它归行部（「双人旁」是我对行部的叫法），kRSUnicode 是 144，所以在 build 里只进行部条目「144」，不进钅的「167-0」；但在 review 的 .queue-structure 里，能拆出的三块 彳、钅、亍 都要出现。
+
+「双人旁」通指 彳（60 号），与 衔 的归部无关，只在这里记作用户的叫法，站点上不用。
 
 ## 两份口径算出的字表不一样
 
