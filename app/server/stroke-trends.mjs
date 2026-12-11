@@ -1,9 +1,12 @@
 // 笔名走势（OpenSpec stroke-name-trends，design D6、D7、D10）：读离线生成的走势索引 <数据目录>/stroke-trends/index.json，按合并组展开、按签名聚成类，
 // 给页面一份可读的表；合并与拆开写 <数据目录>/stroke-trends/merges.json（人的决定，入库）。页面只读索引：索引缺失、或规则指纹与当前不一致时
 // 返回 stale 与生成命令，不返回类。手画标准的标记按「字 + 笔号」查 <数据目录>/hand-medians/<字>.json，不重量手画的中线。
+// 看过的记录（同一份文件的 looked）与保存分开标；它带的走势签名与这一笔现在的签名不同就不算（走势变了，需重看）；
+// 每个笔名给「下一个没看过的样例」（OpenSpec folded-stroke-median-sampling；算法在 app/lib/stroke-trends-coverage.mjs，取样清单脚本共用）。
 import fs from 'node:fs';
 import path from 'node:path';
 import {INDEX_SCHEMA, BUILD_COMMAND, trendRulesHash, readJson, writeJsonAtomic, byCodePoint} from '../lib/stroke-trends-index.mjs';
+import {readHandRecords, withCoverage, LOOKED, STALE} from '../lib/stroke-trends-coverage.mjs';
 
 export const MERGES_SCHEMA = 'stroke-trend-merges-v1';
 export const EXAMPLES = 10;
@@ -30,20 +33,10 @@ export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES}) {
     return m?.schema === MERGES_SCHEMA && Array.isArray(m.groups) ? m : {schema: MERGES_SCHEMA, groups: []};
   }
 
-  // 手画标准：data/hand-medians/<字>.json → {schema, char, strokes: [{stroke, …}]}，取「字#笔号」
-  function handStrokes() {
-    const out = new Set(), folder = path.join(dataDir, 'hand-medians');
-    if (!fs.existsSync(folder)) return out;
-    for (const f of fs.readdirSync(folder)) {
-      if (!f.endsWith('.json')) continue;
-      const d = readJson(path.join(folder, f));
-      if (d?.schema !== 'hand-median-v1' || !Array.isArray(d.strokes)) continue;
-      for (const s of d.strokes) if (Number.isInteger(s?.stroke)) out.add(key(d.char ?? f.slice(0, -5), s.stroke));
-    }
-    return out;
-  }
+  // 手画标准与看过记录：data/hand-medians/<字>.json → {schema, char, strokes: [{stroke, …}], looked: [{stroke, sig, …}]}
+  const handRecords = () => readHandRecords(dataDir);
 
-  // 一个笔名下的全部类：合并组各成一类（成员 + 签名与合并时相同的新笔），其余的笔按签名自动聚；类里带样例与手画标准标记
+  // 一个笔名下的全部类：合并组各成一类（成员 + 签名与合并时相同的新笔），其余的笔按签名自动聚；类里带样例、手画标准标记、看过标记与「下一个没看过的样例」
   function expand(name, data, groups, hands) {
     const entries = Object.entries(data.sigs ?? {}).flatMap(([sig, list]) => list.map(([char, stroke]) => ({char, stroke, sig}))).sort(order);
     const used = new Set(), classes = [];
@@ -68,19 +61,26 @@ export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES}) {
         examples.push({char: e.char, stroke: e.stroke, ...links(e.char, e.stroke)});
       }
       return {key: c.key, sig: c.sig, merged: c.merged, groupId: c.groupId ?? null, count: c.entries.length, share: total ? c.entries.length / total : 0, examples, entries: c.entries,
-        marked: c.entries.filter(e => hands.has(key(e.char, e.stroke))).map(e => `${e.char}${e.stroke}`)};
+        marked: c.entries.filter(e => hands.saved.has(key(e.char, e.stroke))).map(e => `${e.char}${e.stroke}`)};
     });
+  }
+  // 给类补上看过的标记、覆盖数与「下一个没看过的样例」（没有记录的最少见类里码点最小的样例）
+  function coverageOf(name, classes) {
+    const cov = withCoverage(classes, handRecords());
+    return {classes: cov.classes, lookedCount: cov.lookedCount, coveredCount: cov.coveredCount, allCovered: cov.allCovered,
+      next: cov.next ? {...cov.next, ...links(cov.next.char, cov.next.stroke)} : null};
   }
 
   function get() {
     const s = status();
     if (s.stale) return s;
-    const index = s.index, merges = readMerges(), hands = handStrokes();
+    const index = s.index, merges = readMerges(), hands = handRecords();
     // 类里的全部笔（entries）只在服务端合并时用，给页面的每类只带样例
     const names = Object.entries(index.names ?? {}).map(([name, data]) => {
-      const classes = expand(name, data, merges.groups.filter(g => g.name === name), hands);
+      const cov = coverageOf(name, expand(name, data, merges.groups.filter(g => g.name === name), hands));
       return {name, total: data.total ?? 0, failed: (data.failed ?? []).map(([char, stroke, reason]) => ({char, stroke, reason})),
-        classCount: classes.length, markedCount: classes.filter(c => c.marked.length).length, classes: classes.map(({entries, ...c}) => c)};
+        classCount: cov.classes.length, markedCount: cov.classes.filter(c => c.marked.length).length, lookedCount: cov.lookedCount, coveredCount: cov.coveredCount, allCovered: cov.allCovered, next: cov.next,
+        classes: cov.classes.map(({entries, ...c}) => c)};
     }).sort((a, b) => b.total - a.total || byCodePoint(a.name, b.name));
     return {stale: false, rules, at: index.at, partial: !!index.partial, chars: index.chars ?? null, strokes: index.strokes ?? null,
       mergedGroups: merges.groups.length, names};
@@ -99,7 +99,7 @@ export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES}) {
     if (wanted.length < 2) throw Error('至少选两个类');
     const s = status();
     if (s.stale) throw Error(`索引不可用：${s.reason}。先运行 ${s.command}`);
-    const merges = readMerges(), hands = handStrokes();
+    const merges = readMerges(), hands = handRecords();
     const classes = classesOf(name, s.index, merges, hands);
     const picked = wanted.map(k => classes.find(c => c.key === k) ?? (() => { throw Error(`「${name}」下没有「${k}」这个类`); })());
     const members = [...new Set(picked.flatMap(c => c.entries.map(e => key(e.char, e.stroke))))].map(k => { const at = k.lastIndexOf('#'); return {char: k.slice(0, at), stroke: Number(k.slice(at + 1))}; })

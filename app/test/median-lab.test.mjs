@@ -7,6 +7,8 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createMedianLab} from '../server/median-lab.mjs';
+import {outlineMedianForStroke} from '../lib/bridges/outline-median.mjs';
+import {trendFor} from '../lib/stroke-trends.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const catalog = {characters: JSON.parse(fs.readFileSync(path.join(root, 'data/catalog.json'), 'utf8')).characters};
@@ -66,6 +68,96 @@ test('删除：只去掉该笔；没保存过的笔报告未删除', () => {
   assert.equal(lab.remove({char: '七', stroke: 1}).removed, true);
   assert.deepEqual(lab.preview(new URLSearchParams('char=七&stroke=1')).savedStrokes, [2]);
   assert.equal(lab.preview(new URLSearchParams('char=七&stroke=1')).saved, null);
+});
+
+test('看过：写进同一份文件的 looked（笔号、笔名、时间、预载中线的走势签名），strokes 不变；预览回报看过状态与已看过的笔号', () => {
+  const {lab, candidate, file} = fixture();
+  const r = lab.look({char: '七', stroke: 1});
+  assert.equal(r.ok, true);
+  assert.equal(r.sig, null, '假轮廓是闭合的环，过不了门禁，预载的是产物中线：没有走势签名，记 null');
+  const stored = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(stored.schema, 'hand-median-v1');
+  assert.deepEqual(stored.strokes, []);
+  assert.equal(stored.looked.length, 1);
+  assert.deepEqual([stored.looked[0].stroke, stored.looked[0].feature, stored.looked[0].sig], [1, '横', null]);
+  assert.equal(stored.looked[0].at, r.at ?? stored.looked[0].at);
+  assert.ok(Number.isFinite(Date.parse(stored.looked[0].at)));
+  const d = lab.preview(new URLSearchParams('char=七&stroke=1'));
+  assert.equal(d.saved, null);
+  assert.deepEqual(d.savedStrokes, []);
+  assert.deepEqual(d.looked, {at: stored.looked[0].at, sig: null});
+  assert.deepEqual(d.lookedStrokes, [1]);
+  assert.equal(d.prefill.length >= 2, true, '看过的笔仍预载自动中线');
+  // 同一笔再看一次是覆盖时间；按笔号排
+  lab.look({char: '七', stroke: 2});
+  lab.look({char: '七', stroke: 1});
+  const again = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.deepEqual(again.looked.map(l => l.stroke), [1, 2]);
+  assert.equal(again.looked[1].feature, '竖弯钩');
+  assert.equal(candidate.glyph.medians[0].length, 2, '候选不动');
+  assert.throws(() => lab.look({char: '七', stroke: 9}), /笔号须在/);
+});
+
+test('看过的签名与走势索引是同一个算法：亨 第 6 笔横撇记下的签名，等于按当前规则现量的签名，也等于索引里它所在的类（开关关闭时预载的是产物中线，记 null）', () => {
+  const product = JSON.parse(fs.readFileSync(path.join(root, 'data/reviewed/亨.json'), 'utf8'));
+  const dataDir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'median-lab-')), 'data');
+  const lab = createMedianLab({catalog, candidates: {stored: c => (c === '亨' ? {glyph: {strokes: product.strokes, medians: product.medians}} : null)}, dataDir});
+  const r = lab.look({char: '亨', stroke: 6});
+  if (process.env.OUTLINE_MEDIANS === 'off') { assert.equal(r.sig, null, '开关关闭：预载的是产物中线，没有签名'); return; }
+  const measured = outlineMedianForStroke(product.strokes[5], '横撇', product.medians[5]);
+  assert.equal(r.sig, trendFor(measured, '横撇').sig);
+  assert.equal(typeof r.sig, 'string');
+  const indexFile = path.join(root, 'data/stroke-trends/index.json');
+  if (fs.existsSync(indexFile)) {
+    const sigs = JSON.parse(fs.readFileSync(indexFile, 'utf8')).names['横撇'].sigs;
+    assert.ok(Object.entries(sigs).find(([, list]) => list.some(([c, k]) => c === '亨' && k === 6))?.[0] === r.sig, '索引里 亨6 所在的类就是记下的签名');
+  }
+});
+
+test('取消看过：从 looked 去掉这一笔，文件里没有别的记录时连文件删掉', () => {
+  const {lab, file} = fixture();
+  assert.equal(lab.unlook({char: '七', stroke: 1}).removed, false);
+  assert.equal(fs.existsSync(file), false, '没看过过的笔不建文件');
+  lab.look({char: '七', stroke: 1});
+  lab.look({char: '七', stroke: 2});
+  assert.equal(lab.unlook({char: '七', stroke: 1}).removed, true);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')).looked.map(l => l.stroke), [2]);
+  assert.deepEqual(lab.preview(new URLSearchParams('char=七&stroke=1')).lookedStrokes, [2]);
+  assert.equal(lab.preview(new URLSearchParams('char=七&stroke=1')).looked, null);
+  lab.unlook({char: '七', stroke: 2});
+  assert.equal(fs.existsSync(file), false);
+});
+
+test('保存优先：保存手画中线时去掉这一笔的看过；已保存的笔不记看过；删除保存不动别的看过记录', () => {
+  const {lab, file} = fixture();
+  lab.look({char: '七', stroke: 1});
+  lab.look({char: '七', stroke: 2});
+  lab.save(saveArgs(2, [[400, 120], [400, 520]]));
+  const stored = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.deepEqual(stored.strokes.map(s => s.stroke), [2]);
+  assert.deepEqual(stored.looked.map(l => l.stroke), [1], '保存的那一笔不再留看过');
+  assert.throws(() => lab.look({char: '七', stroke: 2}), /已保存手画中线/);
+  const d = lab.preview(new URLSearchParams('char=七&stroke=2'));
+  assert.deepEqual(d.savedStrokes, [2]);
+  assert.deepEqual(d.lookedStrokes, [1]);
+  assert.equal(d.looked, null);
+  lab.remove({char: '七', stroke: 2});
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')).looked.map(l => l.stroke), [1], '删除保存后看过的记录还在');
+});
+
+test('旧的保存文件没有 looked 也照读；strokes、looked 不是数组时当作空', () => {
+  const {lab, file} = fixture();
+  fs.mkdirSync(path.dirname(file), {recursive: true});
+  fs.writeFileSync(file, JSON.stringify({schema: 'hand-median-v1', char: '七', strokes: [{stroke: 1, feature: '横', points: [[100, 520], [700, 520]], saved_at: '2026-12-01T00:00:00.000Z'}]}));
+  const d = lab.preview(new URLSearchParams('char=七&stroke=1'));
+  assert.deepEqual(d.savedStrokes, [1]);
+  assert.deepEqual(d.lookedStrokes, []);
+  assert.equal(d.looked, null);
+  fs.writeFileSync(file, JSON.stringify({schema: 'hand-median-v1', char: '七', strokes: '坏了', looked: '也坏了'}));
+  const e = lab.preview(new URLSearchParams('char=七&stroke=1'));
+  assert.deepEqual([e.savedStrokes, e.lookedStrokes], [[], []]);
+  fs.writeFileSync(file, JSON.stringify({schema: '别的', char: '七', strokes: []}));
+  assert.deepEqual(lab.preview(new URLSearchParams('char=七&stroke=1')).savedStrokes, []);
 });
 
 test('拒绝：未知的字、超出笔数的笔号、少于两个点或不是数字对的坐标；被拒时什么都不写', () => {

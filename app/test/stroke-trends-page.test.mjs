@@ -2,6 +2,7 @@
 // ① #/stroke-trends?name=横折钩 列出的类数与接口一致，样例的审查、画板链接指向同一笔，含手画标准 编9 的类带标记；
 // ② 合并模式里把两个类并成一组，刷新后仍是一组，merges.json 按 design D6 的格式存，拆开后还原；
 // ③ 索引没了页面只显示提示与生成命令；
+// ④ 看过的标记（☆，绿色）与保存（编9）分开，看过之后走势变了的标成需重看，「下一个没看过的样例」指向没有记录的最少见类；都有记录后写明完成；
 // ④ #/review?char=两&stroke=3 停在第 3 笔（起点旁带笔号的圆标、播放从它开始），stroke=99 与不带参数时从第 1 笔起、没有标记。
 // 索引用 15 个字在临时目录里生成，两 的三份记录从仓库 data/ 拷过去，仓库数据不动。
 import assert from 'node:assert/strict';
@@ -99,6 +100,40 @@ test('走势页：合并两个类、刷新后仍是一组、拆开还原；merge
     assert.equal(await page.locator('tr.merged').count(), 0);
     assert.equal(await trendsRows(page).count(), 2);
     assert.deepEqual(JSON.parse(fs.readFileSync(mergesFile, 'utf8')).groups, []);
+  } finally { await page.close(); }
+});
+
+test('走势页：看过的标记与保存分开、走势变了标成需重看、下一个没看过的样例；都有记录后写明完成', async () => {
+  const handDir = path.join(dir, 'hand-medians');
+  const hand = (char, o) => fs.writeFileSync(path.join(handDir, char + '.json'), JSON.stringify({schema: 'hand-median-v1', char, ...o}));
+  hand('两', {strokes: [], looked: [{stroke: 3, feature: '横折钩', at: '2026-12-11T00:00:00.000Z', sig: main}]});
+  hand('月', {strokes: [], looked: [{stroke: 2, feature: '横折钩', at: '2026-12-11T00:00:00.000Z', sig: '20 > -90 > 钩'}]});
+  const page = await browser.newPage();
+  try {
+    await openTrends(page);
+    const mainRow = page.locator(`tr[data-class="${main}"]`);
+    assert.deepEqual(await mainRow.locator('.mark:not(.looked):not(.stale)').allInnerTexts(), ['编9'], '保存的标记');
+    assert.deepEqual(await mainRow.locator('.mark.looked').allInnerTexts(), ['两3'], '看过的标记，与保存分开');
+    assert.deepEqual(await page.locator(`tr[data-class="${cut}"] .mark.stale`).allInnerTexts(), ['月2？'], '看过之后走势变了：需重看');
+    assert.match(await page.locator('[data-trends] h3').innerText(), /1 类带手画标准 · 看过 1 类/);
+    assert.match(await page.locator('.names button[aria-current="true"]').innerText(), /☆1[sS]*★1/);
+    const next = page.locator('[data-next] a');
+    assert.equal(await next.innerText(), '下一个没看过的样例：月2');
+    assert.equal(await next.getAttribute('href'), '#/median-lab?char=%E6%9C%88&stroke=2');
+    assert.match(await next.getAttribute('title'), /「-90 > 钩」/);
+    assert.equal(await page.locator('th', {hasText: '标准／看过'}).count(), 1);
+    const shots = path.join(repoData, 'tmp');
+    if (fs.existsSync(shots)) await page.screenshot({path: path.join(shots, 'trends-looked.png')});
+    // 月2 按现在的走势重看：两类都有记录，页面写明完成，没有下一个
+    hand('月', {strokes: [], looked: [{stroke: 2, feature: '横折钩', at: '2026-12-11T00:00:00.000Z', sig: cut}]});
+    await page.reload();
+    await trendsRows(page).first().waitFor({timeout: 30000});
+    assert.match(await page.locator('[data-trends] h3').innerText(), /看过 2 类/);
+    assert.equal(await page.locator('[data-next="done"]').count(), 1);
+    assert.match(await page.locator('[data-next="done"]').innerText(), /每个类都有看过或保存的记录/);
+    assert.equal(await page.locator('[data-next] a').count(), 0);
+    assert.equal(await page.locator('.mark.stale').count(), 0);
+    assert.match(await page.locator('.names button[aria-current="true"]').innerText(), /☆2[sS]*★1/);
   } finally { await page.close(); }
 });
 

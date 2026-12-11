@@ -112,6 +112,7 @@ canvas.trace{width:100%;max-width:680px;height:auto;display:block;touch-action:n
 .median-lab-panel .strokes button { padding: 2px 6px; display: inline-flex; gap: 3px; align-items: baseline; }
 .median-lab-panel .strokes small { color: #777; font-size: 11px; }
 .median-lab-panel .strokes b.saved { color: #06c; font-size: 8px; line-height: 1; }
+.median-lab-panel .strokes i.looked { color: #2a2; font-size: 9px; line-height: 1; font-style: normal; font-weight: 700; }
 .median-lab-panel label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 13px; }
 .median-lab-panel .hint { color: #666; font-size: 12.5px; margin: 0; }
 .median-lab-panel .stats { font-variant-numeric: tabular-nums; color: #444; }
@@ -136,6 +137,10 @@ canvas.trace{width:100%;max-width:680px;height:auto;display:block;touch-action:n
 .trends .tag { display: inline-block; margin-left: 8px; padding: 0 6px; border: 1px solid #369; border-radius: 4px; font-size: 12px; color: #215b9a; }
 .trends .mark { display: inline-block; margin: 0 4px 4px 0; padding: 0 6px; border-radius: 4px; background: #fff3cd; border: 1px solid #e0c068; font-size: 13px; }
 .trends .names .mark { margin: 0 0 0 6px; background: #ffe082; }
+.trends .mark.looked { background: #e4f5e9; border-color: #7bbf8a; }
+.trends .names .mark.looked { background: #a5d6a7; }
+.trends .mark.stale { background: #f3f3f3; border: 1px dashed #bbb; color: #777; }
+.trends [data-next] a { font-weight: 600; }
 .trends .example { display: inline-block; margin: 0 12px 4px 0; white-space: nowrap; }
 .trends .example a { font-size: 13px; margin-right: 6px; }
 .trends svg.trend-icon { width: 44px; height: 44px; vertical-align: middle; background: #fafafa; border: 1px solid #ddd; border-radius: 4px; margin-right: 2px; }

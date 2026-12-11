@@ -1,6 +1,7 @@
 // 笔名走势的服务端（app/server/stroke-trends.mjs，OpenSpec stroke-name-trends design D6、D7、D10）：读索引、按签名聚成类（笔数降序、样例是最多 10 个不同的字、
 // 带审查页与中线画板的地址），索引缺失或规则指纹过期时报 stale 不给类；合并把同一笔名下的几个类并成一组（成员按「字 + 笔号」、附签名，写 merges.json），
-// 之后签名与合并时相同的新笔自动进组、签名变了的成员仍在组里；拆开还原。手画标准按「字 + 笔号」查表，含它的类带标记。
+// 之后签名与合并时相同的新笔自动进组、签名变了的成员仍在组里；拆开还原。手画标准按「字 + 笔号」查表，含它的类带标记；
+// 看过的记录与保存分开标，走势变了的不算，每个笔名给「下一个没看过的样例」。
 // 索引用临时目录里的 15 个字生成，每个用例各拷一份，仓库数据不动。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -154,3 +155,34 @@ test('手画标准的标记：含 编9 的横折钩类带「编9」，笔名头�
 });
 
 const at = new Date().toISOString();
+
+test('看过的标记：与保存分开（笔名头上各算一类）；看过之后签名变了的笔不算、标成需重看；「下一个没看过的样例」是没有记录的最少见类里码点最小的样例', () => {
+  const {trends, dir} = fresh();
+  const handDir = path.join(dir, 'hand-medians');
+  fs.mkdirSync(handDir);
+  const hand = (char, o) => fs.writeFileSync(path.join(handDir, char + '.json'), JSON.stringify({schema: 'hand-median-v1', char, ...o}));
+  hand('编', {strokes: [{stroke: 9, feature: '横折钩', points: [[1, 1], [2, 2]], saved_at: at}]});
+  hand('两', {strokes: [], looked: [{stroke: 3, feature: '横折钩', at, sig: main}]});
+  hand('月', {strokes: [], looked: [{stroke: 2, feature: '横折钩', at, sig: '20 > -90 > 钩'}], strokes: []});
+  hand('习', {looked: [{stroke: 1, feature: '横折钩', at, sig: main}]});
+  hand('坏', {schema: 'hand-median-v1', looked: [{sig: main}]});
+  const r = trends.get();
+  const h = r.names.find(n => n.name === '横折钩');
+  assert.deepEqual([h.classCount, h.markedCount, h.lookedCount, h.coveredCount, h.allCovered], [2, 1, 1, 1, false]);
+  const m = h.classes.find(c => c.sig === main), c = h.classes.find(c => c.sig === cut);
+  assert.deepEqual([m.marked, m.looked, m.stale, m.covered], [['编9'], ['两3', '习1'], [], true]);
+  assert.deepEqual([c.marked, c.looked, c.stale, c.covered], [[], [], ['月2'], false]);
+  assert.deepEqual(h.next, {char: '月', stroke: 2, sig: cut, review: '#/review?char=%E6%9C%88&stroke=2', lab: '#/median-lab?char=%E6%9C%88&stroke=2'});
+  for (const n of r.names) if (n.name !== '横折钩') assert.equal(n.lookedCount, 0, n.name);
+  // 月2 按现在的走势重看之后：两类都有记录，没有下一个
+  hand('月', {looked: [{stroke: 2, feature: '横折钩', at, sig: cut}]});
+  const done = trends.get().names.find(n => n.name === '横折钩');
+  assert.deepEqual([done.lookedCount, done.coveredCount, done.allCovered, done.next], [2, 2, true, null]);
+  // 保存优先：保存过的笔即使留着看过的记录也只按保存标
+  hand('两', {strokes: [{stroke: 3, feature: '横折钩', points: [[1, 1], [2, 2]], saved_at: at}], looked: [{stroke: 3, feature: '横折钩', at, sig: main}]});
+  const both = trends.get().names.find(n => n.name === '横折钩');
+  assert.deepEqual([both.classes.find(x => x.sig === main).marked, both.classes.find(x => x.sig === main).looked], [['两3', '编9'], ['习1']]);
+  // 合并组：组里的笔各按自己的签名比，覆盖数照算
+  const merged = trends.merge({name: '横折钩', keys: [main, cut]}).names.find(n => n.name === '横折钩');
+  assert.deepEqual([merged.classCount, merged.coveredCount, merged.next, merged.classes[0].looked], [1, 1, null, ['习1', '月2']]);
+});

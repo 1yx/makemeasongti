@@ -44,7 +44,7 @@ const medianRefresh = createMedianRefresh({ctx, candidates: cand, bridge, root})
 const index = createStatusIndex(ctx, {stored: cand.stored, summary: cand.summary, confirmedLeftRen: cand.confirmedLeftRen, canApprove});
 const quickReview = createQuickReview({dir, catalog: ctx.catalog, read: ctx.read, write: ctx.write, hash});
 // 中线画板：只读，取候选该笔的轮廓、笔名与产物中线，按轮廓量算中线与参考层（OpenSpec recompute-medians-from-outline）
-const medianLab = createMedianLab({catalog: ctx.catalog, candidates: cand, dataDir: path.join(root, 'data')});
+const medianLab = createMedianLab({catalog: ctx.catalog, candidates: cand, dataDir: dir});
 // 笔名走势：只读离线生成的走势索引（缺失或规则过期时报 stale），合并与拆开写 stroke-trends/merges.json（OpenSpec stroke-name-trends）
 const strokeTrends = createStrokeTrends({dataDir: dir, root});
 
@@ -259,6 +259,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/quick-review') {send(res, quickReview.record(body)); return;}
     if (url.pathname === '/api/median-save') {send(res, body.remove ? medianLab.remove(body) : medianLab.save(body)); return;}
+    if (url.pathname === '/api/median-looked') {send(res, body.remove ? medianLab.unlook(body) : medianLab.look(body)); return;}
     if (url.pathname === '/api/stroke-trends/merge') {send(res, strokeTrends.merge(body)); return;}
     if (url.pathname === '/api/stroke-trends/unmerge') {send(res, strokeTrends.unmerge(body)); return;}
     if (url.pathname === '/api/prior/recheck') {

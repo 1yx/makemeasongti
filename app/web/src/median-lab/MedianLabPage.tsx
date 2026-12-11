@@ -3,8 +3,8 @@ import {api} from '../shared';
 
 // 中线画板（#/median-lab?char=元&stroke=4）：把一笔的轮廓放大到 2048×2048 的 SVG，预载按轮廓量（服务端 outline-median）算出的中线，
 // 在上面点击加点、拖动改点、双击删点，文本框里的字形坐标 JSON 与画板实时双向同步，「保存」（⌘S）把中线写到 data/hand-medians/<字>.json 作为该笔的人工标准；
-// 已保存过的笔再打开时预载保存的中线，可一键换回自动中线、可删除保存。
-// 参考层：外缘（无衬线侧）、骨架、测站、现有产物中线、网格。只写人工标准：不写候选、草稿或验收记录。字形坐标 x 向右、y 向上，屏幕 y = 900 − y。
+// 已保存过的笔再打开时预载保存的中线，可一键换回自动中线、可删除保存。自动中线没问题的笔点「看过，没问题」只留痕（同一份文件的 looked，不存点；OpenSpec folded-stroke-median-sampling）。
+// 参考层：外缘（无衬线侧）、骨架、测站、现有产物中线、网格。只写人工标准与看过记录：不写候选、草稿或验收记录。字形坐标 x 向右、y 向上，屏幕 y = 900 − y。
 
 interface Leg {len: number; line: {mu: number[]; d: number[]} | null; endDev: number | null; stations: {i: number; p: number[]; w: number; outer: number[]; inner: number[]}[] | null; center: number[][]}
 interface Preview {
@@ -14,6 +14,7 @@ interface Preview {
   old: number[][]; prefill: number[][]; notes: string[]; legs: Leg[]; skeleton: number[][];
   median_source: string | null; replaced: boolean;
   saved: {points: number[][]; saved_at: string} | null; savedStrokes: number[];
+  looked: {at: string; sig: string | null} | null; lookedStrokes: number[];
 }
 
 const toScreen = (p: number[]): [number, number] => [p[0], 900 - p[1]];
@@ -61,7 +62,7 @@ export default function MedianLabPage({initialParams}: {initialParams: URLSearch
         setData(d); setView(d.viewBox); setError('');
         setPoints((d.saved?.points ?? d.prefill).map(p => [...p])); historyRef.current = [];
         const auto = `${d.version ? `已预载按轮廓量（${d.version}）的中线` : '已预载产物中线'} ${d.prefill.length} 点，拖动修正即可${d.gated ? `；该笔未通过门禁（${d.gated}），产物里沿用追踪中线` : ''}`;
-        setMessage(d.saved ? `已预载你 ${new Date(d.saved.saved_at).toLocaleString('zh-CN', {hour12: false})} 保存的中线 ${d.saved.points.length} 点（可用「自动中线」换回）` : auto);
+        setMessage(d.saved ? `已预载你 ${new Date(d.saved.saved_at).toLocaleString('zh-CN', {hour12: false})} 保存的中线 ${d.saved.points.length} 点（可用「自动中线」换回）` : d.looked ? `${auto}；已于 ${new Date(d.looked.at).toLocaleString('zh-CN', {hour12: false})} 看过` : auto);
       } catch (e: any) {
         if (!cancelled) { setError(e.message || String(e)); setMessage(''); }
       }
@@ -181,6 +182,23 @@ export default function MedianLabPage({initialParams}: {initialParams: URLSearch
       setMessage(`已删除 ${char} 第 ${stroke} 笔的保存`);
     } catch (e: any) { setMessage(`删除失败：${e.message || e}`); }
   };
+  // 看过，没问题：不动点，只记这一笔（服务端写 looked，带上预载中线的走势签名）；画板上的点改过时先不给记，看过说的是预载的自动中线
+  const dirty = useMemo(() => !data || JSON.stringify(points.map(p => p.map(v => Math.round(v * 10) / 10))) !== JSON.stringify(data.prefill), [points, data]);
+  const look = async () => {
+    try {
+      const r = await api<{file: string; sig: string | null; at?: string}>('/api/median-looked', {char, stroke});
+      const at = new Date().toISOString();
+      setData(d => d ? {...d, looked: {at, sig: r.sig}, lookedStrokes: [...new Set([...d.lookedStrokes, stroke])].sort((a, b) => a - b)} : d);
+      setMessage(`已记下：${char} 第 ${stroke} 笔看过（${r.file}${r.sig ? `，走势 ${r.sig}` : ''}）`);
+    } catch (e: any) { setMessage(`没记上：${e.message || e}`); }
+  };
+  const unlook = async () => {
+    try {
+      await api('/api/median-looked', {char, stroke, remove: true});
+      setData(d => d ? {...d, looked: null, lookedStrokes: d.lookedStrokes.filter(k => k !== stroke)} : d);
+      setMessage(`已去掉 ${char} 第 ${stroke} 笔的看过记录`);
+    } catch (e: any) { setMessage(`没去掉：${e.message || e}`); }
+  };
   const toggle = (key: keyof typeof show) => setShow(s => ({...s, [key]: !s[key]}));
   const stats = useMemo(() => ({n: points.length, len: Math.round(lengthOf(points))}), [points]);
 
@@ -217,8 +235,8 @@ export default function MedianLabPage({initialParams}: {initialParams: URLSearch
                onKeyDown={e => { if (e.key === 'Enter' && [...input][0]) open([...input][0], 1); }}/>
         <button onClick={() => [...input][0] && open([...input][0], stroke)} disabled={![...input][0]}>加载</button>
       </div>
-      {data && <div className="strokes">{data.sequence.map((f, i) => <button key={i} className={i + 1 === stroke ? 'active' : ''} title={`第 ${i + 1} 笔 ${f}`} onClick={() => open(char, i + 1)}>{i + 1}<small>{f}</small>{data.savedStrokes.includes(i + 1) ? <b className="saved" title="已保存人工标准">●</b> : null}</button>)}</div>}
-      <p className="hint">在轮廓上<b>点击</b>加点，<b>拖动</b>已有点改位置，<b>双击</b>一个点删除；<b>滚轮</b>缩放，<b>按住空格拖动</b>平移（触屏：单指点／拖，双指缩放平移）；⌘Z 撤销。</p>
+      {data && <div className="strokes">{data.sequence.map((f, i) => <button key={i} className={i + 1 === stroke ? 'active' : ''} title={`第 ${i + 1} 笔 ${f}`} onClick={() => open(char, i + 1)}>{i + 1}<small>{f}</small>{data.savedStrokes.includes(i + 1) ? <b className="saved" title="已保存人工标准">●</b> : data.lookedStrokes.includes(i + 1) ? <i className="looked" title="看过，没问题">✓</i> : null}</button>)}</div>}
+      <p className="hint">在轮廓上<b>点击</b>加点，<b>拖动</b>已有点改位置，<b>双击</b>一个点删除；<b>滚轮</b>缩放，<b>按住空格拖动</b>平移（触屏：单指点／拖，双指缩放平移）；⌘Z 撤销。自动中线没问题就点<b>看过，没问题</b>，只留痕、不存点。</p>
       <div className="row">
         <button onClick={undo}>撤销</button>
         <button onClick={() => { push(); setPoints([]); }} className="danger">清空</button>
@@ -240,6 +258,9 @@ export default function MedianLabPage({initialParams}: {initialParams: URLSearch
       <div className="row">
         <button onClick={save} disabled={textError ? true : undefined}>保存（⌘S）</button>
         {data?.saved && <button onClick={unsave} className="danger">删除保存</button>}
+        {data && !data.saved && (data.looked
+          ? <button onClick={unlook} title="去掉这一笔的看过记录">取消看过</button>
+          : <button onClick={look} disabled={dirty || undefined} title={dirty ? '画板上的点改过了；看过说的是预载的自动中线，先「恢复预载」' : '预载的自动中线没问题：不动点，只记一笔'}>看过，没问题</button>)}
       </div>
       <textarea value={text} onChange={e => onText(e.target.value)} spellCheck={false}
                 placeholder="字形坐标（x 向右、y 向上，1024 栅格，与 medians 同一坐标系）的 [[x,y],…]；改这里画板会实时跟着变"/>
