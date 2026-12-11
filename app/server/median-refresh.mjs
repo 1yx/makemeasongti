@@ -30,7 +30,7 @@ export function createMedianRefresh({ctx, candidates, bridge, root}) {
 
   // row：{char, status: current｜updated｜kept｜skipped, reason?, kept?, replaced, deviations, uncovered, bulges, points}
   // acceptedOnly：批量脚本只处理已验收产物（未验收的字由 drive 重新生成）；审查页加载时 false（存档候选也换）
-  function refreshChar(char, {apply = false, at = new Date().toISOString(), backupDir = null, force = false, acceptedOnly = false} = {}) {
+  function refreshChar(char, {apply = false, at = new Date().toISOString(), backupDir = null, force = false, acceptedOnly = false, allowTemplateSource = false} = {}) {
     const hex = char.codePointAt(0).toString(16);
     let pinnedSlots = new Set();
     const reviewed = ctx.read(path.join(dir, 'reviewed', char + '.json')), review = ctx.read(ctx.files(char, 'reviews')), cand = ctx.read(ctx.files(char, 'auto'));
@@ -52,7 +52,8 @@ export function createMedianRefresh({ctx, candidates, bridge, root}) {
     if (!force && isCurrent(cand.median_refresh)) { row.status = 'current'; row.kept = cand.median_refresh.kept ?? null; row.replaced = cand.median_refresh.strokes ?? []; return row; }
     // 部件模板的来源产物（必 ← 珌）被移植输入按哈希钉住（scripts/radical-transfer-validation/inputs.json、data/components/必.json、context 启动校验）：
     // 刷新它会改哈希，服务端与脚本一起报「部件模板未准备或来源已变化」。要换它的中线，须重新生成并复核移植输入后再单独处理。
-    if (acceptedProduct && char === templateSource) return skip('部件模板的来源产物（移植输入钉住了这一版的哈希），须重新生成并复核移植输入后再刷新');
+    // 所以默认跳过；批量脚本的 --template-source（allowTemplateSource）是唯一的入口，与重新生成移植输入、更新 必.json 的哈希在同一次改动里做完
+    if (acceptedProduct && char === templateSource && !allowTemplateSource) return skip('部件模板的来源产物（移植输入钉住了这一版的哈希），须重新生成并复核移植输入后再刷新；批量脚本加 --template-source，与重新生成移植输入同一次做');
     const entry = candidates.entry(char);
     const strokes = acceptedProduct ? reviewed.strokes : cand.glyph.strokes, old = acceptedProduct ? reviewed.medians : cand.glyph.medians;
     if (strokes?.length !== entry.count || old?.length !== entry.count) return skip(`笔数 ${strokes?.length}／${old?.length} 与目录 ${entry.count} 不符`);

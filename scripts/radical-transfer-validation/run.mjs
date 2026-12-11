@@ -1,6 +1,9 @@
 import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {tool,fixStrokes} from '../upstream-vector-validation/tool.mjs';
+import {outlineMedianForStroke} from '../../app/lib/bridges/outline-median.mjs';
+// 中线按轮廓量的规则现量（与已验收产物同一套，模板各笔按笔名定走势）；OUTLINE_MEDIANS=off 或门禁不过的笔退回上游的笔画中线
+const outlineMedians=process.env.OUTLINE_MEDIANS!=='off';
 
 const here=new URL('./',import.meta.url),input=JSON.parse(fs.readFileSync(new URL('inputs.json',here)));
 const parse=p=>tool.svg.convertSVGPathToPaths(p);
@@ -53,8 +56,9 @@ export function transferBi(target,template=defaultTemplate){
   if(row.actual_count!==5||row.log.some(l=>l.cls==='error'))throw Error('Transferred bridges did not produce five clean candidates');
   const assignment=assign(source.strokes.map(p=>extracted.strokes.map(q=>cloudDistance(polygon(p).map(v=>map(v,t)),polygon(q)))));
   row.raw=assignment.order.map(i=>extracted.strokes[i]);row.strokes=fixStrokes(row.raw);
-  row.medians=row.raw.map((p,i)=>{
-   const median=tool.median_util.findStrokeMedian(p),start=map(source.medians[i][0],t),end=map(source.medians[i].at(-1),t);
+  row.medians=row.strokes.map((p,i)=>{
+   const guide=source.medians[i].map(q=>map(q,t)),start=guide[0],end=guide.at(-1);
+   const median=(outlineMedians&&source.features?outlineMedianForStroke(p,source.features[i],guide).line:null)??tool.median_util.findStrokeMedian(p);
    return dist(start,median[0])+dist(end,median.at(-1))<=dist(start,median.at(-1))+dist(end,median[0])?median:[...median].reverse();
   });
   row.status=row.flags.length?'needs_review':'candidate';
@@ -70,8 +74,10 @@ fs.writeFileSync(new URL('results.json',here),JSON.stringify({size:1024,source_s
 console.log(`${results.filter(r=>r.status==='candidate').length}/${results.length} five-stroke candidates; geometry checks still required`);
 const payload={size:1024,source_sha256:source.template_sha256,targets:input.targets,results};
 const geometry=fs.readFileSync(new URL('../technical-validation/geometry.js',here),'utf8').split('\nexport {')[0];
+// geometry.js 对同目录模块的相对导入（pixel-patches.mjs）内联进本目录的 preview.html 后会指到 radical-transfer-validation/ 下（404），改指回 technical-validation/
+const relocated=geometry.replace(/from \x27\.\//g, "from '../technical-validation/");
 const script=fs.readFileSync(new URL('experiment.js',here),'utf8').split('\n').slice(1).join('\n');
-const page=fs.readFileSync(new URL('index.html',here),'utf8').replace('<script type="module" src="experiment.js"></script>',`<script id="samples" type="application/json">${JSON.stringify(payload).replaceAll('</','<\\/')}</script><script type="module">${geometry}\n${script}</script>`);
+const page=fs.readFileSync(new URL('index.html',here),'utf8').replace('<script type="module" src="experiment.js"></script>',`<script id="samples" type="application/json">${JSON.stringify(payload).replaceAll('</','<\\/')}</script><script type="module">${relocated}\n${script}</script>`);
 fs.writeFileSync(new URL('preview.html',here),page);
 
 }

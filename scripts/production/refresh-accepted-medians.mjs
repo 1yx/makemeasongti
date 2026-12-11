@@ -10,6 +10,8 @@
 // 只报告、不据此保留——刷新只换中线、不动桥与区域，鼓包是刷新前就有的；
 // 自动落盘且未经人工确认的字，重判后不得要求复看或带阻断原因。只读 data/catalog.json 与字体输入，不联网、不起浏览器。
 // 候选的 median_refresh 记着规则指纹（中线模块与像素覆盖模块的源码哈希）：指纹相同的字不再重算（已是新中线或上次判为保留），--force 全部重算。
+// 珌（部件模板「必」的来源产物）默认跳过：它的哈希被 scripts/radical-transfer-validation/inputs.json 与 data/components/必.json 钉住，刷新后服务端启动校验会报
+// 「部件模板未准备或来源已变化」。要刷须加 --template-source，并在同一次改动里重新生成并复核移植输入（prepare → run → 浏览器报告 → check）、更新 必.json 的哈希。
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -26,7 +28,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const args = process.argv.slice(2);
 const opt = (name, d) => args.includes(name) ? args[args.indexOf(name) + 1] : d;
 const dir = path.resolve(root, process.env.DATA_DIR ?? opt('--data-dir', 'data')); // --data-dir：在副本上演练写入与回滚（服务端同一约定 DATA_DIR）
-const file = opt('--file', null), apply = args.includes('--apply'), force = args.includes('--force'), backup = opt('--backup', apply ? path.join('data', 'tmp', 'refresh-medians-' + new Date().toISOString().slice(0, 10).replace(/-/g, '')) : null), jsonOut = opt('--json', null);
+const file = opt('--file', null), apply = args.includes('--apply'), force = args.includes('--force'), allowTemplateSource = args.includes('--template-source'), backup = opt('--backup', apply ? path.join('data', 'tmp', 'refresh-medians-' + new Date().toISOString().slice(0, 10).replace(/-/g, '')) : null), jsonOut = opt('--json', null);
 if (args.includes('--help') || !file) { console.error('用法：node scripts/production/refresh-accepted-medians.mjs --file 字表 [--apply] [--backup 目录] [--json 报告.json] [--force]'); process.exit(2); }
 const ctx = createContext(root, dir), candidates = createCandidates(ctx, {canApprove}), bridge = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
 const refresh = createMedianRefresh({ctx, candidates, bridge, root});
@@ -34,7 +36,7 @@ const chars = [...new Set(Array.from(fs.readFileSync(path.resolve(root, file), '
 const report = {version: OUTLINE_MEDIAN_VERSION, rules: refresh.rules, at: new Date().toISOString(), apply, backup, file, force, updated: [], kept: [], skipped: [], current: [], strokes: {}};
 const backupDir = apply ? path.resolve(root, backup ?? '') : null;
 for (const char of chars) {
-  const row = refresh.refreshChar(char, {apply, at: report.at, backupDir, force, acceptedOnly: true});
+  const row = refresh.refreshChar(char, {apply, at: report.at, backupDir, force, acceptedOnly: true, allowTemplateSource});
   if (row.status === 'updated') { report.updated.push(char); report.strokes[char] = row; }
   else if (row.status === 'kept') report.kept.push(row);
   else if (row.status === 'current') report.current.push(char);

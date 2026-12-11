@@ -95,6 +95,11 @@ test('③ 部件模板的来源 珌：跳过并说明原因，文件不动', t =
     assert.match(row.reason, /部件模板的来源产物/);
     assert.equal(fs.readFileSync(path.join(dir, 'reviewed/珌.json'), 'utf8'), before);
     assert.equal(row.reason, refresh.refreshChar('珌', {apply: true}).reason, '没有记 kept／updated，每次都重新跳过');
+    // 显式放行（allowTemplateSource，批量脚本的 --template-source）才刷：调用方负责同一次改动里重新生成并复核移植输入、更新 必.json 的哈希。
+    // 仓库里的 珌 本身刷过之后，这里重算的结果与库里的那份逐点相同（文件不变），所以只断言状态与指纹
+    const allowed = refresh.refreshChar('珌', {apply: true, force: true, allowTemplateSource: true});
+    assert.equal(allowed.status, 'updated', JSON.stringify(allowed));
+    assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'auto', '73cc.json'), 'utf8')).median_refresh.rules, refresh.rules);
   } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 });
 
