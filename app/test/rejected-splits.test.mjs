@@ -149,12 +149,14 @@ test('辣：第 7 笔撇穿过横',()=>{
  assert.ok(pungent[6][0][1]>bounds(pungent[5])[3]+70&&pungent[6].at(-1)[1]<bounds(pungent[5])[1]-70,'辣 撇穿过横');
 });
 
-test('馥、馧：采用馞的人工香旁来源',()=>{
+// 模板的 sha 随模板内容变（中线现量、笔名入 identity 之后都会变），已验收字的存档候选不会重新生成：按当前代码重建一遍看它采用的是不是 馞 的 香。
+test('馥、馧：采用馞的人工香旁来源',async()=>{
  const {candidates}=setup();
  for(const char of '馥馧'){
   const template=candidates.componentFor(char,'馞',0,0);
   assert.equal(template.medians.length,9);
-  assert.ok(read(char).component_templates.some(t=>t.char==='馞'&&t.component==='香'&&
+  const out=await rebuild(char);
+  assert.ok(out.component_templates.some(t=>t.char==='馞'&&t.component==='香'&&
    t.slot===0&&t.sha256===template.sha256),char+' 人工香旁来源');
  }
 });

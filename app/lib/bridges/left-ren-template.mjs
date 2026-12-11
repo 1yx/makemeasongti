@@ -6,6 +6,11 @@ import {componentScope} from './component-scope.mjs';
 import {regionScope, gridGroups} from './region-scope.mjs';
 import {operandScopeByGuide, operandRegions, scopeIncomplete, GUIDE_MIN} from './operand-scope.mjs';
 import {terminalCutsKept, recoveryMode} from './crossing-bands.mjs';
+import {outlineMedianForStroke} from './outline-median.mjs';
+
+// 模板中线对应只按轮廓量比较（OpenSpec template-correspondence-style-gap-allowance，名称是立题时的）：
+// 模板各笔的中线由来源部件该笔的轮廓按轮廓量的规则现量（componentBridgeTemplate），不取来源产物里现存的；
+// 迁移校验把目标各区域的中线按模板那一笔的笔名用同一套规则量出再比（applyToScope）。两边同一种画法，代价／歧义／端点三道门槛的数值不动、不加容差。
 
 export function hasLeftRen(model) {
   const glyph = model?.glyph;
@@ -84,18 +89,38 @@ export function componentBridgeTemplate(source, slot = 0, slots, includeContours
   if (!verified && slot !== null && slots?.length) verified = replay(regionScope(source, new Set(slots.map(i => source.order[i])), true));
   if (!verified) return null;
   const {contour, bridges, indices} = verified;
-  const medians = source.order.flatMap((region, slot) => indices.includes(region) ? [source.glyph.medians[slot]] : []);
-  if (medians.length !== indices.length || medians.some(m => m?.length < 2 || !m)) return null;
+  // 模板中线现量：不取来源产物里现存的中线，按轮廓量的规则从该笔的轮廓量——来源刷新之前模板就已是新画法，刷新之后与产物一致；
+  // 按规则量不出（门禁不过）的笔才退回产物中线。names 记下各笔的笔名，迁移时给目标区域量中线要用。
+  // 现量放到第一次用到 medians 时（列模板时一个目标会列出十几个来源，不能都量）：getter 不可枚举，sha 不含它——中线由来源轮廓与笔名决定，都已在 identity 里。
+  const stored = [], strokes = [], names = [];
+  source.order.forEach((region, k) => {
+    if (!indices.includes(region)) return;
+    stored.push(source.glyph.medians[k]); strokes.push(source.glyph.strokes[k]); names.push(source.sequence?.[k]?.[0] ?? null);
+  });
+  if (stored.length !== indices.length || stored.some(m => m?.length < 2 || !m)) return null;
   const owners = contourOwners(contour.input);
   const acrossContours = bridges.map(([a, b]) => owners.get(a.join(',')) !== owners.get(b.join(',')));
   const cornerKeys = new Set(contour.endpoints.filter(e=>e.corner).map(e=>e.point.join(',')));
   const cornerPairs = bridges.map(bridge => bridge.map(point => cornerKeys.has(point.join(','))));
   const hookCrossing=slots?.length===2&&source.sequence?.[slots[0]]?.[0]==='横折钩'&&source.sequence?.[slots[1]]?.[0]==='撇';
   const fallingTurns=slots?.flatMap((i,j)=>source.sequence?.[i]?.[0]==='横撇'?[j]:[])??[];
-  return {box: contour.box, ...(fallingTurns.length && {fallingTurns}), ...(includeContours && {contours:contour.input.contours}), bridges, medians, cornerPairs, ...(hookCrossing && {hookCrossing}), ...(acrossContours.some(Boolean) && {acrossContours})};
+  const template = {box: contour.box, ...(fallingTurns.length && {fallingTurns}), ...(includeContours && {contours:contour.input.contours}), bridges, names, count: names.length, cornerPairs, ...(hookCrossing && {hookCrossing}), ...(acrossContours.some(Boolean) && {acrossContours})};
+  let medians = null;
+  Object.defineProperty(template, 'medians', {enumerable: false, configurable: true, get() {
+    medians ??= strokes.map((stroke, k) => outlineMedianForStroke(stroke, names[k], stored[k]).line ?? stored[k]);
+    return medians;
+  }});
+  return template;
 }
 
 export const leftRenTemplate = componentBridgeTemplate;
+
+// 给模板加字段：medians 是不可枚举的现量 getter，对象展开会把它丢掉，这里原样带过去。
+export function withMedians(template, props) {
+  const out = {...template, ...props}, own = Object.getOwnPropertyDescriptor(template, 'medians');
+  if (own) Object.defineProperty(out, 'medians', own);
+  return out;
+}
 
 function mapGrid(bridges, points, scale, owners, pinned, acrossContours, tolerance = 0.06) {
   const corners = [...new Map(bridges.flat().map(point => [point.join(','), point])).values()];
@@ -393,7 +418,16 @@ function applyToScope(input, bridges, template, result, contour, allowDetached =
         return fail(`范围一致性：操作数引导点落在区域 [${[...own].map(([i, n]) => `${i + 1}:${n}`).join(' ')}]，重切出的操作数区域是 [${indices.map(i => i + 1)}]，落在里面 ${inside}/${total}`);
     }
     const guide = template.medians.map(median => fit(median, template.box, box));
-    const costs = guide.map(median => indices.map(i => cloudCost(median, final.medians[i])));
+    // 同画法比较：目标区域的中线按模板那一笔的笔名用同一套规则量出再比（横才画成直线、捺才不进脚，所以要按笔名）；
+    // 追踪中线只作量中线时的方向提示和量不出时的兜底。门槛不动，不加容差。
+    const measured = new Map();
+    const regionMedian = (k, j) => {
+      const region = indices[j], traced = final.medians[region];
+      const line = outlineMedianForStroke(final.strokes[region], template.names?.[k] ?? null, traced).line;
+      measured.set(k + ':' + j, !!line);
+      return line ?? traced;
+    };
+    const costs = guide.map((median, k) => indices.map((_, j) => cloudCost(median, regionMedian(k, j))));
     const assign = matrix => [...new tool.Hungarian(matrix.map(row => row.map(cost => -cost))).x_match];
     const match = assign(costs);
     const score = assignment => assignment.reduce((sum, col, row) => sum + costs[row][col], 0);
@@ -404,19 +438,26 @@ function applyToScope(input, bridges, template, result, contour, allowDetached =
       if (alternative[row] !== col && score(alternative) - best < scale * 0.02) return fail(`第 ${row + 1} 笔的中线对应有歧义`);
     }
     const order = match.map(i => indices[i]);
+    // 端点检查与横撇的形用同画法量出的那条线（已按笔名定向，是书写方向）；量不出而退回追踪中线的笔仍按 reversed 翻
+    const oriented = i => measured.get(i + ':' + indices.indexOf(order[i])) ? regionMedian(i, indices.indexOf(order[i])) : (reversed[i] ? [...final.medians[order[i]]].reverse() : final.medians[order[i]]);
     const reversed = order.map((region, slot) => {
       const median = final.medians[region], [a, b] = [median[0], median.at(-1)];
       const [start, end] = [guide[slot][0], guide[slot].at(-1)];
       return distance(start, a) + distance(end, b) > distance(start, b) + distance(end, a);
     });
     if(template.fallingTurns?.some(i=>{
-      const line=final.medians[order[i]];
-      return !matchesFallingTurn(reversed[i]?[...line].reverse():line,guide[i]);
+      const line=oriented(i);
+      return !matchesFallingTurn(line,guide[i]);
     }))return null;
-    if (allowDetached && order.some((region,i) => {
-      const line=final.medians[region], start=reversed[i]?line.at(-1):line[0], end=reversed[i]?line[0]:line.at(-1);
-      return Math.max(distance(start,guide[i][0]),distance(end,guide[i].at(-1)))>scale*.15;
-    })) return null;
+    if (allowDetached) {
+      // 迁移出的各笔首尾要落在引导线首尾附近（部件尺度的 15%）；超过多半是套错了对象
+      const endLimit = scale * 0.15;
+      const worst = order.reduce((worst, region, i) => {
+        const line=oriented(i);
+        return Math.max(worst, Math.max(distance(line[0],guide[i][0]),distance(line.at(-1),guide[i].at(-1))));
+      }, 0);
+      if (worst > endLimit) {note(notes, 'endpoint', `端点：迁移出的笔画首尾离引导线最远 ${worst.toFixed(1)}，超过 ${endLimit.toFixed(1)}（门槛 ${scale.toFixed(1)}×0.15）`); return null;}
+    }
     // 有轮廓证据的端切（竖底平、横端一类）在替换后必须仍在或由等价边界替代：去 的 却模板曾把竖底平与撇颈换成一条斜切，竖带走了底横左段。
     const nextBridges = unchanged ? bridges : combined;
     if (recoveryMode.on && !terminalCutsKept(input, nextBridges)) return fail('替换后没有保住全部端切');

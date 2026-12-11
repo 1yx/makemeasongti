@@ -79,3 +79,4 @@
 - [ ] 7.2 珌（「必」模板来源）：重新生成 `scripts/radical-transfer-validation/inputs.json` 并复核 31 个移植目标，更新 `data/components/必.json`，再单独刷新它
 - [ ] 7.3 保留字：按需刷新对它们明确保留——重判后会带软标记或阻断的未确认自动落盘字、门禁不过的字、修桥区方向与新中线不一致的字都保留旧中线，候选记一笔原因，审查页写明（design D21）。这些字要不要进复看队列、方向相反的（平点、竖、横折为主）要不要按参考方向传 `direction`，待用户定
 - [x] 7.4 不再整体批量：审查页打开哪个字就刷新哪个字（design D21）；要预热时仍可用批量脚本（已支持 `--data-dir` 在副本上演练）。珌 以外没有拦路的东西
+- [x] 7.5 模板中线对应只按轮廓量比较（change template-correspondence-style-gap-allowance）：模板中线与目标区域的中线都按轮廓量现量后再比，门槛不动；回归脚本 `scripts/production/template-transfer-regression.mjs` 入库，全量对改动前的基线变为失败 14、变为成功 1（它的 results 第 2 节逐条归因）；上线即刻的差异是中线规则在不同字里的不一致（氵 的提、亸 的横撇、旁 的端点），按画板流程修

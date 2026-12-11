@@ -4,7 +4,7 @@ import {skeleton,generate,recoverBridge,defaultReversed,strokeOrderRules} from '
 import {extract,endpointsFor} from './bridge-core.mjs';
 import {loadFonts,extractGlyph} from './font-extract.mjs';
 import {transferBi} from '../../scripts/radical-transfer-validation/run.mjs';
-import {applyComponentBridge,componentBridgeTemplate} from './bridges/left-ren-template.mjs';
+import {applyComponentBridge,componentBridgeTemplate,withMedians} from './bridges/left-ren-template.mjs';
 import {bridgeKey} from './bridges/shared.mjs';
 import {assertMedianLikeProduct,outlineMediansOn} from '../test/helpers/medians.mjs';
 import {outlineMedianForStroke} from './bridges/outline-median.mjs';
@@ -52,7 +52,7 @@ const reviewedJi = (char, bridges, order, reversed) => {
 };
 const rub = reviewedJi('圾',[...rightJi.slice(0,-1),...soilGrid,rightJi.at(-1)],[3,4,5,2,0,1],[true,true,true,false,true,false]);
 const reach = reviewedJi('及',independentJi,[2,0,1],[true,true,true]);
-const jiTemplate = {...componentBridgeTemplate(reach,null,[0,1,2]),char:'及',component:'及',slot:1};
+const jiTemplate = withMedians(componentBridgeTemplate(reach,null,[0,1,2]),{char:'及',component:'及',slot:1});
 const jiReference = {...read('vendor/makemeahanzi-medians/圾.json'),sha256:'test'};
 const automaticJi = generate(input('圾'),catalog.characters['圾'],catalog.models,null,null,jiReference,jiTemplate);
 assert.equal(automaticJi.component_template?.component,'及');
@@ -228,7 +228,7 @@ for (const [source, sourceSlot, sourceStrokes, target, targetSlot, targetStrokes
   const part = componentBridgeTemplate(source,sourceSlot,sourceStrokes);
   assert.ok(part?.acrossContours.includes(true));
   const oldBridges = targetSlot === null ? [] : soilGrid;
-  const transferred = applyComponentBridge(target,oldBridges,{...part,slot:targetSlot},extract(target,oldBridges));
+  const transferred = applyComponentBridge(target,oldBridges,withMedians(part,{slot:targetSlot}),extract(target,oldBridges));
   assert.ok(transferred,'Transfer must retain outer-to-hole cuts in both directions');
   assert.deepEqual(transferred.bridges.map(bridgeKey).sort(),expected.map(bridgeKey).sort());
   for (const [i, region] of transferred.order.entries()) {
