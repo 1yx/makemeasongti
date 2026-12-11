@@ -17,6 +17,7 @@
 | `decode-editor.mjs 字` | 解码修桥区当前显示的端点标签与桥（人工标记 `9AOM`、`+HD −EF` 的对照） |
 | `probe-regions.mjs 字 候选.json x,y …` / `rect:x0,x1,y0,y1` | 探测点的墨迹归属（哪些笔的区域包含它），核对交叉带、横外段 |
 | `radical-stats.mjs` | GSC ⿰ 字的部件统计：左右槽部件数、Unicode 编码分类、左部首字数与有效验收数 |
+| `tier1-radicals.mjs [--unihan 文件] [--out 文件] [--check]` ／ `--slice Unihan_IRGSources.txt [--zip Unihan.zip]` | 一级字按康熙**部首号**分组：读入库的 Unihan 18.0.0 kRSUnicode 切片（inputs/），写 data/tmp/tier1-radicals.json（撇号→部首的简化形式，按字记进 marks）；`--check` 与现成的分组比对，不同则退出码 1；`--slice` 重做切片 |
 | `tier1-radical-forms.mjs [--top N]` | 一级字按部首**写法**分组（在 data/tmp/tier1-radicals.json 的部首号分组上，把部首落到目录里的部件写法：氵／水、扌／手、火／灬……），输出 tier1-radical-forms.json 与前 N 组的字表、未验收清单到 data/tmp |
 | `simulate-semantic.mjs chars.txt` | 内存模拟「默认启用语义恢复」对未验收字阻断的解除情况 |
 | `replay-template.mjs 目标字… --template 来源字:来源槽:目标槽 [--strokes 起笔-止笔]` | 用已确认来源独立重放模板，与落盘候选比较受保护桥集合与逐笔轮廓／中线 |

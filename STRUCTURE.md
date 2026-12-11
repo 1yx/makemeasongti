@@ -8,6 +8,7 @@ makemeasongti/
 ├── ROADMAP.md                     # 实施计划与已验证进展
 ├── PROVENANCE.md                  # 第三方材料来源与许可
 ├── GLYPHS.md                      # 字形数据清单
+├── RADICALS.md                    # 部件与部首的来源（hanzi-chai 拆字字库、Unihan kRSUnicode）
 ├── STRUCTURE.md                   # 项目目录结构
 ├── KEYWORDS.md                    # 关键词术语表
 ├── app/                           # React 统一应用 + 核心算法库（2026-11-16 重构）
@@ -67,6 +68,7 @@ makemeasongti/
 │   ├── stroke-cap-validation/     # 笔端补全实验
 │   ├── upstream-vector-validation/ # 原生矢量拆笔验证、共用 tool.mjs
 │   ├── radical-transfer-validation/ # “珌→必”31 字迁移脚本、报告与播放对照
+│   ├── candidate-inspection/      # 审查页同口径的字表工具：按部首号分组（tier1-radicals.mjs）、按写法分组、缩略图表；inputs/ 是 Unihan 18.0.0 的 kRSUnicode 切片
 │   ├── chai-repertoire-validation/ # 实际字库、GSC 展开与笔顺核对脚本和报告
 │   ├── count-mismatch-validation/ # 18 个笔数差异字逐字核对
 │   ├── standards-verification/    # GF 0023-2020 原件获取与转录抽样核对

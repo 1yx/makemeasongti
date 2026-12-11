@@ -65,6 +65,15 @@
 - 几何边界：wubi 的黑体部件匹配数据未用于文津轮廓定位；迁移输入从文津 P0/P2 提取。
 - 记录：分组快照、字体哈希、模板哈希和结果见 `scripts/radical-transfer-validation/`。模板来自本项目已验收的“珌”，30 个新目标均未人工验收；结果仅覆盖“必”部件的五笔，不是完整单字产物。
 
+## Unihan 18.0.0 的 kRSUnicode 切片（一级字部首分组）
+
+- 来源：[Unihan.zip 18.0.0](https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip) 里的 `Unihan_IRGSources.txt`。2026-12-11 从 `https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip` 取得（当时 latest 即 18.0.0；版本化地址同日核对，大小一致）。压缩包 8,340,649 字节，SHA-256 `4c93ea9c1f636451729a840978f1667a53886af37ba854fdcce109721c63d43e`；`Unihan_IRGSources.txt` 文件头 Date 2026-07-31、Unicode Version 18.0.0，13,379,351 字节，SHA-256 `e2c484cd22b54f7e0ce896ebb02f33e092b92325accf0fd55e0e14e3863869eb`。
+- 入库切片：`scripts/candidate-inspection/inputs/unihan-18.0.0-kRSUnicode.txt`——目录里每个有 `kRSUnicode` 的字（8,131：GSC 8,105 加 26 个非 GSC 回归字）的原行，按码点升序，保留 Unihan 文件头的版权与条款声明；195,693 字节，SHA-256 `eca02a122134322c32cfd85e542d59765551ff0f846d41afc24a517bfd25dff1`。
+- 生成与核对：`node scripts/candidate-inspection/tier1-radicals.mjs --slice <Unihan_IRGSources.txt> --zip <Unihan.zip>` 重做切片；`node scripts/candidate-inspection/tier1-radicals.mjs` 生成分组到 `data/tmp/tier1-radicals.json`（不入库），`--check` 与现成的分组比对；`app/test/tier1-radicals.test.mjs` 守着切片与分组。
+- 用途：一级 3,500 字按 `kRSUnicode` 第一个值的康熙部首号分组，供 `tier1-radical-forms.mjs` 再落到目录里的部件写法与位置。2026-12-06 的那份分组当初由会话里临时下载的 18.0 生成，原件与脚本都没入库；现在可从仓库复现，按 18.0 重跑与那份逐字相同（206 个部首号、3,500 字）。撇号（部首的简化形式）按字记进每组的 `marks`。
+- 不用的：`kRSKangXi`（《康熙字典》归部，Unicode 15.1 起移出 Unihan）；`vendor/makemeahanzi-tool/public/unihan/` 里是 8.0 版旧文件，没有 `kRSUnicode`，不要拿它核对。
+- 许可：Unicode License（文件头指向 <https://www.unicode.org/terms_of_use.html>）。切片保留原文件头的版权与条款声明，分发时随带；来源与哈希同时写在切片的文件头里。
+
 ## hanzi-chai/font 与 strokes（辅助字形及规范线索）
 
 - [font](https://github.com/hanzi-chai/font)：本地 `vendor/font/`，README 说明基于思源黑体／宋体定制 Chai Sans / Chai Serif，提供 PUA 字形；两个 UFO 各有 340 个字形。可辅助展示不成字部件，尚未接入管线，不替换文津作为最终轮廓来源。仓库 LICENSE 为 SIL OFL 1.1，保留字体名为 `Chai`；实际采用时另记文件版本与哈希。

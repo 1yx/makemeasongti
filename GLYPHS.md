@@ -113,7 +113,7 @@
  - [data/tmp/constructed-endpoints.charList.txt](data/tmp/constructed-endpoints.charList.txt) — 79 字字表
  - [data/tmp/constructed-endpoints-420-unknown.charList.txt](data/tmp/constructed-endpoints-420-unknown.charList.txt) — 读不出的 420 个硬字
 
- - [data/tmp/tier1-radicals.json](data/tmp/tier1-radicals.json) 部首完整分组 — 一级 3500 字按 Unihan 18.0 `kRSUnicode`（康熙 214 部首，多值取第一个）分组，206 个部首按字数降序
+ - [data/tmp/tier1-radicals.json](data/tmp/tier1-radicals.json) 部首完整分组 — 一级 3500 字按 Unihan 18.0 `kRSUnicode`（康熙 214 部首，多值取第一个）分组，206 个部首按字数降序；由 `node scripts/candidate-inspection/tier1-radicals.mjs` 从入库的 18.0 切片 `scripts/candidate-inspection/inputs/unihan-18.0.0-kRSUnicode.txt` 生成（`--check` 与现成文件比对；撇号即部首的简化形式按字记在每组的 `marks` 里；来源与哈希见 [PROVENANCE.md](PROVENANCE.md)）
  - [data/tmp/tier1-top20-radicals.charList.txt](data/tmp/tier1-top20-radicals.charList.txt) — 前 20 个部首的全部一级字 1876 字，20 行、一行一个部首，第 n 行即排名 n 的部首（手 水 口 木 人 艸 心 糸 言 肉 土 辵 火 金 女 日 虫 貝 宀 竹），行内按字表顺序；可直接作 `@data/tmp/tier1-top20-radicals.charList.txt` 字表参数
  - [data/tmp/tier1-top20-radicals.outstanding.charList.txt](data/tmp/tier1-top20-radicals.outstanding.charList.txt) — 上面 1876 字里未通过（非 accepted）的 544 字，3 行：第 1 行 needs_review 7 字（人工退回）、第 2 行 stale 536 字（candidate_outdated，待重建）、第 3 行 pending 1 字（埋，机器标记 stroke_playback_review、尚无人工判定），行内按字表顺序；快照取自 2026-12-05 07:09 的 auto-status.json（算法 dc5e0456）
 

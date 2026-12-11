@@ -81,7 +81,7 @@ node scripts/build/export-site-manifest.mjs  # build/site-manifest.json（chines
 | `data/hand-medians/` | 中线画板保存的人工标准：每字一份 `<字>.json`，按笔号排的 `{stroke, feature, points, saved_at}`，坐标同 `medians`（1024 栅格、y 向上） |
 | `build/` | 发布组装产物与覆盖／终验报告 |
 
-详细结构见 [STRUCTURE.md](STRUCTURE.md)，需求与流程见 [PRD.md](PRD.md)，进度见 [ROADMAP.md](ROADMAP.md)。
+详细结构见 [STRUCTURE.md](STRUCTURE.md)，需求与流程见 [PRD.md](PRD.md)，进度见 [ROADMAP.md](ROADMAP.md)，部件与部首的来源见 [RADICALS.md](RADICALS.md)。
 
 ## 许可
 

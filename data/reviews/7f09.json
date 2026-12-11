@@ -1,82 +1,11 @@
 {
   "char": "缉",
-  "glyph_sha256": "4a042f3bdc0c6c97ab2f9605d8fe8a471281548f4828edde55988cb309ab9018",
-  "product_sha256": "035fb8a4471a205b1dfc0a9fc69582a5be90e5359467b27591fa476a0f0d166d",
+  "glyph_sha256": "3dd2a856473fa50102888e9f7b0242b3e782b59853d92591cae99a38ff6d0465",
+  "product_sha256": "b39d1623e26d5b8dcc12e02009a72604a8bfdc1c4beb28efec4bfd759bc4823f",
   "confirmed_warnings": [],
-  "revision": "7d225dc46fefe4b2d94cbc65289152f9765d980bb251ede088662b742a325433",
-  "decision": "needs_review",
-  "reason": "未描述",
+  "revision": "57d5ce1b3f440195322e9e9a500f9eff8476e9158da5310f7315ff83e47d32a0",
+  "decision": "reviewed_pass",
+  "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-08T01:25:55.766Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩横,6=横带进了右竖(成L形),8=竖只剩口左下角小段,9=竖带进了耳字底横右段,12=横带进了耳字左竖(成L形)"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T00:49:53.772Z",
-    "revision": "0965642e2fa22bcb776e2a90dc5da59d34003ca8792fecb3e90cf06f356d3924",
-    "glyph_sha256": "4a042f3bdc0c6c97ab2f9605d8fe8a471281548f4828edde55988cb309ab9018",
-    "product_sha256": "035fb8a4471a205b1dfc0a9fc69582a5be90e5359467b27591fa476a0f0d166d"
-  }
+  "updated_at": "2026-12-11T02:19:20.116Z"
 }
