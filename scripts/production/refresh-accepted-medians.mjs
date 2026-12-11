@@ -35,12 +35,14 @@ const refresh = createMedianRefresh({ctx, candidates, bridge, root});
 const chars = [...new Set(Array.from(fs.readFileSync(path.resolve(root, file), 'utf8').split(/\s+/).filter(Boolean).join('')))]; // Array.from 按码点取：增补平面的字（𫄨 一类）不能按 UTF-16 码元拆成两半
 const report = {version: OUTLINE_MEDIAN_VERSION, rules: refresh.rules, at: new Date().toISOString(), apply, backup, file, force, updated: [], kept: [], skipped: [], current: [], strokes: {}};
 const backupDir = apply ? path.resolve(root, backup ?? '') : null;
-for (const char of chars) {
+for (const [index, char] of chars.entries()) {
   const row = refresh.refreshChar(char, {apply, at: report.at, backupDir, force, acceptedOnly: true, allowTemplateSource});
   if (row.status === 'updated') { report.updated.push(char); report.strokes[char] = row; }
   else if (row.status === 'kept') report.kept.push(row);
   else if (row.status === 'current') report.current.push(char);
   else report.skipped.push(row);
+  // 结果统一在最后打印；处理过程中每 100 字往 stderr 报一次进度，长字表跑起来才看得出在走
+  if ((index + 1) % 100 === 0 || index + 1 === chars.length) console.error(`进度 ${index + 1}/${chars.length}`);
 }
 report.summary = {chars: chars.length, updated: report.updated.length, kept: report.kept.length, skipped: report.skipped.length, current: report.current.length};
 const label = {updated: '可更新', kept: '保留', skipped: '跳过', current: '已是新中线'};
