@@ -11,7 +11,7 @@
 | 相邻项目 `../wubi` 的部首分组 | 某个部件分组（如「必」）有哪些字 | `scripts/radical-transfer-validation/wubi-reference.json` | 只用来核对迁移样本，不参与几何 |
 | 站点自带的部首清单 | 站点有哪几个部首页 | `scripts/build/export-site-manifest.mjs` 的 `DEFAULT_COMPONENTS` | `build/site-manifest.json` |
 
-前两个是主要来源，回答的是两个不同的问题：一个是「这个字由什么拼成」，一个是「这个字归哪个部首」。
+前两个是主要来源，回答的是两个不同的问题：一个是「这个字由什么拼成」，一个是「这个字归哪个部首」。**更细的拆分必须两个来源一起处理**：kRSUnicode 只给部首号，同一部首号下的不同写法和位置（纟 在左、糸 在底，氵 与 水……）来自 hanzi-chai 的结构，单靠任何一方都分不出来（见第 2 节）。
 
 ## 1. 结构部件：hanzi-chai 的拆字字库
 
@@ -39,6 +39,8 @@
   - `tier1-top20-radical-forms.outstanding.charList.txt`：上面 20 组里未验收的字，三行（人工退回／过期／待定）
 - **用在哪**：审查页 URL 的 `charList` 参数直接吃这些行；按部首重刷已验收产物中线用的字表也从这里来（如 `data/tmp/rerun-moon-shell-20261208.charList.txt`：月 74 + 9、贝 49、辶 66）。
 - **只用分组，不用几何**：部首号只决定一个字归哪一组，不参与轮廓定位。
+- **更细的拆分要两个来源共同处理**：kRSUnicode 的值只有「部首号.余笔数」，没有写法，也没有位置；余笔数也分不开（左边的字和底下的字余笔数会撞）。纟（左）和 糸（底）都是 120 号，一级字里共 82 个，靠 hanzi-chai 的操作数结构才拆成 纟（⿰0 左）73 字和 糸（⿱1 底）9 字（系 素 索 紧 紊 累 紫 絮 繁）——`tier1-radical-forms.mjs` 做的就是这件事：先按 kRSUnicode 的部首号分组，再逐字落到目录里的部件写法与位置上。Unihan 的 kRSKangXi、kRSJapanese、kRSAdobe_Japan1_6 也都是「号.余笔」形式；部首符号另有专门字符（纟 U+7E9F、⺰ U+2EB0、糸字头 U+2EAF），但 kRSUnicode 不引用它们。离开结构来源，单靠 Unihan 分不出「旁」和「底」。
+- **核对时注意**：仓库里本地的 Unihan 是 `vendor/makemeahanzi-tool/public/unihan/` 带的旧版，只有 kRSKangXi 等同格式字段、没有 kRSUnicode；分组用的 Unihan 18.0 值不随仓库保存。
 
 ## 3. 次要来源
 
