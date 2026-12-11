@@ -1,13 +1,13 @@
 {
   "char": "獠",
-  "revision": "fdbfcaa81a86104034e1dfac8fceeaed62968e5383a0e8baf58256cda4270ab3",
-  "glyph_sha256": "ea8cb93601f4db6cbe27aadadf636d6472bd80cf81cb0d01aa024e9a14a9e95f",
-  "product_sha256": "7da0c0170d58181511b994016839c4fa33e50f62121bcbd7d96df0d98d678465",
+  "revision": "4b2d3a8732934aecc78ff2e7bb4c25a5719337cc0e437d9808a5d38a95d19883",
+  "glyph_sha256": "ce1d881c9f25c8fc14570f6322bb17a15901b5f8fd54c10bcca5801d3092263a",
+  "product_sha256": "752bb6a69656e28e04ee38531b758262f7f2745a6346ab9266312292d78da7d3",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:53:16.700Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -93,5 +93,32 @@
     "glyph_sha256": "ea8cb93601f4db6cbe27aadadf636d6472bd80cf81cb0d01aa024e9a14a9e95f",
     "product_sha256": "7da0c0170d58181511b994016839c4fa33e50f62121bcbd7d96df0d98d678465",
     "note": "AI 预审 12-03：犭＋尞 15 笔逐笔看过，弯钩与撇捺起止正确"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "uncovered": [
+      1231,
+      3944
+    ],
+    "bulges": 0
   }
 }

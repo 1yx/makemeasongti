@@ -1,15 +1,15 @@
 {
   "char": "枭",
-  "glyph_sha256": "21a2ca6f5935a992e4870980997ad4c9351b5e425a11584bd5fadd836fd21ce9",
-  "product_sha256": "a05f61d036a8ec2a1eb52a911de81133b497db33bf28b4990c69ad525baef54b",
+  "glyph_sha256": "71fadc428f55d8ff88557e50ab6efa5f5260e217633e5b97780a0d72f30846ee",
+  "product_sha256": "8a8e76443bbb8e2aa50640de1adfc77bd6eaeece9fb73b55d1ad447a5f84e7fd",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "659187c2e5e9353c786913c02e824b9ea4fb6b1cf1e7810f7ac085050a47bac0",
+  "revision": "29fdfd7d7ab01dd570b605da342eb1731cd7480f0767126b5d19c4daeb66ce63",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-03T08:30:07.944Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -60,5 +60,25 @@
     "glyph_sha256": "21a2ca6f5935a992e4870980997ad4c9351b5e425a11584bd5fadd836fd21ce9",
     "product_sha256": "a05f61d036a8ec2a1eb52a911de81133b497db33bf28b4990c69ad525baef54b",
     "note": "AI 预审 12-03：鸟＋木 8 笔逐笔看过，竖折折钩拐点与钩向正确"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "uncovered": [
+      3039,
+      7124
+    ],
+    "bulges": 0
   }
 }

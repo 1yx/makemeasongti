@@ -1,15 +1,15 @@
 {
   "char": "尸",
-  "glyph_sha256": "327ecc5625bc1de6cc90d4a227d288375c56917e1dc3463ec6ad63359c480731",
-  "product_sha256": "0dec8d5254cc1215ec78fc09299dfd139c115240912e1df61d3971ecff543edb",
+  "glyph_sha256": "21c55aab4527ac26e4ca80b92c5c06f818d12366741249746a9636ffaa646e80",
+  "product_sha256": "dfd496e26ee570e30df33f72df516cc2933d991fd13b8fc94bec13b0e70bc79d",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "6288487bf1a48496b0b54f28ccc9b6e82bd07bfdd32c65bab61dec26dd61dfa1",
+  "revision": "2e07d3f71266d22abebe46e522bf287ccbf5123aba87fe749668b50b2bf232c4",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-11-28T17:09:48.127Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -35,5 +35,20 @@
     "glyph_sha256": "327ecc5625bc1de6cc90d4a227d288375c56917e1dc3463ec6ad63359c480731",
     "product_sha256": "0dec8d5254cc1215ec78fc09299dfd139c115240912e1df61d3971ecff543edb",
     "note": "横折、横（两端各接撇和竖）、长撇都对"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3
+    ],
+    "uncovered": [
+      1175,
+      1890
+    ],
+    "bulges": 0
   }
 }

@@ -1,13 +1,33 @@
 {
   "char": "泳",
-  "glyph_sha256": "5c9d5c6bbc003f000ddd66a17fcdb88528a1b6555f69ac47f2d3e964ecfde182",
+  "glyph_sha256": "9dc2691f4aa33d95faf9609191e995984878f7627f5d073b8a0c21aed7b89018",
   "confirmed_warnings": [
     "stroke_playback_review"
   ],
-  "revision": "8e922e4f5129ef9ac1b0922847272582b2b921f83ce0a6f2a73fe242dcd85a23",
+  "revision": "01be372793aacf3532ac61269858de11f15043952ec669a80cf4b59337963701",
   "decision": "reviewed_pass",
   "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 8949（上限 8000）",
   "confirmed": true,
-  "updated_at": "2026-11-26T04:10:46.631Z",
-  "product_sha256": "e8ca1935d510c026e3f4a50dd6a3fb227ba705cfc14667091af5a208bcbfe73a"
+  "updated_at": "2026-12-11T17:08:05.353Z",
+  "product_sha256": "67bc22045051e106f3a4074defc9d36396002e66f79d151e7820384c7843258f",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "uncovered": [
+      5090,
+      4922
+    ],
+    "bulges": 0
+  }
 }

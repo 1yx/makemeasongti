@@ -1,13 +1,31 @@
 {
   "char": "灯",
-  "glyph_sha256": "71006089d1add414a2f09592337aabf20a902397c236f69537fb683d5d9483f5",
-  "product_sha256": "7065bd092e7a0c04ac067c53d1e570587b3f1ae5d173e7adc60fd89646dca8ef",
+  "glyph_sha256": "d9899cba82010c44bd6cc3d141d5e2780d9b70142d04fdaedc89742d57569cf4",
+  "product_sha256": "1e8d5823218df016568f8cd8e26aa2f2e2866dbdd6f545f9729d209bcdb3af9f",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "5993957a4846ca357285bc455a3c600eb9b2d6c21c0f7b94301b9eba5bac30be",
+  "revision": "9288cfeb3108be09021f67b4857bf6d7e70492ce46b0ab9b98933d860f7fc8ef",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-07T02:29:32.058Z"
+  "updated_at": "2026-12-11T17:08:05.353Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "uncovered": [
+      1196,
+      3492
+    ],
+    "bulges": 0
+  }
 }

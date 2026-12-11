@@ -1,13 +1,31 @@
 {
   "char": "决",
-  "glyph_sha256": "56d66029c6f68dfbc6c5ca3efc5340bee1f806376f84123cf4e749d57debb888",
+  "glyph_sha256": "cba357e6f82f52c5fb925ab715d27af1fcf2e417cb28875b41fdaafa1720a1cf",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "e6c081b80f81de182ce83f685d7a3e7a236c9469535dd33572e27ea7000c2a05",
+  "revision": "341299ae56a35ab97137eb7f35d698dad261796384ac13c1a7bef64b2d257c4a",
   "decision": "reviewed_pass",
   "reason": "人工审查需修复",
   "confirmed": true,
-  "updated_at": "2026-11-26T02:07:59.694Z",
-  "product_sha256": "72ecde9b93fc832021e8370c6c8c76c272931e0449aa7e3eb6e160f8a1ff42db"
+  "updated_at": "2026-12-11T17:08:05.353Z",
+  "product_sha256": "f4a8dfb52973b775e9f632130dd50c96cddfb6e9b79205e6d3725fea542ec66c",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "uncovered": [
+      3831,
+      4719
+    ],
+    "bulges": 0
+  }
 }

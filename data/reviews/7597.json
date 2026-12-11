@@ -1,13 +1,13 @@
 {
   "char": "疗",
-  "revision": "64537c04c2e099e30034afa9d8d5371f8ce14073490a540036a51d1180e79368",
-  "glyph_sha256": "7ba58db39708a3ffeef86c84f72f34fdd47daaa7cb898dc9e37396b1ace00d00",
-  "product_sha256": "d6b2b8f86c620a281ae2a1e4ea9ef99ae931496b4e475ba0f2d9539ab6a0ecb1",
+  "revision": "2105ec769963cff33248c6e23e8bb47018edeeafd7dc425f5a7dd3e9f3dca3e7",
+  "glyph_sha256": "70ccca6280286768f7cfcd96e5bc88fc3942372b6e01a68b8d3133d2bd248cec",
+  "product_sha256": "1d98f4b6eee2957511444e5945c45eceaeb1c932f1fbd402967ea22327bfa3df",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T12:29:32.943Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -53,5 +53,24 @@
     "glyph_sha256": "7ba58db39708a3ffeef86c84f72f34fdd47daaa7cb898dc9e37396b1ace00d00",
     "product_sha256": "d6b2b8f86c620a281ae2a1e4ea9ef99ae931496b4e475ba0f2d9539ab6a0ecb1",
     "note": "12-03 修桥草稿：疒 角部补刀、了 的横撇合并为一区（删折角原生切刀，中线自己走到右端再折回），machine_pass；read.mjs 对第 6 笔「区域带岔」为折角衬线误报"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "uncovered": [
+      1423,
+      3454
+    ],
+    "bulges": 0
   }
 }

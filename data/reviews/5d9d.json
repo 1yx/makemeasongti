@@ -1,13 +1,13 @@
 {
   "char": "嶝",
-  "revision": "1ccd6ff9bb0bbcd219e5f25d5257b18499dd19fd8b8b2a379c0490eca0991fc4",
-  "glyph_sha256": "8815f21ed838b69204da38ffb5f7c6b9d266c08fa32757b88eaa2ac803c37fe9",
-  "product_sha256": "fe95d9f4b5eea7afd7e16125f6908164b8d0354c4314c2b0ca54e4664fc9db8d",
+  "revision": "a4fa304d220e6f10233701bd3fde2d2316413de25aab1d94d4933379348a9a4c",
+  "glyph_sha256": "5b0f9ed77db61ddc1a4721bb6f654fcaed3a81a127556b2525fe632d412fe72d",
+  "product_sha256": "8a40cde1e8e4ebfaa4312d6d3b6147e2f19ac8b8b8d92ebb96df8a510b9464b7",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:24:25.429Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -93,5 +93,32 @@
     "glyph_sha256": "8815f21ed838b69204da38ffb5f7c6b9d266c08fa32757b88eaa2ac803c37fe9",
     "product_sha256": "fe95d9f4b5eea7afd7e16125f6908164b8d0354c4314c2b0ca54e4664fc9db8d",
     "note": "十五笔起止正确；竖折拐角、横撇折尖、捺与两撇的接点、豆部交叉矩形都完整"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "uncovered": [
+      3683,
+      7485
+    ],
+    "bulges": 0
   }
 }

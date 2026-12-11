@@ -1,15 +1,15 @@
 {
   "char": "尼",
-  "glyph_sha256": "50cc4cbf998c2293227358d1b82b7ffcf4c0fcc53aef7196b5ae9681b82024c4",
-  "product_sha256": "48bb4000619c8505b8d47debce99e9abfc815baa0aa7950e1648b1d81c7df210",
+  "glyph_sha256": "ad498df6327150c08143742a2b706129481650a295f979b09144befbc1376535",
+  "product_sha256": "e6d6f6136b4a9c99e64090ee6ea430e3e7c34c7cf0a21ec1934fd3d9d01222b6",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "ca9a3adc72472d0cb6dc938d8e54b8e120f1d498dec65904279826d1f20dd755",
+  "revision": "1802636f099887440b580ad80208fc5f86e07c5bfba03494dc66a7295dc2714b",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-11-28T17:30:32.749Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -45,5 +45,22 @@
     "glyph_sha256": "50cc4cbf998c2293227358d1b82b7ffcf4c0fcc53aef7196b5ae9681b82024c4",
     "product_sha256": "48bb4000619c8505b8d47debce99e9abfc815baa0aa7950e1648b1d81c7df210",
     "note": "尸 的横折、横、撇；匕 的平撇（起笔在右上、止于竖弯钩）、竖弯钩都对"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "uncovered": [
+      2503,
+      3953
+    ],
+    "bulges": 0
   }
 }

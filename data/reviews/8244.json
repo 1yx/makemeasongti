@@ -1,12 +1,12 @@
 {
   "char": "艄",
-  "revision": "43f52e8e19565fde007a3d52a985d4c62151d09e7a22ebec299fb781e2990817",
-  "glyph_sha256": "bb9e3c02a60ec6f2fa0108ad8c8d9c75e04dc31985a6c590c5de8937b02d0dcd",
+  "revision": "924dc4c7bf2bcbd0cfbc7501c57c066e8663fbe0a67fc762e44c0961bcb9920d",
+  "glyph_sha256": "8d0c183ef482a5dac4acba06f4636840c8473d69a18aa7cf515af194b134a123",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-28T03:15:08.473Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -83,5 +83,30 @@
     "note": "舟 的撇、横×撇交叉格、点；肖 都对",
     "product_sha256": "59580bf359e57b7aeb8375e147cd80cdab59c7b3220c4a5661ad5d37c4823b6a"
   },
-  "product_sha256": "59580bf359e57b7aeb8375e147cd80cdab59c7b3220c4a5661ad5d37c4823b6a"
+  "product_sha256": "9db1466a11ef518d5447c39a452bbb3d808d4e74887e62b4827f4b1af78b6b5a",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "uncovered": [
+      2169,
+      5323
+    ],
+    "bulges": 0
+  }
 }

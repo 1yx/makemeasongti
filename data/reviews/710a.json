@@ -1,15 +1,15 @@
 {
   "char": "焊",
-  "glyph_sha256": "bcc5d738730e6680c47be55aefcdc34a1f2505a7472e4fee19eea98e33b14dc4",
-  "product_sha256": "b114d279e36c9240d89ab6df062b11d3794fdc6fc63f89a64bcbf8d212f7227c",
+  "glyph_sha256": "2abd00e451040f627a0691ed0f9da7abc1e53a1d9ca6b049d7ce007d43dc8d0c",
+  "product_sha256": "9d73ae31bb2299085a4f0f5ef3fa494f83088b076e61ecef62c3e60171087190",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "f106b901c1166e80c13308f2183ffeb374d7efdf6e74bc789331b576d4370d64",
+  "revision": "a34fc82cb235df0c823ecb910ad1ad49717c254668a0b5fc3e8d1707859fcb20",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-07T02:27:09.113Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -74,5 +74,28 @@
     "revision": "b87f1d3e859bb96c987e58bb47ad96e7f62822346e089e002aa0218da81d65b8",
     "glyph_sha256": "bcc5d738730e6680c47be55aefcdc34a1f2505a7472e4fee19eea98e33b14dc4",
     "product_sha256": "b114d279e36c9240d89ab6df062b11d3794fdc6fc63f89a64bcbf8d212f7227c"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "uncovered": [
+      1219,
+      3843
+    ],
+    "bulges": 0
   }
 }

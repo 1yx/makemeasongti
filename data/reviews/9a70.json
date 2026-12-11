@@ -1,11 +1,29 @@
 {
   "char": "驰",
-  "glyph_sha256": "257536f71402cbf5e8b66828d992491e4fd00a8d21efdc81223a141d695dce37",
+  "glyph_sha256": "64c96c77b2b487c0f93e07a7b30b54269694e4a87809eae1503112bd7251e46b",
   "confirmed_warnings": [],
-  "revision": "c104c2df83cfe9863d6f0e85c381601253adf3a4a5f1be9d77a6752439c93702",
+  "revision": "925d5878c16630efff40eea8ce1d408c7056af0c609d05ac02ae221c3d7fa2d3",
   "decision": "reviewed_pass",
   "reason": "第四笔和第五笔&第六笔的切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-27T10:05:25.953Z",
-  "product_sha256": "2b1a96a8f5f4e2232055d26330dd655e5c1fcc353b4d609ff3f4dcb2e89f3f3c"
+  "updated_at": "2026-12-11T17:08:05.353Z",
+  "product_sha256": "f9a00e29bcf300b5792e1d12f7d732f251a60b5c70508d051e50a937ae47fbe6",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "uncovered": [
+      4111,
+      7029
+    ],
+    "bulges": 0
+  }
 }

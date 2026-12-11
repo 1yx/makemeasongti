@@ -1,13 +1,13 @@
 {
   "char": "蒈",
-  "revision": "42bd9da5973f5674eebb8a888202c0440504676743856c54a8c8911463742b5e",
-  "glyph_sha256": "0834eb19684da56f6941071204a52702a036f1ff402afb2d571fe437b861e59c",
-  "product_sha256": "397e54d39624221d42a95f764eea7313cf937666d5c477d03b11c2ddf4148aab",
+  "revision": "8f0fdf6acc19dce9bbcdabdda922e5c924518009ab30962c373bb6a98e5e2052",
+  "glyph_sha256": "3eb55e38e4798b4a67dc138f75c07343505057289b1ec887ba3fd8bb09a17963",
+  "product_sha256": "6c2f35eb735a27fab8f3afff3074b371ce3063de93a2cb893a55b4fe26a6cecc",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:31:07.624Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -78,5 +78,29 @@
     "glyph_sha256": "0834eb19684da56f6941071204a52702a036f1ff402afb2d571fe437b861e59c",
     "product_sha256": "397e54d39624221d42a95f764eea7313cf937666d5c477d03b11c2ddf4148aab",
     "note": "AI 预审 12-03：艹＋bay 12 笔逐笔看过，竖提、竖弯钩拐点与中线一致"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "uncovered": [
+      3391,
+      9474
+    ],
+    "bulges": 0
   }
 }

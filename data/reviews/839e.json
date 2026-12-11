@@ -1,13 +1,13 @@
 {
   "char": "莞",
-  "revision": "fbe45a57186c104bb8975b4676f9a81ad22e20f3eb89ec0a6415c5ff5602fc9a",
-  "glyph_sha256": "5a3f59924790fb612eed97a99f9b7c8f8ca66fef054d3506681ffb079e681a3a",
-  "product_sha256": "d0a1bf022f29c7bddb4f91fe55a5495f8ec77eb4d7c6dc30b9ffe03cd6597a59",
+  "revision": "9843dcfd82bbe013f7fba3f1b93b8cc9706f6bbaff7b413a91e94c6d2c1fe563",
+  "glyph_sha256": "916b10353b56a08beea68c87f165ac226991e0749aabd329a981f9b437fe00c4",
+  "product_sha256": "8c99a557b2d2e4c951a53ab88b854e92888a514c4762298afa352fee99243f72",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:39:39.584Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -68,5 +68,27 @@
     "glyph_sha256": "5a3f59924790fb612eed97a99f9b7c8f8ca66fef054d3506681ffb079e681a3a",
     "product_sha256": "d0a1bf022f29c7bddb4f91fe55a5495f8ec77eb4d7c6dc30b9ffe03cd6597a59",
     "note": "AI 预审 12-03：艹＋宀＋元 10 笔逐笔看过，横钩与竖弯钩起止正确"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "uncovered": [
+      2060,
+      7419
+    ],
+    "bulges": 0
   }
 }

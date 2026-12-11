@@ -1,15 +1,15 @@
 {
   "char": "卢",
-  "glyph_sha256": "851f5c41ff05ed2ad174045aa006c686b1b19078a88dcdf2399eaee80c33f71d",
-  "product_sha256": "2d4d0fdd04cb652c12cda1775680bc692ab242d1cf1b1856adbe6b77d002b6e3",
+  "glyph_sha256": "4b29e80fefacdc4edd1d21711ef98070155f3078e9b48da4ce64a0741c52e26a",
+  "product_sha256": "e73cdc49a7ac19f39d49cfc29adf2e95dd2cfa141c6835cbea020aad6552e1b4",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "78066411d48e0649aef653e30b42a14914acea0584c1836911e44b37f89326e5",
+  "revision": "f1511185c301f404168f9a722cbc935f84e661eed5b4c6af26f4fdd96a67e28b",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-11-28T17:23:34.234Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -45,5 +45,22 @@
     "glyph_sha256": "851f5c41ff05ed2ad174045aa006c686b1b19078a88dcdf2399eaee80c33f71d",
     "product_sha256": "2d4d0fdd04cb652c12cda1775680bc692ab242d1cf1b1856adbe6b77d002b6e3",
     "note": "竖止于横折的顶边、横接竖、横折接撇顶、横两端各接撇和竖、撇都对"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "uncovered": [
+      1591,
+      4084
+    ],
+    "bulges": 0
   }
 }

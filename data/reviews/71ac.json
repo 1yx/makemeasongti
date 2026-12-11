@@ -1,15 +1,15 @@
 {
   "char": "熬",
-  "glyph_sha256": "8b2078c55cc5c25762425a62c593c1f07b6a1ee118a3c5f65f1a8185d2e0b090",
-  "product_sha256": "9b34f982e12a1d5fa950b7cbd7eedf7673f25090e4d240471b6a5c6a88cd1a2f",
+  "glyph_sha256": "63776a870fad3bca70c7ee9ae4ca9b5109d76210f5a7f4902bf8bf193fb5361d",
+  "product_sha256": "c0b50fa96f081506fa6b01b65804914f001e1128c206d9012653afca61e952a7",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "ba39e3b2d7041bf8370e85b8375dd723ea05a859447624eb3cd30d6191df323b",
+  "revision": "7b7aed8f9dce6b0d8f9a148333b9d0522b9c8d30e78ad1c816752e1468b69fd9",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-07T02:27:25.072Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -90,5 +90,31 @@
     "glyph_sha256": "8b2078c55cc5c25762425a62c593c1f07b6a1ee118a3c5f65f1a8185d2e0b090",
     "product_sha256": "9b34f982e12a1d5fa950b7cbd7eedf7673f25090e4d240471b6a5c6a88cd1a2f",
     "note": "12-03 重建后：左边 龶 三笔、4横、5横折钩、6撇 各归各位；攵 的 7撇 从顶上起笔、8横 只是横、9撇 × 10捺 交叉补带"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "uncovered": [
+      934,
+      3896
+    ],
+    "bulges": 0
   }
 }

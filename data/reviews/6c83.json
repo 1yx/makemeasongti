@@ -1,10 +1,30 @@
 {
   "char": "沃",
-  "glyph_sha256": "0bc62e7bf63404f9bbd8fc37b7f162f92aba2477d97eaf8e5c5643c1a47cf604",
+  "glyph_sha256": "f8b300f4fe4b8a9de063f917eea992aa5ad3601ea7f713d8febd527d52e8ba95",
   "confirmed_warnings": [],
-  "revision": "6d99436624cd39171d5e04bb7bf2653b586238cdfc32f467742205eeff676d50",
+  "revision": "cc7edbe827c9015c6799691fbc2b859492870d07fb3e77207f5ebb4a591ee506",
   "decision": "reviewed_pass",
   "reason": "第五笔和第六笔&第七笔的切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-27T10:06:01.064Z"
+  "updated_at": "2026-12-11T17:08:05.353Z",
+  "product_sha256": "18a1f90568d14273dfe10a61bb8b930c66f81e854039d83a82d49e34d0df8744",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "uncovered": [
+      2714,
+      2582
+    ],
+    "bulges": 0
+  }
 }

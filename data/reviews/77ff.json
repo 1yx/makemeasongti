@@ -1,13 +1,33 @@
 {
   "char": "矿",
-  "glyph_sha256": "867aac1f3a03467022b4ddacb6695f94a7510b8f31e3dd49f26e2c9bbea92660",
+  "glyph_sha256": "5df9ec1b0b9b5d476949e4e4930f66dc2279514f139fb5a5294a82cb738cb4c8",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "0b3c8e4402404db39715beace33029f7567e4e6b89707b86bd6648dafbd95f7d",
+  "revision": "72992d6a22c766642b5e135cd672c885d9ba010c4f8cd36446cba1a4abbb9548",
   "decision": "reviewed_pass",
   "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3、5",
   "confirmed": true,
-  "updated_at": "2026-11-26T12:59:51.485Z",
-  "product_sha256": "b31d39a6982c57aa87af7f2ac19a8663f0bba069619fc16821733d0bd6128413"
+  "updated_at": "2026-12-11T17:08:05.353Z",
+  "product_sha256": "08d61e8f38c30becd5a030a9d1aa9d2c304a1cb0afabe679762305f6339a857e",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "uncovered": [
+      1132,
+      4179
+    ],
+    "bulges": 0
+  }
 }

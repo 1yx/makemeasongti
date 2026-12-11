@@ -1,15 +1,15 @@
 {
   "char": "封",
-  "glyph_sha256": "c076fb9dcaa5adc716593733bc3f4d7400519f10c54abb6ea34455b4d2ae325d",
-  "product_sha256": "c9ff8501216302fca7db1898f4e14d9cc4ca3e4b95892466b8fdc2a56003fa9b",
+  "glyph_sha256": "4fc2d4f0842224a6f0e2680d23bcb19fa544ca845b147d6a1069701ee4f75507",
+  "product_sha256": "eebc95d10d2171529325fd06e386ebbcb48663c9c69657b3d998e1ad338e8092",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "47e90cdbca85b80e88b05086e821e349928892643ba2bf23d98bf665c7268f03",
+  "revision": "96091cfd26b9c1f6f1cc38056640a9f208728ca708eb63aaed894fa47e57c7ed",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-05T07:00:28.050Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -65,5 +65,26 @@
     "glyph_sha256": "c076fb9dcaa5adc716593733bc3f4d7400519f10c54abb6ea34455b4d2ae325d",
     "product_sha256": "c9ff8501216302fca7db1898f4e14d9cc4ca3e4b95892466b8fdc2a56003fa9b",
     "note": "12-03 重建后：右土 的 5竖 穿过 4横 止于提，6提 完整；寸 正确"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "uncovered": [
+      2175,
+      7730
+    ],
+    "bulges": 0
   }
 }

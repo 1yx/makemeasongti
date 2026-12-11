@@ -21,62 +21,110 @@
   "medians": [
     [
       [
-        420,
-        -73
-      ],
-      [
-        445,
-        -45
-      ],
-      [
-        448,
-        -29
+        447,
+        -76
       ],
       [
         447,
-        822
+        9
       ],
       [
-        463,
-        835
+        447,
+        94
       ],
       [
-        498,
-        840
+        447,
+        179
       ],
       [
-        510,
-        848
+        447,
+        264
+      ],
+      [
+        447,
+        348
+      ],
+      [
+        447,
+        433
+      ],
+      [
+        447,
+        518
+      ],
+      [
+        447,
+        603
+      ],
+      [
+        447,
+        688
+      ],
+      [
+        447,
+        773
+      ],
+      [
+        447,
+        857
       ]
     ],
     [
       [
-        878,
-        280
+        905,
+        258
       ],
       [
-        885,
-        289
+        900,
+        259
       ],
       [
-        856,
-        331
+        896,
+        262
       ],
       [
-        768,
-        406
+        894,
+        274
       ],
       [
-        635,
+        882,
+        295
+      ],
+      [
+        869,
+        315
+      ],
+      [
+        853,
+        333
+      ],
+      [
+        811,
+        373
+      ],
+      [
+        763,
+        409
+      ],
+      [
+        702,
+        448
+      ],
+      [
+        633,
         486
       ],
       [
-        494,
-        547
+        565,
+        519
       ],
       [
-        490,
-        558
+        519,
+        538
+      ],
+      [
+        473,
+        557
       ]
     ]
   ],
@@ -230,62 +278,110 @@
     "medians": [
       [
         [
-          510,
-          848
-        ],
-        [
-          498,
-          840
-        ],
-        [
-          463,
-          835
+          447,
+          857
         ],
         [
           447,
-          822
+          773
         ],
         [
-          448,
-          -29
+          447,
+          688
         ],
         [
-          445,
-          -45
+          447,
+          603
         ],
         [
-          420,
-          -73
+          447,
+          518
+        ],
+        [
+          447,
+          433
+        ],
+        [
+          447,
+          348
+        ],
+        [
+          447,
+          264
+        ],
+        [
+          447,
+          179
+        ],
+        [
+          447,
+          94
+        ],
+        [
+          447,
+          9
+        ],
+        [
+          447,
+          -76
         ]
       ],
       [
         [
-          490,
-          558
+          473,
+          557
         ],
         [
-          494,
-          547
+          519,
+          538
         ],
         [
-          635,
+          565,
+          519
+        ],
+        [
+          633,
           486
         ],
         [
-          768,
-          406
+          702,
+          448
         ],
         [
-          856,
-          331
+          763,
+          409
         ],
         [
-          885,
-          289
+          811,
+          373
         ],
         [
-          878,
-          280
+          853,
+          333
+        ],
+        [
+          869,
+          315
+        ],
+        [
+          882,
+          295
+        ],
+        [
+          894,
+          274
+        ],
+        [
+          896,
+          262
+        ],
+        [
+          900,
+          259
+        ],
+        [
+          905,
+          258
         ]
       ]
     ]
@@ -299,7 +395,7 @@
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
     "algorithm_hash": "8538f41de30a9c7a5fa0169677b29db212d84c10219d6846c4993f22a94e8a6e"
   },
-  "revision": "9b957654759678aea67d737368c61ca4bbd7a9f2aa6b4e6ebc7c3fd56f5cdcbb",
+  "revision": "857c32ab61f7b216db7a91632b651ec1ba2b5b1419f5aec8eae66259eb737ee4",
   "geometry": {
     "ink_px": 97659,
     "missing_px": 0,
@@ -315,7 +411,7 @@
         "components_4": 1,
         "small_components": 0,
         "median_points_outside": 0,
-        "median_points": 7
+        "median_points": 12
       },
       {
         "stroke": 2,
@@ -323,14 +419,62 @@
         "components_4": 1,
         "small_components": 0,
         "median_points_outside": 0,
-        "median_points": 7
+        "median_points": 14
       }
-    ]
+    ],
+    "median_uncovered_px": 1194
   },
   "geometry_policy": {
     "size": 1024,
     "missing_max": 2,
     "overflow_max": 2,
     "scope": "pilot_screening"
-  }
+  },
+  "median_source": "outline-legs-v1",
+  "median_replaced": [
+    1,
+    2
+  ],
+  "median_notes": {},
+  "stroke_witness": [
+    {
+      "bulges": [],
+      "short": []
+    },
+    {
+      "bulges": [],
+      "short": []
+    }
+  ],
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2
+    ],
+    "uncovered": [
+      699,
+      1194
+    ],
+    "bulges": 0
+  },
+  "automatic_review": {
+    "criterion": "2026-12-10.1",
+    "char": "卜",
+    "revision": "857c32ab61f7b216db7a91632b651ec1ba2b5b1419f5aec8eae66259eb737ee4",
+    "glyph_sha256": "863ba26b3bf1dc701b3f23ac68d6f6a778df3332854018d7f8a12c0ce2d89209",
+    "blocking": [],
+    "soft": [],
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "shoulder_checks": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "requires_review": false,
+    "verdict": "machine_pass",
+    "reasons": []
+  },
+  "prior": null
 }

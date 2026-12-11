@@ -1,13 +1,13 @@
 {
   "char": "奎",
-  "revision": "9821099455342b86a8095ddb7e472a0a3448dc26f8f2f78b79a0bd6751c40033",
-  "glyph_sha256": "717877d5e27ee5022d597d8d3d0cef08f6c92f8c4bbfd89fde029bcb8334c01d",
-  "product_sha256": "da2c31be25a1154a5aaf00e2ef3ab2693010f0bb8ea67695c9cc21f22d78120e",
+  "revision": "72f43e476f4f03d54482e616329d3015333b89938a491d2d372e5038262ca001",
+  "glyph_sha256": "08dcc147e8a2b0a38d56349c7b83d18f40b1f972cfc261d34971d1077e97b730",
+  "product_sha256": "98d139a53d8b3af002cbf66aa4eda9ce32287ae351f578cb0ab171cff713068c",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:44:04.904Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -63,5 +63,26 @@
     "glyph_sha256": "717877d5e27ee5022d597d8d3d0cef08f6c92f8c4bbfd89fde029bcb8334c01d",
     "product_sha256": "da2c31be25a1154a5aaf00e2ef3ab2693010f0bb8ea67695c9cc21f22d78120e",
     "note": "AI 预审 12-03：大＋圭 9 笔逐笔看过，均正确"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "uncovered": [
+      1472,
+      8189
+    ],
+    "bulges": 0
   }
 }

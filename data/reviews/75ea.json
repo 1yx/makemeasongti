@@ -1,13 +1,13 @@
 {
   "char": "痪",
-  "revision": "b5028f2b6efab2072c4317bc0d3135cf7d2c8dfd38c92366ef719f9636cd6031",
-  "glyph_sha256": "7e75dd3141a486d758852dacf5f17de4bf7a5d82945c38efc6d669fdd32e26db",
-  "product_sha256": "17d3133754817010a40a15805a168bcc7eccc29982863b3df8ff566e12325db2",
+  "revision": "76c35e8935a2f5c2ceb889058f6cd50bf8cd5489471790b4550d646ce91e76d7",
+  "glyph_sha256": "07e48f67896854a3488ccfbc9f5442a92ce61b8864d5dcdb64033b4907e9c19d",
+  "product_sha256": "1871c0c8875b843112cb43ded0b5790692029f874e36a509a40b4decb2bd5dda",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T12:31:36.297Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -78,5 +78,29 @@
     "glyph_sha256": "7e75dd3141a486d758852dacf5f17de4bf7a5d82945c38efc6d669fdd32e26db",
     "product_sha256": "17d3133754817010a40a15805a168bcc7eccc29982863b3df8ff566e12325db2",
     "note": "12-03 修桥草稿：疒 角部补刀、⺈ 的横撇合并，machine_pass"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "uncovered": [
+      2819,
+      5296
+    ],
+    "bulges": 0
   }
 }

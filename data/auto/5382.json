@@ -21,66 +21,106 @@
   "medians": [
     [
       [
-        49,
-        -63
+        50,
+        -70
       ],
       [
-        55,
-        -63
+        70,
+        -41
       ],
       [
-        86,
-        -16
+        90,
+        -7
       ],
       [
-        122,
-        60
+        121,
+        58
       ],
       [
-        150,
-        147
+        147,
+        139
       ],
       [
-        171,
-        265
+        165,
+        224
+      ],
+      [
+        175,
+        302
+      ],
+      [
+        177,
+        348
+      ],
+      [
+        180,
+        395
       ],
       [
         181,
-        402
+        440
       ],
       [
-        183,
-        740
+        182,
+        485
       ],
       [
-        154,
-        787
+        182,
+        564
+      ],
+      [
+        182,
+        642
+      ],
+      [
+        182,
+        720
+      ],
+      [
+        186,
+        774
       ]
     ],
     [
       [
-        224,
-        731
+        223,
+        743
       ],
       [
-        232,
-        740
+        306,
+        743
       ],
       [
-        252,
-        744
+        390,
+        743
       ],
       [
-        831,
-        742
+        474,
+        743
       ],
       [
-        889,
-        768
+        557,
+        743
       ],
       [
-        968,
-        744
+        641,
+        743
+      ],
+      [
+        725,
+        743
+      ],
+      [
+        808,
+        743
+      ],
+      [
+        892,
+        743
+      ],
+      [
+        976,
+        743
       ]
     ]
   ],
@@ -250,66 +290,106 @@
     "medians": [
       [
         [
-          224,
-          731
+          223,
+          743
         ],
         [
-          232,
-          740
+          306,
+          743
         ],
         [
-          252,
-          744
+          390,
+          743
         ],
         [
-          831,
-          742
+          474,
+          743
         ],
         [
-          889,
-          768
+          557,
+          743
         ],
         [
-          968,
-          744
+          641,
+          743
+        ],
+        [
+          725,
+          743
+        ],
+        [
+          808,
+          743
+        ],
+        [
+          892,
+          743
+        ],
+        [
+          976,
+          743
         ]
       ],
       [
         [
-          154,
-          787
+          186,
+          774
         ],
         [
-          183,
-          740
+          182,
+          720
+        ],
+        [
+          182,
+          642
+        ],
+        [
+          182,
+          564
+        ],
+        [
+          182,
+          485
         ],
         [
           181,
-          402
+          440
         ],
         [
-          171,
-          265
+          180,
+          395
         ],
         [
-          150,
-          147
+          177,
+          348
         ],
         [
-          122,
-          60
+          175,
+          302
         ],
         [
-          86,
-          -16
+          165,
+          224
         ],
         [
-          55,
-          -63
+          147,
+          139
         ],
         [
-          49,
-          -63
+          121,
+          58
+        ],
+        [
+          90,
+          -7
+        ],
+        [
+          70,
+          -41
+        ],
+        [
+          50,
+          -70
         ]
       ]
     ]
@@ -323,7 +403,7 @@
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
     "algorithm_hash": "8538f41de30a9c7a5fa0169677b29db212d84c10219d6846c4993f22a94e8a6e"
   },
-  "revision": "cc713ce102393dc233ead11241cb3b7d44d15c0a3046e9b9cbe23663a515b4e4",
+  "revision": "1c8d19977a1d57e4e9785a13e8e9133815d7910766b94a278fa60209ddc744e5",
   "geometry": {
     "ink_px": 78840,
     "missing_px": 0,
@@ -339,7 +419,7 @@
         "components_4": 1,
         "small_components": 0,
         "median_points_outside": 0,
-        "median_points": 6
+        "median_points": 10
       },
       {
         "stroke": 2,
@@ -347,14 +427,62 @@
         "components_4": 1,
         "small_components": 0,
         "median_points_outside": 0,
-        "median_points": 9
+        "median_points": 15
       }
-    ]
+    ],
+    "median_uncovered_px": 1695
   },
   "geometry_policy": {
     "size": 1024,
     "missing_max": 2,
     "overflow_max": 2,
     "scope": "pilot_screening"
-  }
+  },
+  "median_source": "outline-legs-v1",
+  "median_replaced": [
+    1,
+    2
+  ],
+  "median_notes": {},
+  "stroke_witness": [
+    {
+      "bulges": [],
+      "short": []
+    },
+    {
+      "bulges": [],
+      "short": []
+    }
+  ],
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2
+    ],
+    "uncovered": [
+      275,
+      1695
+    ],
+    "bulges": 0
+  },
+  "automatic_review": {
+    "criterion": "2026-12-10.1",
+    "char": "厂",
+    "revision": "1c8d19977a1d57e4e9785a13e8e9133815d7910766b94a278fa60209ddc744e5",
+    "glyph_sha256": "085e0c140f271193ac91a2f20e3005e25ae2651f9a0cb4661e353532ae41a91a",
+    "blocking": [],
+    "soft": [],
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "shoulder_checks": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "requires_review": false,
+    "verdict": "machine_pass",
+    "reasons": []
+  },
+  "prior": null
 }

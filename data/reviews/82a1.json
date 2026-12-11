@@ -1,13 +1,13 @@
 {
   "char": "芡",
-  "revision": "3bf1491acfdb7dc60b55684a8a8743a508973c957b9fc3217021c082ab558f6f",
-  "glyph_sha256": "35716770442e4d56f6cdfd84f2b160eb628607bbd1f6145c154ff24ea669a7b7",
-  "product_sha256": "8218a9d56e8480ee50e335971dbac4f4ae75b74152fa997e071ecda680b69b1e",
+  "revision": "dbc2aef857777d7bf43c84dccdef6c47092b4ed52edada694fbd0193c5cfe70f",
+  "glyph_sha256": "bb8a8f77c0fffa7eb6ce78debeb8c226f5a68cafb97650e9f9e867b6505c59e8",
+  "product_sha256": "e9cf253a97f37184f439202066c6e3679a739c9a499a831ed5e305f30d0c7c7a",
   "decision": "automatic_pass",
   "confirmed": true,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T08:26:31.051Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -53,5 +53,24 @@
     "glyph_sha256": "35716770442e4d56f6cdfd84f2b160eb628607bbd1f6145c154ff24ea669a7b7",
     "product_sha256": "8218a9d56e8480ee50e335971dbac4f4ae75b74152fa997e071ecda680b69b1e",
     "note": "AI 预审 12-03：艹＋欠 7 笔逐笔看过，横撇拐点与撇捺起止正确"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "uncovered": [
+      3318,
+      5955
+    ],
+    "bulges": 0
   }
 }

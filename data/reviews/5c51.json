@@ -1,13 +1,13 @@
 {
   "char": "屑",
-  "glyph_sha256": "65a20f8cce19d8fab5ae2a1ebb815669bf3e2b81424237eecc766b61fa8b3f29",
-  "product_sha256": "71481092633668690e690ff9f6f3f561016ad8ef2f07804e953b19a98e6fd491",
+  "glyph_sha256": "638ab5e0378138c2fae044e61e2c070586f629ace86324b2306c253790bdbbdc",
+  "product_sha256": "300c9caf4e8921841bce9327003407b5ae8482663187bfeb596149d606343aad",
   "confirmed_warnings": [],
-  "revision": "7114873141122ca688d1a03f63bee9f52b60eb583fb6857694497774c46a4249",
+  "revision": "a6486542faa581f2074e17a370ffd686bc023526be6a0019c4b8e63a8156fe4e",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-05T03:37:18.462Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -68,5 +68,27 @@
     "glyph_sha256": "65a20f8cce19d8fab5ae2a1ebb815669bf3e2b81424237eecc766b61fa8b3f29",
     "product_sha256": "71481092633668690e690ff9f6f3f561016ad8ef2f07804e953b19a98e6fd491",
     "note": "12-03 退回「端点46 应连接切分桥」：用户对——我把 尸 的内横当成月 顶横，误删了 4–6（832.5,645.1–832.5,614.4）这条内横与右竖的切刀；现补回，改删月 顶横与竖钩之间的 D–I（805.9,404.5–798.7,374.8），2横←尸 内横、8横折钩←月 顶横＋竖钩；去掉 1横折 的中线覆盖（追踪中线已覆盖横和竖）；machine_pass，等用户按 y"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "uncovered": [
+      2010,
+      4179
+    ],
+    "bulges": 0
   }
 }

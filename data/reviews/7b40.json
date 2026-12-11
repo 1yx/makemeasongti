@@ -1,13 +1,13 @@
 {
   "char": "筀",
-  "revision": "cc7dabd4234cdfdf215130573ed339160f4486622230a5d91a06bd3225b3dc91",
-  "glyph_sha256": "1943fd77473ced01d524fc25f67f9632bfa2d4eb7474c17fb68a1ab95f090740",
-  "product_sha256": "97be123c869df7976fe21685ae2d850943c238b35370467579d87f53cb5a8876",
+  "revision": "a4f232bef5054a29643dace2e8bd4ab2527f08c648964c97c84133092e1aa2b9",
+  "glyph_sha256": "464596b42166aac69bd70b75e315f632d6c93f6da4b81afc88d8abac57bc1f81",
+  "product_sha256": "cab737cb10f92d97c67bca03cd93c847d27f8fba1bc67928b830095d0956aeff",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:55:25.315Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -78,5 +78,29 @@
     "glyph_sha256": "1943fd77473ced01d524fc25f67f9632bfa2d4eb7474c17fb68a1ab95f090740",
     "product_sha256": "97be123c869df7976fe21685ae2d850943c238b35370467579d87f53cb5a8876",
     "note": "AI 预审 12-03：竹＋舌 12 笔逐笔看过，均正确"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "uncovered": [
+      1084,
+      7739
+    ],
+    "bulges": 0
   }
 }

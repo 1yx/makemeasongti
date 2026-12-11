@@ -1,16 +1,16 @@
 {
   "char": "淏",
-  "glyph_sha256": "2f041fecb1829c295cd8c97bddfc8b4bf785fa31549f6841b826be175e00786d",
-  "product_sha256": "bfbcfc693b479d539c37f9e05d9b51200370c557752e0e5cef10b9a9559c1786",
+  "glyph_sha256": "b0a9df0668898d5f4c7093c12ce6d720f1671487027e0484156632035daaf7b3",
+  "product_sha256": "b217ba320376671cdef83fdef5795ffd5356b31e61802d1255684d2f40f2afda",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence",
     "stroke_playback_review"
   ],
-  "revision": "adc6c2678f82dfafe4b7f32c6cab6badd8dd3ea17a014127c2d110e1febb1fa2",
+  "revision": "55f7e567af8a7266f76c15c9f54d552dbdf3c104ab3cfd37149ec6b3dfc0fb45",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-03T08:30:38.583Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "unsure",
     "per_stroke": [
@@ -77,5 +77,28 @@
     "glyph_sha256": "2f041fecb1829c295cd8c97bddfc8b4bf785fa31549f6841b826be175e00786d",
     "product_sha256": "bfbcfc693b479d539c37f9e05d9b51200370c557752e0e5cef10b9a9559c1786",
     "note": "AI 预审 12-03：皇九笔正确；氵第三笔切角存疑（与湍/漫同类）"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "uncovered": [
+      2904,
+      3131
+    ],
+    "bulges": 0
   }
 }

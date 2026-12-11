@@ -19,28 +19,52 @@
   "medians": [
     [
       [
-        57,
-        438
+        55,
+        425
       ],
       [
-        66,
-        428
+        139,
+        425
       ],
       [
-        83,
-        424
+        223,
+        425
       ],
       [
-        799,
-        424
+        307,
+        425
       ],
       [
-        867,
-        455
+        391,
+        425
       ],
       [
-        973,
-        423
+        475,
+        425
+      ],
+      [
+        559,
+        425
+      ],
+      [
+        643,
+        425
+      ],
+      [
+        727,
+        425
+      ],
+      [
+        811,
+        425
+      ],
+      [
+        894,
+        425
+      ],
+      [
+        978,
+        425
       ]
     ]
   ],
@@ -104,28 +128,52 @@
     "medians": [
       [
         [
-          57,
-          438
+          55,
+          425
         ],
         [
-          66,
-          428
+          139,
+          425
         ],
         [
-          83,
-          424
+          223,
+          425
         ],
         [
-          799,
-          424
+          307,
+          425
         ],
         [
-          867,
-          455
+          391,
+          425
         ],
         [
-          973,
-          423
+          475,
+          425
+        ],
+        [
+          559,
+          425
+        ],
+        [
+          643,
+          425
+        ],
+        [
+          727,
+          425
+        ],
+        [
+          811,
+          425
+        ],
+        [
+          894,
+          425
+        ],
+        [
+          978,
+          425
         ]
       ]
     ]
@@ -139,7 +187,7 @@
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
     "algorithm_hash": "8538f41de30a9c7a5fa0169677b29db212d84c10219d6846c4993f22a94e8a6e"
   },
-  "revision": "a5d4b2886fe0d13c7414f32cfe49d1867f8f09398f2dc8326373eef8ab0ff460",
+  "revision": "eacb98f7cb26dca6c0a998ddbaea1b7c9c8f3b2752a815199ff6022837dfca13",
   "geometry": {
     "ink_px": 38385,
     "missing_px": 0,
@@ -155,14 +203,39 @@
         "components_4": 1,
         "small_components": 0,
         "median_points_outside": 0,
-        "median_points": 6
+        "median_points": 12
       }
-    ]
+    ],
+    "median_uncovered_px": 3706
   },
   "geometry_policy": {
     "size": 1024,
     "missing_max": 2,
     "overflow_max": 2,
     "scope": "pilot_screening"
+  },
+  "median_source": "outline-legs-v1",
+  "median_replaced": [
+    1
+  ],
+  "median_notes": {},
+  "stroke_witness": [
+    {
+      "bulges": [],
+      "short": []
+    }
+  ],
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1
+    ],
+    "uncovered": [
+      1340,
+      3706
+    ],
+    "bulges": 0
   }
 }

@@ -26,71 +26,143 @@
   "medians": [
     [
       [
-        110,
-        -5
+        108,
+        -14
+      ],
+      [
+        190,
+        -14
+      ],
+      [
+        271,
+        -14
+      ],
+      [
+        353,
+        -14
+      ],
+      [
+        434,
+        -14
+      ],
+      [
+        516,
+        -14
+      ],
+      [
+        597,
+        -14
+      ],
+      [
+        679,
+        -14
+      ],
+      [
+        760,
+        -14
+      ],
+      [
+        842,
+        -14
+      ],
+      [
+        923,
+        -14
+      ]
+    ],
+    [
+      [
+        511,
+        2
+      ],
+      [
+        511,
+        86
+      ],
+      [
+        511,
+        169
+      ],
+      [
+        511,
+        253
+      ],
+      [
+        511,
+        336
+      ],
+      [
+        511,
+        420
+      ],
+      [
+        511,
+        503
+      ],
+      [
+        511,
+        587
+      ],
+      [
+        511,
+        670
+      ],
+      [
+        511,
+        754
+      ],
+      [
+        511,
+        837
+      ]
+    ],
+    [
+      [
+        49,
+        483
       ],
       [
         134,
-        -15
+        483
       ],
       [
-        779,
-        -15
+        218,
+        483
       ],
       [
-        834,
-        11
+        303,
+        483
       ],
       [
-        915,
-        -13
-      ]
-    ],
-    [
-      [
-        540,
-        9
+        387,
+        483
       ],
       [
-        511,
-        36
+        472,
+        483
       ],
       [
-        511,
-        804
+        556,
+        483
       ],
       [
-        528,
-        816
+        641,
+        483
       ],
       [
-        552,
-        818
+        725,
+        483
       ],
       [
-        576,
-        829
-      ]
-    ],
-    [
-      [
-        52,
-        492
+        810,
+        483
       ],
       [
-        77,
-        482
+        894,
+        483
       ],
       [
-        836,
-        482
-      ],
-      [
-        891,
-        508
-      ],
-      [
-        972,
+        978,
         483
       ]
     ]
@@ -582,72 +654,144 @@
     "medians": [
       [
         [
-          52,
-          492
+          49,
+          483
         ],
         [
-          77,
-          482
+          134,
+          483
         ],
         [
-          836,
-          482
+          218,
+          483
         ],
         [
-          891,
-          508
+          303,
+          483
         ],
         [
-          972,
+          387,
+          483
+        ],
+        [
+          472,
+          483
+        ],
+        [
+          556,
+          483
+        ],
+        [
+          641,
+          483
+        ],
+        [
+          725,
+          483
+        ],
+        [
+          810,
+          483
+        ],
+        [
+          894,
+          483
+        ],
+        [
+          978,
           483
         ]
       ],
       [
         [
-          576,
-          829
-        ],
-        [
-          552,
-          818
-        ],
-        [
-          528,
-          816
+          511,
+          837
         ],
         [
           511,
-          804
+          754
         ],
         [
           511,
-          36
+          670
         ],
         [
-          540,
-          9
+          511,
+          587
+        ],
+        [
+          511,
+          503
+        ],
+        [
+          511,
+          420
+        ],
+        [
+          511,
+          336
+        ],
+        [
+          511,
+          253
+        ],
+        [
+          511,
+          169
+        ],
+        [
+          511,
+          86
+        ],
+        [
+          511,
+          2
         ]
       ],
       [
         [
-          110,
-          -5
+          108,
+          -14
         ],
         [
-          134,
-          -15
+          190,
+          -14
         ],
         [
-          779,
-          -15
+          271,
+          -14
         ],
         [
-          834,
-          11
+          353,
+          -14
         ],
         [
-          915,
-          -13
+          434,
+          -14
+        ],
+        [
+          516,
+          -14
+        ],
+        [
+          597,
+          -14
+        ],
+        [
+          679,
+          -14
+        ],
+        [
+          760,
+          -14
+        ],
+        [
+          842,
+          -14
+        ],
+        [
+          923,
+          -14
         ]
       ]
     ]
@@ -663,9 +807,9 @@
     "left_ren_template": null,
     "component_templates": "f0f5d11f261cd213d4f3f7b8a127bf3db2df8ff80d516e02013eee77772d3906"
   },
-  "revision": "fddebbae9b93787af4ef4aed465ff393ebaa6e7872daaaf1231570fc13a1ebf8",
+  "revision": "9456f042dd44b736f675ea1cdd3f530ee372dc07c5439ce7d956b84d2fdeef7f",
   "geometry": {
-    "median_uncovered_px": 1147,
+    "median_uncovered_px": 4162,
     "ink_px": 119230,
     "missing_px": 0,
     "overflow_px": 0,
@@ -680,7 +824,7 @@
         "components_4": 1,
         "small_components": 0,
         "median_points_outside": 0,
-        "median_points": 5
+        "median_points": 12
       },
       {
         "stroke": 2,
@@ -688,7 +832,7 @@
         "components_4": 1,
         "small_components": 0,
         "median_points_outside": 0,
-        "median_points": 6
+        "median_points": 11
       },
       {
         "stroke": 3,
@@ -696,7 +840,7 @@
         "components_4": 1,
         "small_components": 0,
         "median_points_outside": 0,
-        "median_points": 5
+        "median_points": 11
       }
     ]
   },
@@ -707,21 +851,56 @@
     "scope": "calibrated"
   },
   "automatic_review": {
-    "criterion": "2026-11-25.3",
+    "criterion": "2026-12-10.1",
     "char": "士",
-    "revision": "fddebbae9b93787af4ef4aed465ff393ebaa6e7872daaaf1231570fc13a1ebf8",
-    "glyph_sha256": "599062c2f658e45a89d82296f0b6055db9fa5a6ce02c56631808aa3fda54fc1e",
+    "revision": "9456f042dd44b736f675ea1cdd3f530ee372dc07c5439ce7d956b84d2fdeef7f",
+    "glyph_sha256": "c9d135871c44f236941298efbcea840a616609b7233400c6a3e98d40877ae9e5",
     "blocking": [],
     "soft": [],
     "suspect_strokes": [],
     "stroke_checks": [],
     "shoulder_checks": [],
     "crossing": null,
-    "uncovered": 1147,
-    "limit": 8000,
     "missing_evidence": [],
     "requires_review": false,
     "verdict": "machine_pass",
     "reasons": []
-  }
+  },
+  "median_source": "outline-legs-v1",
+  "median_replaced": [
+    1,
+    2,
+    3
+  ],
+  "median_notes": {},
+  "stroke_witness": [
+    {
+      "bulges": [],
+      "short": []
+    },
+    {
+      "bulges": [],
+      "short": []
+    },
+    {
+      "bulges": [],
+      "short": []
+    }
+  ],
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3
+    ],
+    "uncovered": [
+      693,
+      4162
+    ],
+    "bulges": 0
+  },
+  "prior": null
 }

@@ -1,12 +1,12 @@
 {
   "char": "蚍",
-  "revision": "0161dc82692a70e961e906f20e087a6e534119c563322d67bc3f713f611d59ea",
-  "glyph_sha256": "0ca76d04b9774351f0b1d88dead5038e6a0501d8b90065e2b1e6f681ce203334",
+  "revision": "67a4943cbee0035148da7603312a49803d3745eae54f637e28877e28ea27755e",
+  "glyph_sha256": "55587e8f6dfc222ceeb2777509637cde58c6b2ef3b37de19443159a5962bdb2f",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-28T03:02:11.839Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -68,5 +68,27 @@
     "note": "虫的交叉格与竖提点、比的横、竖提、撇、竖弯钩都对",
     "product_sha256": "dc9c2cb673eee1b161bca75e2619b2a8a20e606086428f9b43d3d67b9a150580"
   },
-  "product_sha256": "dc9c2cb673eee1b161bca75e2619b2a8a20e606086428f9b43d3d67b9a150580"
+  "product_sha256": "8388be97ebe47cd8b2f155ef9cd5ac776bb1fba26ebb83aa53a040de379a73cc",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "uncovered": [
+      3781,
+      7250
+    ],
+    "bulges": 0
+  }
 }

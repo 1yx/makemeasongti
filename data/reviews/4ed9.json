@@ -1,15 +1,15 @@
 {
   "char": "仙",
-  "glyph_sha256": "0ba53943e883ce7154626c0860c87f0c055ee2aa45843cbd38db281a26331924",
-  "product_sha256": "d56b67c21dfc5c156a9fb3ce8b195bfc3e464be688c98448174fb704ee4c450a",
+  "glyph_sha256": "f9785cc7f76d8baeaa1609671a9f89eeb2d167d34fba91c41bc73c5229c7cf1d",
+  "product_sha256": "0acfb953c3c00f50fb02dd164e82e2fc9db6c0ce6c09ee604bf95f146deffc8a",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "f715a4a3b8a86c507c473c67964e37bd922f1bf530b38cab3988cb25a4228df2",
+  "revision": "59957b5d2a187981253a7d5dcdf7479a1bf9950fc138a8a1b72dc693d6c0d5fb",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-11-28T17:26:47.081Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -45,5 +45,22 @@
     "glyph_sha256": "0ba53943e883ce7154626c0860c87f0c055ee2aa45843cbd38db281a26331924",
     "product_sha256": "d56b67c21dfc5c156a9fb3ce8b195bfc3e464be688c98448174fb704ee4c450a",
     "note": "亻；山 的竖、竖折、竖（底端接竖折）都对"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "uncovered": [
+      1060,
+      4068
+    ],
+    "bulges": 0
   }
 }

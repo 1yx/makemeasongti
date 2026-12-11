@@ -1,15 +1,15 @@
 {
   "char": "副",
-  "glyph_sha256": "bd6eabdbd78548920695861a006f3c70d2f42b4d6e1c0524c0a1bdf8f00fe314",
-  "product_sha256": "8b36abc5e741e67967183fe32a3a157e3ee0bf36dddd3c10faa35ffd8d292a43",
+  "glyph_sha256": "995904d4261464f9e1a5544de30a197a418b922e1ed1d2a9f477fe765f59cd12",
+  "product_sha256": "addb5efe1a7d5ab41f772cbc6a6526e80d3be2b8eb51e784ce0a6796dc51fe58",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "9b4daaca720a9cf856b156c31398b59c91057b52aff8d8f73aebf84a14212672",
+  "revision": "a2fefc6971d800ad6dfb350c615eae46db979e5b6d20099afd489768651708d0",
   "decision": "reviewed_pass",
   "reason": "田 部需要修复",
   "confirmed": true,
-  "updated_at": "2026-11-28T09:04:04.463Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -75,5 +75,28 @@
     "glyph_sha256": "bd6eabdbd78548920695861a006f3c70d2f42b4d6e1c0524c0a1bdf8f00fe314",
     "note": "口、田（中竖上下两处 T 口、中横交叉格）、刂 都对",
     "product_sha256": "8b36abc5e741e67967183fe32a3a157e3ee0bf36dddd3c10faa35ffd8d292a43"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "uncovered": [
+      2616,
+      6415
+    ],
+    "bulges": 0
   }
 }

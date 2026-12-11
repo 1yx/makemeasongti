@@ -1,12 +1,12 @@
 {
   "char": "驭",
-  "revision": "1440e6d2295bbab5045125a266ff71592b8e99d855ef51f0d2b0c180e8c7ea6f",
-  "glyph_sha256": "d010f611a1e4ca866bd16b933b543b5afa54b495d08ac75e602eaa1c291abba3",
+  "revision": "5aaa32760c47b72715307de7e42ca09cff0787c0e4e6a470ed979b664fed7941",
+  "glyph_sha256": "7d45a82459e551d4419ed93a9c5e7fa784af360cdbad5aae8b9c1366dd6b505d",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-28T02:46:58.384Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -43,5 +43,22 @@
     "note": "马的竖折折钩、又的横撇×捺交叉菱形都对",
     "product_sha256": "b2afc63957fe1bd529543db85040748c5ebba2844a80a516ec5abbcc64ab178d"
   },
-  "product_sha256": "b2afc63957fe1bd529543db85040748c5ebba2844a80a516ec5abbcc64ab178d"
+  "product_sha256": "717ffa741ae8c4a26b9c65d41ebc3756ad56fb83896077eedd6eb93fe48296f9",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "uncovered": [
+      4079,
+      6027
+    ],
+    "bulges": 0
+  }
 }

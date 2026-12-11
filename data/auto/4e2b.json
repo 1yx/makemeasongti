@@ -25,28 +25,48 @@
   "medians": [
     [
       [
-        428,
-        604
+        454,
+        590
       ],
       [
-        433,
-        610
+        447,
+        589
       ],
       [
-        416,
-        645
+        442,
+        592
       ],
       [
-        342,
-        723
+        425,
+        628
       ],
       [
-        249,
-        793
+        407,
+        656
       ],
       [
-        169,
-        839
+        382,
+        685
+      ],
+      [
+        346,
+        719
+      ],
+      [
+        309,
+        749
+      ],
+      [
+        268,
+        780
+      ],
+      [
+        222,
+        809
+      ],
+      [
+        167,
+        842
       ]
     ],
     [
@@ -67,50 +87,42 @@
         542
       ],
       [
-        525,
-        555
-      ],
-      [
-        568,
-        561
-      ],
-      [
-        575,
-        567
+        509,
+        565
       ]
     ],
     [
       [
-        528,
-        581
+        539,
+        576
       ],
       [
-        555,
-        586
+        600,
+        621
       ],
       [
-        603,
-        622
+        635,
+        650
       ],
       [
-        727,
-        726
+        670,
+        678
       ],
       [
-        811,
-        807
+        732,
+        732
       ],
       [
-        855,
-        809
+        766,
+        764
       ],
       [
-        876,
-        799
+        800,
+        796
       ],
       [
-        887,
-        802
+        842,
+        832
       ]
     ]
   ],
@@ -354,62 +366,82 @@
     "medians": [
       [
         [
-          169,
-          839
+          167,
+          842
         ],
         [
-          249,
-          793
+          222,
+          809
         ],
         [
-          342,
-          723
+          268,
+          780
         ],
         [
-          416,
-          645
+          309,
+          749
         ],
         [
-          433,
-          610
+          346,
+          719
         ],
         [
-          428,
-          604
+          382,
+          685
+        ],
+        [
+          407,
+          656
+        ],
+        [
+          425,
+          628
+        ],
+        [
+          442,
+          592
+        ],
+        [
+          447,
+          589
+        ],
+        [
+          454,
+          590
         ]
       ],
       [
         [
-          887,
-          802
+          842,
+          832
         ],
         [
-          876,
-          799
+          800,
+          796
         ],
         [
-          855,
-          809
+          766,
+          764
         ],
         [
-          811,
-          807
+          732,
+          732
         ],
         [
-          727,
-          726
+          670,
+          678
         ],
         [
-          603,
-          622
+          635,
+          650
         ],
         [
-          555,
-          586
+          600,
+          621
         ],
         [
-          528,
-          581
+          539,
+          576
         ]
       ],
       [
@@ -447,9 +479,9 @@
     "left_ren_template": null,
     "component_templates": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
-  "revision": "5a60b32a7c31e98c940f454d476bf7200e678d0e08f6155b461932afbd39ae39",
+  "revision": "9087b72ee713311db728eddfdacb2500c99ecd35ed29b43cfdd8ea44e3b657eb",
   "geometry": {
-    "median_uncovered_px": 1899,
+    "median_uncovered_px": 538,
     "ink_px": 89289,
     "missing_px": 0,
     "overflow_px": 0,
@@ -464,7 +496,7 @@
         "components_4": 1,
         "small_components": 0,
         "median_points_outside": 0,
-        "median_points": 6
+        "median_points": 11
       },
       {
         "stroke": 2,
@@ -493,21 +525,54 @@
     "scope": "calibrated"
   },
   "automatic_review": {
-    "criterion": "2026-11-25.3",
+    "criterion": "2026-12-10.1",
     "char": "丫",
-    "revision": "5a60b32a7c31e98c940f454d476bf7200e678d0e08f6155b461932afbd39ae39",
-    "glyph_sha256": "47588c151f226c94a955c3ea222ace0291f12e16eca073f77e78c5720ad0b788",
+    "revision": "9087b72ee713311db728eddfdacb2500c99ecd35ed29b43cfdd8ea44e3b657eb",
+    "glyph_sha256": "9709af4f67ec84c7d7f7bf70021ebb4cf9a13f94439ddb4b38beee525cbd7bd1",
     "blocking": [],
     "soft": [],
     "suspect_strokes": [],
     "stroke_checks": [],
     "shoulder_checks": [],
     "crossing": null,
-    "uncovered": 1899,
-    "limit": 12500,
     "missing_evidence": [],
     "requires_review": false,
     "verdict": "machine_pass",
     "reasons": []
-  }
+  },
+  "median_source": "outline-legs-v1",
+  "median_replaced": [
+    1,
+    2
+  ],
+  "median_notes": {},
+  "stroke_witness": [
+    {
+      "bulges": [],
+      "short": []
+    },
+    {
+      "bulges": [],
+      "short": []
+    },
+    {
+      "bulges": [],
+      "short": []
+    }
+  ],
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2
+    ],
+    "uncovered": [
+      204,
+      538
+    ],
+    "bulges": 0
+  },
+  "prior": null
 }

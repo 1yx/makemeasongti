@@ -1,13 +1,35 @@
 {
   "char": "饿",
-  "glyph_sha256": "155e63620c4c5bcc852bd21248d364e615a50e9371e62e676aed333be4c1dbe9",
-  "product_sha256": "7df725635a736a3beb48c0c72578f051b4af069b09b18c85f11744a37240461a",
+  "glyph_sha256": "b4a922216aee78967669e594d05f21a893e190ac593dabad54a2adb0a85733d9",
+  "product_sha256": "8371f3935928ae56ceadc026ecdfbaacee2f21e6ebc67d4b4fdec0ebc6b630d1",
   "confirmed_warnings": [
     "stroke_playback_review"
   ],
-  "revision": "9c89fe4584e6dd6308dbe08f6359dda91964b7df28fedbbd0782b27eb63c107c",
+  "revision": "f8808c08a10c172dfcba366c2ff9ee04121070c8f8ff071ad8ea2f169b0284b3",
   "decision": "reviewed_pass",
   "reason": "第五笔和第六笔切分桥不对",
   "confirmed": true,
-  "updated_at": "2026-11-28T08:55:05.973Z"
+  "updated_at": "2026-12-11T17:08:05.353Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "uncovered": [
+      6288,
+      9128
+    ],
+    "bulges": 0
+  }
 }

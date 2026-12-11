@@ -1,13 +1,33 @@
 {
   "char": "咙",
-  "glyph_sha256": "454ffe557017a15834f8b9d4edb0496445286e323a87189ad96b2ed1f550f2e5",
+  "glyph_sha256": "cce05b130553e332766643be8569b32c256a735572c8c8a01c79f88d81d1701a",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "b7c144dc61fbc118c810017251a5bf4a4bd00bb88a84e149c09851a1d4e316a4",
+  "revision": "fce0fe87485ab54f36aec6718fab3381d8b5e99819a16a6c8869b135373ecd4a",
   "decision": "reviewed_pass",
   "reason": "78CA 这里需要四点菱形切分桥",
   "confirmed": true,
-  "updated_at": "2026-11-27T10:36:27.875Z",
-  "product_sha256": "5638908d4257ba26364999e5a9d6b7cc376cc10269c2f7d710d2b2be11922ce9"
+  "updated_at": "2026-12-11T17:08:05.353Z",
+  "product_sha256": "bafa04ac264cd4cdf6bbc644da652ee1b0c8bcb09d5c74c86e7740806a410563",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "uncovered": [
+      1592,
+      4435
+    ],
+    "bulges": 0
+  }
 }

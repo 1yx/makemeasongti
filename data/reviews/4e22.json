@@ -1,13 +1,13 @@
 {
   "char": "丢",
-  "revision": "cfe778dd262c0e7fb353a3ad9fddb087743bff6c861f0012cac594f314235936",
-  "glyph_sha256": "0c64ff86153dd140f90c00f5166bda9bf095ac7a2cc9c355a40dd81c989798c2",
-  "product_sha256": "920f69daf89fa2a922ef47db5cbc4c7d81143d6fd222f1abb46dedd7ebdcd5ba",
+  "revision": "4fcebd252096a9db16496b64a5c1b52ff4fd84fbad35d75a05e066b45edb1160",
+  "glyph_sha256": "6df5fbd91b3f9336ac35819ad07ef7bb2eb80dc9a73054ea0fd97b4cb07a3801",
+  "product_sha256": "5ecdb5eab83668dab3a55ba93eb2852591130306197a0db67ced80398c26d4bb",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-02T13:36:56.127Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -47,5 +47,23 @@
     "revision": "71ef3cd3f1f3e985728a48a67ccf4afcd6aef775a98b12f2a4012db5f426a2b2",
     "glyph_sha256": "0c64ff86153dd140f90c00f5166bda9bf095ac7a2cc9c355a40dd81c989798c2",
     "product_sha256": "920f69daf89fa2a922ef47db5cbc4c7d81143d6fd222f1abb46dedd7ebdcd5ba"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "uncovered": [
+      2298,
+      4242
+    ],
+    "bulges": 0
   }
 }

@@ -1,11 +1,26 @@
 {
   "char": "人",
   "confirmed_warnings": [],
-  "revision": "3387b38694388d042ef9af12095cafa7a7e031d63bf883eb60fb561875377b37",
+  "revision": "fb7a49df571e991b0c1a3384e9e1553bb8f417b169f4dca45568237ab522cd59",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-11-15T15:26:11.626Z",
-  "glyph_sha256": "693ab7080515be1aeaf471ee7736b776dd342bd93b08a48a2fde30c3dcd6132f",
-  "note": "2026-11-16 状态索引对账发现记录哈希绑定旧序列化；验收内容与 data/reviewed 一致，仅重绑哈希。"
+  "updated_at": "2026-12-11T17:08:05.353Z",
+  "glyph_sha256": "f804b5fa51215d720605a43f21c8a183f4be3d481d7008f2a9abba29cb21e318",
+  "note": "2026-11-16 状态索引对账发现记录哈希绑定旧序列化；验收内容与 data/reviewed 一致，仅重绑哈希。",
+  "product_sha256": "85dda74a05e0b61c521ba0ae9f483510a2c2e454af7257e459611bc659d98413",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2
+    ],
+    "uncovered": [
+      1961,
+      2120
+    ],
+    "bulges": 0
+  }
 }

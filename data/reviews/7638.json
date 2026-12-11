@@ -1,13 +1,13 @@
 {
   "char": "瘸",
-  "revision": "37f25637c461a1e8b9ebfb9f7b9cb81ef997f7ba2ddd945158ff56759eaf7b8b",
-  "glyph_sha256": "0f512874c724257d7b03275828577486e987223be2cb053e6d682728b1c16b2b",
-  "product_sha256": "365d12519d437162e6ed40efa244c7958c454a559c2023f94834aed22d0ad5f8",
+  "revision": "33d69e608e344686b18c0e5d0cbb2dc3a48d99c2075627d63e11cf995a85cac9",
+  "glyph_sha256": "591e2df87a84c356523437b4375f39f256f6d719f1dcea00a92ebdf590f2fb1c",
+  "product_sha256": "a8056b592cf569e058a1d849c0fd88e121a2d89a5efb0ae31340a1cdce964e74",
   "decision": "automatic_pass",
   "confirmed": true,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-05T03:37:09.065Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -98,5 +98,33 @@
     "glyph_sha256": "0f512874c724257d7b03275828577486e987223be2cb053e6d682728b1c16b2b",
     "product_sha256": "365d12519d437162e6ed40efa244c7958c454a559c2023f94834aed22d0ad5f8",
     "note": "12-03 修桥草稿：疒 角部补刀、冎 的横折钩合并，machine_pass"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "uncovered": [
+      2335,
+      5743
+    ],
+    "bulges": 0
   }
 }

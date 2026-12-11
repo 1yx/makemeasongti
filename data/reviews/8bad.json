@@ -1,15 +1,15 @@
 {
   "char": "训",
-  "glyph_sha256": "3a25897be18e4a8bd9509b5713ddd4fe4d614b21f822521455a9edceb1039956",
-  "product_sha256": "4318e0b25545ba7d2cc927672f8d32c881f97ca39396644c52716376d59c92ab",
+  "glyph_sha256": "6ae2cf4e949e7025e7b985af7c3d0ac4bd0b4fa1412da53f6333f69365eaa6ab",
+  "product_sha256": "80db2d7b5246bbe4ad6927b944b7f787f60b1a2fd2b0c1529b6d56a1341ec3ff",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "2136bcce38887e616501a1d15b03d37455468ac385201a1367af8081421bad80",
+  "revision": "05541599605f21b70e19046bee10ba39f21d432fa6703d8bbd34b2e72b59c7f0",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-11-28T17:29:35.622Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -45,5 +45,22 @@
     "glyph_sha256": "3a25897be18e4a8bd9509b5713ddd4fe4d614b21f822521455a9edceb1039956",
     "product_sha256": "4318e0b25545ba7d2cc927672f8d32c881f97ca39396644c52716376d59c92ab",
     "note": "点、横折提（横、竖、提三段）、川 的三竖都对"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "uncovered": [
+      5655,
+      6199
+    ],
+    "bulges": 0
   }
 }

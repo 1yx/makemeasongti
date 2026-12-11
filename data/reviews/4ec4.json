@@ -1,13 +1,13 @@
 {
   "char": "仄",
-  "revision": "83a8ada9afa7805a7bf1699181d4e60082b7d61890b78490d1e7e7363a0ca055",
-  "glyph_sha256": "bad406117abd539d09ff95302286f91502b81b061db87066b9f3bd1157752563",
-  "product_sha256": "505f88e47a9504368bdbd459a9ef9ce01df48e301f332e3f0cc3634f3a61e4f0",
+  "revision": "992af4f0e565e3eff2f84b42b1327cee4e5e533da8544d55a038d1917ac0efbc",
+  "glyph_sha256": "f7adfde1140592fce29d4f2c3fc722b3648e38c926abf55cc2b56d7fede081db",
+  "product_sha256": "1f1e9d0200181ef2a8c2c9180bdf7e83e765fe06c50ca3e20e4526cb75363af6",
   "decision": "automatic_pass",
   "confirmed": true,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T08:23:43.607Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -38,5 +38,21 @@
     "glyph_sha256": "bad406117abd539d09ff95302286f91502b81b061db87066b9f3bd1157752563",
     "product_sha256": "505f88e47a9504368bdbd459a9ef9ce01df48e301f332e3f0cc3634f3a61e4f0",
     "note": "横、左撇、撇、捺起止正确；撇与捺上段共边处切刀呈锯齿但中线各自在笔内"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "uncovered": [
+      1914,
+      3136
+    ],
+    "bulges": 0
   }
 }

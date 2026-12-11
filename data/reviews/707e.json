@@ -1,13 +1,32 @@
 {
   "char": "灾",
-  "glyph_sha256": "3d0d4ecd1984b7f9ff3c7d139ffe8201ed25d4c7ef310a796e7c9f34270c76d4",
+  "glyph_sha256": "793964e6da8bba4a92301987ba622de5583ff528d4011f034f5eadfe4cb88507",
   "confirmed_warnings": [
     "stroke_playback_review"
   ],
-  "revision": "89f16e0549735b6b668648143edbdac5714437ef81104020e02a59ab22bbb264",
+  "revision": "1a9a16bc3cc64cd03927ff6ebdd442418623b85ed6ffe56e04178680acab946c",
   "decision": "reviewed_pass",
   "reason": "中线越界 1 笔；中线采样点偏离。",
   "confirmed": true,
-  "updated_at": "2026-11-27T00:33:12.532Z",
-  "product_sha256": "b69b6dd40f075b751672b11fe6837e4fa54f97d79fd39250039fbb6e99371843"
+  "updated_at": "2026-12-11T17:08:05.353Z",
+  "product_sha256": "1d43a7c5bbab634e4c9634c9b9934132115d1f5331d262f455ca78c1d27e99bc",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "uncovered": [
+      2765,
+      5229
+    ],
+    "bulges": 0
+  }
 }

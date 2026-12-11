@@ -1,13 +1,32 @@
 {
   "char": "饫",
-  "glyph_sha256": "58a259bf91b264f0473e35363bb0da060e65f8b78c3fad4a5f12b6cdfdb2b8f8",
+  "glyph_sha256": "8980f11756055d5fb3d2440c0a1a2622542b27f2e97f4266cf2a54107f7c09e1",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "b9a24208f2aa6151badd15662732985472b907ec004bb536f4dbe358ded9556e",
+  "revision": "daf41b3ae25f6d6971110ed30972b5b25960e9de2402599f995382fe011fb61a",
   "decision": "reviewed_pass",
   "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2；加粗中线未覆盖 15589（上限 8000）",
   "confirmed": true,
-  "updated_at": "2026-11-26T07:31:00.521Z",
-  "product_sha256": "a6a04781716a368c81accfbba761bf2e3d8c6d4455f66e822b986ea991d680ba"
+  "updated_at": "2026-12-11T17:08:05.353Z",
+  "product_sha256": "d79c18ae6a6cc58e3c895f48f3e4c62b4fdb090a1cb47d5268333475eb4d93b8",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "uncovered": [
+      5686,
+      7221
+    ],
+    "bulges": 0
+  }
 }

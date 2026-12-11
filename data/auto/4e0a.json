@@ -23,75 +23,123 @@
   "medians": [
     [
       [
-        50,
-        1
+        49,
+        -11
       ],
       [
-        57,
-        -8
+        134,
+        -11
       ],
       [
-        75,
-        -12
+        219,
+        -11
       ],
       [
-        836,
-        -12
+        303,
+        -11
       ],
       [
-        891,
-        14
+        388,
+        -11
       ],
       [
-        974,
+        473,
+        -11
+      ],
+      [
+        558,
+        -11
+      ],
+      [
+        643,
+        -11
+      ],
+      [
+        728,
+        -11
+      ],
+      [
+        812,
+        -11
+      ],
+      [
+        897,
+        -11
+      ],
+      [
+        982,
         -11
       ]
     ],
     [
       [
-        510,
-        12
+        482,
+        -17
       ],
       [
         482,
-        39
+        69
       ],
       [
-        481,
-        809
+        482,
+        155
       ],
       [
-        497,
-        821
+        482,
+        241
       ],
       [
-        540,
-        828
+        482,
+        327
       ],
       [
-        545,
-        834
+        482,
+        413
+      ],
+      [
+        482,
+        499
+      ],
+      [
+        482,
+        586
+      ],
+      [
+        482,
+        672
+      ],
+      [
+        482,
+        758
+      ],
+      [
+        482,
+        844
       ]
     ],
     [
       [
-        525,
-        453
-      ],
-      [
-        532,
+        496,
         461
       ],
       [
-        757,
-        460
+        577,
+        461
       ],
       [
-        811,
-        486
+        657,
+        461
       ],
       [
-        892,
+        738,
+        461
+      ],
+      [
+        818,
+        461
+      ],
+      [
+        899,
         461
       ]
     ]
@@ -215,75 +263,123 @@
     "medians": [
       [
         [
-          545,
-          834
-        ],
-        [
-          540,
-          828
-        ],
-        [
-          497,
-          821
-        ],
-        [
-          481,
-          809
+          482,
+          844
         ],
         [
           482,
-          39
+          758
         ],
         [
-          510,
-          12
+          482,
+          672
+        ],
+        [
+          482,
+          586
+        ],
+        [
+          482,
+          499
+        ],
+        [
+          482,
+          413
+        ],
+        [
+          482,
+          327
+        ],
+        [
+          482,
+          241
+        ],
+        [
+          482,
+          155
+        ],
+        [
+          482,
+          69
+        ],
+        [
+          482,
+          -17
         ]
       ],
       [
         [
-          525,
-          453
-        ],
-        [
-          532,
+          496,
           461
         ],
         [
-          757,
-          460
+          577,
+          461
         ],
         [
-          811,
-          486
+          657,
+          461
         ],
         [
-          892,
+          738,
+          461
+        ],
+        [
+          818,
+          461
+        ],
+        [
+          899,
           461
         ]
       ],
       [
         [
-          50,
-          1
+          49,
+          -11
         ],
         [
-          57,
-          -8
+          134,
+          -11
         ],
         [
-          75,
-          -12
+          219,
+          -11
         ],
         [
-          836,
-          -12
+          303,
+          -11
         ],
         [
-          891,
-          14
+          388,
+          -11
         ],
         [
-          974,
+          473,
+          -11
+        ],
+        [
+          558,
+          -11
+        ],
+        [
+          643,
+          -11
+        ],
+        [
+          728,
+          -11
+        ],
+        [
+          812,
+          -11
+        ],
+        [
+          897,
+          -11
+        ],
+        [
+          982,
           -11
         ]
       ]
@@ -298,7 +394,7 @@
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
     "algorithm_hash": "417d8b15126426ef55f884c461852c1e0798fe7a0b22f112ad60aa4bd32c3d29"
   },
-  "revision": "77de5760ef8474bbc9595c1ef4f937dd464a02d73bc27cd49877ea66a4dd2a30",
+  "revision": "0a1bb324bf9673d37382128d526d6e3b135506fceb5f93915695918ebfe798bf",
   "geometry": {
     "ink_px": 110022,
     "missing_px": 2,
@@ -314,7 +410,7 @@
         "components_4": 1,
         "small_components": 0,
         "median_points_outside": 0,
-        "median_points": 6
+        "median_points": 11
       },
       {
         "stroke": 2,
@@ -322,7 +418,7 @@
         "components_4": 1,
         "small_components": 0,
         "median_points_outside": 0,
-        "median_points": 5
+        "median_points": 6
       },
       {
         "stroke": 3,
@@ -330,14 +426,68 @@
         "components_4": 1,
         "small_components": 0,
         "median_points_outside": 0,
-        "median_points": 6
+        "median_points": 12
       }
-    ]
+    ],
+    "median_uncovered_px": 4168
   },
   "geometry_policy": {
     "size": 1024,
     "missing_max": 2,
     "overflow_max": 2,
     "scope": "pilot_screening"
-  }
+  },
+  "median_source": "outline-legs-v1",
+  "median_replaced": [
+    1,
+    2,
+    3
+  ],
+  "median_notes": {},
+  "stroke_witness": [
+    {
+      "bulges": [],
+      "short": []
+    },
+    {
+      "bulges": [],
+      "short": []
+    },
+    {
+      "bulges": [],
+      "short": []
+    }
+  ],
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3
+    ],
+    "uncovered": [
+      735,
+      4168
+    ],
+    "bulges": 0
+  },
+  "automatic_review": {
+    "criterion": "2026-12-10.1",
+    "char": "上",
+    "revision": "0a1bb324bf9673d37382128d526d6e3b135506fceb5f93915695918ebfe798bf",
+    "glyph_sha256": "1aa2c4fed674390951860185ec3b373c20598ea1f12c32a9870837519fcf0a4f",
+    "blocking": [],
+    "soft": [],
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "shoulder_checks": [],
+    "crossing": null,
+    "missing_evidence": [],
+    "requires_review": false,
+    "verdict": "machine_pass",
+    "reasons": []
+  },
+  "prior": null
 }

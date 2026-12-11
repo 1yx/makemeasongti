@@ -1,15 +1,15 @@
 {
   "char": "卉",
-  "glyph_sha256": "b79fc4140851d8e93e96cb1c73f7036cb550dba9957a05f6d4ff4295bdc9bf55",
-  "product_sha256": "0bebb18e270318eccb4d0e2caef8cc0db1e754ba66c033a38d1ffd8c57374d45",
+  "glyph_sha256": "b7f53f543c20f2899c1a2b6b8e85873b888adca00beee9b0f6657c198861b04a",
+  "product_sha256": "9689b2478c63298dd9e1ecf7ab883bae9ca8e869fe249ccbfc2de3af3681bf43",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "61df2c2763e314d950e100e53c6cb9ef7adb3bda093c392f8d06369ac194a020",
+  "revision": "4805bc891213f77a37f233afef1252b8bb34e63608584359787a682feefefc05",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-11-28T17:13:08.058Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -45,5 +45,22 @@
     "glyph_sha256": "b79fc4140851d8e93e96cb1c73f7036cb550dba9957a05f6d4ff4295bdc9bf55",
     "product_sha256": "0bebb18e270318eccb4d0e2caef8cc0db1e754ba66c033a38d1ffd8c57374d45",
     "note": "横×竖交叉格、竖、下横×撇竖交叉格、撇、竖都对"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "uncovered": [
+      824,
+      4974
+    ],
+    "bulges": 0
   }
 }

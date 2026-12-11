@@ -1,15 +1,15 @@
 {
   "char": "艺",
-  "glyph_sha256": "1b535ee36b604db1a46d8868bf3f5a4e5f08982eb2f212e24873b862129302c5",
-  "product_sha256": "9513a8a9e43a326015c875dba98a92228ac5616c33fb48b9378f7b5df047a2da",
+  "glyph_sha256": "29f4e226cec4c58ba0202488db53c2296f4bbec0a35c2e23b94eddb4aabc377f",
+  "product_sha256": "9c43b4615b4c87bcf60b69430b641017274c75bdd2d98aa6d24e890bea0e6f72",
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "8588b20420b9e7dfc7afb66ffa3f85db39f990c91938e1e983a1c6ba7104f940",
+  "revision": "857c25399cf968f857b60fe296d3d96b07777ebddce6969c10a4ca7651a29feb",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-11-28T17:10:11.338Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -40,5 +40,21 @@
     "glyph_sha256": "1b535ee36b604db1a46d8868bf3f5a4e5f08982eb2f212e24873b862129302c5",
     "product_sha256": "9513a8a9e43a326015c875dba98a92228ac5616c33fb48b9378f7b5df047a2da",
     "note": "艹 的横×两竖交叉格；乙 的横、折、弯、钩都对"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "uncovered": [
+      5061,
+      4713
+    ],
+    "bulges": 0
   }
 }

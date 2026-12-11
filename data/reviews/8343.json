@@ -1,13 +1,13 @@
 {
   "char": "荃",
-  "revision": "2450060d44ecc100a4467657aa0c1a0ecb353b104819f0f18510d0d274d608ae",
-  "glyph_sha256": "2106e84b567222698ec7ec786fccb5554d2749c68be41139478f9be20833aa9e",
-  "product_sha256": "1acdab97625d819f4f2e172c11e5723ec5a7f18367d3fe893855e5bd2e3ca0a6",
+  "revision": "1f79ffbb5801fcacf9044bce7d73f4d497e3dcfd8a3744fd5238e7936605478e",
+  "glyph_sha256": "a2ed6fbdbda629d0874a5b05e63e916fff3af0dcbe991003ff8d018fcff3e0c5",
+  "product_sha256": "07d24cd951ce946e1b85cfec1b77632b4a66264967d298b3273b42dfb51f3d72",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T03:30:43.653Z",
+  "updated_at": "2026-12-11T17:08:05.353Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -63,5 +63,26 @@
     "glyph_sha256": "2106e84b567222698ec7ec786fccb5554d2749c68be41139478f9be20833aa9e",
     "product_sha256": "1acdab97625d819f4f2e172c11e5723ec5a7f18367d3fe893855e5bd2e3ca0a6",
     "note": "AI 预审 12-03：艹＋全 9 笔逐笔看过，起止点与中线形状一致，撇捺交点正确"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-11T17:08:05.353Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "uncovered": [
+      1388,
+      5668
+    ],
+    "bulges": 0
   }
 }
