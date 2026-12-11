@@ -23,3 +23,7 @@ data/ai-screen/*.png
 
 # 已登记逐笔先验的索引：由已验收产物收割，可随时重建（node scripts/production/build-stroke-priors.mjs），不入库
 data/priors/
+# 笔名走势的索引与按笔缓存：由已验收产物逐笔算中线得来，可随时重建（node scripts/production/build-stroke-trends.mjs），不入库；合并组 merges.json 是人的决定，入库
+data/stroke-trends/index.json
+data/stroke-trends/cache.jsonl
+data/stroke-trends/*.tmp

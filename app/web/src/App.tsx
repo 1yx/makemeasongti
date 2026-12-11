@@ -6,6 +6,7 @@ import TracePage from './trace/TracePage';
 import ManualPage from './manual/ManualPage';
 import QuickReviewPage from './quick-review/QuickReviewPage';
 import MedianLabPage from './median-lab/MedianLabPage';
+import StrokeTrendsPage from './stroke-trends/StrokeTrendsPage';
 
 type Route = {name: string; params: URLSearchParams};
 
@@ -25,6 +26,7 @@ const tabs = [
   {name: 'manual', label: '逐笔轮廓修复'},
   {name: 'quick-review', label: '快速审查'},
   {name: 'median-lab', label: '中线画板'},
+  {name: 'stroke-trends', label: '笔名走势'},
 ];
 
 export default function App() {
@@ -60,6 +62,7 @@ export default function App() {
      route.name === 'manual' ? <ManualPage initialChar={route.params.get('char') || undefined}/> :
      route.name === 'quick-review' ? <QuickReviewPage key={route.params.toString()} initialParams={route.params}/> :
      route.name === 'median-lab' ? <MedianLabPage key={route.params.toString()} initialParams={route.params}/> :
+     route.name === 'stroke-trends' ? <StrokeTrendsPage initialParams={route.params}/> :
      route.name==='review' && route.params.get('operator')==='⿰' && !route.params.has('component') && !route.params.has('charList') &&
        (!route.params.has('char') || sample.some(([ch])=>ch===route.params.get('char'))) ?
        <TransferSample key={round} initialChar={sampleChar} round={round}/> :

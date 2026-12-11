@@ -97,7 +97,8 @@ test('装载：缺失即经脚本重建，文件被改动后判无效并重建�
   const refreshed = loadStrokePriors(dataDir, {root: DEFAULT_ROOT, rebuild: true});
   assert.notEqual(refreshed.sha256, built.sha256);
   assert.deepEqual(refreshed.index.components['女'].map(instance => instance.char).sort(), ['女', '好']);
-  assert.equal(DEFAULT_ROOT.endsWith('/makemeasongti/'), true);
+  // 仓库根也可能是 worktree（.worktrees/<名字>/）：测试在 worktree 里跑时 DEFAULT_ROOT 同样落在 makemeasongti 下
+  assert.match(DEFAULT_ROOT, /[/]makemeasongti[/](?:\.worktrees[/][^/]+[/])?$/);
 });
 
 test('每笔归属到部件节点：同名的两个部件各成节点，派生部件的自带笔与继承笔分开', () => {

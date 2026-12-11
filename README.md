@@ -48,6 +48,12 @@ node scripts/build/export-site-manifest.mjs  # build/site-manifest.json（chines
 
 `#/median-lab?char=元&stroke=4` 把一笔的轮廓放大到 2048×2048，预载按轮廓量出的中线（见下），在上面点击加点、拖动改点、双击删点（⌘Z 撤销、滚轮缩放、空格拖动平移，触屏双指缩放），文本框里的字形坐标 JSON 与画板实时双向同步；「保存」（⌘S）把中线写到 `data/hand-medians/<字>.json` 作为该笔的人工标准（每字一份、按笔号，同一笔再保存即覆盖，「删除保存」去掉），再打开已保存过的笔时预载它（笔号上有 ●，可用「自动中线」换回）；参考层可开关外缘（无衬线侧）、平直端边、骨架、测站、现有产物中线、网格。审查页笔顺列表里每笔有「画板」链接；在审查页看着某个字时点页签「中线画板」，直接进这个字的第 1 笔。页面只写人工标准（`GET /api/median-preview`、`POST /api/median-save`），不写候选、草稿或验收记录。
 
+## 笔名走势
+
+`#/stroke-trends?name=横折钩`：每个笔名下，已验收字里的每一笔按**走势签名**自动归成类。签名只用按轮廓量出的新中线的点来算（`app/lib/stroke-trends.mjs`，不进算法哈希）：每条腿一节、用「>」连起来，直线腿记方向（10° 档），曲线腿记起笔（10%–30%）与收笔（80%–100%）两个方向（起 10° 档、收 20° 档，差不到 15° 只记一个），钩只记「钩」，起笔头不算一腿；角度是中线前进的方向（横 0、竖 -90、撇 -120 前后），例如 `0 > -90 > 钩`、`-120~-150`。类按笔数排、全部列出（不设占比门槛），33 个笔名全有（已验收笔数很少的排在末尾、写明共几笔）；每类最多 10 个不同字的样例，「审查」「画板」两个链接直接打开那一笔——审查页的 `#/review?char=字&stroke=N` 从这一笔起播、起点旁标出笔号；含手画标准（`data/hand-medians/`，按字 + 笔号查表，不重量手画的中线）的类带标记。走势表只展示，不驱动中线算法。
+
+索引离线生成：`node scripts/production/build-stroke-trends.mjs`（`app/lib/stroke-trends-index.mjs`：全部已验收字逐笔现场算中线，第一次约 20 分钟；按笔缓存量测结果，中线规则不变时只补新字、几秒钟出索引——签名每次从量测结果现算，改签名规则也不用重量中线；`--chars 字表` 只处理这些字、`--force` 重算、`--json 报告`）。索引与缓存在 `data/stroke-trends/`，带规则指纹（中线规则加签名模块的源码哈希），可重建、不入库；规则一改页面只提示过期与生成命令，重新生成后再看。合并模式里可以把同一笔名下的几个类并成一组，存 `data/stroke-trends/merges.json`（入库）：成员按「字 + 笔号」记并附签名，同签名的新笔自动进组，可拆开。服务端 `app/server/stroke-trends.mjs`：`GET /api/stroke-trends`、`POST /api/stroke-trends/merge`、`POST /api/stroke-trends/unmerge`。
+
 ## 质量规则
 
 - 自动检查完全通过即落盘 `automatic_pass`；仅有“笔画对应不确定”提示时仍须人工确认（`reviewed_pass`）。两者分开记录，人工记录不被自动验收覆盖。人工验收不再要求先完整播放一轮：点击验收（或 y／Enter）即视为人工确认，动画仅作核对手段。
@@ -72,13 +78,14 @@ node scripts/build/export-site-manifest.mjs  # build/site-manifest.json（chines
 | 路径 | 内容 |
 |---|---|
 | `app/server/` | 统一服务：React 前端 + 生产／修桥／人工修复／描字全部 API（:4410）；列表查询走状态索引（毫秒级） |
-| `app/web/` | Vite+React+TS 前端：审查（含内嵌修桥）／描字／逐笔轮廓修复／快速审查／中线画板 |
+| `app/web/` | Vite+React+TS 前端：审查（含内嵌修桥）／描字／逐笔轮廓修复／快速审查／中线画板／笔名走势 |
 | `app/lib/` | 字库展开、拆笔、桥模板、中线（追踪与按轮廓量）和验收规则 |
-| `scripts/production/` | 目录准备、轮廓预提取、无头批量驱动、状态聚合与抽检、已验收产物只换中线（refresh-accepted-medians） |
+| `scripts/production/` | 目录准备、轮廓预提取、无头批量驱动、状态聚合与抽检、已验收产物只换中线（refresh-accepted-medians）、笔名走势索引（build-stroke-trends） |
 | `scripts/*-validation/` | 各阶段验证脚本与报告（字库、迁移、Phase 2、笔数差异、原件核对） |
 | `data/reviewed/` | 已验收三字段（产品数据） |
 | `data/auto/`、`data/reviews/`、`data/bridges/`、`data/manual/` | 候选和审查、修桥及描字记录。仓库跟踪部分候选，队列快照见 `data/auto-status.json` |
 | `data/hand-medians/` | 中线画板保存的人工标准：每字一份 `<字>.json`，按笔号排的 `{stroke, feature, points, saved_at}`，坐标同 `medians`（1024 栅格、y 向上） |
+| `data/stroke-trends/` | 笔名走势：索引 `index.json` 与按笔缓存 `cache.jsonl`（`build-stroke-trends` 生成，可重建、不入库）；合并组 `merges.json`（入库） |
 | `build/` | 发布组装产物与覆盖／终验报告 |
 
 详细结构见 [STRUCTURE.md](STRUCTURE.md)，需求与流程见 [PRD.md](PRD.md)，进度见 [ROADMAP.md](ROADMAP.md)，部件与部首的来源见 [RADICALS.md](RADICALS.md)。

@@ -34,3 +34,15 @@ export function locateStroke(timeline, elapsed) {
   while (index > 0 && starts[index] > t) index--;
   return {index, progress: (t - starts[index]) / durations[index]};
 }
+
+/** 收尾停顿：整字画完后展示完整字形与差异图层的时长（毫秒）。 */
+export const HOLD_MS = 900;
+
+/** 播放开始后经过 base 毫秒时的运笔时刻（毫秒）：第一遍从 offset 起（别的页面指过来、要从第 N 笔看），
+ * 播到结尾停顿一轮后照旧从头循环。base 为负（第一帧的时间戳比记下的起播时刻还早）按 0 计。 */
+export function playhead(base, timeline, offset = 0) {
+  const {total} = timeline, firstSpan = total - offset + HOLD_MS;
+  base = Math.max(0, base);
+  if (base < firstSpan) return Math.min(total, base + offset);
+  return (base - firstSpan) % (total + HOLD_MS);
+}

@@ -1,0 +1,156 @@
+// 笔名走势的服务端（app/server/stroke-trends.mjs，OpenSpec stroke-name-trends design D6、D7、D10）：读索引、按签名聚成类（笔数降序、样例是最多 10 个不同的字、
+// 带审查页与中线画板的地址），索引缺失或规则指纹过期时报 stale 不给类；合并把同一笔名下的几个类并成一组（成员按「字 + 笔号」、附签名，写 merges.json），
+// 之后签名与合并时相同的新笔自动进组、签名变了的成员仍在组里；拆开还原。手画标准按「字 + 笔号」查表，含它的类带标记。
+// 索引用临时目录里的 15 个字生成，每个用例各拷一份，仓库数据不动。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createStrokeTrends, MERGES_SCHEMA} from '../server/stroke-trends.mjs';
+import {buildStrokeTrendsIndex} from '../lib/stroke-trends-index.mjs';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const chars = Array.from('两习月木分各来未大元口国主编纵');
+let template = null;
+
+test.before(() => {
+  template = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-trends-template-'));
+  buildStrokeTrendsIndex({root, outDir: path.join(template, 'stroke-trends'), chars, at: '2026-12-11T00:00:00.000Z'});
+});
+
+// 每个用例一份新的数据目录：索引从模板拷，合并文件、手画标准从空开始
+function fresh() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-trends-'));
+  fs.mkdirSync(path.join(dir, 'stroke-trends'));
+  fs.copyFileSync(path.join(template, 'stroke-trends', 'index.json'), path.join(dir, 'stroke-trends', 'index.json'));
+  const file = path.join(dir, 'stroke-trends', 'index.json');
+  const writeIndex = edit => { const index = JSON.parse(fs.readFileSync(file, 'utf8')); edit(index); fs.writeFileSync(file, JSON.stringify(index)); };
+  return {dir, file, writeIndex, trends: createStrokeTrends({dataDir: dir, root}), mergesFile: path.join(dir, 'stroke-trends', 'merges.json')};
+}
+
+const main = '0 > -90 > 钩', cut = '-90 > 钩';
+
+test('读索引：笔名按已验收笔数降序，类按笔数降序，样例不超过 10 个不同的字、地址指向审查页与画板的同一笔', () => {
+  const {trends} = fresh();
+  const r = trends.get();
+  assert.equal(r.stale, false);
+  assert.equal(r.partial, true);
+  assert.equal(r.names.length, 33);
+  assert.equal(r.names[0].name, '横', '笔数最多的排第一');
+  assert.ok(r.names.every((n, i) => i === 0 || r.names[i - 1].total >= n.total));
+  const h = r.names.find(n => n.name === '横折钩');
+  assert.equal(h.total, 5);
+  assert.equal(h.classCount, 2);
+  assert.deepEqual(h.classes.map(c => [c.sig, c.count]), [[main, 4], [cut, 1]]);
+  assert.equal(h.classes[0].share, 0.8);
+  assert.equal(h.markedCount, 0);
+  assert.deepEqual(h.classes[0].examples.map(e => `${e.char}${e.stroke}`), ['两3', '习1', '分3', '编9'], '按字的码点顺序');
+  assert.deepEqual(h.classes[0].examples[0], {char: '两', stroke: 3, review: '#/review?char=%E4%B8%A4&stroke=3', lab: '#/median-lab?char=%E4%B8%A4&stroke=3'});
+  const s = r.names.find(n => n.name === '撇');
+  for (const c of s.classes) {
+    assert.ok(c.examples.length <= 10);
+    assert.equal(new Set(c.examples.map(e => e.char)).size, c.examples.length, '样例的字不重复');
+    for (const e of c.examples) assert.equal(e.review, `#/review?char=${encodeURIComponent(e.char)}&stroke=${e.stroke}`);
+  }
+  assert.equal(trends.get().names.find(n => n.name === '撇').classes.map(c => c.key).join(), s.classes.map(c => c.key).join(), '两次打开顺序相同');
+  const rare = r.names.find(n => n.name === '横折折折');
+  assert.equal(rare.total, 0, '没有已验收笔的笔名也列出来');
+  assert.equal(r.names.at(-1).total <= r.names[0].total, true);
+});
+
+test('索引缺失、格式不对、规则指纹过期：报 stale 与生成命令，不给类', () => {
+  const a = fresh();
+  fs.unlinkSync(a.file);
+  assert.match(a.trends.get().reason, /还没有走势索引/);
+  const b = fresh();
+  b.writeIndex(index => { index.rules = '000000000000.00000000'; });
+  const stale = b.trends.get();
+  assert.equal(stale.stale, true);
+  assert.match(stale.reason, /旧规则 000000000000\.00000000/);
+  assert.match(stale.command, /build-stroke-trends\.mjs$/);
+  assert.equal(stale.names, undefined);
+  const c = fresh();
+  c.writeIndex(index => { index.schema = '别的'; });
+  assert.match(c.trends.get().reason, /索引格式/);
+});
+
+test('合并：横折钩 的两个类并成一组；同签名的新笔自动进组、差一档的留在自动类、改了签名的成员仍在组里；拆开还原', () => {
+  const {trends, writeIndex, mergesFile} = fresh();
+  const r = trends.merge({name: '横折钩', keys: [main, cut]});
+  assert.equal(r.ok, true);
+  assert.equal(r.group.id, '横折钩-1');
+  const h = r.names.find(n => n.name === '横折钩');
+  assert.equal(h.classCount, 1);
+  assert.equal(h.classes[0].merged, true);
+  assert.equal(h.classes[0].groupId, '横折钩-1');
+  assert.equal(h.classes[0].count, 5);
+  assert.equal(h.classes[0].sig, `${main} ｜ ${cut}`);
+  assert.deepEqual(JSON.parse(fs.readFileSync(mergesFile, 'utf8')), {schema: MERGES_SCHEMA, groups: [{id: '横折钩-1', name: '横折钩',
+    members: ['两#3', '习#1', '分#3', '月#2', '编#9'], signatures: [main, cut], merged_at: r.group.merged_at}]});
+  // 索引重新生成后：习9 的签名与合并时相同 → 自动进组；习10 差一档 → 留在自动类；习1 的签名变了 → 成员仍在组里
+  writeIndex(index => {
+    index.names['横折钩'].sigs[main].push(['习', 9]);
+    index.names['横折钩'].sigs['0 > -100 > 钩'] = [['习', 10]];
+    index.names['横折钩'].sigs[main] = index.names['横折钩'].sigs[main].filter(([c, s]) => !(c === '习' && s === 1));
+    index.names['横折钩'].sigs['20 > -90 > 钩'] = [['习', 1]];
+  });
+  const after = trends.get().names.find(n => n.name === '横折钩');
+  assert.equal(after.classes.length, 2);
+  assert.equal(after.classes[0].merged, true);
+  assert.equal(after.classes[0].count, 6, '原 5 笔 + 同签名的 习9');
+  assert.equal(after.classes[1].sig, '0 > -100 > 钩');
+  assert.equal(after.classes[1].count, 1);
+  assert.equal(after.classes[1].examples[0].char, '习');
+  // 组再并一个类：旧组去掉，签名取并集
+  const again = trends.merge({name: '横折钩', keys: ['g:横折钩-1', '0 > -100 > 钩']});
+  const groups = JSON.parse(fs.readFileSync(mergesFile, 'utf8')).groups;
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].id, '横折钩-2');
+  assert.deepEqual(groups[0].signatures, [main, cut, '0 > -100 > 钩']);
+  assert.equal(again.names.find(n => n.name === '横折钩').classes[0].count, 7);
+  // 拆开：笔回到各自的自动类，记录删除
+  const undone = trends.unmerge({id: '横折钩-2'});
+  assert.equal(undone.removed, '横折钩-2');
+  assert.deepEqual(JSON.parse(fs.readFileSync(mergesFile, 'utf8')).groups, []);
+  const back = undone.names.find(n => n.name === '横折钩');
+  assert.ok(back.classes.every(c => !c.merged));
+  assert.equal(back.classCount, 4);
+  assert.equal(back.classes.find(c => c.sig === main).count, 4, '两3、分3、编9、习9');
+});
+
+test('非法的合并与拆开被拒，文件不动', () => {
+  const {trends, mergesFile} = fresh();
+  assert.throws(() => trends.merge({name: '横折钩', keys: [main]}), /至少选两个/);
+  assert.throws(() => trends.merge({name: '横折钩', keys: [main, '没有这个类']}), /没有「没有这个类」这个类/);
+  assert.throws(() => trends.merge({name: '竖钩', keys: [main, cut]}), /没有「0 > -90 > 钩」这个类/);
+  assert.throws(() => trends.merge({name: '不是笔名', keys: [main, cut]}), /没有「不是笔名」这个笔名/);
+  assert.throws(() => trends.merge({keys: [main, cut]}), /要给笔名/);
+  assert.throws(() => trends.unmerge({id: '没有'}), /没有「没有」这个合并组/);
+  assert.throws(() => trends.unmerge({}), /要给合并组的 id/);
+  assert.equal(fs.existsSync(mergesFile), false, '被拒的请求不建文件');
+  trends.merge({name: '横折钩', keys: [main, cut]});
+  const before = fs.readFileSync(mergesFile, 'utf8');
+  assert.throws(() => trends.merge({name: '横折钩', keys: [main]}));
+  assert.equal(fs.readFileSync(mergesFile, 'utf8'), before);
+});
+
+test('手画标准的标记：含 编9 的横折钩类带「编9」，笔名头上有 1 类带标记；没有手画标准的笔名是 0；删掉文件标记消失', () => {
+  const {trends, dir} = fresh();
+  const handDir = path.join(dir, 'hand-medians');
+  fs.mkdirSync(handDir);
+  fs.writeFileSync(path.join(handDir, '编.json'), JSON.stringify({schema: 'hand-median-v1', char: '编', strokes: [{stroke: 9, feature: '横折钩', points: [[1, 1], [2, 2]], saved_at: at}]}));
+  fs.writeFileSync(path.join(handDir, '坏.json'), JSON.stringify({schema: '别的', strokes: [{stroke: 1}]}));
+  const r = trends.get();
+  const h = r.names.find(n => n.name === '横折钩');
+  assert.equal(h.markedCount, 1);
+  assert.deepEqual(h.classes[0].marked, ['编9']);
+  assert.deepEqual(h.classes[1].marked, []);
+  for (const n of r.names) if (n.name !== '横折钩') assert.equal(n.markedCount, 0, n.name);
+  assert.equal(r.names.find(n => n.name === '竖钩').markedCount, 0);
+  fs.unlinkSync(path.join(handDir, '编.json'));
+  assert.equal(trends.get().names.find(n => n.name === '横折钩').markedCount, 0);
+});
+
+const at = new Date().toISOString();
