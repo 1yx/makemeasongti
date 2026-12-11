@@ -35,7 +35,7 @@ node scripts/production/drive.mjs --gsc
 node scripts/production/status.mjs          # data/auto-status.json 队列快照
 node scripts/build/assemble.mjs             # build/ + coverage.json
 node scripts/build/validate.mjs             # build/validation.json
-node scripts/build/export-site-manifest.mjs  # build/site-manifest.json（chinese-typing-practice.com 部首页的清单；assemble 之后跑，--check 只校验）
+node scripts/build/export-site-manifest.mjs  # build/site-manifest.json（chinese-typing-practice.com 部首页的清单，schema 仍是 1、只加字段：每个已验收字的部首键与写法条目、218 个部首写法的字形；assemble 之后跑，--check 只校验）
 ```
 
 开发时打开 `http://localhost:5177`，Vite 会把 API 请求代理到 `4410`；启动时会多打一行 `Network: http://<局域网 IP>:5177/`，iPad 在同一网络直接开该地址即可（带热更新）。只需运行已构建的页面时，执行 `node app/server/index.mjs` 并打开 `http://localhost:4410`。该地址也提供审查、描字和逐笔轮廓修复功能，iPad 同样可用局域网 IP 加 `4410` 端口访问。
