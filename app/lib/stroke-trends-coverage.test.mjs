@@ -1,11 +1,12 @@
 // 笔名抽审的覆盖（app/lib/stroke-trends-coverage.mjs，OpenSpec folded-stroke-median-sampling）：保存与看过分开标、保存优先；看过记录的签名与现在的签名不同就不算；
 // 「下一个没看过的样例」先取没有记录的最少见类、再按码点取第一个样例，两次打开顺序相同；读 hand-medians 时格式不对的文件、没有笔号的条目都不算。
+// 抽审的样例只取字本身通过了验收的笔（用户 2026-12-12：字没通过的多是切分桥本身有问题）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {readHandRecords, entryStatus, withCoverage, SAVED, LOOKED, STALE, UNSEEN} from './stroke-trends-coverage.mjs';
+import {readHandRecords, readPassingChars, entryStatus, withCoverage, SAVED, LOOKED, STALE, UNSEEN, BLOCKED} from './stroke-trends-coverage.mjs';
 
 const main = '0 > -90 > 钩', cut = '-90 > 钩';
 const e = (char, stroke, sig) => ({char, stroke, sig});
@@ -77,5 +78,52 @@ test('读 hand-medians：保存的笔与看过记录按「字#笔号」收；格
     assert.deepEqual([...r.looked.keys()], ['两#3', '编#3'], '文件里没写 char 时用文件名；按文件名顺序');
     assert.deepEqual(r.looked.get('两#3'), {sig: null, at: null, feature: null});
     assert.deepEqual(r.looked.get('编#3'), {sig: '-90', at: '2026-12-11T00:00:00.000Z', feature: '竖'});
+  } finally { fs.rmSync(dir, {recursive: true, force: true}); }
+});
+
+test('抽审样例只取字本身通过的笔：字没通过的笔标成「字未通过」、不当下一个；只有这种笔又没有记录的类等字通过，不碍「全部看过」；有记录的照标', () => {
+  const none = {saved: new Set(), looked: new Map()};
+  const cs = [
+    {key: '甲', sig: '甲', entries: [e('乙', 1, '甲'), e('丙', 2, '甲')]},
+    {key: '乙类', sig: '乙类', entries: [e('丁', 1, '乙类')]},
+    {key: '丙', sig: '丙', entries: [e('戊', 4, '丙')]},
+  ];
+  const passing = new Set(['丙', '戊']);
+  const r = withCoverage(cs, none, {passing});
+  assert.deepEqual([r.classes[0].blocked, r.classes[1].blocked, r.classes[2].blocked], [['乙1'], ['丁1'], []]);
+  assert.deepEqual([r.classes[0].entries.find(x => x.char === '乙').open, r.classes[0].entries.find(x => x.char === '丙').open], [false, true]);
+  assert.deepEqual([r.classes[0].pending, r.classes[1].pending, r.classes[2].pending], [false, true, false]);
+  assert.deepEqual([r.classCount, r.coveredCount, r.pendingCount, r.blockedCount, r.allCovered], [3, 0, 1, 2, false]);
+  assert.equal(entryStatus(e('乙', 1, '甲'), none, passing), BLOCKED);
+  assert.deepEqual(r.next, {char: '戊', stroke: 4, sig: '丙'}, '能抽的类里最少见的 丙（1 笔），取它的样例；乙类 等字通过，不排');
+  const mid = withCoverage(cs, {saved: new Set(), looked: new Map([['戊#4', {sig: '丙'}]])}, {passing});
+  assert.deepEqual(mid.next, {char: '丙', stroke: 2, sig: '甲'}, '甲 里能抽的只有 丙2');
+  const done = withCoverage(cs, {saved: new Set(), looked: new Map([['戊#4', {sig: '丙'}], ['丙#2', {sig: '甲'}]])}, {passing});
+  assert.deepEqual([done.allCovered, done.next, done.pendingCount, done.coveredCount], [true, null, 1, 2]);
+  // 缺省不看验收：都算样例
+  const all = withCoverage(cs, none);
+  assert.deepEqual([all.pendingCount, all.blockedCount, all.next], [0, 0, {char: '戊', stroke: 4, sig: '丙'}], '不看验收时 乙类、丙 各 1 笔，签名字符串顺序 丙 < 乙类');
+  // 字没通过但已有记录的笔照标：看过、保存
+  const rec = withCoverage(cs, {saved: new Set(['丁#1']), looked: new Map([['乙#1', {sig: '甲'}]])}, {passing});
+  assert.deepEqual([rec.classes[0].looked, rec.classes[0].blocked, rec.classes[0].covered, rec.classes[1].saved, rec.classes[1].blocked, rec.classes[1].pending, rec.classes[1].covered], [['乙1'], [], true, ['丁1'], [], false, true]);
+  assert.equal(rec.pendingCount, 0);
+});
+
+test('读验收记录：决定是 reviewed_pass、automatic_pass 的字通过（确认与否都算）；needs_review、别的决定、坏文件不算；文件名是码点十六进制、没写 char 时按它还原', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'passing-'));
+  try {
+    assert.equal(readPassingChars(dir).size, 0, '没有 reviews 目录');
+    fs.mkdirSync(path.join(dir, 'reviews'));
+    const w = (f, o) => fs.writeFileSync(path.join(dir, 'reviews', f), typeof o === 'string' ? o : JSON.stringify(o));
+    w('4e24.json', {char: '两', decision: 'automatic_pass'});                 // 两
+    w('4e60.json', {decision: 'reviewed_pass', confirmed: true});             // 习 U+4E60：没写 char，按文件名的码点还原
+    w('4e2a.json', {decision: 'automatic_pass'});                             // 个 U+4E2A：文件名与记录里的 char 可以不一样，以 char 为准
+    w('6708.json', {char: '月', decision: 'needs_review', confirmed: true});
+    w('672d.json', {char: '有', decision: 'skipped'});
+    w('别的.json', {decision: 'automatic_pass'});                            // 文件名不是码点、也没写 char：不算
+    w('断.json', '{"decision": "automatic_pass"');
+    assert.deepEqual([...readPassingChars(dir)].sort(), ['两', '个', '习'], '按码点：两 U+4E24、个 U+4E2A、习 U+4E60');
+    w('4e24.json', {char: '两', decision: 'needs_review'});
+    assert.deepEqual([...readPassingChars(dir)].sort(), ['个', '习'], '每次现读，决定变了就跟着变');
   } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 });

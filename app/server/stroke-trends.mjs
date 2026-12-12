@@ -2,11 +2,11 @@
 // 给页面一份可读的表；合并与拆开写 <数据目录>/stroke-trends/merges.json（人的决定，入库）。页面只读索引：索引缺失、或规则指纹与当前不一致时
 // 返回 stale 与生成命令，不返回类。手画标准的标记按「字 + 笔号」查 <数据目录>/hand-medians/<字>.json，不重量手画的中线。
 // 看过的记录（同一份文件的 looked）与保存分开标；它带的走势签名与这一笔现在的签名不同就不算（走势变了，需重看）；
-// 每个笔名给「下一个没看过的样例」（OpenSpec folded-stroke-median-sampling；算法在 app/lib/stroke-trends-coverage.mjs，取样清单脚本共用）。
+// 每个笔名给「下一个没看过的样例」；抽审的样例只取字本身通过了验收的笔，字没通过的标出来、不算（OpenSpec folded-stroke-median-sampling；算法在 app/lib/stroke-trends-coverage.mjs，取样清单脚本共用）。
 import fs from 'node:fs';
 import path from 'node:path';
 import {INDEX_SCHEMA, BUILD_COMMAND, trendRulesHash, readJson, writeJsonAtomic, byCodePoint} from '../lib/stroke-trends-index.mjs';
-import {readHandRecords, withCoverage, LOOKED, STALE} from '../lib/stroke-trends-coverage.mjs';
+import {readHandRecords, readPassingChars, withCoverage} from '../lib/stroke-trends-coverage.mjs';
 
 export const MERGES_SCHEMA = 'stroke-trend-merges-v1';
 export const EXAMPLES = 10;
@@ -35,6 +35,7 @@ export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES}) {
 
   // 手画标准与看过记录：data/hand-medians/<字>.json → {schema, char, strokes: [{stroke, …}], looked: [{stroke, sig, …}]}
   const handRecords = () => readHandRecords(dataDir);
+  const passingChars = () => readPassingChars(dataDir);
 
   // 一个笔名下的全部类：合并组各成一类（成员 + 签名与合并时相同的新笔），其余的笔按签名自动聚；类里带样例、手画标准标记、看过标记与「下一个没看过的样例」
   function expand(name, data, groups, hands) {
@@ -64,10 +65,10 @@ export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES}) {
         marked: c.entries.filter(e => hands.saved.has(key(e.char, e.stroke))).map(e => `${e.char}${e.stroke}`)};
     });
   }
-  // 给类补上看过的标记、覆盖数与「下一个没看过的样例」（没有记录的最少见类里码点最小的样例）
+  // 给类补上看过的标记、覆盖数与「下一个没看过的样例」（没有记录的最少见类里码点最小的样例）；字没通过的笔不算样例
   function coverageOf(name, classes) {
-    const cov = withCoverage(classes, handRecords());
-    return {classes: cov.classes, lookedCount: cov.lookedCount, coveredCount: cov.coveredCount, allCovered: cov.allCovered,
+    const cov = withCoverage(classes, handRecords(), {passing: passingChars()});
+    return {classes: cov.classes, lookedCount: cov.lookedCount, coveredCount: cov.coveredCount, allCovered: cov.allCovered, pendingCount: cov.pendingCount, blockedCount: cov.blockedCount,
       next: cov.next ? {...cov.next, ...links(cov.next.char, cov.next.stroke)} : null};
   }
 
@@ -79,7 +80,7 @@ export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES}) {
     const names = Object.entries(index.names ?? {}).map(([name, data]) => {
       const cov = coverageOf(name, expand(name, data, merges.groups.filter(g => g.name === name), hands));
       return {name, total: data.total ?? 0, failed: (data.failed ?? []).map(([char, stroke, reason]) => ({char, stroke, reason})),
-        classCount: cov.classes.length, markedCount: cov.classes.filter(c => c.marked.length).length, lookedCount: cov.lookedCount, coveredCount: cov.coveredCount, allCovered: cov.allCovered, next: cov.next,
+        classCount: cov.classes.length, markedCount: cov.classes.filter(c => c.marked.length).length, lookedCount: cov.lookedCount, coveredCount: cov.coveredCount, allCovered: cov.allCovered, pendingCount: cov.pendingCount, blockedCount: cov.blockedCount, next: cov.next,
         classes: cov.classes.map(({entries, ...c}) => c)};
     }).sort((a, b) => b.total - a.total || byCodePoint(a.name, b.name));
     return {stale: false, rules, at: index.at, partial: !!index.partial, chars: index.chars ?? null, strokes: index.strokes ?? null,

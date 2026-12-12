@@ -1,7 +1,7 @@
 // 笔名走势的服务端（app/server/stroke-trends.mjs，OpenSpec stroke-name-trends design D6、D7、D10）：读索引、按签名聚成类（笔数降序、样例是最多 10 个不同的字、
 // 带审查页与中线画板的地址），索引缺失或规则指纹过期时报 stale 不给类；合并把同一笔名下的几个类并成一组（成员按「字 + 笔号」、附签名，写 merges.json），
 // 之后签名与合并时相同的新笔自动进组、签名变了的成员仍在组里；拆开还原。手画标准按「字 + 笔号」查表，含它的类带标记；
-// 看过的记录与保存分开标，走势变了的不算，每个笔名给「下一个没看过的样例」。
+// 看过的记录与保存分开标，走势变了的不算，每个笔名给「下一个没看过的样例」；字没通过验收的笔不算样例（标成字未通过，只有这种笔的类等字通过）。
 // 索引用临时目录里的 15 个字生成，每个用例各拷一份，仓库数据不动。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,6 +32,11 @@ function fresh() {
 }
 
 const main = '0 > -90 > 钩', cut = '-90 > 钩';
+// 验收记录：决定是 automatic_pass 的字通过
+const pass = (dir, char, decision = 'automatic_pass') => {
+  fs.mkdirSync(path.join(dir, 'reviews'), {recursive: true});
+  fs.writeFileSync(path.join(dir, 'reviews', char.codePointAt(0).toString(16) + '.json'), JSON.stringify({char, decision}));
+};
 
 test('读索引：笔名按已验收笔数降序，类按笔数降序，样例不超过 10 个不同的字、地址指向审查页与画板的同一笔', () => {
   const {trends} = fresh();
@@ -158,6 +163,7 @@ const at = new Date().toISOString();
 
 test('看过的标记：与保存分开（笔名头上各算一类）；看过之后签名变了的笔不算、标成需重看；「下一个没看过的样例」是没有记录的最少见类里码点最小的样例', () => {
   const {trends, dir} = fresh();
+  for (const c of '两习月编') pass(dir, c);
   const handDir = path.join(dir, 'hand-medians');
   fs.mkdirSync(handDir);
   const hand = (char, o) => fs.writeFileSync(path.join(handDir, char + '.json'), JSON.stringify({schema: 'hand-median-v1', char, ...o}));
@@ -185,4 +191,30 @@ test('看过的标记：与保存分开（笔名头上各算一类）；看过�
   // 合并组：组里的笔各按自己的签名比，覆盖数照算
   const merged = trends.merge({name: '横折钩', keys: [main, cut]}).names.find(n => n.name === '横折钩');
   assert.deepEqual([merged.classCount, merged.coveredCount, merged.next, merged.classes[0].looked], [1, 1, null, ['习1', '月2']]);
+});
+
+test('字没通过验收的笔不算样例：标成字未通过、不当下一个，只有这种笔又没有记录的类等字通过；有记录的照标', () => {
+  const {trends, dir} = fresh();
+  const handDir = path.join(dir, 'hand-medians');
+  fs.mkdirSync(handDir);
+  for (const c of '两习分编') pass(dir, c);
+  fs.writeFileSync(path.join(handDir, '编.json'), JSON.stringify({schema: 'hand-median-v1', char: '编', strokes: [{stroke: 9, feature: '横折钩', points: [[1, 1], [2, 2]], saved_at: at}]}));
+  let h = trends.get().names.find(n => n.name === '横折钩');
+  const cutClass = () => h.classes.find(c => c.sig === cut), mainClass = () => h.classes.find(c => c.sig === main);
+  assert.deepEqual([cutClass().pending, cutClass().blocked, cutClass().covered], [true, ['月2'], false], '月 没有验收记录：等字通过');
+  assert.deepEqual([h.classCount, h.coveredCount, h.pendingCount, h.blockedCount, h.allCovered, h.next], [2, 1, 1, 1, true, null]);
+  pass(dir, '月');
+  h = trends.get().names.find(n => n.name === '横折钩');
+  assert.deepEqual([cutClass().pending, cutClass().blocked, h.next], [false, [], {char: '月', stroke: 2, sig: cut, review: '#/review?char=%E6%9C%88&stroke=2', lab: '#/median-lab?char=%E6%9C%88&stroke=2'}]);
+  pass(dir, '月', 'needs_review');
+  pass(dir, '习', 'needs_review');
+  h = trends.get().names.find(n => n.name === '横折钩');
+  assert.deepEqual([cutClass().pending, cutClass().blocked, mainClass().blocked, h.blockedCount, h.pendingCount, h.next], [true, ['月2'], ['习1', '月#2'].slice(0, 1), 2, 1, null]);
+  assert.equal(mainClass().pending, false, '主类还有 两3、分3 能抽');
+  assert.deepEqual([h.coveredCount, h.allCovered, h.next], [1, true, null], '主类有 编9 保存、cut 类等字通过：能抽的类都有记录');
+  assert.equal(mainClass().next, undefined);
+  // 字没通过但看过的笔照标
+  fs.writeFileSync(path.join(handDir, '习.json'), JSON.stringify({schema: 'hand-median-v1', char: '习', looked: [{stroke: 1, feature: '横折钩', at, sig: main}]}));
+  h = trends.get().names.find(n => n.name === '横折钩');
+  assert.deepEqual([mainClass().looked, mainClass().blocked, mainClass().covered, h.lookedCount, h.allCovered], [['习1'], [], true, 1, true]);
 });

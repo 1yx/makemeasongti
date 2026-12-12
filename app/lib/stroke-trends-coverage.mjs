@@ -1,12 +1,14 @@
 // 笔名抽审的覆盖（OpenSpec folded-stroke-median-sampling）：读 data/hand-medians/<字>.json 里的保存标准（strokes）与看过记录（looked），
 // 按走势类统计哪些类有记录、哪些还没有，并给出「下一个没看过的样例」。看过记录带当时中线的走势签名，与这一笔在索引里现在的签名不同就不算
-// （走势变了，需重看）。只读，不重量手画的中线；走势页（app/server/stroke-trends.mjs）与取样清单（scripts/production/sampling-list.mjs）共用。
+// （走势变了，需重看）。抽审的样例只取字本身通过了验收的笔：字没通过（验收记录是 needs_review、skipped 或没有记录）的笔多半个字的切分桥本身就有问题，
+// 中线规则管不了，标成「字未通过」，不计入覆盖、不当下一个；只有这种笔的类记为「等字通过」，不碍这个笔名抽审完成（用户 2026-12-12 定）。
+// 只读，不重量手画的中线；走势页（app/server/stroke-trends.mjs）与取样清单（scripts/production/sampling-list.mjs）共用。
 import fs from 'node:fs';
 import path from 'node:path';
 import {byCodePoint} from './stroke-trends-index.mjs';
 
 export const HAND_SCHEMA = 'hand-median-v1';
-export const SAVED = '保存', LOOKED = '看过', STALE = '看过但走势变了', UNSEEN = '没看';
+export const SAVED = '保存', LOOKED = '看过', STALE = '看过但走势变了', UNSEEN = '没看', BLOCKED = '字未通过';
 export const keyOf = (char, stroke) => `${char}#${stroke}`;
 
 // data/hand-medians/ → {saved: Set<「字#笔号」>, looked: Map<「字#笔号」, {sig, at, feature}>}；文件不是这个格式、条目没有笔号的不算
@@ -25,29 +27,51 @@ export function readHandRecords(dataDir) {
   return {saved, looked};
 }
 
-// 一笔的状态：保存优先；看过记录的签名要与它现在的签名相同才算看过
-export function entryStatus(entry, hand) {
+// 字本身通过了验收的：<数据目录>/reviews/<码点十六进制>.json 的决定是 reviewed_pass 或 automatic_pass（确认与否都算）；其余（needs_review、skipped、没有记录）不算
+export const PASS_DECISIONS = new Set(['reviewed_pass', 'automatic_pass']);
+export function readPassingChars(dataDir) {
+  const passing = new Set(), folder = path.join(dataDir, 'reviews');
+  if (!fs.existsSync(folder)) return passing;
+  for (const f of fs.readdirSync(folder)) {
+    if (!f.endsWith('.json')) continue;
+    let d = null;
+    try { d = JSON.parse(fs.readFileSync(path.join(folder, f), 'utf8')); } catch { /* 写到一半的文件不要 */ }
+    if (!PASS_DECISIONS.has(d?.decision)) continue;
+    // 文件名是码点的十六进制（服务端的命名），记录里没写 char 时按它还原；既没写 char、文件名也不是码点的不算
+    if (typeof d.char === 'string' && d.char) passing.add(d.char);
+    else if (/^[0-9a-f]{1,6}\.json$/.test(f)) passing.add(String.fromCodePoint(parseInt(f.slice(0, -5), 16)));
+  }
+  return passing;
+}
+
+// 一笔的状态：保存优先；看过记录的签名要与它现在的签名相同才算看过；没有记录而字没通过的，标成字未通过
+export function entryStatus(entry, hand, passing = null) {
   const k = keyOf(entry.char, entry.stroke);
   if (hand.saved.has(k)) return SAVED;
   const l = hand.looked.get(k);
-  return !l ? UNSEEN : l.sig === entry.sig ? LOOKED : STALE;
+  if (l) return l.sig === entry.sig ? LOOKED : STALE;
+  return passing && !passing.has(entry.char) ? BLOCKED : UNSEEN;
 }
+const isOpen = (entry, passing) => !passing || passing.has(entry.char);
 
 // 类里的笔先按字（码点）、再按笔号
 export const sampleOrder = (a, b) => byCodePoint(a.char, b.char) || a.stroke - b.stroke;
 
 // 给一个笔名下的类（[{key, sig, entries: [{char, stroke, sig}]}]）补上标记与覆盖数，并定「下一个没看过的样例」：
-// 先取没有任何看过或保存记录的类里最少见的一类（同样少时按 key 的字符串顺序），再按码点顺序取第一个样例
-export function withCoverage(classes, hand) {
+// 先取没有任何看过或保存记录的类里最少见的一类（同样少时按 key 的字符串顺序），再按码点顺序取第一个样例。
+// passing（字通过了验收的集合，缺省 null ＝ 不看字的验收）给了的时候：字没通过的笔不当下一个；只有这种笔、又没有记录的类记 pending（等字通过），不算在「全部看过」里
+export function withCoverage(classes, hand, {passing = null} = {}) {
   const marked = classes.map(c => {
-    const marks = c.entries.map(e => ({e, status: entryStatus(e, hand)}));
+    const marks = c.entries.map(e => ({e, status: entryStatus(e, hand, passing)}));
     const of = status => marks.filter(m => m.status === status).map(m => `${m.e.char}${m.e.stroke}`);
-    const saved = of(SAVED), looked = of(LOOKED);
-    return {...c, entries: c.entries.map(e => ({...e, status: entryStatus(e, hand)})), saved, looked, stale: of(STALE), covered: saved.length > 0 || looked.length > 0};
+    const saved = of(SAVED), looked = of(LOOKED), blocked = of(BLOCKED);
+    return {...c, entries: c.entries.map(e => ({...e, status: entryStatus(e, hand, passing), open: isOpen(e, passing)})), saved, looked, blocked, stale: of(STALE),
+      covered: saved.length > 0 || looked.length > 0, pending: !passing ? false : c.entries.every(e => !isOpen(e, passing)) && saved.length === 0 && looked.length === 0};
   });
-  const uncovered = marked.filter(c => !c.covered).sort((a, b) => a.entries.length - b.entries.length || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-  const first = uncovered[0]?.entries.slice().sort(sampleOrder)[0] ?? null;
+  const uncovered = marked.filter(c => !c.covered && !c.pending).sort((a, b) => a.entries.length - b.entries.length || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  const first = uncovered[0]?.entries.filter(e => isOpen(e, passing)).sort(sampleOrder)[0] ?? null;
   return {classes: marked, classCount: marked.length, savedCount: marked.filter(c => c.saved.length).length, lookedCount: marked.filter(c => c.looked.length).length,
-    coveredCount: marked.filter(c => c.covered).length, allCovered: uncovered.length === 0 && marked.length > 0,
+    coveredCount: marked.filter(c => c.covered).length, pendingCount: marked.filter(c => c.pending).length, blockedCount: marked.reduce((n, c) => n + c.blocked.length, 0),
+    allCovered: uncovered.length === 0 && marked.length > 0,
     next: first ? {char: first.char, stroke: first.stroke, sig: first.sig} : null};
 }
