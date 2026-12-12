@@ -127,9 +127,13 @@ test('屑：同一组桥上改 order 或 median_overrides——区域身份稳�
   const base = state(input, draft);
   // 在草稿文件里放一条第 1 笔的中线覆盖（按笔序槽位编号）。
   fs.writeFileSync(draftFile(dir, '屑'), JSON.stringify({...draft, median_overrides: {0: draft.medians?.[0] ?? base.medians[base.order[0]]}}));
-  // 改 order：把第 1、2 笔对调，桥不变。
+  // 改 order：把第 1、2 笔对调，桥不变。横落到了横折的区域上，名形不符：没有人工记号的错对位按规则换回（order_repaired）；
+  // 页面上录过笔顺的（order_manual）是人工的决定，照用。
   const order = [...draft.order]; [order[0], order[1]] = [order[1], order[0]];
-  const reordered = state(input, {...draft, order});
+  const repaired = state(input, {...draft, order});
+  assert.deepEqual([repaired.order_repaired, repaired.order], [[[1, 2]], draft.order], '没有人工记号的错对位按规则换回');
+  const reordered = state(input, {...draft, order, order_manual: true});
+  assert.equal(reordered.order_manual, true);
   assert.ok(same(reordered.raw, base.raw), '同一组桥下区域编号不随 order 变');
   assert.deepEqual(matchRegions(base.raw, reordered.raw).map, Array.from(base.raw, (_, i) => i));
   assert.equal(reordered.remap, undefined, '桥没变不做重新映射');

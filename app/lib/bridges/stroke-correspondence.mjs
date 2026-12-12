@@ -2,7 +2,8 @@
 // segmented stroke elsewhere must not veto a well-supported local swap.
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {foldPenalty} from './stroke-geometry.mjs';
-import {bounds,defaultReversed,distance,resample} from './shared.mjs';
+import {bounds,cloudCost,defaultReversed,distance,resample} from './shared.mjs';
+import {nameShapeMismatch} from './stroke-geometry.mjs';
 
 export function refineCorrespondence(order,reversed,medians,guide,sequence){
  const samples=medians.map(resample);
@@ -101,4 +102,30 @@ export function refineComponentSlots(atoms, order, reversed, medians, locked) {
     });
   }
   return changed;
+}
+
+// 名形不符就试换对位（OpenSpec glyph-stroke-correspondence「名形不符试换对位」）：笔名有形状规则的笔（横、竖、竖钩）落在了形状相反的区域上
+// （飕 的第 10 笔「横」对到了竖、第 11 笔「竖」对到了横），与另一笔对调区域后两笔的名形都对了、参考中线也说换后更像，才换。
+// 参考中线（vendor/makemeahanzi-medians）按轮廓包围盒拟合到本字：换过去后每一笔对参考中线的代价都不超过 REPAIR_COST_LIMIT（超过是提取中线
+// 覆盖不足的量级，换过去的也不可信），两笔合计至少省 REPAIR_GAIN。只做两两对调、只从名形明确不符的笔出发；对调过的笔号（一基）随结果返回，进复看。
+export const REPAIR_COST_LIMIT=192,REPAIR_GAIN=48;
+export function repairCorrespondence(order,sequence,medians,referenceGuide){
+ const n=order.length,swapped=[];
+ if(!Array.isArray(referenceGuide)||referenceGuide.length!==n||!referenceGuide.every(m=>m?.length>=2)||!medians.every(m=>m?.length>=2))return {order:[...order],swapped};
+ const samples=medians.map(resample),cost=referenceGuide.map(a=>samples.map(b=>cloudCost(a,b)));
+ const next=[...order];
+ for(let i=0;i<n;i++){
+  if(!nameShapeMismatch(sequence[i][0],medians[next[i]]))continue;
+  let best=null;
+  for(let j=0;j<n;j++){
+   if(j===i||nameShapeMismatch(sequence[i][0],medians[next[j]])||nameShapeMismatch(sequence[j][0],medians[next[i]]))continue;
+   const before=cost[i][next[i]]+cost[j][next[j]],after=cost[i][next[j]]+cost[j][next[i]];
+   if(cost[i][next[j]]>REPAIR_COST_LIMIT||cost[j][next[i]]>REPAIR_COST_LIMIT||before-after<REPAIR_GAIN)continue;
+   if(!best||after<best.after)best={j,after};
+  }
+  if(!best)continue;
+  [next[i],next[best.j]]=[next[best.j],next[i]];
+  swapped.push([Math.min(i,best.j)+1,Math.max(i,best.j)+1]);
+ }
+ return {order:next,swapped};
 }

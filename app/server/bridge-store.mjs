@@ -1,4 +1,6 @@
-import {reconcileReversed} from '../lib/bridges/shared.mjs';
+import {bounds,defaultReversed,reconcileReversed,resample,fit} from '../lib/bridges/shared.mjs';
+import {repairCorrespondence} from '../lib/bridges/stroke-correspondence.mjs';
+import {tool} from '../../scripts/upstream-vector-validation/tool.mjs';
 import {outlineMedian} from '../lib/bridges/outline-median.mjs';
 import {skeleton} from '../lib/bridges/skeleton.mjs';
 import {birdShoulders,applyBirdShoulders} from '../lib/bridges/short-tailed-bird.mjs';
@@ -21,6 +23,12 @@ function referenceGuide(result, order, entry) {
 
 export function createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces}) {
   const {root, dir, catalog, files, algorithmHash, hash, read} = ctx;
+  // vendor 参考中线（与 candidates.referenceFor 同一个文件，不读库）：名形不符试换对位时的裁判
+  const referenceFor = char => {
+    const file = path.join(root, 'vendor/makemeahanzi-medians', char + '.json');
+    if (!fs.existsSync(file)) return null;
+    try { const r = JSON.parse(fs.readFileSync(file, 'utf8')); return Array.isArray(r.medians) && r.medians.length ? r : null; } catch { return null; }
+  };
   const endpoints = new Map();
   const bridgePathCache = new Map();
 
@@ -82,6 +90,24 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     else if (explicit) { order = saved.order; reversed = saved.reversed; }
     else { order = orderGiven ? saved.order : defaults?.order ?? Array.from({length: n}, (_, i) => i); reversed = reversedGiven ? saved.reversed : defaults?.reversed ?? Array(n).fill(false); }
     if (order.length !== n || new Set(order).size !== n || order.some(i => !Number.isInteger(i) || i < 0 || i >= n) || reversed.length !== n || reversed.some(x => typeof x !== 'boolean')) throw Error('笔顺或方向数据无效');
+    // 名形不符就试换对位（与生成端同一条规则、同一份输入：重新提取的追踪中线 + vendor 参考中线按轮廓包围盒拟合），修桥面板与播放面板的对位才一致。
+    // 人工在修桥页录过笔顺的（order_manual）不换；换过的笔号随状态返回（order_repaired），页面说明
+    let order_repaired = [];
+    if (!saved?.order_manual && n === entry_?.count && result.medians.every(m => m?.length >= 2)) {
+      const reference = referenceFor(input.char);
+      if (reference?.medians.length === n) {
+        const referenceGuide = reference.medians.map(m => resample(fit(m, bounds(reference.medians.flat()), bounds(tool.svg.convertSVGPathToPaths(input.path).flat().flatMap(s => [s.start, s.end])))));
+        const repaired = repairCorrespondence(order, entry_.sequence, result.medians, referenceGuide);
+        if (repaired.swapped.length) {
+          order = repaired.order; order_repaired = repaired.swapped;
+          for (const [a, b] of repaired.swapped) {
+            const [i, j] = [a - 1, b - 1];
+            reversed[order[i]] = defaultReversed(entry_.sequence[i][0], result.medians[order[i]], referenceGuide[i]);
+            reversed[order[j]] = defaultReversed(entry_.sequence[j][0], result.medians[order[j]], referenceGuide[j]);
+          }
+        }
+      }
+    }
     if (n === entry_?.count) {
       const medians = [...result.medians];
       order.forEach((region, slot) => {
@@ -111,7 +137,7 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     else if (Array.isArray(saved?.automatic_bridges) && saved.automatic_bridges.length) automatic_bridges = saved.automatic_bridges;
     try { validateBridges(automatic_bridges, points.endpoints); } catch { automatic_bridges = points.bridges; }
     return {...input, ...result, bridges, preserve_bridges, auto_recovery, order, reversed, reference: saved?.reference || null, extra_endpoints: saved?.extra_endpoints || [],
-      endpoints: points.endpoints.map(e => ({point: e.point, corner: e.corner})), review: 'pending', automatic_bridges, direction_fixed, direction_manual, ...(remap ? {remap} : {})};
+      endpoints: points.endpoints.map(e => ({point: e.point, corner: e.corner})), review: 'pending', automatic_bridges, direction_fixed, direction_manual, ...(order_repaired.length ? {order_repaired} : {}), ...(saved?.order_manual ? {order_manual: true} : {}), ...(remap ? {remap} : {})};
   }
   const bridgeDraft = input => path.join(dir, 'bridges', `wenjin-${input.char.codePointAt(0).toString(16)}.json`);
   function bridgeRead(input) {
@@ -148,7 +174,7 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     fs.mkdirSync(path.dirname(bridgeDraft(input)), {recursive: true});
     const p = bridgeDraft(input), temp = p + '.tmp';
     const median_overrides = carriedOverrides(input, p, s);
-    fs.writeFileSync(temp, JSON.stringify({id: input.id, char: input.char, font: input.font, hash: input.hash, bridges: s.bridges, automatic_bridges: s.automatic_bridges, recover_junctions: s.recover_junctions, preserve_bridges: s.preserve_bridges, cap_precision: s.cap_precision, cut_style: s.cut_style, auto_recovery: s.auto_recovery, order: s.order, reversed: s.reversed, direction_manual: s.direction_manual || [], reference: s.reference, extra_endpoints: s.extra_endpoints || [], ...(median_overrides ? {median_overrides} : {}), updated_at: new Date().toISOString()}, null, 2));
+    fs.writeFileSync(temp, JSON.stringify({id: input.id, char: input.char, font: input.font, hash: input.hash, bridges: s.bridges, automatic_bridges: s.automatic_bridges, recover_junctions: s.recover_junctions, preserve_bridges: s.preserve_bridges, cap_precision: s.cap_precision, cut_style: s.cut_style, auto_recovery: s.auto_recovery, order: s.order, reversed: s.reversed, direction_manual: s.direction_manual || [], ...(s.order_manual ? {order_manual: true} : {}), reference: s.reference, extra_endpoints: s.extra_endpoints || [], ...(median_overrides ? {median_overrides} : {}), updated_at: new Date().toISOString()}, null, 2));
     fs.renameSync(temp, p);
   }
   function logEdit(input, body, before, after) {

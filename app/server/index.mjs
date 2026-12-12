@@ -584,7 +584,11 @@ const server = http.createServer(async (req, res) => {
         send(res, bridge.bridgeState(fresh, bridge.bridgeRead(fresh))); return;
       }
       // 改桥后页面不带笔序／方向（或带的还是上一状态的）：bridgeState 按区域身份把 previous 的对应带到新切分，未变区域保留、变过的区域默认对应并在 result.remap 里列出。
-      const result = bridge.bridgeState(input, {...saved, extra_endpoints: previous.extra_endpoints, reference: previous.reference || null}, undefined, previous);
+      // 页面上录过笔顺（reorder，带来的笔序与改动前不同）是人工的决定：记进草稿的 order_manual，名形不符也不替它换对位（只靠可疑笔进复看）；
+      // 「恢复提取的笔顺」清掉。要在重算状态之前定下来——状态里就按这个记号决定换不换
+      const manualOrder = Array.isArray(saved?.order) && Array.isArray(previous.order) ? JSON.stringify(saved.order) !== JSON.stringify(previous.order) || previous.order_manual === true : body.action === 'restore_order' ? false : previous.order_manual === true;
+      const result = bridge.bridgeState(input, {...saved, extra_endpoints: previous.extra_endpoints, reference: previous.reference || null, ...(manualOrder ? {order_manual: true} : {})}, undefined, previous);
+      if (manualOrder) result.order_manual = true;
       // 页面上明确翻转过的方向是人工的决定：核对把它取回了也不算，记进 direction_manual（以后加载、按草稿生成都不动它）；
       // 刷新产物时仍按 7.3 ② 以规则为准、进复看。带的方向与改动前一样的不算翻转，核对取回的旧标记照常生效
       if (Array.isArray(saved?.reversed) && Array.isArray(previous.reversed)) {

@@ -36,6 +36,16 @@ const bodySegments=(points,until=points.length-1)=>{
 };
 // 竖钩的钩从最低点开始，主体只取到最低点。
 const lowest=points=>points.reduce((best,p,k)=>p[1]<points[best][1]?k:best,0);
+// 笔名的形状规则：横、竖、竖钩的主体段横纵行程之比（与复核的「横画倾斜」「竖画倾斜」同一个尺度）。没有规则的笔名返回 0。
+export function slopeRatio(line,feature){
+ if(!line||line.length<3||!(feature in SLOPE_LIMIT))return 0;
+ const until=feature==='竖钩'?lowest(line):line.length-1;
+ const cross=feature==='横'?'dy':'dx',along=feature==='横'?'dx':'dy';
+ const worst=bodySegments(line,until).map(s=>({s,r:Math.abs(s[cross])/Math.max(1,Math.abs(s[along]))})).sort((a,b)=>b.r-a.r)[0];
+ return worst?worst.r:0;
+}
+// 这一笔的中线与笔名不符（横画成了竖、竖画成了横）
+export function nameShapeMismatch(feature,line){return slopeRatio(line,feature)>SLOPE_LIMIT[feature];}
 const meanDistance=(line,points)=>{
  const a=resample(line),b=resample(fit(points,bounds(points),bounds(line)));
  return a.length===b.length?a.reduce((sum,p,k)=>sum+distance(p,b[k]),0)/a.length:Infinity;
@@ -47,10 +57,8 @@ export function medianShapeChecks(glyph,sequence){
   const m=glyph.medians?.[i];
   if(!m||m.length<3)continue;
   if(feature==='横'||feature==='竖'||feature==='竖钩'){
-   const until=feature==='竖钩'?lowest(m):m.length-1;
-   const cross=feature==='横'?'dy':'dx',along=feature==='横'?'dx':'dy';
-   const worst=bodySegments(m,until).map(s=>({s,r:Math.abs(s[cross])/Math.max(1,Math.abs(s[along]))})).sort((a,b)=>b.r-a.r)[0];
-   if(worst&&worst.r>SLOPE_LIMIT[feature])hits.push({stroke:i+1,rule:feature==='横'?'横画倾斜':'竖画倾斜',detail:`主体段横向与纵向行程之比 ${worst.r.toFixed(2)}`});
+   const r=slopeRatio(m,feature);
+   if(r>SLOPE_LIMIT[feature])hits.push({stroke:i+1,rule:feature==='横'?'横画倾斜':'竖画倾斜',detail:`主体段横向与纵向行程之比 ${r.toFixed(2)}`});
   }else if(feature==='横折'||feature==='竖折'){
    const turn=turnIndex(m,feature),axis=feature==='竖折'?1:0,sign=feature==='竖折'?-1:1;
    let back=0;

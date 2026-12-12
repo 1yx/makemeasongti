@@ -20,7 +20,7 @@ import {recoverOperandCounts} from './operand-counts.mjs';
 import {restoreStackedFrame} from './stacked-frame.mjs';
 import {compareCorrespondence,refineLocalCuts,undirectedTrajectory} from './local-cut-repair.mjs';
 import {proposeEnclosureCornerCuts,enclosureCornerCandidates,hasFoldedEnclosure,cornerProbes} from './enclosure-corner-cuts.mjs';
-import {refineCorrespondence,refineComponentSlots} from './stroke-correspondence.mjs';
+import {refineCorrespondence,refineComponentSlots,repairCorrespondence} from './stroke-correspondence.mjs';
 // 主生成流程：骨架 → 提取 → 桥搜索恢复 → 井字格精化 → 围栏精化 → 对应匹配 → 输出。
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 import {hasRetracedSeam,inkDifference} from './ink-coverage.mjs';
@@ -406,7 +406,7 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
   }
  }
  trace('交叉带补全');
- let atoms=null,guide=[],directionFixed=[],manualRegions=[];
+ let atoms=null,guide=[],directionFixed=[],manualRegions=[],orderRepaired=[];
  // 包围部件的角部（OpenSpec recover-enclosure-corner-cuts）：厂·广·尸·疒·户 的顶横与撇头连成一面时，在两个角端点间补一刀，
  // 区数不足时在两个角端点间补一刀（补后不超过笔数）；重切后用横臂、撇身、角块三个探测点核对归属，其余区域须原样。默认路径与深度路径都做；
  // 区数已对的字留给整字定稿前的换刀（见下方 enclosureCornerCandidates 处）。
@@ -1193,6 +1193,25 @@ let shoulderSeam=null;
   }
   if(draft.order&&draft.reversed){const i=reasons.indexOf('uncertain_stroke_correspondence');if(i>=0)reasons.splice(i,1);}
  }
+ // 名形不符就试换对位（glyph-stroke-correspondence）：第 10 笔「横」对到了竖区域、第 11 笔「竖」对到了横区域（飕）这类错，两笔对调后名形都对了、
+ // 参考中线也说换后更像，就换；换过的笔号随候选返回（order_repaired）并带原因进复看。人工在修桥页录过笔顺的草稿（order_manual）不换。
+ // 放在这里：之后的补中线、交叉修补、按轮廓量中线、见证都拿对过的对位算。
+ if(!draft?.order_manual&&n===entry.count&&reference?.medians.length===n&&result.medians.every(m=>m?.length>=2)){
+  const target=bounds(tool.svg.convertSVGPathToPaths(input.path).flat().flatMap(s=>[s.start,s.end]));
+  const referenceGuide=reference.medians.map(m=>resample(fit(m,bounds(reference.medians.flat()),target)));
+  const repaired=repairCorrespondence(order,entry.sequence,result.medians,referenceGuide);
+  if(repaired.swapped.length){
+   order=repaired.order;orderRepaired=repaired.swapped;
+   for(const [a,b] of repaired.swapped){
+    const [i,j]=[a-1,b-1];
+    reversed[order[i]]=defaultReversed(entry.sequence[i][0],result.medians[order[i]],referenceGuide[i]);
+    reversed[order[j]]=defaultReversed(entry.sequence[j][0],result.medians[order[j]],referenceGuide[j]);
+   }
+   if(guide.length===n)scores=order.map((j,i)=>cloudCost(resample(guide[i]),resample(result.medians[j])));
+   directionFixed=directionFixed.filter(slot=>!repaired.swapped.some(([a,b])=>slot===a||slot===b));
+   reasons.push('order_repaired');
+  }
+ }
  if(!recovery&&reference?.medians.length===n&&result.medians.every(Boolean)){
   // 提取中线覆盖不足的笔画（如 L 形折笔的薄横头未被追踪）改用参考中线，并沿垂直方向贴附到区域轮廓，
   // 消除参考字体与文津形状差异带来的偏移，逐笔动画才能按实际笔迹揭示。
@@ -1499,6 +1518,7 @@ let shoulderSeam=null;
  trace('定稿');
  return {...input,...result,...(templateNotes.length?{log:[...(result.log??[]),...templateNotes]}:{}),...(deferredBands.length?{deferred_bands:deferredBands}:{}),...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),...(crossing_bands?.length?{crossing_bands:crossingBandsRecord(crossing_bands)}:{}),...(enclosureCuts?.length?{enclosure_cuts:enclosureCuts}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
   stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},...(directionFixed.length?{direction_fixed:directionFixed}:{}),direction_manual:Array.isArray(draft?.direction_manual)?draft.direction_manual:[],
+  ...(orderRepaired.length?{order_repaired:orderRepaired}:{}),...(draft?.order_manual?{order_manual:true}:{}),
   ...(recovery&&draft?{recovery_from_draft:draft.updated_at||null}:{}),
   reference:search
    ?searchGuide==='reference'

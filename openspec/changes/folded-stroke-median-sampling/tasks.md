@@ -72,3 +72,10 @@
 - [x] 9.1 标记核对（design D15）：`reconcileReversed`——有笔名规则的按规则重取，折笔看参考中线、画反了才重取；用在 `bridgeState`（随状态返回 `direction_fixed`）与按草稿的 `generate`。验证：单测（规则、参考、不动的情形；两、木、国 上把一条标记翻过来当旧草稿，加载后重取、与候选一致）。
 - [x] 9.2 判定：重取后仍相反的，未验收候选也带 `direction_mismatch`，不再自动通过；一致了去掉；页面文案「修桥区展示方向与中线相反」。验证：刷新、生成相关单测全过。
 - [x] 9.3 文档：规格 stroke-direction-semantics 加一条需求、design D15、results 第 9 节；修桥面板说明重取的笔号。
+
+## 10. 名形不符试换对位（2026-12-12：design D16）
+
+- [x] 10.1 `repairCorrespondence`：名形不符的笔找另一笔对调，参考中线支持（每笔代价 ≤192、合计省 ≥48）才换；用在 `generate`（草稿对应之后）与 `bridgeState`，同一份输入。验证：单测（合成四种情形；飕 的旧对位在生成与修桥区状态里都换成 `[[10, 11]]`）。
+- [x] 10.2 人工笔顺：`/api/edit` 把页面录的笔序记进草稿 `order_manual`，加载与生成都不对调；恢复提取的笔顺清掉。验证：隔离服务用例。
+- [x] 10.3 原因 `order_repaired`（needs_review）与页面文案；修桥面板说明对调的笔号。
+- [x] 10.4 文档：规格 glyph-stroke-correspondence 加一条需求、design D16、results 第 10 节。

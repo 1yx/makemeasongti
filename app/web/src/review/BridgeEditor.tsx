@@ -15,7 +15,7 @@ interface BridgeState {
   order: number[]; reversed: boolean[]; automatic_bridges: number[][][];
   auto_recovery: boolean; cap_precision: string; cut_style: string;
   bridgeJunctions?: {point: number[]}[];
-  geometry?: any; log?: {message: string}[]; reference?: any; direction_fixed?: number[];
+  geometry?: any; log?: {message: string}[]; reference?: any; direction_fixed?: number[]; order_repaired?: [number, number][];
   // 改桥后服务端按区域身份把改桥前的笔序／方向带过来时的记录：kept／auto 为保留／按默认对应的区号，dropped 为改桥前已变的旧区号。
   remap?: {kept: number[]; auto: number[]; dropped: number[]};
 }
@@ -270,6 +270,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
     `合成缺失 ${state.geometry?.missing_px ?? '?'} 像素 / 溢出 ${state.geometry?.overflow_px ?? '?'} 像素；碎片区域 ${state.geometry?.fragmented_strokes?.join('、') || '无'}（几何指标不代表笔顺正确）`,
     ...(state.log || []).map(l => l.message),
     ...(state.direction_fixed?.length ? [`方向标记按当前追踪中线重取（原先画反了）：第 ${state.direction_fixed.join('、')} 笔`] : []),
+    ...(state.order_repaired?.length ? [`名形不符，对位已对调（进复看）：${state.order_repaired.map(([a, b]) => `第 ${a}、${b} 笔`).join('；')}`] : []),
     missingMedians.length ? `中线生成失败区域：${missingMedians.join('、')}` : '全部候选已自动生成中线',
   ].join('\n');
 

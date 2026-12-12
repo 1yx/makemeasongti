@@ -10,7 +10,7 @@ export const labels: Record<string, string> = {
   reviewed_pass: '人工验收通过', automatic_pass: '自动验收通过', skipped: '已跳过',
   crossing_misassigned: '横竖交叉错切，横画的一侧并入竖画',
   stroke_count_mismatch: '笔数不符', median_failed: '中线生成失败', extraction_error: '拆笔报告错误',
-  stroke_playback_review: '逐笔播放待复核', direction_mismatch: '修桥区展示方向与中线相反', uncertain_stroke_correspondence: '笔画对应不确定', skeleton_layout_failed: '骨架定位暂不支持',
+  stroke_playback_review: '逐笔播放待复核', direction_mismatch: '修桥区展示方向与中线相反', order_repaired: '名形不符，对位已对调，请复看', uncertain_stroke_correspondence: '笔画对应不确定', skeleton_layout_failed: '骨架定位暂不支持',
   component_contour_not_isolated: '部件与其他轮廓相连', large_anchor_displacement: '交叉位置偏移较大',
   composite_difference: '合成差异', empty_strokes: '空笔画', fragmented_strokes: '碎片笔画',
   median_points_outside: '中线采样点偏离',
