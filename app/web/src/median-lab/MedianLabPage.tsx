@@ -183,6 +183,7 @@ export default function MedianLabPage({initialParams}: {initialParams: URLSearch
   };
   const toggle = (key: keyof typeof show) => setShow(s => ({...s, [key]: !s[key]}));
   const stats = useMemo(() => ({n: points.length, len: Math.round(lengthOf(points))}), [points]);
+  const reviewChar = [...input.trim()][0] || char;
 
   return <div className="median-lab">
     <div className="median-lab-stage">
@@ -216,6 +217,8 @@ export default function MedianLabPage({initialParams}: {initialParams: URLSearch
         <input value={input} onChange={e => setInput(e.target.value)} placeholder="字" size={4} maxLength={2}
                onKeyDown={e => { if (e.key === 'Enter' && [...input][0]) open([...input][0], 1); }}/>
         <button onClick={() => [...input][0] && open([...input][0], stroke)} disabled={![...input][0]}>加载</button>
+        <button type="button" onClick={() => window.open(`#/review?char=${encodeURIComponent(reviewChar)}`, '_blank', 'noopener')}
+                title={`在新标签页打开「${reviewChar}」的审查页`}>审查</button>
       </div>
       {data && <div className="strokes">{data.sequence.map((f, i) => <button key={i} className={i + 1 === stroke ? 'active' : ''} title={`第 ${i + 1} 笔 ${f}`} onClick={() => open(char, i + 1)}>{i + 1}<small>{f}</small>{data.savedStrokes.includes(i + 1) ? <b className="saved" title="已保存人工标准">●</b> : null}</button>)}</div>}
       <p className="hint">在轮廓上<b>点击</b>加点，<b>拖动</b>已有点改位置，<b>双击</b>一个点删除；<b>滚轮</b>缩放，<b>按住空格拖动</b>平移（触屏：单指点／拖，双指缩放平移）；⌘Z 撤销。</p>
