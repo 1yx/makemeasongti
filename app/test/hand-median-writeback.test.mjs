@@ -4,6 +4,7 @@
 //  ② 已验收的字（缘）：产物与验收记录同步（决定与确认不动），accepted() 仍成立
 //  ③ 点落在轮廓外：不写回，候选、草稿都不动
 //  ④ 删除保存：撤掉草稿里的覆盖，候选与产物不动
+//  ⑤ 点落在轮廓边上（不到 2 个单位）收进轮廓内再写回并报告第几个点；更远的不写回
 // 记录从仓库 data/ 拷到临时目录，仓库数据不动。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -20,6 +21,7 @@ import {canApprove} from '../lib/review-policy.mjs';
 import {generate} from '../lib/production-core.mjs';
 import {extract, endpointsFor, validateBridges, mergePieces} from '../lib/bridge-core.mjs';
 import {extractGlyph, loadFonts} from '../lib/font-extract.mjs';
+import {rasterize} from '../../scripts/technical-validation/raster-node.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const repoData = path.join(root, 'data');
@@ -39,15 +41,25 @@ const read = (dir, p) => JSON.parse(fs.readFileSync(path.join(dir, p), 'utf8'));
 // 手画线：取产物该笔中线，把中间那个点挪 3 个单位（仍在笔画轮廓里）
 const tweak = line => line.map((p, i) => i === Math.floor(line.length / 2) ? [p[0] + 3, p[1]] : [...p]);
 
-test('① 未验收的 帮：候选这一笔换成手画的，草稿钉住，重新生成与刷新都不动它', t => {
-  const char = '帮';
-  if (!fs.existsSync(path.join(repoData, 'auto', hex(char) + '.json'))) { t.skip('仓库里没有 帮 的候选'); return; }
+// 未验收的样本：从几个有存档候选的字里挑第一个当前未验收的（用户随时可能验收掉其中某一个）
+const UNACCEPTED = ['帮', '扮', '泡', '刹', '勉'].filter(char => fs.existsSync(path.join(repoData, 'auto', hex(char) + '.json')));
+function unacceptedFixture(dir) {
+  const {ctx, candidates, bridge, writeback, refresh} = setup(dir);
+  for (const char of UNACCEPTED) {
+    copyRecords(dir, char);
+    const before = read(dir, `auto/${hex(char)}.json`);
+    if (before.glyph?.medians?.length >= 5 && !candidates.accepted(before)) return {char, ctx, candidates, bridge, writeback, refresh, before};
+    for (const d of ['reviews', 'reviewed', 'auto', 'bridges']) for (const f of fs.readdirSync(path.join(dir, d))) fs.rmSync(path.join(dir, d, f));
+  }
+  return null;
+}
+
+test('① 未验收的字：候选这一笔换成手画的，草稿钉住，重新生成与刷新都不动它', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-wb-'));
   try {
-    copyRecords(dir, char);
-    const {ctx, candidates, bridge, writeback, refresh} = setup(dir);
-    const before = read(dir, `auto/${hex(char)}.json`);
-    assert.equal(candidates.accepted(before), null, '帮 应是未验收的');
+    const fx = unacceptedFixture(dir);
+    if (!fx) { t.skip('仓库里没有未验收、带存档候选的样本字'); return; }
+    const {char, ctx, candidates, bridge, writeback, refresh, before} = fx;
     const stroke = 5, line = tweak(before.glyph.medians[stroke - 1]);
     assert.notDeepEqual(line, before.glyph.medians[stroke - 1]);
     const r = writeback.apply(char, stroke, line);
@@ -115,6 +127,32 @@ test('③ 点落在轮廓外：不写回，候选与草稿都不动', t => {
     assert.equal(r.applied, false); assert.match(r.reason, /轮廓之外/);
     assert.equal(fs.readFileSync(path.join(dir, 'auto', hex(char) + '.json'), 'utf8'), before);
     assert.equal(fs.existsSync(path.join(dir, 'bridges', `${hex(char)}.json`)), false, '没建草稿');
+  } finally { fs.rmSync(dir, {recursive: true, force: true}); }
+});
+
+test('⑤ 点落在轮廓边上（不到 2 个单位）：收进轮廓内再写回，并报告收了第几个点；更远的不写回', t => {
+  const char = '扮';
+  if (!fs.existsSync(path.join(repoData, 'auto', hex(char) + '.json'))) { t.skip(); return; }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-wb-'));
+  try {
+    copyRecords(dir, char);
+    const {writeback} = setup(dir);
+    const before = read(dir, `auto/${hex(char)}.json`);
+    const line = before.glyph.medians[4].map(p => [...p]);
+    const mask = rasterize([before.glyph.strokes[4]], 1024), ink = (x, y) => mask[Math.floor(900 - y) * 1024 + Math.floor(x)];
+    assert.ok(ink(line[0][0], line[0][1]), '起点在墨迹里');
+    let y = line[0][1]; while (ink(line[0][0], y + 1)) y++;   // 往上走到墨迹边缘
+    const edge = y; while (!ink(line[0][0], y + 1) && y < edge + 3) y++;   // 边缘外不到 3 个单位
+    const near = writeback.apply(char, 5, [[line[0][0], edge + 1], ...line.slice(1)]);
+    assert.equal(near.applied, true, JSON.stringify(near));
+    assert.deepEqual(near.nudged, [1]); assert.equal(near.nudgeLimit, 2);
+    const after = read(dir, `auto/${hex(char)}.json`);
+    assert.ok(ink(after.glyph.medians[4][0][0], after.glyph.medians[4][0][1]), '收进来的点在墨迹里');
+    assert.deepEqual(after.glyph.medians[4].slice(1), line.slice(1), '别的点不动');
+    writeback.remove(char, 5); fs.writeFileSync(path.join(dir, 'auto', hex(char) + '.json'), JSON.stringify(before));
+    const far = writeback.apply(char, 5, [[line[0][0], edge + 12], ...line.slice(1)]);
+    assert.equal(far.applied, false); assert.match(far.reason, /第 1 个点落在这一笔的轮廓之外/);
+    assert.deepEqual(read(dir, `auto/${hex(char)}.json`), before, '没写回时候选不变');
   } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 });
 

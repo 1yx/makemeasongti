@@ -169,11 +169,11 @@ export default function MedianLabPage({initialParams}: {initialParams: URLSearch
     const savedPoints = pointsRef.current.map(p => p.map(v => Math.round(v * 10) / 10));
     try {
       // writeback：服务端把这一笔写回候选与草稿的结果（app/server/hand-median-writeback.mjs）；写回失败时带 reason
-      const r = await api<{file: string; count: number; replaced: boolean; total: number; writeback?: {applied: boolean; reason?: string; accepted?: boolean}}>('/api/median-save', {char, stroke, points: savedPoints});
+      const r = await api<{file: string; count: number; replaced: boolean; total: number; writeback?: {applied: boolean; reason?: string; accepted?: boolean; nudged?: number[]; nudgeLimit?: number}}>('/api/median-save', {char, stroke, points: savedPoints});
       setData(d => d ? {...d, saved: {points: savedPoints, saved_at: new Date().toISOString()}, savedStrokes: [...new Set([...d.savedStrokes, stroke])].sort((a, b) => a - b)} : d);
       const wb = r.writeback;
       setMessage(`已保存到 ${r.file}：第 ${stroke} 笔 ${r.count} 点${r.replaced ? '（覆盖了之前的保存）' : ''}，这个字共 ${r.total} 笔有保存`
-        + (wb?.applied ? `；已写回候选并钉住，审查页打开时跟进${wb.accepted ? '（产物与验收记录同步）' : '（重量几何检查）'}` : wb?.reason ? `；没有写回候选：${wb.reason}` : ''));
+        + (wb?.applied ? `；已写回候选并钉住，审查页打开时跟进${wb.accepted ? '（产物与验收记录同步）' : '（重量几何检查）'}${wb.nudged?.length ? `；第 ${wb.nudged.join('、')} 个点在轮廓边上，收进了 ${wb.nudgeLimit ?? 2} 个单位以内` : ''}` : wb?.reason ? `；没有写回候选：${wb.reason}` : ''));
     } catch (e: any) { setMessage(`保存失败：${e.message || e}`); }
   };
   const saveRef = useRef(save); saveRef.current = save;
