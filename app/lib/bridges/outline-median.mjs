@@ -509,6 +509,33 @@ function sampler(rings, grid, dist) {
 // 重算一笔的中线。strokePath 是该笔的轮廓路径，feature 是笔名（定向与腿的类型），options.direction.start 可代替笔名定向。
 // 返回 {points, notes, caps, legs, skeleton, grid, dist}；算不出时 points 为 null，notes 说明原因。
 // skeleton = {w, h, x0, y0, scale, data}：细化后的骨架位图（像素中心 = (x0 + (c+0.5)/scale, y0 + (r+0.5)/scale)），供调试与画板参考层。
+// 折笔后一个成分的走向判据（方向向量是字形坐标，y 向上）：撇→左下；横起头的折→向下；竖起头的折、竖弯→向右；提→右上；点→右下。
+// 不是这种折笔（横、竖、钩笔等）返回 null
+function foldTailOf(name) {
+  if (typeof name !== 'string') return null;
+  const m = /^(横|竖|撇|点)(撇|折|提|点|弯)/.exec(name);
+  if (!m) return null;
+  const [, head, tail] = m;
+  if (tail === '撇') return d => d[0] < 0 && d[1] < 0;
+  if (tail === '折') return head === '横' ? d => d[1] < 0 && Math.abs(d[1]) >= 0.5 * Math.abs(d[0]) : d => d[0] > 0 && Math.abs(d[1]) <= 0.7 * Math.abs(d[0]);
+  if (tail === '提') return d => d[0] > 0 && d[1] >= -0.3 * Math.abs(d[0]);
+  if (tail === '点') return d => d[0] > 0 && d[1] < 0 && Math.abs(d[1]) >= 0.3 * Math.abs(d[0]);
+  return d => d[0] > 0;   // 竖弯
+}
+
+// 路径上最大的转角（前后各 TURN_WINDOW 的弦夹角）与它在中线上的位置
+function pathTurn(pts2) {
+  const dense = resampleN(pts2, Math.max(8, Math.round(polylineLength(pts2) / 2)));
+  const step = polylineLength(dense) / (dense.length - 1), h = Math.max(2, Math.round(TURN_WINDOW / step));
+  let turn = 0, at = -1;
+  for (let i = h; i + h < dense.length; i++) {
+    const a = unit(sub(dense[i], dense[i - h])), b = unit(sub(dense[i + h], dense[i]));
+    const t = Math.acos(Math.max(-1, Math.min(1, dot(a, b))));
+    if (t > turn) { turn = t; at = i; }
+  }
+  return {turn, at, dense};
+}
+
 export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE, direction = null, eps = SIMPLIFY_EPS} = {}) {
   const notes = [];
   const rings = typeof strokePath === 'string' ? pathToRings(strokePath) : strokePath;
@@ -626,6 +653,24 @@ export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE,
     let alt = null;
     if (keep.length >= 2) for (let i = 0; i < keep.length; i++) for (let j = i + 1; j < keep.length; j++) { const path = shortestPath(graph, keep[i], keep[j]); if (!path) continue; const length = path.reduce((t, e) => t + e.edge.chain.length, 0); if (!alt || length > alt.length) alt = {path, length}; }
     if (alt && headEither(alt.path)) { best = alt; notes.push(`折角外尖的角刺不当笔端：${[...spurEnds].map(n => nodePos(n).map(Math.round)).join(' ')}（去掉后起笔段才是${name}）`); }
+  }
+  // 折笔的主路径要经过拐角（用户 2026-12-12 保存 亸 第 6 笔横撇：横从左端走到右段、拐角、撇到尖；勃 第 5 笔、蟹 第 2 笔同一种）：
+  // 撇腿挂在横的右段下面时，横的左右两端之间的路径最长、整条没有拐角，撇腿就不在中线上——量出来沿横走到头（亸 6、勃 5），
+  // 或者只有横、过不了长度门禁（蟹 2）。笔名是「横／竖／撇／点 + 撇／折／提／点／弯」起头的折笔，而最长路径上没有转角 ≥ TURN_MIN 的，
+  // 改取经过拐角、起笔段与拐过去之后的走向都合笔名的最长路径；没有这样的路径就照旧
+  const fold = foldTailOf(name);
+  if (fold && pathTurn(pathPoints(best.path)).turn < rad(TURN_MIN)) {
+    let alt = null;
+    for (let i = 0; i < termini.length; i++) for (let j = i + 1; j < termini.length; j++) {
+      const path = shortestPath(graph, termini[i], termini[j]); if (!path) continue;
+      const pts2 = pathPoints(path), turned = pathTurn(pts2);
+      if (turned.turn < rad(TURN_MIN)) continue;
+      const length = path.reduce((s, e) => s + e.edge.chain.length, 0);
+      if ([pts2, [...pts2].reverse()].some(p => headOk(p) && fold(unit(sub(p.at(-1), pathTurn(p).dense[pathTurn(p).at]))))) {
+        if (!alt || length > alt.length) alt = {path, length};
+      }
+    }
+    if (alt) { notes.push(`折笔的主路径改取经过拐角的一条：${Math.round(alt.length / scale)}px（最长的那条 ${Math.round(best.length / scale)}px 没有拐角）`); best = alt; }
   }
   notes.push(`主路径 ${Math.round(best.length / scale)}px，${termini.length} 个路径端${extended ? `，骨架端点延伸 ${extended} 像素` : ''}${bridged ? `，桥接断口 ${bridged} 处` : ''}`);
   // 提的起笔瓣：只留主路径真经过其交叉点的（尾巴→提 那条），其余忽略
@@ -902,7 +947,9 @@ function measureLegs(ctx, mainPath) {
         // 整笔一条直线的笔名（横、竖）只有两条腿时，短的那条不管多粗都是毛刺（提不行：入笔尾巴与主体只差 40°，是笔的一部分）：横右端的收笔鳞有六十高，爬进鳞的骨架枝比笔身只细一点（滥 第 13 笔横：13 对 15，
         // 按宽度不算毛刺），中线就拐进鳞里；用户画的是沿横走到收笔的尖。去掉它，笔身沿直线延长到出墨迹处
         const wholeStraight = /^(横|竖)$/.test(name ?? '') && legs.length === 2 && nb[0].len >= LEG_MIN;
-        const spur = !namedHead && !(/钩$/.test(name ?? '') && j === legs.length - 1) && dot(own, nbDir) < Math.cos(rad(35)) && (wholeStraight || wShort < 0.6 * wNb);
+        // 折笔末腿短，但走向正是笔名后一个成分说的（横撇的撇朝左下）：不是毛刺，再短也是一腿（亸 第 6 笔的撇 89 长，细处不到横的六成）
+        const namedTail = terminal && j === legs.length - 1 && legs.length >= 2 && !!foldTailOf(name)?.(own);
+        const spur = !namedHead && !namedTail && !(/钩$/.test(name ?? '') && j === legs.length - 1) && dot(own, nbDir) < Math.cos(rad(35)) && (wholeStraight || wShort < 0.6 * wNb);
         if (!terminal || spur) { if (terminal && spur) { nb[0].extend = nb[0].extend ?? {}; nb[0].extend[nb[1]] = true; } legs.splice(j, 1); continue; }
       }
     }
@@ -1208,7 +1255,8 @@ function measureLegs(ctx, mainPath) {
     const c = leg.center; if (c.length < 6) return null;
     const cum = [0]; for (let i = 1; i < c.length; i++) cum.push(cum.at(-1) + Math.hypot(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1]));
     let n = 1; while (n < c.length && cum[n] < 110) n++;
-    const pts = c.slice(0, n); if (pts.length < 6 || cum[n - 1] < 80) return null;
+    const pts = c.slice(0, n); if (pts.length < 6 || cum[n - 1] < Math.min(80, 0.6 * leg.len)) return null;
+    // 短腿（挂在横的右段下面的撇只有八九十长，亸 第 6 笔）够不到 80：它的前 60% 是直线就按直线接，拐角同样切角
     const mu = pts.reduce((acc, p) => add(acc, p, 1 / pts.length), [0, 0]);
     let xx = 0, xy = 0, yy = 0; for (const p of pts) { const d = sub(p, mu); xx += d[0] * d[0]; xy += d[0] * d[1]; yy += d[1] * d[1]; }
     const phi = 0.5 * Math.atan2(2 * xy, xx - yy), d = [Math.cos(phi), Math.sin(phi)], nn = [-d[1], d[0]];
