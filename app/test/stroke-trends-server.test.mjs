@@ -28,6 +28,7 @@ function fresh() {
   fs.copyFileSync(path.join(template, 'stroke-trends', 'index.json'), path.join(dir, 'stroke-trends', 'index.json'));
   const file = path.join(dir, 'stroke-trends', 'index.json');
   const writeIndex = edit => { const index = JSON.parse(fs.readFileSync(file, 'utf8')); edit(index); fs.writeFileSync(file, JSON.stringify(index)); };
+  for (const c of chars) pass(dir, c);
   return {dir, file, writeIndex, trends: createStrokeTrends({dataDir: dir, root}), mergesFile: path.join(dir, 'stroke-trends', 'merges.json')};
 }
 
@@ -163,7 +164,6 @@ const at = new Date().toISOString();
 
 test('看过的标记：与保存分开（笔名头上各算一类）；看过之后签名变了的笔不算、标成需重看；「下一个没看过的样例」是没有记录的最少见类里码点最小的样例', () => {
   const {trends, dir} = fresh();
-  for (const c of '两习月编') pass(dir, c);
   const handDir = path.join(dir, 'hand-medians');
   fs.mkdirSync(handDir);
   const hand = (char, o) => fs.writeFileSync(path.join(handDir, char + '.json'), JSON.stringify({schema: 'hand-median-v1', char, ...o}));
@@ -193,30 +193,34 @@ test('看过的标记：与保存分开（笔名头上各算一类）；看过�
   assert.deepEqual([merged.classCount, merged.coveredCount, merged.next, merged.classes[0].looked], [1, 1, null, ['习1', '月2']]);
 });
 
-test('字没有人工确认的笔不算样例：标成字未确认、不当下一个，只有这种笔又没有记录的类等字确认；有记录的照标', () => {
+test('字没有人工确认的笔不列：不算笔数、不当样例、不当下一个；只有这种笔又没有记录的类整个不列、只在头上计数；有记录的类留着、标等字确认', () => {
   const {trends, dir} = fresh();
+  pass(dir, '月', 'needs_review');
   const handDir = path.join(dir, 'hand-medians');
   fs.mkdirSync(handDir);
-  for (const c of '两习分编') pass(dir, c);
   fs.writeFileSync(path.join(handDir, '编.json'), JSON.stringify({schema: 'hand-median-v1', char: '编', strokes: [{stroke: 9, feature: '横折钩', points: [[1, 1], [2, 2]], saved_at: at}]}));
   let h = trends.get().names.find(n => n.name === '横折钩');
-  const cutClass = () => h.classes.find(c => c.sig === cut), mainClass = () => h.classes.find(c => c.sig === main);
-  assert.deepEqual([cutClass().pending, cutClass().blocked, cutClass().covered], [true, ['月2'], false], '月 没有验收记录：等字确认');
-  assert.deepEqual([h.classCount, h.coveredCount, h.pendingCount, h.blockedCount, h.allCovered, h.next], [2, 1, 1, 1, true, null]);
+  const mainClass = () => h.classes.find(c => c.sig === main), cutClass = () => h.classes.find(c => c.sig === cut);
+  assert.equal(cutClass(), undefined, '月2 的类只有没有人工确认的笔、又没有记录：不列');
+  assert.deepEqual([h.classCount, h.shownClassCount, h.hiddenClasses, h.hiddenStrokes, h.sampleable, h.coveredCount, h.pendingCount, h.blockedCount, h.allCovered, h.next], [2, 1, 1, 1, 4, 1, 1, 1, true, null]);
+  assert.deepEqual(mainClass().examples.map(e => `${e.char}${e.stroke}`), ['两3', '习1', '分3', '编9'], '类里只列人工确认过的字的笔');
+  assert.equal(mainClass().count, 4);
   pass(dir, '月');
   h = trends.get().names.find(n => n.name === '横折钩');
-  assert.deepEqual([cutClass().pending, cutClass().blocked, h.next], [false, [], {char: '月', stroke: 2, sig: cut, review: '#/review?char=%E6%9C%88&stroke=2', lab: '#/median-lab?char=%E6%9C%88&stroke=2'}]);
+  assert.deepEqual([h.hiddenClasses, cutClass().pending, cutClass().blocked, cutClass().count, h.next], [0, false, [], 1, {char: '月', stroke: 2, sig: cut, review: '#/review?char=%E6%9C%88&stroke=2', lab: '#/median-lab?char=%E6%9C%88&stroke=2'}]);
   pass(dir, '月', 'needs_review');
   pass(dir, '习', 'needs_review');
   h = trends.get().names.find(n => n.name === '横折钩');
-  assert.deepEqual([cutClass().pending, cutClass().blocked, mainClass().blocked, h.blockedCount, h.pendingCount, h.next], [true, ['月2'], ['习1', '月#2'].slice(0, 1), 2, 1, null]);
-  assert.equal(mainClass().pending, false, '主类还有 两3、分3 能抽');
-  assert.deepEqual([h.coveredCount, h.allCovered, h.next], [1, true, null], '主类有 编9 保存、cut 类等字确认：能抽的类都有记录');
-  assert.equal(mainClass().next, undefined);
-  // 字没有人工确认但看过的笔照标
+  assert.equal(cutClass(), undefined);
+  assert.deepEqual([h.hiddenClasses, h.hiddenStrokes, mainClass().count, mainClass().blocked, h.blockedCount, h.pendingCount, h.next], [1, 1, 3, ['习1'], 2, 1, null]);
+  assert.deepEqual(mainClass().examples.map(e => `${e.char}${e.stroke}`), ['两3', '分3', '编9'], '习1 没有人工确认，不当样例');
+  assert.deepEqual([h.coveredCount, h.allCovered], [1, true]);
+  // 字没有人工确认但看过的笔照标：主类里 习1 看过；只有 月2 的类留着（有记录）、标等字确认，笔数 0、没有样例
   fs.writeFileSync(path.join(handDir, '习.json'), JSON.stringify({schema: 'hand-median-v1', char: '习', looked: [{stroke: 1, feature: '横折钩', at, sig: main}]}));
+  fs.writeFileSync(path.join(handDir, '月.json'), JSON.stringify({schema: 'hand-median-v1', char: '月', looked: [{stroke: 2, feature: '横折钩', at, sig: cut}]}));
   h = trends.get().names.find(n => n.name === '横折钩');
-  assert.deepEqual([mainClass().looked, mainClass().blocked, mainClass().covered, h.lookedCount, h.allCovered], [['习1'], [], true, 1, true]);
+  assert.deepEqual([mainClass().looked, mainClass().blocked, mainClass().covered, h.hiddenClasses, cutClass().count, cutClass().examples.length, cutClass().looked, cutClass().covered], [['习1'], [], true, 0, 0, 0, ['月2'], true]);
+  assert.deepEqual([h.lookedCount, h.pendingCount, h.next], [2, 0, null]);
 });
 
 test('产物比索引新：改动的字在请求里增量更新进索引（类的划分跟着产物走）；改动太多就报 stale 并起一个后台重建，十分钟内不重复起', () => {

@@ -80,10 +80,25 @@ export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES, maxS
         marked: c.entries.filter(e => hands.saved.has(key(e.char, e.stroke))).map(e => `${e.char}${e.stroke}`)};
     });
   }
-  // 给类补上看过的标记、覆盖数与「下一个没看过的样例」（没有记录的最少见类里码点最小的样例）；字没有人工确认的笔不算样例
-  function coverageOf(name, classes) {
+  // 给类补上看过的标记、覆盖数与「下一个没看过的样例」（没有记录的最少见类里码点最小的样例）。
+  // 页面与取样清单只列人工确认过的字的笔：类里能抽的笔才算笔数、当样例；一条都没有、又没有保存或看过记录的类整个不列（等字确认），只在笔名头上计数
+  function coverageOf(name, classes, exampleCount) {
     const cov = withCoverage(classes, handRecords(), {passing: passingChars()});
-    return {classes: cov.classes, lookedCount: cov.lookedCount, coveredCount: cov.coveredCount, allCovered: cov.allCovered, pendingCount: cov.pendingCount, blockedCount: cov.blockedCount,
+    const sampleable = cov.classes.reduce((s, c) => s + c.entries.filter(e => e.open).length, 0);
+    const all = cov.classes.map(c => {
+      const open = c.entries.filter(e => e.open), seen = new Set(), examples = [];
+      for (const e of open.slice().sort(order)) {
+        if (examples.length >= exampleCount) break;
+        if (seen.has(e.char)) continue;
+        seen.add(e.char);
+        examples.push({char: e.char, stroke: e.stroke, ...links(e.char, e.stroke)});
+      }
+      const hasRecord = c.saved.length > 0 || c.looked.length > 0 || c.stale.length > 0;
+      return {...c, count: open.length, share: sampleable ? open.length / sampleable : 0, examples, hidden: !open.length && !hasRecord};
+    });
+    const hidden = all.filter(c => c.hidden), shown = all.filter(c => !c.hidden);
+    return {classes: shown, sampleable, hiddenClasses: hidden.length, hiddenStrokes: hidden.reduce((s, c) => s + c.entries.length, 0),
+      lookedCount: cov.lookedCount, coveredCount: cov.coveredCount, allCovered: cov.allCovered, pendingCount: cov.pendingCount, blockedCount: cov.blockedCount,
       next: cov.next ? {...cov.next, ...links(cov.next.char, cov.next.stroke)} : null};
   }
 
@@ -95,7 +110,8 @@ export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES, maxS
     const names = Object.entries(index.names ?? {}).map(([name, data]) => {
       const cov = coverageOf(name, expand(name, data, merges.groups.filter(g => g.name === name), hands));
       return {name, total: data.total ?? 0, failed: (data.failed ?? []).map(([char, stroke, reason]) => ({char, stroke, reason})),
-        classCount: cov.classes.length, markedCount: cov.classes.filter(c => c.marked.length).length, lookedCount: cov.lookedCount, coveredCount: cov.coveredCount, allCovered: cov.allCovered, pendingCount: cov.pendingCount, blockedCount: cov.blockedCount, next: cov.next,
+        sampleable: cov.sampleable, hiddenClasses: cov.hiddenClasses, hiddenStrokes: cov.hiddenStrokes,
+        classCount: cov.classes.length + cov.hiddenClasses, shownClassCount: cov.classes.length, markedCount: cov.classes.filter(c => c.marked.length).length, lookedCount: cov.lookedCount, coveredCount: cov.coveredCount, allCovered: cov.allCovered, pendingCount: cov.pendingCount, blockedCount: cov.blockedCount, next: cov.next,
         classes: cov.classes.map(({entries, ...c}) => c)};
     }).sort((a, b) => b.total - a.total || byCodePoint(a.name, b.name));
     return {stale: false, rules, at: index.at, partial: !!index.partial, chars: index.chars ?? null, strokes: index.strokes ?? null,

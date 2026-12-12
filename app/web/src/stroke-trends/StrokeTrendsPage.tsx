@@ -4,14 +4,14 @@ import {api} from '../shared';
 // 笔名走势（#/stroke-trends?name=横折钩）：每个笔名下，已验收字里的每一笔按走势签名自动归成类（服务端读离线生成的索引，app/lib/stroke-trends-index.mjs；
 // 签名的算法在 app/lib/stroke-trends.mjs）。类按笔数排、全部列出；每类最多 10 个不同字的样例，链到审查页与中线画板的同一笔；
 // 含手画标准（data/hand-medians，按字 + 笔号查表）的类带「保存」标记，含画板上记过「看过，没问题」的笔带「看过」标记（走势变了的记录不算，标成需重看）；
-// 抽审的样例只取人工确认过的字的笔：字没有人工确认的标成「字未确认」，不当下一个，只有这种笔的类记为等字确认；
+// 抽审的样例只取人工确认过的字的笔：类里只列这些笔（算笔数、当样例），一条都没有、又没有记录的类整个不列（等字确认，只在笔名头上计数）；
 // 笔名头上写看过几类、保存几类，给「下一个没看过的样例」的链接（OpenSpec folded-stroke-median-sampling）。
 // 合并模式里可以把同一笔名下的几个类并成一组（写 stroke-trends/merges.json），合并组可以拆开。
 // 页面只读索引：索引缺失或规则指纹过期时只显示提示与生成命令。走势表只展示，不驱动中线算法。
 
 interface Example {char: string; stroke: number; review: string; lab: string}
 interface Cls {key: string; sig: string; merged: boolean; groupId: string | null; count: number; share: number; examples: Example[]; marked: string[]; looked: string[]; stale: string[]; blocked: string[]; covered: boolean; pending: boolean}
-interface StrokeName {name: string; total: number; failed: {char: string; stroke: number; reason: string}[]; classCount: number; markedCount: number; lookedCount: number; coveredCount: number; allCovered: boolean; pendingCount: number; blockedCount: number; next: {char: string; stroke: number; sig: string; lab: string} | null; classes: Cls[]}
+interface StrokeName {name: string; total: number; sampleable: number; hiddenClasses: number; hiddenStrokes: number; shownClassCount: number; failed: {char: string; stroke: number; reason: string}[]; classCount: number; markedCount: number; lookedCount: number; coveredCount: number; allCovered: boolean; pendingCount: number; blockedCount: number; next: {char: string; stroke: number; sig: string; lab: string} | null; classes: Cls[]}
 interface Trends {
   stale: boolean; reason?: string; command?: string;
   rules?: string; at?: string; partial?: boolean; chars?: number | null; strokes?: number | null; mergedGroups?: number; names?: StrokeName[];
@@ -89,9 +89,9 @@ export default function StrokeTrendsPage({initialParams}: {initialParams: URLSea
   return <div className="trends" data-trends data-name={current?.name ?? ''}>
     <aside className="names">
       {data.names!.map(n => <button key={n.name} onClick={() => select(n.name)} aria-current={n.name === current?.name ? 'true' : undefined}
-                                    title={`${n.name}：已验收字里共 ${n.total} 笔，${n.classCount} 类，看过 ${n.lookedCount} 类、保存 ${n.markedCount} 类${n.pendingCount ? `，${n.pendingCount} 类等字确认` : ''}${n.allCovered ? '（能抽的类都有记录）' : ''}`}>
+                                    title={`${n.name}：人工确认过的字里共 ${n.sampleable} 笔，${n.shownClassCount} 类${n.hiddenClasses ? `，另有 ${n.hiddenClasses} 类、${n.hiddenStrokes} 笔等字确认` : ''}，看过 ${n.lookedCount} 类、保存 ${n.markedCount} 类${n.allCovered ? '（能抽的类都有记录）' : ''}`}>
         <span>{n.name}{n.lookedCount > 0 && <span className="mark looked" title="看过、没问题的类">☆{n.lookedCount}</span>}{n.markedCount > 0 && <span className="mark" title="有手画标准的类">★{n.markedCount}</span>}</span>
-        <small>{n.total} 笔 · {n.classCount} 类{n.pendingCount ? ` · ${n.pendingCount} 类等字确认` : ""}</small>
+        <small>{n.sampleable} 笔 · {n.shownClassCount} 类{n.hiddenClasses ? ` · ${n.hiddenClasses} 类等字确认` : ""}</small>
       </button>)}
     </aside>
     <section>
@@ -101,7 +101,7 @@ export default function StrokeTrendsPage({initialParams}: {initialParams: URLSea
       {!current && <p>点左边一个笔名。</p>}
       {current && <>
         <h3 style={{fontSize: 18, margin: '8px 0'}}>
-          {current.name} <small style={{fontWeight: 400, color: '#555'}}>已验收字里共 {current.total} 笔 · {current.classCount} 类 · {current.markedCount} 类带手画标准 · 看过 {current.lookedCount} 类{current.pendingCount ? ` · ${current.pendingCount} 类等字确认` : ''}{current.blockedCount ? ` · ${current.blockedCount} 笔的字没有人工确认` : ''}{failed.length ? ` · 算不出新中线 ${failed.length} 笔` : ''}</small>
+          {current.name} <small style={{fontWeight: 400, color: '#555'}}>人工确认过的字里共 {current.sampleable} 笔 · {current.shownClassCount} 类 · {current.markedCount} 类带手画标准 · 看过 {current.lookedCount} 类{current.pendingCount ? ` · ${current.pendingCount} 类等字确认` : ''}{current.hiddenClasses ? ` · 另有 ${current.hiddenClasses} 类、${current.hiddenStrokes} 笔的字没有人工确认，不列` : ''}{failed.length ? ` · 算不出新中线 ${failed.length} 笔` : ''}</small>
         </h3>
         {current.next
           ? <p className="queue-meta" data-next>抽审：<a href={current.next.lab} title={`没有记录的最少见的一类「${current.next.sig}」里码点最小的样例`}>下一个没看过的样例：{current.next.char}{current.next.stroke}</a></p>
@@ -120,13 +120,12 @@ export default function StrokeTrendsPage({initialParams}: {initialParams: URLSea
             {current.classes.map(c => <tr key={c.key} data-class={c.key} data-count={c.count} className={c.merged ? 'merged' : ''}>
               {mergeMode && <td><input type="checkbox" aria-label={`选 ${c.sig}`} checked={picked.includes(c.key)} onChange={() => toggle(c.key)}/></td>}
               <td className="sig">{c.sig.split(' ｜ ').map(s => <TrendIcon key={s} sig={s}/>)} <code>{c.sig}</code>
-                {c.merged && <span className="tag">合并组 {c.groupId}</span>}{c.pending && <span className="tag" title="这一类只有字没有人工确认的笔，等字确认后再抽">等字确认</span>}</td>
+                {c.merged && <span className="tag">合并组 {c.groupId}</span>}{c.count === 0 && <span className="tag" title="这一类只有字没有人工确认的笔（留着的是保存或看过的记录），等字确认后再抽">等字确认</span>}</td>
               <td>{c.count}</td>
               <td>{pct(c.share)}</td>
               <td>{c.marked.map(m => <span className="mark" key={'s' + m} title="这一类里有你手画过的标准">{m}</span>)}$
                 {c.looked.map(m => <span className="mark looked" key={'l' + m} title="这一笔的自动中线在画板上记过「看过，没问题」">{m}</span>)}
-                {c.stale.map(m => <span className="mark stale" key={'t' + m} title="看过之后规则改了，这一笔的走势变了，需重看">{m}？</span>)}
-                {c.blocked.map(m => <span className="mark blocked" key={'b' + m} title="这个字还没有人工确认（自动通过的、待定的，切分桥多半有问题），不算抽审样例">{m}</span>)}</td>
+                {c.stale.map(m => <span className="mark stale" key={'t' + m} title="看过之后规则改了，这一笔的走势变了，需重看">{m}？</span>)}</td>
               <td>{c.examples.map(e => <span className="example" key={`${e.char}${e.stroke}`}>{e.char}{e.stroke} <a href={e.review}>审查</a> <a href={e.lab}>画板</a></span>)}</td>
               <td>{c.merged && <button className="danger" disabled={busy} onClick={() => unmerge(c.groupId!)}>拆开</button>}</td>
             </tr>)}

@@ -129,14 +129,15 @@ test('走势页：看过的标记与保存分开、走势变了标成需重看�
     assert.equal(await page.locator('th', {hasText: '标准／看过'}).count(), 1);
     const shots = path.join(repoData, 'tmp');
     if (fs.existsSync(shots)) await page.screenshot({path: path.join(shots, 'trends-looked.png')});
-    // 月 没有人工确认、又没有记录：它的类等字确认，月2 标成字未确认；能抽的类都有记录，写明还有几类等字确认
+    // 月 没有人工确认、又没有记录：它的类整个不列、月2 不再出现，只在头上计数；能抽的类都有记录，写明还有几类等字确认
     fs.rmSync(path.join(handDir, '月.json'));
     fs.writeFileSync(path.join(dir, 'reviews', hex('月') + '.json'), JSON.stringify({char: '月', decision: 'needs_review'}));
     await page.reload();
     await trendsRows(page).first().waitFor({timeout: 30000});
-    assert.deepEqual(await page.locator(`tr[data-class="${cut}"] .mark.blocked`).allInnerTexts(), ['月2']);
-    assert.equal(await page.locator(`tr[data-class="${cut}"] .tag`).innerText(), '等字确认');
-    assert.match(await page.locator('[data-trends] h3').innerText(), /1 类等字确认 · 1 笔的字没有人工确认/);
+    assert.equal(await page.locator(`tr[data-class="${cut}"]`).count(), 0, '只有没有人工确认的笔的类不列');
+    assert.equal(await page.locator('.mark.blocked').count(), 0, '页面上不再有「字未确认」的笔');
+    assert.match(await page.locator('[data-trends] h3').innerText(), /1 类等字确认 · 另有 1 类、1 笔的字没有人工确认，不列/);
+    assert.match(await page.locator('.names button[aria-current="true"]').innerText(), /4 笔 · 1 类 · 1 类等字确认/);
     assert.equal(await page.locator('[data-next="pending"]').count(), 1);
     assert.match(await page.locator('[data-next="pending"]').innerText(), /还有 1 类只有字没有人工确认的笔/);
     assert.match(await page.locator('.names button[aria-current="true"]').innerText(), /1 类等字确认/);
