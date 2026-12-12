@@ -76,7 +76,7 @@ test('carryCorrespondence：未变区域保留槽位与方向，新区域取默�
   assert.deepEqual(merged.order, [1, 0]); assert.deepEqual(merged.reversed, [true, false]); assert.deepEqual(merged.remap.dropped, [2]); assert.deepEqual(merged.remap.auto, []);
 });
 
-test('遣：从无草稿候选预览并保存后重建——每笔首末点与预览一致；与规则相反的翻转在加载时被重取', () => {
+test('遣：从无草稿候选预览并保存后重建——每笔首末点与预览一致；带错的旧标记在加载时被重取，页面上明确翻转的（direction_manual）保留', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-region-identity-'));
   for (const d of ['bridges', 'auto', 'reviews']) fs.mkdirSync(path.join(dir, d), {recursive: true});
   const {ctx, store, inputOf, state} = storeFor(dir);
@@ -107,6 +107,13 @@ test('遣：从无草稿候选预览并保存后重建——每笔首末点与�
   const flippedState = state(input, {...candidateBase, reversed: flipped});
   assert.deepEqual(flippedState.direction_fixed, [1], '画反的第 1 笔被重取');
   flippedState.order.forEach((_, slot) => assert.ok(sameDirection(directed(flippedState, slot), directed(preview, slot)), `重取后第 ${slot + 1} 笔方向应与预览一致`));
+  // 页面上明确翻转并保存的（direction_manual 记着这个区域）是人工的决定：加载与按草稿生成都保留它，direction_fixed 不提它
+  const manual = {...state(input, candidateBase), reversed: flipped, direction_manual: [preview.order[0]]};
+  const kept = state(input, manual);
+  assert.deepEqual([kept.direction_fixed, kept.direction_manual, kept.reversed], [[], [preview.order[0]], flipped], '人工翻转保留');
+  assert.ok(!sameDirection(directed(kept, 0), directed(preview, 0)), '人工翻转的第 1 笔方向与预览相反');
+  const glyph2 = generate(input, ctx.catalog.characters['遣'], ctx.catalog.models, {...manual, bridges: preview.bridges, preserve_bridges: preview.preserve_bridges, cap_precision: preview.cap_precision, cut_style: preview.cut_style, auto_recovery: preview.auto_recovery}).glyph;
+  assert.ok(!sameDirection(glyph2.medians[0], directed(preview, 0)), '按草稿生成也保留人工翻转');
   assert.equal(fs.existsSync(draftFile(dir, '遣')), true);
 });
 

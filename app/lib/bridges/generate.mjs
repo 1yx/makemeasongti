@@ -27,7 +27,7 @@ import {hasRetracedSeam,inkDifference} from './ink-coverage.mjs';
 import {fillJunctionFaces,singleStrokeTriangles} from './junction-faces.mjs';
 import {extract,endpointsFor,mediansFor} from '../bridge-core.mjs';
 import {transferBi} from '../../../scripts/radical-transfer-validation/run.mjs';
-import {distance,bounds,fit,cloudCost,resample,bridgeKey,strokeOrderRules,defaultReversed,reconcileReversed} from './shared.mjs';
+import {distance,bounds,fit,cloudCost,resample,bridgeKey,strokeOrderRules,defaultReversed,reconcileReversed,sameDirection} from './shared.mjs';
 import {skeleton} from './skeleton.mjs';
 import {recoverContours} from './contour-recovery.mjs';
 import {recoverBridge} from './recovery.mjs';
@@ -406,7 +406,7 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
   }
  }
  trace('交叉带补全');
- let atoms=null,guide=[],directionFixed=[];
+ let atoms=null,guide=[],directionFixed=[],manualRegions=[];
  // 包围部件的角部（OpenSpec recover-enclosure-corner-cuts）：厂·广·尸·疒·户 的顶横与撇头连成一面时，在两个角端点间补一刀，
  // 区数不足时在两个角端点间补一刀（补后不超过笔数）；重切后用横臂、撇身、角块三个探测点核对归属，其余区域须原样。默认路径与深度路径都做；
  // 区数已对的字留给整字定稿前的换刀（见下方 enclosureCornerCandidates 处）。
@@ -1186,6 +1186,10 @@ let shoulderSeam=null;
    // 参考方向与修桥区（bridgeState）同一个定义：这一笔按轮廓量的中线的走向（只由轮廓与笔名决定）
    const directionGuide=order.map((region,slot)=>{try{const r=outlineMedian(result.strokes[region],entry.sequence[slot][0]);return r?.points?.length>=2?r.points:null;}catch{return null;}});
    const checked=reconcileReversed(order,reversed,entry.sequence.map(s=>s[0]),result.medians,directionGuide);reversed=checked.reversed;directionFixed=checked.fixed;
+   // 草稿里记着 direction_manual（页面上明确翻转过的区域）是人工的决定：不取回
+   manualRegions=Array.isArray(draft.direction_manual)?draft.direction_manual.filter(region=>Number.isInteger(region)&&region>=0&&region<n):[];
+   for(const region of manualRegions)reversed[region]=draft.reversed[region];
+   directionFixed=directionFixed.filter(slot=>!manualRegions.includes(order[slot-1]));
   }
   if(draft.order&&draft.reversed){const i=reasons.indexOf('uncertain_stroke_correspondence');if(i>=0)reasons.splice(i,1);}
  }
@@ -1488,11 +1492,13 @@ let shoulderSeam=null;
  const outlined=outlineMedianPass({glyph,log:result.log},entry,draft);
  glyph=outlined.glyph;result.log=outlined.log;
  for(const key of ['median_source','median_replaced','median_notes','stroke_witness'])if(outlined[key]!==undefined)result[key]=outlined[key];
+ // 人工翻转过方向的区域（direction_manual）：按轮廓量换了中线之后再按这个方向存——与修桥区展示的方向一致（否则播放面板又按规则的走向画了）
+ if(manualRegions.length&&order.length===glyph.medians.length)glyph={...glyph,medians:glyph.medians.map((line,slot)=>{const region=order[slot];if(!manualRegions.includes(region)||!line||line.length<2)return line;const traced=result.medians[region],shown=traced?.length>=2?(reversed[region]?[...traced].reverse():traced):null;return shown&&!sameDirection(line,shown)?[...line].reverse():line;})};
  // 区域方向标记 reversed[区域] 不随中线替换而变：它是修桥区的约定——相对重新提取的追踪中线要不要反转，这里返回的就是这么算的；
  // 按新中线重算会把追踪中线与书写方向相反的笔倒过来（刷新脚本的回归，见 app/server/candidate-directions.mjs）。
  trace('定稿');
  return {...input,...result,...(templateNotes.length?{log:[...(result.log??[]),...templateNotes]}:{}),...(deferredBands.length?{deferred_bands:deferredBands}:{}),...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),...(crossing_bands?.length?{crossing_bands:crossingBandsRecord(crossing_bands)}:{}),...(enclosureCuts?.length?{enclosure_cuts:enclosureCuts}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
-  stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},...(directionFixed.length?{direction_fixed:directionFixed}:{}),
+  stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},...(directionFixed.length?{direction_fixed:directionFixed}:{}),direction_manual:Array.isArray(draft?.direction_manual)?draft.direction_manual:[],
   ...(recovery&&draft?{recovery_from_draft:draft.updated_at||null}:{}),
   reference:search
    ?searchGuide==='reference'

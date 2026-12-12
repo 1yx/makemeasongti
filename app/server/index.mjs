@@ -585,6 +585,17 @@ const server = http.createServer(async (req, res) => {
       }
       // 改桥后页面不带笔序／方向（或带的还是上一状态的）：bridgeState 按区域身份把 previous 的对应带到新切分，未变区域保留、变过的区域默认对应并在 result.remap 里列出。
       const result = bridge.bridgeState(input, {...saved, extra_endpoints: previous.extra_endpoints, reference: previous.reference || null}, undefined, previous);
+      // 页面上明确翻转过的方向是人工的决定：核对把它取回了也不算，记进 direction_manual（以后加载、按草稿生成都不动它）；
+      // 刷新产物时仍按 7.3 ② 以规则为准、进复看。带的方向与改动前一样的不算翻转，核对取回的旧标记照常生效
+      if (Array.isArray(saved?.reversed) && Array.isArray(previous.reversed)) {
+        const manual = new Set([...(previous.direction_manual ?? []), ...(saved.direction_manual ?? [])]);
+        saved.reversed.forEach((mark, region) => { if (mark !== previous.reversed[region] && mark !== result.reversed[region]) manual.add(region); });
+        if (manual.size) {
+          result.direction_manual = [...manual].sort((a, b) => a - b);
+          for (const region of result.direction_manual) result.reversed[region] = saved.reversed[region];
+          result.direction_fixed = result.direction_fixed.filter(slot => !manual.has(result.order[slot - 1]));
+        }
+      }
       bridge.bridgeWrite(input, result);
       bridge.logEdit(input, body, previous, result);
       send(res, result); return;

@@ -94,12 +94,16 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     // 播放面板画候选里存的中线、修桥面板画区域追踪中线套标记，两边各行其是，凫 第 2 笔就一个朝左一个朝右。参考方向取这一笔按轮廓量的中线的走向
     // （中线规则按笔名定的书写方向），量不出的笔只按笔名规则、折笔不判。人工在修桥页翻转方向后保存的，若与规则相反同样取回（任务 7.3 ②：当初人工是对的就算规则错，回画板改规则）。
     // 重取的笔号随状态返回（direction_fixed），页面说明
-    let direction_fixed = [];
+    let direction_fixed = [], direction_manual = [];
     if (n === entry_?.count) {
       const guide_ = guide && guide.length === n ? guide : referenceGuide(result, order, entry_);
       const checked = reconcileReversed(order, reversed, entry_.sequence.map(s => s[0]), result.medians, guide_);
       reversed = checked.reversed; direction_fixed = checked.fixed;
     }
+    // 页面上明确翻转过、存进草稿的 direction_manual 区域是人工的决定（7.3 ② 只在刷新产物时以规则为准）：不取回，随状态带着
+    direction_manual = [...new Set([...(Array.isArray(direction_manual) ? direction_manual : []), ...(Array.isArray(saved?.direction_manual) ? saved.direction_manual : [])])].sort((a, b) => a - b).filter(r => Number.isInteger(r) && r >= 0 && r < n);
+    for (const region of direction_manual) if (Array.isArray(saved?.reversed)) reversed[region] = saved.reversed[region];
+    direction_fixed = direction_fixed.filter(slot => !direction_manual.includes(order[slot - 1]));
     // 「恢复自动桥」的目标：无草稿时就是生产默认切分（候选自带的桥集），有草稿时沿用草稿首次保存时记录的自动桥集；都没有才退回原生桥。
     // 原生桥只含字体自身的切口与隹肩计划，不含生产流程补出的桥，与页面初始显示的候选不一致。
     let automatic_bridges = points.bridges;
@@ -107,7 +111,7 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     else if (Array.isArray(saved?.automatic_bridges) && saved.automatic_bridges.length) automatic_bridges = saved.automatic_bridges;
     try { validateBridges(automatic_bridges, points.endpoints); } catch { automatic_bridges = points.bridges; }
     return {...input, ...result, bridges, preserve_bridges, auto_recovery, order, reversed, reference: saved?.reference || null, extra_endpoints: saved?.extra_endpoints || [],
-      endpoints: points.endpoints.map(e => ({point: e.point, corner: e.corner})), review: 'pending', automatic_bridges, direction_fixed, ...(remap ? {remap} : {})};
+      endpoints: points.endpoints.map(e => ({point: e.point, corner: e.corner})), review: 'pending', automatic_bridges, direction_fixed, direction_manual, ...(remap ? {remap} : {})};
   }
   const bridgeDraft = input => path.join(dir, 'bridges', `wenjin-${input.char.codePointAt(0).toString(16)}.json`);
   function bridgeRead(input) {
@@ -144,7 +148,7 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     fs.mkdirSync(path.dirname(bridgeDraft(input)), {recursive: true});
     const p = bridgeDraft(input), temp = p + '.tmp';
     const median_overrides = carriedOverrides(input, p, s);
-    fs.writeFileSync(temp, JSON.stringify({id: input.id, char: input.char, font: input.font, hash: input.hash, bridges: s.bridges, automatic_bridges: s.automatic_bridges, recover_junctions: s.recover_junctions, preserve_bridges: s.preserve_bridges, cap_precision: s.cap_precision, cut_style: s.cut_style, auto_recovery: s.auto_recovery, order: s.order, reversed: s.reversed, reference: s.reference, extra_endpoints: s.extra_endpoints || [], ...(median_overrides ? {median_overrides} : {}), updated_at: new Date().toISOString()}, null, 2));
+    fs.writeFileSync(temp, JSON.stringify({id: input.id, char: input.char, font: input.font, hash: input.hash, bridges: s.bridges, automatic_bridges: s.automatic_bridges, recover_junctions: s.recover_junctions, preserve_bridges: s.preserve_bridges, cap_precision: s.cap_precision, cut_style: s.cut_style, auto_recovery: s.auto_recovery, order: s.order, reversed: s.reversed, direction_manual: s.direction_manual || [], reference: s.reference, extra_endpoints: s.extra_endpoints || [], ...(median_overrides ? {median_overrides} : {}), updated_at: new Date().toISOString()}, null, 2));
     fs.renameSync(temp, p);
   }
   function logEdit(input, body, before, after) {
