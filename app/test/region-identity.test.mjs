@@ -76,7 +76,7 @@ test('carryCorrespondence：未变区域保留槽位与方向，新区域取默�
   assert.deepEqual(merged.order, [1, 0]); assert.deepEqual(merged.reversed, [true, false]); assert.deepEqual(merged.remap.dropped, [2]); assert.deepEqual(merged.remap.auto, []);
 });
 
-test('遣：从无草稿候选预览并保存后重建——每笔首末点与预览一致，只有显式翻转的笔改变方向', () => {
+test('遣：从无草稿候选预览并保存后重建——每笔首末点与预览一致；与规则相反的翻转在加载时被重取', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-region-identity-'));
   for (const d of ['bridges', 'auto', 'reviews']) fs.mkdirSync(path.join(dir, d), {recursive: true});
   const {ctx, store, inputOf, state} = storeFor(dir);

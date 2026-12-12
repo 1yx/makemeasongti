@@ -11,7 +11,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {outlineMedianForStroke, OUTLINE_MEDIAN_VERSION, strokeWitnessFor} from '../lib/bridges/outline-median.mjs';
 import {resample, distance} from '../lib/bridges/shared.mjs';
-import {directionMismatches, syncRegionDirections} from './candidate-directions.mjs';
+import {directionMismatches, opposedStrokes, syncRegionDirections} from './candidate-directions.mjs';
 
 const chord = m => m && m.length >= 2 ? [m.at(-1)[0] - m[0][0], m.at(-1)[1] - m[0][1]] : null;
 import {measure, rasterize} from '../../scripts/technical-validation/raster-node.mjs';
@@ -112,8 +112,12 @@ export function createMedianRefresh({ctx, candidates, bridge, root}) {
         if (mismatches.length) queueReason = `修桥区展示方向与新中线相反，方向标记按规则重取后仍不一致：第 ${mismatches.join('、')} 笔`;
         else queueReason = `方向标记与按规则重取的结果不同（人工在修桥页改过的方向以规则为准），第 ${flagsReset.join('、')} 笔`;   // 重取过标记就不直接换：人得看一眼
       }
-      // 重取后仍不一致的（新中线与区域的走向相反：规则的错或切分的错），未验收的候选也带上阻断原因，判定不再自动通过、进复看队列；一致了就去掉旧的
-      candidate.reasons = [...new Set([...(candidate.reasons ?? []).filter(r => r !== 'direction_mismatch'), ...(mismatches.length ? ['direction_mismatch'] : [])])];
+      // 重取后仍不一致的（新中线与区域的走向相反：规则的错或切分的错），未验收的候选也带上阻断原因，判定不再自动通过、进复看队列；一致了就去掉旧的。
+      // 只是重取过标记、重取后已一致的，已验收的按 7.3 ② 要人看一眼（queueReason 留着），未验收的候选本来就还没经过人，不为这个拦它
+      // 明确画反的（余弦低于 -0.3）才算阻断原因；走向差得古怪但不是反的短笔不算
+      const opposed = opposedStrokes(candidate, {...state, reversed: candidate.reversed});
+      candidate.reasons = [...new Set([...(candidate.reasons ?? []).filter(r => r !== 'direction_mismatch'), ...(opposed.length ? ['direction_mismatch'] : [])])];
+      if (!acceptedProduct && !opposed.length) queueReason = null;
     }
     if (cand.geometry) candidate.geometry = {...cand.geometry, median_uncovered_px: mNew.median_uncovered_px, strokes: (cand.geometry.strokes ?? []).map((s, i) => ({...s, median_points: next[i].length, median_points_outside: mNew.strokes[i].median_points_outside}))};
     candidate.median_source = OUTLINE_MEDIAN_VERSION;

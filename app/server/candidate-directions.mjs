@@ -14,6 +14,18 @@ export const tracerRelative = (feature, tracedMedian, guide) => chord(tracedMedi
 export const shownMedian = (state, region) => { const m = state.medians?.[region]; return chord(m) ? (state.reversed?.[region] ? [...m].reverse() : m) : null; };
 
 // 修桥区展示方向与产物中线不一致的笔（槽位号，1 起）。
+// 明确画反的笔：修桥区展示方向与产物中线的夹角余弦低于 -0.3。短笔（点一类的四五个点）的追踪中线与按轮廓量的中线走向可以差到近乎垂直，
+// 同向、反向都算不上——那是形状的差别不是方向反了，不拿它当阻断原因（郓 第 5 笔）
+export function opposedStrokes(candidate, state, limit = -0.3) {
+  const out = [];
+  (state.order ?? candidate.order ?? []).forEach((region, slot) => {
+    const shown = shownMedian(state, region), want = candidate.glyph?.medians?.[slot], p = chord(shown), q = chord(want);
+    if (!p || !q) return;
+    if ((p[0] * q[0] + p[1] * q[1]) / (Math.hypot(...p) * Math.hypot(...q)) < limit) out.push(slot + 1);
+  });
+  return out;
+}
+
 export function directionMismatches(candidate, state) {
   const out = [];
   (state.order ?? candidate.order ?? []).forEach((region, slot) => {

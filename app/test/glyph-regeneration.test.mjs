@@ -59,9 +59,11 @@ test('重复重建收敛：空缓存、旧默认缓存、旧深度缓存三次�
       assert.ok(!HARD_REASONS.some(r => r === undefined));
     }
     // 显式换模式与已验收保护：已验收且无草稿的字，force 重建沿用验收产物。
-    // 用 郓 而不是 炘：炘 的隔离生成候选（无模板时走 skeleton_guided_bridge）第 3 笔火的撇区域是整条左栏加一块脱开的楔子，
-    // 区域鼓包见证抓到了接缝处那一块（OpenSpec median-bridge-witness），按设计不能验收；这里要验的是重建收敛，不是门禁。
-    const char = REPRESENTATIVES[1];
+    // 用 郇 而不是 炘、郓：炘 的隔离生成候选（无模板时走 skeleton_guided_bridge）第 3 笔火的撇区域是整条左栏加一块脱开的楔子，
+    // 区域鼓包见证抓到了接缝处那一块（OpenSpec median-bridge-witness），按设计不能验收；郓 的隔离候选第 5 笔笔名是竖、对上的却是车的横
+    // （修桥区展示方向与中线相反，加载时带 direction_mismatch），也不能直接验收。这里要验的是重建收敛，不是门禁。
+    const char = '郇';
+    await call('/api/generate', {char});
     const current = (await call('/api/character?char=' + encodeURIComponent(char))).value.candidate;
     const metrics = {ink_px: 100000, missing_px: 0, overflow_px: 0, empty_strokes: [], fragmented_strokes: [], strokes: current.glyph.medians.map((m, i) => ({stroke: i + 1, area_px: 100, components_4: 1, small_components: 0, median_points_outside: 0, median_points: m.length}))};
     const checked = await call('/api/check', {char, revision: current.revision, metrics});
