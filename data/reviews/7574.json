@@ -1,80 +1,29 @@
 {
   "char": "畴",
-  "revision": "2cd06c98b1d2e338e940ca8a76ca5f59c95de9f43014c38c24276179af42923d",
-  "glyph_sha256": "d6d182a88f50dbe2fbcd939816922151a9b3613ebd0de9c93dfe695a07c162aa",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "glyph_sha256": "c5cefb85aac7a4fc613d8197b5c50d535379c712b00d342f489e3987ba395774",
+  "product_sha256": "e13a8c10168603d419622b6b4840540bd6a8de17b46505be29f62ea76dc0a0a0",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:54:37.078Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "点",
-        "verdict": "ok"
-      }
+  "revision": "071b6ee96a9326bf9b3537b41560e9e9bccb06c9a6206144b09c64517fb2018c",
+  "decision": "needs_review",
+  "reason": "按新候选重判（2026-12-12）：存档候选 needs_review：uncertain_stroke_correspondence",
+  "confirmed": false,
+  "updated_at": "2026-12-12T23:23:17.014Z",
+  "rejudged": {
+    "criterion": "2026-12-03.1",
+    "verdict": "needs_review",
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [
+      "uncertain_stroke_correspondence"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:48:22.421Z",
-    "revision": "143a45e1ee783bb2bede8f3e0dccd75513cf112987be7c1136a5709a16d581d0",
-    "glyph_sha256": "6ac76d2c09c4ffaba19471c76c39c7c8ce617a372e73bda0cddcab2e631f1429",
-    "product_sha256": "01dc749f7849084deb92af453124dd35c46d5c702c9a318a65e1c45a5dcef4a1"
+    "missing_evidence": [],
+    "source": "candidate",
+    "applied_at": "2026-12-12T23:23:17.014Z"
+  },
+  "previous": {
+    "decision": "automatic_pass",
+    "revision": "2cd06c98b1d2e338e940ca8a76ca5f59c95de9f43014c38c24276179af42923d",
+    "glyph_sha256": "d6d182a88f50dbe2fbcd939816922151a9b3613ebd0de9c93dfe695a07c162aa",
+    "updated_at": "2026-11-16T11:54:37.078Z"
   }
 }

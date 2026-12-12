@@ -1,70 +1,31 @@
 {
   "char": "埋",
-  "revision": "8ea3445704ccbf8e1945dcc1771bb39bde05f4544301bafb310966d70f6ec657",
-  "glyph_sha256": "dd17447de0ed125ee9d1577e77c1057c25d86f81e94d4e199fd57c9785849417",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "glyph_sha256": "bb2425d903725048bca4aaf102afb8de008cf20146daf2a3c65374bff232e52f",
+  "product_sha256": "8861a5641b712d3e82bdd524e8ad96a8cc76ba1e3c3a07bc0e2dd6a4fa87fafa",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T18:17:17.375Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      }
+  "revision": "dca1758e802920f860d859685cf4e08e22160a9eb8b2ca754872744aa9e803d7",
+  "decision": "needs_review",
+  "reason": "按新候选重判（2026-12-12）：存档候选 needs_review：stroke_playback_review；可疑笔号 3",
+  "confirmed": false,
+  "updated_at": "2026-12-12T23:23:17.014Z",
+  "rejudged": {
+    "criterion": "2026-12-03.1",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      3
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T20:39:49.670Z",
-    "revision": "f6d124b2a5f3714e6998cad01f996198f9c6c15679ff1d4d5f7d1f9a187f68ca",
-    "glyph_sha256": "bb2425d903725048bca4aaf102afb8de008cf20146daf2a3c65374bff232e52f",
-    "product_sha256": "8861a5641b712d3e82bdd524e8ad96a8cc76ba1e3c3a07bc0e2dd6a4fa87fafa"
+    "stroke_checks": [],
+    "blocking": [
+      "stroke_playback_review"
+    ],
+    "missing_evidence": [],
+    "source": "candidate",
+    "applied_at": "2026-12-12T23:23:17.014Z"
+  },
+  "previous": {
+    "decision": "automatic_pass",
+    "revision": "8ea3445704ccbf8e1945dcc1771bb39bde05f4544301bafb310966d70f6ec657",
+    "glyph_sha256": "dd17447de0ed125ee9d1577e77c1057c25d86f81e94d4e199fd57c9785849417",
+    "updated_at": "2026-11-15T18:17:17.375Z"
   }
 }

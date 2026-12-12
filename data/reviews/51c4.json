@@ -1,70 +1,38 @@
 {
   "char": "凄",
-  "revision": "d84f5d579ee261d971ff83c00d1cc259980793e62a187606478513138e8f7849",
-  "glyph_sha256": "d4d026d25e757b462981e0f40599216e806598bb608f0e01af30b82d5465c87d",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "glyph_sha256": "7a0a6f19f14342f2f09086f473b70b9eb66cd138574def424a6aa84181729594",
+  "product_sha256": "4b759d5a3f55a51fc618b951047f6b046d7e7eef9c49fd5d0ece0c1434b2a3d6",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:33:31.567Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
+  "revision": "addbdb937185a332d3741e5a1d729e94aa4dc661377f606042ad8116fb6ee5dc",
+  "decision": "needs_review",
+  "reason": "按新候选重判（2026-12-12）：存档候选 needs_review：uncertain_stroke_correspondence；stroke_playback_review；可疑笔号 6；逐笔检查：第 6 笔横画倾斜",
+  "confirmed": false,
+  "updated_at": "2026-12-12T23:23:17.014Z",
+  "rejudged": {
+    "criterion": "2026-12-03.1",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      6
+    ],
+    "stroke_checks": [
       {
         "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
+        "rule": "横画倾斜",
+        "detail": "主体段横向与纵向行程之比 129.00"
       }
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T21:16:03.750Z",
-    "revision": "8930f3697c85d595e179b5a9f521033b16d7265a196200b841d689c00f003c44",
-    "glyph_sha256": "b804ed1f5beb3a879574ce790980c3631076c6d05fc9c6a1e256374df9b633a5",
-    "product_sha256": "785894fb8ac9364b2b4768fde9590cca6223d05e1d8a7d7be4f897070daa18e0"
+    "blocking": [
+      "uncertain_stroke_correspondence",
+      "stroke_playback_review"
+    ],
+    "missing_evidence": [],
+    "source": "candidate",
+    "applied_at": "2026-12-12T23:23:17.014Z"
+  },
+  "previous": {
+    "decision": "automatic_pass",
+    "revision": "d84f5d579ee261d971ff83c00d1cc259980793e62a187606478513138e8f7849",
+    "glyph_sha256": "d4d026d25e757b462981e0f40599216e806598bb608f0e01af30b82d5465c87d",
+    "updated_at": "2026-11-16T11:33:31.567Z"
   }
 }

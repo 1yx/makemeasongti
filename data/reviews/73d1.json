@@ -1,10 +1,31 @@
 {
   "char": "珑",
-  "revision": "bdfda931d255f11a6eabcce1610553a32edae8f7ae67465b26039189a9cc89c7",
-  "glyph_sha256": "0d097ac214986284a99b2871ad3804c5377df55fbe1dc259e4c34aa2ac5d9a70",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "glyph_sha256": "6aee16133b611a8136e98cf83ddb104abdc4cb64646cc4658fe89739fa842efa",
+  "product_sha256": "5240f136e91fab7a954447f6b4e43106b00efa1c50462697d43efe15904d8167",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:39:38.041Z"
+  "revision": "db1ffdd215b1c4c2f0a2c97b3f4f9cd9dae1c66c395ee103f396cd150a81fc19",
+  "decision": "needs_review",
+  "reason": "按新候选重判（2026-12-12）：存档候选 needs_review：stroke_playback_review；可疑笔号 4",
+  "confirmed": false,
+  "updated_at": "2026-12-12T23:23:17.014Z",
+  "rejudged": {
+    "criterion": "2026-11-25.3",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      4
+    ],
+    "stroke_checks": [],
+    "blocking": [
+      "stroke_playback_review"
+    ],
+    "missing_evidence": [],
+    "source": "candidate",
+    "applied_at": "2026-12-12T23:23:17.014Z"
+  },
+  "previous": {
+    "decision": "automatic_pass",
+    "revision": "bdfda931d255f11a6eabcce1610553a32edae8f7ae67465b26039189a9cc89c7",
+    "glyph_sha256": "0d097ac214986284a99b2871ad3804c5377df55fbe1dc259e4c34aa2ac5d9a70",
+    "updated_at": "2026-11-15T19:39:38.041Z"
+  }
 }

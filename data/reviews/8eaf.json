@@ -1,11 +1,37 @@
 {
   "char": "躯",
-  "revision": "9d3f0fc2d0499050d3eb3f98e2815a3e66508ef7252f4cfee47934f57ac3d9bf",
-  "glyph_sha256": "52ddd343a2e8c9b064387f26b129c3c30e345d36b7d34b4e3cbede6e2f6faeb2",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "glyph_sha256": "698118b8957ca4d3b3713da1cbe40d881f6e2df2643a1f33f94a233dd3d04d0d",
+  "product_sha256": "4920d2acbc69a76bbd22b0336b974a0586fcdb44faf8e1b36df42f0e63a76d68",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-24T08:58:21.207Z",
-  "product_sha256": "e24700a947f25fe2732424b0b30247d278df3e0c227e486853bff46e29bd54d2"
+  "revision": "f71918c2892b5216b409a99381443e522b434009240ace1a2177f4cca9b58b4a",
+  "decision": "needs_review",
+  "reason": "按新候选重判（2026-12-12）：存档候选 needs_review：stroke_playback_review；可疑笔号 6；逐笔检查：第 6 笔横画倾斜",
+  "confirmed": false,
+  "updated_at": "2026-12-12T23:23:17.014Z",
+  "rejudged": {
+    "criterion": "2026-12-10.1",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      6
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 6,
+        "rule": "横画倾斜",
+        "detail": "主体段横向与纵向行程之比 2.38"
+      }
+    ],
+    "blocking": [
+      "stroke_playback_review"
+    ],
+    "missing_evidence": [],
+    "source": "candidate",
+    "applied_at": "2026-12-12T23:23:17.014Z"
+  },
+  "previous": {
+    "decision": "automatic_pass",
+    "revision": "9d3f0fc2d0499050d3eb3f98e2815a3e66508ef7252f4cfee47934f57ac3d9bf",
+    "glyph_sha256": "52ddd343a2e8c9b064387f26b129c3c30e345d36b7d34b4e3cbede6e2f6faeb2",
+    "updated_at": "2026-11-24T08:58:21.207Z"
+  }
 }

@@ -1,11 +1,56 @@
 {
   "char": "夤",
-  "revision": "7bd387ff87d7584bb89e5d2d641e7377dd5ebd54b75a2e8d0ca979074acc699c",
-  "glyph_sha256": "d1a9fb05a2fa00a9d4cfed8d20ca986118407708ba5a56f0e0d9314328088893",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "glyph_sha256": "868d20a024a4765729531880e2d2c5fbce02c60be1fb2606287d6c9c8d5da5b5",
+  "product_sha256": "28373627da74a6f830107254c59d46887a07088cd874f920054e5833ba0605b7",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:11:33.774Z",
-  "product_sha256": "b3663ce3b78de7723687bbd9c319b753cae8b6a3b90fe6144995ac8f69e27122"
+  "revision": "16a2dc51a7fd68a021771a182abc0c8d533fd199e96ca03331d6a73a7c66b280",
+  "decision": "needs_review",
+  "reason": "按新候选重判（2026-12-12）：存档候选 needs_review：stroke_playback_review；可疑笔号 2、4、6、8；逐笔检查：第 8 笔竖画倾斜；第 8 笔名形矛盾；第 8 笔直笔带折；第 6 笔区域鼓包",
+  "confirmed": false,
+  "updated_at": "2026-12-12T23:23:17.014Z",
+  "rejudged": {
+    "criterion": "2026-12-10.1",
+    "verdict": "needs_review",
+    "suspect_strokes": [
+      2,
+      4,
+      6,
+      8
+    ],
+    "stroke_checks": [
+      {
+        "stroke": 8,
+        "rule": "竖画倾斜",
+        "detail": "主体段横向与纵向行程之比 70.00"
+      },
+      {
+        "stroke": 8,
+        "rule": "名形矛盾",
+        "detail": "竖却呈斜向"
+      },
+      {
+        "stroke": 8,
+        "rule": "直笔带折",
+        "detail": "74°"
+      },
+      {
+        "stroke": 6,
+        "rule": "区域鼓包",
+        "detail": "腿 1 47% 处上侧半宽 85，笔身 14（折笔腿，待定标）",
+        "confidence": "medium"
+      }
+    ],
+    "blocking": [
+      "stroke_playback_review"
+    ],
+    "missing_evidence": [],
+    "source": "candidate",
+    "applied_at": "2026-12-12T23:23:17.014Z"
+  },
+  "previous": {
+    "decision": "automatic_pass",
+    "revision": "7bd387ff87d7584bb89e5d2d641e7377dd5ebd54b75a2e8d0ca979074acc699c",
+    "glyph_sha256": "d1a9fb05a2fa00a9d4cfed8d20ca986118407708ba5a56f0e0d9314328088893",
+    "updated_at": "2026-11-16T11:11:33.774Z"
+  }
 }
