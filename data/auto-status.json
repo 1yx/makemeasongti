@@ -1,14 +1,15 @@
 {
   "schema": 2,
-  "algorithm_hash": "e18792c3e76c410be9ce19314f30764b06e4633470ebb539d0ce9b4af580797e",
+  "algorithm_hash": "fa2773d84e9601330261251d4dd1bebf97ffb5f06e20debf866c8874a1476597",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-  "left_ren_template": "a6efd128d71534abce177f1d9b1c99af94d73543432dfad676887daa46acc79f",
-  "generated_at": "2026-12-11T08:52:49.228Z",
+  "left_ren_template": "1f31b954414916b8569858b4d90a009c63e43f4159646ac02c19fe3510292776",
+  "generated_at": "2026-12-12T00:27:05.438Z",
   "counts": {
     "statuses": {
       "machine_pass": 3462,
       "needs_review": 333,
-      "stale": 4336
+      "stale": 4335,
+      "failed": 1
     },
     "reviews": {
       "automatic_pass": 3238,
@@ -97799,15 +97800,15 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 12,
       "e": 12,
       "m": [
-        1,
-        2
+        0,
+        1
       ],
-      "meth": "median_guided_bridge",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -103891,10 +103892,9 @@
       "prior": null
     },
     "叆": {
-      "s": "stale",
+      "s": "failed",
       "r": [
-        "generation_failed",
-        "candidate_outdated"
+        "generation_failed"
       ],
       "v": "pending",
       "a": false,
