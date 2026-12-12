@@ -1,6 +1,7 @@
 // 中线画板（#/median-lab）：把一笔的轮廓放大到 2048×2048 的 SVG，预载按轮廓量（OpenSpec recompute-medians-from-outline）算出的中线，
 // 用户在上面点出想要的中线，「保存」把字形坐标 JSON 写到 data/hand-medians/<字>.json（每字一份、按笔号，重复保存覆盖），用来逐类笔名收集人工标准。
-// 取候选（或已验收产物）该笔的轮廓、笔名、产物中线，算新中线与参考层（外缘、平直段、骨架、测站）；只写人工标准，不写候选、草稿或验收记录。
+// 取候选（或已验收产物）该笔的轮廓、笔名、产物中线，算新中线与参考层（外缘、平直段、骨架、测站）。本模块只写人工标准；
+// 保存之后把这一笔写回候选与草稿（钉住）由 app/server/hand-median-writeback.mjs 做（design D26），/api/median-save 在路由里接上。
 // 「看过，没问题」只留痕（OpenSpec folded-stroke-median-sampling）：同一份文件的 looked 清单记笔号、笔名、时间与当时预载中线的走势签名，不存点；
 // 走势页拿这个签名和索引里现在的签名比，不同（规则改了、走势变了）就不算看过。
 import fs from 'node:fs';
@@ -65,7 +66,7 @@ export function createMedianLab({catalog, candidates, dataDir = fileURLToPath(ne
     const strokes = [...before.filter(s => s.stroke !== stroke), entry].sort((a, b) => a.stroke - b.stroke);
     // 保存优先：这一笔有了手画的标准，就不再留看过的记录
     const file = writeSaved(char, strokes, hand.looked.filter(l => l.stroke !== stroke));
-    return {ok: true, file, char, stroke, count: entry.points.length, replaced: before.some(s => s.stroke === stroke), total: strokes.length};
+    return {ok: true, file, char, stroke, feature, points: entry.points, count: entry.points.length, replaced: before.some(s => s.stroke === stroke), total: strokes.length};
   }
   function remove(where) {
     const {char, stroke} = locate(where), hand = readHand(char), strokes = hand.strokes.filter(s => s.stroke !== stroke);

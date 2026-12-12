@@ -24,6 +24,7 @@ import {createTransferSample,sampleChars} from './transfer-sample.mjs';
 import {createStatusIndex} from './status-index.mjs';
 import {createQuickReview} from './quick-review.mjs';
 import {createMedianLab} from './median-lab.mjs';
+import {createHandMedianWriteback} from './hand-median-writeback.mjs';
 import {createStrokeTrends} from './stroke-trends.mjs';
 import {createMedianRefresh} from './median-refresh.mjs';
 
@@ -43,8 +44,10 @@ const bridge = createBridgeStore(ctx, {generate, extract, endpointsFor, validate
 const medianRefresh = createMedianRefresh({ctx, candidates: cand, bridge, root});
 const index = createStatusIndex(ctx, {stored: cand.stored, summary: cand.summary, confirmedLeftRen: cand.confirmedLeftRen, canApprove});
 const quickReview = createQuickReview({dir, catalog: ctx.catalog, read: ctx.read, write: ctx.write, hash});
-// 中线画板：只读，取候选该笔的轮廓、笔名与产物中线，按轮廓量算中线与参考层（OpenSpec recompute-medians-from-outline）
+// 中线画板：取候选该笔的轮廓、笔名与产物中线，按轮廓量算中线与参考层（OpenSpec recompute-medians-from-outline）；
+// 保存的手画中线由 handWriteback 写回候选与草稿（design D26），审查页随之跟进
 const medianLab = createMedianLab({catalog: ctx.catalog, candidates: cand, dataDir: dir});
+const handWriteback = createHandMedianWriteback({ctx, bridge});
 // 笔名走势：只读离线生成的走势索引（缺失或规则过期时报 stale），合并与拆开写 stroke-trends/merges.json（OpenSpec stroke-name-trends）
 const strokeTrends = createStrokeTrends({dataDir: dir, root});
 
@@ -258,7 +261,15 @@ const server = http.createServer(async (req, res) => {
       send(res, record); return;
     }
     if (url.pathname === '/api/quick-review') {send(res, quickReview.record(body)); return;}
-    if (url.pathname === '/api/median-save') {send(res, body.remove ? medianLab.remove(body) : medianLab.save(body)); return;}
+    if (url.pathname === '/api/median-save') {
+      // 保存：写人工标准之后把这一笔写回候选（已验收的连产物）、钉进草稿；写回失败不挡保存，原因随响应带给页面
+      const saved = body.remove ? medianLab.remove(body) : medianLab.save(body);
+      let writeback;
+      try { writeback = body.remove ? handWriteback.remove(saved.char, saved.stroke) : handWriteback.apply(saved.char, saved.stroke, saved.points); }
+      catch (error) { writeback = {applied: false, reason: error?.message || String(error)}; }
+      if (writeback.applied) index.updateStatusIndex(saved.char);
+      send(res, {...saved, writeback}); return;
+    }
     if (url.pathname === '/api/median-looked') {send(res, body.remove ? medianLab.unlook(body) : medianLab.look(body)); return;}
     if (url.pathname === '/api/stroke-trends/merge') {send(res, strokeTrends.merge(body)); return;}
     if (url.pathname === '/api/stroke-trends/unmerge') {send(res, strokeTrends.unmerge(body)); return;}

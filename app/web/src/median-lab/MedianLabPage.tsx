@@ -168,18 +168,21 @@ export default function MedianLabPage({initialParams}: {initialParams: URLSearch
     if (pointsRef.current.length < 2) { setMessage('至少要两个点才能保存'); return; }
     const savedPoints = pointsRef.current.map(p => p.map(v => Math.round(v * 10) / 10));
     try {
-      const r = await api<{file: string; count: number; replaced: boolean; total: number}>('/api/median-save', {char, stroke, points: savedPoints});
+      // writeback：服务端把这一笔写回候选与草稿的结果（app/server/hand-median-writeback.mjs）；写回失败时带 reason
+      const r = await api<{file: string; count: number; replaced: boolean; total: number; writeback?: {applied: boolean; reason?: string; accepted?: boolean}}>('/api/median-save', {char, stroke, points: savedPoints});
       setData(d => d ? {...d, saved: {points: savedPoints, saved_at: new Date().toISOString()}, savedStrokes: [...new Set([...d.savedStrokes, stroke])].sort((a, b) => a - b)} : d);
-      setMessage(`已保存到 ${r.file}：第 ${stroke} 笔 ${r.count} 点${r.replaced ? '（覆盖了之前的保存）' : ''}，这个字共 ${r.total} 笔有保存`);
+      const wb = r.writeback;
+      setMessage(`已保存到 ${r.file}：第 ${stroke} 笔 ${r.count} 点${r.replaced ? '（覆盖了之前的保存）' : ''}，这个字共 ${r.total} 笔有保存`
+        + (wb?.applied ? `；已写回候选并钉住，审查页打开时跟进${wb.accepted ? '（产物与验收记录同步）' : '（重量几何检查）'}` : wb?.reason ? `；没有写回候选：${wb.reason}` : ''));
     } catch (e: any) { setMessage(`保存失败：${e.message || e}`); }
   };
   const saveRef = useRef(save); saveRef.current = save;
   const unsave = async () => {
     if (!data?.saved || !confirm(`删除已保存的 ${char} 第 ${stroke} 笔中线？`)) return;
     try {
-      await api('/api/median-save', {char, stroke, remove: true});
+      const r = await api<{writeback?: {applied: boolean}} | null>('/api/median-save', {char, stroke, remove: true});
       setData(d => d ? {...d, saved: null, savedStrokes: d.savedStrokes.filter(k => k !== stroke)} : d);
-      setMessage(`已删除 ${char} 第 ${stroke} 笔的保存`);
+      setMessage(`已删除 ${char} 第 ${stroke} 笔的保存${r?.writeback?.applied ? '，草稿里的钉住随之撤掉（这一笔下次重新生成或刷新时按规则重量）' : ''}`);
     } catch (e: any) { setMessage(`删除失败：${e.message || e}`); }
   };
   // 看过，没问题：不动点，只记这一笔（服务端写 looked，带上预载中线的走势签名）；画板上的点改过时先不给记，看过说的是预载的自动中线
