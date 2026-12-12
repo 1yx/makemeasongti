@@ -1,31 +1,30 @@
 {
   "char": "块",
-  "revision": "b2c7a532e4e73ee534b13e8f88658a1b4a1f93cf3ff5ca525bb99476f8030b6b",
-  "glyph_sha256": "18efc80194a14b822b36098109f54beae476eb8c728c32e9e17ced03b19901e5",
-  "decision": "needs_review",
-  "confirmed": false,
+  "revision": "ee43ac0cbd9f472a421e2e4c10ed6cc197fb9782a1b1d13e2513101634a7587b",
+  "glyph_sha256": "502815decaebe478b931a884322afa53fc3c98e12abf7bb226e96abf7449a0b1",
+  "product_sha256": "9f5e2e713b198726e494aa731371ff576653937de7d21050c6d3bc0e0804ab8a",
+  "decision": "automatic_pass",
+  "confirmed": true,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-12-10.1）：region_bulge；可疑笔号 6；区域鼓包：第 6 笔腿 1 45% 处右侧半宽 55，笔身 32",
-  "updated_at": "2026-12-09T23:30:33.625Z",
-  "product_sha256": "e3d1a9b3dde9768bdff1ab47b6be7e7b8bd181e6243905f9f13cdbcfc0d32792",
-  "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      6
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-12T01:32:14.062Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-12T01:29:06.061Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
     ],
-    "stroke_checks": [
-      {
-        "stroke": 6,
-        "rule": "区域鼓包",
-        "detail": "腿 1 45% 处右侧半宽 55，笔身 32",
-        "confidence": "high"
-      }
+    "uncovered": [
+      6159,
+      6159
     ],
-    "blocking": [
-      "region_bulge"
-    ],
-    "missing_evidence": [],
-    "applied_at": "2026-12-09T23:30:33.625Z"
+    "bulges": 0
   }
 }

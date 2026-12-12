@@ -1,29 +1,13 @@
 {
   "char": "吠",
-  "revision": "0bf2acb65569aff64439e8bb1a7475f3e2552745e0ca2b623b25b0418032863e",
-  "glyph_sha256": "9df4da37f4f6afbec86183344ba7b7157db7d6a122eda00414ac25c1cbd91493",
-  "decision": "needs_review",
-  "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-12-10.1）：可疑笔号 2",
-  "updated_at": "2026-12-09T23:30:33.628Z",
-  "product_sha256": "2cf3ba857d4888db6e11bdd29b4e7e326a0cabdde9ae117ddc0924a79a4f0b23",
-  "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      2
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 2,
-        "rule": "口右下角横折脚悬空",
-        "detail": "左旁的口：横折的竖脚离底 10%（约定：落在底横上缘）",
-        "confidence": "suspect"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-12-09T23:30:33.628Z"
-  }
+  "glyph_sha256": "84b57448014d3fc9e1e9cafd690e83afa4f30e4ca58c9d5c41ea123c30629574",
+  "product_sha256": "06064d6cfe340244b050bf521bb7abdc5e29a2cb5ee5524c1459f3689c6982c2",
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "dc8ab749cbc19d16e0dd4a4351c47641728d0683d995e1e34fc61e0526a5145d",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-12T01:28:52.875Z"
 }

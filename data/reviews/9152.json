@@ -1,38 +1,33 @@
 {
   "char": "酒",
-  "revision": "3c9a2c4f9ae763245b7b0df54fcf7e8717a0e0ca6fac4bd14e775932c309d8b6",
-  "glyph_sha256": "cb051575d8303f8c781f629225e8d1a5091dd49620996b351fd1478785fc2ad8",
-  "decision": "needs_review",
-  "confirmed": false,
+  "revision": "0c452bd41b74eae786da241dca3e752894f9a7ee1786ab904c101c14c223a6b4",
+  "glyph_sha256": "710383514299a69043f8b03c8f16d57826425f23a77038deed0ad337792cd3f7",
+  "product_sha256": "3088705da543fd3f31eb23bf0a338938f9396bcff0d2159c1a34263a87a288e1",
+  "decision": "automatic_pass",
+  "confirmed": true,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-12-10.1）：region_bulge；可疑笔号 3、7；区域鼓包：第 3 笔腿 1 33% 处左侧半宽 92，笔身 31；第 7 笔腿 1 31% 处右侧半宽 119，笔身 30",
-  "updated_at": "2026-12-09T23:30:33.780Z",
-  "product_sha256": "d8e282f68aa6b94e69b59531e040012986131cb34c6254183a2758aa7c45f149",
-  "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-12T02:23:32.354Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "ae14cdf68224",
+    "at": "2026-12-12T02:23:26.352Z",
+    "strokes": [
+      1,
+      2,
       3,
-      7
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
     ],
-    "stroke_checks": [
-      {
-        "stroke": 3,
-        "rule": "区域鼓包",
-        "detail": "腿 1 33% 处左侧半宽 92，笔身 31",
-        "confidence": "high"
-      },
-      {
-        "stroke": 7,
-        "rule": "区域鼓包",
-        "detail": "腿 1 31% 处右侧半宽 119，笔身 30",
-        "confidence": "high"
-      }
+    "uncovered": [
+      3096,
+      3096
     ],
-    "blocking": [
-      "region_bulge"
-    ],
-    "missing_evidence": [],
-    "applied_at": "2026-12-09T23:30:33.780Z"
+    "bulges": 0
   }
 }

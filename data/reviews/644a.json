@@ -1,87 +1,11 @@
 {
   "char": "摊",
-  "glyph_sha256": "d86e3b29992a8132462b5cb37c45e78306fb52b5d6971365dc750ad5fbc1acda",
-  "product_sha256": "1bea1db3f69c291cfb01611c1fa8ac9a91ad2c666668770803210796cb911ac6",
+  "glyph_sha256": "a48e7193a075a7a734eb76944ec9b4a47ee1287afcd8c0a6e288e7af8e869924",
+  "product_sha256": "4387e61626f4a1a762fff204eb6dc3fa4343e5a888f6969c7181b1e5e5487261",
   "confirmed_warnings": [],
-  "revision": "4415c0d4cce1197ef01ccc2133d3a5fc7595bdb9948ba160d4855d901664e3d9",
-  "decision": "needs_review",
-  "reason": "又 部分的拆分桥不对",
+  "revision": "d108d922d2e762e4ea4316d9155a8a32e36c134eef0717865ef2fe3efd8e02a1",
+  "decision": "reviewed_pass",
+  "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-03T13:41:39.344Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4",
-    "at": "2026-12-03T13:51:35.247Z",
-    "revision": "b409d9c8ae04862e92cbd1adceb770a5f59fd3f6249d8f4a70be11859d8f1e9d",
-    "glyph_sha256": "66ba1eb744820df41199a5d9777f538ad0017fb746f7fafa5a37096954e82085",
-    "product_sha256": "37fe4ef7b797e87800058373e1a04cf79b14692071aba001ab328683ca461216",
-    "note": "12-03 退回「又 部分的拆分桥不对」（用户已恢复自动桥，草稿被归档）：重新落草稿恢复 又 的横撇／捺与隹 右半对应，并覆盖 4横撇 中线（原追踪中线在 x≈480 提前折向撇，现沿横走到右端 x≈520 再折）；剩播放复核，等用户按 y"
-  }
+  "updated_at": "2026-12-12T01:45:19.952Z"
 }
