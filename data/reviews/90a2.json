@@ -1,68 +1,13 @@
 {
   "char": "邢",
-  "revision": "e939fa91aafbf9f429e6845cf709b9445328685403f360001363ba7743de6a09",
-  "glyph_sha256": "2439d004985d93badb18b477b4143ba8c10881e2feae4e824d184abc1c25b36a",
-  "decision": "needs_review",
-  "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2；加粗中线未覆盖 14177（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.177Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      2
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 2,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 251.00"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.177Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横撇弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T02:51:38.382Z",
-    "revision": "e652a192d96720e248d288dd49829dadfdda2be3a633f81545d578b520bbad9c",
-    "glyph_sha256": "ae6af8ed58c322d3222cb4613609b38f08fc9d1dd8543ea731884273adf97075",
-    "note": "开的两处交叉格、撇竖顶端接横、横撇弯钩折尖、竖顶与横撇弯钩横左端斜切都对",
-    "product_sha256": "45ec9b5df35089faff35c9e0357271f790a76ac818fbb397478bd5d9e3d19ddd"
-  }
+  "glyph_sha256": "3a7b42af587732351012ea258c68e9f0fcd6de6f7d93d3b1e3312e03381f2841",
+  "product_sha256": "2fe8a9322ba8d7c7b2ef21a1b29c2015f5b087e0d640dec309852a72c49173f4",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "9407bb6b7245385934884ecc36ae1c1b18cfb69acae333cf53911452c02d906a",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-12T15:31:00.403Z"
 }

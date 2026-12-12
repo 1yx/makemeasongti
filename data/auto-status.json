@@ -1,23 +1,23 @@
 {
   "schema": 2,
-  "algorithm_hash": "06700b843b1e93c1107a4b45bb2b4ac440ccfee5903cc85eb19d79f11c5665c1",
+  "algorithm_hash": "dc597bb5c98539bb59927874746624bc3b51550e5a853d17c2a107e0da352ea7",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "1f31b954414916b8569858b4d90a009c63e43f4159646ac02c19fe3510292776",
-  "generated_at": "2026-12-12T13:19:23.754Z",
+  "generated_at": "2026-12-12T15:32:03.374Z",
   "counts": {
     "statuses": {
-      "machine_pass": 3408,
+      "machine_pass": 3409,
+      "stale": 4437,
       "needs_review": 284,
-      "stale": 4438,
       "awaiting_geometry": 1
     },
     "reviews": {
-      "automatic_pass": 3111,
-      "pending": 4223,
-      "reviewed_pass": 581,
-      "needs_review": 216
+      "automatic_pass": 3112,
+      "pending": 4222,
+      "reviewed_pass": 582,
+      "needs_review": 215
     },
-    "accepted": 3692
+    "accepted": 3694
   },
   "rows": {
     "一": {
@@ -123,14 +123,15 @@
       "prior": null
     },
     "七": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "pending",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 2,
       "e": 2,
       "m": [
@@ -64299,15 +64300,14 @@
       "prior": null
     },
     "邢": {
-      "s": "stale",
+      "s": "needs_review",
       "r": [
-        "uncertain_stroke_correspondence",
-        "candidate_outdated"
+        "uncertain_stroke_correspondence"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 6,
       "e": 6,
       "m": [
@@ -64315,7 +64315,7 @@
         0
       ],
       "meth": "native_vector",
-      "ai": "pass",
+      "ai": null,
       "prior": null
     },
     "圩": {
@@ -76974,18 +76974,19 @@
       "prior": null
     },
     "峥": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 9,
       "e": 9,
-      "m": null,
-      "meth": "median_guided_correspondence",
+      "m": [
+        2,
+        1
+      ],
+      "meth": "median_guided_bridge",
       "ai": null,
       "prior": null
     },
