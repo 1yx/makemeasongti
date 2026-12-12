@@ -112,6 +112,8 @@ export function createMedianRefresh({ctx, candidates, bridge, root}) {
         if (mismatches.length) queueReason = `修桥区展示方向与新中线相反，方向标记按规则重取后仍不一致：第 ${mismatches.join('、')} 笔`;
         else queueReason = `方向标记与按规则重取的结果不同（人工在修桥页改过的方向以规则为准），第 ${flagsReset.join('、')} 笔`;   // 重取过标记就不直接换：人得看一眼
       }
+      // 重取后仍不一致的（新中线与区域的走向相反：规则的错或切分的错），未验收的候选也带上阻断原因，判定不再自动通过、进复看队列；一致了就去掉旧的
+      candidate.reasons = [...new Set([...(candidate.reasons ?? []).filter(r => r !== 'direction_mismatch'), ...(mismatches.length ? ['direction_mismatch'] : [])])];
     }
     if (cand.geometry) candidate.geometry = {...cand.geometry, median_uncovered_px: mNew.median_uncovered_px, strokes: (cand.geometry.strokes ?? []).map((s, i) => ({...s, median_points: next[i].length, median_points_outside: mNew.strokes[i].median_points_outside}))};
     candidate.median_source = OUTLINE_MEDIAN_VERSION;

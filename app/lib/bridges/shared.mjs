@@ -18,3 +18,25 @@ export function defaultReversed(feature,median,guide){
  return distance(guide[0],a)+distance(guide.at(-1),b)>distance(guide[0],b)+distance(guide.at(-1),a);
 }
 export const bridgeKey=b=>b.map(p=>p.join(',')).sort().join('|');
+
+// 方向标记核对（design D13：标记相对的是重新提取的追踪中线，所以能按当前的追踪中线重取）。笔名有方向规则的（横、竖、撇、捺、点、提……），
+// 按 defaultReversed 取的标记就是规则的方向，存着的或带过来的标记与它不同就重取（人工在修桥页改过的方向若与规则相反，同样以规则为准，任务 7.3 ②）；
+// 没有规则的折笔看参考中线：存着的标记画反了、按 defaultReversed 取的是对的才重取；没有参考中线就不判。
+// order[槽位]＝区域；names[槽位]＝笔名；traced[区域]＝追踪中线；guide[槽位]＝参考中线（书写方向，没有就给 null）。返回 {reversed, fixed: 重取的笔号}
+export const chordOf = m => m && m.length >= 2 ? [m.at(-1)[0] - m[0][0], m.at(-1)[1] - m[0][1]] : null;
+export const sameDirection = (a, b) => { const p = chordOf(a), q = chordOf(b); return !!p && !!q && p[0] * q[0] + p[1] * q[1] > 0; };
+export function reconcileReversed(order, reversed, names, traced, guide) {
+  const out = [...reversed], fixed = [];
+  order.forEach((region, slot) => {
+    const line = traced?.[region], ref = guide?.[slot] ?? null;
+    if (!chordOf(line)) return;
+    const a = line[0], b = line.at(-1), name = names[slot], ruled = (['横', '提', '平捺', '平点'].includes(name) && a[0] !== b[0]) || (name === '平撇' && a[0] !== b[0]) || ((String(name).startsWith('竖') || ['撇', '捺', '点'].includes(name)) && a[1] !== b[1]);
+    if (!ruled && !chordOf(ref)) return;
+    const want = defaultReversed(name, line, ref);
+    if (want === out[region]) return;
+    if (ruled) { out[region] = want; fixed.push(slot + 1); return; }
+    const show = flip => (flip ? [...line].reverse() : line);
+    if (!sameDirection(show(out[region]), ref) && sameDirection(show(want), ref)) { out[region] = want; fixed.push(slot + 1); }
+  });
+  return {reversed: out, fixed};
+}

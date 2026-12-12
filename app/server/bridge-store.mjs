@@ -1,3 +1,4 @@
+import {reconcileReversed} from '../lib/bridges/shared.mjs';
 import {skeleton} from '../lib/bridges/skeleton.mjs';
 import {birdShoulders,applyBirdShoulders} from '../lib/bridges/short-tailed-bird.mjs';
 import {horizontalMedian} from '../lib/bridges/horizontal-median.mjs';
@@ -9,6 +10,7 @@ import {applyExtraEndpoints} from '../lib/bridge-core.mjs';
 import {carryCorrespondence, matchRegions} from './region-identity.mjs';
 
 export function createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces}) {
+  const {read: readJson, files: candidateFile} = ctx;
   const {root, dir, catalog, files, algorithmHash, hash, read} = ctx;
   const endpoints = new Map();
   const bridgePathCache = new Map();
@@ -78,6 +80,16 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
       });
       result.medians = medians;
     }
+    // 方向标记核对（design D13）：标记相对的是重新提取的追踪中线，存着的或带过来的标记若已画反，就按当前的追踪中线重取，不等人手翻——
+    // 播放面板画候选里存的中线、修桥面板画区域追踪中线套标记，两边各行其是，凫 第 2 笔就一个朝左一个朝右。参考方向取这个字现有候选的产物中线
+    // （书写方向，按笔名规则来的；笔序对位须与本状态一致），没有候选时只按笔名规则、折笔不判。重取的笔号随状态返回（direction_fixed），页面说明
+    let direction_fixed = [];
+    if (n === entry_?.count) {
+      const stored = readJson(candidateFile(input.char, 'auto'));
+      const guide = stored?.order && stored.order.length === n && stored.order.every((r, i) => r === order[i]) ? stored.glyph?.medians ?? null : null;
+      const checked = reconcileReversed(order, reversed, entry_.sequence.map(s => s[0]), result.medians, guide);
+      reversed = checked.reversed; direction_fixed = checked.fixed;
+    }
     // 「恢复自动桥」的目标：无草稿时就是生产默认切分（候选自带的桥集），有草稿时沿用草稿首次保存时记录的自动桥集；都没有才退回原生桥。
     // 原生桥只含字体自身的切口与隹肩计划，不含生产流程补出的桥，与页面初始显示的候选不一致。
     let automatic_bridges = points.bridges;
@@ -85,7 +97,7 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     else if (Array.isArray(saved?.automatic_bridges) && saved.automatic_bridges.length) automatic_bridges = saved.automatic_bridges;
     try { validateBridges(automatic_bridges, points.endpoints); } catch { automatic_bridges = points.bridges; }
     return {...input, ...result, bridges, preserve_bridges, auto_recovery, order, reversed, reference: saved?.reference || null, extra_endpoints: saved?.extra_endpoints || [],
-      endpoints: points.endpoints.map(e => ({point: e.point, corner: e.corner})), review: 'pending', automatic_bridges, ...(remap ? {remap} : {})};
+      endpoints: points.endpoints.map(e => ({point: e.point, corner: e.corner})), review: 'pending', automatic_bridges, direction_fixed, ...(remap ? {remap} : {})};
   }
   const bridgeDraft = input => path.join(dir, 'bridges', `wenjin-${input.char.codePointAt(0).toString(16)}.json`);
   function bridgeRead(input) {

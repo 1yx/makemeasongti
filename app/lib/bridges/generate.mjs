@@ -27,7 +27,7 @@ import {hasRetracedSeam,inkDifference} from './ink-coverage.mjs';
 import {fillJunctionFaces,singleStrokeTriangles} from './junction-faces.mjs';
 import {extract,endpointsFor,mediansFor} from '../bridge-core.mjs';
 import {transferBi} from '../../../scripts/radical-transfer-validation/run.mjs';
-import {distance,bounds,fit,cloudCost,resample,bridgeKey,strokeOrderRules,defaultReversed} from './shared.mjs';
+import {distance,bounds,fit,cloudCost,resample,bridgeKey,strokeOrderRules,defaultReversed,reconcileReversed} from './shared.mjs';
 import {skeleton} from './skeleton.mjs';
 import {recoverContours} from './contour-recovery.mjs';
 import {recoverBridge} from './recovery.mjs';
@@ -406,7 +406,7 @@ function generateOnce(input,entry,models,draft=null,template=null,reference=null
   }
  }
  trace('交叉带补全');
- let atoms=null,guide=[];
+ let atoms=null,guide=[],directionFixed=[];
  // 包围部件的角部（OpenSpec recover-enclosure-corner-cuts）：厂·广·尸·疒·户 的顶横与撇头连成一面时，在两个角端点间补一刀，
  // 区数不足时在两个角端点间补一刀（补后不超过笔数）；重切后用横臂、撇身、角块三个探测点核对归属，其余区域须原样。默认路径与深度路径都做；
  // 区数已对的字留给整字定稿前的换刀（见下方 enclosureCornerCandidates 处）。
@@ -1180,6 +1180,9 @@ let shoulderSeam=null;
  if(draft&&!recovery){
   if(draft.order!==undefined){if(!Array.isArray(draft.order)||draft.order.length!==n||new Set(draft.order).size!==n||draft.order.some(i=>!Number.isInteger(i)||i<0||i>=n))throw Error('修桥草稿顺序无效');order=draft.order;}
   if(draft.reversed!==undefined){if(!Array.isArray(draft.reversed)||draft.reversed.length!==n||draft.reversed.some(v=>typeof v!=='boolean'))throw Error('修桥草稿方向无效');reversed=draft.reversed;}
+  // 草稿的方向标记相对的是重新提取的追踪中线（design D13）：切分或重新提取变了、标记没跟着改，修桥区就把它画反（凫 第 2 笔）。按当前追踪中线与参考中线核对，
+  // 旧标记画反、按规则取的是对的，就重取——人工在修桥页改过的方向若与参考方向相反，同样以规则为准（任务 7.3 ②）
+  if(draft.reversed!==undefined&&guide.length===n){const checked=reconcileReversed(order,reversed,entry.sequence.map(s=>s[0]),result.medians,guide);reversed=checked.reversed;directionFixed=checked.fixed;}
   if(draft.order&&draft.reversed){const i=reasons.indexOf('uncertain_stroke_correspondence');if(i>=0)reasons.splice(i,1);}
  }
  if(!recovery&&reference?.medians.length===n&&result.medians.every(Boolean)){
@@ -1485,7 +1488,7 @@ let shoulderSeam=null;
  // 按新中线重算会把追踪中线与书写方向相反的笔倒过来（刷新脚本的回归，见 app/server/candidate-directions.mjs）。
  trace('定稿');
  return {...input,...result,...(templateNotes.length?{log:[...(result.log??[]),...templateNotes]}:{}),...(deferredBands.length?{deferred_bands:deferredBands}:{}),...(rejectedComponents.length?{rejected_components:rejectedComponents}:{}),...(recoveredContours?{contour_correspondence:recoveredContours}:{}),...(crossing_bands?.length?{crossing_bands:crossingBandsRecord(crossing_bands)}:{}),...(enclosureCuts?.length?{enclosure_cuts:enclosureCuts}:{}),preserve_bridges,expected_count:entry.count,code:entry.code,sequence:entry.sequence,guide,bridges,order,reversed,scores,
-  stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},
+  stroke_order_policy:{id:'zh-cn-default-v3',rules:strokeOrderRules,sequence_source:'hanzi-chai',manual_override:!!(draft?.order&&draft?.reversed)&&!recovery},...(directionFixed.length?{direction_fixed:directionFixed}:{}),
   ...(recovery&&draft?{recovery_from_draft:draft.updated_at||null}:{}),
   reference:search
    ?searchGuide==='reference'

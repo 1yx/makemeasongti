@@ -8,7 +8,7 @@ import {createContext} from '../server/context.mjs';
 import {createBridgeStore} from '../server/bridge-store.mjs';
 import {generate} from '../lib/production-core.mjs';
 import {extract, endpointsFor, validateBridges, mergePieces} from '../lib/bridge-core.mjs';
-import {defaultReversed} from '../lib/bridges/shared.mjs';
+import {defaultReversed, reconcileReversed} from '../lib/bridges/shared.mjs';
 import {syncRegionDirections, directionMismatches, shownMedian, tracerRelative} from '../server/candidate-directions.mjs';
 
 const root = new URL('../../', import.meta.url).pathname;
@@ -62,4 +62,42 @@ test('已验收候选在修桥区（重新提取后套 reversed）展示的方�
     checked++;
   }
   assert.ok(checked >= 10, `只核对了 ${checked} 个字：${skipped.join('')}`);
+});
+
+test('方向标记核对：存着的标记画反了、按规则取的是对的，就重取（凫 第 2 笔的草稿标记）；与参考方向一致的人工标记不动；没有参考方向的折笔不判', () => {
+  const traced = [[[100, 500], [300, 500], [500, 500]], [[552, 536], [253, 728]], [[400, 800], [400, 400]]];
+  const names = ['横', '横折钩', '竖'];
+  // 槽位 1 是没有方向规则的横折钩：参考中线从左到右，追踪中线描反了，存着的标记 false → 画反；按规则（参考中线）应取 true
+  const guide = [traced[0], [[253, 728], [552, 536]], traced[2]];
+  const r = reconcileReversed([0, 1, 2], [false, false, false], names, traced, guide);
+  assert.deepEqual([r.reversed, r.fixed], [[false, true, false], [2]]);
+  // 标记本来就对的、人工取的但与参考方向一致的，都不动
+  assert.deepEqual(reconcileReversed([0, 1, 2], [false, true, false], names, traced, guide), {reversed: [false, true, false], fixed: []});
+  assert.deepEqual(reconcileReversed([2, 1, 0], [false, true, false], names, traced, [guide[2], guide[1], guide[0]]), {reversed: [false, true, false], fixed: []}, '换个笔序对位也不动本来对的标记');
+  // 竖有笔名规则：追踪中线从下往上描、标记 false 画反了，按笔名规则（竖从上起）应取 true；横折钩没有参考中线就不判
+  const noGuide = reconcileReversed([0, 1, 2], [false, false, false], names, [traced[0], traced[1], [[400, 400], [400, 800]]], [traced[0], null, null]);
+  assert.deepEqual([noGuide.reversed, noGuide.fixed], [[false, false, true], [3]]);
+  // 有笔名规则的不看参考中线：竖的追踪中线从上往下、标记 false 本来就对，哪怕参考中线给反了也不动
+  assert.deepEqual(reconcileReversed([2, 0], [false, false], ['竖', '横'], [traced[2], traced[0]], [[[400, 400], [400, 800]], traced[0]]), {reversed: [false, false], fixed: []});
+});
+
+test('修桥区状态：草稿里的方向标记画反了，加载时按当前追踪中线与候选的产物中线重取，修桥区展示的方向与播放一致，direction_fixed 记下笔号', () => {
+  const store2 = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
+  let checked = 0;
+  for (const char of ['两', '木', '国']) {
+    const candidate = readCandidate(char), input = store2.bridgeInput(char);
+    if (!candidate || !input) continue;
+    let state; try { state = store2.bridgeState(input, candidate); } catch { continue; }
+    if (state.order.length !== candidate.glyph.medians.length || state.order.some((r, i) => r !== candidate.order[i])) continue;
+    const chordOf = m => m && m.length >= 2 ? [m.at(-1)[0] - m[0][0], m.at(-1)[1] - m[0][1]] : null;
+    // 挑一条追踪中线有明确走向的笔，把它的标记翻过来当旧草稿
+    const slot = state.order.findIndex((region, i) => chordOf(state.medians[region]) && chordOf(candidate.glyph.medians[i]) && state.direction_fixed.length >= 0);
+    const stale = [...state.reversed]; stale[state.order[slot]] = !stale[state.order[slot]];
+    const fixed = store2.bridgeState(input, {...state, order: state.order, reversed: stale});
+    assert.deepEqual(fixed.direction_fixed, [slot + 1], `${char}：画反的第 ${slot + 1} 笔应被重取`);
+    assert.deepEqual(fixed.reversed, state.reversed, `${char}：重取后与按规则取的一致`);
+    assert.deepEqual(directionMismatches(candidate, fixed), [], `${char}：修桥区展示方向与候选的产物中线一致`);
+    checked++;
+  }
+  assert.ok(checked >= 2, `只核对了 ${checked} 个字`);
 });
