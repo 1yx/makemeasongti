@@ -155,14 +155,27 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     if (candidate?.hash === input.hash && candidate.status !== 'failed' && candidate.status !== 'stale' && (frozen || candidate.source?.algorithm_hash === algorithmHash) && (!record || candidate.method === 'median_guided_bridge' && 'recovery_from_draft' in candidate && candidate.recovery_from_draft === (record.updated_at || null))) return candidate;
     return record;
   }
-  // 整笔中线覆盖（median_overrides，由 scripts/candidate-inspection/draft.mjs --median 写入）是草稿专属字段，按笔序槽位编号，不在编辑状态里。
-  // 写草稿时从旧草稿带过来；笔序变了就按区域改挂到新槽位。桥集变了时按区域身份映射跟区域走（s.remap.map），轮廓变过的区域丢弃（生成端也会按轮廓校验）。
+  // 整笔中线覆盖（median_overrides：画板保存写回、draft.mjs --median）是草稿专属字段，按笔序槽位编号，不在编辑状态里。
+  // 写草稿时从旧草稿带过来。区域数与笔数相符时，槽位就是笔号：用户重排笔序或改桥后同一块墨换到别的槽位，覆盖按区域身份跟过去（s.remap.map）；
+  // 同时把每一笔覆盖所在区域的轮廓哈希记进 override_regions。区域数与笔数不符（加桥切开、删桥合并之后）时带过来的笔序只保证未变区域的先后，
+  // 槽位不再对应笔号：覆盖不改挂，仍挂在原来的笔号上（峥 2026-12-12：删桥后 9 区变 8 区，第 5 笔横撇的覆盖被改挂到第 3 笔的槽位，
+  // 第 3 笔被当成钉住的笔没刷新）；区域数回到笔数那一步，按记下的轮廓哈希找回同一块墨所在的新槽位。
   function carriedOverrides(input, p, s) {
     if (!fs.existsSync(p)) return undefined;
     const previous = JSON.parse(fs.readFileSync(p, 'utf8'));
     const overrides = previous.median_overrides;
     if (!overrides || typeof overrides !== 'object' || !Object.keys(overrides).length || previous.hash !== input.hash) return undefined;
     if (!Array.isArray(previous.order) || JSON.stringify(previous.order) === JSON.stringify(s.order)) return overrides;
+    const count = catalog.characters[input.char]?.count;
+    if (s.order.length !== count) return overrides;
+    if (previous.order.length !== count) {
+      const marks = previous.override_regions ?? {}, next = {};
+      for (const [slot, line] of Object.entries(overrides)) {
+        const h = marks[slot], region = h ? s.raw.findIndex(r => hash(r) === h) : -1;
+        next[region >= 0 ? s.order.indexOf(region) : slot] = line;
+      }
+      return next;
+    }
     const next = {};
     for (const [slot, line] of Object.entries(overrides)) {
       const region = previous.order[Number(slot)];
@@ -172,11 +185,22 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     }
     return next;
   }
+  // 每一笔覆盖所在区域的轮廓哈希：区域数与笔数相符时按现在的切分记，不符时沿用旧草稿里的
+  function overrideRegions(input, p, s, overrides) {
+    let previous = {};
+    if (fs.existsSync(p)) { try { previous = JSON.parse(fs.readFileSync(p, 'utf8')).override_regions ?? {}; } catch {} }
+    if (!overrides) return undefined;
+    if (s.order.length !== catalog.characters[input.char]?.count) { const out = {}; for (const slot of Object.keys(overrides)) if (previous[slot]) out[slot] = previous[slot]; return out; }
+    const out = {};
+    for (const slot of Object.keys(overrides)) { const region = s.order[Number(slot)]; if (s.raw[region] != null) out[slot] = hash(s.raw[region]); }
+    return out;
+  }
   function bridgeWrite(input, s) {
     fs.mkdirSync(path.dirname(bridgeDraft(input)), {recursive: true});
     const p = bridgeDraft(input), temp = p + '.tmp';
     const median_overrides = carriedOverrides(input, p, s);
-    fs.writeFileSync(temp, JSON.stringify({id: input.id, char: input.char, font: input.font, hash: input.hash, bridges: s.bridges, automatic_bridges: s.automatic_bridges, recover_junctions: s.recover_junctions, preserve_bridges: s.preserve_bridges, cap_precision: s.cap_precision, cut_style: s.cut_style, auto_recovery: s.auto_recovery, order: s.order, reversed: s.reversed, direction_manual: s.direction_manual || [], ...(s.order_manual ? {order_manual: true} : {}), reference: s.reference, extra_endpoints: s.extra_endpoints || [], ...(median_overrides ? {median_overrides} : {}), updated_at: new Date().toISOString()}, null, 2));
+    const override_regions = overrideRegions(input, p, s, median_overrides);
+    fs.writeFileSync(temp, JSON.stringify({id: input.id, char: input.char, font: input.font, hash: input.hash, bridges: s.bridges, automatic_bridges: s.automatic_bridges, recover_junctions: s.recover_junctions, preserve_bridges: s.preserve_bridges, cap_precision: s.cap_precision, cut_style: s.cut_style, auto_recovery: s.auto_recovery, order: s.order, reversed: s.reversed, direction_manual: s.direction_manual || [], ...(s.order_manual ? {order_manual: true} : {}), reference: s.reference, extra_endpoints: s.extra_endpoints || [], ...(median_overrides ? {median_overrides, override_regions} : {}), updated_at: new Date().toISOString()}, null, 2));
     fs.renameSync(temp, p);
   }
   function logEdit(input, body, before, after) {

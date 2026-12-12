@@ -191,6 +191,43 @@ test('屑：换角部切刀后两个区域变形——改桥前的笔序／方�
   assert.deepEqual(remap.dropped, []); assert.deepEqual(remap.auto, []);
 });
 
+test('整笔中线覆盖：区域数与笔数不符时（删桥合并、加桥切开）不改挂，仍挂在原来的笔号上；区域数回到笔数后按区域身份跟到那一笔的新槽位', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-region-identity-override-'));
+  for (const d of ['bridges', 'auto', 'reviews']) fs.mkdirSync(path.join(dir, d), {recursive: true});
+  const {ctx, store, inputOf, state} = storeFor(dir);
+  const input = inputOf('屑');
+  const f = fixture['屑'];
+  const draft = {...f.draft, hash: input.hash};
+  const base = state(input, draft);
+  // 第 3 笔放一条整笔覆盖（写回 D26 就是往草稿里加 median_overrides），再按同一组桥存一次：记下每一笔覆盖所在区域的轮廓哈希
+  const line = base.medians[base.order[2]];
+  store.bridgeWrite(input, base);
+  const seeded = JSON.parse(fs.readFileSync(draftFile(dir, '屑'), 'utf8'));
+  fs.writeFileSync(draftFile(dir, '屑'), JSON.stringify({...seeded, median_overrides: {2: line}}));
+  store.bridgeWrite(input, base);
+  const before = JSON.parse(fs.readFileSync(draftFile(dir, '屑'), 'utf8'));
+  assert.deepEqual(Object.keys(before.override_regions), ['2'], '记下覆盖所在区域的轮廓哈希');
+  const key = b => b.map(p => p.map(v => +v.toFixed(1)).join(',')).sort().join('|');
+  const old = before.bridges.find(b => key(b) === key([[240.6, 803.8], [227.3, 773.1]]));
+  const without = list => list.filter(b => b !== old);
+  // 删桥：横折、撇合成一块（区域数比笔数少 1）——覆盖仍在第 3 笔的槽位上
+  const merged = state(input, {...before, bridges: without(before.bridges), preserve_bridges: without(before.preserve_bridges ?? []), order: undefined, reversed: undefined}, state(input, before));
+  assert.equal(merged.raw.length, base.raw.length - 1, '删桥后区域少一');
+  store.bridgeWrite(input, merged);
+  const afterMerge = JSON.parse(fs.readFileSync(draftFile(dir, '屑'), 'utf8'));
+  assert.deepEqual(Object.keys(afterMerge.median_overrides), ['2'], '区域数与笔数不符：覆盖不改挂');
+  assert.deepEqual(Object.keys(afterMerge.override_regions), ['2'], '轮廓哈希沿用');
+  // 把桥加回来：区域数回到笔数——覆盖跟到第 3 笔那一块轮廓所在的槽位
+  const restored = state(input, {...afterMerge, bridges: before.bridges, preserve_bridges: before.preserve_bridges ?? [], order: undefined, reversed: undefined}, state(input, afterMerge));
+  assert.equal(restored.raw.length, base.raw.length, '加回桥后区域数复原');
+  store.bridgeWrite(input, restored);
+  const afterRestore = JSON.parse(fs.readFileSync(draftFile(dir, '屑'), 'utf8'));
+  const slot = Number(Object.keys(afterRestore.median_overrides)[0]);
+  assert.ok(same(afterRestore.median_overrides[slot], line), '覆盖的点没变');
+  assert.equal(restored.raw[restored.order[slot]], base.raw[base.order[2]], '覆盖按轮廓哈希找回原来那一块：合并块切开、槽位重排之后跟到它的新槽位');
+  assert.equal(afterRestore.override_regions[slot], before.override_regions['2'], '轮廓哈希仍是那一块');
+});
+
 test('修桥页：删桥后页面不带笔序／方向，服务端按区域身份把改桥前的对应带过去，只让合并块走默认对应（隔离服务，屑）', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-region-identity-server-'));
   for (const d of ['bridges', 'auto', 'reviews']) fs.mkdirSync(path.join(dir, d), {recursive: true});
