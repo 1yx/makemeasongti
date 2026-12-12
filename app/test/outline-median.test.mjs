@@ -256,8 +256,8 @@ test('横、竖只有两条腿时短的那条是毛刺：不管多粗都去掉�
   assert.ok(gated.line.at(-1)[0] >= 1000, `走到收笔的尖：${JSON.stringify(gated.line.at(-1))}`);
   // 两条腿都短的骨架断口（芬 第 2 笔竖）不碰
   const fen = outlineMedian(strokePath('芬', 2), '竖');
-  assert.equal(fen.points.length, 3);
-  assert.deepEqual(fen.points.map(p => p.map(Math.round)), [[373, 853], [355, 804], [355, 748]]);
+  assert.equal(fen.points.length, 4, '竖提规则之后是一条完整的竖，这里不另动');
+  assert.deepEqual(fen.points.map(p => p.map(Math.round)), [[355, 854], [355, 777], [355, 700], [355, 623]]);
 });
 
 test('提的收端鼓成圆头（廖 第 9 笔：末梢鼓成一个 50 宽的圆头）：沿笔身走向走到出墨迹处，不跟着尾巴中心线在鼓包里绕', () => {
