@@ -62,11 +62,17 @@ test('③ 月底的肉形 U+E0D2 与 月 是同一个写法「月」', () => {
   assert.equal(forms.locate('肯', 130).label, forms.locate('脸', 130).label);
 });
 
-test('④ 部首本字是 self；部首藏在下一层（林 里的 木）是 nested', () => {
+test('④ 部首本字是 self；部首藏在下一层（林 里的 木）是 nested，带同层同写法的路径', () => {
   assert.deepEqual(at('口', 30), {id: '口', label: '口', pos: 'self', depth: 0});
   assert.deepEqual(at('木', 75), {id: '木', label: '木', pos: 'self', depth: 0});
   assert.deepEqual(catalog.models['梦'].glyph.operandList, ['林', '夕']);
   assert.deepEqual(at('梦', 75), {id: '木', label: '木', pos: 'nested', depth: 2});
+  // 路径从根的操作数数起：梦 是 ⿱林夕，林 里的两个木是 [0, 0]、[0, 1]；弱 的两个弓同在第二层，两条路径都给
+  assert.deepEqual(forms.locate('梦', 75).paths, [[0, 0], [0, 1]]);
+  assert.deepEqual(catalog.models['弱'].glyph.operandList, [u(0xE85F), u(0xE85F)]);
+  assert.deepEqual(pick(forms.locate('弱', 57), 'id', 'pos', 'depth', 'paths'), {id: '弓', pos: 'nested', depth: 2, paths: [[0, 0], [1, 0]]});
+  // 本字、顶层、定位不到的不带路径（顶层的部件本来就在 parts 里）
+  for (const [ch, r] of [['口', 30], ['扎', 64], ['梦', 36], ['慕', 61]]) assert.deepEqual(forms.locate(ch, r).paths, [], ch);
 });
 
 test('⑤ 定位不到返回空：慕 归心部，部件树里只有底下一个不认识的小心部件，既不是 忄 也不是 心', () => {

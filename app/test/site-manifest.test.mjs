@@ -1,4 +1,4 @@
-// 站内导出清单（schema 仍是 1，带部首键与写法条目）：逐笔归属取顶层操作数且与 catalog sequence 逐笔一致；指纹与站内同算法；
+// 站内导出清单（schema 仍是 1，带部首键与写法条目）：逐笔归属取顶层操作数、部首藏在下一层的字拆到那一层，且与 catalog sequence 逐笔一致；指纹与站内同算法；
 // 每个已验收字带部首键（kRSUnicode 第一个值）与写法条目；部件字形从已验收样本字切出并居中缩放；
 // build/site-manifest.json 与发布文件同步。
 import assert from 'node:assert/strict';
@@ -29,6 +29,31 @@ test('parts 按顶层操作数归属，叶部件标签不外露', () => {
   assert.deepEqual(ownership.parts('钱'), ['钅', '钅', '钅', '钅', '钅', '戋', '戋', '戋', '戋', '戋']);
   assert.deepEqual(ownership.parts('跟'), [...Array(7).fill(u(0xE0C6)), ...Array(6).fill('艮')]);
   assert.deepEqual(ownership.parts('虫'), Array(6).fill('虫'));
+  // 部首藏在下一层：按定位给的路径把路上的部件拆开，笔归属到那一层；不给路径仍是顶层
+  assert.deepEqual(ownership.parts('能'), [...Array(6).fill(u(0xE90B)), ...Array(4).fill(u(0xE90A))]);
+  assert.deepEqual(ownership.parts('能', [[0, 1]]), ['厶', '厶', ...Array(4).fill(u(0xE0D2)), ...Array(4).fill(u(0xE90A))]);
+  // 赣 的 贝 在第三层（1.1.1：右边的部件 → 贡 → 贝）：路经的两层都拆
+  assert.deepEqual(ownership.parts('赣', [[1, 1, 1]]), [...Array(11).fill('章'), '夂', '夂', '夂', '工', '工', '工', ...Array(4).fill('贝')]);
+});
+
+test('部首藏在下一层的字照常高亮：能 望 肴 在月页、质 贰 赖 赢 赣 在贝页；其余字的 parts 仍是顶层', () => {
+  const {manifest} = built;
+  const tables = tablesFromSlice(catalog), forms = new RadicalForms(catalog, tables);
+  assert.deepEqual([highlighted('能', entryOf('130-1')), highlighted('肴', entryOf('130-1')), highlighted('望', entryOf('74'))], [[3, 4, 5, 6], [5, 6, 7, 8], [4, 5, 6, 7]]);
+  assert.deepEqual([...'质贰赖赢赣'].map(ch => highlighted(ch, entryOf('154-0'))), [[5, 6, 7, 8], [4, 5, 6, 7], [10, 11, 12, 13], [11, 12, 13, 14], [18, 19, 20, 21]]);
+  // 同一层同写法的几处一起高亮（弱 的两个弓），与 朋 在顶层高亮两个月一样
+  assert.deepEqual(highlighted('弱', entryOf('57')), [1, 2, 3, 6, 7, 8]);
+  // 疋 从 疑 里切得出字形了（此前 103 号没有样本）
+  assert.equal(entryOf('103')?.source, '疑');
+  assert.ok(!built.missing.includes('103'));
+  // 拆开的恰好是定位到下一层的字，拆的深度与定位一致；其余字的 parts 与顶层归属相同
+  let nested = 0;
+  for (const [ch, c] of Object.entries(manifest.characters)) {
+    const {depth, paths} = forms.locate(ch, numberOfKey(c.radical));
+    assert.deepEqual(c.parts, ownership.parts(ch, paths), ch);
+    if (depth > 1) { nested++; const e = entryOf(c.form); assert.ok(e && highlighted(ch, e).length > 0, `${ch} 藏在第 ${depth} 层`); }
+  }
+  assert.ok(nested > 90, `藏在下一层的字 ${nested}`);
 });
 
 test('parts 展开与 catalog sequence 逐笔一致，否则报错', () => {
@@ -144,6 +169,11 @@ test('components 由写法条目生成：每条带 radical、form、ids，样本
     // 样本字里 parts 在 ids 上的笔恰是 stroke_numbers，且都等于条目的某个 ids
     assert.deepEqual(parts.flatMap((p, i) => c.ids.includes(p) ? [i + 1] : []), c.stroke_numbers, `${c.form}←${c.source}`);
     assert.ok(c.stroke_numbers.every(n => c.ids.includes(parts[n - 1])), c.form);
+    // 样本字高亮出恰好一个部首：林、朋、甡 高亮出两个 木、月、生，不作样本（部首本字整字自采的除外）
+    if (c.source !== c.id) {
+      const own = parts[c.stroke_numbers[0] - 1];
+      assert.ok(c.stroke_numbers.every(n => parts[n - 1] === own) && c.stroke_numbers.length === ownership.leaf(own).length, `${c.form}←${c.source}`);
+    }
     // 站点的高亮集合：单码点、不重复、含条目的 id
     assert.ok(c.ids.includes(c.id) && new Set(c.ids).size === c.ids.length && c.ids.every(id => [...id].length === 1), c.form);
     assert.equal(c.strokes.length, c.medians.length);
@@ -158,7 +188,7 @@ test('components 由写法条目生成：每条带 radical、form、ids，样本
   assert.ok(order.every((o, i) => !i || o[0] > order[i - 1][0] || (o[0] === order[i - 1][0] && (o[1] > order[i - 1][1] || (o[1] === order[i - 1][1] && o[2] > order[i - 1][2])))));
 });
 
-test('高亮恰好：认得出的字高亮出的就是它自己的部首笔画，藏在下一层的一笔不高亮', () => {
+test('高亮恰好：认得出的字高亮出的就是它自己的部首笔画，藏在下一层的拆到那一层后同样恰好', () => {
   const {manifest} = built;
   const tables = tablesFromSlice(catalog);
   const forms = new RadicalForms(catalog, tables);
@@ -166,7 +196,7 @@ test('高亮恰好：认得出的字高亮出的就是它自己的部首笔画�
   for (const [ch, c] of Object.entries(manifest.characters)) { if (!byKey.has(c.radical)) byKey.set(c.radical, []); byKey.get(c.radical).push(ch); }
   const {entries} = formEntries(byKey, Object.fromEntries(Object.entries(manifest.characters).map(([ch, c]) => [ch, c.parts])), forms);
   const comp = new Map(manifest.components.map(c => [c.form, c]));
-  let checked = 0, whole = 0;
+  let checked = 0, whole = 0, nestedChecked = 0;
   for (const e of entries) {
     const c = comp.get(e.form);
     const {results} = forms.classify(byKey.get(e.radical), numberOfKey(e.radical));
@@ -177,13 +207,27 @@ test('高亮恰好：认得出的字高亮出的就是它自己的部首笔画�
       if (x.id === null) continue;   // 认不出的字：不声称，也不保证（王、天 这类整字会被自己的部件整字高亮）
       const parts = manifest.characters[ch].parts;
       const hl = c ? parts.flatMap((p, i) => c.ids.includes(p) ? [i] : []) : [];
-      if (!members.has(ch)) assert.deepEqual(hl, [], `${e.form} ${ch} 藏在下一层或高亮不了`);
+      if (!members.has(ch)) assert.deepEqual(hl, [], `${e.form} ${ch} 高亮不了`);
       else assert.deepEqual(hl, members.get(ch), `${e.form} ${ch}`);
       checked++;
+      if (x.depth > 1) nestedChecked++;
       if (members.has(ch) && hl.length === parts.length) whole++;
     }
   }
-  assert.ok(checked > 3000 && whole > 100, `认得出的字 ${checked}，整字高亮 ${whole}`);
+  assert.ok(checked > 3000 && whole > 100 && nestedChecked > 90, `认得出的字 ${checked}，整字高亮 ${whole}，藏在下一层的 ${nestedChecked}`);
+});
+
+test('pos 记录部首所在位置：顶层给 IDC+index（多处如林只留首处），嵌套为 nested，本字为 self，定位不到为 fallback', () => {
+  const posOf = ch => built.manifest.characters[ch].pos;
+  assert.deepEqual(['红', '肯', '朗', '过', '燕', '雷', '玩'].map(posOf), ['⿰0', '⿱1', '⿰1', '⿺0', '⿳2', '⿱0', '⿰0']);
+  assert.deepEqual(['林', '朋'].map(posOf), ['⿰0', '⿰0']);
+  assert.deepEqual([...'能望肴质贰赖赢赣'].map(posOf), Array(8).fill('nested'));
+  assert.deepEqual(['月', '贝', '口'].map(posOf), ['self', 'self', 'self']);
+  assert.deepEqual(['本', '未', '慕', '才', '永'].map(posOf), Array(5).fill('fallback'));
+  const VALID = /^(?:[\u2FF0-\u2FFB]\d+|self|nested|fallback)$/;
+  for (const [ch, c] of Object.entries(built.manifest.characters)) {
+    assert.ok(typeof c.pos === 'string' && VALID.test(c.pos), `${ch} 的 pos 非法：${c.pos}`);
+  }
 });
 
 test(`${OUTPUT} 与 build/ 发布文件同步`, {skip: !fs.existsSync(path.join(root, OUTPUT))}, () => {
@@ -194,10 +238,10 @@ test(`${OUTPUT} 与 build/ 发布文件同步`, {skip: !fs.existsSync(path.join(
   assert.equal(current.release.release_sha256, manifest.release.release_sha256);
   assert.deepEqual(current.components, manifest.components);
   assert.deepEqual(current.characters, manifest.characters);
-  // 每个已验收字都有归部；characters 按码点排序
+  // 每个已验收字都有归部与位置；characters 按码点排序
   const chars = Object.values(current.characters);
   assert.equal(chars.length, current.release.accepted);
-  assert.ok(chars.every(c => /^\d+(-0)?$/.test(c.radical) && (c.form === null || /^\d+(-\d+)?$/.test(c.form))));
+  assert.ok(chars.every(c => /^\d+(-0)?$/.test(c.radical) && (c.form === null || /^\d+(-\d+)?$/.test(c.form)) && /^(?:[\u2FF0-\u2FFB]\d+|self|nested|fallback)$/.test(c.pos)));
   const cps = Object.keys(current.characters).map(c => c.codePointAt(0));
   assert.ok(cps.every((v, i) => !i || v > cps[i - 1]));
 });

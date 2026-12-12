@@ -19,7 +19,7 @@
 | `radical-stats.mjs` | GSC ⿰ 字的部件统计：左右槽部件数、Unicode 编码分类、左部首字数与有效验收数 |
 | `tier1-radicals.mjs [--unihan 文件] [--out 文件] [--check]` ／ `--slice Unihan_IRGSources.txt [--zip Unihan.zip]` | 一级字按康熙**部首号**分组：读入库的 Unihan 18.0.0 kRSUnicode 切片（inputs/），写 data/tmp/tier1-radicals.json（撇号→部首的简化形式，按字记进 marks）；`--check` 与现成的分组比对，不同则退出码 1；`--slice` 重做切片 |
 | `tier1-radical-forms.mjs [--top N]` | 一级字按部首**写法**分组（在 data/tmp/tier1-radicals.json 的部首号分组上，把部首落到目录里的部件写法：氵／水、扌／手、火／灬……），输出 tier1-radical-forms.json 与前 N 组的字表、未验收清单到 data/tmp |
-| `radical-forms.mjs`（模块，不是脚本） | 部首写法的定位规则，只有这一份：`tier1-radical-forms.mjs` 与 `scripts/build/export-site-manifest.mjs`（站点清单）共用。`tablesFromSlice` 从入库切片建部首表；`RadicalForms.locate` 严格定位、`locateVariant` 单一种写法的键里补认变体部件（王 对 玉、雨字头、阝）、`classify` 给一个键的一批字定写法。单测 `app/test/radical-forms.test.mjs` |
+| `radical-forms.mjs`（模块，不是脚本） | 部首写法的定位规则，只有这一份：`tier1-radical-forms.mjs` 与 `scripts/build/export-site-manifest.mjs`（站点清单）共用。`tablesFromSlice` 从入库切片建部首表；`RadicalForms.locate` 严格定位（藏在下一层的带同层同写法的操作数路径 `paths`，站点清单按它把部件拆到那一层）、`locateVariant` 单一种写法的键里补认变体部件（王 对 玉、雨字头、阝）、`classify` 给一个键的一批字定写法。单测 `app/test/radical-forms.test.mjs` |
 | `simulate-semantic.mjs chars.txt` | 内存模拟「默认启用语义恢复」对未验收字阻断的解除情况 |
 | `replay-template.mjs 目标字… --template 来源字:来源槽:目标槽 [--strokes 起笔-止笔]` | 用已确认来源独立重放模板，与落盘候选比较受保护桥集合与逐笔轮廓／中线 |
 | `nested-operands.mjs --plan 字… ｜ --scope 字… ｜ --registration 字… ｜ --catalog` | 嵌套操作数模板的量测（只读）：`--plan` 按大者优先会套哪些操作数、来源按宽高比差排序、嵌套清单；`--scope` 每个操作数按引导线归属取到的范围（区域、包围盒、轮廓、接缝）与逐区域归属表；`--registration` 首选来源的切刀按包围盒配准后到目标凹角的距离分布；`--catalog` 全目录非 ⿰ 两操作数字里操作数有来源的字数与来源数分布。阶段里真正的范围看 `XG_DEBUG` 的 `[operand-scope]` 行，对照守卫看 `[nested]` 行 |

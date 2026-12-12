@@ -4,10 +4,11 @@
 // Unihan 切片建），radicalOf 是 Map(字 → 康熙部首号)，restOf 是 Map(字 → 余笔数)，unifiedOf 是 Map(部首号 → 康熙统一样字，
 // NFKC 后的通行字）。
 //   const forms = new RadicalForms(catalog, tablesFromSlice(catalog));
-//   forms.locate(ch, r)        严格规则，→ {id, label, pos, depth}；定位不到时 id 为 null、pos 为 fallback
+//   forms.locate(ch, r)        严格规则，→ {id, label, pos, depth, paths}；定位不到时 id 为 null、pos 为 fallback
 //   forms.locateVariant(ch, r) 单一种写法的键里补认变体部件（只看顶层），认不出返回 null
 //   forms.classify(chars, r)   同一个键的一批字：先严格定位，只有一种写法时再补变体 → {single, label, results}
-// id 是目录里的部件字（私用区的位置变体照用）；pos 是 self（本字是部首字）、⿰0 这类顶层位置、nested（藏在下一层）。
+// id 是目录里的部件字（私用区的位置变体照用）；pos 是 self（本字是部首字）、⿰0 这类顶层位置、nested（藏在下一层）；
+// paths 是 nested 时同一种写法在那一层的各个部件从根出发的操作数路径（能 的月形是 [0, 1]，弱 的两个弓是 [0, 0]、[1, 0]）。
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -109,27 +110,32 @@ export class RadicalForms {
 
   // 在字的部件树里找部首 r 的写法：本字是部首字 → self；否则在所有层里找「本身就是部首写法」的部件，取最浅的一层，
   // 同层按左／上优先。部件字（叩 里的 口、林 里的 木）不算写法，往下再找。找不到时 id 为 null。
+  // 藏在下一层时带 paths：这一层里同一种写法（id 相同）的各个部件的路径，导出脚本按它把藏着部首的部件拆到这一层，
+  // 站点才高亮得了（export-site-manifest.mjs 的 Ownership.parts）。本字、顶层、定位不到时为空。
   locate(ch, r) {
-    if (this.isRadicalChar(ch, r)) return {id: ch, label: labelOf(ch), pos: 'self', depth: 0};
+    if (this.isRadicalChar(ch, r)) return {id: ch, label: labelOf(ch), pos: 'self', depth: 0, paths: []};
     const found = [];
-    const walk = (glyph, depth) => {
+    const walk = (glyph, depth, path) => {
       const ops = glyph?.operandList || [];
       for (const [i, o] of ops.entries()) {
-        if (this.isRadicalForm(o, r, glyph.operator, i)) found.push({id: o, pos: `${glyph.operator}${i}`, depth, order: i});
-        walk(this.models[o]?.glyph, depth + 1);
+        if (this.isRadicalForm(o, r, glyph.operator, i)) found.push({id: o, pos: `${glyph.operator}${i}`, depth, order: i, path: [...path, i]});
+        walk(this.models[o]?.glyph, depth + 1, [...path, i]);
       }
     };
-    walk(this.models[ch]?.glyph, 1);
-    if (!found.length) return {id: null, label: null, pos: 'fallback', depth: -1};
+    walk(this.models[ch]?.glyph, 1, []);
+    if (!found.length) return {id: null, label: null, pos: 'fallback', depth: -1, paths: []};
     found.sort((a, b) => a.depth - b.depth || a.order - b.order);
     const best = found[0];
-    return {id: best.id, label: labelOf(best.id), pos: best.depth === 1 ? best.pos : 'nested', depth: best.depth};
+    // 藏在第二层及以下的（路径长度 ≥ 2）才要拆：顶层的部件本来就在 parts 里
+    const paths = best.depth > 1 ? found.filter(f => f.depth === best.depth && f.id === best.id).map(f => f.path) : [];
+    return {id: best.id, label: labelOf(best.id), pos: best.depth === 1 ? best.pos : 'nested', depth: best.depth, paths};
   }
 
   // 严格规则认不出、而字只有一种写法时，看字的顶层部件认变体：① 实字部件自己的部首号等于 r（玩 的 王 对 玉、氓 的 民 对 氏）
   // 时全都认作写法；② 否则不是字的部件（私用区、不在字表里的部首变体，如雨字头、牜）里，去掉已知属于别的部首写法的
   // （慕 的 小心 对 心），恰好一个时就是它；不止一个时恰好一个与本部首同写法（月底位的肉形对 月）才认。笔画符号（㇒、㇆）
-  // 只在一到六号（一 丨 丶 丿 乙 亅）里算写法。只看顶层——高亮只到顶层。
+  // 只在一到六号（一 丨 丶 丿 乙 亅）里算写法。只看顶层：严格规则认得出而藏在下一层的，导出脚本按 locate 的 paths 把
+  // 部件拆开再高亮；变体部件不拆，藏在下一层的变体认不出。
   // 整字、部件是别的部首的字、不是字的部件不止一个又挑不出：都认不出，返回 null。
   locateVariant(ch, r) {
     const glyph = this.models[ch]?.glyph;
