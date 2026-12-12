@@ -4,7 +4,7 @@
 import {componentTree, strokeNodes} from './stroke-prior.mjs';
 import {pathToSegments, rasterize} from '../../scripts/technical-validation/raster-node.mjs';
 
-export const CONVENTION_VERSION = 'conventions-2026-12-06.1';
+export const CONVENTION_VERSION = 'conventions-2026-12-12.1';
 // 伸到外框某条边：离边不到部件高的 10%。分布是双峰的——已验收与积压里正确的切法都在 8% 以内（p95 6%），错的在 40% 以上；
 // 10% 把两者分开，也不碰 群 那种 6% 的边缘情形。
 export const EDGE_RATIO = 0.10;
@@ -86,7 +86,15 @@ export function conventionChecks({char, glyph, sequence, catalog}) {
       const gap = boxes[1][1] - box[1], thickness = Math.max(1, boxes[2][3] - boxes[2][1]);
       if (group.left) {
         if (gap > Math.max(FOOT_RATIO * height, FOOT_THICKNESS * thickness)) hit(strokes[1], '口右下角横折脚悬空', `左旁的口：横折的竖脚离底 ${pct(gap / height)}（约定：落在底横上缘）`, 'suspect', round3(gap / height));
-      } else if (gap >= EDGE_RATIO * height) hit(strokes[1], '口右下角横折不到底', `横折的竖脚离底 ${pct(gap / height)}（约定：横折到底，角块归横折）`, 'suspect', round3(gap / height));
+      } else {
+        // 「底」以底横的下缘为准，不以部件外框的底为准：撇穿过口左壁的字（石 右 占 的口），左壁的区域连着撇的尾巴伸到口底以下，
+        // 外框的底跟着下移，横折明明到了自己的底（底横的下缘）却按「离底 11%」报不到底（破，用户 2026-12-12）。底横贴着口的下边，是稳的参照。
+        // 「底」以底横的下缘为准（横折自己的底）：竖脚到了底横下缘就不算不到底——左壁伸得更低是别的笔（撇尾、下方的横）并进了左壁，不是横折的错
+        // （破 的 石：撇穿过左壁，用户 2026-12-12；苟 同理）。竖脚在底横下缘以上时才量它离部件底多远。
+        const footGap = boxes[1][1] - boxes[2][1];
+        const gap = boxes[1][1] - box[1];
+        if (footGap > EDGE_RATIO * height && gap >= EDGE_RATIO * height) hit(strokes[1], '口右下角横折不到底', `横折的竖脚离底 ${pct(gap / height)}（约定：横折到底，角块归横折）`, 'suspect', round3(gap / height));
+      }
     }
     if (rule.checks.includes('crossing')) {
       const size = 256, label = labelMap(paths, size), horizontal = boxes[0];

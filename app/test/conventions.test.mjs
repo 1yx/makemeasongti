@@ -11,13 +11,30 @@ import {judgeWithPrior} from '../lib/acceptance-with-prior.mjs';
 import {createContext} from '../server/context.mjs';
 import {createCandidates} from '../server/candidates.mjs';
 import {canApprove} from '../lib/review-policy.mjs';
-import {measure, rasterize} from '../../scripts/technical-validation/raster-node.mjs';
+import {measure, rasterize, pathToSegments} from '../../scripts/technical-validation/raster-node.mjs';
 
 const root = new URL('../../', import.meta.url).pathname;
 const read = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 const catalog = read('data/catalog.json');
 const fixtures = read('app/test/fixtures/conventions.json');
 const check = glyph => conventionChecks({char: glyph.char, glyph, sequence: glyph.sequence ?? catalog.characters[glyph.char].sequence, catalog});
+
+test('横折的「底」以底横下缘为准（撇穿过口左壁：破 的 石、苟 的 句）：横折到了自己的底就不报不到底；竖脚真在底横下缘之上才报', () => {
+  for (const name of ['破', '苟']) {
+    const result = check(fixtures[name].glyph);
+    assert.deepEqual(result.hits.filter(h => h.component === '口' && /横折不到底/.test(h.rule)), [], name + '：' + JSON.stringify(result.hits));
+  }
+  const glyph = fixtures['破'].glyph;
+  // 对照：旧口径（部件外框的底）在这两个字上会报——左壁连着撇的尾巴，比底横下缘低
+  const strokes = [2, 3, 4].map(i => glyph.strokes[i]);
+  const boxes = strokes.map(p => { const b = [Infinity, Infinity, -Infinity, -Infinity]; for (const [x0, y0, x1, y1] of pathToSegments(p)) { b[0] = Math.min(b[0], x0, x1); b[1] = Math.min(b[1], y0, y1); b[2] = Math.max(b[2], x0, x1); b[3] = Math.max(b[3], y0, y1); } return b; });
+  const height = Math.max(...boxes.map(b => b[3])) - Math.min(...boxes.map(b => b[1]));
+  assert.ok((boxes[1][1] - Math.min(...boxes.map(b => b[1]))) / height >= 0.10, '按外框底算确实是 11%，所以旧口径误报');
+  assert.ok(boxes[1][1] - boxes[2][1] < 0.10 * height, '横折的竖脚到了底横的下缘');
+  // 真正不到底的：鳢 的 口（已验收里的漏网之鱼）——竖脚在底横下缘之上 70%
+  const bad = check(read('data/reviewed/鳢.json'));
+  assert.ok(bad.hits.some(h => /口右下角横折不到底/.test(h.rule) && h.measure >= 0.5), JSON.stringify(bad.hits));
+});
 
 test('符合约定的已验收字不命中，部件树对不上就不判', () => {
   for (const char of ['如', '明', '林', '荔', '梅', '好']) {
@@ -70,17 +87,18 @@ test('接入判定层：命中进逐笔检查与可疑笔并要求复核；无�
 test('生产写入路径：违反约定的候选经 applyReviewGate 后进复核，笔号在逐笔检查里', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-conventions-'));
   const context = createContext(root, dir);
-  const fixture = fixtures['苟'];
-  const input = read('data/font-inputs/' + fixture.char.codePointAt(0).toString(16) + '.json');
-  const geometry = measure(fixture.glyph.strokes, rasterize([input.path], 1024), fixture.glyph.medians, 1024);
-  const candidate = {char: fixture.char, expected_count: fixture.sequence.length, path: input.path, hash: input.hash, glyph: fixture.glyph, bridges: [], order: [], reversed: [], raw: [],
-    sequence: fixture.sequence, guide: null, log: [], geometry, measurement_source: 'browser',
+  // 用已验收里仍命中的 鳢（原先是 苟：它的横折其实到了底横下缘，旧口径误报，见上一个用例）
+  const char = '鳢', product = read('data/reviewed/' + char + '.json'), sequence = catalog.characters[char].sequence;
+  const input = read('data/font-inputs/' + char.codePointAt(0).toString(16) + '.json');
+  const geometry = measure(product.strokes, rasterize([input.path], 1024), product.medians, 1024);
+  const candidate = {char, expected_count: sequence.length, path: input.path, hash: input.hash, glyph: product, bridges: [], order: [], reversed: [], raw: [],
+    sequence, guide: null, log: [], geometry, measurement_source: 'browser',
     source: {catalog: catalog.source, catalog_hash: context.catalogHash, algorithm_hash: context.algorithmHash, left_ren_template: null},
-    revision: 'test-' + fixture.char, status: 'awaiting_geometry', reasons: [], method: 'test'};
+    revision: 'test-' + char, status: 'awaiting_geometry', reasons: [], method: 'test'};
   const candidates = createCandidates(context, {canApprove});
   candidates.applyReviewGate(candidate);
   assert.equal(candidate.status, 'needs_review');
   assert.ok(candidate.automatic_review.stroke_checks.some(check2 => check2.rule === '口右下角横折不到底'));
-  assert.equal(candidate.conventions.hits.length, 1);
+  assert.ok(candidate.conventions.hits.length >= 1);
   assert.ok(candidate.reasons.includes('stroke_playback_review'));
 });
