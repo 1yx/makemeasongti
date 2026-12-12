@@ -745,7 +745,8 @@ export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE,
     const along = pts.filter(p => Math.abs(p[axis === 'x' ? 1 : 0] - off) <= 8).length / pts.length;
     const span = axis === 'x' ? Math.max(...pts.map(p => p[0])) - Math.min(...pts.map(p => p[0])) : Math.max(...pts.map(p => p[1])) - Math.min(...pts.map(p => p[1]));
     const shaped = ext >= perp && body.span >= 0.5 * ext;
-    if (shaped && (!headEither(best.path) || (span < 0.75 * body.span && along < 0.8))) {
+    // 跨度不够的哪怕落在同一条笔身上也换：短横的鳞又高又宽时主路径只有左段、末几站的截面中点翘进鳞里（斌 8：跨 92、笔身 130，中线末点翘高 38）
+    if (shaped && (!headEither(best.path) || span < 0.75 * body.span)) {
       notes.push(`主路径盖不住笔身（${axis === 'x' ? '横' : '竖'}跨 ${Math.round(span)}、笔身 ${Math.round(body.span)}${headEither(best.path) ? '' : '、走向不合笔名'}）：按笔身中线走 ${body.line.map(p => p.map(Math.round).join(',')).join('→')}`);
       pts = body.line.map(p => [...p]);
     }

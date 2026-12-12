@@ -1,6 +1,7 @@
 // 逐笔几何复核：按笔名检查中线自身的形状，并核对左右重复部件各占自己的笔序槽位。
 // 只读、可定位：每条命中给出一基笔号、规则名和度量值。参考楷体与目标宋体的合法差异不在这里判定。
 import {bounds,resample,fit,distance} from './shared.mjs';
+import {strokeShapeFlags} from './stroke-shape.mjs';
 import {tool} from '../../../scripts/upstream-vector-validation/tool.mjs';
 
 // 横折下行后允许向左回勾的宽度；宋体收笔的回勾约 20–40。文津的 马 字族横折整段竖笔向左斜 61–69（驭 驹 驳 驼 骗 驮 码 蚂 冯 妈 犸 吗 玛 等 19 个已验收字），
@@ -64,6 +65,22 @@ export function medianShapeChecks(glyph,sequence){
    let back=0;
    for(let k=turn+1;k<m.length;k++)back=Math.max(back,sign*(m[turn][axis]-m[k][axis]));
    if(back>FOLD_TAIL_LIMIT)hits.push({stroke:i+1,rule:'折笔尾部反向',detail:`拐点后反向行程 ${Math.round(back)}`});
+  }
+  // 读字脚本 read.mjs 的名形强判据（stroke-shape.mjs）进验收的逐笔检查：折笔没有转折、钩笔没有钩、点呈横向，横、竖、撇的中线拐了 70° 以上的弯
+  // （并进了别笔的 L／T 形墨），横、竖、撇、捺的走向与笔名相反。人工确认过的字里，结构小类剩下的问题全是这一类（即 1 横折只剩竖、
+  // 办 2 撇带着横、中 3 横带着竖），原先只有离线读字能看见，自动验收照样放行（2026-12-13 抽审发现）。
+  // 按人工确认过的字核过，留四条：折笔没有转折（撇点在巛 里本来就浅，不查）、钩笔没有钩（竖钩的钩常常只有十来个单位，用户的标准 穆 11 就是一条竖到脚，不查）、
+  // 横、竖的走向与笔名相反（撇、捺短的本来就平，不查）、横、竖、撇拐了 70° 以上的弯（并进了别笔的 L／T 形墨；提的入笔尾巴与瓣、捺脚、平撇的起笔头都自带弯，不查）。
+  // 点呈横向只有 4 笔且勇 2 是用户看过的，不进
+  for(const flag of strokeShapeFlags(feature,m)){
+   const rule=flag.replace(/（.*$/,'');
+   if(rule==='直笔带折'&&!['横','竖','撇'].includes(feature))continue;
+   if(rule==='名形矛盾'&&!['横','竖'].includes(feature))continue;
+   if(rule==='折笔无转折'&&feature==='撇点')continue;
+   if(rule==='钩缺失'&&feature==='竖钩')continue;
+   if(rule==='点呈横向'||rule==='无中线')continue;
+   const detail=flag.includes('（')?flag.slice(flag.indexOf('（')+1,-1):({折笔无转折:'折笔的中线没有 50° 以上的转折',钩缺失:'钩笔的末端没有钩',点呈横向:'点的中线是横向的，像并进了横段'}[rule]??'');
+   hits.push({stroke:i+1,rule,detail});
   }
  }
  return hits;
