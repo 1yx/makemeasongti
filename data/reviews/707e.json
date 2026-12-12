@@ -4,16 +4,16 @@
   "confirmed_warnings": [
     "stroke_playback_review"
   ],
-  "revision": "1a9a16bc3cc64cd03927ff6ebdd442418623b85ed6ffe56e04178680acab946c",
+  "revision": "4b92b8beccbd9a4364ac61dab64b66c62df4188c9f1874fd1a6b3dc669a7fe49",
   "decision": "reviewed_pass",
   "reason": "中线越界 1 笔；中线采样点偏离。",
   "confirmed": true,
-  "updated_at": "2026-12-11T17:08:05.353Z",
+  "updated_at": "2026-12-12T02:59:54.206Z",
   "product_sha256": "1d43a7c5bbab634e4c9634c9b9934132115d1f5331d262f455ca78c1d27e99bc",
   "median_refresh": {
     "version": "outline-legs-v1",
-    "rules": "ae14cdf68224",
-    "at": "2026-12-11T17:08:05.353Z",
+    "rules": "26da6112b948",
+    "at": "2026-12-12T02:59:54.206Z",
     "strokes": [
       1,
       2,
@@ -24,7 +24,7 @@
       7
     ],
     "uncovered": [
-      2765,
+      5229,
       5229
     ],
     "bulges": 0

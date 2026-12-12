@@ -1,13 +1,13 @@
 {
   "char": "喊",
-  "revision": "8e3df05b71eb65b0924419712f6224f9b7a73ec608de994fe7494a6033ee020e",
-  "glyph_sha256": "262b489c6c4cad8e30d528c6c940ce75c2d97f04755bc980d6c42984327f7bb0",
-  "product_sha256": "7af21610a82764ebe6e3e24e76f678d171763f6eb0378179115af61c64cb139e",
+  "revision": "f293f54be4824c55ed523656acb1d63d34b90311d864cc712fae6bd3637d94ba",
+  "glyph_sha256": "561f4f72ebe0d8a686548967bb8f8d6fdfe29559434bea70067166cd1590f0fa",
+  "product_sha256": "0c7d3c5d504452469abea35507f60bc264356a9481c159b0e29dce6776628961",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T12:26:06.332Z",
+  "updated_at": "2026-12-12T02:59:54.189Z",
   "ai_prescreen": {
     "verdict": "pass",
     "per_stroke": [
@@ -78,5 +78,29 @@
     "glyph_sha256": "262b489c6c4cad8e30d528c6c940ce75c2d97f04755bc980d6c42984327f7bb0",
     "product_sha256": "7af21610a82764ebe6e3e24e76f678d171763f6eb0378179115af61c64cb139e",
     "note": "12-03 修桥草稿：厂 角部补刀、内口 右下角块归竖，machine_pass"
+  },
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "26da6112b948",
+    "at": "2026-12-12T02:59:54.189Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "uncovered": [
+      3153,
+      6441
+    ],
+    "bulges": 0
   }
 }
