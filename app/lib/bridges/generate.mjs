@@ -40,7 +40,7 @@ import {applyVerifiedBridgeTemplate} from './verified-bridge-template.mjs';
 import {applyComponentBridge,outerContour,withMedians} from './left-ren-template.mjs';
 import {operandStrokes, resolveOperandPath} from './operand-scope.mjs';
 import {shoulderInstances,refineShoulders,shoulderChecks,recoverShoulderSeam} from './ren-shoulder-apply.mjs';
-import {OUTLINE_MEDIAN_VERSION,outlineMedianForStroke} from './outline-median.mjs';
+import {OUTLINE_MEDIAN_VERSION,outlineMedianForStroke,outlineMedian} from './outline-median.mjs';
 import {componentScope,refineScope} from './component-scope.mjs';
 import {hasMisassignedCrossing,misplacedCrossing} from './crossing-ownership.mjs';
 import {applyThreeWayCrossing} from './three-way-crossing.mjs';
@@ -1182,7 +1182,11 @@ let shoulderSeam=null;
   if(draft.reversed!==undefined){if(!Array.isArray(draft.reversed)||draft.reversed.length!==n||draft.reversed.some(v=>typeof v!=='boolean'))throw Error('修桥草稿方向无效');reversed=draft.reversed;}
   // 草稿的方向标记相对的是重新提取的追踪中线（design D13）：切分或重新提取变了、标记没跟着改，修桥区就把它画反（凫 第 2 笔）。按当前追踪中线与参考中线核对，
   // 旧标记画反、按规则取的是对的，就重取——人工在修桥页改过的方向若与参考方向相反，同样以规则为准（任务 7.3 ②）
-  if(draft.reversed!==undefined&&guide.length===n){const checked=reconcileReversed(order,reversed,entry.sequence.map(s=>s[0]),result.medians,guide);reversed=checked.reversed;directionFixed=checked.fixed;}
+  if(draft.reversed!==undefined){
+   // 参考方向与修桥区（bridgeState）同一个定义：这一笔按轮廓量的中线的走向（只由轮廓与笔名决定）
+   const directionGuide=order.map((region,slot)=>{try{const r=outlineMedian(result.strokes[region],entry.sequence[slot][0]);return r?.points?.length>=2?r.points:null;}catch{return null;}});
+   const checked=reconcileReversed(order,reversed,entry.sequence.map(s=>s[0]),result.medians,directionGuide);reversed=checked.reversed;directionFixed=checked.fixed;
+  }
   if(draft.order&&draft.reversed){const i=reasons.indexOf('uncertain_stroke_correspondence');if(i>=0)reasons.splice(i,1);}
  }
  if(!recovery&&reference?.medians.length===n&&result.medians.every(Boolean)){

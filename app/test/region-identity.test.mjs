@@ -102,13 +102,11 @@ test('遣：从无草稿候选预览并保存后重建——每笔首末点与�
   // 生成端按草稿重建（/api/generate 的草稿路径）：产物中线方向与预览一致。
   const glyph = generate(input, ctx.catalog.characters['遣'], ctx.catalog.models, record).glyph;
   glyph.medians.forEach((line, slot) => assert.ok(sameDirection(line, directed(preview, slot)), `重建后第 ${slot + 1} 笔方向应与预览一致`));
-  // 只翻第 1 笔所在区域：只有第 1 笔方向变，其余笔不变。
+  // 翻第 1 笔所在区域再加载：与规则相反的翻转按规则取回（design D15、任务 7.3 ②——当初人工是对的就算规则错，回画板改规则），方向与预览一致、direction_fixed 记下它。
   const flipped = preview.reversed.map((v, i) => i === preview.order[0] ? !v : v);
   const flippedState = state(input, {...candidateBase, reversed: flipped});
-  flippedState.order.forEach((_, slot) => {
-    const expected = slot === 0 ? !sameDirection(directed(flippedState, slot), directed(preview, slot)) : sameDirection(directed(flippedState, slot), directed(preview, slot));
-    assert.ok(expected, `翻转后第 ${slot + 1} 笔${slot === 0 ? '应' : '不应'}改变方向`);
-  });
+  assert.deepEqual(flippedState.direction_fixed, [1], '画反的第 1 笔被重取');
+  flippedState.order.forEach((_, slot) => assert.ok(sameDirection(directed(flippedState, slot), directed(preview, slot)), `重取后第 ${slot + 1} 笔方向应与预览一致`));
   assert.equal(fs.existsSync(draftFile(dir, '遣')), true);
 });
 

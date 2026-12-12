@@ -1,4 +1,5 @@
 import {reconcileReversed} from '../lib/bridges/shared.mjs';
+import {outlineMedian} from '../lib/bridges/outline-median.mjs';
 import {skeleton} from '../lib/bridges/skeleton.mjs';
 import {birdShoulders,applyBirdShoulders} from '../lib/bridges/short-tailed-bird.mjs';
 import {horizontalMedian} from '../lib/bridges/horizontal-median.mjs';
@@ -9,8 +10,16 @@ import {applyPixelPatches} from '../../scripts/technical-validation/pixel-patche
 import {applyExtraEndpoints} from '../lib/bridge-core.mjs';
 import {carryCorrespondence, matchRegions} from './region-identity.mjs';
 
+// 参考方向（按槽位）：这一笔按轮廓量的中线的走向（中线规则按笔名定的书写方向，播放面板刷新后画的就是它）。只由轮廓与笔名决定，不读库、不读 vendor 的参考中线
+// （makemeahanzi 的参考中线有的笔本身是反的：编 的两笔撇折按它取就倒着画）。量不出来或不到两点的笔给 null：折笔就不判，只有笔名规则的笔照判。
+// outlineMedianForStroke 有进程内缓存，刷新一个字时它的中线本来就要量，这里不多花时间
+function referenceGuide(result, order, entry) {
+  return order.map((region, slot) => {
+    try { const r = outlineMedian(result.strokes[region], entry.sequence[slot][0]); return r?.points?.length >= 2 ? r.points : null; } catch { return null; }
+  });
+}
+
 export function createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces}) {
-  const {read: readJson, files: candidateFile} = ctx;
   const {root, dir, catalog, files, algorithmHash, hash, read} = ctx;
   const endpoints = new Map();
   const bridgePathCache = new Map();
@@ -39,7 +48,8 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
   }
   // 笔序数组按槽位索引（order[槽位]＝区域），方向数组按区域索引（reversed[区域]＝是否反转「重新提取的追踪中线」，见 candidate-directions.mjs）：草稿、候选、页面状态、draft.mjs 都如此。
   // previous（改桥前的状态）只在桥集变了而 saved 没带有效笔序／方向时使用：按区域身份把它的对应带过来，其余区域用默认对应补齐（见 region-identity.mjs）。
-  function bridgeState(input, saved, points = endpoints.get(input.id), previous = null) {
+  // guide（按槽位）：调用方已经量过各笔中线时传进来（刷新一个字时本来就要量），省得再量；缺省现量
+  function bridgeState(input, saved, points = endpoints.get(input.id), previous = null, guide = null) {
     if(saved?.recover_junctions)input={...input,recover_junctions:true};
     const bridges = saved?.bridges || points.bridges;
     validateBridges(bridges, points.endpoints);
@@ -81,13 +91,13 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
       result.medians = medians;
     }
     // 方向标记核对（design D13）：标记相对的是重新提取的追踪中线，存着的或带过来的标记若已画反，就按当前的追踪中线重取，不等人手翻——
-    // 播放面板画候选里存的中线、修桥面板画区域追踪中线套标记，两边各行其是，凫 第 2 笔就一个朝左一个朝右。参考方向取这个字现有候选的产物中线
-    // （书写方向，按笔名规则来的；笔序对位须与本状态一致），没有候选时只按笔名规则、折笔不判。重取的笔号随状态返回（direction_fixed），页面说明
+    // 播放面板画候选里存的中线、修桥面板画区域追踪中线套标记，两边各行其是，凫 第 2 笔就一个朝左一个朝右。参考方向取这一笔按轮廓量的中线的走向
+    // （中线规则按笔名定的书写方向），量不出的笔只按笔名规则、折笔不判。人工在修桥页翻转方向后保存的，若与规则相反同样取回（任务 7.3 ②：当初人工是对的就算规则错，回画板改规则）。
+    // 重取的笔号随状态返回（direction_fixed），页面说明
     let direction_fixed = [];
     if (n === entry_?.count) {
-      const stored = readJson(candidateFile(input.char, 'auto'));
-      const guide = stored?.order && stored.order.length === n && stored.order.every((r, i) => r === order[i]) ? stored.glyph?.medians ?? null : null;
-      const checked = reconcileReversed(order, reversed, entry_.sequence.map(s => s[0]), result.medians, guide);
+      const guide_ = guide && guide.length === n ? guide : referenceGuide(result, order, entry_);
+      const checked = reconcileReversed(order, reversed, entry_.sequence.map(s => s[0]), result.medians, guide_);
       reversed = checked.reversed; direction_fixed = checked.fixed;
     }
     // 「恢复自动桥」的目标：无草稿时就是生产默认切分（候选自带的桥集），有草稿时沿用草稿首次保存时记录的自动桥集；都没有才退回原生桥。

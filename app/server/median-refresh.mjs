@@ -94,7 +94,7 @@ export function createMedianRefresh({ctx, candidates, bridge, root}) {
     const input = bridge.bridgeInput(char);
     if (input) {
       let state;
-      try { state = bridge.bridgeState(input, candidate); } catch (error) { return keep(`修桥区状态取不到：${error?.message ?? error}`); }
+      try { state = bridge.bridgeState(input, candidate, undefined, null, strokes.map((s, i) => { try { return outlineMedianForStroke(s, entry.sequence[i][0], next[i]).line ?? null; } catch { return null; } })); } catch (error) { return keep(`修桥区状态取不到：${error?.message ?? error}`); }
       const order = state.order ?? candidate.order ?? [], n = order.length;
       const reversed = Array.isArray(candidate.reversed) && candidate.reversed.length === n ? candidate.reversed : Array(n).fill(false);
       const medians = Array(n).fill(null);

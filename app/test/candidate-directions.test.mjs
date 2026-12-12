@@ -81,8 +81,8 @@ test('方向标记核对：存着的标记画反了、按规则取的是对的�
   assert.deepEqual(reconcileReversed([2, 0], [false, false], ['竖', '横'], [traced[2], traced[0]], [[[400, 400], [400, 800]], traced[0]]), {reversed: [false, false], fixed: []});
 });
 
-test('修桥区状态：草稿里的方向标记画反了，加载时按当前追踪中线与候选的产物中线重取，修桥区展示的方向与播放一致，direction_fixed 记下笔号', () => {
-  const store2 = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
+test('修桥区状态：草稿里的方向标记画反了，加载时按当前追踪中线与参考中线重取，修桥区展示的方向与播放一致，direction_fixed 记下笔号', () => {
+  const store2 = store;
   let checked = 0;
   for (const char of ['两', '木', '国']) {
     const candidate = readCandidate(char), input = store2.bridgeInput(char);
