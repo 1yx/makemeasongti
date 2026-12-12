@@ -1,5 +1,5 @@
 // 逐笔中线按轮廓量（outline-median.mjs）的回归：
-//  ① 44 笔人工标准（app/test/fixtures/hand-medians.json；含 紧 第 6 笔撇折——拐点在脚中段）：新中线相对手画中线的偏差 ≤16（等弧长 16 采样点 ↔ 手画点集，双向最大距离），
+//  ① 49 笔人工标准（app/test/fixtures/hand-medians.json；含 紧 第 6 笔撇折——拐点在脚中段）：新中线相对手画中线的偏差 ≤16（等弧长 16 采样点 ↔ 手画点集，双向最大距离），
 //     所有点在本笔内——按生产路径查：门禁（outlineMedianForStroke，含按像素覆盖收端点）须通过，查的是门禁后的线
 //  ② 细化不吃细尾巴：2 单位宽的斜线（两个方向）、竖带、尖楔形、实心块的骨架都完整
 //  ③ 横、竖：贴正、端点在两端边界上、位置在上下（左右）边的正中，不向衬线鼓出
@@ -34,7 +34,7 @@ const toLine = (p, line) => Math.min(...line.slice(1).map((b, i) => { const a = 
 // 偏差口径（与画线页核对同口径）：中线等弧长 16 个采样点到手画折线的最大距离，手画各点到中线的最大距离，取大者。
 export const deviation = (line, hand) => Math.max(...resampleN(line, 16).map(p => toLine(p, hand)), ...hand.map(p => toLine(p, line)));
 
-test('44 笔人工标准：新中线相对手画中线偏差 ≤16、起收端一致，所有点在本笔墨迹内', () => {
+test('49 笔人工标准：新中线相对手画中线偏差 ≤16、起收端一致，所有点在本笔墨迹内', () => {
   const rows = [];
   for (const {char, k, feature, points: hand} of fixtures) {
     const d = strokePath(char, k), res = outlineMedian(d, feature);
@@ -56,8 +56,8 @@ test('44 笔人工标准：新中线相对手画中线偏差 ≤16、起收端�
 
 test('人工标准覆盖的笔名', () => {
   const names = [...new Set(fixtures.map(s => s.feature))].sort();
-  assert.deepEqual(names, ['横', '横折', '横折钩', '横折折折钩', '横撇弯钩', '撇', '撇折', '点', '竖', '竖弯钩', '竖钩', '提', '捺', '斜钩', '横撇'].sort());
-  assert.equal(fixtures.length, 44, '2026-12-12 加 缶 2、忒 1 两笔横（用户抽审时保存的，与自动中线相同）、亸 6 横撇（撇腿挂在横的右段下面，自动中线丢了撇腿，用户在画板上补画）');
+  assert.deepEqual(names, ['捺', '提', '撇', '撇折', '斜钩', '横', '横折', '横折折折钩', '横折钩', '横撇', '横撇弯钩', '横钩', '点', '竖', '竖弯钩', '竖折', '竖钩'].sort());
+  assert.equal(fixtures.length, 49, '2026-12-12 加 缶 2、忒 1 两笔横（用户抽审时保存的，与自动中线相同）、亸 6 横撇（撇腿挂在横的右段下面，自动中线丢了撇腿，用户在画板上补画）');
 });
 
 // 合成形状：多边形路径
