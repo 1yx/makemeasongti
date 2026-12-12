@@ -68,10 +68,16 @@ export function createHandMedianWriteback({ctx, bridge}) {
     draft.median_overrides = {...(draft.median_overrides ?? {}), [i]: points};
     draft.updated_at = at;
     ctx.write(file, draft);
-    try { bridge.bridgeState(input, draft); }
+    let pinned;
+    try { pinned = bridge.bridgeState(input, draft); }
     catch (error) {
       if (base) ctx.write(file, previousDraft); else fs.rmSync(file, {force: true});
       return {applied: false, reason: `钉进草稿后取不到切分状态（${error.message}），已撤回，没有写回`};
+    }
+    // 区域数与笔数相符时记下这一笔覆盖所在区域的轮廓哈希（bridge-store 的 override_regions）：之后改桥、区域数来回变，覆盖靠它找回同一块墨的槽位
+    if (Array.isArray(pinned.order) && pinned.order.length === ctx.catalog.characters[char]?.count && pinned.raw[pinned.order[i]] != null) {
+      draft.override_regions = {...(draft.override_regions ?? {}), [i]: ctx.hash(pinned.raw[pinned.order[i]])};
+      ctx.write(file, draft);
     }
 
     const glyph = {...cand.glyph, medians: cand.glyph.medians.map((m, k) => k === i ? points : m)};
@@ -106,8 +112,10 @@ export function createHandMedianWriteback({ctx, bridge}) {
     const file = draftFile(char), draft = readJson(file);
     if (!draft?.median_overrides || !(stroke - 1 in draft.median_overrides)) return {applied: false};
     const overrides = {...draft.median_overrides}; delete overrides[stroke - 1];
+    const marks = {...(draft.override_regions ?? {})}; delete marks[stroke - 1];
     const next = {...draft, updated_at: new Date().toISOString()};
     if (Object.keys(overrides).length) next.median_overrides = overrides; else delete next.median_overrides;
+    if (Object.keys(marks).length) next.override_regions = marks; else delete next.override_regions;
     ctx.write(file, next);
     return {applied: true, char, stroke};
   }

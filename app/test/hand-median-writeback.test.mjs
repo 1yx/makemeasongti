@@ -73,6 +73,7 @@ test('① 未验收的字：候选这一笔换成手画的，草稿钉住，重�
     assert.equal(candidates.accepted(after), null, '未验收的写回后仍未验收（要过页面的几何检查）');
     const draft = read(dir, `bridges/wenjin-${hex(char)}.json`);
     assert.deepEqual(draft.median_overrides[stroke - 1], after.glyph.medians[stroke - 1]);
+    assert.equal(typeof draft.override_regions?.[stroke - 1], 'string', '记下这一笔覆盖所在区域的轮廓哈希');
     assert.deepEqual(draft.bridges, before.bridges, '没有草稿时桥照抄候选的');
     const state = bridge.bridgeState(bridge.bridgeInput(char), draft);
     assert.equal(state.raw.length, before.glyph.strokes.length, '草稿能取到状态，区域数不变');
