@@ -2,7 +2,7 @@
 // ① #/stroke-trends?name=横折钩 列出的类数与接口一致，样例的审查、画板链接指向同一笔，含手画标准 编9 的类带标记；
 // ② 合并模式里把两个类并成一组，刷新后仍是一组，merges.json 按 design D6 的格式存，拆开后还原；
 // ③ 索引没了页面只显示提示与生成命令；
-// ④ 看过的标记（☆，绿色）与保存（编9）分开，看过之后走势变了的标成需重看，「下一个没看过的样例」指向没有记录的最少见类；字没通过验收的笔标成「字未通过」、只有这种笔的类等字通过；都有记录后写明完成；
+// ④ 看过的标记（☆，绿色）与保存（编9）分开，看过之后走势变了的标成需重看，「下一个没看过的样例」指向没有记录的最少见类；字没有人工确认的笔标成「字未确认」、只有这种笔的类等字确认；都有记录后写明完成；
 // ④ #/review?char=两&stroke=3 停在第 3 笔（起点旁带笔号的圆标、播放从它开始），stroke=99 与不带参数时从第 1 笔起、没有标记。
 // 索引用 15 个字在临时目录里生成，两 的三份记录从仓库 data/ 拷过去，仓库数据不动。
 import assert from 'node:assert/strict';
@@ -29,12 +29,14 @@ before(async () => {
   buildStrokeTrendsIndex({root, outDir: path.join(dir, 'stroke-trends'), chars: Array.from('两习月木分各来未大元口国主编纵'), at: '2026-12-11T00:00:00.000Z'});
   indexFile = path.join(dir, 'stroke-trends', 'index.json'); mergesFile = path.join(dir, 'stroke-trends', 'merges.json');
   fs.mkdirSync(path.join(dir, 'reviews'));
-  // 15 个字的验收记录：都是 automatic_pass（月 的在用例里会改）
-  for (const c of '两习月木分各来未大元口国主编纵') fs.writeFileSync(path.join(dir, 'reviews', hex(c) + '.json'), JSON.stringify({char: c, decision: 'automatic_pass'}));
+  // 15 个字的验收记录：自动通过、带确认（人工确认过；月 的在用例里会改）
+  for (const c of '两习月木分各来未大元口国主编纵') fs.writeFileSync(path.join(dir, 'reviews', hex(c) + '.json'), JSON.stringify({char: c, decision: 'automatic_pass', confirmed: true}));
   fs.mkdirSync(path.join(dir, 'hand-medians'));
   fs.writeFileSync(path.join(dir, 'hand-medians', '编.json'), JSON.stringify({schema: 'hand-median-v1', char: '编', strokes: [{stroke: 9, feature: '横折钩', points: [[536, 382], [909, 354], [798, -12]], saved_at: '2026-12-11T00:00:00.000Z'}]}));
   for (const d of ['reviews', 'reviewed', 'auto', 'bridges']) fs.mkdirSync(path.join(dir, d), {recursive: true});
   for (const [from, to] of [[`auto/${hex('两')}.json`, `auto/${hex('两')}.json`], ['reviewed/两.json', 'reviewed/两.json'], [`reviews/${hex('两')}.json`, `reviews/${hex('两')}.json`]]) fs.copyFileSync(path.join(repoData, from), path.join(dir, to));
+  // 仓库里 两 的验收记录是自动通过、没确认（进过复看队列），拷过来会把上面写的覆盖掉；走势页的用例要它是人工确认过的，其余字段照旧
+  { const f = path.join(dir, 'reviews', hex('两') + '.json'), r = JSON.parse(fs.readFileSync(f, 'utf8')); fs.writeFileSync(f, JSON.stringify({...r, confirmed: true})); }
   const port = await freePort();
   base = 'http://127.0.0.1:' + port;
   child = spawn(process.execPath, ['app/server/index.mjs'], {cwd: root, env: {...process.env, PORT: String(port), DATA_DIR: dir}, stdio: ['ignore', 'pipe', 'pipe']});
@@ -127,19 +129,19 @@ test('走势页：看过的标记与保存分开、走势变了标成需重看�
     assert.equal(await page.locator('th', {hasText: '标准／看过'}).count(), 1);
     const shots = path.join(repoData, 'tmp');
     if (fs.existsSync(shots)) await page.screenshot({path: path.join(shots, 'trends-looked.png')});
-    // 月 没通过验收、又没有记录：它的类等字通过，月2 标成字未通过；能抽的类都有记录，写明还有几类等字通过
+    // 月 没有人工确认、又没有记录：它的类等字确认，月2 标成字未确认；能抽的类都有记录，写明还有几类等字确认
     fs.rmSync(path.join(handDir, '月.json'));
     fs.writeFileSync(path.join(dir, 'reviews', hex('月') + '.json'), JSON.stringify({char: '月', decision: 'needs_review'}));
     await page.reload();
     await trendsRows(page).first().waitFor({timeout: 30000});
     assert.deepEqual(await page.locator(`tr[data-class="${cut}"] .mark.blocked`).allInnerTexts(), ['月2']);
-    assert.equal(await page.locator(`tr[data-class="${cut}"] .tag`).innerText(), '等字通过');
-    assert.match(await page.locator('[data-trends] h3').innerText(), /1 类等字通过 · 1 笔的字没通过验收/);
+    assert.equal(await page.locator(`tr[data-class="${cut}"] .tag`).innerText(), '等字确认');
+    assert.match(await page.locator('[data-trends] h3').innerText(), /1 类等字确认 · 1 笔的字没有人工确认/);
     assert.equal(await page.locator('[data-next="pending"]').count(), 1);
-    assert.match(await page.locator('[data-next="pending"]').innerText(), /还有 1 类只有字没通过的笔/);
-    assert.match(await page.locator('.names button[aria-current="true"]').innerText(), /1 类等字通过/);
+    assert.match(await page.locator('[data-next="pending"]').innerText(), /还有 1 类只有字没有人工确认的笔/);
+    assert.match(await page.locator('.names button[aria-current="true"]').innerText(), /1 类等字确认/);
     // 月 通过并按现在的走势重看：两类都有记录，页面写明完成，没有下一个
-    fs.writeFileSync(path.join(dir, 'reviews', hex('月') + '.json'), JSON.stringify({char: '月', decision: 'automatic_pass'}));
+    fs.writeFileSync(path.join(dir, 'reviews', hex('月') + '.json'), JSON.stringify({char: '月', decision: 'automatic_pass', confirmed: true}));
     hand('月', {strokes: [], looked: [{stroke: 2, feature: '横折钩', at: '2026-12-11T00:00:00.000Z', sig: cut}]});
     await page.reload();
     await trendsRows(page).first().waitFor({timeout: 30000});

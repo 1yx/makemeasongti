@@ -1,6 +1,6 @@
 // 取样清单脚本（scripts/production/sampling-list.mjs，OpenSpec folded-stroke-median-sampling 任务 1.3）：读临时目录里的索引与 hand-medians，
 // 没有记录的类排前面（最少的在前），每类的样例按码点序，保存与看过分开标，看过但签名变了的不算，「下一个没看过的样例」与 lib 一致；
-// 索引按旧规则生成时给出提示；没有这个笔名、没有索引时报错退出；字没通过验收的笔标成「字未通过」、不算样例，只有这种笔的类等字通过。索引用 15 个字在临时目录里生成，仓库数据不动。
+// 索引按旧规则生成时给出提示；没有这个笔名、没有索引时报错退出；字没有人工确认的笔标成「字未确认」、不算样例，只有这种笔的类等字确认。索引用 15 个字在临时目录里生成，仓库数据不动。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -32,7 +32,7 @@ const hex = c => c.codePointAt(0).toString(16);
 // 验收记录：决定是 automatic_pass 的字通过
 const pass = (char, decision = 'automatic_pass') => {
   fs.mkdirSync(path.join(dir, 'reviews'), {recursive: true});
-  fs.writeFileSync(path.join(dir, 'reviews', hex(char) + '.json'), JSON.stringify({char, decision}));
+  fs.writeFileSync(path.join(dir, 'reviews', hex(char) + '.json'), JSON.stringify({char, decision, confirmed: true}));
 };
 const hand = (char, strokes, looked) => {
   fs.mkdirSync(path.join(dir, 'hand-medians'), {recursive: true});
@@ -99,7 +99,7 @@ test('索引按旧规则生成时提示先重建，仍列出；没有这个笔�
   assert.match(none.stderr, /还没有走势索引[\s\S]*build-stroke-trends\.mjs/);
 });
 
-test('字没通过验收的笔不算样例：标成「字未通过」、排在字通过的笔后面、不当下一个；只有这种笔又没有记录的类等字通过，不碍完成', () => {
+test('字没有人工确认的笔不算样例：标成「字未确认」、排在字通过的笔后面、不当下一个；只有这种笔又没有记录的类等字确认，不碍完成', () => {
   fresh();
   for (const c of '两习月分编') pass(c);
   hand('编', [{stroke: 9, feature: '横折钩', points: [[1, 1], [2, 2]], saved_at: '2026-12-11T00:00:00.000Z'}], []);
@@ -109,21 +109,21 @@ test('字没通过验收的笔不算样例：标成「字未通过」、排在�
   let {stdout, j} = go();
   assert.equal(j.pendingCount, 0);
   assert.equal(j.next.char, '月');
-  // 月 没通过、又没有记录：它的类等字通过；能抽的类都有记录，没有下一个
+  // 月 没有人工确认、又没有记录：它的类等字确认；能抽的类都有记录，没有下一个
   pass('月', 'needs_review');
   ({stdout, j} = go());
   assert.deepEqual([j.pendingCount, j.blockedCount, j.allCovered, j.next], [1, 1, true, null]);
   const cutClass = j.classes.find(c => c.sig === cut);
   assert.deepEqual([cutClass.pending, cutClass.blocked, cutClass.covered], [true, ['月2'], false]);
-  assert.match(stdout, /没记录 1 类，其中 1 类等字通过；1 笔的字没通过验收/);
-  assert.match(stdout, /「-90 > 钩」 1 笔（1 笔的字未通过） +等字通过\n +月2 字未通过\n/);
-  assert.match(stdout, /能抽的类都有记录了，还有 1 类等字通过/);
-  // 字没通过但看过的笔照标
+  assert.match(stdout, /没记录 1 类，其中 1 类等字确认；1 笔的字没有人工确认/);
+  assert.match(stdout, /「-90 > 钩」 1 笔（1 笔的字未确认） +等字确认\n +月2 字未确认\n/);
+  assert.match(stdout, /能抽的类都有记录了，还有 1 类等字确认/);
+  // 字没有人工确认但看过的笔照标
   hand('月', [], [{stroke: 2, feature: '横折钩', at: '2026-12-11T00:00:00.000Z', sig: cut}]);
   ({stdout, j} = go());
   assert.deepEqual([j.pendingCount, j.lookedCount, j.coveredCount, j.classCount], [0, 2, 2, 2]);
   assert.match(stdout, /「-90 > 钩」 1 笔 +记录：看过 月2/);
-  // 类里字通过的笔排前面，字没通过的排在后面并点明
+  // 类里字通过的笔排前面，字没有人工确认的排在后面并点明
   pass('月');
   pass('习', 'needs_review');
   fs.rmSync(path.join(dir, 'hand-medians', '月.json'));
@@ -131,13 +131,13 @@ test('字没通过验收的笔不算样例：标成「字未通过」、排在�
   const mainClass = j.classes.find(c => c.sig === main);
   assert.deepEqual(mainClass.samples.slice(0, 3).map(s => s.char + s.stroke + s.status), ['两3看过', '分3没看', '编9保存'], '习1 排到字通过的笔后面');
   assert.equal(mainClass.blocked.join(), '习1');
-  assert.match(stdout, /「0 > -90 > 钩」 4 笔（1 笔的字未通过） +记录：保存 编9、看过 两3、字未通过 习1/);
+  assert.match(stdout, /「0 > -90 > 钩」 4 笔（1 笔的字未确认） +记录：保存 编9、看过 两3、字未确认 习1/);
 });
 
-test('没有验收记录时字都算没通过：每个类都等字通过，没有下一个', () => {
+test('没有人工确认过的字都算不能抽：每个类都等字确认，没有下一个', () => {
   fresh();
   const r = run('横折钩', '--data', dir);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /没记录 2 类，其中 2 类等字通过；5 笔的字没通过验收/);
-  assert.match(r.stdout, /能抽的类都有记录了，还有 2 类等字通过/);
+  assert.match(r.stdout, /没记录 2 类，其中 2 类等字确认；5 笔的字没有人工确认/);
+  assert.match(r.stdout, /能抽的类都有记录了，还有 2 类等字确认/);
 });
