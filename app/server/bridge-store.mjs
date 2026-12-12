@@ -92,14 +92,16 @@ export function createBridgeStore(ctx, {generate, extract, endpointsFor, validat
     if (order.length !== n || new Set(order).size !== n || order.some(i => !Number.isInteger(i) || i < 0 || i >= n) || reversed.length !== n || reversed.some(x => typeof x !== 'boolean')) throw Error('笔顺或方向数据无效');
     // 名形不符就试换对位（与生成端同一条规则、同一份输入：重新提取的追踪中线 + vendor 参考中线按轮廓包围盒拟合），修桥面板与播放面板的对位才一致。
     // 人工在修桥页录过笔顺的（order_manual）不换；换过的笔号随状态返回（order_repaired），页面说明
-    let order_repaired = [];
+    // 对调过的笔号随状态返回：按已对调过的候选（或自动对应 defaults）加载、对位原样沿用时照带，这次加载又对调的并列
+    const sameOrder = o => Array.isArray(o) && JSON.stringify(o) === JSON.stringify(order);
+    let order_repaired = sameOrder(saved?.order) && Array.isArray(saved.order_repaired) ? [...saved.order_repaired] : sameOrder(defaults?.order) && Array.isArray(defaults?.order_repaired) ? [...defaults.order_repaired] : [];
     if (!saved?.order_manual && n === entry_?.count && result.medians.every(m => m?.length >= 2)) {
       const reference = referenceFor(input.char);
       if (reference?.medians.length === n) {
         const referenceGuide = reference.medians.map(m => resample(fit(m, bounds(reference.medians.flat()), bounds(tool.svg.convertSVGPathToPaths(input.path).flat().flatMap(s => [s.start, s.end])))));
         const repaired = repairCorrespondence(order, entry_.sequence, result.medians, referenceGuide);
         if (repaired.swapped.length) {
-          order = repaired.order; order_repaired = repaired.swapped;
+          order = repaired.order; order_repaired = [...order_repaired, ...repaired.swapped];
           for (const [a, b] of repaired.swapped) {
             const [i, j] = [a - 1, b - 1];
             reversed[order[i]] = defaultReversed(entry_.sequence[i][0], result.medians[order[i]], referenceGuide[i]);

@@ -55,6 +55,9 @@ test('修桥区状态：草稿的对位把横对到竖、竖对到横，加载�
   // 人工录过的笔顺：不换，order_manual 随状态带回页面
   const manual = store.bridgeState(input(), {...wrongDraft(), order_manual: true, reversed: state.reversed}, endpointsFor(input()));
   assert.deepEqual([manual.order_repaired, manual.order_manual, manual.order], [undefined, true, wrongOrder]);
+  // 按已对调过的候选（对位已是换后的、带 order_repaired）加载：对位原样沿用，笔号照带
+  const echoed = store.bridgeState(input(), {...wrongDraft(), order: fixture.draft.order, reversed: state.reversed, order_repaired: [[10, 11]]}, endpointsFor(input()));
+  assert.deepEqual([echoed.order_repaired, echoed.order], [[[10, 11]], fixture.draft.order]);
   // 本来就是对的对位不动
   const right = store.bridgeState(input(), {...fixture.draft, hash: fixture.font_input.hash}, endpointsFor(input()));
   assert.equal(right.order_repaired, undefined); assert.deepEqual(right.order, fixture.draft.order);
