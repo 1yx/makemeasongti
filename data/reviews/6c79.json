@@ -1,31 +1,11 @@
 {
   "char": "汹",
-  "revision": "4f70186c77c0cab17340a9c06b9922bd3d15e66a63f485f671fb802f2bf663ed",
-  "glyph_sha256": "5d6663ba564fdfd94efee37304484baad403226597ea237e149c2ce45ec0ef00",
-  "decision": "needs_review",
+  "revision": "ae519f18c55b9a96f2249abe625f55c18cb5dc9545fe60e3486dc3cd1622b875",
+  "glyph_sha256": "b3ea2d68d255fd8e5ecf68d11f91a9ea81780fa6544d91c30ac9d7e0c2630789",
+  "product_sha256": "e1dbb92268206d884b8aff64e41e6fbbc9b7cf642f8c80c0ffe5f435f2f15eba",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-12-10.1）：region_bulge；可疑笔号 3；区域鼓包：第 3 笔腿 1 33% 处左侧半宽 93，笔身 31",
-  "updated_at": "2026-12-09T23:30:33.639Z",
-  "product_sha256": "72f68850e592941f34df6e8cb0373b170b142b3241c75b3c9358c052aaa3f025",
-  "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 3,
-        "rule": "区域鼓包",
-        "detail": "腿 1 33% 处左侧半宽 93，笔身 31",
-        "confidence": "high"
-      }
-    ],
-    "blocking": [
-      "region_bulge"
-    ],
-    "missing_evidence": [],
-    "applied_at": "2026-12-09T23:30:33.639Z"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-11T23:50:46.767Z"
 }
