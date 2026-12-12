@@ -102,7 +102,11 @@ export default function MedianLabPage({initialParams}: {initialParams: URLSearch
     const w = Math.max(40, Math.min(4000, vb[2] * factor)), h = w * vb[3] / vb[2];
     setView([q.x - (q.x - vb[0]) * w / vb[2], q.y - (q.y - vb[1]) * h / vb[3], w, h]);
   };
-  const open = (c: string, k: number) => { location.hash = `#/median-lab?char=${encodeURIComponent(c)}&stroke=${k}`; };
+  // 换笔会重新预载，画板上没保存的改动会丢（用户 2026-12-13：邢 5 改过没存上，存下去的是自动中线）：先问一句
+  const open = (c: string, k: number) => {
+    if (unsavedRef.current && !window.confirm('画板上的点改过了还没保存，换一笔会丢掉。确定换？')) return;
+    location.hash = `#/median-lab?char=${encodeURIComponent(c)}&stroke=${k}`;
+  };
 
   const panRef = useRef<{x: number; y: number; view: number[]} | null>(null);
   const pinchRef = useRef<{d: number} | null>(null);
@@ -172,7 +176,9 @@ export default function MedianLabPage({initialParams}: {initialParams: URLSearch
       const r = await api<{file: string; count: number; replaced: boolean; total: number; writeback?: {applied: boolean; reason?: string; accepted?: boolean; nudged?: number[]; nudgeLimit?: number}}>('/api/median-save', {char, stroke, points: savedPoints});
       setData(d => d ? {...d, saved: {points: savedPoints, saved_at: new Date().toISOString()}, savedStrokes: [...new Set([...d.savedStrokes, stroke])].sort((a, b) => a - b)} : d);
       const wb = r.writeback;
-      setMessage(`已保存到 ${r.file}：第 ${stroke} 笔 ${r.count} 点${r.replaced ? '（覆盖了之前的保存）' : ''}，这个字共 ${r.total} 笔有保存`
+      // 存下来的点与预载的自动中线逐点相同时说一声：改过没生效（文本框 JSON 有误、换了笔又换回来）存下去的就是这条
+      const sameAsAuto = !!data && JSON.stringify(savedPoints) === JSON.stringify(data.prefill.map(p => p.map(v => Math.round(v * 10) / 10)));
+      setMessage(`已保存到 ${r.file}：第 ${stroke} 笔 ${r.count} 点${r.replaced ? '（覆盖了之前的保存）' : ''}${sameAsAuto ? '（与自动中线逐点相同）' : ''}，这个字共 ${r.total} 笔有保存`
         + (wb?.applied ? `；已写回候选并钉住，审查页打开时跟进${wb.accepted ? '（产物与验收记录同步）' : '（重量几何检查）'}${wb.nudged?.length ? `；第 ${wb.nudged.join('、')} 个点在轮廓边上，收进了 ${wb.nudgeLimit ?? 2} 个单位以内` : ''}` : wb?.reason ? `；没有写回候选：${wb.reason}` : ''));
     } catch (e: any) { setMessage(`保存失败：${e.message || e}`); }
   };
@@ -187,6 +193,14 @@ export default function MedianLabPage({initialParams}: {initialParams: URLSearch
   };
   // 看过，没问题：不动点，只记这一笔（服务端写 looked，带上预载中线的走势签名）；画板上的点改过时先不给记，看过说的是预载的自动中线
   const dirty = useMemo(() => !data || JSON.stringify(points.map(p => p.map(v => Math.round(v * 10) / 10))) !== JSON.stringify(data.prefill), [points, data]);
+  // 没保存的改动：画板上的点既不是预载的自动中线、也不是上次保存的那条。刷新、关页签之前拦一下
+  const unsaved = useMemo(() => dirty && JSON.stringify(points.map(p => p.map(v => Math.round(v * 10) / 10))) !== JSON.stringify(data?.saved?.points ?? null), [dirty, points, data]);
+  const unsavedRef = useRef(unsaved); unsavedRef.current = unsaved;
+  useEffect(() => {
+    const guard = (evt: BeforeUnloadEvent) => { if (!unsavedRef.current) return; evt.preventDefault(); evt.returnValue = ''; };
+    window.addEventListener('beforeunload', guard);
+    return () => window.removeEventListener('beforeunload', guard);
+  }, []);
   const look = async () => {
     try {
       const r = await api<{file: string; sig: string | null; at?: string}>('/api/median-looked', {char, stroke});
