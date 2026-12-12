@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
 import {INDEX_SCHEMA, BUILD_COMMAND, buildStrokeTrendsIndex, catalogStrokeNames, strokeCacheKey, trendRulesHash} from '../lib/stroke-trends-index.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -97,4 +98,38 @@ test('缓存键随规则指纹、轮廓路径、笔名、原中线长度变；�
   const names = catalogStrokeNames({a: {sequence: [['竖'], ['横']]}, b: {sequence: [['点']]}});
   assert.deepEqual(names, ['竖', '点', '横'].sort((x, y) => x.codePointAt(0) - y.codePointAt(0)));
   assert.equal(catalogStrokeNames({}).length, 0);
+});
+
+test('构建脚本分片并行（--jobs）：字表切成连续的几片、各起一个子进程，并起来的索引与缓存同单片逐字逐字节相同（只有生成时间不同）；第二遍全部命中', () => {
+  // 取已验收、不超过 6 笔的前 60 个字（约 300 笔）；每片至少 50 字，所以是 2 片。约 20 秒。
+  const catalog = JSON.parse(fs.readFileSync(path.join(root, 'data/catalog.json'), 'utf8')).characters;
+  const reviewed = new Set(fs.readdirSync(path.join(root, 'data/reviewed')).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)));
+  const many = Object.keys(catalog).filter(c => reviewed.has(c) && catalog[c].count <= 6).sort((x, y) => x.codePointAt(0) - y.codePointAt(0) || 0).slice(0, 60);
+  const a = tmp('trends-single-'), b = tmp('trends-parallel-');
+  try {
+    const single = buildStrokeTrendsIndex({root, outDir: a, chars: many, at});
+    const list = path.join(b, 'chars.txt'), out = path.join(b, 'out'), reportFile = path.join(b, 'report.json');
+    fs.writeFileSync(list, many.join(''));
+    const script = path.join(root, 'scripts/production/build-stroke-trends.mjs');
+    const run = () => spawnSync(process.execPath, [script, '--chars', '@' + list, '--out', out, '--jobs', '4', '--json', reportFile, '--quiet'], {cwd: root, encoding: 'utf8'});
+    const first = run();
+    assert.equal(first.status, 0, first.stderr);
+    const report = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
+    assert.equal(report.jobs, 2, '60 字、每片至少 50 字 → 2 片');
+    assert.deepEqual([report.chars, report.strokes, report.failed, report.classes], [single.chars, single.strokes, single.failed, single.classes]);
+    const ia = JSON.parse(fs.readFileSync(path.join(a, 'index.json'), 'utf8')), ib = JSON.parse(fs.readFileSync(path.join(out, 'index.json'), 'utf8'));
+    assert.notEqual(ia.at, ib.at);
+    delete ia.at; delete ib.at;
+    assert.deepEqual(ib, ia, '索引去掉生成时间后相同：签名的先后、算不出的笔的先后都一样');
+    assert.equal(fs.readFileSync(path.join(a, 'cache.jsonl'), 'utf8'), fs.readFileSync(path.join(out, 'cache.jsonl'), 'utf8'), '缓存逐字节相同（一笔只写一次）');
+    // 第二遍：各片从主缓存拷贝，全部命中，索引不变
+    const second = run();
+    assert.equal(second.status, 0, second.stderr);
+    const again = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
+    assert.deepEqual([again.cache.miss, again.cache.hit], [0, single.strokes]);
+    const ic = JSON.parse(fs.readFileSync(path.join(out, 'index.json'), 'utf8'));
+    delete ic.at;
+    assert.deepEqual(ic, ia);
+    assert.equal(fs.readFileSync(path.join(out, 'cache.jsonl'), 'utf8'), fs.readFileSync(path.join(a, 'cache.jsonl'), 'utf8'), '命中的不重写');
+  } finally { for (const d of [a, b]) fs.rmSync(d, {recursive: true, force: true}); }
 });
