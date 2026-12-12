@@ -10,11 +10,11 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {outlineMedianForStroke, polylineLength} from './bridges/outline-median.mjs';
-import {trendFor} from './stroke-trends.mjs';
+import {trendFor, encodeShape, legsFitLine, legsOfLine} from './stroke-trends.mjs';
 import {medianRulesHash} from '../server/median-refresh.mjs';
 
 export const DEFAULT_ROOT = fileURLToPath(new URL('../../', import.meta.url));
-export const INDEX_SCHEMA = 'stroke-trends-index-v1';
+export const INDEX_SCHEMA = 'stroke-trends-index-v2';
 export const BUILD_COMMAND = 'node scripts/production/build-stroke-trends.mjs';
 
 // 规则指纹：<中线规则哈希>.<签名模块源码哈希前 8 位>。缓存键只用前者
@@ -36,6 +36,19 @@ export function catalogStrokeNames(catalog) {
 
 export function readJson(file, fallback = null) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
+}
+
+// 画板上保存的手画中线（data/hand-medians/<字>.json 的 strokes 里带点的条目）：{笔号: 点}。文件不是这个格式、条目没有两点的线的不算。
+// 保存过的笔在索引里按这条线归类（用户改了中线，回到走势页分类要跟着变），覆盖标记那边读的是同一个文件的笔号
+export function readSavedLines(dataDir, char) {
+  const saved = new Map();
+  const file = path.join(dataDir, 'hand-medians', char + '.json');
+  if (!fs.existsSync(file)) return saved;
+  const d = readJson(file);
+  if (d?.schema !== 'hand-median-v1') return saved;
+  const points = s => Array.isArray(s?.points) && s.points.length >= 2 && s.points.every(p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite));
+  for (const s of Array.isArray(d.strokes) ? d.strokes : []) if (Number.isInteger(s?.stroke) && points(s)) saved.set(s.stroke, s.points);
+  return saved;
 }
 
 export function writeJsonAtomic(file, value) {
@@ -83,7 +96,7 @@ export function buildStrokeTrendsIndex({root = DEFAULT_ROOT, dataDir = path.join
   const batch = [];
   const flush = () => { if (batch.length) { fs.appendFileSync(cacheFile, batch.join('')); batch.length = 0; } };
   list.forEach((char, n) => {
-    const c = collectChar({char, g: readJson(path.join(dataDir, 'reviewed', char + '.json')), entry: catalog[char], names, medianRules, cache, signature, onMiss: e => batch.push(e)});
+    const c = collectChar({char, g: readJson(path.join(dataDir, 'reviewed', char + '.json')), entry: catalog[char], names, medianRules, cache, signature, saved: readSavedLines(dataDir, char), onMiss: e => batch.push(e)});
     strokes += c.strokes; hit += c.hit; miss += c.miss; outside += c.outside;
     if ((n + 1) % 200 === 0) log(`${n + 1}/${list.length} 字，${strokes} 笔，新算 ${miss}`);
   });
@@ -99,8 +112,9 @@ export function buildStrokeTrendsIndex({root = DEFAULT_ROOT, dataDir = path.join
     classChanges, cache: {hit, miss}, seconds: (Date.now() - started) / 1000};
 }
 
-// 一个字的逐笔量测与归类：全量构建与增量更新共用。没命中的量测结果经 onMiss 交给调用方追加进缓存
-function collectChar({char, g, entry, names, medianRules, cache, signature, onMiss}) {
+// 一个字的逐笔量测与归类：全量构建与增量更新共用。没命中的量测结果经 onMiss 交给调用方追加进缓存。
+// saved（{笔号: 点}）是画板上保存的手画中线：有的笔不按轮廓量的自动中线归类，按保存的中线归类
+function collectChar({char, g, entry, names, medianRules, cache, signature, onMiss, saved}) {
   const out = {strokes: 0, hit: 0, miss: 0, outside: 0};
   if (!g?.strokes || !entry?.sequence) { out.outside = 1; return out; }
   entry.sequence.forEach((step, i) => {
@@ -118,24 +132,37 @@ function collectChar({char, g, entry, names, medianRules, cache, signature, onMi
         onMiss(JSON.stringify({v: CACHE_VERSION, k, ...e}) + '\n');
       }
       // 签名每次都从量测结果算：四万笔几秒钟，换来签名规则可以随便改
-      const t = signature(toMeasured(e), name);
+      const savedLine = saved?.get(i + 1);
+      const t = signature(savedLine ? withSavedLine(e, savedLine, name) : toMeasured(e), name);
       out.strokes++; names[name].total++;
-      if (t.sig) (names[name].sigs[t.sig] ??= []).push([char, i + 1]);
+      if (t.sig) (names[name].sigs[t.structure ?? t.sig] ??= []).push([char, i + 1, t.sig, encodeShape(savedLine ?? e.m.line)]);
       else names[name].failed.push([char, i + 1, t.reason]);
     });
   return out;
 }
 
-// 产物比索引新的字：修桥、按需刷新、画板写回都会改 data/reviewed/<字>.json，规则指纹不变而走势可能变——索引要跟着更新
+// 画板上保存了手画中线的笔：中线换成保存的那条。腿先用这一笔轮廓剖面的腿——与自动中线的笔同一套切法，同样的形状落进同一类；
+// 剖面的腿在这条中线上对不上拐点时（亸 6 的剖面只给一条腿、自动中线丢了撇腿；或者手画的线拐在别处），把保存的中线自己切成腿
+const withSavedLine = (e, line, name) => {
+  const measured = toMeasured(e), legs = measured.profile?.legs ?? [];
+  return {line, profile: {legs: legsFitLine(line, legs) ? legs : legsOfLine(line, name)}};
+};
+
+// 产物或画板记录比索引新的字：修桥、按需刷新、画板写回都会改 data/reviewed/<字>.json；画板上保存、删除手画中线改 data/hand-medians/<字>.json
+// （保存过的笔按手画中线归类）——规则指纹不变而走势可能变，索引要跟着更新
 export function changedProductsSince(dataDir, sinceMs) {
-  const folder = path.join(dataDir, 'reviewed');
-  if (!fs.existsSync(folder)) return [];
   const changed = [];
-  for (const f of fs.readdirSync(folder)) {
-    if (!f.endsWith('.json')) continue;
-    try { if (fs.statSync(path.join(folder, f)).mtimeMs > sinceMs) changed.push(f.slice(0, -5)); } catch { /* 刚被删掉的字不管 */ }
+  for (const sub of ['reviewed', 'hand-medians']) {
+    const folder = path.join(dataDir, sub);
+    if (!fs.existsSync(folder)) continue;
+    for (const f of fs.readdirSync(folder)) {
+      if (!f.endsWith('.json')) continue;
+      // 画板记录只在字还有产物时才算：没有产物的字不重新归类（增量更新对它只是去掉旧记录，不该由画板记录触发）
+      if (sub === 'hand-medians' && !fs.existsSync(path.join(dataDir, 'reviewed', f))) continue;
+      try { if (fs.statSync(path.join(folder, f)).mtimeMs > sinceMs) changed.push(f.slice(0, -5)); } catch { /* 刚被删掉的字不管 */ }
+    }
   }
-  return changed.sort(byCodePoint);
+  return [...new Set(changed)].sort(byCodePoint);
 }
 
 // 增量更新：把这些字在索引里的旧记录去掉，按现在的产物重量、归类；其余的字不动。索引的规则指纹须与当前一致（否则该全量重建）
@@ -161,7 +188,7 @@ export function updateStrokeTrendsIndex({root = DEFAULT_ROOT, dataDir = path.joi
   for (const char of chars) {
     const file = path.join(dataDir, 'reviewed', char + '.json');
     if (!fs.existsSync(file)) continue;   // 产物没了的字：只去掉旧记录
-    const c = collectChar({char, g: readJson(file), entry: catalog[char], names, medianRules, cache, signature, onMiss: e => batch.push(e)});
+    const c = collectChar({char, g: readJson(file), entry: catalog[char], names, medianRules, cache, signature, saved: readSavedLines(dataDir, char), onMiss: e => batch.push(e)});
     for (const k of Object.keys(count)) count[k] += c[k];
   }
   if (batch.length) fs.appendFileSync(cacheFile, batch.join(''));

@@ -19,7 +19,7 @@ import {MERGES_SCHEMA} from '../server/stroke-trends.mjs';
 const root = new URL('../../', import.meta.url).pathname;
 const repoData = path.join(root, 'data');
 const hex = char => char.codePointAt(0).toString(16);
-const main = '0 > -90 > 钩', cut = '-90 > 钩';
+const main = '直 > 直 > 钩', cut = '直 > 钩';
 let child, browser, base, dir, indexFile, mergesFile;
 
 async function freePort() { const probe = net.createServer(); await new Promise((r, j) => { probe.once('error', j); probe.listen(0, '127.0.0.1', r); }); const port = probe.address().port; await new Promise(r => probe.close(r)); return port; }
@@ -62,8 +62,8 @@ test('走势页：类数与接口一致，样例链接指向同一笔，手画�
     assert.equal(hook.classCount, 2);
     const first = page.locator(`tr[data-class="${main}"]`);
     assert.equal(await first.locator('td').nth(0).locator('code').innerText(), main);
-    assert.equal(await first.locator('.example a').first().getAttribute('href'), '#/review?char=%E4%B8%A4&stroke=3');
-    assert.equal(await first.locator('.example a').nth(1).getAttribute('href'), '#/median-lab?char=%E4%B8%A4&stroke=3');
+    assert.equal(await first.locator('.example a[href="#/review?char=%E4%B8%A4&stroke=3"]').count(), 1);
+    assert.equal(await first.locator('.example a[href="#/median-lab?char=%E4%B8%A4&stroke=3"]').count(), 1);
     assert.equal(await first.locator('td').nth(1).innerText(), '4');
     assert.equal(await first.locator('td').nth(2).innerText(), '80%');
     assert.deepEqual(await first.locator('.mark').allInnerTexts(), ['编9'], '含手画标准 编9 的类带标记');
@@ -72,7 +72,7 @@ test('走势页：类数与接口一致，样例链接指向同一笔，手画�
     assert.match(await page.locator('.names button[aria-current="true"]').innerText(), /★1/);
     assert.equal(await page.locator('tr[data-class="竖"] .mark').count(), 0);
     assert.ok((await page.locator('.names button').allInnerTexts()).length === 33, '33 个笔名全列出');
-    assert.equal(await page.locator('svg.trend-icon').count() >= 2, true);
+    assert.match(await page.locator('.trends-table').innerText(), /直 > 直 > 钩/);
     // 点另一个笔名：地址栏跟着变
     await page.locator('.names button', {hasText: '横折折'}).first().click();
     await page.waitForFunction(() => new URLSearchParams(location.hash.split('?')[1]).get('name') === '横折折' && document.querySelector('[data-trends][data-name="横折折"]'));
@@ -111,7 +111,7 @@ test('走势页：合并两个类、刷新后仍是一组、拆开还原；merge
 test('走势页：看过的标记与保存分开、走势变了标成需重看、下一个没看过的样例；都有记录后写明完成', async () => {
   const handDir = path.join(dir, 'hand-medians');
   const hand = (char, o) => fs.writeFileSync(path.join(handDir, char + '.json'), JSON.stringify({schema: 'hand-median-v1', char, ...o}));
-  hand('两', {strokes: [], looked: [{stroke: 3, feature: '横折钩', at: '2026-12-11T00:00:00.000Z', sig: main}]});
+  hand('两', {strokes: [], looked: [{stroke: 3, feature: '横折钩', at: '2026-12-11T00:00:00.000Z', sig: '0 > -90 > 钩'}]});
   hand('月', {strokes: [], looked: [{stroke: 2, feature: '横折钩', at: '2026-12-11T00:00:00.000Z', sig: '20 > -90 > 钩'}]});
   const page = await browser.newPage();
   try {
@@ -125,7 +125,7 @@ test('走势页：看过的标记与保存分开、走势变了标成需重看�
     const next = page.locator('[data-next] a');
     assert.equal(await next.innerText(), '下一个没看过的样例：月2');
     assert.equal(await next.getAttribute('href'), '#/median-lab?char=%E6%9C%88&stroke=2');
-    assert.match(await next.getAttribute('title'), /「-90 > 钩」/);
+    assert.match(await next.getAttribute('title'), /同结构/);
     assert.equal(await page.locator('th', {hasText: '标准／看过'}).count(), 1);
     const shots = path.join(repoData, 'tmp');
     if (fs.existsSync(shots)) await page.screenshot({path: path.join(shots, 'trends-looked.png')});
@@ -143,12 +143,12 @@ test('走势页：看过的标记与保存分开、走势变了标成需重看�
     assert.match(await page.locator('.names button[aria-current="true"]').innerText(), /1 类等字确认/);
     // 月 通过并按现在的走势重看：两类都有记录，页面写明完成，没有下一个
     fs.writeFileSync(path.join(dir, 'reviews', hex('月') + '.json'), JSON.stringify({char: '月', decision: 'automatic_pass', confirmed: true}));
-    hand('月', {strokes: [], looked: [{stroke: 2, feature: '横折钩', at: '2026-12-11T00:00:00.000Z', sig: cut}]});
+    hand('月', {strokes: [], looked: [{stroke: 2, feature: '横折钩', at: '2026-12-11T00:00:00.000Z', sig: '-90 > 钩'}]});
     await page.reload();
     await trendsRows(page).first().waitFor({timeout: 30000});
     assert.match(await page.locator('[data-trends] h3').innerText(), /看过 2 类/);
     assert.equal(await page.locator('[data-next="done"]').count(), 1);
-    assert.match(await page.locator('[data-next="done"]').innerText(), /每个类都有看过或保存的记录/);
+    assert.match(await page.locator('[data-next="done"]').innerText(), /5% 距离以内/);
     assert.equal(await page.locator('[data-next] a').count(), 0);
     assert.equal(await page.locator('.mark.stale').count(), 0);
     assert.match(await page.locator('.names button[aria-current="true"]').innerText(), /☆2[sS]*★1/);

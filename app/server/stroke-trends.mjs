@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {INDEX_SCHEMA, BUILD_COMMAND, trendRulesHash, readJson, writeJsonAtomic, byCodePoint, changedProductsSince, updateStrokeTrendsIndex} from '../lib/stroke-trends-index.mjs';
 import {spawn} from 'node:child_process';
-import {readHandRecords, readPassingChars, withCoverage} from '../lib/stroke-trends-coverage.mjs';
+import {automaticClasses, readHandRecords, readPassingChars, withCoverage} from '../lib/stroke-trends-coverage.mjs';
 
 export const MERGES_SCHEMA = 'stroke-trend-merges-v1';
 export const EXAMPLES = 10;
@@ -54,40 +54,30 @@ export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES, maxS
 
   // 一个笔名下的全部类：合并组各成一类（成员 + 签名与合并时相同的新笔），其余的笔按签名自动聚；类里带样例、手画标准标记、看过标记与「下一个没看过的样例」
   function expand(name, data, groups, hands) {
-    const entries = Object.entries(data.sigs ?? {}).flatMap(([sig, list]) => list.map(([char, stroke]) => ({char, stroke, sig}))).sort(order);
+    const automatic = automaticClasses(name, data.sigs);
+    const entries = automatic.flatMap(c => c.entries).sort(order);
     const used = new Set(), classes = [];
-    for (const g of groups) {
+    for (const g of groups.filter(g => g.signatures.every(sig => /^(直|曲|钩)( > (直|曲|钩))*$/.test(sig)))) {
       const members = new Set(g.members ?? []), sigs = new Set(g.signatures ?? []);
-      const own = entries.filter(e => members.has(key(e.char, e.stroke)) || sigs.has(e.sig));
+      const own = entries.filter(e => members.has(key(e.char, e.stroke)) || sigs.has(e.structure));
       for (const e of own) used.add(key(e.char, e.stroke));
       classes.push({key: `g:${g.id}`, sig: g.signatures.join(' ｜ '), merged: true, groupId: g.id, entries: own});
     }
-    for (const sig of Object.keys(data.sigs ?? {})) {
-      const own = entries.filter(e => e.sig === sig && !used.has(key(e.char, e.stroke)));
+    for (const {sig, entries: members} of automatic) {
+      const own = members.filter(e => !used.has(key(e.char, e.stroke)));
       if (own.length) classes.push({key: sig, sig, merged: false, entries: own});
     }
-    const total = data.total ?? entries.length;
-    return classes.sort((a, b) => b.entries.length - a.entries.length || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)).map(c => {
-      // 样例：按字的码点顺序取前几个不同的字（同一个字可以在不同的类里当样例）
-      const seen = new Set(), examples = [];
-      for (const e of c.entries) {
-        if (examples.length >= exampleCount) break;
-        if (seen.has(e.char)) continue;
-        seen.add(e.char);
-        examples.push({char: e.char, stroke: e.stroke, ...links(e.char, e.stroke)});
-      }
-      return {key: c.key, sig: c.sig, merged: c.merged, groupId: c.groupId ?? null, count: c.entries.length, share: total ? c.entries.length / total : 0, examples, entries: c.entries,
-        marked: c.entries.filter(e => hands.saved.has(key(e.char, e.stroke))).map(e => `${e.char}${e.stroke}`)};
-    });
+    return classes.sort((a, b) => b.entries.length - a.entries.length || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+      .map(c => ({...c, groupId: c.groupId ?? null, marked: c.entries.filter(e => hands.saved.has(key(e.char, e.stroke))).map(e => `${e.char}${e.stroke}`)}));
   }
   // 给类补上看过的标记、覆盖数与「下一个没看过的样例」（没有记录的最少见类里码点最小的样例）。
   // 页面与取样清单只列人工确认过的字的笔：类里能抽的笔才算笔数、当样例；一条都没有、又没有保存或看过记录的类整个不列（等字确认），只在笔名头上计数
-  function coverageOf(name, classes, exampleCount) {
-    const cov = withCoverage(classes, handRecords(), {passing: passingChars()});
+  function coverageOf(name, classes, exampleCount, hands, passing) {
+    const cov = withCoverage(classes, hands, {passing, sampleLimit: exampleCount});
     const sampleable = cov.classes.reduce((s, c) => s + c.entries.filter(e => e.open).length, 0);
     const all = cov.classes.map(c => {
       const open = c.entries.filter(e => e.open), seen = new Set(), examples = [];
-      for (const e of open.slice().sort(order)) {
+      for (const e of [...c.suggestions, ...open]) {
         if (examples.length >= exampleCount) break;
         if (seen.has(e.char)) continue;
         seen.add(e.char);
@@ -105,14 +95,14 @@ export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES, maxS
   function get() {
     const s = status();
     if (s.stale) return s;
-    const index = s.index, merges = readMerges(), hands = handRecords();
+    const index = s.index, merges = readMerges(), hands = handRecords(), passing = passingChars();
     // 类里的全部笔（entries）只在服务端合并时用，给页面的每类只带样例
     const names = Object.entries(index.names ?? {}).map(([name, data]) => {
-      const cov = coverageOf(name, expand(name, data, merges.groups.filter(g => g.name === name), hands));
+      const cov = coverageOf(name, expand(name, data, merges.groups.filter(g => g.name === name), hands), exampleCount, hands, passing);
       return {name, total: data.total ?? 0, failed: (data.failed ?? []).map(([char, stroke, reason]) => ({char, stroke, reason})),
         sampleable: cov.sampleable, hiddenClasses: cov.hiddenClasses, hiddenStrokes: cov.hiddenStrokes,
         classCount: cov.classes.length + cov.hiddenClasses, shownClassCount: cov.classes.length, markedCount: cov.classes.filter(c => c.marked.length).length, lookedCount: cov.lookedCount, coveredCount: cov.coveredCount, allCovered: cov.allCovered, pendingCount: cov.pendingCount, blockedCount: cov.blockedCount, next: cov.next,
-        classes: cov.classes.map(({entries, ...c}) => c)};
+        classes: cov.classes.map(({entries, suggestions, ...c}) => c)};
     }).sort((a, b) => b.total - a.total || byCodePoint(a.name, b.name));
     return {stale: false, rules, at: index.at, partial: !!index.partial, chars: index.chars ?? null, strokes: index.strokes ?? null,
       mergedGroups: merges.groups.length, names};

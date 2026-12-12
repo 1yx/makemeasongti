@@ -57,21 +57,76 @@ const isOpen = (entry, passing) => !passing || passing.has(entry.char);
 // 类里的笔先按字（码点）、再按笔号
 export const sampleOrder = (a, b) => byCodePoint(a.char, b.char) || a.stroke - b.stroke;
 
+// 分类键用于抽样；每笔自己的 sig 仍用于判断看过记录是否过期。
+export function automaticClasses(name, sigs = {}) {
+  return Object.entries(sigs).map(([structure, list]) => ({
+    key: structure, sig: structure,
+    entries: list.map(([char, stroke, sig, encoded]) => ({
+      char, stroke, sig: sig ?? structure, structure, shape: encoded && Buffer.from(encoded, 'base64'),
+    })).sort(sampleOrder),
+  }));
+}
+
+const radius = 0.05;
+function shapeDistance(a, b) {
+  let sum = 0;
+  for (let i = 0; i < 100; i += 4) {
+    sum += Math.hypot(a.readInt16LE(i) - b.readInt16LE(i), a.readInt16LE(i + 2) - b.readInt16LE(i + 2));
+  }
+  return sum / 250000;
+}
+
+// 按最远点依次挑代表笔；实际覆盖只使用有效的人工记录。
+function sampleClass(entries, limit) {
+  const open = entries.filter(e => e.open).sort(sampleOrder);
+  const anchors = open.filter(e => e.status === SAVED || e.status === LOOKED);
+  const candidates = open.filter(e => e.status === UNSEEN || e.status === STALE)
+    .map(e => ({e, nearest: Infinity}));
+  function addAnchor(anchor) {
+    for (const p of candidates) {
+      if (anchor.structure !== p.e.structure || !p.e.shape || !anchor.shape) continue;
+      p.nearest = Math.min(p.nearest, shapeDistance(p.e.shape, anchor.shape));
+    }
+  }
+  for (const e of anchors) addAnchor(e);
+  const suggestions = [];
+  let next = null, distance = 0;
+  while (suggestions.length < limit && candidates.length) {
+    let best = 0;
+    for (let i = 1; i < candidates.length; i++) if (candidates[i].nearest > candidates[best].nearest) best = i;
+    const {e, nearest} = candidates[best];
+    if (nearest <= radius) break;
+    candidates.splice(best, 1);
+    if (!suggestions.length) { next = e; distance = nearest; }
+    suggestions.push(e);
+    addAnchor(e);
+  }
+  return {next, distance, suggestions};
+}
+
 // 给一个笔名下的类（[{key, sig, entries: [{char, stroke, sig}]}]）补上标记与覆盖数，并定「下一个没看过的样例」：
 // 先取没有任何看过或保存记录的类里最少见的一类（同样少时按 key 的字符串顺序），再按码点顺序取第一个样例。
 // passing（字通过了验收的集合，缺省 null ＝ 不看字的验收）给了的时候：字没有人工确认的笔不当下一个；只有这种笔、又没有记录的类记 pending（等字确认），不算在「全部看过」里
-export function withCoverage(classes, hand, {passing = null} = {}) {
+export function withCoverage(classes, hand, {passing = null, sampleLimit = 1} = {}) {
   const marked = classes.map(c => {
-    const marks = c.entries.map(e => ({e, status: entryStatus(e, hand, passing)}));
-    const of = status => marks.filter(m => m.status === status).map(m => `${m.e.char}${m.e.stroke}`);
-    const saved = of(SAVED), looked = of(LOOKED), blocked = of(BLOCKED);
-    return {...c, entries: c.entries.map(e => ({...e, status: entryStatus(e, hand, passing), open: isOpen(e, passing)})), saved, looked, blocked, stale: of(STALE),
-      covered: saved.length > 0 || looked.length > 0, pending: !passing ? false : c.entries.every(e => !isOpen(e, passing)) && saved.length === 0 && looked.length === 0};
+    const entries = c.entries.map(e => ({...e, status: entryStatus(e, hand, passing), open: isOpen(e, passing)}));
+    const of = status => entries.filter(e => e.status === status).map(e => `${e.char}${e.stroke}`);
+    const saved = of(SAVED), looked = of(LOOKED);
+    return {...c, entries, saved, looked, blocked: of(BLOCKED), stale: of(STALE),
+      pending: !entries.some(e => e.open) && !saved.length && !looked.length};
   });
-  const uncovered = marked.filter(c => !c.covered && !c.pending).sort((a, b) => a.entries.length - b.entries.length || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-  const first = uncovered[0]?.entries.filter(e => isOpen(e, passing)).sort(sampleOrder)[0] ?? null;
+  let first = null, farthest = -1;
+  for (const c of marked.slice().sort((a, b) => a.entries.length - b.entries.length || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))) {
+    const sampled = sampleClass(c.entries, Math.max(1, sampleLimit));
+    c.suggestions = sampled.suggestions;
+    c.covered = !sampled.next && !c.pending && c.entries.some(e => e.open);
+    if (sampled.next && sampled.distance > farthest) {
+      first = sampled.next;
+      farthest = sampled.distance;
+    }
+  }
   return {classes: marked, classCount: marked.length, savedCount: marked.filter(c => c.saved.length).length, lookedCount: marked.filter(c => c.looked.length).length,
     coveredCount: marked.filter(c => c.covered).length, pendingCount: marked.filter(c => c.pending).length, blockedCount: marked.reduce((n, c) => n + c.blocked.length, 0),
-    allCovered: uncovered.length === 0 && marked.length > 0,
+    allCovered: !first && marked.some(c => c.covered),
     next: first ? {char: first.char, stroke: first.stroke, sig: first.sig} : null};
 }

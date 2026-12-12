@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {binAngle, angleGap, windowDirection, legCuts, hookTailStart, trendSignature, trendFor, TREND} from '../lib/stroke-trends.mjs';
+import {binAngle, angleGap, windowDirection, legCuts, hookTailStart, trendSignature, trendFor, TREND, legsOfLine} from '../lib/stroke-trends.mjs';
 import {outlineMedianForStroke} from '../lib/bridges/outline-median.mjs';
 
 // 这个模块不进 app/lib/bridges/：context.mjs 的 algorithmHash 把那个目录下每个 .mjs 都算进去，签名不参与生成，
@@ -155,4 +155,23 @@ test('算不出新中线的笔：签名为空并带原因', () => {
   assert.equal(trendFor(null).sig, null);
   assert.equal(trendFor(null, '横').reason.length > 0, true);
   assert.equal(TREND.startBin, 10);
+});
+
+// 只有中线、没有剖面时（画板上手画保存的中线），把中线自己切成腿当剖面用
+test('手画的中线自己切腿：横撇是直 > 直，横折钩末腿记钩，弧线的撇是一腿曲，撇带弧度的横撇是直 > 曲；笔名不带钩不认钩', () => {
+
+  const of = (line, name) => trendFor({line, profile: {legs: legsOfLine(line, name)}}, name);
+  // 亸 6 在画板上保存的横撇：横走到右端、一小段拐角、撇下去
+  const duo = of([[64, 346], [152, 345], [241, 345], [330, 345], [370.2, 346], [377.4, 335.2], [288.7, 258.7]], '横撇');
+  assert.equal(duo.structure, '直 > 直'); assert.equal(duo.fallback, false);
+  assert.deepEqual(legsOfLine([[64, 346], [152, 345], [241, 345], [330, 345], [370.2, 346], [377.4, 335.2], [288.7, 258.7]], '横撇').map(l => [l.straight, l.hook]), [[true, false], [true, false]]);
+  // 拐角抹圆了的横折钩同样三条腿，末腿是钩
+  for (const line of [[[100, 500], [400, 500], [400, 200], [370, 230]], [[100, 500], [400, 500], [398, 480], [396, 200], [366, 228]]]) {
+    assert.equal(of(line, '横折钩').structure, '直 > 直 > 钩');
+    assert.equal(of(line, '横折').structure, '直 > 直 > 直', '笔名不带钩：末腿只是普通一腿');
+  }
+  assert.equal(of([[500, 800], [470, 700], [420, 600], [350, 510], [300, 470]], '撇').structure, '曲');
+  assert.equal(of([[100, 600], [300, 600], [310, 580], [250, 450], [200, 400], [150, 370]], '横撇').structure, '直 > 曲', '撇越写越平是一条曲腿，不再多切一刀');
+  assert.equal(of([[500, 800], [500, 100]], '竖').structure, '直');
+  assert.deepEqual(legsOfLine([[500, 800]], '竖'), []); assert.deepEqual(legsOfLine([[500, 800], [500, 800]], '竖'), []);
 });

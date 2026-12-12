@@ -152,12 +152,97 @@ export function trendSignature(line, profile, {hook = true} = {}) {
   const hasHook = split.at(-1)?.hook === true;
   const parts = split.filter(p => !p.hook).map((p, j, rest) => ({index: j + 1, ...legPart(p.pts, p.leg, !hasHook && j === rest.length - 1)}));
   if (hasHook) parts.push({text: '钩', hook: true});
-  return {sig: parts.map(p => p.text).join(' > '), legs: parts, fallback};
+  const structure = split.map(({pts, leg, hook: tail}, i) => {
+    if (tail) return '钩';
+    if (leg.straight) return '直';
+    const cum = cumulative(pts);
+    const start = windowDirection(pts, cum, TREND.start);
+    const end = windowDirection(pts, cum, i === split.length - 1 ? TREND.end : TREND.endBeforeJoint);
+    return start != null && end != null && angleGap(start, end) < 12 ? '直' : '曲';
+  }).join(' > ');
+  return {structure, sig: parts.map(p => p.text).join(' > '), legs: parts, fallback};
 }
 
 // 接 outlineMedianForStroke 的结果与笔名：算得出中线的给签名，算不出的给原因；笔名里没有「钩」就不认钩
 export function trendFor(measured, name = null) {
   if (!measured?.line) return {sig: null, reason: measured?.reason ?? '算不出：没有中线'};
   const t = trendSignature(measured.line, measured.profile, {hook: name == null || /钩/.test(name)});
-  return t ? {sig: t.sig, legs: t.legs, fallback: t.fallback, reason: null} : {sig: null, reason: '算不出：中线不足两点或没有腿'};
+  return t ? {structure: t.structure, sig: t.sig, legs: t.legs, fallback: t.fallback, reason: null} : {sig: null, reason: '算不出：中线不足两点或没有腿'};
+}
+
+// 等弧长取 25 个点，起点对齐，坐标以笔长的万分之一为单位。
+export function encodeShape(line) {
+  const cum = cumulative(line), total = cum.at(-1);
+  const shape = Buffer.alloc(100);
+  for (let i = 0; i < 25; i++) {
+    const p = pointAt(line, cum, i * total / 24);
+    for (let axis = 0; axis < 2; axis++) shape.writeInt16LE(
+      Math.round((p[axis] - line[0][axis]) / total * 10000), i * 4 + axis * 2);
+  }
+  return shape.toString('base64');
+}
+
+// 只有中线、没有剖面时（画板上手画保存的中线），把中线自己切成腿，给 trendSignature 当剖面用：
+//   - 沿弧长取测站量方向（前后各 h 一点），方向偏离本腿起笔方向不到 CORNER 度的算同一条腿；到了 CORNER 度是拐角；
+//   - 拐角之后等到方向稳定（往后约占全长 SETTLE_SPAN 的一段里变化不到 SETTLE 度）再起下一条腿，拐角上那一小段不归任何一腿；
+//   - 每条腿按起笔窗与收笔窗的夹角不到 12 度记直，否则记曲；
+//   - 钩只在笔名带「钩」时认：末腿与它前一条腿的方向差到 TREND.hookTurn 以上，末腿记钩。
+// 返回剖面腿的格式（straight、hook、len、首末测站中点）。
+
+// 轮廓剖面的腿能不能用在另一条中线（画板上手画的）上：分界都落在这条中线上，而且每个分界处这条中线确实拐了弯——分界点前后各 LOOK 单位的方向差到
+// minTurn 度以上。手画的线没拐（画的是一条直线，或者拐在别处）就不算，免得把剖面的腿硬套上去
+export function legsFitLine(line, legs, minTurn = 30) {
+  if (!Array.isArray(line) || line.length < 2 || !Array.isArray(legs)) return false;
+  const body = legs.length > 1 && !legs[0].straight && !legs[0].hook && legs[0].len < TREND.headMax ? legs.slice(1) : legs;
+  if (body.length < 2) return false;
+  const cuts = legCuts(line, body);
+  if (!cuts) return false;
+  const cum = cumulative(line), total = cum.at(-1), LOOK = Math.min(20, total / 10);
+  return cuts.slice(1, -1).every(k => {
+    const before = direction(pointAt(line, cum, Math.max(0, cum[k] - LOOK)), line[k]);
+    const after = direction(line[k], pointAt(line, cum, Math.min(total, cum[k] + LOOK)));
+    return before != null && after != null && angleGap(before, after) >= minTurn;
+  });
+}
+
+export function legsOfLine(line, name = null) {
+  const CORNER = 45, SETTLE = 20, SETTLE_SPAN = 0.06, FLAT = 12;
+  if (!Array.isArray(line) || line.length < 2) return [];
+  const cum = cumulative(line), total = cum.at(-1);
+  if (!(total > 0)) return [];
+  const count = Math.max(24, Math.min(500, Math.round(total / 4))), last = count - 1;
+  const h = Math.min(10, total / 20);
+  let previous = null;
+  // 弧长 s 处的方向；前后两点几乎重合取不到时沿用上一个方向
+  const tangent = s => { const d = direction(pointAt(line, cum, Math.max(0, s - h)), pointAt(line, cum, Math.min(total, s + h))); if (d != null) previous = d; return previous; };
+  const stations = Array.from({length: count}, (_, k) => tangent(total * k / last));
+  if (stations[0] == null) return [];
+  const span = Math.max(2, Math.round(count * SETTLE_SPAN));
+  const bounds = [0];
+  let startDir = stations[0];
+  for (let k = 1; k <= last;) {
+    if (angleGap(stations[k], startDir) < CORNER) { k++; continue; }
+    let j = k;
+    while (j < last && angleGap(stations[j], stations[Math.min(last, j + span)]) >= SETTLE) j++;
+    if (last - j < 2) break;   // 拐角后面剩下的太短，不成一条腿
+    // 下一条腿的起笔方向取再往后一小段（span 个测站）的：拐角上平滑窗还没完全离开拐角，方向偏低，后面的曲线会被误当成又拐了一次
+    bounds.push(j); startDir = stations[Math.min(last, j + span)]; k = j + 1;
+  }
+  bounds.push(last);
+  // 弧长 s0 到 s1 的一段：两端按弧长插值，中间留原点
+  const segment = (s0, s1) => { const pts = [pointAt(line, cum, s0)]; for (let i = 0; i < line.length; i++) if (cum[i] > s0 && cum[i] < s1) pts.push(line[i]); pts.push(pointAt(line, cum, s1)); return pts; };
+  const legs = [];
+  for (let n = 0; n < bounds.length - 1; n++) {
+    const s0 = total * bounds[n] / last, s1 = total * bounds[n + 1] / last;
+    const pts = segment(s0, s1), c = cumulative(pts);
+    const start = windowDirection(pts, c, TREND.start), end = windowDirection(pts, c, n === bounds.length - 2 ? TREND.end : TREND.endBeforeJoint);
+    legs.push({straight: start == null || end == null || angleGap(start, end) < FLAT, hook: false, len: s1 - s0,
+      stations: [{p: pts[0]}, {p: pts.at(-1)}]});
+  }
+  if (name != null && /钩/.test(name) && legs.length >= 2) {
+    const chord = leg => direction(leg.stations[0].p, leg.stations.at(-1).p);
+    const turn = chord(legs.at(-2)), tail = chord(legs.at(-1));
+    if (turn != null && tail != null && angleGap(turn, tail) >= TREND.hookTurn) legs.at(-1).hook = true;
+  }
+  return legs;
 }

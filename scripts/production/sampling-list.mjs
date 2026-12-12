@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {INDEX_SCHEMA, BUILD_COMMAND, trendRulesHash, readJson, byCodePoint} from '../../app/lib/stroke-trends-index.mjs';
-import {readHandRecords, readPassingChars, withCoverage, sampleOrder, UNSEEN} from '../../app/lib/stroke-trends-coverage.mjs';
+import {automaticClasses, readHandRecords, readPassingChars, withCoverage, sampleOrder, UNSEEN} from '../../app/lib/stroke-trends-coverage.mjs';
 
 const DEFAULT_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const OPTIONS = ['--root', '--data', '--samples', '--base', '--json'];
@@ -34,20 +34,19 @@ if (index.rules !== rules) warnings.push(`索引按旧规则 ${index.rules} 生�
 const data = index.names?.[name];
 if (!data) { console.error(`没有「${name}」这个笔名。索引里的笔名：${Object.keys(index.names ?? {}).sort(byCodePoint).join(' ')}`); process.exit(1); }
 
-const order = (a, b) => byCodePoint(a.char, b.char) || a.stroke - b.stroke;
-const classes = Object.entries(data.sigs ?? {}).map(([sig, list]) => ({key: sig, sig, entries: list.map(([char, stroke]) => ({char, stroke, sig})).sort(order)}));
+const classes = automaticClasses(name, data.sigs);
 const passing = readPassingChars(dataDir);
-const cov = withCoverage(classes, readHandRecords(dataDir), {passing});
+const cov = withCoverage(classes, readHandRecords(dataDir), {passing, sampleLimit: Number.isFinite(sampleCount) ? sampleCount : 1});
 // 没记录的类在前，有记录的在后，各自按笔数从小到大；同样少时按签名的字符串顺序（每次打开相同）
 const bySize = (a, b) => a.entries.length - b.entries.length || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 const hidden = cov.classes.filter(c => !c.entries.some(e => e.open) && !c.saved.length && !c.looked.length && !c.stale.length);
 const hiddenKeys = new Set(hidden.map(c => c.key));
 const listed = [...cov.classes.filter(c => !hiddenKeys.has(c.key) && !c.covered).sort(bySize), ...cov.classes.filter(c => !hiddenKeys.has(c.key) && c.covered).sort(bySize)];
 const sampleable = cov.classes.reduce((s, c) => s + c.entries.filter(e => e.open).length, 0);
-const failed = (data.failed ?? []).map(([char, stroke, reason]) => ({char, stroke, reason})).sort(order);
+const failed = (data.failed ?? []).map(([char, stroke, reason]) => ({char, stroke, reason})).sort(sampleOrder);
 const lab = e => `${base}#/median-lab?char=${encodeURIComponent(e.char)}&stroke=${e.stroke}`;
 // 一个类里先列字通过了的笔（按码点序），字没有人工确认的排在后面
-const shown = c => c.entries.filter(e => e.open).sort(sampleOrder);
+const shown = c => [...new Set([...c.suggestions, ...c.entries.filter(e => e.open).sort(sampleOrder)])];
 
 if (jsonFile) fs.writeFileSync(jsonFile, JSON.stringify({name, rules: index.rules, currentRules: rules, warnings, total: data.total ?? 0, failed, next: cov.next, classCount: cov.classCount,
   sampleable, hidden: {classes: hidden.length, strokes: hidden.reduce((s, c) => s + c.entries.length, 0)},
@@ -56,15 +55,16 @@ if (jsonFile) fs.writeFileSync(jsonFile, JSON.stringify({name, rules: index.rule
     samples: shown(c).slice(0, sampleCount).map(e => ({char: e.char, stroke: e.stroke, status: e.status}))}))}));
 
 for (const w of warnings) console.error(`注意：${w}`);
-console.log(`${name}：人工确认过的字里 ${sampleable} 笔，${listed.length} 类；有记录 ${listed.filter(c => c.covered).length} 类（保存 ${cov.savedCount}、看过 ${cov.lookedCount}），没记录 ${listed.filter(c => !c.covered).length} 类${listed.some(c => c.pending) ? `，其中 ${listed.filter(c => c.pending).length} 类等字确认` : ''}；另有 ${hidden.length} 类、${hidden.reduce((s, c) => s + c.entries.length, 0)} 笔的字没有人工确认，不列${failed.length ? `；算不出新中线 ${failed.length} 笔` : ''}`);
-console.log(cov.next ? `下一个没看过的样例：${cov.next.char}${cov.next.stroke}  ${lab(cov.next)}` : cov.pendingCount ? `能抽的类都有记录了，还有 ${cov.pendingCount} 类等字确认` : '这个笔名的每个类都有记录了');
+console.log(`${name}：人工确认过的字里 ${sampleable} 笔，${listed.length} 类；相似度覆盖 ${listed.filter(c => c.covered).length} 类（保存 ${cov.savedCount}、看过 ${cov.lookedCount}），待取样 ${listed.filter(c => !c.covered).length} 类${listed.some(c => c.pending) ? `，其中 ${listed.filter(c => c.pending).length} 类等字确认` : ''}；另有 ${hidden.length} 类、${hidden.reduce((s, c) => s + c.entries.length, 0)} 笔的字没有人工确认，不列${failed.length ? `；算不出新中线 ${failed.length} 笔` : ''}`);
+console.log(cov.next ? `下一个没看过的样例：${cov.next.char}${cov.next.stroke}  ${lab(cov.next)}` : cov.pendingCount ? `能抽的类都有记录了，还有 ${cov.pendingCount} 类等字确认` : '可抽样的笔都在同结构样例的 5% 距离以内');
 listed.forEach((c, i) => {
   const record = [c.saved.length ? `保存 ${c.saved.join(' ')}` : '', c.looked.length ? `看过 ${c.looked.join(' ')}` : '', c.stale.length ? `走势变了 ${c.stale.join(' ')}` : ''].filter(Boolean).join('、');
-  console.log(`\n${String(i + 1).padStart(3)}. 「${c.sig}」 ${c.entries.filter(e => e.open).length} 笔${c.blocked.length ? `（另有 ${c.blocked.length} 笔的字没有人工确认，不列）` : ''}   ${c.entries.every(e => !e.open) ? `等字确认：${record}` : c.covered ? `记录：${record}` : '没记录'}`);
-  const samples = shown(c).slice(0, sampleCount);
+  console.log(`\n${String(i + 1).padStart(3)}. 「${c.sig}」 ${c.entries.filter(e => e.open).length} 笔${c.blocked.length ? `（另有 ${c.blocked.length} 笔的字没有人工确认，不列）` : ''}   ${c.entries.every(e => !e.open) ? `等字确认：${record}` : record ? `记录：${record}` : '没记录'}`);
+  const eligible = shown(c);
+  const samples = eligible.slice(0, sampleCount);
   const firstUnseen = samples.findIndex(e => e.status === UNSEEN);
   samples.forEach((e, j) => console.log(`       ${e.char}${e.stroke} ${e.status}${j === firstUnseen ? `  ${lab(e)}` : ''}`));
-  if (c.entries.length > samples.length) console.log(`       …还有 ${c.entries.length - samples.length} 笔（--all 列出全部）`);
+  if (eligible.length > samples.length) console.log(`       …还有 ${eligible.length - samples.length} 笔（--all 列出全部）`);
 });
 if (failed.length) {
   console.log(`\n算不出新中线（${failed.length} 笔，最先看）`);

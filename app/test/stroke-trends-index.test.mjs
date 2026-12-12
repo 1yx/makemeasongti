@@ -34,8 +34,8 @@ test('索引：同一批字跑两遍逐字节相同，第二遍全部命中缓�
   assert.equal(Object.keys(index.names).length, 33);
   assert.equal(index.names['横折折折'].total, 0, '没有已验收笔的笔名也有一栏');
   assert.deepEqual(index.names['横折折折'].sigs, {});
-  assert.ok(index.names['横折钩'].sigs['0 > -90 > 钩'].some(([c, s]) => c === '两' && s === 3));
-  assert.ok(index.names['横折钩'].sigs['0 > -90 > 钩'].every(([, s]) => Number.isInteger(s)), '每一笔记成 [字, 笔号]');
+  assert.ok(index.names['横折钩'].sigs['直 > 直 > 钩'].some(([c, s]) => c === '两' && s === 3));
+  assert.ok(index.names['横折钩'].sigs['直 > 直 > 钩'].every(([, s]) => Number.isInteger(s)), '每一笔记成 [字, 笔号]');
   // 每个笔名下：进了类的笔 + 算不出的笔 = total
   for (const [name, v] of Object.entries(index.names)) {
     const inClasses = Object.values(v.sigs).reduce((n, list) => n + list.length, 0);
@@ -171,5 +171,45 @@ test('产物比索引新时增量更新：改动的字按现在的产物重新�
     const gone = JSON.parse(fs.readFileSync(path.join(outDir, 'index.json'), 'utf8'));
     assert.equal(JSON.stringify(gone.names).includes('"木"'), false);
     assert.equal(gone.strokes, updated.strokes - 4, '木 有 4 笔');
+  } finally { fs.rmSync(dir, {recursive: true, force: true}); }
+});
+
+test('画板上保存了手画中线的笔按保存的中线归类：增量更新把它换到新类、形状是手画的线；画板记录比索引新也触发更新（字有产物时）；全量与增量逐字节相同', () => {
+  const dir = tmp('trends-saved-');
+  try {
+    const dataDir = path.join(dir, 'data'); fs.mkdirSync(path.join(dataDir, 'reviewed'), {recursive: true});
+    for (const c of chars) { const to = path.join(dataDir, 'reviewed', c + '.json'); fs.copyFileSync(path.join(root, 'data/reviewed', c + '.json'), to); fs.utimesSync(to, new Date(at), new Date(at)); }
+    const outDir = path.join(dataDir, 'stroke-trends');
+    buildStrokeTrendsIndex({root, dataDir, outDir, chars, at});
+    const classOf = (index, name, char, stroke) => Object.entries(index.names[name].sigs).filter(([, l]) => l.some(([c, k]) => c === char && k === stroke)).map(([k]) => k);
+    const before = JSON.parse(fs.readFileSync(path.join(outDir, 'index.json'), 'utf8'));
+    assert.deepEqual(classOf(before, '横折钩', '两', 3), ['直 > 直 > 钩'], '按轮廓量的自动中线：三腿带钩');
+    // 画板上给 两 的第 3 笔保存一条只有横的手画中线：按它归类应是单腿直；文件比索引新
+    const line = [[150, 560], [400, 560], [650, 560]];
+    fs.mkdirSync(path.join(dataDir, 'hand-medians'));
+    const hand = path.join(dataDir, 'hand-medians', '两.json');
+    fs.writeFileSync(hand, JSON.stringify({schema: 'hand-median-v1', char: '两', strokes: [{stroke: 3, feature: '横折钩', points: line, saved_at: '2026-12-12T00:00:00.000Z'}, {stroke: 1, feature: '横', points: [[1, 2]]}]}));
+    fs.utimesSync(hand, new Date(Date.parse(at) + 60_000), new Date(Date.parse(at) + 60_000));
+    assert.deepEqual(changedProductsSince(dataDir, Date.parse(at) + 1000), ['两'], '画板记录比索引新的字也算（产物没动）');
+    // 没有产物的字只有画板记录：不算（增量更新对它只是去掉旧记录，不该被画板记录触发）
+    fs.writeFileSync(path.join(dataDir, 'hand-medians', '亸.json'), JSON.stringify({schema: 'hand-median-v1', char: '亸', strokes: [{stroke: 6, feature: '横撇', points: line}]}));
+    assert.deepEqual(changedProductsSince(dataDir, Date.parse(at) + 1000), ['两']);
+    const r = updateStrokeTrendsIndex({root, dataDir, outDir, chars: changedProductsSince(dataDir, Date.parse(at) + 1000), at: '2026-12-12T00:30:00.000Z'});
+    assert.equal(r.updated, 1);
+    const after = JSON.parse(fs.readFileSync(path.join(outDir, 'index.json'), 'utf8'));
+    assert.deepEqual(classOf(after, '横折钩', '两', 3), ['直'], '按手画的中线重新归类');
+    const entry = after.names['横折钩'].sigs['直'].find(([c, k]) => c === '两' && k === 3);
+    const shape = Buffer.from(entry[3], 'base64');
+    const first = [shape.readInt16LE(0), shape.readInt16LE(2)], last = [shape.readInt16LE(96), shape.readInt16LE(98)];
+    assert.deepEqual([first, last], [[0, 0], [10000, 0]], '形状是手画的那条线（起点对齐、按笔长归一）');
+    // 其余的笔不动：两 的第 1 笔手画线只有一个点，不算保存的线
+    assert.deepEqual(classOf(after, '横', '两', 1), classOf(before, '横', '两', 1));
+    assert.equal(JSON.stringify(after.names).includes('"亸"'), false);
+    // 全量重建与增量更新逐字节相同
+    const full = tmp('trends-saved-full-');
+    try {
+      buildStrokeTrendsIndex({root, dataDir, outDir: path.join(full, 'stroke-trends'), chars, at: '2026-12-12T00:30:00.000Z'});
+      assert.equal(fs.readFileSync(path.join(outDir, 'index.json'), 'utf8'), fs.readFileSync(path.join(full, 'stroke-trends', 'index.json'), 'utf8'));
+    } finally { fs.rmSync(full, {recursive: true, force: true}); }
   } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 });

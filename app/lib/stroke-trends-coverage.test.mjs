@@ -9,7 +9,7 @@ import path from 'node:path';
 import {readHandRecords, readPassingChars, entryStatus, withCoverage, SAVED, LOOKED, STALE, UNSEEN, BLOCKED} from './stroke-trends-coverage.mjs';
 
 const main = '0 > -90 > 钩', cut = '-90 > 钩';
-const e = (char, stroke, sig) => ({char, stroke, sig});
+const e = (char, stroke, sig) => ({char, stroke, sig, shape: Buffer.alloc(100)});
 const classes = () => [
   {key: main, sig: main, entries: [e('两', 3, main), e('习', 1, main), e('分', 3, main), e('编', 9, main)]},
   {key: cut, sig: cut, entries: [e('月', 2, cut)]},
@@ -105,7 +105,7 @@ test('抽审样例只取字本身通过的笔：字没有人工确认的笔标�
   assert.deepEqual([all.pendingCount, all.blockedCount, all.next], [0, 0, {char: '戊', stroke: 4, sig: '丙'}], '不看验收时 乙类、丙 各 1 笔，签名字符串顺序 丙 < 乙类');
   // 字没有人工确认但已有记录的笔照标：看过、保存
   const rec = withCoverage(cs, {saved: new Set(['丁#1']), looked: new Map([['乙#1', {sig: '甲'}]])}, {passing});
-  assert.deepEqual([rec.classes[0].looked, rec.classes[0].blocked, rec.classes[0].covered, rec.classes[1].saved, rec.classes[1].blocked, rec.classes[1].pending, rec.classes[1].covered], [['乙1'], [], true, ['丁1'], [], false, true]);
+  assert.deepEqual([rec.classes[0].looked, rec.classes[0].blocked, rec.classes[0].covered, rec.classes[1].saved, rec.classes[1].blocked, rec.classes[1].pending, rec.classes[1].covered], [['乙1'], [], false, ['丁1'], [], false, false]);
   assert.equal(rec.pendingCount, 0);
 });
 
@@ -126,4 +126,19 @@ test('读验收记录：决定是 reviewed_pass、automatic_pass 且带确认的
     w('4e24.json', {char: '两', decision: 'needs_review', confirmed: true});
     assert.deepEqual([...readPassingChars(dir)].sort(), ['习'], '每次现读，决定变了就跟着变');
   } finally { fs.rmSync(dir, {recursive: true, force: true}); }
+});
+
+test('类内最远点取样：近似笔由同类标准覆盖，远笔需要单独抽，别类样例不能覆盖', () => {
+  const shape = x => { const buf = Buffer.alloc(100); for (let k = 4; k < 100; k += 4) buf.writeInt16LE(x, k); return buf; };
+  const entry = (char, structure, x) => ({char, stroke: 1, sig: structure, structure, shape: shape(x)});
+  const cs = [
+    {key: '直', entries: [entry('甲', '直', 0), entry('乙', '直', 100), entry('丙', '直', 1200)]},
+    {key: '曲', entries: [entry('丁', '曲', 0)]},
+  ];
+  const hand = {saved: new Set(['甲#1']), looked: new Map()};
+  assert.equal(withCoverage(cs, hand).next.char, '丁');
+  hand.saved.add('丁#1');
+  assert.equal(withCoverage(cs, hand).next.char, '丙');
+  hand.saved.add('丙#1');
+  assert.equal(withCoverage(cs, hand).allCovered, true);
 });

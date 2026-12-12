@@ -110,7 +110,7 @@ test('看过的签名与走势索引是同一个算法：亨 第 6 笔横撇记�
   const indexFile = path.join(root, 'data/stroke-trends/index.json');
   if (fs.existsSync(indexFile)) {
     const sigs = JSON.parse(fs.readFileSync(indexFile, 'utf8')).names['横撇'].sigs;
-    assert.ok(Object.entries(sigs).find(([, list]) => list.some(([c, k]) => c === '亨' && k === 6))?.[0] === r.sig, '索引里 亨6 所在的类就是记下的签名');
+    assert.ok(Object.values(sigs).flat().find(([c, k]) => c === '亨' && k === 6)?.[2] === r.sig, '索引保留亨6逐笔的走势签名');
   }
 });
 
