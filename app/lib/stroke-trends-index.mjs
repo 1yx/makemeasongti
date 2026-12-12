@@ -1,5 +1,6 @@
 // 笔名走势索引的生成（OpenSpec stroke-name-trends，design D4、D5、D9）：对 data/reviewed 的全部已验收字逐笔按当前中线规则现场算新中线、取走势签名，
-// 写 <数据目录>/stroke-trends/index.json。索引由已验收字与规则指纹完全决定、可随时重建（索引入库，按笔缓存不入库）；页面只读它，请求里不触发生成。
+// 写 <数据目录>/stroke-trends/index.json。索引由已验收字与规则指纹完全决定、可随时重建（索引入库，按笔缓存不入库）。页面读它；产物比索引新时（修桥、按需刷新、
+// 画板写回都会改产物，规则没变走势也会变），请求里把改动的字增量更新进索引（updateStrokeTrendsIndex，与全量重建逐字节相同），改动太多就后台全量重建。
 // 按笔缓存存的是量测结果（最终中线的点、每条腿的直／曲／钩／长度／首末测站中点——签名只用得到这些），键是「中线规则指纹、轮廓路径、笔名、原中线长度」的哈希，
 // 逐笔追加到 stroke-trends/cache.jsonl（JSON 行，中断可续跑）；建索引时再从量测结果算签名。中线规则不变时只有新增的字、切分改了的笔要重量；
 // 签名模块怎么改都只是把四万笔重新归类的几秒钟。索引的规则指纹是中线规则（与按需刷新同一份 medianRulesHash）加上签名模块的源码哈希——
@@ -82,30 +83,8 @@ export function buildStrokeTrendsIndex({root = DEFAULT_ROOT, dataDir = path.join
   const batch = [];
   const flush = () => { if (batch.length) { fs.appendFileSync(cacheFile, batch.join('')); batch.length = 0; } };
   list.forEach((char, n) => {
-    const g = readJson(path.join(dataDir, 'reviewed', char + '.json'));
-    const entry = catalog[char];
-    if (!g?.strokes || !entry?.sequence) { outside++; return; }
-    entry.sequence.forEach((step, i) => {
-      const name = step?.[0], strokePath = g.strokes[i], old = g.medians?.[i];
-      if (!names[name]) return;
-      const fail = reason => { names[name].total++; names[name].failed.push([char, i + 1, reason]); };
-      if (!strokePath || !old?.length) { fail('没有轮廓或原中线'); return; }
-      const k = strokeCacheKey(medianRules, strokePath, name, old);
-      let e = cache.get(k);
-      if (e) hit++;
-      else {
-        miss++;
-        e = fromMeasured(outlineMedianForStroke(strokePath, name, old));
-        cache.set(k, e);
-        batch.push(JSON.stringify({v: CACHE_VERSION, k, ...e}) + '\n');
-        if (batch.length >= 200) flush();
-      }
-      // 签名每次都从量测结果算：四万笔几秒钟，换来签名规则可以随便改
-      const t = signature(toMeasured(e), name);
-      strokes++; names[name].total++;
-      if (t.sig) (names[name].sigs[t.sig] ??= []).push([char, i + 1]);
-      else names[name].failed.push([char, i + 1, t.reason]);
-    });
+    const c = collectChar({char, g: readJson(path.join(dataDir, 'reviewed', char + '.json')), entry: catalog[char], names, medianRules, cache, signature, onMiss: e => batch.push(e)});
+    strokes += c.strokes; hit += c.hit; miss += c.miss; outside += c.outside;
     if ((n + 1) % 200 === 0) log(`${n + 1}/${list.length} 字，${strokes} 笔，新算 ${miss}`);
   });
   flush();
@@ -118,6 +97,90 @@ export function buildStrokeTrendsIndex({root = DEFAULT_ROOT, dataDir = path.join
     failedByName: Object.fromEntries(Object.entries(names).filter(([, v]) => v.failed.length).map(([nm, v]) => [nm, v.failed.length])),
     classes: Object.fromEntries(Object.entries(names).map(([nm, v]) => [nm, classCount(v)])),
     classChanges, cache: {hit, miss}, seconds: (Date.now() - started) / 1000};
+}
+
+// 一个字的逐笔量测与归类：全量构建与增量更新共用。没命中的量测结果经 onMiss 交给调用方追加进缓存
+function collectChar({char, g, entry, names, medianRules, cache, signature, onMiss}) {
+  const out = {strokes: 0, hit: 0, miss: 0, outside: 0};
+  if (!g?.strokes || !entry?.sequence) { out.outside = 1; return out; }
+  entry.sequence.forEach((step, i) => {
+      const name = step?.[0], strokePath = g.strokes[i], old = g.medians?.[i];
+      if (!names[name]) return;
+      const fail = reason => { names[name].total++; names[name].failed.push([char, i + 1, reason]); };
+      if (!strokePath || !old?.length) { fail('没有轮廓或原中线'); return; }
+      const k = strokeCacheKey(medianRules, strokePath, name, old);
+      let e = cache.get(k);
+      if (e) out.hit++;
+      else {
+        out.miss++;
+        e = fromMeasured(outlineMedianForStroke(strokePath, name, old));
+        cache.set(k, e);
+        onMiss(JSON.stringify({v: CACHE_VERSION, k, ...e}) + '\n');
+      }
+      // 签名每次都从量测结果算：四万笔几秒钟，换来签名规则可以随便改
+      const t = signature(toMeasured(e), name);
+      out.strokes++; names[name].total++;
+      if (t.sig) (names[name].sigs[t.sig] ??= []).push([char, i + 1]);
+      else names[name].failed.push([char, i + 1, t.reason]);
+    });
+  return out;
+}
+
+// 产物比索引新的字：修桥、按需刷新、画板写回都会改 data/reviewed/<字>.json，规则指纹不变而走势可能变——索引要跟着更新
+export function changedProductsSince(dataDir, sinceMs) {
+  const folder = path.join(dataDir, 'reviewed');
+  if (!fs.existsSync(folder)) return [];
+  const changed = [];
+  for (const f of fs.readdirSync(folder)) {
+    if (!f.endsWith('.json')) continue;
+    try { if (fs.statSync(path.join(folder, f)).mtimeMs > sinceMs) changed.push(f.slice(0, -5)); } catch { /* 刚被删掉的字不管 */ }
+  }
+  return changed.sort(byCodePoint);
+}
+
+// 增量更新：把这些字在索引里的旧记录去掉，按现在的产物重量、归类；其余的字不动。索引的规则指纹须与当前一致（否则该全量重建）
+export function updateStrokeTrendsIndex({root = DEFAULT_ROOT, dataDir = path.join(root, 'data'), outDir = path.join(dataDir, 'stroke-trends'), chars, at = new Date().toISOString(), signature = trendFor} = {}) {
+  const started = Date.now();
+  const indexFile = path.join(outDir, 'index.json'), cacheFile = path.join(outDir, 'cache.jsonl');
+  const index = readJson(indexFile);
+  const rules = trendRulesHash(root);
+  if (!index || index.schema !== INDEX_SCHEMA) return {updated: 0, reason: '没有可更新的索引'};
+  if (index.rules !== rules) return {updated: 0, reason: '索引按旧规则生成，须全量重建'};
+  const catalog = readJson(path.join(root, 'data/catalog.json'))?.characters ?? {};
+  const medianRules = medianRulesHash(root), cache = loadCache(cacheFile), names = index.names;
+  const gone = new Set(chars);
+  for (const data of Object.values(names)) {
+    data.failed = (data.failed ?? []).filter(([c]) => !gone.has(c));
+    for (const sig of Object.keys(data.sigs ?? {})) {
+      data.sigs[sig] = data.sigs[sig].filter(([c]) => !gone.has(c));
+      if (!data.sigs[sig].length) delete data.sigs[sig];
+    }
+  }
+  const batch = [];
+  const count = {strokes: 0, hit: 0, miss: 0, outside: 0};
+  for (const char of chars) {
+    const file = path.join(dataDir, 'reviewed', char + '.json');
+    if (!fs.existsSync(file)) continue;   // 产物没了的字：只去掉旧记录
+    const c = collectChar({char, g: readJson(file), entry: catalog[char], names, medianRules, cache, signature, onMiss: e => batch.push(e)});
+    for (const k of Object.keys(count)) count[k] += c[k];
+  }
+  if (batch.length) fs.appendFileSync(cacheFile, batch.join(''));
+  // 归位成全量重建的顺序：每个笔名下各类的笔按字（码点）、笔号排，类的先后按第一笔出现的先后，算不出的笔也按字、笔号排——与全量重建逐字节相同
+  for (const data of Object.values(names)) {
+    const byChar = (a, b) => byCodePoint(a[0], b[0]) || a[1] - b[1];
+    const sigs = {};
+    for (const [sig, list] of Object.entries(data.sigs ?? {})) for (const e of list) (sigs[sig] ??= []).push(e);
+    const all = Object.entries(sigs).flatMap(([sig, list]) => list.map(e => [sig, e])).sort((a, b) => byChar(a[1], b[1]));
+    data.sigs = {};
+    for (const [sig, e] of all) (data.sigs[sig] ??= []).push(e);
+    data.failed = [...(data.failed ?? [])].sort(byChar);
+    data.total = Object.values(data.sigs).reduce((s, l) => s + l.length, 0) + data.failed.length;
+  }
+  index.names = names;
+  index.strokes = Object.values(names).reduce((s, v) => s + v.total, 0);
+  index.at = at;
+  writeJsonAtomic(indexFile, index);
+  return {updated: chars.length, strokes: count.strokes, cache: {hit: count.hit, miss: count.miss}, at, seconds: (Date.now() - started) / 1000};
 }
 
 export const summarize = r => [

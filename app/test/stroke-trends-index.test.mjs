@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
-import {INDEX_SCHEMA, BUILD_COMMAND, buildStrokeTrendsIndex, catalogStrokeNames, strokeCacheKey, trendRulesHash} from '../lib/stroke-trends-index.mjs';
+import {INDEX_SCHEMA, BUILD_COMMAND, buildStrokeTrendsIndex, catalogStrokeNames, strokeCacheKey, trendRulesHash, changedProductsSince, updateStrokeTrendsIndex} from '../lib/stroke-trends-index.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const chars = Array.from('两习月木分各来未大元口国主编纵');
@@ -132,4 +132,44 @@ test('构建脚本分片并行（--jobs）：字表切成连续的几片、各�
     assert.deepEqual(ic, ia);
     assert.equal(fs.readFileSync(path.join(out, 'cache.jsonl'), 'utf8'), fs.readFileSync(path.join(a, 'cache.jsonl'), 'utf8'), '命中的不重写');
   } finally { for (const d of [a, b]) fs.rmSync(d, {recursive: true, force: true}); }
+});
+
+test('产物比索引新时增量更新：改动的字按现在的产物重新归类，其余不动；全更新一遍与全量重建逐字节相同；产物没了的字只去掉旧记录', () => {
+  const dir = tmp('trends-incr-');
+  try {
+    // 数据目录里放这 15 个字的产物，索引按它建（时间固定在 2026-12-11）
+    const dataDir = path.join(dir, 'data'); fs.mkdirSync(path.join(dataDir, 'reviewed'), {recursive: true});
+    for (const c of chars) { const to = path.join(dataDir, 'reviewed', c + '.json'); fs.copyFileSync(path.join(root, 'data/reviewed', c + '.json'), to); fs.utimesSync(to, new Date(at), new Date(at)); }
+    const outDir = path.join(dataDir, 'stroke-trends');
+    buildStrokeTrendsIndex({root, dataDir, outDir, chars, at});
+    assert.deepEqual(changedProductsSince(dataDir, Date.parse(at) + 1000), [], '产物都没比索引新');
+    // 把 两 的产物改成比索引新（内容不变），月 的产物改了内容：第 2 笔的原中线换成一条短得多的线 → 过不了长度门禁 → 算不出
+    const later = Date.parse(at) + 60_000;
+    fs.utimesSync(path.join(dataDir, 'reviewed', '两.json'), new Date(later), new Date(later));
+    const yue = JSON.parse(fs.readFileSync(path.join(dataDir, 'reviewed', '月.json'), 'utf8'));
+    yue.medians[1] = [[100, 100], [110, 100]];
+    fs.writeFileSync(path.join(dataDir, 'reviewed', '月.json'), JSON.stringify(yue));
+    fs.utimesSync(path.join(dataDir, 'reviewed', '月.json'), new Date(later), new Date(later));
+    assert.deepEqual(changedProductsSince(dataDir, Date.parse(at) + 1000), ['两', '月'].sort((a, b) => a.codePointAt(0) - b.codePointAt(0)));
+    const r = updateStrokeTrendsIndex({root, dataDir, outDir, chars: ['两', '月'], at: '2026-12-12T00:00:00.000Z'});
+    assert.deepEqual([r.updated, r.at], [2, '2026-12-12T00:00:00.000Z']);
+    const updated = JSON.parse(fs.readFileSync(path.join(outDir, 'index.json'), 'utf8'));
+    assert.equal(updated.at, '2026-12-12T00:00:00.000Z');
+    const yue2 = Object.entries(updated.names['横折钩'].sigs).filter(([, l]) => l.some(([c, k]) => c === '月' && k === 2));
+    assert.equal(yue2.length, 0, '月2 新的原中线过不了门禁，不再在类里');
+    assert.ok(updated.names['横折钩'].failed.some(([c, k]) => c === '月' && k === 2), '进算不出清单');
+    // 全更新一遍（把 15 个字都标成比索引新）与全量重建逐字节相同
+    const full = tmp('trends-incr-full-');
+    try {
+      buildStrokeTrendsIndex({root, dataDir, outDir: path.join(full, 'stroke-trends'), chars, at: '2026-12-12T01:00:00.000Z'});
+      updateStrokeTrendsIndex({root, dataDir, outDir, chars, at: '2026-12-12T01:00:00.000Z'});
+      assert.equal(fs.readFileSync(path.join(outDir, 'index.json'), 'utf8'), fs.readFileSync(path.join(full, 'stroke-trends', 'index.json'), 'utf8'));
+    } finally { fs.rmSync(full, {recursive: true, force: true}); }
+    // 产物没了的字：只去掉旧记录
+    fs.rmSync(path.join(dataDir, 'reviewed', '木.json'));
+    updateStrokeTrendsIndex({root, dataDir, outDir, chars: ['木'], at: '2026-12-12T02:00:00.000Z'});
+    const gone = JSON.parse(fs.readFileSync(path.join(outDir, 'index.json'), 'utf8'));
+    assert.equal(JSON.stringify(gone.names).includes('"木"'), false);
+    assert.equal(gone.strokes, updated.strokes - 4, '木 有 4 笔');
+  } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 });

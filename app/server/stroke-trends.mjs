@@ -5,13 +5,17 @@
 // 每个笔名给「下一个没看过的样例」；抽审的样例只取字本身通过了验收的笔，字没通过的标出来、不算（OpenSpec folded-stroke-median-sampling；算法在 app/lib/stroke-trends-coverage.mjs，取样清单脚本共用）。
 import fs from 'node:fs';
 import path from 'node:path';
-import {INDEX_SCHEMA, BUILD_COMMAND, trendRulesHash, readJson, writeJsonAtomic, byCodePoint} from '../lib/stroke-trends-index.mjs';
+import {INDEX_SCHEMA, BUILD_COMMAND, trendRulesHash, readJson, writeJsonAtomic, byCodePoint, changedProductsSince, updateStrokeTrendsIndex} from '../lib/stroke-trends-index.mjs';
+import {spawn} from 'node:child_process';
 import {readHandRecords, readPassingChars, withCoverage} from '../lib/stroke-trends-coverage.mjs';
 
 export const MERGES_SCHEMA = 'stroke-trend-merges-v1';
 export const EXAMPLES = 10;
 
-export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES}) {
+// maxSync：产物比索引新的字不超过这个数时在请求里顺手增量更新（几个字一秒以内）；超过就返回 stale、起一个后台全量重建
+// （并行脚本），重建期间页面提示稍后刷新。spawn 可注入（测试里不真起进程）
+export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES, maxSync = 200, spawn: spawnFn = (cmd, args, options) => spawn(cmd, args, options)}) {
+  let rebuilding = null;
   const dir = path.join(dataDir, 'stroke-trends');
   const indexFile = path.join(dir, 'index.json'), mergesFile = path.join(dir, 'merges.json');
   const rules = trendRulesHash(root);
@@ -25,7 +29,18 @@ export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES}) {
     if (!index) return {stale: true, reason: '还没有走势索引', command: BUILD_COMMAND};
     if (index.schema !== INDEX_SCHEMA) return {stale: true, reason: `索引格式是 ${index.schema}，当前要 ${INDEX_SCHEMA}`, command: BUILD_COMMAND};
     if (index.rules !== rules) return {stale: true, reason: `索引按旧规则 ${index.rules} 生成，当前规则 ${rules}`, command: BUILD_COMMAND};
-    return {stale: false, index};
+    // 产物比索引新（修桥、按需刷新、画板写回都会改产物）：规则没变走势也会变，索引要跟上
+    const changed = changedProductsSince(dataDir, Date.parse(index.at));
+    if (!changed.length) return {stale: false, index};
+    if (changed.length > maxSync) {
+      if (!rebuilding || Date.now() - rebuilding > 10 * 60 * 1000) {
+        rebuilding = Date.now();
+        try { spawnFn(process.execPath, [path.join(root, 'scripts/production/build-stroke-trends.mjs'), '--quiet'], {cwd: root, detached: true, stdio: 'ignore'}).unref(); } catch { /* 起不来就让页面照常提示命令 */ }
+      }
+      return {stale: true, reason: `产物改了 ${changed.length} 个字，走势索引正在后台重建，稍后刷新`, command: BUILD_COMMAND};
+    }
+    updateStrokeTrendsIndex({root, dataDir, outDir: dir, chars: changed});
+    return {stale: false, index: readJson(indexFile)};
   }
 
   function readMerges() {

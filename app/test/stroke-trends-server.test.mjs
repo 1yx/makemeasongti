@@ -218,3 +218,25 @@ test('字没通过验收的笔不算样例：标成字未通过、不当下一�
   h = trends.get().names.find(n => n.name === '横折钩');
   assert.deepEqual([mainClass().looked, mainClass().blocked, mainClass().covered, h.lookedCount, h.allCovered], [['习1'], [], true, 1, true]);
 });
+
+test('产物比索引新：改动的字在请求里增量更新进索引（类的划分跟着产物走）；改动太多就报 stale 并起一个后台重建，十分钟内不重复起', () => {
+  const {trends, dir, file} = fresh();
+  // 两 的产物比索引（2026-12-11 生成）新：内容照旧，但索引的时间要跟上、类不变
+  fs.mkdirSync(path.join(dir, 'reviewed'));
+  fs.copyFileSync(path.join(root, 'data/reviewed/两.json'), path.join(dir, 'reviewed/两.json'));
+  const r = trends.get();
+  assert.equal(r.stale, false);
+  assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).at > '2026-12-11T00:00:00.000Z', true, '索引时间更新到这次请求');
+  const h = r.names.find(n => n.name === '横折钩');
+  assert.deepEqual(h.classes[0].examples.map(e => `${e.char}${e.stroke}`), ['两3', '习1', '分3', '编9'], '两 的笔仍在原来的类里');
+  // 超过 maxSync：报 stale、后台起重建脚本；十分钟内再请求不再起（先让产物又比索引新）
+  const later = new Date(Date.now() + 5000); fs.utimesSync(path.join(dir, 'reviewed/两.json'), later, later);
+  const calls = [];
+  const slow = createStrokeTrends({dataDir: dir, root, maxSync: 0, spawn: (cmd, args, options) => { calls.push([path.basename(args[0]), options.detached]); return {unref() {}}; }});
+  const s1 = slow.get();
+  assert.equal(s1.stale, true);
+  assert.match(s1.reason, /产物改了 \d+ 个字，走势索引正在后台重建，稍后刷新/);
+  slow.get();
+  assert.equal(calls.length, 1, '十分钟内只起一次');
+  assert.deepEqual(calls[0], ['build-stroke-trends.mjs', true]);
+});
