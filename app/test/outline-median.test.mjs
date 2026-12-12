@@ -1,5 +1,5 @@
 // 逐笔中线按轮廓量（outline-median.mjs）的回归：
-//  ① 33 笔人工标准（app/test/fixtures/hand-medians.json；含 紧 第 6 笔撇折——拐点在脚中段）：新中线相对手画中线的偏差 ≤16（等弧长 16 采样点 ↔ 手画点集，双向最大距离），
+//  ① 43 笔人工标准（app/test/fixtures/hand-medians.json；含 紧 第 6 笔撇折——拐点在脚中段）：新中线相对手画中线的偏差 ≤16（等弧长 16 采样点 ↔ 手画点集，双向最大距离），
 //     所有点在本笔内——按生产路径查：门禁（outlineMedianForStroke，含按像素覆盖收端点）须通过，查的是门禁后的线
 //  ② 细化不吃细尾巴：2 单位宽的斜线（两个方向）、竖带、尖楔形、实心块的骨架都完整
 //  ③ 横、竖：贴正、端点在两端边界上、位置在上下（左右）边的正中，不向衬线鼓出
@@ -34,7 +34,7 @@ const toLine = (p, line) => Math.min(...line.slice(1).map((b, i) => { const a = 
 // 偏差口径（与画线页核对同口径）：中线等弧长 16 个采样点到手画折线的最大距离，手画各点到中线的最大距离，取大者。
 export const deviation = (line, hand) => Math.max(...resampleN(line, 16).map(p => toLine(p, hand)), ...hand.map(p => toLine(p, line)));
 
-test('33 笔人工标准：新中线相对手画中线偏差 ≤16、起收端一致，所有点在本笔墨迹内', () => {
+test('43 笔人工标准：新中线相对手画中线偏差 ≤16、起收端一致，所有点在本笔墨迹内', () => {
   const rows = [];
   for (const {char, k, feature, points: hand} of fixtures) {
     const d = strokePath(char, k), res = outlineMedian(d, feature);
@@ -56,8 +56,8 @@ test('33 笔人工标准：新中线相对手画中线偏差 ≤16、起收端�
 
 test('人工标准覆盖的笔名', () => {
   const names = [...new Set(fixtures.map(s => s.feature))].sort();
-  assert.deepEqual(names, ['横', '横折', '横折钩', '横折折折钩', '撇', '撇折', '点', '竖', '竖弯钩', '竖钩', '提', '捺', '斜钩', '横撇'].sort());
-  assert.equal(fixtures.length, 33, '2026-12-12 加 缶 2、忒 1 两笔横（用户抽审时保存的，与自动中线相同）');
+  assert.deepEqual(names, ['横', '横折', '横折钩', '横折折折钩', '横撇弯钩', '撇', '撇折', '点', '竖', '竖弯钩', '竖钩', '提', '捺', '斜钩', '横撇'].sort());
+  assert.equal(fixtures.length, 43, '2026-12-12 加 缶 2、忒 1 两笔横（用户抽审时保存的，与自动中线相同）');
 });
 
 // 合成形状：多边形路径
@@ -226,4 +226,44 @@ test('氵 的提都带起笔瓣：润、沉、潮、冷 的提与 汁 同一种�
   const min = outlineMedian(strokePath('民', 3), '竖提');
   assert.ok(!min.notes.some(n => n.startsWith('提的起笔瓣')), `竖提 的竖顶（端点半宽也在 0.30 上下）有平直端边，不当瓣：${min.notes.filter(n => /瓣/.test(n)).join('；')}`);
   assert.ok(min.points[0][1] > 780, `民 第 3 笔从竖顶起笔：${min.points[0].map(Math.round)}`);
+});
+
+test('钩腿里带着笔身：竖与钩之间没切出拐角时，笔身不再被「钩腿只取到最低点」截掉（穆 11、尜 1、雀 1 竖钩；廖 4、瘳 6 横折钩）', () => {
+  // 顶部并进了邻笔的块时主路径从块里出发、块腿当毛刺去掉，只剩一条「竖＋钩」的腿按钩腿处理，旧规则只出钩那一小截、过不了长度门禁
+  for (const [char, k, top, foot] of [['穆', 11, 484, 307], ['尜', 1, 851, 560], ['雀', 1, 855, 577]]) {
+    const d = strokePath(char, k), raw = outlineMedian(d, '竖钩'), gated = outlineMedianForStroke(d, '竖钩', raw.points);
+    assert.ok(gated.line, `${char} 第 ${k} 笔没过门禁：${gated.reason}`);
+    const ys = gated.line.map(p => p[1]);
+    assert.ok(Math.max(...ys) >= top - 3 && Math.min(...ys) <= foot + 3, `${char} 第 ${k} 笔应从竖顶（y≈${top}）到脚（y≈${foot}）：${JSON.stringify(gated.line.map(p => p.map(Math.round)))}`);
+    assert.ok(gated.line.every(p => Math.abs(p[0] - gated.line[0][0]) <= 2), `${char} 第 ${k} 笔的竖是直的`);
+  }
+  // 钩尖的平边离得近的，笔身之后照旧接上钩尖
+  for (const [char, k, tip] of [['廖', 4, [479, 427]], ['瘳', 6, [557, 403]]]) {
+    const d = strokePath(char, k), raw = outlineMedian(d, '横折钩'), gated = outlineMedianForStroke(d, '横折钩', raw.points);
+    assert.ok(gated.line && gated.line.length >= 4, `${char} 第 ${k} 笔应有笔身和钩：${raw.notes.join('；')}`);
+    assert.ok(Math.hypot(gated.line.at(-1)[0] - tip[0], gated.line.at(-1)[1] - tip[1]) <= 4, `${char} 第 ${k} 笔的钩尖在 ${tip}：${JSON.stringify(gated.line.at(-1).map(Math.round))}`);
+  }
+  // 名字里有折、笔身却是横（簿 12 的横折钩只剩一段横和折的开头）：折与钩不在轮廓里，不替它编一条只有横的中线
+  const thin = outlineMedian(strokePath('簿', 12), '横折钩');
+  assert.ok(!thin.notes.some(n => n.startsWith('钩腿里带着笔身')), thin.notes.join('；'));
+});
+
+test('横、竖只有两条腿时短的那条是毛刺：不管多粗都去掉，笔身沿直线走到头（滥 第 13 笔横右端的收笔鳞）', () => {
+  // 鳞有六十高，爬进鳞的骨架枝比笔身只细一点，按宽度不算毛刺，中线就拐进鳞里；用户画的是沿横走到收笔的尖
+  const d = strokePath('滥', 13), res = outlineMedian(d, '横'), gated = outlineMedianForStroke(d, '横', res.points);
+  assert.ok(gated.line, gated.reason);
+  assert.ok(gated.line.every(p => p[1] === gated.line[0][1]) && Math.abs(gated.line[0][1] + 21) <= 1, `应是一条 y≈−21 的直线：${JSON.stringify(gated.line)}`);
+  assert.ok(gated.line.at(-1)[0] >= 1000, `走到收笔的尖：${JSON.stringify(gated.line.at(-1))}`);
+  // 两条腿都短的骨架断口（芬 第 2 笔竖）不碰
+  const fen = outlineMedian(strokePath('芬', 2), '竖');
+  assert.equal(fen.points.length, 3);
+  assert.deepEqual(fen.points.map(p => p.map(Math.round)), [[373, 853], [355, 804], [355, 748]]);
+});
+
+test('提的收端鼓成圆头（廖 第 9 笔：末梢鼓成一个 50 宽的圆头）：沿笔身走向走到出墨迹处，不跟着尾巴中心线在鼓包里绕', () => {
+  const d = strokePath('廖', 9), res = outlineMedian(d, '提');
+  assert.ok(res.notes.some(n => n.startsWith('收端：提的末端鼓成圆头')), res.notes.join('；'));
+  const p = res.points, a = p.at(-2), b = p.at(-1), u0 = [a[0] - p.at(-3)[0], a[1] - p.at(-3)[1]], u1 = [b[0] - a[0], b[1] - a[1]];
+  assert.ok((u0[0] * u1[0] + u0[1] * u1[1]) / Math.hypot(...u0) / Math.hypot(...u1) > 0.95, `末段沿笔身走向：${JSON.stringify(p.map(q => q.map(Math.round)))}`);
+  assert.ok(b[1] < 520 && b[0] > 735, `终点在鼓包的边界上：${JSON.stringify(b.map(Math.round))}`);
 });

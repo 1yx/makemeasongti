@@ -22,7 +22,10 @@
 //     去掉首腿，从第二条腿的起点沿走向找头顶边（纵 2）；以横、竖、提起笔的折笔不在此列，短的首腿就是笔名说的那一笔（赢 3）；
 //     骨架止在圆头中心的尾巴（点、捺尖）沿末端走向往墨迹里行进，每步取垂直截面中点并跟随中点转向，截面开始变宽处为止；
 //     捺脚不算墨迹——捺的收笔不跟骨架进脚（拐进脚尖或横着到脚的右端），中线沿走势（过末三点的圆）延长到出墨迹处、回缩 1.5；
-//     提的起笔瓣（资 第 2 笔：顿成的圆头长瓣挂在提的根部）不当笔端，量完腿后在根部沿瓣的骨架下去（两臂各离中线 4–8）再上来
+//     提的起笔瓣（资 第 2 笔：顿成的圆头长瓣挂在提的根部）不当笔端，量完腿后在根部沿瓣的骨架下去（两臂各离中线 4–8）再上来；
+//     提的收端鼓成圆头时（廖 9）不跟着尾巴中心线绕，沿笔身走向走到出墨迹处
+//     钩腿里带着笔身（穆 11：竖与钩没切出拐角、前面又没有笔身腿）先把笔身切出来；钩的路径不足 15 记为没有钩，找不到钩尖就笔身走到脚
+//     横、竖只有两条腿时短的那条不论粗细都是毛刺（滥 13：收笔鳞里的骨架枝），笔身沿直线走到头；提不在此列（入笔尾巴是笔的一部分）
 //  6. 轻度平滑（两端不动）；出区的点收进墨迹；输出按 Douglas–Peucker 去近共线点（保留拐点，过长的一段按 ≤90px 插点），坐标取整，
 //     取整后按偶奇规则仍须在本笔轮廓内，不在就沿中线往邻点收（最多 4）
 // 坐标一律用字形坐标（x 向右、y 向上，1024 栅格，基线 900）。
@@ -896,13 +899,42 @@ function measureLegs(ctx, mainPath) {
         const wShort = median(legs[j].points.map(p => D(p))), wNb = median(nb[0].points.map(p => D(p)));
         // 横（竖）起头的折笔，首腿就是横（竖）：它比折角块细得多，不能按毛刺去掉（腕 第 9 笔横撇的横只有 99 长、半宽 15，邻腿折角块 40）
         const namedHead = j === 0 && legs[j].len >= 50 && (/横/.test(name ?? '') && Math.abs(own[1]) <= 0.35 * Math.abs(own[0]) || /^竖/.test(name ?? '') && Math.abs(own[0]) <= 0.35 * Math.abs(own[1]));
-        const spur = !namedHead && !(/钩$/.test(name ?? '') && j === legs.length - 1) && dot(own, nbDir) < Math.cos(rad(35)) && wShort < 0.6 * wNb;
+        // 整笔一条直线的笔名（横、竖）只有两条腿时，短的那条不管多粗都是毛刺（提不行：入笔尾巴与主体只差 40°，是笔的一部分）：横右端的收笔鳞有六十高，爬进鳞的骨架枝比笔身只细一点（滥 第 13 笔横：13 对 15，
+        // 按宽度不算毛刺），中线就拐进鳞里；用户画的是沿横走到收笔的尖。去掉它，笔身沿直线延长到出墨迹处
+        const wholeStraight = /^(横|竖)$/.test(name ?? '') && legs.length === 2 && nb[0].len >= LEG_MIN;
+        const spur = !namedHead && !(/钩$/.test(name ?? '') && j === legs.length - 1) && dot(own, nbDir) < Math.cos(rad(35)) && (wholeStraight || wShort < 0.6 * wNb);
         if (!terminal || spur) { if (terminal && spur) { nb[0].extend = nb[0].extend ?? {}; nb[0].extend[nb[1]] = true; } legs.splice(j, 1); continue; }
       }
     }
     j++;
   }
   if (!legs.length) return null;
+
+  // 钩腿里带着笔身（穆 第 11 笔竖钩、尜 1、雀 1，横折钩 廖 4、瘳 6）：竖与钩之间转角缓，没切出拐角，整条腿不到 250 就都按钩腿处理，
+  // 下面「钩腿只取到最低点」把前面的笔身截掉，中线只剩钩、过不了长度门禁（用户 2026-12-12 保存 穆 第 11 笔：从竖顶到脚的一条竖）。
+  // 只管前面没有笔身腿的情形（只有这一条腿，或前一条是并进来的短腿）——横钩、竖钩、竖弯钩的钩腿前面本来就是笔身，不碰。
+  // 找钩的起点：笔身方向取「起端到弧长一半」（不取首尾弦：钩尖偏在一边，弦会被钩带歪），从末端往回走，局部走向（前后各 12 单位的弦）
+  // 最后一次与笔身方向相差不到 35° 的地方之后都是钩（穆 11 的钩是平的、几乎不下翘，按投影的最远点找不到它）；这之前是笔身——
+  // 够长（≥ 60）就切成两条腿：竖（横）起头的笔名让笔身按直线量、起端延长到出墨迹处，钩腿只剩钩。
+  // 名字里有折、笔身却是横（簿 12、赙 7、踽 13 的横折钩只剩一段横和折的开头）：折与钩不在这个笔的轮廓里，是切分的问题，
+  // 不替它编一条只有横的中线，照旧过不了门禁。钩的路径不足 15 时记下「没有钩」（穆 11、尜 1、雀 1：钩只是左下角一个尖，骨架里没有钩）：
+  // 端帽阶段找不到钩尖的话，钩腿的点去掉，笔身沿直线走到收端的出墨迹处（用户画的 穆 11 就是一条竖到脚）；找得到（廖 4 的钩尖平边离得近）照旧接上钩尖。
+  const k0 = leg => Math.max(1, Math.round(12 * (leg.points.length - 1) / Math.max(1, leg.len)));
+  const lastLeg = legs.at(-1);
+  if (/钩$/.test(name ?? '') && lastLeg.len <= 250 && (legs.length === 1 || legs.at(-2).len < LEG_MIN) && lastLeg.points.length >= 12) {
+    const P = lastLeg.points, u = unit(sub(resampleN(P, 9)[4], P[0])), k = k0(lastLeg);
+    const dirAt = i => unit(sub(P[Math.min(P.length - 1, i + k)], P[Math.max(0, i - k)]));
+    let stemEnd = -1;
+    for (let i = P.length - 1 - k; i >= k; i--) if (Math.acos(Math.max(-1, Math.min(1, dot(dirAt(i), u)))) < rad(35)) { stemEnd = i; break; }
+    const stemLen = stemEnd > 0 ? polylineLength(P.slice(0, stemEnd + 1)) : 0, hookLen = stemEnd > 0 ? polylineLength(P.slice(stemEnd)) : 0;
+    const foldedHorizontally = /折/.test(name ?? '') && Math.abs(u[1]) <= 0.35 * Math.abs(u[0]);
+    if (stemEnd > 0 && stemLen >= 60 && hookLen >= 6 && !foldedHorizontally) {
+      const tiny = hookLen < 15;
+      legs[legs.length - 1] = {...lastLeg, from: lastLeg.from + stemEnd, points: P.slice(stemEnd), len: hookLen, extend: lastLeg.extend ?? {}, tinyHook: tiny};
+      legs.splice(legs.length - 1, 0, {...lastLeg, to: lastLeg.from + stemEnd, points: P.slice(0, stemEnd + 1), len: stemLen, extend: {}});
+      notes.push(`钩腿里带着笔身：在 ${P[stemEnd].map(Math.round)} 切开，笔身 ${Math.round(stemLen)}、钩 ${Math.round(hookLen)}`);
+    }
+  }
 
   // 腿的类型：横／竖／提／平撇／竖撇整笔一条直线腿；以横／竖／提起笔的，起笔腿按直线量；名字以钩结尾的最后一条短腿（≤250px）是钩腿
   const pureStraight = /^(横|竖|提|平撇|竖撇)$/.test(name ?? '') && !/撇/.test(name ?? '');
@@ -1264,6 +1296,7 @@ function measureLegs(ctx, mainPath) {
     }
     if (out.length && seg.length) out.push([...out.at(-1)], seg[0]);
     out.push(...seg);
+    if (legs[j + 1]?.tinyHook) ctx.stemEndAt = out.length;   // 后面是没有钩的钩腿：记下笔身到哪里
   });
   ctx.points = out.filter((p, i) => !i || Math.hypot(p[0] - out[i - 1][0], p[1] - out[i - 1][1]) > 0.3);
   ctx.legDirs = legDirs;
@@ -1271,7 +1304,7 @@ function measureLegs(ctx, mainPath) {
   ctx.legProfiles = legs.map(leg => ({len: leg.len, straight: !!leg.line, hook: !!leg.hook, stations: leg.profileStations ?? []}));
   ctx.name = name;
   // 调试信息（画板参考层与排查用）：每条腿的测站范围、拟合直线与量出的中心点
-  ctx.legs = legs.map(leg => ({from: leg.from, to: leg.to, len: Math.round(leg.len), valid: leg.validW?.length ?? null, stationCount: leg.allStations?.length ?? null, line: leg.line ? {mu: leg.line.mu.map(v => Math.round(v * 10) / 10), d: leg.line.d.map(v => Math.round(v * 1000) / 1000)} : null, endDev: leg.endDev ?? null, stations: leg.stations ?? null, allStations: leg.allStations ?? null, first: leg.firstIdx, last: leg.lastIdx, center: leg.center.map(p => p.map(v => Math.round(v * 10) / 10)), extend: leg.extend ?? null}));
+  ctx.legs = legs.map(leg => ({from: leg.from, to: leg.to, len: Math.round(leg.len), valid: leg.validW?.length ?? null, stationCount: leg.allStations?.length ?? null, tinyHook: !!leg.tinyHook, line: leg.line ? {mu: leg.line.mu.map(v => Math.round(v * 10) / 10), d: leg.line.d.map(v => Math.round(v * 1000) / 1000)} : null, endDev: leg.endDev ?? null, stations: leg.stations ?? null, allStations: leg.allStations ?? null, first: leg.firstIdx, last: leg.lastIdx, center: leg.center.map(p => p.map(v => Math.round(v * 10) / 10)), extend: leg.extend ?? null}));
   return straightEnds;
 }
 
@@ -1412,6 +1445,13 @@ function applyCaps(ctx, straightEnds) {
       }
     }
     if (!cap) {
+      // 没有钩的钩腿（钩腿里带着笔身、钩的路径不足 15）在收端找不到钩尖：钩腿的点去掉，笔身沿它的直线走到出墨迹处
+      if (side === 'end' && ctx.legs.at(-1)?.tinyHook && ctx.legs.length > 1 && ctx.legs.at(-2).line && ctx.stemEndAt >= 2) {
+        const L = ctx.legs.at(-2).line, p0 = pts[ctx.stemEndAt - 1], sgn = Math.sign(dot(sub(p0, L.mu), L.d)) || 1;
+        pts = [...pts.slice(0, ctx.stemEndAt), lineExit(L.mu, L.d, sgn)];
+        notes.push(`收端：钩腿里没有钩，笔身沿直线走到出墨迹处 ${pts.at(-1).map(Math.round)}`);
+        continue;
+      }
       const lst = side === 'start' ? pts : [...pts].reverse();
       // 腿方向：本腿（起端取第一条腿、收端取最后一条腿）末端往里 30–120 单位的走向（指向笔画内部）。不能拿整条中线上末端往回 40–200 个点的弦：
       // 多腿的笔会跨进前一条腿（练 第 5 笔撇折的折收笔上翘，按撇的走向就把它当成偏枝截掉了）。
@@ -1419,6 +1459,13 @@ function applyCaps(ctx, straightEnds) {
       const legDir = unit(sub(pointBack(side, 60), pointBack(side, 30)));
       // 参照宽度取腿中段 60% 的中位半宽（短腿不足 20 个点时不能取固定下标，否则中位数为 undefined、圆头分支永不触发）
       const widths = lst.slice(0, 200).map(p => D(p)), refW = median(widths.slice(Math.floor(widths.length * 0.2), Math.ceil(widths.length * 0.8))), endW = D(lst[0]);
+      // 提的收端本该收成尖；骨架末端却鼓成圆头（廖 第 9 笔：末梢鼓成一个 50 宽的圆头），那是末端的鼓包、不是笔身，不跟着尾巴中心线在鼓包里绕——
+    // 沿笔身末端的走向走到出墨迹处（用户 2026-12-12 保存 廖 第 9 笔：到了鼓包就朝边界走）
+      if (side === 'end' && /提/.test(ctx.name ?? '') && legDirs.end && endW >= 0.5 * refW) {
+        pts = [...pts, lineExit(pts.at(-1), legDirs.end, 1)];
+        notes.push(`收端：提的末端鼓成圆头，沿笔身走向走到出墨迹处 ${pts.at(-1).map(Math.round)}`);
+        continue;
+      }
       if (endW >= 0.5 * refW) {
         // 圆头一类的末端（骨架止在圆头中心）：沿腿末端的局部走向往墨迹里行进，每 6px 量一次垂直截面取中点，
         // 下一步的方向取当前中点相对上一个中点的方向（尾巴会弯，这样能跟着尾巴的中心线走），最后一点落在出墨迹处内收 1px。
