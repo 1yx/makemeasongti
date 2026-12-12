@@ -35,7 +35,7 @@ if(!outFile.startsWith(path.join(root,'scripts','production')+path.sep)&&!outFil
 const dir=process.env.DATA_DIR?path.resolve(process.env.DATA_DIR):path.join(root,'data');
 const ctx=createContext(root,dir);
 const {catalog,hash,read,files}=ctx;
-const dataPath=(...parts)=>path.join(dir,...parts);
+const dataPath=(...parts)=>parts[0]==='auto'?path.join(ctx.candidateDir,...parts.slice(1)):path.join(dir,...parts);
 const write=(file,value)=>{fs.mkdirSync(path.dirname(file),{recursive:true});const t=file+'.'+process.pid+'.tmp';fs.writeFileSync(t,JSON.stringify(value,null,2));fs.renameSync(t,file);};
 // 应用或回滚前重新核对当前指纹：产物、验收记录（修订、时间、决定、人工确认）和候选修订任一变化都视为过期结果。
 const fingerprintOf=char=>{

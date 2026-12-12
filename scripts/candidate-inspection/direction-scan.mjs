@@ -21,7 +21,7 @@ const scan = char => {
 };
 for (const char of chars) scan(char);
 if (argv.includes('--backlog')) {
-  for (const file of fs.readdirSync(path.join(ctx.dir, 'auto'))) {
+  for (const file of fs.readdirSync(ctx.candidateDir)) {
     if (!file.endsWith('.json')) continue;
     const char = String.fromCodePoint(parseInt(file.slice(0, -5), 16));
     if (!ctx.catalog.characters[char] || chars.includes(char)) continue;

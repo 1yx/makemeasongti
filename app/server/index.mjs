@@ -594,4 +594,8 @@ const server = http.createServer(async (req, res) => {
   send(res, {error: 'Not found'}, 404);
  } catch (e) { send(res, {error: e.message || '操作失败'}, 400); }
 });
-server.listen(port, '0.0.0.0', () => console.log(`makemeasongti 统一服务：http://localhost:${port}（iPad 同网络可用本机局域网 IP）`));
+server.listen(port, '0.0.0.0', () => {
+  console.log(`makemeasongti 统一服务：http://localhost:${port}（iPad 同网络可用本机局域网 IP）`);
+  // 链接式工作区里候选目录指向主工作区时说一声，免得以为在用本工作区那份
+  if (ctx.candidateDir !== path.join(dir, 'auto')) console.log(`候选目录共用主工作区的：${ctx.candidateDir}`);
+});

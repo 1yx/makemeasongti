@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {candidateDirFor} from '../../app/lib/candidate-dir.mjs';
 import {createContext} from '../../app/server/context.mjs';
 import {createCandidates} from '../../app/server/candidates.mjs';
 import {canApprove} from '../../app/lib/review-policy.mjs';
@@ -13,7 +14,9 @@ export const candidates = createCandidates(ctx, {canApprove});
 export const catalog = ctx.catalog;
 export const read = file => fs.existsSync(path.resolve(root, file)) ? JSON.parse(fs.readFileSync(path.resolve(root, file), 'utf8')) : null;
 export const codeOf = char => char.codePointAt(0).toString(16);
-export const autoFile = char => `data/auto/${codeOf(char)}.json`;
+// 候选目录：链接式工作区里指向主工作区的那一份（app/lib/candidate-dir.mjs），所以是绝对路径；read 对绝对路径原样解析
+export const candidateDir = candidateDirFor(root, path.join(root, 'data'));
+export const autoFile = char => path.join(candidateDir, `${codeOf(char)}.json`);
 export const fontFile = char => `data/font-inputs/${codeOf(char)}.json`;
 export const API = 'http://127.0.0.1:4410';
 export const colors = ['#c0322b', '#2980b9', '#16804a', '#884ea0', '#b66500', '#006b70', '#bd3e79', '#e67e22', '#2c3e50', '#7f8c8d', '#16a085', '#8e44ad', '#d35400', '#27ae60', '#b33771', '#1abc9c', '#e74c3c', '#34495e', '#9b59b6', '#f39c12'];

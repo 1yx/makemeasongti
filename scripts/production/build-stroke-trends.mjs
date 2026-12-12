@@ -1,5 +1,5 @@
 // 建笔名走势索引（OpenSpec stroke-name-trends）：对 data/reviewed 的全部已验收字逐笔按当前中线规则现场算新中线、取走势签名，
-// 写 <数据目录>/stroke-trends/index.json（带规则指纹；索引与缓存可随时重建，不入库）。
+// 写 <数据目录>/stroke-trends/index.json（带规则指纹；索引入库、按笔缓存不入库，都可随时重建）。
 //   node scripts/production/build-stroke-trends.mjs                      全部已验收字，缺省按核数分片并行（规则不变时只补新字，秒级）
 //   node scripts/production/build-stroke-trends.mjs --chars 两习月 --out /tmp/t   只处理这些字（索引标 partial，页面会提示）；字少时单片
 //   node scripts/production/build-stroke-trends.mjs --chars @字表.txt --jobs 4 --force

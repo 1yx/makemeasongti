@@ -36,6 +36,7 @@ makemeasongti/
 │       ├── repertoire.mjs        # 共用字库标签、引用及笔顺展开（原 Python 版已迁移）
 │       ├── font-extract.mjs      # 文津 TTF 轮廓提取（零依赖 glyf 解析，与 fontTools 字节级兼容）
 │       ├── stroke-trends-index.mjs # 笔名走势索引的生成与规则指纹（按笔缓存量测结果，建索引时算签名；脚本 build-stroke-trends 调用）
+│       ├── candidate-dir.mjs      # 候选目录的定位：链接式工作区共用主工作区的 data/auto，CANDIDATE_DIR 可指别处
 │       ├── stroke-trends.mjs       # 走势签名：把按轮廓量出的新中线写成可读的走势类（OpenSpec stroke-name-trends）；不放进 bridges/，那里的每个文件都进 algorithmHash
 │       ├── *.test.mjs             # 单元测试
 │       └── bridges/               # 桥模板（每个模板一个文件）
@@ -86,14 +87,15 @@ makemeasongti/
 │   ├── reviewed/珌.json           # 首个已验收完整单字（同目录逐字保存后续验收产物）
 │   ├── components/必.json         # 从已验收“珌”提取的模板与来源哈希
 │   ├── catalog.json               # 可重建的字库、部件倒排和来源索引，Git 忽略
-│   ├── font-inputs/{码点}.json     # 原生轮廓缓存，Git 忽略
-│   ├── auto/{码点}.json            # 候选、几何检查、来源版本与异常；可重建，部分候选由 Git 跟踪，快照见 auto-status.json
+│   ├── font-inputs/{码点}.json     # 原生轮廓缓存（入库，字体不变就不变）
+│   ├── auto/{码点}.json            # 候选、几何检查、来源版本与异常；可重建，不入库（只有钉住的样例在库里），几个工作区共用主工作区的那一份（app/lib/candidate-dir.mjs）；快照见 auto-status.json
 │   ├── auto-status.json           # 全量队列状态快照（提交）
 │   ├── reviews/{码点}.json         # 自动或人工验收记录，绑定候选版本与内容
 │   ├── manual/{码点}.json         # 逐笔轮廓修复草稿（十六进制码点）
 │   ├── manual/{字}.json           # 描字记录
 │   ├── hand-medians/{字}.json     # 中线画板保存的人工标准（每字一份、按笔号：stroke/feature/points/saved_at）
-│   ├── stroke-trends/             # 笔名走势索引 index.json 与按笔缓存 cache.jsonl（可重建、不入库）；merges.json 合并组（入库）
+│   ├── priors/                    # 已登记逐笔先验的索引（可重建、入库）
+│   ├── stroke-trends/             # 笔名走势索引 index.json（可重建、入库）、按笔缓存 cache.jsonl（不入库）；merges.json 合并组（入库）
 │   └── run-log.jsonl              # 批量驱动运行日志，Git 忽略
 ├── build/                         # 发布数据与报告（从已验收单字组装，可重建）
 │   ├── gsc_tier_{1,2,3}.txt        # 每条仅含 char、strokes、medians

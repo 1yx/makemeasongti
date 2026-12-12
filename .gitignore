@@ -4,13 +4,13 @@ __pycache__/
 vendor/
 .playwright-mcp/
 data/catalog.json
-data/font-inputs/
 
 scripts/phase2-validation/candidates-*.json
 
 scripts/whole-bi-validation/candidates.json
 
 data/run-log.jsonl
+# 候选不入库：流水线的工作状态，几千个文件天天变；几个工作区共用主工作区的那一份（app/lib/candidate-dir.mjs）。只有钉住的样例在库里
 data/auto/
 data/font-inputs-prewarm/
 data/tmp/
@@ -21,9 +21,8 @@ node_modules/
 # 快速审查审图页：1312 张 PNG 共 275MB，是 --prepare 的渲染产物（可重出），只入库人工判定 human-review.json
 data/ai-screen/*.png
 
-# 已登记逐笔先验的索引：由已验收产物收割，可随时重建（node scripts/production/build-stroke-priors.mjs），不入库
-data/priors/
-# 笔名走势的索引与按笔缓存：由已验收产物逐笔算中线得来，可随时重建（node scripts/production/build-stroke-trends.mjs），不入库；合并组 merges.json 是人的决定，入库
-data/stroke-trends/index.json
+# 字体缓存（data/font-inputs）、已登记逐笔先验的索引（data/priors，由已验收产物收割，node scripts/production/build-stroke-priors.mjs 可重建）、
+# 笔名走势索引（data/stroke-trends/index.json，node scripts/production/build-stroke-trends.mjs 可重建）入库：2026-12-12 起，各个工作区检出即有，
+# 不必在 worktree 之间再拷（OpenSpec folded-stroke-median-sampling D12）。走势的按笔缓存每次刷新大半作废，不入库；合并组 merges.json 是人的决定，入库
 data/stroke-trends/cache.jsonl
 data/stroke-trends/*.tmp

@@ -119,8 +119,8 @@ export function createMedianRefresh({ctx, candidates, bridge, root}) {
     }
     Object.assign(row, {status: 'updated', replaced, deviations, uncovered: [mOld.median_uncovered_px, mNew.median_uncovered_px], bulges, points: next.map(m => m.length)});
     if (!apply) return row;
-    if (backupDir) for (const [folder, name] of [['reviewed', char + '.json'], ['reviews', hex + '.json'], ['auto', hex + '.json']]) {
-      const from = path.join(dir, folder, name); if (!fs.existsSync(from)) continue;
+    if (backupDir) for (const [folder, from] of [['reviewed', path.join(dir, 'reviewed', char + '.json')], ['reviews', ctx.files(char, 'reviews')], ['auto', ctx.files(char, 'auto')]]) {
+      const name = path.basename(from); if (!fs.existsSync(from)) continue;
       const to = path.join(backupDir, folder, name); fs.mkdirSync(path.dirname(to), {recursive: true}); fs.copyFileSync(from, to);
     }
     if (acceptedProduct) {

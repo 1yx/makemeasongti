@@ -3,6 +3,7 @@
 // 本模块与 acceptance-with-prior.mjs 都不在算法哈希清单里（app/server/context.mjs）：启用或调整先验不让候选过期。
 // 索引只存引用与哈希（部件名、来源字、笔画序号、包围盒、产物哈希），轮廓与中线用时从冻结产物 data/reviewed 读取。
 import fs from 'node:fs';
+import {candidateDirFor} from './candidate-dir.mjs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {spawnSync} from 'node:child_process';
@@ -274,7 +275,7 @@ export function coverageReport({root = DEFAULT_ROOT, dataDir = path.join(root, '
     for (const node of located.nodes.slice(1)) { need.nodes++; need.names.add(node.name); if (components[node.name]?.length) { need.nodesCovered++; need.namesCovered.add(node.name); } }
     const row = rows[char] || {};
     if (row.a && ['automatic_pass', 'reviewed_pass'].includes(row.v)) continue;
-    const candidate = readJson(path.join(dataDir, 'auto', codePoint(char) + '.json'));
+    const candidate = readJson(path.join(candidateDirFor(root, dataDir), codePoint(char) + '.json'));
     const reasons = (candidate?.reasons || []).filter(reason => reason !== 'candidate_outdated');
     if (!reasons.length || !reasons.every(reason => SOFT.includes(reason))) continue;
     backlog.soft++;
