@@ -11,9 +11,9 @@ export function resample(points){
 export const strokeOrderRules=Object.freeze(['从上到下','从左到右','先横后竖','先撇后捺','先外后内','先里头后封口','先中间后两边','后写收尾点']);
 export function defaultReversed(feature,median,guide){
  const a=median[0],b=median.at(-1);
- if(['横','提','平捺'].includes(feature)&&a[0]!==b[0])return a[0]>b[0];
+ if(['横','提','平捺','平点'].includes(feature)&&a[0]!==b[0])return a[0]>b[0];
  if(feature==='平撇'&&a[0]!==b[0])return a[0]<b[0];
- if((feature.startsWith('竖')||['撇','捺','点','平点'].includes(feature))&&a[1]!==b[1])return a[1]<b[1];
+ if((feature.startsWith('竖')||['撇','捺','点'].includes(feature))&&a[1]!==b[1])return a[1]<b[1];
  if(!guide)return false;
  return distance(guide[0],a)+distance(guide.at(-1),b)>distance(guide[0],b)+distance(guide.at(-1),a);
 }

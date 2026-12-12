@@ -2,6 +2,8 @@
 // 一个字的中线换成按轮廓量的——已验收产物过与批量脚本同一套门禁，产物、验收记录、候选三份一起换（切分桥、逐笔轮廓、笔序不动），写回前备份；
 // 未验收的存档候选只换候选（重跑判定更新状态，不自动落盘）。审查页加载一个字时先过这一道（/api/character → ensureFresh），
 // 批量脚本 scripts/production/refresh-accepted-medians.mjs 对字表逐字调用同一个函数。
+// 不留旧线的两类（任务 7.3 ②，用户 2026-12-11 定）：修桥区方向与新中线不一致的，方向标记按新中线重取后照样换；自动落盘未经人工确认、重判后要求复看的，
+// 新中线只写进候选并置为待复看（queued），产物与验收记录不动，由人采纳或退回。只有门禁不过的字暂时留旧线（kept）。
 // 已刷新的候选记 median_refresh {version, rules, …}：rules 是中线模块与像素覆盖模块的源码哈希，规则一改（D12–D20 都没升过版本号）
 // 下次加载就重新按轮廓量；判为保留的也记一笔（kept），免得每次加载重算。
 import fs from 'node:fs';
@@ -9,7 +11,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {outlineMedianForStroke, OUTLINE_MEDIAN_VERSION, strokeWitnessFor} from '../lib/bridges/outline-median.mjs';
 import {resample, distance} from '../lib/bridges/shared.mjs';
-import {directionMismatches} from './candidate-directions.mjs';
+import {directionMismatches, syncRegionDirections} from './candidate-directions.mjs';
 
 const chord = m => m && m.length >= 2 ? [m.at(-1)[0] - m[0][0], m.at(-1)[1] - m[0][1]] : null;
 import {measure, rasterize} from '../../scripts/technical-validation/raster-node.mjs';
@@ -63,6 +65,7 @@ export function createMedianRefresh({ctx, candidates, bridge, root}) {
     const pinned = i => !!(draft?.median_overrides?.[i] || draft?.median_endpoints?.some(p => p.stroke === i));
     const features = entry.sequence.map(s => s[0]);
     const next = old.slice(), replaced = [], keptStrokes = {}, deviations = {};
+    let flagsReset = null, queueReason = null;
     features.forEach((feature, i) => {
       if (pinned(i)) return;
       const r = outlineMedianForStroke(strokes[i], feature, old[i]);
@@ -97,27 +100,49 @@ export function createMedianRefresh({ctx, candidates, bridge, root}) {
       const medians = Array(n).fill(null);
       order.forEach((region, slot) => { const line = candidate.glyph?.medians?.[slot]; medians[region] = chord(line) ? (reversed[region] ? [...line].reverse() : [...line]) : candidate.medians?.[region] ?? null; });
       candidate.reversed = reversed; candidate.medians = medians;
-      const mismatches = directionMismatches(candidate, state);
-      if (mismatches.length) return keep(`修桥区展示方向与产物中线不一致：第 ${mismatches.join('、')} 笔`);
+      let mismatches = directionMismatches(candidate, state);
+      if (mismatches.length) {
+        // 任务 7.3 ②（用户 2026-12-11 定：方向相反就是有错，不留旧线）：标记按重新提取的追踪中线相对新产物中线重取，修桥区的展示与播放随之按笔名方向；
+        // 人工在修桥页改过的方向若与之相反，也以规则为准——当初人工是对的就算规则错，回画板改规则
+        // 核对要用同步后的标记（state.reversed 是改动前的）：syncRegionDirections 返回的 mismatches 已按新标记算过
+        const synced = syncRegionDirections(candidate, state, null);
+        flagsReset = mismatches;
+        mismatches = synced.mismatches;
+        // 重取后仍不一致的，是新中线与这一笔的区域（追踪中线）走向相反：规则的错或产物切分的错，机器分不清——不保留旧线，进复看队列（下面 queued）
+        if (mismatches.length) queueReason = `修桥区展示方向与新中线相反，方向标记按规则重取后仍不一致：第 ${mismatches.join('、')} 笔`;
+        else queueReason = `方向标记与按规则重取的结果不同（人工在修桥页改过的方向以规则为准），第 ${flagsReset.join('、')} 笔`;   // 重取过标记就不直接换：人得看一眼
+      }
     }
     if (cand.geometry) candidate.geometry = {...cand.geometry, median_uncovered_px: mNew.median_uncovered_px, strokes: (cand.geometry.strokes ?? []).map((s, i) => ({...s, median_points: next[i].length, median_points_outside: mNew.strokes[i].median_points_outside}))};
     candidate.median_source = OUTLINE_MEDIAN_VERSION;
     candidate.median_replaced = replaced;
     candidate.median_notes = {};
     candidate.stroke_witness = witness;
-    candidate.median_refresh = {version: OUTLINE_MEDIAN_VERSION, rules, at, strokes: replaced, uncovered: [mOld.median_uncovered_px, mNew.median_uncovered_px], bulges: bulges.length};
+    candidate.median_refresh = {version: OUTLINE_MEDIAN_VERSION, rules, at, strokes: replaced, uncovered: [mOld.median_uncovered_px, mNew.median_uncovered_px], bulges: bulges.length, ...(flagsReset ? {flags_reset: flagsReset} : {})};
     candidate.revision = ctx.revisionFor(candidate);
     // 重跑判定：已验收且未经人工确认的自动落盘记录，重判后要求复看或带阻断原因的不刷新；未验收的候选重判后更新状态与原因
     const unconfirmedAuto = acceptedProduct && review.decision === 'automatic_pass' && !review.confirmed;
-    if (acceptedProduct ? (unconfirmedAuto || cand.automatic_review) : !!cand.geometry) {
+    if (acceptedProduct ? (unconfirmedAuto || cand.automatic_review || queueReason) : !!cand.geometry) {
       const measurementSource = candidate.measurement_source;
       candidate.measurement_source = 'browser';
       try { candidates.applyReviewGate(candidate); } finally { candidate.measurement_source = measurementSource; }
-      if (unconfirmedAuto && (candidate.status !== 'machine_pass' || candidate.automatic_review?.requires_review || candidate.automatic_review?.blocking?.length)) {
-        return keep(`重判后不再自动通过：${candidate.status}${candidate.automatic_review?.blocking?.length ? ' 阻断 ' + candidate.automatic_review.blocking.join(',') : ''}${candidate.automatic_review?.reasons?.length ? ' 原因 ' + candidate.automatic_review.reasons.join(',') : ''}`);
-      }
+      // 任务 7.3 ②：自动落盘未经人工确认的字，重判后要求复看或带阻断原因的，不为保住自动通过而留旧线——新中线只写进候选、候选置为待复看，产物与验收记录不动，
+        // 由人采纳（y：产物换成新中线）或退回（n）；只有门禁不过的字（上面那些 keep）暂时留旧线
+        if (queueReason || (unconfirmedAuto && (candidate.status !== 'machine_pass' || candidate.automatic_review?.requires_review || candidate.automatic_review?.blocking?.length))) {
+          const judged = `重判后不再自动通过：${candidate.status}${candidate.automatic_review?.blocking?.length ? ' 阻断 ' + candidate.automatic_review.blocking.join(',') : ''}${candidate.automatic_review?.reasons?.length ? ' 原因 ' + candidate.automatic_review.reasons.join(',') : ''}`;
+          const why = [queueReason, unconfirmedAuto && candidate.status !== 'machine_pass' ? judged : null].filter(Boolean).join('；');
+          candidate.median_refresh = {...candidate.median_refresh, pending_review: why};
+          candidate.review = 'pending';
+          // 进队列的候选不再是「已验收」，stored() 会按来源哈希判它过期：中线与判定已是当前的，来源哈希同步成当前的，页面上才能直接复看、不必先重建
+          candidate.source = {...(candidate.source ?? {}), algorithm_hash: ctx.algorithmHash, catalog_hash: ctx.catalogHash, left_ren_template: candidates.leftRenFor?.(char)?.sha256 ?? null};
+          Object.assign(row, {status: 'queued', reason: why, replaced, deviations, uncovered: [mOld.median_uncovered_px, mNew.median_uncovered_px], bulges, points: next.map(m => m.length), flags_reset: flagsReset});
+          if (!apply) return row;
+          if (backupDir) { const from = ctx.files(char, 'auto'), to = path.join(backupDir, 'auto', path.basename(from)); if (fs.existsSync(from)) { fs.mkdirSync(path.dirname(to), {recursive: true}); fs.copyFileSync(from, to); } }
+          ctx.write(ctx.files(char, 'auto'), candidate);
+          return row;
+        }
     }
-    Object.assign(row, {status: 'updated', replaced, deviations, uncovered: [mOld.median_uncovered_px, mNew.median_uncovered_px], bulges, points: next.map(m => m.length)});
+    Object.assign(row, {status: 'updated', replaced, deviations, uncovered: [mOld.median_uncovered_px, mNew.median_uncovered_px], bulges, points: next.map(m => m.length), flags_reset: flagsReset});
     if (!apply) return row;
     if (backupDir) for (const [folder, from] of [['reviewed', path.join(dir, 'reviewed', char + '.json')], ['reviews', ctx.files(char, 'reviews')], ['auto', ctx.files(char, 'auto')]]) {
       const name = path.basename(from); if (!fs.existsSync(from)) continue;

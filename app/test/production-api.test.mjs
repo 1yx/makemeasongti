@@ -154,8 +154,14 @@ try{
  assert.equal(directionLog.schema,2);assert.equal(directionLog.order_changed,false,'Unchanged order fields must not count as edits');assert.equal(directionLog.reversed_changed,true);
  assert.deepEqual(directionLog.before.reversed,repairState.reversed);assert.deepEqual(directionLog.after.reversed,[!repairState.reversed[0]]);
  const repaired=await call('/api/generate',{char:'一',force:true});assert.equal(repaired.value.method,'saved_bridges');assert.notEqual(repaired.value.revision,revision);
- assert.equal((await call('/api/character?char=一')).value.review,'pending','Repair changes must return to review');
- const file=path.join(dir,'auto/4e00.json'),changed=JSON.parse(fs.readFileSync(file));changed.revision='changed';fs.writeFileSync(file,JSON.stringify(changed));
+{
+  // 只改了一个方向标记：按轮廓量的刷新以规则为准（recompute 任务 7.3 ②）——标记按规则重取，产物中线与已验收的相同，字仍是已验收；重取记在候选的 median_refresh.flags_reset 上，页面上给人看
+  const afterFlip=(await call('/api/character?char=一')).value;
+  assert.equal(afterFlip.review,'automatic_pass','A direction-only edit is overridden by the rule and keeps the accepted artifact');
+  assert.deepEqual(afterFlip.candidate.median_refresh.flags_reset,[1],'The overridden direction is recorded');
+ }
+ // 候选内容变了（不是只改版本号：版本号会被加载时的刷新按内容重算），旧验收不再沿用
+ const file=path.join(dir,'auto/4e00.json'),changed=JSON.parse(fs.readFileSync(file));changed.glyph.medians[0][0][0]+=1;changed.revision='changed';fs.writeFileSync(file,JSON.stringify(changed));
  assert.equal((await call('/api/character?char=一')).value.review,'pending','A changed candidate invalidates an old approval');
  assert.equal((await call('/api/review',{...body,decision:'reviewed_pass',confirmed:true})).status,400);
  changed.source.algorithm_hash='old-algorithm';fs.writeFileSync(file,JSON.stringify(changed));

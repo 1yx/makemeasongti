@@ -184,6 +184,17 @@ test('笔名先定走势：横、竖起头的第一条腿是直线，直不直�
   }
 });
 
+test('平点从左往右、竖提从竖的顶端起笔（任务 7.3 ①：平点原按「取高的一端」，雨字头的点有从右往左的；竖提 原按「提类起笔在左端」，左端是竖的底）', () => {
+  // 雪 的第 5–8 笔是雨字头的四个平点；即 的第 4 笔、民 的第 3 笔是竖提
+  const old = (ch, k) => JSON.parse(fs.readFileSync(path.join(data, 'reviewed', ch + '.json'), 'utf8')).medians[k - 1];   // 门禁要原中线的长度
+  const snow = [5, 6, 7, 8].map(k => outlineMedianForStroke(strokePath('雪', k), '平点', old('雪', k)).line);
+  for (const [i, line] of snow.entries()) assert.ok(line && line[0][0] < line.at(-1)[0], `雪 第 ${i + 5} 笔平点应从左往右：${JSON.stringify(line?.map(p => p.map(Math.round)))}`);
+  for (const [ch, k] of [['即', 4], ['民', 3], ['底', 5]]) {
+    const line = outlineMedianForStroke(strokePath(ch, k), '竖提', old(ch, k)).line;
+    assert.ok(line && line[0][1] > line.at(-1)[1], `${ch} 第 ${k} 笔竖提应从竖的顶端起笔（起笔端高于收笔端，不再按提类取左端）：${JSON.stringify(line?.map(p => p.map(Math.round)))}`);
+  }
+});
+
 test('斜切的起笔边截短的端站不进定线：腐 第 5 笔竖的起笔一头是撇的下缘斜切过来的，中线仍竖直、在笔身正中', () => {
   // 笔身的两条边竖直（x 335／396），起笔的端边从左上斜向右上：头五站的截面只有 34–55，中点朝右偏出 4–14。
   // 改前：这些站进了共线判定（90 分位残差 5.0 > 3），直线被否掉、退回从撇尾斜着下来的骨架走向，中线斜 5.6°（(375,571)→(352,343)）；用户画的是竖直的 366

@@ -33,19 +33,20 @@ if (args.includes('--help') || !file) { console.error('用法：node scripts/pro
 const ctx = createContext(root, dir), candidates = createCandidates(ctx, {canApprove}), bridge = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
 const refresh = createMedianRefresh({ctx, candidates, bridge, root});
 const chars = [...new Set(Array.from(fs.readFileSync(path.resolve(root, file), 'utf8').split(/\s+/).filter(Boolean).join('')))]; // Array.from 按码点取：增补平面的字（𫄨 一类）不能按 UTF-16 码元拆成两半
-const report = {version: OUTLINE_MEDIAN_VERSION, rules: refresh.rules, at: new Date().toISOString(), apply, backup, file, force, updated: [], kept: [], skipped: [], current: [], strokes: {}};
+const report = {version: OUTLINE_MEDIAN_VERSION, rules: refresh.rules, at: new Date().toISOString(), apply, backup, file, force, updated: [], queued: [], kept: [], skipped: [], current: [], strokes: {}};
 const backupDir = apply ? path.resolve(root, backup ?? '') : null;
 for (const [index, char] of chars.entries()) {
   const row = refresh.refreshChar(char, {apply, at: report.at, backupDir, force, acceptedOnly: true, allowTemplateSource});
   if (row.status === 'updated') { report.updated.push(char); report.strokes[char] = row; }
+  else if (row.status === 'queued') { report.queued.push(row); report.strokes[char] = row; }
   else if (row.status === 'kept') report.kept.push(row);
   else if (row.status === 'current') report.current.push(char);
   else report.skipped.push(row);
   // 结果统一在最后打印；处理过程中每 100 字往 stderr 报一次进度，长字表跑起来才看得出在走
   if ((index + 1) % 100 === 0 || index + 1 === chars.length) console.error(`进度 ${index + 1}/${chars.length}`);
 }
-report.summary = {chars: chars.length, updated: report.updated.length, kept: report.kept.length, skipped: report.skipped.length, current: report.current.length};
-const label = {updated: '可更新', kept: '保留', skipped: '跳过', current: '已是新中线'};
-for (const k of ['updated', 'kept', 'skipped', 'current']) for (const r of report[k]) console.log(`${label[k]}\t${typeof r === 'string' ? r : r.char}\t${typeof r === 'string' ? (report.strokes[r] ? `换 ${report.strokes[r].replaced.length} 笔，覆盖 ${report.strokes[r].uncovered.join('→')}，鼓包 ${report.strokes[r].bulges.length}` : '') : r.reason ?? ''}`);
+report.summary = {chars: chars.length, updated: report.updated.length, queued: report.queued.length, kept: report.kept.length, skipped: report.skipped.length, current: report.current.length};
+const label = {updated: '可更新', queued: '进复看', kept: '保留', skipped: '跳过', current: '已是新中线'};
+for (const k of ['updated', 'queued', 'kept', 'skipped', 'current']) for (const r of report[k]) console.log(`${label[k]}\t${typeof r === 'string' ? r : r.char}\t${typeof r === 'string' ? (report.strokes[r] ? `换 ${report.strokes[r].replaced.length} 笔，覆盖 ${report.strokes[r].uncovered.join('→')}，鼓包 ${report.strokes[r].bulges.length}` : '') : r.reason ?? ''}`);
 console.log(JSON.stringify(report.summary), apply ? `已写入；备份在 ${backupDir}` : '（预演，未写入）');
 if (jsonOut) { fs.mkdirSync(path.dirname(path.resolve(root, jsonOut)), {recursive: true}); fs.writeFileSync(path.resolve(root, jsonOut), JSON.stringify(report, null, 1)); console.log('报告已写入', jsonOut); }

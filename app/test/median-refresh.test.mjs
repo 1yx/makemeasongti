@@ -1,7 +1,7 @@
 // 中线按轮廓量的按需刷新（app/server/median-refresh.mjs，OpenSpec recompute-medians-from-outline D21）：审查页加载一个字时把它的中线换成新画的。
 //  ① 已验收产物（颅，两组之外、还没刷新过的）：产物、验收记录、候选三份一起换，切分桥与轮廓不动，验收记录带上 median_refresh（规则指纹），写回前备份；
 //     刷新后 accepted() 仍成立（哈希同步）；再刷一次是「已是新中线」，不重算
-//  ② 判为保留的（中：笔与笔名对不上，重判后带软标记）：产物不动，候选记一笔 kept，下次加载不再重算
+//  ② 自动落盘未经人工确认、重判后带软标记的（七）：新中线只写进候选、候选置为待复看（任务 7.3 ②），产物与验收记录不动，下次加载不再重算
 //  ③ 部件模板的来源 珌：跳过并说明原因，文件不动
 //  ④ 未验收的存档候选（𣸣）：只换候选（中线、判定、版本），不落产物
 //  ⑤ 预演不写任何文件
@@ -65,21 +65,26 @@ test('① 已验收产物 颅：加载时换成新中线，三份记录同步、
   } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 });
 
-test('② 判为保留的 中：产物不动，候选记一笔 kept，下次加载不再重算', t => {
-  if (!fs.existsSync(path.join(repoData, 'auto', hex('中') + '.json'))) { t.skip('仓库里没有 中 的存档候选'); return; }
+test('② 重判后要求复看的 七：新中线只进候选、置为待复看，产物与验收记录不动，下次加载不再重算', t => {
+  if (!fs.existsSync(path.join(repoData, 'auto', hex('七') + '.json'))) { t.skip('仓库里没有 七 的存档候选'); return; }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-mr-'));
   try {
-    copyRecords(dir, '中');
-    const before = fs.readFileSync(path.join(dir, 'reviewed/中.json'), 'utf8');
+    copyRecords(dir, '七');
+    const before = fs.readFileSync(path.join(dir, 'reviewed/七.json'), 'utf8');
+    // 仓库里的 七 可能已被批量刷新进过复看队列（候选带着当前的 median_refresh）：在副本里抹掉它，当作没刷新过
+    // 候选的中线也还原成产物里的（进队列时只换了候选），否则验收记录的哈希对不上、走的就不是已验收那条路
+    { const p = path.join(dir, 'auto', hex('七') + '.json'), j = JSON.parse(fs.readFileSync(p, 'utf8')), product = JSON.parse(fs.readFileSync(path.join(dir, 'reviewed/七.json'), 'utf8')); delete j.median_refresh; j.review = 'pending'; j.glyph = {char: '七', strokes: product.strokes, medians: product.medians}; fs.writeFileSync(p, JSON.stringify(j)); }
     const {refresh} = setup(dir);
-    const row = refresh.refreshChar('中', {apply: true, force: true});
-    assert.equal(row.status, 'kept', row.reason);
+    const row = refresh.refreshChar('七', {apply: true, force: true});
+    assert.equal(row.status, 'queued', row.reason);
     assert.match(row.reason, /重判后不再自动通过/);
-    assert.equal(fs.readFileSync(path.join(dir, 'reviewed/中.json'), 'utf8'), before, '产物不动');
-    const cand = read(dir, `auto/${hex('中')}.json`);
+    assert.equal(fs.readFileSync(path.join(dir, 'reviewed/七.json'), 'utf8'), before, '产物不动');
+    const cand = read(dir, `auto/${hex('七')}.json`);
     assert.equal(cand.median_refresh.rules, refresh.rules);
-    assert.equal(cand.median_refresh.kept, row.reason);
-    assert.equal(refresh.refreshChar('中', {apply: true}).status, 'current');
+    assert.equal(cand.median_refresh.pending_review, row.reason);
+    assert.equal(cand.status, 'needs_review');
+    assert.notEqual(JSON.stringify(cand.glyph.medians), JSON.stringify(JSON.parse(before).medians), '候选的中线是新的');
+    assert.equal(refresh.refreshChar('七', {apply: true}).status, 'current');
   } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 });
 

@@ -281,6 +281,8 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     if (medianRefresh?.status === 'error') return `中线刷新出错，沿用旧中线：${medianRefresh.reason ?? ''}`;
     if (medianRefresh?.status === 'skipped' && /部件模板的来源/.test(medianRefresh.reason ?? '')) return `中线未刷新：${medianRefresh.reason}`;
     if (candidate?.median_refresh?.kept) return `中线未按轮廓量刷新，保留旧中线：${candidate.median_refresh.kept}`;
+    if (candidate?.median_refresh?.flags_reset?.length) return `修桥区里改过的方向与按笔名量的规则相反，已按规则重取：第 ${candidate.median_refresh.flags_reset.join('、')} 笔`;
+    if (candidate?.median_refresh?.pending_review) return `新中线已换、待你采纳（y 采纳，产物换成新中线；n 退回）：${candidate.median_refresh.pending_review}`;
     return '';
   };
   const approvalReason = () => {
