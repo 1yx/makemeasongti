@@ -334,7 +334,8 @@ export function createCandidates(ctx, {generate, canApprove}) {
     const previous = read(files(c.char, 'reviews'));
     if (previous && ['needs_review', 'skipped', 'reviewed_pass'].includes(previous.decision)) {
       // 历史复判写入的待修（rejudged、未经人工确认）在候选重新生成并通过当前判据后允许再次自动落盘；人工决定仍受保护。
-      if (!(previous.decision === 'needs_review' && previous.rejudged && previous.confirmed === false)) return;
+      // 撤回重判的字（retract-regenerate-rejudge.mjs，rejudged.source='retract'）原先人工确认过：新候选要人按 y 才重新验收
+      if (!(previous.decision === 'needs_review' && previous.rejudged && previous.confirmed === false && previous.rejudged.source !== 'retract')) return;
     }
     write(path.join(dir, 'reviewed', c.char + '.json'), c.glyph);
     write(files(c.char, 'reviews'), {char: c.char, revision: c.revision, glyph_sha256: hash(JSON.stringify(c.glyph)), product_sha256: productSha256(c), decision: 'automatic_pass', confirmed: false, confirmed_warnings: [], reason: '自动检查完全通过', updated_at: new Date().toISOString(),
