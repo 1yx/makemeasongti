@@ -1,32 +1,11 @@
 {
   "char": "鳢",
-  "glyph_sha256": "c23fcbccaea8bfae06ee7796300f204d01ff7396ac0ad33e7ac0b6a99d203f69",
-  "revision": "230693b1e55840cc81f3f33183421d50d2f96e1060ba773911c5d9080a8705d6",
+  "revision": "d73bae314ac77a78d2a1d6ae49a2e70ba2154e7589da9c07d910964f204214c8",
+  "glyph_sha256": "7c98d2ec1b957edf0d2c5c7f89423b80e2f385640917817bb242980cd6147129",
+  "product_sha256": "beb8ee9d78b7f60c2db5c0da1bbcdcd1308b2cdc4d60db225a3c32b598d97f06",
+  "decision": "automatic_pass",
+  "confirmed": true,
   "confirmed_warnings": [],
-  "decision": "needs_review",
-  "confirmed": false,
-  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；命中 17折笔无转折；记录与候选对不上；新候选全过则重新自动落盘",
-  "updated_at": "2026-12-13T03:07:29.637Z",
-  "rejudged": {
-    "criterion": null,
-    "verdict": null,
-    "suspect_strokes": [],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "source": "regenerate",
-    "group": "D",
-    "hits": [
-      "17折笔无转折"
-    ],
-    "mismatch": "候选",
-    "applied_at": "2026-12-13T03:07:29.637Z"
-  },
-  "previous": {
-    "decision": "needs_review",
-    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 9、14、18",
-    "revision": "230693b1e55840cc81f3f33183421d50d2f96e1060ba773911c5d9080a8705d6",
-    "confirmed": false,
-    "updated_at": "2026-11-24T18:03:19.462Z"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T09:06:36.552Z"
 }
