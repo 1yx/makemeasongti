@@ -22,8 +22,18 @@ export function shapeClass(m){
  return 'd';
 }
 
-// 转折分析：中线重采样 48 点，在每点用前后各 4 点的弦夹角找最大转折（角度与两侧沿线长度）；
+// 转折分析：中线重采样 48 点，在每点用前后各 4 点的弦夹角找最大转折（角度与两侧沿线长度）；另取不经过该点、前后各 4 点的
+// 最小二乘方向的夹角，两种量法取大者——拐角落在两个采样点之间、或经过拐角处走得圆顺时，过点弦夹角会少掉十几度（腺 默认路径里并成一块的
+// 撇加捺：切角的中线量出 71°、经过拐角的量出 70°，旗标一有一无），而端部的钩只有过点弦量得到；
 // 另算末端钩（最后 6 点相对之前一段的偏转）和相对首尾弦的最大偏离（直笔是否被并成 L／T 形）。
+// 一段点的最小二乘方向（主轴），沿首尾连线的方向定正负。
+const fitDirection=points=>{
+ const n=points.length,mu=points.reduce((s,p)=>[s[0]+p[0]/n,s[1]+p[1]/n],[0,0]);
+ let xx=0,xy=0,yy=0;
+ for(const p of points){const d=[p[0]-mu[0],p[1]-mu[1]];xx+=d[0]*d[0];xy+=d[0]*d[1];yy+=d[1]*d[1];}
+ const phi=0.5*Math.atan2(2*xy,xx-yy),d=[Math.cos(phi),Math.sin(phi)],chord=[points.at(-1)[0]-points[0][0],points.at(-1)[1]-points[0][1]];
+ return d[0]*chord[0]+d[1]*chord[1]>=0?d:[-d[0],-d[1]];
+};
 export function turns(median){
  const pts=resample(median,48),w=4;
  // 零长度的中线重采样后只剩一个点（各点重合），按无转折处理
@@ -31,7 +41,9 @@ export function turns(median){
  const chordAngle=(a,b)=>{const la=Math.hypot(...a),lb=Math.hypot(...b);return la<8||lb<8?0:deg(Math.acos(Math.max(-1,Math.min(1,(a[0]*b[0]+a[1]*b[1])/(la*lb)))));};
  let best={angle:0,before:0,after:0};
  for(let i=w;i<pts.length-w;i++){
-  const angle=chordAngle([pts[i][0]-pts[i-w][0],pts[i][1]-pts[i-w][1]],[pts[i+w][0]-pts[i][0],pts[i+w][1]-pts[i][1]]);
+  let angle=chordAngle([pts[i][0]-pts[i-w][0],pts[i][1]-pts[i-w][1]],[pts[i+w][0]-pts[i][0],pts[i+w][1]-pts[i][1]]);
+  const a=fitDirection(pts.slice(i-w,i)),b=fitDirection(pts.slice(i+1,i+w+1)),spanA=polylineLength(pts.slice(i-w,i+1)),spanB=polylineLength(pts.slice(i,i+w+1));
+  if(spanA>=8&&spanB>=8)angle=Math.max(angle,deg(Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1])))));
   if(angle>best.angle)best={angle,at:pts[i],before:polylineLength(pts.slice(0,i+1)),after:polylineLength(pts.slice(i))};
  }
  const last=pts.at(-1),hookAngle=chordAngle([pts.at(-7)[0]-pts.at(-17)[0],pts.at(-7)[1]-pts.at(-17)[1]],[last[0]-pts.at(-7)[0],last[1]-pts.at(-7)[1]]);
