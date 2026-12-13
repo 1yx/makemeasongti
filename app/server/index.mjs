@@ -111,7 +111,10 @@ const server = http.createServer(async (req, res) => {
       const positional = !charsParam && !sampleQueue && (operator !== null || slot !== null);
       const samples = sampleQueue ? sampleChars(url.searchParams.get('round')) : null;
       const charsList = charsParam ? [...new Set([...charsParam])].filter(ch => charsParam.includes(ch)) : null;
-      if (charsList && (!charsList.length || charsList.length > 500 || charsList.some(ch => !catalog.characters[ch]))) throw Error('候选字清单无效');
+      // 字表里不在目录里的字（不在 GSC 8105，也没生成过）跳过并在响应里列出来，不让一个字拖垮整张字表（彮、蒑 混进复看字表时整页报「候选字清单无效」）
+      const unknownChars = charsList ? charsList.filter(ch => !catalog.characters[ch]) : [];
+      if (charsList) for (const ch of unknownChars) charsList.splice(charsList.indexOf(ch), 1);
+      if (charsList && (!charsList.length || charsList.length > 500)) throw Error('候选字清单无效');
       if (positional && (!component || !operator || slot === null || !/^\d+$/.test(slot))) throw Error('部件位置参数无效');
       const matchesComponent = e => {
         if (!positional) return !component || e.components.includes(component);
@@ -126,7 +129,7 @@ const server = http.createServer(async (req, res) => {
           reviewable: !row.a && !['needs_review', 'skipped'].includes(row.v || 'pending') && !!row.ok, reasons: row.r || [], ai: row.ai || null};
       }).filter(e => !filter || e.status === filter || filter === 'needs_review' && e.review === 'needs_review' || filter === 'reviewable' && e.reviewable);
       const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
-      send(res, {source: catalog.source, gsc_count: catalog.gsc_count, total: rows.length, rows: rows.slice(offset, offset + 20), counts: idx.counts}); return;
+      send(res, {source: catalog.source, gsc_count: catalog.gsc_count, total: rows.length, rows: rows.slice(offset, offset + 20), counts: idx.counts, ...(unknownChars.length ? {unknown: unknownChars} : {})}); return;
     }
     if (url.pathname === '/api/quick-review') {send(res, quickReview.list()); return;}
     if (url.pathname === '/api/median-preview') {send(res, medianLab.preview(url.searchParams)); return;}
