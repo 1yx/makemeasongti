@@ -13,6 +13,7 @@
 // 珌（部件模板「必」的来源产物）默认跳过：它的哈希被 scripts/radical-transfer-validation/inputs.json 与 data/components/必.json 钉住，刷新后服务端启动校验会报
 // 「部件模板未准备或来源已变化」。要刷须加 --template-source，并在同一次改动里重新生成并复核移植输入（prepare → run → 浏览器报告 → check）、更新 必.json 的哈希。
 import fs from 'node:fs';
+import {spawnSync} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createContext} from '../../app/server/context.mjs';
@@ -49,4 +50,9 @@ report.summary = {chars: chars.length, updated: report.updated.length, queued: r
 const label = {updated: '可更新', queued: '进复看', kept: '保留', skipped: '跳过', current: '已是新中线'};
 for (const k of ['updated', 'queued', 'kept', 'skipped', 'current']) for (const r of report[k]) console.log(`${label[k]}\t${typeof r === 'string' ? r : r.char}\t${typeof r === 'string' ? (report.strokes[r] ? `换 ${report.strokes[r].replaced.length} 笔，覆盖 ${report.strokes[r].uncovered.join('→')}，鼓包 ${report.strokes[r].bulges.length}` : '') : r.reason ?? ''}`);
 console.log(JSON.stringify(report.summary), apply ? `已写入；备份在 ${backupDir}` : '（预演，未写入）');
-if (jsonOut) { fs.mkdirSync(path.dirname(path.resolve(root, jsonOut)), {recursive: true}); fs.writeFileSync(path.resolve(root, jsonOut), JSON.stringify(report, null, 1)); console.log('报告已写入', jsonOut); }
+if (jsonOut) { fs.mkdirSync(path.dirname(path.resolve(root, jsonOut)), {recursive: true}); fs.writeFileSync(path.resolve(root, jsonOut), JSON.stringify(report, null, 1)); console.log('报告已写入', jsonOut);
+// 产物或记录变了（换了中线、进了复看），先验索引就旧了：重建（loadStrokePriors 缺省不重建，SCRIPT-ISSUES B20261213-先验）。没有变动不重建。
+if (apply && (report.updated.length || report.queued.length)) {
+  const r = spawnSync(process.execPath, [path.join(root, 'scripts/production/build-stroke-priors.mjs'), '--root', root, '--data', dir, '--quiet'], {stdio: ['ignore', 'ignore', 'inherit']});
+  console.log(r.status ? '先验索引重建失败（退出码 ' + r.status + '）' : '先验索引已重建');
+} }

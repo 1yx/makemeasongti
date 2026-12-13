@@ -180,6 +180,8 @@ if (drive) {
   const port = opt('--port', '4410');
   const r = spawnSync(process.execPath, [path.join(root, 'scripts/production/drive.mjs'), '--port', port, '--file', path.join('data', 'tmp', `retract-${stamp}.charList.txt`), '--retry'], {cwd: root, env: {...process.env, ...(dir !== path.join(root, 'data') ? {DATA_DIR: dir} : {}), PORT: port}, stdio: 'inherit', maxBuffer: 1 << 28});
   console.log(`drive 退出码 ${r.status}`);
+  // 撤回、重建改了产物的去留和记录的结论：先验索引重建
+  if (r.status === 0) { const p2 = spawnSync(process.execPath, [path.join(root, 'scripts/production/build-stroke-priors.mjs'), '--root', root, '--data', dir, '--quiet'], {stdio: ['ignore', 'ignore', 'inherit']}); console.log(p2.status ? `先验索引重建失败（退出码 ${p2.status}）` : '先验索引已重建'); }
   console.log(`出结果：node scripts/production/retract-regenerate-rejudge.mjs --report data/tmp/retract-${stamp}-report.json --backup ${path.relative(root, backup)} --log ${path.relative(root, logFile)} --file data/tmp/retract-${stamp}.charList.txt${dir !== path.join(root, 'data') ? ` --data-dir ${dir}` : ''}`);
 }
 process.exit(0);
