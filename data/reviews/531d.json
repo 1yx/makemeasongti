@@ -1,44 +1,28 @@
 {
   "char": "匝",
-  "glyph_sha256": "d3cc0be24da4eeee26d5d3912f83dbbf497ed6c2dad34cbe0e7205c382e19b95",
-  "product_sha256": "eaf79d175f1364be3f0a1e5abe9f9f14e0c65f12bf4c4ff5dc4dd03cd1821577",
+  "revision": "6cfa4aca76c1eb163ea3bdccf50faa65bc25bdb5edade0cc6a4e10dace5f4fd7",
+  "glyph_sha256": "24803ff444ede62b42f4c1501a123b3556b3f5d1ae8b3cc75046c919b2bb44d1",
+  "product_sha256": "f1b17675220aa402933481b49c3af658e3852f79d578bc022a45c9e4b6f6b69b",
+  "decision": "automatic_pass",
+  "confirmed": true,
   "confirmed_warnings": [],
-  "revision": "06d298f01fa798bba6164ed8b4abea2d05942e5582c7e7dc06a1b7232f7473e1",
-  "decision": "needs_review",
-  "reason": "按新候选重判（2026-12-12）：存档候选 needs_review：stroke_playback_review；可疑笔号 2、5；逐笔检查：第 2 笔竖画倾斜；第 5 笔区域鼓包",
-  "confirmed": false,
-  "updated_at": "2026-12-12T23:23:17.014Z",
-  "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:17:11.878Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "3fb50a16f6cc",
+    "at": "2026-12-13T04:17:09.766Z",
+    "strokes": [
+      1,
       2,
+      3,
+      4,
       5
     ],
-    "stroke_checks": [
-      {
-        "stroke": 2,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 86.00"
-      },
-      {
-        "stroke": 5,
-        "rule": "区域鼓包",
-        "detail": "腿 2 92% 处上侧半宽 52，笔身 31（折笔腿，待定标）",
-        "confidence": "medium"
-      }
+    "uncovered": [
+      5953,
+      5953
     ],
-    "blocking": [
-      "stroke_playback_review"
-    ],
-    "missing_evidence": [],
-    "source": "candidate",
-    "applied_at": "2026-12-12T23:23:17.014Z"
-  },
-  "previous": {
-    "decision": "automatic_pass",
-    "revision": "51b76dc34f3ecdc0c6186fab698c637ec31496a2e2cffb8b0dba9bf8c0961964",
-    "glyph_sha256": "2041df48ceda0215948c4e65450efa58b482faae6e34e4591346aa02bfdfdf4b",
-    "updated_at": "2026-11-15T19:28:54.985Z"
+    "bulges": 0
   }
 }

@@ -1,44 +1,13 @@
 {
   "char": "疃",
-  "glyph_sha256": "fe31eb80c4c39cd1884a26d92b5f1881700c2de0cc23712d76e796751b23d824",
-  "product_sha256": "4004b9bd4ea81eef5d13d06a0f879e7e3be4eaafebeeb0ed1a0dbacdd616e520",
-  "confirmed_warnings": [],
-  "revision": "aae0b6e6b14eeea70949b39b6e24d9d3e14bf3ec46c139a819279c8cc85f937c",
-  "decision": "needs_review",
-  "reason": "按新候选重判（2026-12-12）：存档候选 needs_review：uncertain_stroke_correspondence；stroke_playback_review；可疑笔号 11、15；逐笔检查：第 11 笔竖画倾斜；第 15 笔竖画倾斜",
-  "confirmed": false,
-  "updated_at": "2026-12-12T23:23:17.014Z",
-  "rejudged": {
-    "criterion": "2026-11-25.3",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      11,
-      15
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 11,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 145.00"
-      },
-      {
-        "stroke": 15,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 106.00"
-      }
-    ],
-    "blocking": [
-      "uncertain_stroke_correspondence",
-      "stroke_playback_review"
-    ],
-    "missing_evidence": [],
-    "source": "candidate",
-    "applied_at": "2026-12-12T23:23:17.014Z"
-  },
-  "previous": {
-    "decision": "automatic_pass",
-    "revision": "da5261f8dfefe6f113e56cc1c9bdff9d0634d68dbb9b52c35e641c56dbcedbbf",
-    "glyph_sha256": "80a002b6f75e79370ad5d85b82aec103839048b12673fe3988ebd92620ed21bf",
-    "updated_at": "2026-11-16T11:38:24.833Z"
-  }
+  "glyph_sha256": "8b132b8794ac7d95b3ef7e3f6453b53d784c5db4e772b01f366a87290be846d0",
+  "product_sha256": "bedce84817da060a8aa6f0035b1afb9f3dd7534c011bd0ea24deb6518c7ba334",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "7aa7c4f5011e5b28a3a066ee532584995acc383b879acdf91a2933a6fd23298d",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-13T03:09:44.050Z"
 }

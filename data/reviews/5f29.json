@@ -1,52 +1,31 @@
 {
   "char": "弩",
-  "glyph_sha256": "be371a1ee69a29e8ad70d9aefe9e273d324ae50aa74455c6f8b0c7f15ee33883",
-  "product_sha256": "27cebf5fa77c120ab21bc9f3d6161f365c199ddf93f85ba676e0a9e0a88939b5",
+  "revision": "e3620f66d31f975eff0f92315f10db877e98a451432e67ca55188a9e81b4b6b2",
+  "glyph_sha256": "137973d52159620ba94069550a04593146e0dd9c0989a78f8f3fc302f6072449",
+  "product_sha256": "ad6ed96c97cfba0052fe4e414c9a7908e1fdeb8c3df13d96663b92fa72be9b4f",
+  "decision": "automatic_pass",
+  "confirmed": true,
   "confirmed_warnings": [],
-  "revision": "37de3e89151c4d78d133e42a18cee29dff7b8e9765b54a5643b88a1449d10c6b",
-  "decision": "needs_review",
-  "reason": "按新候选重判（2026-12-12）：存档候选 needs_review：stroke_playback_review；可疑笔号 1、5、7、8；逐笔检查：第 7 笔横画倾斜；第 1 笔区域鼓包；第 8 笔区域鼓包",
-  "confirmed": false,
-  "updated_at": "2026-12-12T23:23:17.014Z",
-  "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:13:49.882Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "3fb50a16f6cc",
+    "at": "2026-12-13T03:10:14.438Z",
+    "strokes": [
       1,
+      2,
+      3,
+      4,
       5,
+      6,
       7,
       8
     ],
-    "stroke_checks": [
-      {
-        "stroke": 7,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 84.00"
-      },
-      {
-        "stroke": 1,
-        "rule": "区域鼓包",
-        "detail": "腿 1 61% 处左侧半宽 79，笔身 31（折笔腿，待定标）",
-        "confidence": "medium"
-      },
-      {
-        "stroke": 8,
-        "rule": "区域鼓包",
-        "detail": "腿 1 9% 处下侧半宽 40，笔身 15（折笔腿，待定标）",
-        "confidence": "medium"
-      }
+    "uncovered": [
+      5398,
+      5398
     ],
-    "blocking": [
-      "stroke_playback_review"
-    ],
-    "missing_evidence": [],
-    "source": "candidate",
-    "applied_at": "2026-12-12T23:23:17.014Z"
-  },
-  "previous": {
-    "decision": "automatic_pass",
-    "revision": "ff2abaaa6aaa823ed4864895a518d8bf64395db068dff205d17d5c684fed79ce",
-    "glyph_sha256": "0dd23f9d7e61f56a0db2848aa7d26acbdeb255269cdfb2d399051579ed060ec3",
-    "updated_at": "2026-11-16T11:46:53.771Z"
+    "bulges": 0
   }
 }

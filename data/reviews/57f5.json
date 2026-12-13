@@ -1,31 +1,34 @@
 {
   "char": "埵",
-  "glyph_sha256": "3d9741b0818f57dcd65a73587d63e615723c631a34fdc78141c8a80c76ab84dc",
-  "product_sha256": "eda44069b3a9b697d996a98ba501c954fe62dbbdbffd71e002d52d6187e7e8e3",
+  "revision": "b9f0a2b3132ecbc8373e955b8c475ea02fc34047abb03095d96b7eff94207aa1",
+  "glyph_sha256": "2751b9668d1b49d64c8ae2ab0ed6a8a6e5b9bc91dcbabc0ed6533010ac80ab3b",
+  "product_sha256": "da4a5cfbb9dd3b32f4b6b617ad7a895f35e5029fe859297ae8d3112b2d9f4eb2",
+  "decision": "automatic_pass",
+  "confirmed": true,
   "confirmed_warnings": [],
-  "revision": "21522db5a003d53efb104e3fc10e562095a0727328f72c83739c2436a9177ee9",
-  "decision": "needs_review",
-  "reason": "按新候选重判（2026-12-12）：存档候选 needs_review：stroke_playback_review；可疑笔号 3",
-  "confirmed": false,
-  "updated_at": "2026-12-12T23:23:17.014Z",
-  "rejudged": {
-    "criterion": "2026-11-25.3",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:17:03.424Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "3fb50a16f6cc",
+    "at": "2026-12-13T04:16:57.269Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
     ],
-    "stroke_checks": [],
-    "blocking": [
-      "stroke_playback_review"
+    "uncovered": [
+      6233,
+      6233
     ],
-    "missing_evidence": [],
-    "source": "candidate",
-    "applied_at": "2026-12-12T23:23:17.014Z"
-  },
-  "previous": {
-    "decision": "automatic_pass",
-    "revision": "8f89c169ea941fb79178cca9b584600189b465acb0fa12ab94cdcd7f29783e67",
-    "glyph_sha256": "575377e62def1b42d43b7fc8ab3a3010416ae65ebdbbed0bb51a76f1983ab049",
-    "updated_at": "2026-11-15T19:00:37.840Z"
+    "bulges": 0
   }
 }

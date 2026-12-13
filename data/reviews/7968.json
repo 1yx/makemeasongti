@@ -1,49 +1,34 @@
 {
   "char": "票",
-  "glyph_sha256": "4b877caed3b372062fcd5073c5da06d0ceca0ed806ee5504fd3855aaaef6820d",
-  "product_sha256": "9643113c25250832363c440a7809310186c8c32691cd5bd98c7556a477b35c53",
+  "revision": "05bfb64c3af140a56d85ced0503da0d57ff9f3080b6a5f2f0b605912b499dfd6",
+  "glyph_sha256": "a99d7b89ec357ba242f0ff2cad63f6fe7ba826bd6a9e3154f7102a6871ff9607",
+  "product_sha256": "edb0d1774b895ec050cd7ae6af8b6a4bfdd9304170bf2102524483280b9f8735",
+  "decision": "automatic_pass",
+  "confirmed": true,
   "confirmed_warnings": [],
-  "revision": "203d95e5742d006243cc5f7bb8a8c51a95fa2fd1251701c7a7311ff27cf4269a",
-  "decision": "needs_review",
-  "reason": "按新候选重判（2026-12-12）：存档候选 needs_review：stroke_playback_review；可疑笔号 2、5、6；逐笔检查：第 2 笔竖画倾斜；第 5 笔竖画倾斜；第 6 笔横画倾斜",
-  "confirmed": false,
-  "updated_at": "2026-12-12T23:23:17.014Z",
-  "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:16:13.961Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "3fb50a16f6cc",
+    "at": "2026-12-13T04:16:06.372Z",
+    "strokes": [
+      1,
       2,
+      3,
+      4,
       5,
-      6
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
     ],
-    "stroke_checks": [
-      {
-        "stroke": 2,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 77.00"
-      },
-      {
-        "stroke": 5,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 85.00"
-      },
-      {
-        "stroke": 6,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 69.00"
-      }
+    "uncovered": [
+      5411,
+      5411
     ],
-    "blocking": [
-      "stroke_playback_review"
-    ],
-    "missing_evidence": [],
-    "source": "candidate",
-    "applied_at": "2026-12-12T23:23:17.014Z"
-  },
-  "previous": {
-    "decision": "automatic_pass",
-    "revision": "53dc8ff9282fbc68e4c3e88c6abc7b63e719667987e0063fa15159d8955a3f9d",
-    "glyph_sha256": "0aa671d829410c51cdf3f2be41f0f9c6a0942b6db60ebb9e06dfa9b947a374c5",
-    "updated_at": "2026-11-16T11:39:55.794Z"
+    "bulges": 0
   }
 }

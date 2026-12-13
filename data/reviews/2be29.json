@@ -1,31 +1,13 @@
 {
   "char": "𫸩",
-  "glyph_sha256": "63e89aaae99abe60735fbe6d15a5896eb7bb0effc2a12d999f93b46f74ea6608",
-  "product_sha256": "c563b7cd6e305de1d8146c795ff718890d19b4fd1d5aa77b5b846ab3d6e903fa",
-  "confirmed_warnings": [],
-  "revision": "23f1467ab5d0b189e363924d1885df6c5e17c3dce5528553297cc9fe8e79723b",
-  "decision": "needs_review",
-  "reason": "按新候选重判（2026-12-12）：存档候选 needs_review：stroke_playback_review；可疑笔号 2",
-  "confirmed": false,
-  "updated_at": "2026-12-12T23:23:17.014Z",
-  "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      2
-    ],
-    "stroke_checks": [],
-    "blocking": [
-      "stroke_playback_review"
-    ],
-    "missing_evidence": [],
-    "source": "candidate",
-    "applied_at": "2026-12-12T23:23:17.014Z"
-  },
-  "previous": {
-    "decision": "automatic_pass",
-    "revision": "1eb53714e7757ef5ef3facada2d754741ff932be46af85e96d9d5140f1375c08",
-    "glyph_sha256": "bec1c3a9b8398127ca7e59d2ca3ba47339124d936aea959eb28e2eca2b969ba4",
-    "updated_at": "2026-11-24T11:55:34.293Z"
-  }
+  "glyph_sha256": "709b43b7112f9b651cff3466ac8ff8ea3ea8c6c9023900f17dda8e3ba1f220d8",
+  "product_sha256": "ea956c9a7b6852ab00a8f1a8d60510593f265c4ff3ac1d4a3d378cf1da6e8c62",
+  "confirmed_warnings": [
+    "stroke_playback_review"
+  ],
+  "revision": "5ad37e21ed43531dbfcdfa0c8e943069f27136e25a8252876d8cc905bb22d5de",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-13T03:35:33.802Z"
 }

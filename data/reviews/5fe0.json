@@ -1,37 +1,31 @@
 {
   "char": "忠",
-  "glyph_sha256": "e2925105c6104812e194ed778870191ab59d40373da8cd4bef733227d28cf8fd",
-  "product_sha256": "9c2cf21ec878f017e1443e67df68c9b1a02a254f2bd74229a087c4919587f347",
+  "revision": "6c85ae1c4104adeabbb099e1df3b16c4c5a3cff9bc8d8ed86ef3d43353f035a3",
+  "glyph_sha256": "9d3e168ccbeec100a7830b17dc9ec265c5faf35453a7b7a4f3d229e75227b474",
+  "product_sha256": "990eaad650537d235d7b2907a04a2ae2dfe8a2b1850f8ce863aaed3d5e3c05eb",
+  "decision": "automatic_pass",
+  "confirmed": true,
   "confirmed_warnings": [],
-  "revision": "3e5d83fc97c7c7f4561afb6bc6fd4895627bcfda89ffc53bc14f614e534d778d",
-  "decision": "needs_review",
-  "reason": "按新候选重判（2026-12-12）：存档候选 needs_review：stroke_playback_review；可疑笔号 1；逐笔检查：第 1 笔竖画倾斜",
-  "confirmed": false,
-  "updated_at": "2026-12-12T23:23:17.014Z",
-  "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      1
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:16:05.648Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "3fb50a16f6cc",
+    "at": "2026-12-13T04:15:59.908Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
     ],
-    "stroke_checks": [
-      {
-        "stroke": 1,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 86.00"
-      }
+    "uncovered": [
+      3816,
+      3816
     ],
-    "blocking": [
-      "stroke_playback_review"
-    ],
-    "missing_evidence": [],
-    "source": "candidate",
-    "applied_at": "2026-12-12T23:23:17.014Z"
-  },
-  "previous": {
-    "decision": "automatic_pass",
-    "revision": "4c2a13e62c3a88c94567de20a3e387282c7df6b3f08351efdfa63c249ebb7ba2",
-    "glyph_sha256": "56f984dbde0778b0df35fc4b25627dcf901753bc6dda450fad48f481a304ddeb",
-    "updated_at": "2026-11-15T18:00:55.497Z"
+    "bulges": 0
   }
 }

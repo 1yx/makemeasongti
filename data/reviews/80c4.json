@@ -1,49 +1,32 @@
 {
   "char": "胄",
-  "glyph_sha256": "addadc3b6d29e60e54a9bdb20e77c9da7c452ccd726f6993ac84182ab74db699",
-  "product_sha256": "502966e66fff7e6d4decaf75508611dcfd710e1abf5592472f5d878535b5106a",
+  "revision": "fe8931a8677e9155e5b6c772090849f3a18150ccbcb8a0b843c176c7d07ad514",
+  "glyph_sha256": "7bbd2ff5eda15e11f7db0a858b03ea4521bf25be724453088af425624311ab11",
+  "product_sha256": "1b045e9e492ee7bd2da6d31ea27f5e4d0132116009d431f2c188769067336dac",
+  "decision": "automatic_pass",
+  "confirmed": true,
   "confirmed_warnings": [],
-  "revision": "bd487d7dc847b71b2a1ebf8c8b6000c73651ad0877fee7374f2a14199ffe0e03",
-  "decision": "needs_review",
-  "reason": "按新候选重判（2026-12-12）：存档候选 needs_review：stroke_playback_review；可疑笔号 1、5、6；逐笔检查：第 1 笔竖画倾斜；第 5 笔横画倾斜；第 6 笔竖画倾斜",
-  "confirmed": false,
-  "updated_at": "2026-12-12T23:23:17.014Z",
-  "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:37:27.074Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "3fb50a16f6cc",
+    "at": "2026-12-13T03:37:19.248Z",
+    "strokes": [
       1,
+      2,
+      3,
+      4,
       5,
-      6
+      6,
+      7,
+      8,
+      9
     ],
-    "stroke_checks": [
-      {
-        "stroke": 1,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 88.00"
-      },
-      {
-        "stroke": 5,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 71.00"
-      },
-      {
-        "stroke": 6,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 78.00"
-      }
+    "uncovered": [
+      4526,
+      4526
     ],
-    "blocking": [
-      "stroke_playback_review"
-    ],
-    "missing_evidence": [],
-    "source": "candidate",
-    "applied_at": "2026-12-12T23:23:17.014Z"
-  },
-  "previous": {
-    "decision": "automatic_pass",
-    "revision": "b8b1fd355ae2dde5da5673bc937bb104ca6b5ceb3b02140deeed9df280833851",
-    "glyph_sha256": "b3a744fa8ecc1d048fceafacc689e1e331f23ea025685e25996030090c61faf8",
-    "updated_at": "2026-11-16T11:50:46.106Z"
+    "bulges": 0
   }
 }

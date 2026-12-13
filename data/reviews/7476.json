@@ -1,31 +1,37 @@
 {
   "char": "瑶",
-  "glyph_sha256": "3f91419a1922711fb1f758463d26ebfc4e740306140eab36834eb21eeb9ea11c",
-  "product_sha256": "0a071cf26ca9625fdb2b4b04209b0186a708ea77ee11aabf018eba65b97cb3d5",
+  "revision": "8ee32b9fe64e00ca3f9e883b4e28a328a1bc4484477f7ebf2dd856011bc058de",
+  "glyph_sha256": "314ba13c10ef1b53c980d9fba49925381ed62175693c830c01dfd84bea3cd975",
+  "product_sha256": "2c23cfddb829806575eace5855c11aa9df52a953f5cff75da88b029868541e70",
+  "decision": "automatic_pass",
+  "confirmed": true,
   "confirmed_warnings": [],
-  "revision": "c3365ed2d9a2e4870163d0f0c36184184c9c40da4eb5db9715c45fec3c2f3a14",
-  "decision": "needs_review",
-  "reason": "按新候选重判（2026-12-12）：存档候选 needs_review：stroke_playback_review；可疑笔号 4",
-  "confirmed": false,
-  "updated_at": "2026-12-12T23:23:17.014Z",
-  "rejudged": {
-    "criterion": "2026-11-25.3",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      4
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T02:34:38.339Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "3fb50a16f6cc",
+    "at": "2026-12-13T02:34:35.093Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
     ],
-    "stroke_checks": [],
-    "blocking": [
-      "stroke_playback_review"
+    "uncovered": [
+      6762,
+      6762
     ],
-    "missing_evidence": [],
-    "source": "candidate",
-    "applied_at": "2026-12-12T23:23:17.014Z"
-  },
-  "previous": {
-    "decision": "automatic_pass",
-    "revision": "e1548066289f659e62a4145a7d6cc786ce4285ab63299eff3ebea4e614f2eb2c",
-    "glyph_sha256": "48bb29ff9b9561ff5509fc1748620a5b09996f988357c906e0adae456efd20c9",
-    "updated_at": "2026-11-15T19:36:09.808Z"
+    "bulges": 0
   }
 }

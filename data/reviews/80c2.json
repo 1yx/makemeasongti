@@ -1,44 +1,32 @@
 {
   "char": "胂",
-  "glyph_sha256": "a99f78880e3f4dbaa3353b7467abd67155baa3edb27000e398393491f5819259",
-  "product_sha256": "f137e912255486eb8c0cbee80d2771d50c98e3dd879566e6cefc09d3b2564d77",
+  "revision": "c1300659d85d11399d38c0abeaf28a5569b2e0f654bee47391f0d29553f4310a",
+  "glyph_sha256": "ea24dccc24c2145acc2d74f1e340530460c13aa78e8912dfba107c62b62ed7ff",
+  "product_sha256": "b8c756e418c8421d1ce18fa41c7bc0f6d3477ee71de65b513195ef29c0f6851a",
+  "decision": "automatic_pass",
+  "confirmed": true,
   "confirmed_warnings": [],
-  "revision": "f3082bee6a241156971af60060a951ec2a4581b737edfff3b41b0acaaf50e7e5",
-  "decision": "needs_review",
-  "reason": "按新候选重判（2026-12-12）：存档候选 needs_review：uncertain_stroke_correspondence；stroke_playback_review；可疑笔号 5、8；逐笔检查：第 5 笔竖画倾斜；第 8 笔横画倾斜",
-  "confirmed": false,
-  "updated_at": "2026-12-12T23:23:17.014Z",
-  "rejudged": {
-    "criterion": "2026-11-25.3",
-    "verdict": "needs_review",
-    "suspect_strokes": [
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:16:18.736Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "3fb50a16f6cc",
+    "at": "2026-12-13T04:16:14.575Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
       5,
-      8
+      6,
+      7,
+      8,
+      9
     ],
-    "stroke_checks": [
-      {
-        "stroke": 5,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 159.00"
-      },
-      {
-        "stroke": 8,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 184.50"
-      }
+    "uncovered": [
+      4392,
+      4392
     ],
-    "blocking": [
-      "uncertain_stroke_correspondence",
-      "stroke_playback_review"
-    ],
-    "missing_evidence": [],
-    "source": "candidate",
-    "applied_at": "2026-12-12T23:23:17.014Z"
-  },
-  "previous": {
-    "decision": "automatic_pass",
-    "revision": "67aacdfa59c754317b319f9440bdda124f9b01373055fefa09a33dfc06058dee",
-    "glyph_sha256": "a04449ff2c57d302f6e29af8dad6a2e8b2cf9bbe043e7443550018c3d2cc82a8",
-    "updated_at": "2026-11-16T11:52:38.537Z"
+    "bulges": 0
   }
 }
