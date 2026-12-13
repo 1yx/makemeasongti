@@ -5,9 +5,33 @@
   "confirmed_warnings": [
     "uncertain_stroke_correspondence"
   ],
-  "revision": "8e2abf8ddff90442855f96fd30a205fda4aa733edb0bd510c3ab1cbbecd55c4d",
+  "revision": "5fbe4756b5b139f35cf229ea2ef639243d1ad2e9ebb7688874ae672cfa24b623",
   "decision": "reviewed_pass",
   "reason": "",
   "confirmed": true,
-  "updated_at": "2026-12-12T07:48:52.812Z"
+  "updated_at": "2026-12-13T00:21:34.427Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "3fb50a16f6cc",
+    "at": "2026-12-13T00:21:34.427Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "uncovered": [
+      5805,
+      5805
+    ],
+    "bulges": 0
+  }
 }

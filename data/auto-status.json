@@ -1,23 +1,23 @@
 {
   "schema": 2,
-  "algorithm_hash": "64b78ce8d77678df1303c4697136a7f76792fe045dff1479c43d59415b93d45d",
+  "algorithm_hash": "917f36ea01ab54ac81ba609b25af5f9a1a60027fd8a2ba7f32b1449546d26c9e",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "1f31b954414916b8569858b4d90a009c63e43f4159646ac02c19fe3510292776",
-  "generated_at": "2026-12-12T23:23:36.262Z",
+  "generated_at": "2026-12-13T00:23:57.051Z",
   "counts": {
     "statuses": {
-      "machine_pass": 3411,
-      "needs_review": 282,
-      "stale": 4436,
+      "machine_pass": 3412,
+      "stale": 4438,
+      "needs_review": 279,
       "awaiting_geometry": 2
     },
     "reviews": {
-      "automatic_pass": 3112,
-      "pending": 4220,
+      "automatic_pass": 3111,
+      "pending": 4181,
       "reviewed_pass": 582,
-      "needs_review": 217
+      "needs_review": 257
     },
-    "accepted": 3694
+    "accepted": 3693
   },
   "rows": {
     "一": {
@@ -123,14 +123,15 @@
       "prior": null
     },
     "七": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "pending",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 2,
       "e": 2,
       "m": [
@@ -1092,7 +1093,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -1630,7 +1631,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -1788,7 +1789,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -3803,7 +3804,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -4284,7 +4285,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -4340,7 +4341,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -6046,7 +6047,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -6666,7 +6667,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -6919,7 +6920,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -12149,10 +12150,8 @@
       "prior": null
     },
     "匣": {
-      "s": "needs_review",
-      "r": [
-        "stroke_playback_review"
-      ],
+      "s": "machine_pass",
+      "r": [],
       "v": "reviewed_pass",
       "a": true,
       "c": true,
@@ -12295,7 +12294,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -12932,7 +12931,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -19226,7 +19225,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -28878,7 +28877,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -31706,7 +31705,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -31717,7 +31716,7 @@
         0
       ],
       "meth": "median_guided_correspondence",
-      "ai": "pass",
+      "ai": null,
       "prior": null
     },
     "捉": {
@@ -35696,7 +35695,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -39688,7 +39687,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -39878,7 +39877,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -41217,7 +41216,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -41516,7 +41515,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -46872,7 +46871,7 @@
         "uncertain_stroke_correspondence",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -47704,7 +47703,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -47834,7 +47833,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -57361,7 +57360,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -63687,7 +63686,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -63722,10 +63721,8 @@
       "prior": null
     },
     "匜": {
-      "s": "needs_review",
-      "r": [
-        "stroke_playback_review"
-      ],
+      "s": "machine_pass",
+      "r": [],
       "v": "reviewed_pass",
       "a": true,
       "c": true,
@@ -64144,7 +64141,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -73733,7 +73730,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -74101,7 +74098,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -76227,7 +76224,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -76416,7 +76413,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -77803,7 +77800,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -84537,6 +84534,7 @@
     "阄": {
       "s": "stale",
       "r": [
+        "region_bulge",
         "stroke_playback_review",
         "candidate_outdated"
       ],
@@ -86371,7 +86369,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -89743,7 +89741,6 @@
       "s": "stale",
       "r": [
         "uncertain_stroke_correspondence",
-        "stroke_playback_review",
         "candidate_outdated"
       ],
       "v": "pending",
@@ -97996,12 +97993,14 @@
       "prior": null
     },
     "弼": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
-      "c": true,
-      "ok": true,
+      "s": "stale",
+      "r": [
+        "candidate_outdated"
+      ],
+      "v": "pending",
+      "a": false,
+      "c": false,
+      "ok": false,
       "n": 12,
       "e": 12,
       "m": [
@@ -100743,7 +100742,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -103240,7 +103239,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -103983,7 +103982,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -106070,7 +106069,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -106581,7 +106580,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -107007,7 +107006,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -107571,7 +107570,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -116130,7 +116129,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
@@ -123990,7 +123989,7 @@
         "stroke_playback_review",
         "candidate_outdated"
       ],
-      "v": "pending",
+      "v": "needs_review",
       "a": false,
       "c": false,
       "ok": false,
