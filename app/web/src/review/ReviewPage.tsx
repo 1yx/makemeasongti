@@ -89,6 +89,8 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     try {
     const data = await api('/api/catalog?' + params);
     setRows(data.rows); setTotal(data.total); setGscCount(data.gsc_count);
+    // 字表里不在目录里的字服务端已跳过：说一声，别让人以为漏了
+    if (data.unknown?.length) setMessage(`字表里有 ${data.unknown.length} 个字不在目录中，已忽略：${data.unknown.join('')}`);
     return data.rows as Row[];
     } finally {setPendingReads(n => n - 1); setCompletedReads(n => n + 1);}
   }, [q, status, offset, position, sampleQueue, charList]);
