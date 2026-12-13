@@ -752,7 +752,7 @@
 
 ### B20261213-先验 / 全部 / 已验收产物移走或记录改成 needs_review 之后，data/priors/stroke-priors.json 没有重建，还引用着不在了的产物
 
-- **状态与影响**　已重建（2026-12-13 09:20，dev 与 main 各一次）。42 字按新候选重判后产物移到备份目录，先验索引还是 12-12 10:24 的（4079 个来源字，含这 42 个）；索引不入库，`loadStrokePriors` 缺省不重建，服务端与生成器守卫都按它读——读不到的来源字被跳过，先验的裁定随之变。
+- **状态与影响**　已重建（2026-12-13 09:20，dev；main 随合并带回重建后的索引）。42 字按新候选重判后产物移到备份目录，先验索引还是 12-12 10:24 的（4079 个来源字，含这 42 个）；索引入库，但 `loadStrokePriors` 缺省不重建，重判、刷新脚本也不重建，服务端与生成器守卫都按它读——读不到的来源字被跳过，先验的裁定随之变。
 - **复现入口**　`jq .chars data/priors/stroke-priors.meta.json` 对 `ls data/reviewed | wc -l`；`node scripts/production/build-stroke-priors.mjs --quiet` 重建。
 - **预期与实测**　预期：产物或记录变动后索引随之更新；实测：`requeue-by-candidate.mjs` 与 `refresh-accepted-medians.mjs`（进复看的字）都不重建它。现在 dev：3964 个来源字、4588 个部件、17477 个实例，192 个产物的记录是 needs_review 不当来源。
 - **已排查事项**　确认是索引陈旧，不是先验算法变了。
