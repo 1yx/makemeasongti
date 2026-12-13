@@ -2,7 +2,8 @@
 //  ① 纯横：并进来的别笔尾巴搭在横身上方鼓成一块，最长路径沿横身走、块下的截面中点却被抬进块里——量出的中线离开笔身中线超过 0.8 倍笔身厚、
 //     下缘平的那一段铺满区域时，按笔身中线走到两头（蜒 9 相对手画 ≤ 6）；上扬的横（耶 6）下缘不铺满，不换，仍是斜的；
 //  ② 撇折的折腿：宽度一站站只涨一成多地鼓上去再回落（过不了并笔区的突变门槛），腿被当成曲线、中线翘进那块墨里——按块外笔身站的中点再判一次直线
-//     （辍 2 相对手画 ≤ 5）；东 2 一族折腿右端的尖同样压平；纟 一族渐细的提（系 2）不在此列。
+//     （辍 2 相对手画 ≤ 5）；东 2 一族折腿右端的尖同样压平；纟 一族渐细的提（系 2）不在此列；
+//  ③ 撇点的收端带脚：补圆头尾巴时走向不转、沿腿末端的走向走到出墨迹处（屡 10、她 1、女 1 相对手画 ≤ 7）；捺的尾巴照旧跟着弯（穆 5）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -43,4 +44,17 @@ test('撇折的折腿中途鼓出去、末端回到线上时按直线量', () =>
   }
   const xi = outlineMedian(product('系', 2).strokes, '撇折');
   assert.ok(!xi.legs.at(-1)?.line, '系 2 的折是渐细的提，不该按直线量');
+});
+
+// 撇点的点收笔处带脚（下缘先平了、末端鼓成圆头），补圆头尾巴时每一步的截面中点被平直的下缘带偏，走向一路偏到水平（屡 10 末段朝右走）；
+// 捺脚的规则管不到它（宽度没塌下去），尾巴也不是笔画自己的弯（穆 5 捺的尾巴真会弯，照旧）。撇点的收端走向不转，沿腿末端的走向走到出墨迹处。
+test('撇点的收端沿腿末端的走向走到出墨迹处', () => {
+  for (const [char, k, limit] of [['屡', 10, 7], ['她', 1, 7], ['女', 1, 6]]) {
+    const g = product(char, k), gated = outlineMedianForStroke(g.strokes, '撇点', g.medians);
+    assert.ok(gated.line, `${char}${k} 没过门禁：${gated.reason}`);
+    const dev = deviation(gated.line, hand(char, k));
+    assert.ok(dev <= limit, `${char}${k} 相对手画中线偏 ${dev.toFixed(1)}（>${limit}）`);
+  }
+  const mu = outlineMedianForStroke(product('穆', 5).strokes, '捺', product('穆', 5).medians);
+  assert.ok(deviation(mu.line, hand('穆', 5)) <= 8.1, `穆 5 捺的尾巴照旧跟着弯（偏 ${deviation(mu.line, hand('穆', 5)).toFixed(1)}）`);
 });

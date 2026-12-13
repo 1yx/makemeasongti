@@ -1697,7 +1697,9 @@ function applyCaps(ctx, straightEnds) {
               if (prevW !== null && w > prevW + 1) { grow++; if (grow >= 2) break; } else grow = 0;
               if (prevW === null || w <= prevW + 1) prevW = w;
               const m = add(fo.p, [-nrm[0], -nrm[1]], w / 2);
-              if (Math.hypot(m[0] - p[0], m[1] - p[1]) >= 2 && dot(unit(sub(m, p)), d0) >= Math.cos(rad(30))) dir = unit(sub(m, p));
+              // 撇点的点收笔处带脚（下缘先平了、末端鼓成圆头），尾巴不是笔画的弯：走向不转，沿腿末端的走向走到出墨迹处（屡 10、她 1、女 1）
+              if (side === 'end' && /撇点/.test(ctx.name ?? '')) { /* 不转 */ }
+              else if (Math.hypot(m[0] - p[0], m[1] - p[1]) >= 2 && dot(unit(sub(m, p)), d0) >= Math.cos(rad(30))) dir = unit(sub(m, p));
               added.push(m); p = m;
             }
             if (added.length) {

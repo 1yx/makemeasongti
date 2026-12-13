@@ -9,6 +9,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {binAngle, angleGap, windowDirection, legCuts, hookTailStart, trendSignature, trendFor, TREND, legsOfLine} from '../lib/stroke-trends.mjs';
 import {outlineMedianForStroke} from '../lib/bridges/outline-median.mjs';
+import {productFile} from './helpers/products.mjs';
 
 // 这个模块不进 app/lib/bridges/：context.mjs 的 algorithmHash 把那个目录下每个 .mjs 都算进去，签名不参与生成，
 // 放进去会让未验收的候选无谓地过期（第一次提交就踩了：machine_pass 3449 → 3448、stale 4346 → 4347）
@@ -120,7 +121,8 @@ test('钩从末端认：剖面没标钩、竖与钩并在一条曲线腿里的�
 });
 
 const measured = (char, i) => {
-  const g = read(`data/reviewed/${char}.json`);
+  // 产物在就用 data/reviewed 的，被撤回进复看队列而没了的（匮）用 legacy-strokes.json 里的旧产物
+  const g = JSON.parse(fs.readFileSync(productFile(root, char), 'utf8'));
   return outlineMedianForStroke(g.strokes[i], catalog[char].sequence[i][0], g.medians[i]);
 };
 const trend = (char, i) => trendFor(measured(char, i), catalog[char].sequence[i][0]);
@@ -145,7 +147,8 @@ test('真实的笔：横折钩 带不带钩标记都是同一类，竖弯钩 的
   assert.equal(sig('编', 8), '0 > -90 > 钩');
   assert.equal(sig('习', 0), '0 > -90 > 钩');
   assert.equal(sig('元', 3), '-90 > -10 > 钩');
-  assert.equal(sig('月', 1), '-90 > 钩');
+  // 月 2 的产物中线换成按轮廓量的之后是「横 > 竖 > 钩」（旧中线上横竖没分开才是 -90 > 钩）；走势页那几组测试把 月 2 钉回旧类当第二个类的样例，这里按现行的算
+  assert.equal(sig('月', 1), '0 > -90 > 钩');
 });
 
 test('算不出新中线的笔：签名为空并带原因', () => {
