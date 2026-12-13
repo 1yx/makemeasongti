@@ -15,7 +15,9 @@
 //     被斜切的起收边截短的端站中点朝长边一侧偏，不进（腐 第 5 笔竖的起笔一头是撇的下缘斜切过来的）；钩腿按钩自己的上下边取中、只到最低点为止
 //  4. 相邻腿：两条直线腿相接沿折角衬线边切角（切角线平行于拐角外侧的平直边、离交点 0.2 × 中位笔宽；编 5、编 9、乃 1）；没有衬线边、拐角外侧又是尖角
 //     （两条平直的外侧边直接相交：邢 5、帮 5 的撇接弯）的不切角，中线经过拐角——两条都是直线腿时交点就是拐角，接弯腿时走并笔区里的骨架点；
-//     外侧是圆角的（竖弯钩的竖接横段：匜 4、腕 12）才按角平分线切角；接弯腿处用并笔区里的
+//     外侧是圆角的（竖弯钩的竖接横段：匜 4、腕 12）才按角平分线切角；
+//     纯横量完离开笔身中线（横身上搭着别笔的尾巴）时按笔身中线走到下缘平的那一段的两头（蜒 9）；撇折的折腿宽度一站站只涨一成多地鼓上去再回落时
+//     按块外笔身站再判一次直线（辍 2）；接弯腿处用并笔区里的
 //     骨架点连接；撇折的接头在脚的中段（紧 6）：E = 撇收笔端边的中点、N = 凹口、M = E、N 的中点，撇止于 M 在撇中线延长线上的垂足 A，
 //     接头 A→S，折段从 M 在折中线上的垂足 S 起
 //  5. 非直线腿的末端：沿运笔方向打射线，取射线穿过的、顶点离命中点 ≤15px 的平直边链为端帽，端点 = 端帽中点内移 2px；
@@ -546,7 +548,10 @@ function axisBodyLine(inside, box, axis) {
   if (flat.length < 6) return null;
   const mids = flat.map(c => c.low + c.h / 2).sort((a, b) => a - b), mid = mids[mids.length >> 1];
   const from = Math.min(...flat.map(c => c.at)), to = Math.max(...flat.map(c => c.at));
-  return axis === 'x' ? {from, to, span: to - from, line: [[from, mid], [to, mid]]} : {from, to, span: to - from, line: [[mid, from], [mid, to]]};
+  // 下缘（左缘）同样平的列不论厚薄都算这条笔身够得着的范围（块、鳞压在上面的那一段笔身还在）
+  const reachCols = cols.filter(c => Math.abs(c.low - low) <= 6), reachFrom = Math.min(...reachCols.map(c => c.at)), reachTo = Math.max(...reachCols.map(c => c.at));
+  return axis === 'x' ? {from, to, span: to - from, thick: h0, reach: reachTo - reachFrom, line: [[from, mid], [to, mid]], reachLine: [[reachFrom, mid], [reachTo, mid]]}
+    : {from, to, span: to - from, thick: h0, reach: reachTo - reachFrom, line: [[mid, from], [mid, to]], reachLine: [[mid, reachFrom], [mid, reachTo]]};
 }
 
 // 折笔后一个成分的走向判据（方向向量是字形坐标，y 向上）：撇→左下；横起头的折→向下；竖起头的折、竖弯→向右；提→右上；点→右下。
@@ -840,7 +845,19 @@ export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE,
     const v = pullIn(inInk(p) ? r : p, arr[i === 0 ? 1 : i - 1]);
     return inInk(v) ? v : p;
   });
-  return {points: out.length >= 2 ? out : null, notes, caps, legs: ctx.legs ?? [], profile: buildProfile(ctx.legProfiles ?? [], caps, out), skeleton, grid, dist, detour: detourTotal};
+  // 量出来的横离开了笔身中线（用户 2026-12-13 保存 蜒 第 9 笔横）：并进来的斜笔尾巴搭在横身上方鼓成一块，最长路径沿横身走，可块下那一段的截面中点被抬进块里，
+  // 量出来的中线翘上去 37。纯横的笔身中线量得出、下缘平的那一段铺满区域（上扬的横、提一样翘起来的不算），中线上的点离笔身中线超过 0.8 倍笔身厚的，
+  // 按笔身中线走、走到下缘平的那一段的两头。
+  let final = out;
+  const ext0 = box[2] - box[0];
+  if (name === '横' && body && out.length >= 2 && ext0 >= box[3] - box[1] && body.reach >= 0.85 * ext0) {
+    const stray = Math.max(...out.map(p => Math.abs(p[1] - body.reachLine[0][1])));
+    if (stray > 0.8 * body.thick) {
+      notes.push(`量出的中线离开笔身中线（横离中线最远 ${Math.round(stray)}、笔身厚 ${Math.round(body.thick)}）：按笔身中线走 ${body.reachLine.map(p => p.map(Math.round).join(',')).join('→')}`);
+      final = body.reachLine.map(p => [Math.round(p[0]), Math.round(p[1])]).map((p, i) => inInk(p) ? p : pullIn(p, final[Math.min(i, final.length - 1)]));
+    }
+  }
+  return {points: final.length >= 2 ? final : null, notes, caps, legs: ctx.legs ?? [], profile: buildProfile(ctx.legProfiles ?? [], caps, final), skeleton, grid, dist, detour: detourTotal};
 }
 
 // 剪短支（衬线毛刺）、去平行链、打断所有的环（钩尖的平端围成小环；宽笔身里细化剩下一张梯子网——脯 第 11 笔点的圆头——
@@ -1215,9 +1232,15 @@ function measureLegs(ctx, mainPath) {
     }
     // 只在腿里确有块站时再判：没有块的腿按骨架判成曲线有其原因（末端的圆头尾巴、别的笔伸进来的尾巴——缸 第 2 笔横右端的圆头），
     // 按笔身中点硬判成直线会斜着穿出墨迹；块没判出来的（撇与竖夹出的钝角三角，宽度涨得慢）也维持原判
-    if (!leg.line && li !== hookLeg && leg.len >= LEG_MIN && body.length >= 6 && stations.some(s => s.block)) {
+    // 撇折的折腿没有判出块站、宽度却一站站只涨一成多地鼓上去再回落（辍 第 2 笔：右端搭上来的别笔在横身上方鼓成一道斜坡，中线翘上去 22，用户画的是直线）：
+    // 同样按块外笔身站的中点再判一次直线——要笔身站拟出的线干净、量出的中点在中途离开它超过 0.4 倍笔身宽、末端又回到线上、起笔那站是笔身宽（渐细的提从粗处起笔，不在此列）
+    const gradualHump = name === '撇折' && li === legs.length - 1 && leg.len >= LEG_MIN && Math.abs(leg.chord[1]) <= 0.35 * Math.abs(leg.chord[0]) && !!bodyStations && valid[0]?.w <= modeWidth * 1.2 + 2
+      && (() => { const fm0 = fitLine(bodyStations.map(s => add(s.fo.p, [-s.n[0], -s.n[1]], s.w / 2))); if (fm0.residual > STRAIGHT_RESIDUAL) return false;
+        const devs = valid.map(s => dot(sub(add(s.fo.p, [-s.n[0], -s.n[1]], s.w / 2), fm0.mu), fm0.n)); return Math.max(...devs.map(Math.abs)) > 0.4 * modeWidth && Math.abs(devs.at(-1)) < 0.15 * modeWidth; })();
+    if (!leg.line && li !== hookLeg && leg.len >= LEG_MIN && body.length >= 6 && (stations.some(s => s.block) || gradualHump)) {
       // 骨架在加宽里绕了一下（鳞里的 Λ 形），按骨架拟合残差大、判成了曲线：按块外笔身站的中点再判一次直线（缎 第 6 笔横的鳞）
-      const fm = fitLine(body.map(s => add(s.fo.p, [-s.n[0], -s.n[1]], s.w / 2)));
+      // 渐宽的鼓包没有块站可剔，拟合只用笔身站
+      const fm = gradualHump && bodyStations ? fitLine(bodyStations.map(s => add(s.fo.p, [-s.n[0], -s.n[1]], s.w / 2))) : fitLine(body.map(s => add(s.fo.p, [-s.n[0], -s.n[1]], s.w / 2)));
       if (fm.residual <= (forced.has(li) ? STRAIGHT_FORCED : STRAIGHT_RESIDUAL)) { leg.line = {...fm}; orientLine(); }
     }
     // 定线只用贴着笔身宽的站：紧挨着块的两站宽度只涨了两三成、没到块的门槛，却已被块的肩部抬高（缎 6：横右段紧挨块的两站 36／41，中点偏 2–4）
