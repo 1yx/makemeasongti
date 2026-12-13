@@ -511,6 +511,10 @@ function sampler(rings, grid, dist) {
   return {inside, D};
 }
 
+// 外缘（无衬线侧）的方向表：横 → 下；竖、撇 → 左；往右下的点、捺 → 右；往右上的提 → 下。量测站的法向朝向与画板的外缘叠加共用这一份
+// （用户 2026-12-14：每个笔画都该按轨迹方向、去掉起收笔的切面后判哪一边是外缘——方向表先对齐，按几何判另议）
+const outerSide = d => Math.abs(d[1]) <= Math.abs(d[0]) * 0.6 ? [0, -1] : Math.abs(d[0]) <= Math.abs(d[1]) * 0.6 ? [-1, 0] : d[1] > 0 ? [0, -1] : d[0] > 0 ? [1, 0] : [-1, 0];
+
 // ---------- 主流程 ----------
 // 重算一笔的中线。strokePath 是该笔的轮廓路径，feature 是笔名（定向与腿的类型），options.direction.start 可代替笔名定向。
 // 返回 {points, notes, caps, legs, skeleton, grid, dist}；算不出时 points 为 null，notes 说明原因。
@@ -1081,7 +1085,6 @@ function measureLegs(ctx, mainPath) {
     return {mu, d, n, residual: res[Math.floor(res.length * 0.9)]};
   };
   // 外缘侧：横类→下，竖类→左，斜向下（撇、捺）的按较接近的轴——撇→左，捺→下；提→下
-  const outerSide = d => Math.abs(d[1]) <= Math.abs(d[0]) * 0.6 ? [0, -1] : Math.abs(d[0]) <= Math.abs(d[1]) * 0.6 ? [-1, 0] : d[1] > 0 ? [0, -1] : d[0] > 0 ? [1, 0] : [-1, 0];
   const stride = Math.max(2, Math.round(STATION_STEP / step));
   let straightEndsLeg = false;   // 末腿的中线已顺势延长到出墨迹处（捺脚），端帽阶段不再处理收端
   // 每条腿沿路径的弦方向（直线腿的走向要与它同向）
@@ -1983,7 +1986,7 @@ export function witnessBandsFor(strokes, medians, sequence) {
 }
 
 // ---------- 中线画板用的轮廓信息 ----------
-// 外缘规则：横 → 下侧；竖、撇 → 左侧；提 → 下侧。轮廓顶点按最近的中线段归类，落在该侧的连续顶点段就是外缘。
+// 外缘规则与量测站同一张方向表（outerSide）：轮廓顶点按最近的中线点归类，落在该侧的连续顶点段就是外缘。
 export function outerEdgeByRule(rings, median) {
   const dense = [];
   for (let i = 1; i < median.length; i++) for (let t = 0; t < 1; t += 0.1) dense.push([median[i - 1][0] + (median[i][0] - median[i - 1][0]) * t, median[i - 1][1] + (median[i][1] - median[i - 1][1]) * t, median[i][0] - median[i - 1][0], median[i][1] - median[i - 1][1]]);
@@ -2008,13 +2011,12 @@ export function outerEdgeByRule(rings, median) {
     if (legs[c].len < 80 && legs.length > 1) { const ref = legs[c - 1]?.len >= 80 ? legs[c - 1] : legs[c + 1]; if (ref) { legs[c].dx = ref.dx; legs[c].dy = ref.dy; } }
     for (let i = legs[c].from; i <= legs[c].to; i++) { dense[i][2] = legs[c].dx; dense[i][3] = legs[c].dy; }
   }
-  const cleanDir = (dx, dy) => Math.abs(dx) >= 2 * Math.abs(dy) ? [0, -1] : (dx > 0 && dy > 0 && Math.abs(dx) > Math.abs(dy)) ? [0, -1] : [-1, 0];
   const runs = [];
   for (const ring of rings.slice().sort((a, b) => b.length - a.length).slice(0, 1)) {
     const flags = ring.map(v => {
       let best = null;
       for (const d of dense) { const dist = Math.hypot(v[0] - d[0], v[1] - d[1]); if (!best || dist < best.dist) best = {dist, d}; }
-      const c = cleanDir(best.d[2], best.d[3]);
+      const c = outerSide([best.d[2], best.d[3]]);
       return (v[0] - best.d[0]) * c[0] + (v[1] - best.d[1]) * c[1] > 0;
     });
     // 起点取一个不在外缘上的顶点，避免首尾断开
