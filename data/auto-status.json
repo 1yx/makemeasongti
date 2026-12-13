@@ -1,24 +1,23 @@
 {
   "schema": 2,
-  "algorithm_hash": "7adcbaed34ca90b58f283b01a8fc678ded31b94cd1d1a2ffe271fcb79cb1c008",
+  "algorithm_hash": "dc1ff24a0c9898c31d5e7d4d43267594a74e52fa4d11dd283e66f7b16bc21c00",
   "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
   "left_ren_template": "1f31b954414916b8569858b4d90a009c63e43f4159646ac02c19fe3510292776",
-  "generated_at": "2026-12-13T04:51:28.831Z",
+  "generated_at": "2026-12-13T06:17:56.699Z",
   "counts": {
     "statuses": {
-      "machine_pass": 3686,
-      "needs_review": 382,
-      "stale": 4060,
-      "awaiting_geometry": 2,
-      "failed": 1
+      "machine_pass": 3733,
+      "stale": 4111,
+      "needs_review": 285,
+      "awaiting_geometry": 2
     },
     "reviews": {
-      "automatic_pass": 3381,
-      "pending": 3923,
-      "reviewed_pass": 579,
-      "needs_review": 248
+      "automatic_pass": 3424,
+      "pending": 3921,
+      "reviewed_pass": 594,
+      "needs_review": 192
     },
-    "accepted": 3960
+    "accepted": 4018
   },
   "rows": {
     "一": {
@@ -124,14 +123,15 @@
       "prior": null
     },
     "七": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "pending",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 2,
       "e": 2,
       "m": [
@@ -1082,14 +1082,12 @@
       "prior": null
     },
     "弓": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 3,
       "e": 3,
       "m": [
@@ -1619,14 +1617,12 @@
       "prior": null
     },
     "区": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 4,
       "e": 4,
       "m": [
@@ -1776,14 +1772,12 @@
       "prior": null
     },
     "屯": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 4,
       "e": 4,
       "m": [
@@ -1948,14 +1942,12 @@
       "prior": null
     },
     "中": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 4,
       "e": 4,
       "m": [
@@ -3236,14 +3228,12 @@
       "prior": null
     },
     "书": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 4,
       "e": 4,
       "m": [
@@ -3482,14 +3472,15 @@
       "prior": null
     },
     "功": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 5,
       "e": 5,
       "m": [
@@ -3764,14 +3755,12 @@
       "prior": null
     },
     "布": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 5,
       "e": 5,
       "m": [
@@ -4244,14 +4233,12 @@
       "prior": null
     },
     "由": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 5,
       "e": 5,
       "m": [
@@ -4299,14 +4286,12 @@
       "prior": null
     },
     "史": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 5,
       "e": 5,
       "m": [
@@ -4870,10 +4855,11 @@
       "prior": null
     },
     "丛": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "region_bulge",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
@@ -5985,15 +5971,12 @@
       "prior": null
     },
     "母": {
-      "s": "stale",
-      "r": [
-        "stroke_playback_review",
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 5,
       "e": 5,
       "m": [
@@ -6602,22 +6585,19 @@
       "prior": null
     },
     "臣": {
-      "s": "stale",
-      "r": [
-        "stroke_playback_review",
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 6,
       "e": 6,
       "m": [
-        0,
+        1,
         0
       ],
-      "meth": "median_guided_bridge",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -6852,23 +6832,19 @@
       "prior": null
     },
     "匠": {
-      "s": "stale",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review",
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 6,
       "e": 6,
       "m": [
-        1,
+        2,
         2
       ],
-      "meth": "native_vector",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -7695,14 +7671,15 @@
       "prior": null
     },
     "网": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 6,
       "e": 6,
       "m": [
@@ -8392,14 +8369,15 @@
       "prior": null
     },
     "后": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 6,
       "e": 6,
       "m": [
@@ -12211,14 +12189,12 @@
       "prior": null
     },
     "医": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 7,
       "e": 7,
       "m": [
@@ -12847,14 +12823,12 @@
       "prior": null
     },
     "串": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 7,
       "e": 7,
       "m": [
@@ -12968,14 +12942,15 @@
       "prior": null
     },
     "吻": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 7,
       "e": 7,
       "m": [
@@ -13790,14 +13765,15 @@
       "prior": null
     },
     "囱": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 7,
       "e": 7,
       "m": [
@@ -13965,14 +13941,15 @@
       "prior": null
     },
     "含": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 7,
       "e": 7,
       "m": [
@@ -15836,14 +15813,15 @@
       "prior": null
     },
     "局": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 7,
       "e": 7,
       "m": [
@@ -16493,14 +16471,15 @@
       "prior": null
     },
     "环": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 8,
       "e": 8,
       "m": [
@@ -16617,10 +16596,12 @@
       "prior": null
     },
     "规": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
+      "s": "needs_review",
+      "r": [
+        "stroke_playback_review"
+      ],
+      "v": "pending",
+      "a": false,
       "c": false,
       "ok": true,
       "n": 8,
@@ -19126,14 +19107,12 @@
       "prior": null
     },
     "忠": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 8,
       "e": 8,
       "m": [
@@ -20110,14 +20089,15 @@
       "prior": null
     },
     "佩": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 8,
       "e": 8,
       "m": [
@@ -21497,14 +21477,15 @@
       "prior": null
     },
     "券": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 8,
       "e": 8,
       "m": [
@@ -23427,9 +23408,9 @@
     "绅": {
       "s": "machine_pass",
       "r": [],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -27727,14 +27708,15 @@
       "prior": null
     },
     "盾": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 9,
       "e": 9,
       "m": [
@@ -27780,11 +27762,12 @@
       "prior": null
     },
     "衍": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "region_bulge",
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
@@ -28535,14 +28518,15 @@
       "prior": null
     },
     "疮": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 9,
       "e": 9,
       "m": [
@@ -28749,14 +28733,12 @@
       "prior": null
     },
     "闽": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 9,
       "e": 9,
       "m": [
@@ -31573,14 +31555,12 @@
       "prior": null
     },
     "埋": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 10,
       "e": 10,
       "m": [
@@ -34247,14 +34227,15 @@
       "prior": null
     },
     "乘": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 10,
       "e": 10,
       "m": [
@@ -35556,14 +35537,12 @@
       "prior": null
     },
     "凄": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 10,
       "e": 10,
       "m": [
@@ -37834,14 +37813,15 @@
       "prior": null
     },
     "恕": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 10,
       "e": 10,
       "m": [
@@ -39528,14 +39508,12 @@
       "prior": null
     },
     "票": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 11,
       "e": 11,
       "m": [
@@ -39717,21 +39695,19 @@
       "prior": null
     },
     "聋": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 11,
       "e": 11,
       "m": [
         2,
         2
       ],
-      "meth": "native_vector",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -40011,14 +39987,15 @@
       "prior": null
     },
     "睁": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 11,
       "e": 11,
       "m": [
@@ -41052,14 +41029,12 @@
       "prior": null
     },
     "笛": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 11,
       "e": 11,
       "m": [
@@ -41352,9 +41327,9 @@
     "躯": {
       "s": "machine_pass",
       "r": [],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -42451,14 +42426,15 @@
       "prior": null
     },
     "阎": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 11,
       "e": 11,
       "m": [
@@ -45840,14 +45816,15 @@
       "prior": null
     },
     "惠": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 12,
       "e": 12,
       "m": [
@@ -46695,14 +46672,12 @@
       "prior": null
     },
     "畴": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 12,
       "e": 12,
       "m": [
@@ -46869,14 +46844,11 @@
       "prior": null
     },
     "蜒": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 12,
       "e": 12,
@@ -46884,7 +46856,7 @@
         1,
         0
       ],
-      "meth": "median_guided_correspondence",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -46908,9 +46880,9 @@
     "喝": {
       "s": "machine_pass",
       "r": [],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 12,
       "e": 12,
@@ -47524,14 +47496,12 @@
       "prior": null
     },
     "氯": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 12,
       "e": 12,
       "m": [
@@ -47653,14 +47623,12 @@
       "prior": null
     },
     "筐": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 12,
       "e": 12,
       "m": [
@@ -47913,15 +47881,16 @@
       "prior": null
     },
     "集": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 12,
       "e": 12,
       "m": [
@@ -48131,14 +48100,15 @@
       "prior": null
     },
     "循": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 12,
       "e": 12,
       "m": [
@@ -48204,12 +48174,15 @@
       "prior": null
     },
     "番": {
-      "s": "machine_pass",
-      "r": [],
-      "v": "automatic_pass",
-      "a": true,
+      "s": "needs_review",
+      "r": [
+        "region_bulge",
+        "stroke_playback_review"
+      ],
+      "v": "pending",
+      "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 12,
       "e": 12,
       "m": [
@@ -53268,14 +53241,15 @@
       "prior": null
     },
     "酱": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 13,
       "e": 13,
       "m": [
@@ -56153,11 +56127,12 @@
       "prior": null
     },
     "豪": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "region_bulge",
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
@@ -57158,14 +57133,12 @@
       "prior": null
     },
     "趟": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 15,
       "e": 15,
       "m": [
@@ -58567,13 +58540,11 @@
       "prior": null
     },
     "躺": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 15,
       "e": 15,
@@ -58581,7 +58552,7 @@
         3,
         0
       ],
-      "meth": "native_vector",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -59158,14 +59129,15 @@
       "prior": null
     },
     "懊": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 15,
       "e": 15,
       "m": [
@@ -62135,11 +62107,12 @@
       "prior": null
     },
     "巅": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "region_bulge",
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
@@ -63081,14 +63054,15 @@
       "prior": null
     },
     "卅": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 4,
       "e": 4,
       "m": [
@@ -63422,14 +63396,15 @@
       "prior": null
     },
     "艿": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 5,
       "e": 5,
       "m": [
@@ -63478,14 +63453,12 @@
       "prior": null
     },
     "匝": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 5,
       "e": 5,
       "m": [
@@ -63923,14 +63896,12 @@
       "prior": null
     },
     "阡": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 5,
       "e": 5,
       "m": [
@@ -64161,14 +64132,15 @@
       "prior": null
     },
     "圪": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 6,
       "e": 6,
       "m": [
@@ -64345,14 +64317,15 @@
       "prior": null
     },
     "芑": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 6,
       "e": 6,
       "m": [
@@ -66283,14 +66256,12 @@
       "prior": null
     },
     "忒": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
       "c": false,
-      "ok": false,
+      "ok": true,
       "n": 7,
       "e": 7,
       "m": [
@@ -67622,14 +67593,15 @@
       "prior": null
     },
     "闱": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 7,
       "e": 7,
       "m": [
@@ -68609,14 +68581,15 @@
       "prior": null
     },
     "邵": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 7,
       "e": 7,
       "m": [
@@ -69234,14 +69207,15 @@
       "prior": null
     },
     "坨": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 8,
       "e": 8,
       "m": [
@@ -69327,14 +69301,15 @@
       "prior": null
     },
     "苷": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 8,
       "e": 8,
       "m": [
@@ -70034,14 +70009,15 @@
       "prior": null
     },
     "郏": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 8,
       "e": 8,
       "m": [
@@ -70206,14 +70182,15 @@
       "prior": null
     },
     "咂": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 8,
       "e": 8,
       "m": [
@@ -72075,14 +72052,15 @@
       "prior": null
     },
     "劾": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 8,
       "e": 8,
       "m": [
@@ -72148,14 +72126,15 @@
       "prior": null
     },
     "炘": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 8,
       "e": 8,
       "m": [
@@ -73297,14 +73276,12 @@
       "prior": null
     },
     "弩": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 8,
       "e": 8,
       "m": [
@@ -73664,15 +73641,14 @@
       "prior": null
     },
     "珑": {
-      "s": "stale",
+      "s": "needs_review",
       "r": [
-        "stroke_playback_review",
-        "candidate_outdated"
+        "stroke_playback_review"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 9,
       "e": 9,
       "m": [
@@ -73835,9 +73811,10 @@
       "prior": null
     },
     "垣": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "median_points_outside"
+        "median_points_outside",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
@@ -74168,14 +74145,15 @@
       "prior": null
     },
     "莒": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 9,
       "e": 9,
       "m": [
@@ -75539,14 +75517,15 @@
       "prior": null
     },
     "尜": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 9,
       "e": 9,
       "m": [
@@ -75558,14 +75537,15 @@
       "prior": null
     },
     "哐": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 9,
       "e": 9,
       "m": [
@@ -75764,13 +75744,11 @@
       "prior": null
     },
     "曷": {
-      "s": "needs_review",
-      "r": [
-        "stroke_playback_review"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -75778,7 +75756,7 @@
         0,
         0
       ],
-      "meth": "median_guided_correspondence",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -75952,14 +75930,12 @@
       "prior": null
     },
     "胄": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 9,
       "e": 9,
       "m": [
@@ -77324,14 +77300,12 @@
       "prior": null
     },
     "胂": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 9,
       "e": 9,
       "m": [
@@ -77604,9 +77578,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -77636,13 +77610,11 @@
       "prior": null
     },
     "饷": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -77650,7 +77622,7 @@
         0,
         0
       ],
-      "meth": "native_vector",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -78103,15 +78075,16 @@
       "prior": null
     },
     "炳": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 9,
       "e": 9,
       "m": [
@@ -78287,14 +78260,15 @@
       "prior": null
     },
     "洌": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 9,
       "e": 9,
       "m": [
@@ -78306,14 +78280,15 @@
       "prior": null
     },
     "浃": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 9,
       "e": 9,
       "m": [
@@ -78606,14 +78581,15 @@
       "prior": null
     },
     "恹": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 9,
       "e": 9,
       "m": [
@@ -79514,14 +79490,15 @@
       "prior": null
     },
     "骈": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 9,
       "e": 9,
       "m": [
@@ -79845,14 +79822,15 @@
       "prior": null
     },
     "埘": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 10,
       "e": 10,
       "m": [
@@ -80072,14 +80050,15 @@
       "prior": null
     },
     "荸": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 10,
       "e": 10,
       "m": [
@@ -80112,14 +80091,15 @@
       "prior": null
     },
     "莳": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 10,
       "e": 10,
       "m": [
@@ -80296,15 +80276,12 @@
       "prior": null
     },
     "荽": {
-      "s": "stale",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 10,
       "e": 10,
       "m": [
@@ -81087,9 +81064,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 10,
       "e": 10,
@@ -81778,14 +81755,15 @@
       "prior": null
     },
     "唣": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 10,
       "e": 10,
       "m": [
@@ -81797,14 +81775,15 @@
       "prior": null
     },
     "唏": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 10,
       "e": 10,
       "m": [
@@ -83960,14 +83939,15 @@
       "prior": null
     },
     "阄": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 10,
       "e": 10,
       "m": [
@@ -84164,14 +84144,15 @@
       "prior": null
     },
     "剡": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 10,
       "e": 10,
       "m": [
@@ -84333,14 +84314,15 @@
       "prior": null
     },
     "涠": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 10,
       "e": 10,
       "m": [
@@ -84444,14 +84426,15 @@
       "prior": null
     },
     "浠": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 10,
       "e": 10,
       "m": [
@@ -84645,15 +84628,16 @@
       "prior": null
     },
     "剜": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 10,
       "e": 10,
       "m": [
@@ -85268,19 +85252,16 @@
       "prior": null
     },
     "逡": {
-      "s": "stale",
-      "r": [
-        "stroke_playback_review",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 10,
       "e": 10,
       "m": [
-        2,
+        3,
         0
       ],
       "meth": "median_guided_bridge",
@@ -85308,9 +85289,10 @@
       "prior": null
     },
     "骊": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "median_points_outside"
+        "median_points_outside",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
@@ -85364,15 +85346,12 @@
       "prior": null
     },
     "绥": {
-      "s": "stale",
-      "r": [
-        "stroke_playback_review",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 10,
       "e": 10,
       "m": [
@@ -85774,14 +85753,12 @@
       "prior": null
     },
     "埵": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 11,
       "e": 11,
       "m": [
@@ -86955,15 +86932,16 @@
       "prior": null
     },
     "匮": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 11,
       "e": 11,
       "m": [
@@ -89289,9 +89267,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -89495,12 +89473,13 @@
       "prior": null
     },
     "鸻": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "median_undercovered",
         "region_bulge",
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
@@ -90054,14 +90033,15 @@
       "prior": null
     },
     "旌": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 11,
       "e": 11,
       "m": [
@@ -90189,14 +90169,15 @@
       "prior": null
     },
     "阋": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 11,
       "e": 11,
       "m": [
@@ -90208,14 +90189,15 @@
       "prior": null
     },
     "阍": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 11,
       "e": 11,
       "m": [
@@ -90356,14 +90338,15 @@
       "prior": null
     },
     "焓": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 11,
       "e": 11,
       "m": [
@@ -90897,14 +90880,15 @@
       "prior": null
     },
     "惘": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 11,
       "e": 11,
       "m": [
@@ -93490,13 +93474,11 @@
       "prior": null
     },
     "辍": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 12,
       "e": 12,
@@ -93504,7 +93486,7 @@
         1,
         3
       ],
-      "meth": "median_guided_correspondence",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -95466,14 +95448,15 @@
       "prior": null
     },
     "颌": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 12,
       "e": 12,
       "m": [
@@ -95632,14 +95615,15 @@
       "prior": null
     },
     "腆": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 12,
       "e": 12,
       "m": [
@@ -95862,14 +95846,15 @@
       "prior": null
     },
     "飓": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 12,
       "e": 12,
       "m": [
@@ -95977,9 +95962,9 @@
     "馇": {
       "s": "machine_pass",
       "r": [],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 12,
       "e": 12,
@@ -95987,7 +95972,7 @@
         0,
         0
       ],
-      "meth": "median_guided_correspondence",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -96053,14 +96038,15 @@
       "prior": null
     },
     "裒": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 12,
       "e": 12,
       "m": [
@@ -96416,22 +96402,19 @@
       "prior": null
     },
     "遒": {
-      "s": "stale",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 12,
       "e": 12,
       "m": [
         1,
         1
       ],
-      "meth": "native_vector",
+      "meth": "median_guided_bridge",
       "ai": null,
       "prior": null
     },
@@ -97324,14 +97307,12 @@
       "prior": null
     },
     "弼": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 12,
       "e": 12,
       "m": [
@@ -97877,14 +97858,15 @@
       "prior": null
     },
     "瑕": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 13,
       "e": 13,
       "m": [
@@ -100058,14 +100040,12 @@
       "prior": null
     },
     "跹": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 13,
       "e": 13,
       "m": [
@@ -100462,14 +100442,15 @@
       "prior": null
     },
     "嵊": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 13,
       "e": 13,
       "m": [
@@ -101724,15 +101705,16 @@
       "prior": null
     },
     "瘐": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 13,
       "e": 13,
       "m": [
@@ -101884,14 +101866,15 @@
       "prior": null
     },
     "阖": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 13,
       "e": 13,
       "m": [
@@ -102522,14 +102505,12 @@
       "prior": null
     },
     "滓": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 13,
       "e": 13,
       "m": [
@@ -102541,14 +102522,15 @@
       "prior": null
     },
     "溟": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 13,
       "e": 13,
       "m": [
@@ -103263,14 +103245,12 @@
       "prior": null
     },
     "瑶": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 14,
       "e": 14,
       "m": [
@@ -104689,11 +104669,12 @@
       "prior": null
     },
     "睽": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "region_bulge",
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
@@ -105340,14 +105321,12 @@
       "prior": null
     },
     "赙": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 14,
       "e": 14,
       "m": [
@@ -105592,14 +105571,15 @@
       "prior": null
     },
     "犒": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 14,
       "e": 14,
       "m": [
@@ -105844,14 +105824,12 @@
       "prior": null
     },
     "毓": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 14,
       "e": 14,
       "m": [
@@ -106267,15 +106245,12 @@
       "prior": null
     },
     "夤": {
-      "s": "needs_review",
-      "r": [
-        "direction_mismatch",
-        "stroke_playback_review"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 14,
       "e": 14,
       "m": [
@@ -106827,14 +106802,12 @@
       "prior": null
     },
     "漶": {
-      "s": "stale",
-      "r": [
-        "candidate_outdated"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 14,
       "e": 14,
       "m": [
@@ -107893,14 +107866,15 @@
       "prior": null
     },
     "璇": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 15,
       "e": 15,
       "m": [
@@ -107995,11 +107969,12 @@
       "prior": null
     },
     "撅": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "region_bulge",
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
@@ -108476,14 +108451,15 @@
       "prior": null
     },
     "樗": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 15,
       "e": 15,
       "m": [
@@ -108865,14 +108841,15 @@
       "prior": null
     },
     "噎": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 15,
       "e": 15,
       "m": [
@@ -109820,14 +109797,15 @@
       "prior": null
     },
     "稷": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 15,
       "e": 15,
       "m": [
@@ -110295,22 +110273,19 @@
       "prior": null
     },
     "馔": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review"
-      ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 15,
       "e": 15,
       "m": [
-        2,
+        1,
         1
       ],
-      "meth": "native_vector",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -110336,14 +110311,15 @@
       "prior": null
     },
     "廛": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 15,
       "e": 15,
       "m": [
@@ -110794,14 +110770,15 @@
       "prior": null
     },
     "潼": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 15,
       "e": 15,
       "m": [
@@ -111286,15 +111263,16 @@
       "prior": null
     },
     "璞": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 16,
       "e": 16,
       "m": [
@@ -112580,14 +112558,15 @@
       "prior": null
     },
     "踽": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 16,
       "e": 16,
       "m": [
@@ -112599,14 +112578,15 @@
       "prior": null
     },
     "蹉": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 16,
       "e": 16,
       "m": [
@@ -115238,14 +115218,15 @@
       "prior": null
     },
     "蹑": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 17,
       "e": 17,
       "m": [
@@ -115353,15 +115334,14 @@
       "prior": null
     },
     "疃": {
-      "s": "stale",
+      "s": "needs_review",
       "r": [
-        "uncertain_stroke_correspondence",
-        "candidate_outdated"
+        "uncertain_stroke_correspondence"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 17,
       "e": 17,
       "m": [
@@ -116568,11 +116548,12 @@
       "prior": null
     },
     "濞": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "median_undercovered",
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
@@ -118235,9 +118216,9 @@
       "r": [
         "uncertain_stroke_correspondence"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 19,
       "e": 19,
@@ -118925,14 +118906,15 @@
       "prior": null
     },
     "瀣": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 19,
       "e": 19,
       "m": [
@@ -119744,11 +119726,12 @@
       "prior": null
     },
     "鳢": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "composite_difference",
         "region_bulge",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
@@ -119844,15 +119827,16 @@
       "prior": null
     },
     "灏": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 21,
       "e": 21,
       "m": [
@@ -123194,9 +123178,9 @@
       "r": [
         "stroke_playback_review"
       ],
-      "v": "needs_review",
-      "a": false,
-      "c": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -126733,9 +126717,10 @@
       "prior": null
     },
     "砆": {
-      "s": "failed",
+      "s": "stale",
       "r": [
-        "generation_failed"
+        "generation_failed",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
@@ -130623,14 +130608,15 @@
       "prior": null
     },
     "钷": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 10,
       "e": 10,
       "m": [
@@ -131867,15 +131853,16 @@
       "prior": null
     },
     "悃": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
         "uncertain_stroke_correspondence",
-        "stroke_playback_review"
+        "stroke_playback_review",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 10,
       "e": 10,
       "m": [
@@ -150122,14 +150109,15 @@
       "prior": null
     },
     "獯": {
-      "s": "needs_review",
+      "s": "stale",
       "r": [
-        "uncertain_stroke_correspondence"
+        "uncertain_stroke_correspondence",
+        "candidate_outdated"
       ],
       "v": "needs_review",
       "a": false,
       "c": false,
-      "ok": true,
+      "ok": false,
       "n": 17,
       "e": 17,
       "m": [
