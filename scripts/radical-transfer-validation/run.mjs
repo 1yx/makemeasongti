@@ -2,8 +2,7 @@ import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {tool,fixStrokes} from '../upstream-vector-validation/tool.mjs';
 import {outlineMedianForStroke} from '../../app/lib/bridges/outline-median.mjs';
-// 中线按轮廓量的规则现量（与已验收产物同一套，模板各笔按笔名定走势）；OUTLINE_MEDIANS=off 或门禁不过的笔退回上游的笔画中线
-const outlineMedians=process.env.OUTLINE_MEDIANS!=='off';
+// 中线按轮廓量的规则现量（与已验收产物同一套，模板各笔按笔名定走势）；门禁不过的笔退回上游的笔画中线
 
 const here=new URL('./',import.meta.url),input=JSON.parse(fs.readFileSync(new URL('inputs.json',here)));
 const parse=p=>tool.svg.convertSVGPathToPaths(p);
@@ -58,7 +57,7 @@ export function transferBi(target,template=defaultTemplate){
   row.raw=assignment.order.map(i=>extracted.strokes[i]);row.strokes=fixStrokes(row.raw);
   row.medians=row.strokes.map((p,i)=>{
    const guide=source.medians[i].map(q=>map(q,t)),start=guide[0],end=guide.at(-1);
-   const median=(outlineMedians&&source.features?outlineMedianForStroke(p,source.features[i],guide).line:null)??tool.median_util.findStrokeMedian(p);
+   const median=(source.features?outlineMedianForStroke(p,source.features[i],guide).line:null)??tool.median_util.findStrokeMedian(p);
    return dist(start,median[0])+dist(end,median.at(-1))<=dist(start,median.at(-1))+dist(end,median[0])?median:[...median].reverse();
   });
   row.status=row.flags.length?'needs_review':'candidate';

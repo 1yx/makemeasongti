@@ -80,10 +80,9 @@ export function createMedianLab({catalog, candidates, dataDir = fileURLToPath(ne
     const candidate = candidates.stored(char);
     const path = candidate?.glyph?.strokes?.[stroke - 1], product = candidate?.glyph?.medians?.[stroke - 1];
     if (!path) throw Error(`「${char}」还没有候选，先在审查页生成`);
-    const on = process.env.OUTLINE_MEDIANS !== 'off';
     const measured = outlineMedian(path, feature);
-    const gated = on ? outlineMedianForStroke(path, feature, product ?? measured.points ?? [[0, 0], [0, 0]]) : {line: null, reason: '开关关闭'};
-    const prefill = on ? (gated.line ?? product ?? null) : (product ?? null);
+    const gated = outlineMedianForStroke(path, feature, product ?? measured.points ?? [[0, 0], [0, 0]]);
+    const prefill = gated.line ?? product ?? null;
     return {path, candidate, measured, gated, prefill};
   }
 
@@ -109,13 +108,13 @@ export function createMedianLab({catalog, candidates, dataDir = fileURLToPath(ne
   function preview(params) {
     const {char, stroke, feature} = locateParams(params);
     const {path, candidate, measured, gated, prefill} = measure(char, stroke, feature);
-    const product = candidate?.glyph?.medians?.[stroke - 1], on = process.env.OUTLINE_MEDIANS !== 'off';
+    const product = candidate?.glyph?.medians?.[stroke - 1];
     const skeleton = measured.skeleton ? Array.from(measured.skeleton.data).flatMap((v, i) => v ? [[+(measured.skeleton.x0 + ((i % measured.skeleton.w) + 0.5) / measured.skeleton.scale).toFixed(1), +(measured.skeleton.y0 + (Math.floor(i / measured.skeleton.w) + 0.5) / measured.skeleton.scale).toFixed(1)]] : []) : [];
     const info = strokeOutlineInfo(path, prefill ?? product ?? [[0, 0], [1, 1]]);
     const hand = readHand(char), kept = hand.strokes.find(s => s.stroke === stroke), seen = hand.looked.find(l => l.stroke === stroke);
     return {
       char, stroke, feature, count: strokeCount(char), sequence: catalog.characters[char].sequence.map(s => s[0]),
-      version: on ? OUTLINE_MEDIAN_VERSION : null, gated: gated.reason ?? null,
+      version: OUTLINE_MEDIAN_VERSION, gated: gated.reason ?? null,
       rings: info.rings, straight: info.straight, outer: info.outer, viewBox: info.viewBox,
       old: (product ?? []).map(p => p.map(v => Math.round(v * 10) / 10)),
       prefill: (prefill ?? []).map(p => p.map(v => Math.round(v * 10) / 10)),

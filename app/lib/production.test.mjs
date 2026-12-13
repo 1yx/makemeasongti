@@ -6,7 +6,7 @@ import {loadFonts,extractGlyph} from './font-extract.mjs';
 import {transferBi} from '../../scripts/radical-transfer-validation/run.mjs';
 import {applyComponentBridge,componentBridgeTemplate,withMedians} from './bridges/left-ren-template.mjs';
 import {bridgeKey} from './bridges/shared.mjs';
-import {assertMedianLikeProduct,outlineMediansOn} from '../test/helpers/medians.mjs';
+import {assertMedianLikeProduct} from '../test/helpers/medians.mjs';
 import {outlineMedianForStroke} from './bridges/outline-median.mjs';
 const read=file=>JSON.parse(fs.readFileSync(new URL('../../'+file,import.meta.url)));
 const catalog=read('data/catalog.json'),template=read('data/components/必.json');
@@ -234,8 +234,8 @@ for (const [source, sourceSlot, sourceStrokes, target, targetSlot, targetStrokes
   for (const [i, region] of transferred.order.entries()) {
     const median = transferred.result.medians[region];
     assert.equal(transferred.result.strokes[region],target.glyph.strokes[targetStrokes[i]]);
-    // 模板迁移出的中线是追踪中线（老规则），整字生成的中线在定稿处已按轮廓量；同一笔轮廓按同一规则量出来才能逐点比。
-    const styledMedian = outlineMediansOn() ? (outlineMedianForStroke(transferred.result.strokes[region],target.sequence[targetStrokes[i]][0],median).line ?? median) : median;
+    // 模板迁移出的中线是追踪中线，整字生成的中线在定稿处已按轮廓量；同一笔轮廓按同一规则量出来才能逐点比。
+    const styledMedian = outlineMedianForStroke(transferred.result.strokes[region],target.sequence[targetStrokes[i]][0],median).line ?? median;
     // 按笔名量出的中线方向已是书写方向，不再随追踪中线的 reversed 翻转；两种方向都接受。
     assert.ok([styledMedian,[...styledMedian].reverse()].some(m=>JSON.stringify(m)===JSON.stringify(target.glyph.medians[targetStrokes[i]])),'迁移后第 '+(i+1)+' 笔中线应与整字生成的中线逐点相同（允许倒序）');
   }

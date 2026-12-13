@@ -1,17 +1,17 @@
 // 生成端中线与人工产物中线的比对（check-generated.mjs 与测试共用）。
 // 中线按轮廓量（OpenSpec recompute-medians-from-outline）开启后，生成端的中线换了来源：横竖贴正、从笔身顶端中心起笔（旧的从起笔头头顶起）、
 // 撇折按两腿量不到笔尖、钩沿自身中心线……与老算法的产物中线不再逐点相同。所以只有生成端与产物是同一套规则时才逐点比：
-//   开关关闭且产物未刷新（data/reviews 里没有 median_refresh）／开关开启且产物已按轮廓量刷新 → 严格（逐点相同，或按容差的有向距离）；
-//   否则（开关开启、产物是老算法；或开关关闭、产物已刷新）→ 只验同向、全在本笔轮廓内、起收端与产物中线对应端相近。
+//   产物已按轮廓量刷新（data/reviews 里有 median_refresh）→ 严格（逐点相同，或按容差的有向距离）；
+//   否则（产物还是老算法的中线）→ 只验同向、全在本笔轮廓内、起收端与产物中线对应端相近。
 import fs from 'node:fs';
 import path from 'node:path';
 import {tool} from '../../scripts/upstream-vector-validation/tool.mjs';
 import {resample, distance} from './bridges/shared.mjs';
 import {pathToRings} from './bridges/outline-median.mjs';
 
-export const outlineMediansOn = () => process.env.OUTLINE_MEDIANS !== 'off';
 export const productRefreshed = review => Boolean(review?.median_refresh);
-export const strictMedianCompare = review => outlineMediansOn() === productRefreshed(review);
+// 中线全是按轮廓量的之后，只有产物刷新过（记录与产物的中线都是新规则量的）才逐点比，否则只验同向与在本笔内
+export const strictMedianCompare = review => productRefreshed(review);
 
 // 逐笔中线距离：各自重采样后的 Hausdorff 距离（与 scripts/candidate-inspection/draft-diff.mjs 同口径）。
 export const gap = (a, b) => { const x = resample(a), y = resample(b); return Math.max(...x.map(p => Math.min(...y.map(q => distance(p, q)))), ...y.map(p => Math.min(...x.map(q => distance(p, q))))); };

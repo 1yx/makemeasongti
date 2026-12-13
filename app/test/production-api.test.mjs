@@ -88,11 +88,8 @@ try{
  // 证据缺口不自动放行：候选缺提取日志 → 判 insufficient、不落盘；覆盖面积不再是证据项（median-bridge-witness：并集覆盖不参与判定）。
  // 生成的候选带 stroke_witness（判定前按当前轮廓重算，不信存下来的旧值——往里塞证据不足会被重算覆盖，见 acceptance-judgment 的单元测试）
  const witnessFile=path.join(dir,'auto/4e00.json');
- // 开关关闭（OUTLINE_MEDIANS=off）时没有 stroke_witness，这两句只在新规则开启时验
- if(process.env.OUTLINE_MEDIANS!=='off'){
  assert.ok(Array.isArray(generated.value.stroke_witness),'生成的候选带 stroke_witness');
  assert.ok(generated.value.stroke_witness.every(w=>!w||Array.isArray(w.bulges)||typeof w.insufficient==='string'));
- }
  const logKept=JSON.parse(fs.readFileSync(witnessFile)).log;
  const withLog=log=>{const c=JSON.parse(fs.readFileSync(witnessFile));c.log=log;fs.writeFileSync(witnessFile,JSON.stringify(c));};
  withLog(null);
@@ -255,9 +252,8 @@ try{
  assert.deepEqual(repairedJudged.order,filled.order);
  assert.deepEqual(repairedJudged.reversed,filled.reversed);
  assert.deepEqual(repairedJudged.glyph.medians,filled.glyph.medians);
- // 开关关闭时边缘修正不改中线；中线按轮廓量时轮廓变了中线就重算（与轮廓对应）。区域方向标记不随中线变：它是修桥区的约定——相对重新提取的追踪中线
- if(process.env.OUTLINE_MEDIANS==='off')assert.deepEqual(filled.glyph.medians,ren.glyph.medians,'边缘修正不改中线');
- else filled.glyph.medians.forEach((m,i)=>assert.deepEqual(m,outlineMedianForStroke(filled.glyph.strokes[i],catalogData.characters['人'].sequence[i][0],m).line,`边缘修正后第 ${i+1} 笔中线按轮廓重算`));
+ // 轮廓变了中线就重算（与轮廓对应）。区域方向标记不随中线变：它是修桥区的约定——相对重新提取的追踪中线
+ filled.glyph.medians.forEach((m,i)=>assert.deepEqual(m,outlineMedianForStroke(filled.glyph.strokes[i],catalogData.characters['人'].sequence[i][0],m).line,`边缘修正后第 ${i+1} 笔中线按轮廓重算`));
  assert.deepEqual(filled.order,ren.order);
  // （按已是书写方向的新中线重算会得到全 false，描反了的追踪中线在修桥区就倒着画——2026-12-09 刷新脚本的回归）：第 1 笔是草稿整笔覆盖、第 2 笔按轮廓量重算，标记都与修补前相同；
  // 修桥区（/api/state 重新提取后套标记）展示的方向须与产物中线一致

@@ -86,7 +86,7 @@ const li=await build('勒',[liTemplate]);
 for(const slot of [9,10]){
  // Pixel patches in the approved whole glyph are applied after bridge extraction.
  assert.equal(li.glyph.strokes[slot],checkedLi.raw[checkedLi.order[slot]]);
- // 存档候选的中线是老算法的（刷新前）：开关关闭且未刷新时逐点相同，否则验同向与在本笔内
+ // 存档候选的中线若还是老算法的（刷新前）：验同向与在本笔内
  assertMedianLikeProduct(li.glyph.medians[slot],checkedLi.glyph.medians[slot],li.glyph.strokes[slot],`勒 第 ${slot+1} 笔中线`,{exact:true,char:'勒'});
 }
 console.log('PASS: 劝 → 勒 transfers both crossing strokes and their ordered medians');

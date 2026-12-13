@@ -2,7 +2,6 @@
 // 按区域自己量出横段（左端→右端笔头），撇段只收横带以下的点，汇合点作转折；返回时换回追踪中线原来的方向。
 // 追踪中线本来可用的横撇（鲍 多 夕：左端→笔头附近→撇）不动；撇折规则不受影响（crossing-group.test.mjs 的 系 哟 绢 仍走原路径）。
 import assert from 'node:assert/strict';
-import {outlineMediansOn} from './helpers/medians.mjs';
 import {fileURLToPath} from 'node:url';
 import {test} from 'node:test';
 import {createContext} from '../server/context.mjs';
@@ -31,7 +30,7 @@ test('鳞：第 16 笔横撇中线从横的左端走到笔头再折回撇',async
  // 起点在横的左端（x<560，y 在横带 310–340 内），横段向右到拐角，之后才向下走到撇尖。拐角：中线按轮廓量时是横、撇两腿的交接处（并笔区里的骨架弧，x≥600），
  // 开关关闭时的老规则走到笔头（x>670）再折回。
  assert.ok(line[0][0]<560&&line[0][1]>305&&line[0][1]<345,'起点应在横的左端：'+JSON.stringify(line[0]));
- const head=line.findIndex(p=>p[0]>(outlineMediansOn()?600:670));
+ const head=line.findIndex(p=>p[0]>600);
  assert.ok(head>0,'应走到笔头：'+JSON.stringify(line.map(p=>p.map(Math.round))));
  assert.ok(line.slice(1,head).every(p=>p[1]>305&&Math.abs(p[1]-line[0][1])<30),'横段应在横带里');
  assert.ok(line.slice(head+1).every((p,i,a)=>!i||p[1]<=a[i-1][1]+12),'笔头之后一路向下');

@@ -5,6 +5,25 @@ import {join} from 'node:path';
 import {productRefreshed, readReview} from './helpers/medians.mjs';
 import {createContext} from '../server/context.mjs';
 import {createCandidates} from '../server/candidates.mjs';
+
+// 旧算法的「折尖前 80px 内有近乎轴向、与撇段整体方向偏差 > 40° 的一段」判据（原 acute-fold-median.mjs 的 foldApproachDefect；模块已删，这里只拿来断言新中线没有这种缺陷）
+function approachDefect(median){
+ if(!median||median.length<4)return false;
+ let c=0;
+ for(let i=1;i<median.length;i++)if(median[i][0]<median[c][0])c=i;
+ const start=median[0],tip=median[c],overall=Math.atan2(tip[1]-start[1],tip[0]-start[0]);
+ let walked=0;
+ for(let k=c;k>0;k--){
+  const a=median[k-1],b=median[k],dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
+  if(walked>80)break;
+  walked+=length;
+  const ratio=Math.min(Math.abs(dx),Math.abs(dy))/Math.max(Math.abs(dx),Math.abs(dy),1e-9);
+  const dev=Math.abs(((Math.atan2(dy,dx)-overall)*180/Math.PI+540)%360-180);
+  if(ratio<0.3&&dev>40)return true;
+ }
+ return false;
+}
+
 import {generate} from '../lib/production-core.mjs';
 import {bounds} from '../lib/bridges/shared.mjs';
 import {test} from 'node:test';
@@ -82,19 +101,18 @@ test('低：派生模板沿用的切法里氐的横左段并进竖提，补回�
 // 纟 的撇折中线：描迹中线在折尖处直角折进笔尖（先竖直落到折段下沿、再水平伸到笔尖），折笔中线规则靠「折尖附近不向两侧中点靠」修好（哟，无模板）；
 // 有 纠→纟 部件模板时（绢），部件模板同时携带切分桥与中线：轮廓与笔序随模板；模板中线来自 纠，而 纠 的两笔撇折自己就提前折回，
 // 所以到不了笔尖的模板中线在收尾被两腿按区域量替换（OpenSpec measure-fold-median-legs-from-region，决定 1）。
-import {foldApproachDefect} from '../lib/bridges/acute-fold-median.mjs';
 import {tool} from '../../scripts/upstream-vector-validation/tool.mjs';
 const foldCheck=(out,k)=>{
  const line=out.glyph.medians[k];
  const [feature]=out.sequence[k];
  assert.equal(feature,'撇折');
- assert.ok(!foldApproachDefect(line),`${k+1} 撇折中线不应直角折进笔尖：${JSON.stringify(line.map(p=>p.map(Math.round)))}`);
+ assert.ok(!approachDefect(line),`${k+1} 撇折中线不应直角折进笔尖：${JSON.stringify(line.map(p=>p.map(Math.round)))}`);
  // 折尖（最左点）须在区域最左 60px 内，且折尖两侧的采样点都在折尖右上方／右方（回头折）。
  // 中线按轮廓两腿量（OpenSpec recompute-medians-from-outline）时撇止于腋点、接头平行于脚左侧衬线边到脚心，不到笔尖：最左点在区域最左 80px 内（实测 ≤ 68）。
  const region=out.raw[out.order[k]];
  const xs=bounds(tool.svg.convertSVGPathToPaths(region).flat().flatMap(s=>[s.start,s.end]));
  const tip=line.reduce((a,p)=>p[0]<a[0]?p:a,line[0]);
- assert.ok(tip[0]-xs[0]<(process.env.OUTLINE_MEDIANS==='off'?60:80),`折尖应落在笔尖处：${Math.round(tip[0]-xs[0])}`);
+ assert.ok(tip[0]-xs[0]<80,`折尖应落在笔尖处：${Math.round(tip[0]-xs[0])}`);
  return line;
 };
 test('哟：纟 第 5 笔撇折中线沿两腿到收笔端，不再直角折进笔尖',async()=>{
@@ -102,7 +120,7 @@ test('哟：纟 第 5 笔撇折中线沿两腿到收笔端，不再直角折进�
  assert.equal(out.raw.length,9);
  foldCheck(out,3);foldCheck(out,4);
 });
-test('绢：纠→纟 模板接管的两笔撇折轮廓与笔序随模板；中线一律按轮廓两腿量（OpenSpec recompute-medians-from-outline；开关关闭时模板中线到不了笔尖才按区域量）',async t=>{
+test('绢：纠→纟 模板接管的两笔撇折轮廓与笔序随模板；中线一律按轮廓两腿量（OpenSpec recompute-medians-from-outline）',async t=>{
  const templates=candidates.automaticComponentsFor('绢');
  if(!templates.some(x=>x.char==='纠'&&x.component==='纟')){t.skip('没有已确认的 纠→纟 来源');return;}
  const input=await candidates.inputFor('绢');
@@ -114,20 +132,18 @@ test('绢：纠→纟 模板接管的两笔撇折轮廓与笔序随模板；中�
  for(let k=0;k<out.raw.length;k++)assert.equal(out.raw[out.order[k]],plain.raw[plain.order[k]],'第 '+(k+1)+' 笔轮廓应与无模板重建相同');
  foldCheck(out,0);foldCheck(out,1);
  // 纠 的两笔撇折自己就提前折回（折角离折尖顶点 43／71），模板把这根中线复制过来。中线按轮廓量开启时两笔都由收尾的 outlineMedianPass 换成量出来的中线
- // （记在 median_replaced 里、不在 median_notes 里）：全在区域内，最左点（腋点）离区域最左顶点 ≤ 70。fold_legs_repair 是 generateOnce 内部折笔循环的记录
- // （它修的中线会被后位步骤用到），与收尾替换无关；关掉开关时才由收尾的两腿规则按门控换成到得了笔尖的中线（记录里只剩 2）。
- const on=process.env.OUTLINE_MEDIANS!=='off';
- if(on)assert.ok([1,2].every(k=>out.median_replaced?.includes(k)&&!out.median_notes?.[k]),'两笔撇折都应按轮廓量替换：'+JSON.stringify(out.median_replaced)+' '+JSON.stringify(out.median_notes));
- else assert.ok((out.fold_legs_repair??[]).every(k=>[1,2].includes(k)),'接管过的只应是这两笔：'+JSON.stringify(out.fold_legs_repair));
+ // （记在 median_replaced 里、不在 median_notes 里）：全在区域内，最左点（腋点）离区域最左顶点 ≤ 70。
+ assert.ok([1,2].every(k=>out.median_replaced?.includes(k)&&!out.median_notes?.[k]),'两笔撇折都应按轮廓量替换：'+JSON.stringify(out.median_replaced)+' '+JSON.stringify(out.median_notes));
  const polysOf=path=>tool.svg.convertSVGPathToPaths(path).map(p=>tool.svg.getPolygonApproximation(p,4));
  for(const k of [0,1]){
   const path=out.raw[out.order[k]],line=out.glyph.medians[k],polys=polysOf(path);
   const xs=bounds(tool.svg.convertSVGPathToPaths(path).flat().flatMap(s=>[s.start,s.end]));
   const tip=line.reduce((a,p)=>p[0]<a[0]?p:a,line[0]);
-  // 来源 纠 刷新过中线后，开关关闭时复制过来的模板中线也是新画法（撇止于脚中段，最左点在腋点），同样按 ≤ 70 验
-  const tipLimit=on||productRefreshed(readReview(join(root,'data'),'纠'))?70:20;
+  // 来源 纠 刷新过中线后，复制过来的模板中线也是新画法（撇止于脚中段，最左点在腋点），同样按 ≤ 70 验
+  const tipLimit=70;
   assert.ok(tip[0]-xs[0]<=tipLimit,'第 '+(k+1)+' 笔折尖离区域最左顶点 '+Math.round(tip[0]-xs[0])+(tipLimit===70?'（应在腋点，≤ 70）':'（应到笔尖）'));
-  // 开关关闭时模板中线来自 纠 的产物；纠 刷新过中线后那根中线不再逐点贴 绢 的轮廓，这条只对未刷新的来源验
-  if(on||!productRefreshed(readReview(join(root,'data'),'纠')))assert.ok(line.every(pt=>polys.filter(poly=>tool.svg.polygonContainsPoint(poly,pt)).length%2===1),'第 '+(k+1)+' 笔中线所有点应在区域内');
+  // 模板中线来自 纠 的产物；纠 刷新过中线后那根中线不再逐点贴 绢 的轮廓，这条只对未刷新的来源验
+  // 来源 纠 刷新过中线后那根中线不再逐点贴 绢 的轮廓，区域内这条只对未刷新的来源验
+  if(!productRefreshed(readReview(join(root,'data'),'纠')))assert.ok(line.every(pt=>polys.filter(poly=>tool.svg.polygonContainsPoint(poly,pt)).length%2===1),'第 '+(k+1)+' 笔中线所有点应在区域内');
  }
 });

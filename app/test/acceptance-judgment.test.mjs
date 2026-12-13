@@ -96,7 +96,7 @@ test('区域鼓包：绿 第 6 笔横阻断 region_bulge；折笔腿只进可疑
  assert.deepEqual(fold.reasons,['stroke_playback_review']);
  assert.ok(fold.stroke_checks.some(c=>c.stroke===7&&c.rule==='区域鼓包'&&c.detail.includes('折笔腿')));
  assert.equal(canApprove({...lv,automatic_review:fold,reasons:fold.reasons}),true);
- // 开关关闭（没有 stroke_witness）：不判也不记证据不足
+ // 旧候选没有 stroke_witness：不判也不记证据不足
  const off=judgeAcceptance(base);
  assert.deepEqual(off.missing_evidence,[]);assert.equal(off.verdict,'machine_pass');
 });

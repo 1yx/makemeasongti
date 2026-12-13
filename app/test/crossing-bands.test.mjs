@@ -1,5 +1,4 @@
 import test from 'node:test';
-import {outlineMediansOn} from './helpers/medians.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -133,7 +132,7 @@ test('丫：撇止于竖顶、末段无回勾；衬体归竖；竖中线从笔�
   assert.ok(degrees(direction(pie.at(-3),pie.at(-2)),direction(pie.at(-2),pie.at(-1)))<=30,'撇末段不回勾：末两段夹角 '+degrees(direction(pie.at(-3),pie.at(-2)),direction(pie.at(-2),pie.at(-1))).toFixed(0));
   assert.ok(contains(ya.raw[ya.order[2]],[560,558])&&!contains(ya.raw[ya.order[1]],[560,558]),'竖顶右侧衬体归竖');
   // 中线按轮廓量后竖从中心线出墨迹处（笔身顶端的顶边）起笔，比追踪中线的修后起点再低 1–2 单位
-  assert.ok(shu[0][1]<(outlineMediansOn()?580:575)&&Math.abs(shu[0][0]-509)<6,'竖从笔身起笔（起点在竖顶边以下、笔身中线上），实为 '+shu[0].map(Math.round));
+  assert.ok(shu[0][1]<580&&Math.abs(shu[0][0]-509)<6,'竖从笔身起笔（起点在竖顶边以下、笔身中线上），实为 '+shu[0].map(Math.round));
   assert.ok(degrees(direction(shu[0],shu[1]),[0,-1])<=30,'竖首段沿笔身向下');
   // 单元：琟 的竖从肩部顶端起笔（首段只偏 7 单位）不得被当作绕行衬尖；丫 修前的竖中线（从衬尖折向笔身）应被修到笔身。
   const normal=[[531,658],[524,656],[512,633],[493,549],[494,-25],[493,-45],[467,-71]];

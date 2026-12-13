@@ -6,7 +6,7 @@
 
 **Reason**: 人工标准（练 1/2、乡 2、东 3、乃 1、编 9、元 4 等 31 笔）表明折笔中线应是两腿各自截面的正中、在并笔区按几何连接（拐角切角、撇折接头在脚的中段），而不是走到折尖帽中心再折回；该规则产物的中线相对人工标准偏 45–140 单位，新规则（`outline-stroke-medians`）取代它。
 
-**Migration**: 生成器改为在定稿前用按腿量截面中点的规则替换每一笔的中线；`acute-fold-median.mjs` 的帽中心规则与两腿按区域量规则保留代码与开关，仅在新规则关闭（`OUTLINE_MEDIANS=off`）时生效。现有回归 `fold-notch.test.mjs`（练 第 5 笔）、`fold-legs.test.mjs`、`crossing-group.test.mjs`（绢）的预期改为新规则的结果；折角到笔尖顶点距离的扫描（`fold-tip-scan.mjs`）保留为诊断工具，不再作为门控。
+**Migration**: 生成器改为在定稿前用按腿量截面中点的规则替换每一笔的中线；2026-12-13 用户定新算法全部取代旧算法：`OUTLINE_MEDIANS` 开关、收尾的 `foldMedianPass` 与诊断脚本 `fold-tip-scan.mjs` 删除；`acute-fold-median.mjs`、`fold-median.mjs` 只作为生成中途在追踪中线上做的折笔修补保留（影响交界缺口的归属，folded-stroke-median-sampling D23）。现有回归 `fold-notch.test.mjs`（练 第 5 笔）、`crossing-group.test.mjs`（绢）的预期改为新规则的结果。
 
 ## ADDED Requirements
 
@@ -18,11 +18,6 @@
 
 - **WHEN** 练 第 1 笔撇折按新规则生成
 - **THEN** 中线的最左点在脚的中段而不是折尖顶点，撇段与折段各自连续、全程在区域内；`fold-tip-scan` 报告的折角到顶点距离只作记录，不触发替换
-
-#### Scenario: 新规则关闭时与从前一致
-
-- **WHEN** 以 `OUTLINE_MEDIANS=off` 生成 红、绚、绵
-- **THEN** 第 2 笔撇折中线与从前逐点相同（帽中心规则的结果），候选不记新来源
 
 #### Scenario: 模板接管的撇折
 

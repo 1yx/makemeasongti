@@ -67,7 +67,7 @@ test('森 默认路径套上 查→木@0，与人工产物逐笔 ≤10（修前�
   const applied=(out.component_templates??[]).filter(t=>Array.isArray(t.path));
   assert.ok(applied.some(t=>t.char==='查'&&t.component==='木'&&t.path.join('.')==='0'),JSON.stringify(out.component_templates));
   const human=candidates.stored('森').glyph.medians;
-  // 中线按轮廓量开启后与人工产物（老算法）的中线不再逐点相近：验同向、在本笔内、起收端相近（开关关闭时仍 ≤10）
+  // 按轮廓量的中线与人工产物（老算法）的中线不再逐点相近：验同向、在本笔内、起收端相近
   out.glyph.medians.forEach((m,i)=>assertMedianLikeProduct(m,human[i],out.glyph.strokes[i],`森 第 ${i+1} 笔`,{tolerance:TOLERANCE,char:'森'}));
   assert.equal(out.raw.length,12);
 });

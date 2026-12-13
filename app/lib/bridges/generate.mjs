@@ -48,7 +48,7 @@ import {applyDerivedTemplate} from './derived-template.mjs';
 import {repairCrossingGroup} from './crossing-group.mjs';
 import {refineHorizontalFolds,isHorizontalTurn,refineNativeTurnGroups,recoverFoldComponents,recoverMultipleFolds} from './horizontal-fold-template.mjs';
 import {recoverFoldMedian} from './fold-median.mjs';
-import {acuteFoldMedian,foldApproachDefect,foldLegsTriggered} from './acute-fold-median.mjs';
+import {acuteFoldMedian} from './acute-fold-median.mjs';
 import {applyFallingHook} from './falling-hook-template.mjs';
 import {applyPixelPatches} from '../../../scripts/technical-validation/pixel-patches.mjs';
 import {nativeCutRepair, shapeViolations, priorViolations} from './native-cut-repair.mjs';
@@ -135,9 +135,8 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  // 折笔中线在整字定稿前最后再处理一遍（OpenSpec measure-fold-median-legs-from-region D2′）：generateOnce 里的折笔循环在交叉修复、肩部接缝、模板与重试之前，
  // 这些步骤会用新提取的中线重建结果；收尾这一遍只对到不了笔尖（撇折）或带折笔缺陷（横撇）的笔跑同一套规则，已到笔尖的不再动。
  // 逐笔中线按轮廓量（OpenSpec recompute-medians-from-outline D2）在 generateOnce 的定稿处生效（outlineMedianPass）：模板中线、各守卫的比较与
- // 追踪中线才是同一套。新规则开启时这里的折笔收尾不做（foldMedianPass 里判），OUTLINE_MEDIANS=off 时反过来。
- const foldPass=result=>foldMedianPass(result,entry,draft);
- if(draft||gridSeed||!allowLocalRepair||biTemplate)return foldPass(out);
+ // 追踪中线才是同一套。原先这里还有一遍旧算法的折笔收尾（foldMedianPass，走到帽中心再折回），按轮廓量的中线取代旧算法后删掉。
+ if(draft||gridSeed||!allowLocalRepair||biTemplate)return out;
  // 嵌套守卫（OpenSpec nested-operand-templates D9）：套上嵌套模板或 ⿰ 范围重取的字，再跑一遍不带这些的默认路径（⿰ 槽位模板照旧、范围不重取），
  // 逐笔违例分（名形旗标、同部件先验不符、对应不确定）严格下降才让出；持平或更差留在带模板的结果上。试跑与草稿路径不做。
  const nestedGuard=result=>{
@@ -197,7 +196,7 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
  };
  // 守卫①（OpenSpec keep-native-cuts-and-stroke-direction）：默认路径结果里共用了被弃原生切刀端点的后加桥，逐处换回原生切刀、按草稿路径重切并照常对应，
  // 只在结构合格、栅格门禁通过且逐笔违例分（名形旗标、同部件先验笔长不符）严格下降时采用；NATIVE_CUT_REPAIR=off 关闭。
- if(process.env.NATIVE_CUT_REPAIR==='off')return foldPass(junctionGuard(repaired));
+ if(process.env.NATIVE_CUT_REPAIR==='off')return junctionGuard(repaired);
  // 切法真由部件模板接管的槽位（component_template：桥迁移采用的那个）由人工确认的来源保证：试切走草稿路径会丢掉模板记录，改动了这些槽位的笔画就不是最小修复，
  // 不采用；采用时把模板记录带过去。只借了有向中线作引导线的槽位对应模板（component_templates 里 kind 为 slot_correspondence 的）不在此列。
  const templateSlots=[repaired.component_template].filter(Boolean).map(t=>t.slot);
@@ -208,36 +207,19 @@ export function generate(input,entry,models,draft=null,template=null,reference=n
   if(!atoms)return junctionGuard(repaired);
   protectedStrokes=new Set(templateSlots.includes(null)?entry.sequence.map((_,i)=>i+1):templateSlots.flatMap(slot=>atoms.flatMap((atom,i)=>atom.path.includes(`${input.char}[${slot}]`)?[i+1]:[])));
  }
- return foldPass(junctionGuard(nativeCutRepair({input,entry,out:repaired,models,protectedStrokes,
+ return junctionGuard(nativeCutRepair({input,entry,out:repaired,models,protectedStrokes,
   rerun:bridges=>neighbours(generateWithCrossings(input,entry,models,{hash:input.hash,bridges,preserve_bridges:[]},biTemplate,reference,null,gridSeed,allowLocalRepair)),
   structural:(before,trial)=>structuralOk(before,trial,entry),raster:trial=>rasterGateOk(trial,input),
-  extractWith:{native:()=>endpointsFor({...input,cap_precision:'native',cut_style:'straight'}).bridges,extract:bridges=>extract({...input,cap_precision:'native',cut_style:'straight'},bridges)}})));
-}
-
-// 折笔中线的收尾一遍：对撇折、横撇里追踪中线到不了笔尖或带折笔缺陷、且草稿没有整笔覆盖／手定端点的笔，跑 acuteFoldMedian（含两腿按区域量），
-// 替换 glyph.medians；记下替换的笔号（fold_legs_repair）。FOLD_LEGS_REPAIR=off 时不做；中线按轮廓量开启时（OUTLINE_MEDIANS≠off）也不做——
-// 折笔中线由 outlineMedianPass 按两腿各自量，不再走到帽中心再折回。模板接管的撇折也走这条门：模板仍决定轮廓与笔序，
-// 只换到不了笔尖的中线（纠→纟 模板自己的两笔撇折就提前折回，136 个纟字套着它）。
-function foldMedianPass(result,entry,draft){
- if(!result?.glyph?.medians?.length||process.env.FOLD_LEGS_REPAIR==='off'||process.env.OUTLINE_MEDIANS!=='off')return result;
- const medians=[...result.glyph.medians],repaired=[];
- entry.sequence.forEach(([feature],i)=>{
-  if(!['撇折','横撇'].includes(feature)||!medians[i]||!result.glyph.strokes[i])return;
-  if(draft?.median_overrides?.[i]||draft?.median_endpoints?.some(p=>p.stroke===i))return;
-  if(!foldLegsTriggered(feature,result.glyph.strokes[i],medians[i]))return;
-  const line=acuteFoldMedian(feature,result.glyph.strokes[i],medians[i],process.env.XG_DEBUG?m=>console.error('[fold-legs]',entry.sequence[i][0],'第',i+1,'笔',m):null);
-  if(line){medians[i]=line;repaired.push(i+1);}
- });
- return repaired.length?{...result,glyph:{...result.glyph,medians},fold_legs_repair:[...new Set([...(result.fold_legs_repair??[]),...repaired])].sort((a,b)=>a-b)}:result;
+  extractWith:{native:()=>endpointsFor({...input,cap_precision:'native',cut_style:'straight'}).bridges,extract:bridges=>extract({...input,cap_precision:'native',cut_style:'straight'},bridges)}}));
 }
 
 // 逐笔中线按轮廓量（OpenSpec recompute-medians-from-outline）：在 generateOnce 的定稿处执行，每一笔的中线只用该笔的轮廓与笔名重新量出
 // （横竖贴正、按腿量截面中点、拐角与接头按并笔几何、钩沿自身中心线、圆头尾巴弯到尖），替换追踪中线；部件模板接管的笔也替换
 // （模板决定轮廓与笔序，中线由轮廓决定）；草稿整笔覆盖或手定端点的笔不动。替换前过门禁（见 outlineMedianForStroke）：不通过沿用原中线并记原因
 // （median_notes）。必须在定稿处而不是 generate() 最外层：模板中线在 generateOnce 里参与槽位对应并直接当该槽位的中线，
-// 后续的守卫、模板与重试拿到的都要是同一套中线。OUTLINE_MEDIANS=off 时不做，候选不记来源。
+// 后续的守卫、模板与重试拿到的都要是同一套中线。
 export function outlineMedianPass(result,entry,draft){
- if(!result?.glyph?.medians?.length||process.env.OUTLINE_MEDIANS==='off')return result;
+ if(!result?.glyph?.medians?.length)return result;
  const medians=[...result.glyph.medians],replaced=[],notes={},log=[...(result.log??[])],witness=medians.map(()=>null);
  entry.sequence.forEach(([feature],i)=>{
   const old=medians[i],path=result.glyph.strokes?.[i];
@@ -1253,6 +1235,8 @@ let shoulderSeam=null;
  const pixel_patches=!recovery&&draft?.pixel_patches||[];
  result.strokes=applyPixelPatches(pixel_patches.length?result.raw:result.strokes,pixel_patches);
  // 撇折、横撇中线按「沿中心线走到折尖区域正中，再折回」重建（追踪中线会提前转弯或在折尖绕圈）；草稿整笔覆盖或手定端点的笔不动。
+ // 这两处中途修补（上面的 recoverFoldMedian 与这里的 acuteFoldMedian）在定稿处都会被 outlineMedianPass 按轮廓量的中线盖掉，但后面的交界缺口归属、
+ // 交叉修复拿的是修补过的中线——它们是切分流程的一部分，不随旧算法的收尾（foldMedianPass）一起删。
  // 其中「两腿按区域量」接管过的笔挂在提取结果上（fold_legs_repair，随 ...result 进候选；恢复／桥搜索的第二遍沿用第一遍已修好的中线却不再触发，记录得跟着结果走）。
  for(let i=0;i<n;i++){
   if(!['撇折','横撇'].includes(entry.sequence[i]?.[0])||!result.medians[order[i]]||draft?.median_overrides?.[i]||draft?.median_endpoints?.some(p=>p.stroke===i))continue;

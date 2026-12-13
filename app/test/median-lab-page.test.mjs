@@ -63,10 +63,9 @@ test('画板：「看过，没问题」只留痕（looked 多出这一笔、stro
     assert.equal(stored.looked.length, 1);
     assert.equal(stored.looked[0].stroke, 6);
     assert.equal(stored.looked[0].feature, '横撇');
-    assert.equal(stored.looked[0].sig === null, process.env.OUTLINE_MEDIANS === 'off', '开关关闭时记 null，开着时是字符串');
-    if (process.env.OUTLINE_MEDIANS !== 'off') assert.equal(typeof stored.looked[0].sig, 'string');
+    assert.equal(typeof stored.looked[0].sig, 'string');
     assert.ok(Number.isFinite(Date.parse(stored.looked[0].at)));
-    if (process.env.OUTLINE_MEDIANS !== 'off') assert.match(await status(page).innerText(), /走势 .+/);
+    assert.match(await status(page).innerText(), /走势 .+/);
     assert.equal(await page.locator('.strokes button', {has: page.locator('i.looked')}).innerText().then(t => t.startsWith('6')), true, '笔号 6 上标出看过');
     assert.equal(await page.getByRole('button', {name: '取消看过'}).count(), 1);
     assert.equal(await look.count(), 0);

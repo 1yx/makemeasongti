@@ -437,3 +437,10 @@ D17 的「圆头」那一条是 `half[0] >= 0.35 × 枝宽`，卡在圆头那一
 - 用户按链接看了横钩、横折提、撇点的样例，记了看过：儒 5、党 5、勃 4（横钩），让 2、雠 10（横折提），粼 13（撇点）；撇点另保存了 缕 10、婚 1、馁 8，都只微调了收尾（差 7、5、3：出墨迹处略短），入夹具（60 笔），不改规则。用户说「其他都没问题」——横钩、横折提、撇点三组算完成。
 - 覆盖（取样清单）：横钩 2 类全有记录（保存 2、看过 1），待取样 0；横折提 1 类（看过 1），待取样 0；撇点 2 类都有记录（保存 2、看过 1），相似度覆盖 1、待取样 1（「曲」类 3 笔成员离婚 1 超过 5%，取样清单还会给下一个）。
 - 留下的：撇点「曲」类与撇点收尾的 3–7（出墨迹处略短）；女 1 的拐角高 12；捺的起笔头、提的起笔瓣（D13 的待办）。
+
+## 31. 删掉旧的中线算法与开关（design D23，2026-12-13 晚）
+
+- 用户看了第 27 节「开关关掉的一档 9 条不过」后定：新算法非常好了，全部取代旧算法，把 `OUTLINE_MEDIANS` 删掉。
+- 做了什么：核心代码里所有 `process.env.OUTLINE_MEDIANS` 分支一律走按轮廓量（outlineMedianPass、derived-template 的 styledMedians、候选的 stroke_witness、修桥重算、修桥面板的鼓包带、画板预载）；收尾的旧折笔修补 `foldMedianPass` 与诊断脚本 `fold-tip-scan.mjs` 删除；`median-compare.mjs` 去掉 `outlineMediansOn`（产物刷新过才逐点比）；脚本 check-transfer-targets、radical-transfer-validation/run 去掉开关；16 个测试文件删掉「开关关闭时」的分支和只验旧行为的用例（佽 的越界点那条改用提取器直接描出的追踪中线；牌 的「旧流水线下逐点一致」那条删掉，它本来是靠给子进程塞 OFF 才过的；crossing-group 把旧模块的 approachDefect 判据抄进来只作断言用）。README、radical-transfer-validation 的 README、recompute-medians-from-outline 与 median-bridge-witness 的规格迁移说明同步。
+- 试过又退回的：把 generateOnce 中途在追踪中线上做的两处折笔修补（recoverFoldMedian、acuteFoldMedian）也删掉——107 字的默认路径生成对照与 HEAD 逐字节相同，但 牌 的第 2、3 笔轮廓变了（交界缺口按「离哪条中线最近」归属，中线变了归属就变），这两处是切分流程的一部分，留着；`fold-median.mjs`、`acute-fold-median.mjs` 与它们的测试因此保留。
+- 验证：107 字（已验收字每 38 个取 1）默认路径带模板的生成对照，HEAD 对删后轮廓、中线、门禁沿用逐字节相同；全量 404 条过 399，不过的仍是 遥、絮、嵌套守卫的 猁、production-api 的 奶、site-manifest（都与这次无关）。`app/lib/bridges/` 下文件的哈希变了，未验收候选全部过期一次，页面打开即重建。

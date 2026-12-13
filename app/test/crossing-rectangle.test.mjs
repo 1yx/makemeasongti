@@ -1,5 +1,5 @@
 import test from 'node:test';
-import {assertMedianLikeProduct,outlineMediansOn} from './helpers/medians.mjs';
+import {assertMedianLikeProduct} from './helpers/medians.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -246,7 +246,7 @@ test('秧的禾旁横竖与央部两处交点按最终笔号贯通，框顶连�
  const c=await build('秧',{});
  assert.equal(c.raw.length,10);
  // 撇、横折的起点按起笔定法落在笔身中线与起笔边的交点上（design D15），比端帽中点偏十几个单位，行程按开关分档
- assert.ok(travel(c,3)[1]<-700&&travel(c,7)[0]>350&&travel(c,7)[1]<(outlineMediansOn()?-280:-300)&&travel(c,9)[0]<(outlineMediansOn()?-320:-350));
+ assert.ok(travel(c,3)[1]<-700&&travel(c,7)[0]>350&&travel(c,7)[1]<-280&&travel(c,9)[0]<(-320));
  for(const [center,left,right,above,below,bar,stem] of [
   [[230,530],[90,530],[343,534],[235,690],[230,50],'2横','3竖'],
   [[668,655],[543,655],[800,655],[670,710],[670,590],'7横折','9撇'],

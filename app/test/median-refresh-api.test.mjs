@@ -41,7 +41,7 @@ test('审查页加载时按需刷新：/api/character 对没刷新过的已验�
   for (const rel of [`auto/${hex(char)}.json`, `reviews/${hex(char)}.json`]) { const p = path.join(dir, rel), j = JSON.parse(fs.readFileSync(p, 'utf8')); delete j.median_refresh; fs.writeFileSync(p, JSON.stringify(j)); }
   const before = JSON.parse(fs.readFileSync(path.join(dir, 'reviewed', char + '.json'), 'utf8'));
   const port = await freePort(), base = 'http://127.0.0.1:' + port;
-  const child = spawn(process.execPath, ['app/server/index.mjs'], {cwd: root, env: {...process.env, PORT: String(port), DATA_DIR: dir, OUTLINE_MEDIANS: 'on'}, stdio: ['ignore', 'pipe', 'pipe']});
+  const child = spawn(process.execPath, ['app/server/index.mjs'], {cwd: root, env: {...process.env, PORT: String(port), DATA_DIR: dir}, stdio: ['ignore', 'pipe', 'pipe']});
   let err = ''; child.stderr.on('data', d => { err += d; });
   try {
     await new Promise((res, rej) => { child.once('error', rej); child.stdout.once('data', res); });

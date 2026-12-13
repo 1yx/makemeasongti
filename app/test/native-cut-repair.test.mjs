@@ -11,7 +11,7 @@ import {createContext} from '../server/context.mjs';
 import {createCandidates} from '../server/candidates.mjs';
 import {generate} from '../lib/production-core.mjs';
 import {resample, distance, bridgeKey} from '../lib/bridges/shared.mjs';
-import {assertMedianLikeProduct, productRefreshed, readReview, outlineMediansOn} from './helpers/medians.mjs';
+import {assertMedianLikeProduct, productRefreshed, readReview} from './helpers/medians.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const ctx=createContext(root,root+'data');
@@ -75,16 +75,11 @@ test('遂：长桥处采用，二选一处先验变差不采用，保留该处�
  assert.equal(choice.length,1,'二选一处保留默认取法');
  // 试切改了哪几笔的轮廓取决于试切结果里的对应（中线参与），只验都落在长桥两端的第 4、5 笔上
  assert.ok(record.sites[0].strokes.length>=1&&record.sites[0].strokes.every(k=>[4,5].includes(k)),'长桥处的试切只应改第 4、5 笔：'+JSON.stringify(record.sites[0].strokes));
- // 「偏」按轮廓看（中线按轮廓量开启后与人工中线不再逐点相近，只有开关关闭时才按中线距离看）：第 8 笔轮廓仍与人工不同（属二选一处，未解决），第 4 笔换回原生切刀后与人工相同。
+ // 「偏」按轮廓看（按轮廓量的中线与人工中线不逐点相近）：第 8 笔轮廓仍与人工不同（属二选一处，未解决），第 4 笔换回原生切刀后与人工相同。
  const product=manual('遂');
- // 遂 的产物已按轮廓量刷新过中线后，开关关闭（追踪中线）与产物不再逐点相近，这两条只对未刷新的产物验
- if(process.env.OUTLINE_MEDIANS==='off'&&!productRefreshed(readReview(path.join(root,'data'),'遂'))){
-  assert.ok(gap(on.glyph.medians[7],product.medians[7])>TOLERANCE,'第 8 笔仍偏（属二选一处，未解决）');
-  assert.ok(gap(off.glyph.medians[3],product.medians[3])>TOLERANCE&&gap(on.glyph.medians[3],product.medians[3])<=TOLERANCE,'第 4 笔由偏变一致');
- }else{
-  assert.notEqual(on.glyph.strokes[7],product.strokes[7],'第 8 笔仍偏（属二选一处，未解决）');
-  assert.notEqual(off.glyph.strokes[3],product.strokes[3])&&assert.equal(on.glyph.strokes[3],product.strokes[3]);
- }
+ // 遂 的产物已按轮廓量刷新过中线：按轮廓比
+ assert.notEqual(on.glyph.strokes[7],product.strokes[7],'第 8 笔仍偏（属二选一处，未解决）');
+ assert.notEqual(off.glyph.strokes[3],product.strokes[3])&&assert.equal(on.glyph.strokes[3],product.strokes[3]);
  assert.equal(entry.count,on.raw.length);
 });
 
@@ -103,10 +98,10 @@ async function directionPath(char,{off=false}={}){
 }
 
 // 中线按轮廓量（OpenSpec recompute-medians-from-outline）开启时，中线在定稿处按笔名定向（竖类起笔在上端），遗 的默认路径第 1 笔不再「竖却向上」，
-// 守卫②没有可修的矛盾、不记 direction_repair；守卫②自己的行为只在开关关闭（OUTLINE_MEDIANS=off）时验。
-test('遗：默认路径第 1 笔（贵 的竖）中线自下而上，守卫②翻转后自上而下、其余笔不变，记 direction_repair（开关关闭时）；开启时按笔名定向、无矛盾',async()=>{
+// 守卫②没有可修的矛盾、不记 direction_repair。
+test('遗：默认路径第 1 笔（贵 的竖）中线在定稿处按笔名定向（自上而下），守卫②没有可修的矛盾、不记 direction_repair',async()=>{
  const before=await directionPath('遗',{off:true}),after=await directionPath('遗');
- if(process.env.OUTLINE_MEDIANS!=='off'){
+ {
   assert.deepEqual(directionContradictions(candidates.entry('遗').sequence,before.glyph.medians),[]);
   assert.deepEqual(directionContradictions(candidates.entry('遗').sequence,after.glyph.medians),[]);
   assert.ok(!('direction_repair' in before)&&!('direction_repair' in after));
@@ -130,9 +125,9 @@ test('遗：默认路径第 1 笔（贵 的竖）中线自下而上，守卫②�
 
 test('DIRECTION_REPAIR=off：守卫②关闭时结果与修前相同（不带 direction_repair）',async()=>{
  const off=await directionPath('遗',{off:true});
- if(process.env.OUTLINE_MEDIANS!=='off'){assert.deepEqual(directionContradictions(candidates.entry('遗').sequence,off.glyph.medians),[]);return;}
+ // 中线在定稿处按笔名定向，默认路径候选本就没有「竖却向上」的矛盾：守卫②开着与关着结果相同，都不记 direction_repair
+ assert.deepEqual(directionContradictions(candidates.entry('遗').sequence,off.glyph.medians),[]);
  assert.ok(!('direction_repair' in off));
- assert.ok(directionContradictions(candidates.entry('遗').sequence,off.glyph.medians).length===1);
 });
 
 test('验收侧：修桥前 遗 的默认路径候选读出第 1 笔「竖却向上」——逐笔检查带笔号、须复核，不新增阻断原因码',async()=>{
@@ -141,25 +136,15 @@ test('验收侧：修桥前 遗 的默认路径候选读出第 1 笔「竖却向
  const input={char:'遗',glyph:before.glyph,sequence:entry.sequence,reasons:before.reasons,log:before.log,reference:candidates.referenceFor('遗').medians,guide:before.guide};
  const shared=judgeAcceptance(input),wrapped=judgeWithPrior(input,{mode:'off'});
  const checks=wrapped.stroke_checks.filter(c=>c.rule==='方向与笔名相反');
- if(process.env.OUTLINE_MEDIANS==='off'){
-  assert.deepEqual(checks.map(c=>[c.stroke,c.detail]),[[1,'竖却向上']]);
-  assert.ok(wrapped.suspect_strokes.includes(1));
- }else{
-  // 中线按笔名定向后默认路径候选不再带「竖却向上」
-  assert.deepEqual(checks,[]);
-  assert.ok(!wrapped.suspect_strokes.includes(1));
- }
+ // 中线按笔名定向后默认路径候选不再带「竖却向上」
+ assert.deepEqual(checks,[]);
+ assert.ok(!wrapped.suspect_strokes.includes(1));
  assert.deepEqual(wrapped.blocking,shared.blocking,'不新增阻断原因码');
- if(process.env.OUTLINE_MEDIANS==='off'){
-  assert.equal(wrapped.verdict,shared.blocking.length?shared.verdict:'needs_review');
-  assert.ok(wrapped.requires_review);
- }else{
-  // 中线按笔名定向后默认路径候选不再带「竖却向上」：验收侧不因此要求复看，判定与不带先验的共享判定相同
-  assert.equal(wrapped.verdict,shared.verdict);
- }
+ // 验收侧不因此要求复看，判定与不带先验的共享判定相同
+ assert.equal(wrapped.verdict,shared.verdict);
  assert.deepEqual(wrapped.glyph_sha256,shared.glyph_sha256,'候选不改写');
- // 开关关闭时把第 1 笔翻成自上而下以消掉方向命中；开启时新中线已按笔名定向、本来就没有方向命中，不再翻
- const clean={...input,glyph:{...before.glyph,medians:before.glyph.medians.map((m,i)=>i||process.env.OUTLINE_MEDIANS!=='off'?[...m]:[...m].reverse())}};
+ // 新中线已按笔名定向、本来就没有方向命中
+ const clean={...input,glyph:{...before.glyph,medians:before.glyph.medians.map(m=>[...m])}};
  const {direction,...rest}=judgeWithPrior(clean,{mode:'off'});
  assert.deepEqual(rest,judgeAcceptance(clean),'没有方向命中时与共享判定逐字段相同');
 });

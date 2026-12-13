@@ -35,8 +35,8 @@ const hash = s => crypto.createHash('sha256').update(s).digest('hex');
 
 const ctx = createContext(root, dir);
 const cand = createCandidates(ctx, {generate, canApprove});
-// 页面叠加用的区域鼓包带与热区：候选只存判定结果（stroke_witness），读取时从缓存的剖面附上；开关关闭不附
-const withBands = c => (!c?.glyph?.strokes?.length || process.env.OUTLINE_MEDIANS === 'off') ? c : {...c, witness_bands: witnessBandsFor(c.glyph.strokes, c.glyph.medians, cand.entry(c.char).sequence)};
+// 页面叠加用的区域鼓包带与热区：候选只存判定结果（stroke_witness），读取时从缓存的剖面附上
+const withBands = c => !c?.glyph?.strokes?.length ? c : {...c, witness_bands: witnessBandsFor(c.glyph.strokes, c.glyph.medians, cand.entry(c.char).sequence)};
 const transferSample = createTransferSample(ctx,cand);
 const bridge = createBridgeStore(ctx, {generate, extract, endpointsFor, validateBridges, mergePieces});
 // 中线按轮廓量的按需刷新（OpenSpec recompute-medians-from-outline D21）：审查页加载一个字时先把它的中线换成新画的（已验收产物三份记录一起换、未验收候选只换候选），
@@ -144,7 +144,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/character') {
       const char = url.searchParams.get('char'), e = cand.entry(char);
       // medianRefresh 随响应带给页面：保留（kept）／不能刷新（skipped，如部件模板的来源）／出错时页面给一句说明
-      const refreshed=process.env.OUTLINE_MEDIANS==='off'||process.env.MEDIAN_REFRESH==='off'?null:medianRefresh.ensureFresh(char);
+      const refreshed=process.env.MEDIAN_REFRESH==='off'?null:medianRefresh.ensureFresh(char);
       if(refreshed&&!['current','skipped','error'].includes(refreshed.status))index.updateStatusIndex(char);
       const candidate=cand.refreshComponentStatus(char,cand.stored(char));
       send(res, {entry: e, models: Object.fromEntries(e.dependencies.map(c => [c, catalog.models[c]])), fallbacks: Object.fromEntries(e.dependencies.filter(c => catalog.fallbacks[c]).map(c => [c, catalog.fallbacks[c]])), ...cand.summary(char),medianRefresh:refreshed,candidate:withBands(candidate)}); return;
@@ -329,10 +329,9 @@ const server = http.createServer(async (req, res) => {
       });
       next.pixel_patches=pixel_patches;
       next.median_endpoints=[...endpointUpdates.values()];
-      // 恢复原生切口换了轮廓：中线按轮廓量（OpenSpec recompute-medians-from-outline）时中线由轮廓决定，须跟着重算（草稿整笔覆盖或手定端点的笔不动，
-      // 含本次微调的端点）；旧中线的追踪算法对切法不敏感，从前沿用。区域方向标记随新中线的方向重算。
+      // 恢复原生切口换了轮廓：中线由轮廓决定，须跟着重算（草稿整笔覆盖或手定端点的笔不动，含本次微调的端点）。区域方向标记随新中线的方向重算。
       let mediansRecomputed=false;
-      if(process.env.OUTLINE_MEDIANS!=='off'){
+      {
         const repairDraft=bridge.bridgeRead(candidate),reference=cand.referenceFor(char)?.medians;
         const manual=i=>!!(repairDraft?.median_overrides?.[i]||(repairDraft?.median_endpoints??[]).some(p=>p.stroke===i)||median_endpoints.some(p=>p.stroke===i));
         next.glyph.medians=next.glyph.medians.map((m,i)=>{if(!m||manual(i))return m;const r=outlineMedianForStroke(next.glyph.strokes[i],cand.entry(char).sequence[i]?.[0],m);return r.line??m;});

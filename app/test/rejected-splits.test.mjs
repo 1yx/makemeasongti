@@ -48,10 +48,8 @@ const final=char=>JSON.parse(fs.readFileSync(root+'data/reviewed/'+char+'.json',
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 
 test('牌：无草稿重建与人工 22 条桥、12 笔一致（中线按轮廓量时轮廓只验墨迹并集相同）',async()=>{
- // 开关关闭（老流水线）：无草稿重建与冻结产物逐点一致。
- execFileSync(process.execPath,['scripts/production/check-generated.mjs','牌','--bridges'],{cwd:root,stdio:'inherit',env:{...process.env,OUTLINE_MEDIANS:'off'}});
- if(process.env.OUTLINE_MEDIANS==='off')return;
- // 开关开启：迁移边界修复按「离哪条中线最近」把交界处的缺口像素归给某一笔去补；中线不进起笔头后，牌 第 2 笔（竖）头顶的缺口归到了第 3 笔（横），
+ // 旧流水线下无草稿重建曾与冻结产物逐点一致（那条只在旧算法下成立，旧算法已删）；按轮廓量的流水线见下面的逐项断言。
+ // 迁移边界修复按「离哪条中线最近」把交界处的缺口像素归给某一笔去补；中线不进起笔头后，牌 第 2 笔（竖）头顶的缺口归到了第 3 笔（横），
  // 逐笔轮廓与冻结产物不同、墨迹并集不变、桥相同（冻结产物不受影响：刷新只换中线；见 design D7）。
  const {context,candidates}=setup();
  const input=await candidates.inputFor('牌'),entry=candidates.entry('牌'),saved=candidates.stored('牌');

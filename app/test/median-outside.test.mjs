@@ -9,6 +9,7 @@ import net from 'node:net';
 import {spawn} from 'node:child_process';
 import {test} from 'node:test';
 import {generate} from '../lib/production-core.mjs';
+import {extract} from '../lib/bridge-core.mjs';
 import {rasterize, measure} from '../../scripts/technical-validation/raster-node.mjs';
 import {pullOutsideMedianPoints} from '../lib/bridges/median-outside.mjs';
 
@@ -19,10 +20,10 @@ const build = (char, flags = {deep_recovery: true, semantic_recovery: true}) => 
 const measureGlyph = (c, medians = c.glyph.medians) => measure(c.glyph.strokes, rasterize([c.path], 1024), medians.map(m => m || []), 1024);
 
 test('佽：第 8 笔的孤立越界点沿笔势收进已填像素，越界 1→0，缺失／溢出／uncovered 不变；连续越界不拉', () => {
-  // 中线按轮廓量的新中线在定稿前已按像素覆盖收点，不再有越界点；这条用例验的是追踪中线上 pullOutsideMedianPoints 的行为，
-  // 所以候选用开关关闭时的追踪中线来建。
-  const saved=process.env.OUTLINE_MEDIANS;process.env.OUTLINE_MEDIANS='off';
-  let c;try{c=build('佽');}finally{saved===undefined?delete process.env.OUTLINE_MEDIANS:process.env.OUTLINE_MEDIANS=saved;}
+  // 按轮廓量的中线在定稿前已按像素覆盖收点，不再有越界点；这条用例验的是追踪中线上 pullOutsideMedianPoints 的行为，
+  // 所以把候选的中线换回提取器直接描出来的追踪中线（按笔序槽位、套上方向标记）。
+  const built=build('佽'),traced=extract(inputOf('佽'),built.bridges);
+  const c={...built,glyph:{...built.glyph,medians:built.order.map(region=>built.reversed?.[region]?[...traced.medians[region]].reverse():traced.medians[region])}};
   const m0 = measureGlyph(c);
   assert.equal(m0.strokes.reduce((a, s) => a + s.median_points_outside, 0), 1, '修复前恰有 1 个越界点');
   const r = pullOutsideMedianPoints(c.glyph.strokes, c.glyph.medians);

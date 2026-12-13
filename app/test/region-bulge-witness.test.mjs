@@ -99,10 +99,8 @@ test('算不出中线的笔没有剖面、没有见证', () => {
   assert.equal(res.witness, undefined);
 });
 
-test('生成接入：outlineMedianPass 对 绿 夹具的区域写 stroke_witness——第 6 笔一条鼓包、其余空清单或记明，只存判定用的部分；开关关闭不产出', () => {
-  // 外层若以 OUTLINE_MEDIANS=off 跑整套测试，这一段先把开关打开，末尾再验关闭
-  const saved = process.env.OUTLINE_MEDIANS; delete process.env.OUTLINE_MEDIANS;
-  try {
+test('生成接入：outlineMedianPass 对 绿 夹具的区域写 stroke_witness——第 6 笔一条鼓包、其余空清单或记明，只存判定用的部分', () => {
+  {
   const entry = catalog['绿'];
   const out = outlineMedianPass({glyph: lv.glyph, log: []}, entry, null);
   assert.equal(out.median_source, OUTLINE_MEDIAN_VERSION);
@@ -113,9 +111,7 @@ test('生成接入：outlineMedianPass 对 绿 夹具的区域写 stroke_witness
   assert.ok(w.every(x => x && (x.insufficient || (Array.isArray(x.bulges) && Array.isArray(x.short) && x.band === undefined))), JSON.stringify(w.map(x => x && Object.keys(x))));
   assert.ok(JSON.stringify(w).length < 1500, `stroke_witness ${JSON.stringify(w).length} 字节`);
   assert.ok(out.log.some(l => /第 6 笔区域鼓包/.test(l.message)), out.log.map(l => l.message).join('\n'));
-  process.env.OUTLINE_MEDIANS = 'off';
-  assert.equal(outlineMedianPass({glyph: lv.glyph, log: []}, entry, null).stroke_witness, undefined);
-  } finally { saved === undefined ? delete process.env.OUTLINE_MEDIANS : process.env.OUTLINE_MEDIANS = saved; }
+  }
 });
 
 // 已验收产物里已查明的切口缺陷：报出来是对的，轮廓不改（已验收产物只动中线），留待人工复看。

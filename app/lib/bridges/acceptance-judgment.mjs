@@ -67,7 +67,7 @@ export function judgeAcceptance({char,glyph,sequence,geometry=null,reasons=[],lo
  }
  // 区域鼓包见证：中线解释不了自己那笔的区域——生成时按剖面算好（候选 stroke_witness[k]，中线按轮廓量开启时才有）。
  // 单腿笔名的鼓包是桥把别笔的墨切给了它（绿 第 6 笔横），阻断；折笔腿的先进可疑笔（腿交界的厚角块还没定标，校准后改硬）。
- // 模块算不出中线的笔没有剖面，记证据不足；开关关闭时没有 stroke_witness，不判也不记（旧行为）。
+ // 模块算不出中线的笔没有剖面，记证据不足；没有 stroke_witness 的旧候选不判也不记。
  const singleLeg=feature=>!/折|钩|弯|横撇|撇点/.test(feature??'');
  const witnessChecks=[];
  if(Array.isArray(stroke_witness)&&stroke_witness.length===sequence.length){

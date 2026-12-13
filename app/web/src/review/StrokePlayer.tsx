@@ -93,7 +93,7 @@ export default function StrokePlayer({candidate, onPlayed, disabled, onAutoRepai
     }
     if (thicken) {
       // 区域鼓包见证的可视化（OpenSpec median-bridge-witness）：每笔按自己的宽度画带（测站两侧边点连成的多边形），带外的墨保持原色；
-      // 鼓包处带裁平到笔身的 1.3 倍，超出的那块涂红。没有带的笔（开关关闭、算不出中线）退回固定 80 宽的加粗中线。
+      // 鼓包处带裁平到笔身的 1.3 倍，超出的那块涂红。没有带的笔（算不出中线）退回固定 80 宽的加粗中线。
       const flat = (a: number[]) => { const p: string[] = []; for (let i = 0; i + 1 < a.length; i += 2) p.push(`${a[i]},${a[i + 1]}`); return p.join(' '); };
       c.glyph.medians.forEach((median: number[][], i: number) => {
         if (!median?.length) return;

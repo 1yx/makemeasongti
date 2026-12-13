@@ -98,12 +98,11 @@ test('看过：写进同一份文件的 looked（笔号、笔名、时间、预�
   assert.throws(() => lab.look({char: '七', stroke: 9}), /笔号须在/);
 });
 
-test('看过的签名与走势索引是同一个算法：亨 第 6 笔横撇记下的签名，等于按当前规则现量的签名，也等于索引里它所在的类（开关关闭时预载的是产物中线，记 null）', () => {
+test('看过的签名与走势索引是同一个算法：亨 第 6 笔横撇记下的签名，等于按当前规则现量的签名，也等于索引里它所在的类', () => {
   const product = JSON.parse(fs.readFileSync(path.join(root, 'data/reviewed/亨.json'), 'utf8'));
   const dataDir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'median-lab-')), 'data');
   const lab = createMedianLab({catalog, candidates: {stored: c => (c === '亨' ? {glyph: {strokes: product.strokes, medians: product.medians}} : null)}, dataDir});
   const r = lab.look({char: '亨', stroke: 6});
-  if (process.env.OUTLINE_MEDIANS === 'off') { assert.equal(r.sig, null, '开关关闭：预载的是产物中线，没有签名'); return; }
   const measured = outlineMedianForStroke(product.strokes[5], '横撇', product.medians[5]);
   assert.equal(r.sig, trendFor(measured, '横撇').sig);
   assert.equal(typeof r.sig, 'string');

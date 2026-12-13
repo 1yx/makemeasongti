@@ -3,7 +3,6 @@ import test from 'node:test';
 import { generate } from '../lib/production-core.mjs';
 import { containsPoint } from '../lib/bridges/crossing-bands.mjs';
 import { distance } from '../lib/bridges/shared.mjs';
-import { outlineMediansOn } from './helpers/medians.mjs';
 import { candidates, ctx } from '../../scripts/candidate-inspection/lib.mjs';
 
 // Endpoints of the affected strokes, transcribed from the reviewed playback.
@@ -109,7 +108,7 @@ const strokesOutline = {
   ],
   瘸: [[5, 56, 233, 189, 386]]
 };
-const strokes = outlineMediansOn() ? strokesOutline : strokesTraced;
+const strokes = strokesOutline;
 for (const [char, expected] of Object.entries(strokes)) {
   test(char + ' 无同字模板或草稿时保留折角、相邻笔和书写方向', async () => {
     const out = generate(

@@ -315,8 +315,8 @@ export function createCandidates(ctx, {generate, canApprove}) {
     try{atoms=skeleton(c.char,catalog.models);}catch{}
     const inputs={char:c.char,glyph:c.glyph,sequence:entry(c.char).sequence,geometry:c.geometry,reasons:c.reasons,log:c.log,
       reference:referenceFor(c.char)?.medians,guide:c.guide,revision:c.revision,atoms,shoulder_checks:c.shoulder_checks,
-      // 区域鼓包见证按当前轮廓重算（OpenSpec median-bridge-witness）：拓扑修复、修桥改过区域，生成时算的会过期；缓存命中时零成本。开关关闭不传（旧行为）
-      stroke_witness:process.env.OUTLINE_MEDIANS==='off'?null:(c.stroke_witness=strokeWitnessFor(c.glyph?.strokes,c.glyph?.medians,entry(c.char).sequence))};
+      // 区域鼓包见证按当前轮廓重算（OpenSpec median-bridge-witness）：拓扑修复、修桥改过区域，生成时算的会过期；缓存命中时零成本
+      stroke_witness:c.stroke_witness=strokeWitnessFor(c.glyph?.strokes,c.glyph?.medians,entry(c.char).sequence)};
     // 已登记逐笔先验（STROKE_PRIOR）：off 时与从前逐字段相同；report／enforce 时先算先验再套结论。索引只读现成的，缺失不在这里构建。
     // 约定检查（口日竖到顶到底、交叉块归竖）总是跑；先验按开关、索引缺失不算。什么都不命中时判定与从前逐字段相同。
     const mode=priorMode(),priors=mode==='off'?null:loadStrokePriors(dir,{root,rebuild:false});
