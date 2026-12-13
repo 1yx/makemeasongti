@@ -1,32 +1,11 @@
 {
   "char": "怏",
-  "glyph_sha256": "2735584b90d444836a0bdc1daf2b73e5e9885787937f528f7b9d11bb65578533",
-  "revision": "cb6ae9f434358b0b07a299515a3e833dfe13f33d4a1cbe5f72e610b5d9e8d93a",
-  "confirmed_warnings": [],
-  "decision": "needs_review",
+  "revision": "55fb488db702c3b29a273ca6b2ba1714366aa7e98e8b79ad34a777a71011737c",
+  "glyph_sha256": "3ba37720c8cece86450b2a3e9ab268de74c0fee70899c2847a557ff04106f3d4",
+  "product_sha256": "0f0578c12bc254f348c5a98ae64332907d6111f783fc03652e72a70c952a04df",
+  "decision": "automatic_pass",
   "confirmed": false,
-  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：自动通过、没有人工确认；产物命中名形强判据或与存档候选对不上；命中 4直笔带折；记录与候选对不上；新候选全过则重新自动落盘",
-  "updated_at": "2026-12-13T03:07:29.637Z",
-  "rejudged": {
-    "criterion": null,
-    "verdict": null,
-    "suspect_strokes": [],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "source": "regenerate",
-    "group": "A",
-    "hits": [
-      "4直笔带折"
-    ],
-    "mismatch": "候选",
-    "applied_at": "2026-12-13T03:07:29.637Z"
-  },
-  "previous": {
-    "decision": "automatic_pass",
-    "reason": "自动检查完全通过",
-    "revision": "cb6ae9f434358b0b07a299515a3e833dfe13f33d4a1cbe5f72e610b5d9e8d93a",
-    "confirmed": false,
-    "updated_at": "2026-11-15T19:38:09.986Z"
-  }
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T09:04:48.835Z"
 }
