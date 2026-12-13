@@ -17,16 +17,20 @@ import {createCandidates} from '../server/candidates.mjs';
 import {createBridgeStore} from '../server/bridge-store.mjs';
 import {createMedianRefresh} from '../server/median-refresh.mjs';
 import {canApprove} from '../lib/review-policy.mjs';
+import {productSha256} from '../lib/ai-prescreen.mjs';
 import {generate} from '../lib/production-core.mjs';
 import {extract, endpointsFor, validateBridges, mergePieces} from '../lib/bridge-core.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const repoData = path.join(root, 'data');
+// 存档候选目录跨工作区共用（candidate-dir.mjs）：链接式工作区的 data/auto 只是一份旧拷贝，拷记录要按 ctx.files 解析出来的真实路径
+let repoCtx = null;
+const repoCandidateFile = char => (repoCtx ??= createContext(root, repoData)).files(char, 'auto');
 const hex = char => char.codePointAt(0).toString(16);
 
 function copyRecords(dir, char, {accepted = true} = {}) {
   for (const d of ['reviews', 'reviewed', 'auto', 'bridges']) fs.mkdirSync(path.join(dir, d), {recursive: true});
-  fs.copyFileSync(path.join(repoData, 'auto', hex(char) + '.json'), path.join(dir, 'auto', hex(char) + '.json'));
+  fs.copyFileSync(repoCandidateFile(char), path.join(dir, 'auto', hex(char) + '.json'));
   if (!accepted) return;
   fs.copyFileSync(path.join(repoData, 'reviewed', char + '.json'), path.join(dir, 'reviewed', char + '.json'));
   if (fs.existsSync(path.join(repoData, 'reviews', hex(char) + '.json'))) fs.copyFileSync(path.join(repoData, 'reviews', hex(char) + '.json'), path.join(dir, 'reviews', hex(char) + '.json'));
@@ -39,7 +43,7 @@ function setup(dir) {
 const read = (dir, p) => JSON.parse(fs.readFileSync(path.join(dir, p), 'utf8'));
 
 test('① 已验收产物 颅：加载时换成新中线，三份记录同步、带规则指纹、先备份；再刷是「已是新中线」', t => {
-  if (!fs.existsSync(path.join(repoData, 'auto', hex('颅') + '.json'))) { t.skip('仓库里没有 颅 的存档候选'); return; }
+  if (!fs.existsSync(repoCandidateFile('颅'))) { t.skip('仓库里没有 颅 的存档候选'); return; }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-mr-'));
   try {
     copyRecords(dir, '颅');
@@ -66,14 +70,17 @@ test('① 已验收产物 颅：加载时换成新中线，三份记录同步、
 });
 
 test('② 重判后要求复看的 七：新中线只进候选、置为待复看，产物与验收记录不动，下次加载不再重算', t => {
-  if (!fs.existsSync(path.join(repoData, 'auto', hex('七') + '.json'))) { t.skip('仓库里没有 七 的存档候选'); return; }
+  if (!fs.existsSync(repoCandidateFile('七'))) { t.skip('仓库里没有 七 的存档候选'); return; }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-mr-'));
   try {
     copyRecords(dir, '七');
     const before = fs.readFileSync(path.join(dir, 'reviewed/七.json'), 'utf8');
     // 仓库里的 七 可能已被批量刷新进过复看队列（候选带着当前的 median_refresh）：在副本里抹掉它，当作没刷新过
     // 候选的中线也还原成产物里的（进队列时只换了候选），否则验收记录的哈希对不上、走的就不是已验收那条路
-    { const p = path.join(dir, 'auto', hex('七') + '.json'), j = JSON.parse(fs.readFileSync(p, 'utf8')), product = JSON.parse(fs.readFileSync(path.join(dir, 'reviewed/七.json'), 'utf8')); delete j.median_refresh; j.review = 'pending'; j.glyph = {char: '七', strokes: product.strokes, medians: product.medians}; fs.writeFileSync(p, JSON.stringify(j)); }
+    // 七 在仓库里已被人工确认过（2026-12-13 晚）：这条用例要的是「未经人工确认的自动通过」，副本里的记录改回 automatic_pass、未确认，哈希对到改过的候选上
+    { const p = path.join(dir, 'auto', hex('七') + '.json'), j = JSON.parse(fs.readFileSync(p, 'utf8')), product = JSON.parse(fs.readFileSync(path.join(dir, 'reviewed/七.json'), 'utf8')); delete j.median_refresh; j.review = 'pending'; j.glyph = {char: '七', strokes: product.strokes, medians: product.medians}; fs.writeFileSync(p, JSON.stringify(j));
+      const ctx0 = createContext(root, dir), rp = path.join(dir, 'reviews', hex('七') + '.json'), r = JSON.parse(fs.readFileSync(rp, 'utf8'));
+      fs.writeFileSync(rp, JSON.stringify({...r, decision: 'automatic_pass', confirmed: false, revision: j.revision, glyph_sha256: ctx0.hash(JSON.stringify(j.glyph)), product_sha256: productSha256(j)})); }
     const {refresh} = setup(dir);
     const row = refresh.refreshChar('七', {apply: true, force: true});
     assert.equal(row.status, 'queued', row.reason);
@@ -99,7 +106,8 @@ test('③ 部件模板的来源 珌：跳过并说明原因，文件不动', t =
     assert.equal(row.status, 'skipped');
     assert.match(row.reason, /部件模板的来源产物/);
     assert.equal(fs.readFileSync(path.join(dir, 'reviewed/珌.json'), 'utf8'), before);
-    assert.equal(row.reason, refresh.refreshChar('珌', {apply: true}).reason, '没有记 kept／updated，每次都重新跳过');
+    // 珌 自己按 --template-source 刷过之后存档候选带着当前的规则指纹：不带 force 时先报「已是新中线」，带 force 每次都重新跳过
+    assert.equal(row.reason, refresh.refreshChar('珌', {apply: true, force: true}).reason, '没有记 kept／updated，每次都重新跳过');
     // 显式放行（allowTemplateSource，批量脚本的 --template-source）才刷：调用方负责同一次改动里重新生成并复核移植输入、更新 必.json 的哈希。
     // 仓库里的 珌 本身刷过之后，这里重算的结果与库里的那份逐点相同（文件不变），所以只断言状态与指纹
     const allowed = refresh.refreshChar('珌', {apply: true, force: true, allowTemplateSource: true});
@@ -109,7 +117,7 @@ test('③ 部件模板的来源 珌：跳过并说明原因，文件不动', t =
 });
 
 test('④ 未验收的存档候选 𣸣：只换候选，不落产物', t => {
-  if (!fs.existsSync(path.join(repoData, 'auto', hex('𣸣') + '.json')) || fs.existsSync(path.join(repoData, 'reviewed/𣸣.json'))) { t.skip('仓库里没有这样的候选'); return; }
+  if (!fs.existsSync(repoCandidateFile('𣸣')) || fs.existsSync(path.join(repoData, 'reviewed/𣸣.json'))) { t.skip('仓库里没有这样的候选'); return; }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-mr-'));
   try {
     copyRecords(dir, '𣸣', {accepted: false});
@@ -130,7 +138,7 @@ test('④ 未验收的存档候选 𣸣：只换候选，不落产物', t => {
 });
 
 test('⑤ 预演不写任何文件；规则指纹随中线模块的源码变', t => {
-  if (!fs.existsSync(path.join(repoData, 'auto', hex('颅') + '.json'))) { t.skip('仓库里没有 颅 的存档候选'); return; }
+  if (!fs.existsSync(repoCandidateFile('颅'))) { t.skip('仓库里没有 颅 的存档候选'); return; }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-mr-'));
   try {
     copyRecords(dir, '颅');

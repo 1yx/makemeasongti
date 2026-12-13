@@ -1,6 +1,7 @@
 // 接点验证入口的回归：样本冻结与验证输出确定、盲测拒绝泄漏、接点发现在琟上命中冻结切口、
 // 共边转角测量对反向／缩放／端点互换／切线退化不敏感，以及提交的报告满足设计的准入条件检查项。
 import assert from 'node:assert/strict';
+import {candidateDirFor} from '../lib/candidate-dir.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -88,7 +89,7 @@ test('盲测拒绝泄漏：目标草稿、落盘候选、目标派生模板、�
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'sjv-leak-'));
   try{
     for(const d of ['reviews','reviewed','auto'])fs.mkdirSync(path.join(tmp,'data',d),{recursive:true});
-    for(const [src,dst] of [['data/reviews/4ebf.json','data/reviews/4ebf.json'],['data/auto/4ebf.json','data/auto/4ebf.json'],['data/reviewed/亿.json','data/reviewed/亿.json']])fs.copyFileSync(path.join(root,src),path.join(tmp,dst));
+    for(const [src,dst] of [['data/reviews/4ebf.json','data/reviews/4ebf.json'],['data/auto/4ebf.json','data/auto/4ebf.json'],['data/reviewed/亿.json','data/reviewed/亿.json']])fs.copyFileSync(src.startsWith('data/auto/') ? path.join(candidateDirFor(root, path.join(root, 'data')), path.basename(src)) : path.join(root, src), path.join(tmp, dst));
     const product=JSON.parse(fs.readFileSync(path.join(tmp,'data/reviewed/亿.json'),'utf8'));
     product.medians[0][0][0]+=1;
     fs.writeFileSync(path.join(tmp,'data/reviewed/亿.json'),JSON.stringify(product));

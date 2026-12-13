@@ -18,6 +18,7 @@ import {createBridgeStore} from '../server/bridge-store.mjs';
 import {createHandMedianWriteback} from '../server/hand-median-writeback.mjs';
 import {createMedianRefresh} from '../server/median-refresh.mjs';
 import {canApprove} from '../lib/review-policy.mjs';
+import {candidateDirFor} from '../lib/candidate-dir.mjs';
 import {generate} from '../lib/production-core.mjs';
 import {extract, endpointsFor, validateBridges, mergePieces} from '../lib/bridge-core.mjs';
 import {extractGlyph, loadFonts} from '../lib/font-extract.mjs';
@@ -25,10 +26,12 @@ import {rasterize} from '../../scripts/technical-validation/raster-node.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const repoData = path.join(root, 'data');
+// 存档候选目录跨工作区共用（candidate-dir.mjs）：本工作区的 data/auto 只有入库的那几个钉住的样例，拷记录要按解析出来的真实路径
+const repoAuto = path.join(candidateDirFor(root, repoData), '');
 const hex = char => char.codePointAt(0).toString(16);
 function copyRecords(dir, char) {
   for (const d of ['reviews', 'reviewed', 'auto', 'bridges']) fs.mkdirSync(path.join(dir, d), {recursive: true});
-  fs.copyFileSync(path.join(repoData, 'auto', hex(char) + '.json'), path.join(dir, 'auto', hex(char) + '.json'));
+  fs.copyFileSync(path.join(repoAuto, '', hex(char) + '.json'), path.join(dir, 'auto', hex(char) + '.json'));
   if (fs.existsSync(path.join(repoData, 'reviewed', char + '.json'))) fs.copyFileSync(path.join(repoData, 'reviewed', char + '.json'), path.join(dir, 'reviewed', char + '.json'));
   if (fs.existsSync(path.join(repoData, 'reviews', hex(char) + '.json'))) fs.copyFileSync(path.join(repoData, 'reviews', hex(char) + '.json'), path.join(dir, 'reviews', hex(char) + '.json'));
 }
@@ -42,7 +45,7 @@ const read = (dir, p) => JSON.parse(fs.readFileSync(path.join(dir, p), 'utf8'));
 const tweak = line => line.map((p, i) => i === Math.floor(line.length / 2) ? [p[0] + 3, p[1]] : [...p]);
 
 // 未验收的样本：从几个有存档候选的字里挑第一个当前未验收的（用户随时可能验收掉其中某一个）
-const UNACCEPTED = ['帮', '扮', '泡', '刹', '勉'].filter(char => fs.existsSync(path.join(repoData, 'auto', hex(char) + '.json')));
+const UNACCEPTED = ['帮', '扮', '泡', '刹', '勉'].filter(char => fs.existsSync(path.join(repoAuto, '', hex(char) + '.json')));
 function unacceptedFixture(dir) {
   const {ctx, candidates, bridge, writeback, refresh} = setup(dir);
   for (const char of UNACCEPTED) {
@@ -118,7 +121,7 @@ test('② 已验收的 缘：产物与验收记录同步，决定与确认不动
 
 test('③ 点落在轮廓外：不写回，候选与草稿都不动', t => {
   const char = '帮';
-  if (!fs.existsSync(path.join(repoData, 'auto', hex(char) + '.json'))) { t.skip(); return; }
+  if (!fs.existsSync(path.join(repoAuto, '', hex(char) + '.json'))) { t.skip(); return; }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-wb-'));
   try {
     copyRecords(dir, char);
@@ -133,7 +136,7 @@ test('③ 点落在轮廓外：不写回，候选与草稿都不动', t => {
 
 test('⑤ 点落在轮廓边上（不到 2 个单位）：收进轮廓内再写回，并报告收了第几个点；更远的不写回', t => {
   const char = '扮';
-  if (!fs.existsSync(path.join(repoData, 'auto', hex(char) + '.json'))) { t.skip(); return; }
+  if (!fs.existsSync(path.join(repoAuto, '', hex(char) + '.json'))) { t.skip(); return; }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-wb-'));
   try {
     copyRecords(dir, char);
@@ -159,7 +162,7 @@ test('⑤ 点落在轮廓边上（不到 2 个单位）：收进轮廓内再写�
 
 test('④ 删除保存：撤掉草稿里的覆盖，候选与产物不动', t => {
   const char = '帮';
-  if (!fs.existsSync(path.join(repoData, 'auto', hex(char) + '.json'))) { t.skip(); return; }
+  if (!fs.existsSync(path.join(repoAuto, '', hex(char) + '.json'))) { t.skip(); return; }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-wb-'));
   try {
     copyRecords(dir, char);

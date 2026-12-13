@@ -1425,7 +1425,46 @@ function measureLegs(ctx, mainPath) {
     legs[j].chamferFrom = j - 1;
     notes.push(`腿 ${j}／${j + 1} 的拐角切角：交点 ${P.map(Math.round)}，横段止于 ${A1.map(Math.round)}、下一段从 ${A2.map(Math.round)} 起${legs[j].line ? '' : '（下一段按起笔 110 单位的直线）'}，切角线${chains.length ? '平行折角衬线边' : '取角平分线'}，离交点 ${c.toFixed(1)}`);
   }
-  // 末端走向：末端往里 30px 那一段中线的走向（对末端指向外、对起端指向里）。圆头的骨架是一小段，但 30px 的局部走向已够稳。
+  // 弯接钩（用户 2026-12-13 保存 七 2 竖弯钩）：横段的末端是直的、钩从最低点往上挑，接头是两条中线的拐角——按折角衬线边切角，
+  // 外侧是尖角就经过拐角，否则沿角平分线切角；不走并笔区的骨架弧（骨架弧贴弯的内侧，比用户画的切角高 7）。
+  // 竖钩的竖接钩（东 3、编 9）不在此列：那是一条直线腿接横向的钩，接头是弧，照旧走骨架弧。
+  {
+    const j = hookLeg;
+    if (j > 0 && !legs[j - 1].line && legs[j - 1].center.length >= 6 && legs[j].center.length && segs[j - 1].length && segs[j].length) {
+      const prev = legs[j - 1], center0 = prev.center, centerW0 = prev.centerW ?? [], seg0 = segs[j - 1];
+      const restore = () => { prev.center = center0; prev.centerW = centerW0; segs[j - 1] = seg0; };
+      // 横段末尾几站的截面切进了钩的墨、宽度一站站涨上去（67 → 70 → 73 → 77 → 82 → 90），中点被带高：从末端往回去掉宽度超过笔身宽 1.08 倍 + 2 的站
+      const cw = prev.centerW ?? [], widths = cw.filter(v => v != null).sort((a, b) => a - b), modeW = widths.length ? median(widths) : null;
+      let keep = prev.center.length, cutNote = null;
+      if (modeW) while (keep > 6 && cw[keep - 1] != null && cw[keep - 1] > modeW * 1.08 + 2) keep--;
+      if (keep < prev.center.length) {
+        cutNote = `弯接钩：横段末 ${prev.center.length - keep} 站并进了钩的墨（宽度 ${cw.slice(keep).filter(v => v != null).map(v => Math.round(v)).join('、')} 对笔身 ${Math.round(modeW)}），不取`;
+        prev.center = prev.center.slice(0, keep); prev.centerW = cw.slice(0, keep); segs[j - 1] = segs[j - 1].slice(0, keep);
+      }
+      const c = prev.center;
+      const cum = [0]; for (let i = c.length - 1; i > 0; i--) cum.push(cum.at(-1) + Math.hypot(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1]));
+      let n = 1; while (n < c.length && cum[n] < 110) n++;
+      const pts = c.slice(c.length - n);
+      let endLine = null;
+      if (pts.length >= 6 && cum[n - 1] >= Math.min(80, 0.6 * prev.len)) {
+        const mu = pts.reduce((acc, p) => add(acc, p, 1 / pts.length), [0, 0]);
+        let xx = 0, xy = 0, yy = 0; for (const p of pts) { const d = sub(p, mu); xx += d[0] * d[0]; xy += d[0] * d[1]; yy += d[1] * d[1]; }
+        const phi = 0.5 * Math.atan2(2 * xy, xx - yy), d = [Math.cos(phi), Math.sin(phi)], nn = [-d[1], d[0]];
+        const res = pts.map(p => Math.abs(dot(sub(p, mu), nn))).sort((x, y) => x - y);
+        if (res[Math.floor(res.length * 0.9)] <= 4) endLine = {mu, d};
+      }
+      if (!endLine) { restore(); }
+      if (endLine) {
+        const u = dot(endLine.d, sub(c.at(-1), c[0])) >= 0 ? endLine.d : [-endLine.d[0], -endLine.d[1]];
+        const hd = unit(sub(legs[j].points.at(-1), legs[j].points[0])), v = Math.abs(hd[1]) <= Math.sin(rad(AXIS_SNAP)) ? [Math.sign(hd[0]) || 1, 0] : Math.abs(hd[0]) <= Math.sin(rad(AXIS_SNAP)) ? [0, Math.sign(hd[1]) || 1] : hd;
+        const den = cross(u, v);
+        // 只管「横段朝右走到头、钩从右端往上挑」这一种（竖弯钩、横折弯钩的弯接钩）：横折钩的竖接钩、犭 的弯钩、阝 的横撇弯钩（横段朝左、钩朝左上）接头是弧，照旧走骨架弧
+        const rightEndUp = u[0] > Math.cos(rad(35)) && v[1] > Math.cos(rad(35));
+        if (!(Math.abs(den) >= Math.sin(rad(35)))) restore();
+        if (!(rightEndUp && Math.abs(den) >= Math.sin(rad(35)))) restore(); else if (cutNote) notes.push(cutNote);
+      }
+    }
+  }
   const legTrend = (pts2, atEnd) => {
     const seq = atEnd ? [...pts2].reverse() : pts2.slice();
     const cum = [0]; for (let i = 1; i < seq.length; i++) cum.push(cum.at(-1) + Math.hypot(seq[i][0] - seq[i - 1][0], seq[i][1] - seq[i - 1][1]));

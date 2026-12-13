@@ -444,3 +444,16 @@ D17 的「圆头」那一条是 `half[0] >= 0.35 × 枝宽`，卡在圆头那一
 - 做了什么：核心代码里所有 `process.env.OUTLINE_MEDIANS` 分支一律走按轮廓量（outlineMedianPass、derived-template 的 styledMedians、候选的 stroke_witness、修桥重算、修桥面板的鼓包带、画板预载）；收尾的旧折笔修补 `foldMedianPass` 与诊断脚本 `fold-tip-scan.mjs` 删除；`median-compare.mjs` 去掉 `outlineMediansOn`（产物刷新过才逐点比）；脚本 check-transfer-targets、radical-transfer-validation/run 去掉开关；16 个测试文件删掉「开关关闭时」的分支和只验旧行为的用例（佽 的越界点那条改用提取器直接描出的追踪中线；牌 的「旧流水线下逐点一致」那条删掉，它本来是靠给子进程塞 OFF 才过的；crossing-group 把旧模块的 approachDefect 判据抄进来只作断言用）。README、radical-transfer-validation 的 README、recompute-medians-from-outline 与 median-bridge-witness 的规格迁移说明同步。
 - 试过又退回的：把 generateOnce 中途在追踪中线上做的两处折笔修补（recoverFoldMedian、acuteFoldMedian）也删掉——107 字的默认路径生成对照与 HEAD 逐字节相同，但 牌 的第 2、3 笔轮廓变了（交界缺口按「离哪条中线最近」归属，中线变了归属就变），这两处是切分流程的一部分，留着；`fold-median.mjs`、`acute-fold-median.mjs` 与它们的测试因此保留。
 - 验证：107 字（已验收字每 38 个取 1）默认路径带模板的生成对照，HEAD 对删后轮廓、中线、门禁沿用逐字节相同；全量 404 条过 399，不过的仍是 遥、絮、嵌套守卫的 猁、production-api 的 奶、site-manifest（都与这次无关）。`app/lib/bridges/` 下文件的哈希变了，未验收候选全部过期一次，页面打开即重建。
+
+## 32. 弯接钩（design D24，2026-12-13 夜）
+
+- 用户点出「内外侧判错了」，查下来是横腿自己的末站被钩的墨带高（第 30 节的 七 2）。去掉这些站之后：七 2 6.1 → 0.6、泡 8 9.4 → 1.2、元 4 3.3 → 2.7，其余 54 笔标准不变。
+- 已验收字的钩类 3168 笔 HEAD 对照：门禁由过变不过 0、由不过变过 0；中线差 > 3 的 265 笔——竖弯钩 237（毛 尬 疤 悉 包 鬯 它 最多 8–10）、横折弯钩 22（亿 瓦 汐 虼 乙 6 左右）、斜钩 5（婚 7 15.7：斜钩的接头同形）、横斜钩 1。抽 婚 7、亿 3、毛 4、疤 9、包 5、仑 4 看过：都是接头不再多出那一个鼓包，横段走平再往上挑。横折钩、弯钩、横撇弯钩不变。
+- 刷新 491 字：482 换中线、2 进复看（尥：重判后带 crossing_misassigned 与鼓包；迳 老样子）、3 保留、4 跳过；备份 `data/tmp/refresh-medians-hooktrim-20261213/`；走势索引重建（规则 `f8c1a8e3fe30.e868e061`，107 类）；先验索引随刷新脚本重建。
+- 另一件：用户让跑的全量对照（删掉 generateOnce 中途那两处折笔修补会改哪些字的切分，design D23）还在跑，结果出来单独记。
+- **全量对照（D23 那两处中途修补，2026-12-13 深夜跑完，117 分钟）**：已验收 4046 字里两处修补真触发的 491 字（其余 3550 字没触发、5 字出错：鞁 韨 酺 靬 豨，字集外的生僻字，输入缺）；触发的那 491 字删掉修补后切分一个都没变（桥、逐笔轮廓全同）。也就是说对已验收字它们是死代码；唯一靠它们的是 牌 在不带深度恢复的那条路径上（交界缺口归属变了，第 2、3 笔轮廓不同）。用户看过 牌 说现在没问题，所以这两处原样留着，不再动。
+- **D24 的连带**：部件模板「必」的来源 珌 随新规则刷新（`--template-source`，备份 `data/tmp/refresh-medians-bi-20261213/`），移植复核按 README 的流程重做：prepare → run（31 个目标里 29 个的中线变了、轮廓和状态不变）→ 预览页的报告重存为 `report-1024.json` → check 通过（模板回放、29 组五笔候选、几何、中线样本、三个复核）；`data/components/必.json` 的来源哈希跟着更新，服务端启动校验通过。
+- 测试：405 条，全量结果见回填。
+- **连带：本工作区的 data/auto 是一份旧拷贝。** 链接式工作区按 D12 共用主工作区的 data/auto（`ctx.files` 解析），但 dev 自己的 `data/auto/` 还留着一整份旧候选项（只有入库的 133 个钉住样例是 git 管的）；直接按 `root/data/auto` 读的测试（拷记录到隔离目录：median-refresh、hand-median-writeback、stroke-junction-validation）和 blindViolations 拿到的是旧候选，今晚 珌、亿、什 的几条测试因此变红。改法：这三处测试与 `scripts/stroke-junction-validation/lib.mjs` 都按 `candidateDirFor` 解析真实路径；dev 的旧拷贝换成主工作区当前内容的副本（8131 个）。中间踩了一次坑：用符号链接替换 dev 的 data/auto 之后跑了 `git checkout -- data/auto`，git 把链接换成了只含入库样例的目录（主工作区那份没动，30 个今晚刷新过的候选都在）；已用主工作区的内容补齐。
+- **七 要用户再看一眼**：用户 22:57 在画板保存 七 2 时写回的是候选与草稿（钉住），产物还是 11 月的旧中线；之后我在 dev 里跑的撇点刷新又把候选里那一笔换成了自动线（当时 dev 还没有 4410 的草稿），记录与候选就对不上了。现在候选里钉着的就是手画线、其余笔是 D24 的新中线（我按草稿重新生成过，状态 needs_review：第 1 笔横播放覆盖要复看），产物与记录还是旧的。请在审查页按 y 重新验收一次：http://localhost:4410/#/review?char=七 。
+- 测试：405 条，过 401——不过的是 遥、絮、嵌套守卫的 猁、site-manifest（都是老样子）。

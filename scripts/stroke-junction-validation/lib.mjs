@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {createContext} from '../../app/server/context.mjs';
 import {createCandidates} from '../../app/server/candidates.mjs';
+import {candidateDirFor} from '../../app/lib/candidate-dir.mjs';
 import {canApprove} from '../../app/lib/review-policy.mjs';
 import {strokeWitnessFor} from '../../app/lib/bridges/outline-median.mjs';
 import {generate, skeleton} from '../../app/lib/production-core.mjs';
@@ -60,7 +61,9 @@ export function blindViolations(ctx, char, {draft = null, templates = [], useSto
     }
     if (t.char === char) violations.push({kind: 'target_template', source: t.char, reason: '模板来源即目标字'});
     const sc = t.char.codePointAt(0).toString(16);
-    const load = file => fs.existsSync(path.join(base, file)) ? JSON.parse(fs.readFileSync(path.join(base, file), 'utf8')) : null;
+    // 存档候选目录跨工作区共用（candidate-dir.mjs）：没有另指数据目录时按解析出来的真实路径读，不读本工作区 data/auto 里那份旧拷贝
+    const locate = file => !dataRoot && file.startsWith('data/auto/') ? path.join(candidateDirFor(root, path.join(root, 'data')), path.basename(file)) : path.join(base, file);
+    const load = file => { const f = locate(file); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
     const review = load(`data/reviews/${sc}.json`);
     const product = load(`data/reviewed/${t.char}.json`);
     const stored = load(`data/auto/${sc}.json`);

@@ -75,8 +75,8 @@
     ],
     [
       [
-        899,
-        -61
+        892.2,
+        -71.2
       ],
       [
         881,
@@ -131,12 +131,12 @@
         264
       ],
       [
-        252,
-        269
+        248.2,
+        272.4
       ],
       [
-        238,
-        292
+        240.1,
+        279.5
       ],
       [
         239,
@@ -709,7 +709,7 @@
   },
   "reasons": [],
   "review": "pending",
-  "status": "machine_pass",
+  "status": "awaiting_geometry",
   "method": "saved_bridges",
   "glyph": {
     "char": "女",
@@ -757,12 +757,12 @@
           297
         ],
         [
-          238,
-          292
+          240.1,
+          279.5
         ],
         [
-          252,
-          269
+          248.2,
+          272.4
         ],
         [
           259,
@@ -817,8 +817,8 @@
           -53
         ],
         [
-          899,
-          -61
+          892.2,
+          -71.2
         ]
       ],
       [
@@ -957,43 +957,8 @@
     "algorithm_hash": "2a4b860fbf4f669aaf1ad600121563954297719fddbe47767e90b8abf8f76cdc",
     "left_ren_template": null
   },
-  "revision": "250041afe120186614cc16d651d52d6851e6b5e872fe7bb531720ddbe0f9cf88",
-  "geometry": {
-    "ink_px": 168539,
-    "missing_px": 1,
-    "overflow_px": 0,
-    "missing_ratio": 0.000005933344804466622,
-    "overflow_ratio": 0,
-    "empty_strokes": [],
-    "fragmented_strokes": [],
-    "strokes": [
-      {
-        "stroke": 1,
-        "area_px": 86676,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 25
-      },
-      {
-        "stroke": 2,
-        "area_px": 54219,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 18
-      },
-      {
-        "stroke": 3,
-        "area_px": 33715,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 12
-      }
-    ],
-    "median_uncovered_px": 2698
-  },
+  "revision": "c3245029e8b0001872594e4c47cec226e637a114b311d68208589e168cfbe01c",
+  "geometry": null,
   "geometry_policy": {
     "size": 1024,
     "missing_max": 3,
@@ -1002,16 +967,12 @@
   },
   "median_source": "outline-legs-v1",
   "median_replaced": [
-    1,
     2,
     3
   ],
   "median_notes": {},
   "stroke_witness": [
-    {
-      "bulges": [],
-      "short": []
-    },
+    null,
     {
       "bulges": [],
       "short": []
@@ -1023,17 +984,21 @@
   ],
   "median_refresh": {
     "version": "outline-legs-v1",
-    "rules": "26da6112b948",
-    "at": "2026-12-12T02:59:54.203Z",
+    "rules": "f8c1a8e3fe30",
+    "at": "2026-12-13T18:09:17.509Z",
     "strokes": [
-      1,
       2,
       3
     ],
     "uncovered": [
-      2698,
-      2698
+      2710,
+      2710
     ],
     "bulges": 0
-  }
+  },
+  "hand_medians": [
+    1
+  ],
+  "measurement_source": null,
+  "prior": null
 }

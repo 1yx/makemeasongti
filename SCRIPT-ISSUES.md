@@ -776,3 +776,10 @@
 - **仍红**　`nested-operand-templates.test.mjs` 的 絮：默认路径不再套上 魏→女@0.0（女 的模板来源现在是 笯 绥 女），桥集与存档候选不同——来源字的存档候选被按需重建后，嵌套模板的清单跟着变；是数据变了，不是这次规则改的（HEAD 的中线模块同样不过）。等清单稳定后把期望改成「套上某个 女@0.0 的来源」并重核桥集。
 - **复现入口**　`node --test app/test/nested-operand-templates.test.mjs`；`pnpm test`。
 - **修复验收条件**　絮 的期望改成不依赖具体来源字；其余已处理（两、鳢、廖 的旧产物冻结在夹具里）。
+
+### B20261214-工具 / 链接式工作区 / dev 的 data/auto 是一份旧拷贝，按 root/data/auto 直接读的地方拿到旧候选
+
+- **状态与影响**　已处理（2026-12-14 凌晨）。`ctx.files(char,'auto')` 按 D12 解析到主工作区共用的 data/auto，dev 自己的 `data/auto/` 里那份是旧的（只有入库的 133 个钉住样例归 git 管）。按 `root/data/auto` 直接读的测试（median-refresh、hand-median-writeback、stroke-junction-validation 的 blindViolations）拿到旧候选，珌、亿、什 的几条测试变红。
+- **复现入口**　`pnpm test` 里 `③ 部件模板的来源 珌`、`盲测拒绝泄漏`、`② 重判后要求复看的 七`。
+- **修复**　三处测试与 `scripts/stroke-junction-validation/lib.mjs` 改按 `candidateDirFor` 解析；dev 的旧拷贝换成主工作区当前内容的副本。
+- **坑**　不要用符号链接替换 dev 的 data/auto：`git checkout -- data/auto` 会把链接换成只含入库样例的目录。今后凡读候选一律走 `ctx.files`。

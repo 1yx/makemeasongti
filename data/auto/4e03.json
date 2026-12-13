@@ -22,78 +22,166 @@
   "medians": [
     [
       [
-        50,
-        415
+        49,
+        406
       ],
       [
-        62,
-        408
+        134,
+        421
       ],
       [
-        75,
-        409
+        218,
+        435
       ],
       [
-        839,
-        543
+        303,
+        450
       ],
       [
-        889,
-        579
+        387,
+        465
       ],
       [
-        971,
+        472,
+        480
+      ],
+      [
+        557,
+        494
+      ],
+      [
+        641,
+        509
+      ],
+      [
+        726,
+        524
+      ],
+      [
+        811,
+        539
+      ],
+      [
+        895,
+        554
+      ],
+      [
+        979,
         568
       ]
     ],
     [
       [
         873,
-        206
+        212
       ],
       [
-        852,
-        19
+        865,
+        128
       ],
       [
-        846,
-        15
+        857,
+        44
       ],
       [
-        777,
-        3
+        853,
+        24
       ],
       [
-        508,
-        1
+        847,
+        14
       ],
       [
-        441,
+        838.9,
+        11
+      ],
+      [
+        825.5,
+        8.8
+      ],
+      [
+        813,
         7
       ],
       [
+        762,
+        3
+      ],
+      [
+        693,
+        3
+      ],
+      [
+        625,
+        2
+      ],
+      [
+        556,
+        2
+      ],
+      [
+        488,
+        2
+      ],
+      [
+        458,
+        4
+      ],
+      [
+        437,
+        9
+      ],
+      [
+        424,
+        16
+      ],
+      [
         406,
-        29
+        30
+      ],
+      [
+        397,
+        45
       ],
       [
         396,
-        56
+        51
       ],
       [
-        395,
-        86
+        396,
+        139
       ],
       [
-        395,
-        808
+        396,
+        227
       ],
       [
-        411,
-        819
+        396,
+        315
       ],
       [
-        457,
-        831
+        396,
+        402
+      ],
+      [
+        396,
+        490
+      ],
+      [
+        396,
+        578
+      ],
+      [
+        396,
+        666
+      ],
+      [
+        396,
+        754
+      ],
+      [
+        396,
+        842
       ]
     ]
   ],
@@ -142,13 +230,12 @@
   "log": [
     {
       "cls": "info",
-      "message": "中线按轮廓重算（outline-legs-v1）：第 1、2 笔"
+      "message": "中线按轮廓重算（outline-legs-v1）：第 1 笔"
     }
   ],
   "median_source": "outline-legs-v1",
   "median_replaced": [
-    1,
-    2
+    1
   ],
   "median_notes": {},
   "stroke_witness": [
@@ -430,12 +517,12 @@
           7
         ],
         [
-          824,
-          10
+          825.5,
+          8.8
         ],
         [
-          839,
-          18
+          838.9,
+          11
         ],
         [
           847,
@@ -467,13 +554,13 @@
       "classifier_sha256": "b799af2e94b3af9cab47abd7153ebcdc866394ba7e477033763c2daaf91fd782"
     },
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
-    "algorithm_hash": "06700b843b1e93c1107a4b45bb2b4ac440ccfee5903cc85eb19d79f11c5665c1",
+    "algorithm_hash": "dcee8978b66210f88c4e3e03d7500c527845d4dfb5b2a04af91811dd46362464",
     "left_ren_template": null,
     "component_templates": "6bf8404b5ecb69433406db6ccb9d9cf07d8c5782805805beea5c37bb05da618d"
   },
-  "revision": "01128fc7ab5812bd61a34e95c803139287acf95546a10ec31ec7c696ac1b8af4",
+  "revision": "e612c74866a807b6d5e6bf69ff130b23e731599d2d305eb2116b5e75fd63dbfa",
   "geometry": {
-    "median_uncovered_px": 3825,
+    "median_uncovered_px": 3888,
     "ink_px": 126760,
     "missing_px": 1,
     "overflow_px": 0,
@@ -502,17 +589,11 @@
     "measurement_source": "browser"
   },
   "measurement_source": "browser",
-  "geometry_policy": {
-    "size": 1024,
-    "missing_max": 3,
-    "overflow_max": 3,
-    "scope": "calibrated"
-  },
   "automatic_review": {
     "criterion": "2026-12-10.1",
     "char": "七",
-    "revision": "01128fc7ab5812bd61a34e95c803139287acf95546a10ec31ec7c696ac1b8af4",
-    "glyph_sha256": "dfe89014c1c93d1bc02ac28959cee1cc15df2288749e4764bda3ae5402281608",
+    "revision": "e612c74866a807b6d5e6bf69ff130b23e731599d2d305eb2116b5e75fd63dbfa",
+    "glyph_sha256": "fe95f5fbbefe7d99b14a9859c598886f8228b9f8f539a84cf3f5aa5f4db2f4b8",
     "blocking": [],
     "soft": [
       "stroke_playback_review"
@@ -530,5 +611,18 @@
       "stroke_playback_review"
     ]
   },
-  "prior": null
+  "prior": null,
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "f8c1a8e3fe30",
+    "at": "2026-12-13T18:13:46.883Z",
+    "strokes": [
+      1
+    ],
+    "uncovered": [
+      3888,
+      3888
+    ],
+    "bulges": 0
+  }
 }

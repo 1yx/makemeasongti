@@ -3,7 +3,8 @@
 //     下缘平的那一段铺满区域时，按笔身中线走到两头（蜒 9 相对手画 ≤ 6）；上扬的横（耶 6）下缘不铺满，不换，仍是斜的；
 //  ② 撇折的折腿：宽度一站站只涨一成多地鼓上去再回落（过不了并笔区的突变门槛），腿被当成曲线、中线翘进那块墨里——按块外笔身站的中点再判一次直线
 //     （辍 2 相对手画 ≤ 5）；东 2 一族折腿右端的尖同样压平；纟 一族渐细的提（系 2）不在此列；
-//  ③ 撇点的收端带脚：补圆头尾巴时走向不转、沿腿末端的走向走到出墨迹处（屡 10、她 1、女 1 相对手画 ≤ 7）；捺的尾巴照旧跟着弯（穆 5）。
+//  ③ 撇点的收端带脚：补圆头尾巴时走向不转、沿腿末端的走向走到出墨迹处（屡 10、她 1、女 1 相对手画 ≤ 7）；捺的尾巴照旧跟着弯（穆 5）；
+//  ④ 竖弯钩的横段末尾并进钩里的测站不取（七 2 ≤ 1.5、泡 8 ≤ 2）；横折钩、横撇弯钩不变。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -57,4 +58,21 @@ test('撇点的收端沿腿末端的走向走到出墨迹处', () => {
   }
   const mu = outlineMedianForStroke(product('穆', 5).strokes, '捺', product('穆', 5).medians);
   assert.ok(deviation(mu.line, hand('穆', 5)) <= 8.1, `穆 5 捺的尾巴照旧跟着弯（偏 ${deviation(mu.line, hand('穆', 5)).toFixed(1)}）`);
+});
+
+// 弯接钩（D24，用户 2026-12-13 保存 七 2）：竖弯钩的横段末尾几站并进了钩的墨、宽度一站站涨上去，中点被带高；这些站不取，接头照旧走骨架弧。
+// 只管横段朝右走到头、钩从右端往上挑这一种（竖弯钩、横折弯钩）；横折钩的竖接钩、阝 的横撇弯钩不变。
+test('弯接钩：横段末尾并进钩里的测站不取', () => {
+  for (const [char, k, limit] of [['七', 2, 1.5], ['泡', 8, 2]]) {
+    const g = product(char, k), full = outlineMedian(g.strokes, '竖弯钩');
+    assert.ok(full.notes.some(n => n.startsWith('弯接钩：横段末')), `${char}${k} 应去掉并进钩里的测站：${full.notes.join('；')}`);
+    const gated = outlineMedianForStroke(g.strokes, '竖弯钩', g.medians);
+    const dev = deviation(gated.line, hand(char, k));
+    assert.ok(dev <= limit, `${char}${k} 相对手画中线偏 ${dev.toFixed(1)}（>${limit}）`);
+  }
+  // 横折钩（竖接钩）与 阝 的横撇弯钩（横段朝左、钩朝左上）不在此列
+  for (const [char, k, feature] of [['编', 9, '横折钩'], ['邦', 5, '横撇弯钩']]) {
+    const full = outlineMedian(product(char, k).strokes, feature);
+    assert.ok(!full.notes.some(n => n.startsWith('弯接钩：横段末')), `${char}${k} ${feature} 不该按弯接钩处理`);
+  }
 });
