@@ -13,7 +13,9 @@
 //     的方向取各测站中点（外缘命中点向内半个截面宽）的走向，离横／竖轴不到 1.5° 才贴正、位置过两端中点连线的中点，两端延长到中心线出墨迹处
 //     （末端两侧边同向弯出去的按曲线腿量）；重定方向与共线判定只用笔身站——宽度在笔身宽（有效站宽度的众数）0.9 倍到 1.1 倍 + 2 之间的站，
 //     被斜切的起收边截短的端站中点朝长边一侧偏，不进（腐 第 5 笔竖的起笔一头是撇的下缘斜切过来的）；钩腿按钩自己的上下边取中、只到最低点为止
-//  4. 相邻腿：两条直线腿相接沿折角衬线边切角（切角线平行于拐角外侧的平直边、离交点 0.2 × 中位笔宽；编 5、编 9、乃 1）；接弯腿处用并笔区里的
+//  4. 相邻腿：两条直线腿相接沿折角衬线边切角（切角线平行于拐角外侧的平直边、离交点 0.2 × 中位笔宽；编 5、编 9、乃 1）；没有衬线边、拐角外侧又是尖角
+//     （两条平直的外侧边直接相交：邢 5、帮 5 的撇接弯）的不切角，中线经过拐角——两条都是直线腿时交点就是拐角，接弯腿时走并笔区里的骨架点；
+//     外侧是圆角的（竖弯钩的竖接横段：匜 4、腕 12）才按角平分线切角；接弯腿处用并笔区里的
 //     骨架点连接；撇折的接头在脚的中段（紧 6）：E = 撇收笔端边的中点、N = 凹口、M = E、N 的中点，撇止于 M 在撇中线延长线上的垂足 A，
 //     接头 A→S，折段从 M 在折中线上的垂足 S 起
 //  5. 非直线腿的末端：沿运笔方向打射线，取射线穿过的、顶点离命中点 ≤15px 的平直边链为端帽，端点 = 端帽中点内移 2px；
@@ -1329,6 +1331,15 @@ function measureLegs(ctx, mainPath) {
     const res = pts.map(p => Math.abs(dot(sub(p, mu), nn))).sort((x, y) => x - y);
     return res[Math.floor(res.length * 0.9)] <= 4 ? {mu, d} : null;
   };
+  // 轮廓顶点处的转角（相邻两条边的方向差，0–180°）；环闭合处首尾重复的顶点没有边，跳过
+  const cornerTurn = (ring, i) => {
+    const n = ring.length, same = (p, q) => p[0] === q[0] && p[1] === q[1];
+    let a0 = i, a2 = i; do { a0 = (a0 - 1 + n) % n; } while (same(ring[a0], ring[i]) && a0 !== i); do { a2 = (a2 + 1) % n; } while (same(ring[a2], ring[i]) && a2 !== i);
+    const p0 = ring[a0], p1 = ring[i], p2 = ring[a2];
+    let t = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) - Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
+    while (t > Math.PI) t -= 2 * Math.PI; while (t < -Math.PI) t += 2 * Math.PI;
+    return Math.abs(t);
+  };
   for (let j = 1; j < legs.length; j++) {
     if (!(legs[j - 1].line && segs[j - 1].length && segs[j].length) || j === hookLeg) continue;
     const L2 = legs[j].line ?? startLine(legs[j]);
@@ -1351,6 +1362,22 @@ function measureLegs(ctx, mainPath) {
     const chains = (rings.straight ?? []).filter(([ri, a0, a1]) => rings[ri] === ring0).map(([, a0, a1]) => ({a0, a1, mid: [(ring0[a0][0] + ring0[a1][0]) / 2, (ring0[a0][1] + ring0[a1][1]) / 2], len: polylineLength(ring0.slice(a0, a1 + 1))}))
       .filter(ch => ch.len >= 8 && Math.hypot(ch.mid[0] - P[0], ch.mid[1] - P[1]) <= 1.5 * w + 20 && (dot(sub(ch.mid, P), awayPrev) > 0 || dot(sub(ch.mid, P), awayNext) > 0))
       .map(ch => ({...ch, d: unit(sub(ring0[ch.a1], ring0[ch.a0]))})).filter(ch => Math.abs(cross(u, ch.d)) > 0.2 && Math.abs(cross(v, ch.d)) > 0.2).sort((x, y) => y.len - x.len);
+    // 拐角外侧是尖角（两条平直的外侧边直接相交，既没有圆角、也没有折角衬线边：邢 5、帮 5 的撇接弯）：中线经过拐角，不切角——
+    // 用户 2026-12-13 保存邢 5，拐角点就在骨架拐角 (786,469)。外侧是圆角的（竖弯钩的竖接横段：匜 4、腕 12）照旧沿角平分线切角。
+    if (!chains.length) {
+      const eOut = unit(add(awayPrev, awayNext, 1));
+      // 尖顶离交点多远：两条外侧边的交点在半笔宽 ÷ sin(转角一半) 处，转角越小尖顶越远；至少笔宽 + 20，至多 3 倍笔宽
+      const reach = Math.min(3 * w, Math.max(w + 20, w / 2 / Math.max(0.1, Math.sin(0.5 * Math.asin(Math.min(1, Math.abs(den))))) + 12));
+      const cand = ring0.map((q, qi) => ({q, qi, s: dot(sub(q, P), eOut), r: Math.hypot(q[0] - P[0], q[1] - P[1])})).filter(o => o.r <= reach && o.s > 0.3 * o.r).sort((x, y) => y.s - x.s);
+      if (cand.length && cornerTurn(ring0, cand[0].qi) >= rad(40)) {
+        if (legs[j].line) {
+          segs[j - 1] = segs[j - 1].filter(p => dot(sub(p, P), u) <= 0.5); segs[j - 1].push(P);
+          segs[j] = segs[j].filter(p => dot(sub(p, P), v) >= -0.5); segs[j].unshift(P);
+        }
+        notes.push(`腿 ${j}／${j + 1} 的拐角外侧是尖角 ${cand[0].q.map(Math.round)}，中线经过拐角 ${P.map(Math.round)}，不切角`);
+        continue;
+      }
+    }
     let eUsed = chains.length ? chains[0].d : e;
     const a = c / Math.abs(cross(u, eUsed));
     let b = -a * cross(u, eUsed) / cross(v, eUsed);
