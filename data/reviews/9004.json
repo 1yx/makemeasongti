@@ -1,34 +1,13 @@
 {
   "char": "逄",
-  "glyph_sha256": "88f4c85f6fba27414f91644e14a2d238c9a02f8072a24c2c3fb68ab588640416",
-  "product_sha256": "423c3880f1b65e41b11096391e350acd36c58dba3696a27681e018a81f3a7144",
-  "revision": "5b9a6981c907b0c42500d2cbd8a958a5f7b8a025202c8f70c3e12ca6a4b71e67",
-  "confirmed_warnings": [],
-  "decision": "needs_review",
-  "confirmed": false,
-  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：自动通过、没有人工确认；产物命中名形强判据或与存档候选对不上；命中 5折笔无转折、6名形矛盾；新候选全过则重新自动落盘",
-  "updated_at": "2026-12-13T03:07:29.637Z",
-  "rejudged": {
-    "criterion": null,
-    "verdict": null,
-    "suspect_strokes": [],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "source": "regenerate",
-    "group": "A",
-    "hits": [
-      "5折笔无转折",
-      "6名形矛盾"
-    ],
-    "mismatch": null,
-    "applied_at": "2026-12-13T03:07:29.637Z"
-  },
-  "previous": {
-    "decision": "automatic_pass",
-    "reason": "自动检查完全通过",
-    "revision": "5b9a6981c907b0c42500d2cbd8a958a5f7b8a025202c8f70c3e12ca6a4b71e67",
-    "confirmed": false,
-    "updated_at": "2026-11-15T19:45:16.153Z"
-  }
+  "glyph_sha256": "f5117af2c65971e2f84b1bda91bf76be75a6de099f2f4711b6498a1c27d12ced",
+  "product_sha256": "6a0172d0b19d7a33d4ccc498aea7839d3fed0e60272d76a5125e4b772d7d6208",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "8fcb975e0d9283bfe375763cf89c4a7df934d2ccf6ed01d498110ce4929acc8b",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-13T05:14:59.500Z"
 }

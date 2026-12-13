@@ -1,35 +1,11 @@
 {
   "char": "躺",
-  "glyph_sha256": "303de65387778128bd4ae532134f4de0b4f75b8959dbd6573d126adcc9af8239",
-  "product_sha256": "6cd3005ebdf4229a6a63bc8fcb27b0fe50407e47e162bae554c72f8833a95792",
-  "revision": "a23ee5d69bea6acf9a26f397605bff5ad4be3497acedd4ea33ebf91e2110fe15",
+  "glyph_sha256": "9c193700a1186582e66122fe9d96dabc1990cbebba32f6df11c7bce69b445a0a",
+  "product_sha256": "4f0d79c2f0584a271235daed107cb7397fadb4d8d8e4ec4502f39dd0b3657833",
   "confirmed_warnings": [],
-  "decision": "needs_review",
-  "confirmed": false,
-  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：人工确认过；产物命中名形强判据；命中 14折笔无转折、15名形矛盾、15直笔带折；原先人工确认过，新候选要人按 y 才重新验收",
-  "updated_at": "2026-12-13T03:07:29.637Z",
-  "rejudged": {
-    "criterion": null,
-    "verdict": null,
-    "suspect_strokes": [],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "source": "retract",
-    "group": "B",
-    "hits": [
-      "14折笔无转折",
-      "15名形矛盾",
-      "15直笔带折"
-    ],
-    "mismatch": null,
-    "applied_at": "2026-12-13T03:07:29.637Z"
-  },
-  "previous": {
-    "decision": "reviewed_pass",
-    "reason": "",
-    "revision": "a23ee5d69bea6acf9a26f397605bff5ad4be3497acedd4ea33ebf91e2110fe15",
-    "confirmed": true,
-    "updated_at": "2026-12-12T02:59:54.189Z"
-  }
+  "revision": "fdc860125daf3059fa3c184daa852d3b0743c1a6e19b3c23b79510651d903918",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-13T05:11:47.731Z"
 }

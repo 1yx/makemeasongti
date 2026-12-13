@@ -1,36 +1,11 @@
 {
   "char": "饷",
-  "glyph_sha256": "c74ca5b4fa77933525924fb2edf5aa366ba28dcab457314b99feea19fba5df19",
-  "revision": "a15d7995d5131208bf3ca42cc038394548d0dfe30c7eaa49736302775bcc4d45",
+  "glyph_sha256": "cea29322f5b3ba2391fa19a3672b863780958275723d4259c49802392c8758fd",
+  "product_sha256": "efef4199d43ebea1cbc2ef875d34dee527b777d5dfc6352a45f65bf1fd7c6b13",
   "confirmed_warnings": [],
-  "decision": "needs_review",
-  "confirmed": false,
-  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：人工确认过；产物命中名形强判据；命中 1直笔带折、4直笔带折、7名形矛盾、7直笔带折、8折笔无转折；记录与候选+产物对不上；原先人工确认过，新候选要人按 y 才重新验收",
-  "updated_at": "2026-12-13T03:07:29.637Z",
-  "rejudged": {
-    "criterion": null,
-    "verdict": null,
-    "suspect_strokes": [],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "source": "retract",
-    "group": "B",
-    "hits": [
-      "1直笔带折",
-      "4直笔带折",
-      "7名形矛盾",
-      "7直笔带折",
-      "8折笔无转折"
-    ],
-    "mismatch": "候选+产物",
-    "applied_at": "2026-12-13T03:07:29.637Z"
-  },
-  "previous": {
-    "decision": "needs_review",
-    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2、4、7；加粗中线未覆盖 16141（上限 8000）",
-    "revision": "a15d7995d5131208bf3ca42cc038394548d0dfe30c7eaa49736302775bcc4d45",
-    "confirmed": true,
-    "updated_at": "2026-11-26T07:31:18.706Z"
-  }
+  "revision": "d4949e76e32bc769613a8491780883fd0417543640f45c722ba06ea78c039a9c",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-13T05:08:05.550Z"
 }

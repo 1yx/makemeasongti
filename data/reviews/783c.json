@@ -1,33 +1,13 @@
 {
   "char": "砼",
-  "glyph_sha256": "7390b1dc74fd81b428542eec34a970c0b1b9ba31e92b57324c7e648f7f415cf8",
-  "product_sha256": "24176ab903e3f255648332fed08083ce4ad337efab632c2bea54174a5e2ae091",
-  "revision": "d2d877f64019bec06c4ae712918965f0239bba0aafca65aaa6026678b9f7da34",
-  "confirmed_warnings": [],
-  "decision": "needs_review",
-  "confirmed": false,
-  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：人工确认过；产物命中名形强判据；命中 4折笔无转折；原先人工确认过，新候选要人按 y 才重新验收",
-  "updated_at": "2026-12-13T03:07:29.637Z",
-  "rejudged": {
-    "criterion": null,
-    "verdict": null,
-    "suspect_strokes": [],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "source": "retract",
-    "group": "B",
-    "hits": [
-      "4折笔无转折"
-    ],
-    "mismatch": null,
-    "applied_at": "2026-12-13T03:07:29.637Z"
-  },
-  "previous": {
-    "decision": "needs_review",
-    "reason": "石字旁 切分不对",
-    "revision": "d2d877f64019bec06c4ae712918965f0239bba0aafca65aaa6026678b9f7da34",
-    "confirmed": true,
-    "updated_at": "2026-12-03T08:28:55.515Z"
-  }
+  "glyph_sha256": "06ef2b81ecfaebfee8dce538c2afdd0014ceabddb171906f6c3702e6570fae19",
+  "product_sha256": "ace9fe14ee6f9414a10415a1391aef4116d125423feaaa5a86704858444edfad",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "8701fdd9c023a061f8c42e11ca7f6490b56c0593db32e1c8f88d90f5e5d6c7ab",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-13T05:05:15.200Z"
 }

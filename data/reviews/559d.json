@@ -1,33 +1,11 @@
 {
   "char": "喝",
-  "glyph_sha256": "d059800d394a1f5d2b7d347765bc6fbe04a14a2da18def8df0574e939595fec7",
-  "product_sha256": "96cab332f04a7fc554db46c998013205275aa5e53f83489ef2ff89157b0403cf",
-  "revision": "5152dc6bfe4cd1a4c9c5042b9dc40c4a4468fee8356c8364e004b68a83867596",
+  "glyph_sha256": "55b51ad57b99c9ba254f5d5c6725944c2d8043c414d918e2d59d162bb0164a4c",
+  "product_sha256": "ae34e009f1ae5e285836065b5121f2b862c1a348c337ec666e399e29b3bf5aaf",
   "confirmed_warnings": [],
-  "decision": "needs_review",
-  "confirmed": false,
-  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：人工确认过；产物命中名形强判据；命中 12折笔无转折；原先人工确认过，新候选要人按 y 才重新验收",
-  "updated_at": "2026-12-13T03:07:29.637Z",
-  "rejudged": {
-    "criterion": null,
-    "verdict": null,
-    "suspect_strokes": [],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "source": "retract",
-    "group": "B",
-    "hits": [
-      "12折笔无转折"
-    ],
-    "mismatch": null,
-    "applied_at": "2026-12-13T03:07:29.637Z"
-  },
-  "previous": {
-    "decision": "reviewed_pass",
-    "reason": "",
-    "revision": "5152dc6bfe4cd1a4c9c5042b9dc40c4a4468fee8356c8364e004b68a83867596",
-    "confirmed": true,
-    "updated_at": "2026-12-12T02:59:54.189Z"
-  }
+  "revision": "eb73523fee513db6cbf368c75c5af4540663126e113bc671642f582ce48058b8",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-13T05:03:29.637Z"
 }
