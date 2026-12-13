@@ -1,68 +1,11 @@
 {
   "char": "坞",
-  "revision": "88023794b571f4b28b706ccff4116442c0e9cc2c77b3c19cee6eb01fb272c554",
-  "glyph_sha256": "fa19e88e752a78b979d23fca2a291757e4d54f3110a46ae25ea94eb0d127cd5b",
-  "decision": "needs_review",
+  "revision": "ff2ca9d4c9f38d358255e374e890c376d7bc9a923450190d9d7aaf686837249c",
+  "glyph_sha256": "78e189dd9dba0b89df517a3c0ef4e6a6032570d81d092334fc143c11b82a4b60",
+  "product_sha256": "dd8be3b469cd277cc09d25c0edd6547e1ac947cae71c9370c4842fda685d7b09",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3、5",
-  "updated_at": "2026-11-24T18:03:19.196Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3,
-      5
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.196Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖折折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T02:51:38.389Z",
-    "revision": "e71061817577822d910d4f3fe1227a8649702a5d83872fbfe48e869fb6e36f90",
-    "glyph_sha256": "826408c88c966ecb96b3634868fbdfd1fed9d22aec13f14b72cdb5ecad038520",
-    "note": "土的交叉格、乌的撇、横折钩、竖折折钩顶接横折钩横左端、横都对",
-    "product_sha256": "6352dc3c3007c963be3deebafc8df96c1083cb0d611f022d31a832d1c6087cf4"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:38:22.726Z"
 }

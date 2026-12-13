@@ -1,75 +1,36 @@
 {
   "char": "萝",
-  "revision": "b59c6ca3d68dfd80b739740e1244bcd28ff9caab07b99cb7c788ba2539c0ae65",
   "glyph_sha256": "1203f93b1301f391eaeeb78352c3b4a9f286bb2365e12a41f908a5d444e5daa7",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "revision": "b59c6ca3d68dfd80b739740e1244bcd28ff9caab07b99cb7c788ba2539c0ae65",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T18:29:05.972Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "平点",
-        "verdict": "ok"
-      }
+  "decision": "needs_review",
+  "confirmed": false,
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：自动通过、没有人工确认；产物命中名形强判据或与存档候选对不上；命中 2名形矛盾、2直笔带折、3名形矛盾、3直笔带折、8直笔带折；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
+  "rejudged": {
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "source": "regenerate",
+    "group": "A",
+    "hits": [
+      "2名形矛盾",
+      "2直笔带折",
+      "3名形矛盾",
+      "3直笔带折",
+      "8直笔带折"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T22:03:33.629Z",
-    "revision": "96c537d1a0166ecc5cfc721d146c44a3724da6848bddfbdbd6eabb1434e726cb",
-    "glyph_sha256": "cf7a20e319d4ab29b7c9ae369444d94da583247a64c79d4fd58e4cba6af54129",
-    "product_sha256": "41ccb180bae4d559437ecf2329890659f3d24cb9cfeb822ebb3f50332d092658"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "automatic_pass",
+    "reason": "自动检查完全通过",
+    "revision": "b59c6ca3d68dfd80b739740e1244bcd28ff9caab07b99cb7c788ba2539c0ae65",
+    "confirmed": false,
+    "updated_at": "2026-11-15T18:29:05.972Z"
   }
 }

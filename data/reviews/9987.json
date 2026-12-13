@@ -1,81 +1,34 @@
 {
   "char": "馇",
   "glyph_sha256": "038b211dab4fa2f65172157a485ab9700cfb498dc39e3df23102917e27b23804",
-  "confirmed_warnings": [],
   "revision": "0f8b300f4f07e4429c09a01913526318367b298f4841c1d2412bae38e151b37a",
+  "confirmed_warnings": [],
   "decision": "needs_review",
-  "reason": "人工审查需修复",
-  "confirmed": true,
-  "updated_at": "2026-11-26T07:31:47.699Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横",
-        "verdict": "ok"
-      }
+  "confirmed": false,
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：人工确认过；产物命中名形强判据；命中 8名形矛盾、8直笔带折、9折笔无转折；记录与候选对不上；原先人工确认过，新候选要人按 y 才重新验收",
+  "updated_at": "2026-12-13T03:07:29.637Z",
+  "rejudged": {
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "source": "retract",
+    "group": "B",
+    "hits": [
+      "8名形矛盾",
+      "8直笔带折",
+      "9折笔无转折"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:21:41.935Z",
-    "revision": "ec7c411cc7b309ee2a27cca568cbcc9ba5a64d229508f2a4acb87ef417fb8a08",
-    "glyph_sha256": "ab82f02918df47b05eccb6a581983f326f1cecb02e989243612d843ee5a97c17",
-    "note": "饣、查 的横×竖交叉格、撇捺根部在竖两侧、日 的竖、横折、两横、底横都对",
-    "product_sha256": "8a317b9e736e90fb4829ef5bcad33dbfabb3d45ca4754565617c8e3ea26fd3af"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "needs_review",
+    "reason": "人工审查需修复",
+    "revision": "0f8b300f4f07e4429c09a01913526318367b298f4841c1d2412bae38e151b37a",
+    "confirmed": true,
+    "updated_at": "2026-11-26T07:31:47.699Z"
   }
 }

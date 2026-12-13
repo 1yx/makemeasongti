@@ -1,77 +1,11 @@
 {
   "char": "狨",
-  "revision": "2b7a505c91baaa02fc392c2eac658aa3280ece6299415cc211522b02328114f8",
-  "glyph_sha256": "c7b729f2bff456fc3c03d640e81f09395107cbef18e347ea897170fa3711d341",
-  "decision": "needs_review",
+  "revision": "3b8d278646deb3133674cb7af742610bca15a3b2e52901f7e472cf75c6428ef9",
+  "glyph_sha256": "af03f11ce60cc9423ecff029c1decfadcbd2e353a441b67c51d8f680136f5c0e",
+  "product_sha256": "2ebb10533f719726b3abccd5d03fa07f78b97e0dac4c03a6d39e8337a13542f2",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 22644（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.298Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.298Z"
-  },
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横与上方一段竖连成一面"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "上横并进了斜钩 7"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "斜钩",
-        "verdict": "wrong",
-        "issue": "斜钩带进了上横"
-      },
-      {
-        "stroke": 8,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:01:26.285Z",
-    "revision": "a0e7b8b1770458663f33a6d5cc2d552d48fc46c4f38e997699227aa1308046c9",
-    "glyph_sha256": "cfbee4a12ddf491e519922b3235f1841d28dfe2b8a39d86119ec417626af5d63",
-    "product_sha256": "0767cb3d9f0f8a1c0176c1e3cfb2f104b6189e5979650557b08578e88b9f3946"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:44:46.463Z"
 }

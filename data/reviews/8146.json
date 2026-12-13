@@ -1,31 +1,31 @@
 {
   "char": "腆",
-  "revision": "8ea1ba8b770ff9773d3b30f2a2bf4d86ece7cb3aec3414908e624d6a0a0ebcc8",
   "glyph_sha256": "02f99c45d84f6bf734b6790f3bf1a013cb70ed113dce7fd926ccdb9e32903001",
+  "product_sha256": "97981d0ea47d342120df9cfebdc558882676fd6cb9602337fb065b2fbfe0cfe8",
+  "revision": "8ea1ba8b770ff9773d3b30f2a2bf4d86ece7cb3aec3414908e624d6a0a0ebcc8",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-12-10.1）：region_bulge；可疑笔号 8；区域鼓包：第 8 笔腿 1 23% 处右侧半宽 113，笔身 28",
-  "updated_at": "2026-12-09T23:30:33.978Z",
-  "product_sha256": "97981d0ea47d342120df9cfebdc558882676fd6cb9602337fb065b2fbfe0cfe8",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      8
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 8,
-        "rule": "区域鼓包",
-        "detail": "腿 1 23% 处右侧半宽 113，笔身 28",
-        "confidence": "high"
-      }
-    ],
-    "blocking": [
-      "region_bulge"
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-12-09T23:30:33.978Z"
+    "source": "regenerate",
+    "group": "D",
+    "hits": [],
+    "mismatch": null,
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-12-10.1）：region_bulge；可疑笔号 8；区域鼓包：第 8 笔腿 1 23% 处右侧半宽 113，笔身 28",
+    "revision": "8ea1ba8b770ff9773d3b30f2a2bf4d86ece7cb3aec3414908e624d6a0a0ebcc8",
+    "confirmed": false,
+    "updated_at": "2026-12-09T23:30:33.978Z"
   }
 }

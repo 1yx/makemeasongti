@@ -1,73 +1,11 @@
 {
   "char": "垆",
-  "revision": "08604fbb1537f41051ca63f08c0f5b23d623aa7fb39b36e9e176d82fd6a874d5",
-  "glyph_sha256": "8257676bd2c81b8ebdf27132d30bb57e11df257738274ce6f8219081e1630f9c",
-  "decision": "needs_review",
+  "revision": "74604350c85ea96b210c127625e1b211dc7ab252d7613959719685dd7628f7b1",
+  "glyph_sha256": "c379c8573ff623ce7088b40fe5d4449a45f738f8b2331ad8c61bf6a7f180d951",
+  "product_sha256": "dae2567b41d7286531265e59fabb8c7fe5c70419abd4ca86fd5438a48dc0085f",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3、6",
-  "updated_at": "2026-11-24T18:03:19.225Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3,
-      6
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.225Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T02:55:48.413Z",
-    "revision": "b43af61c116c0e2046a8cb26412d06ed22d2ea2ffe1033975dfea5991de339fa",
-    "glyph_sha256": "ca675a86ec0bef7f57a4320ca533761311a90d2b6e3fa1f5b29540f7e03cc442",
-    "note": "土、卢的竖、横、口、撇顶接口左上角都对",
-    "product_sha256": "6bce748ca586469bbe48872e208d4a7f74d39f06f58b6e88b65b7921b772ebe7"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:30:52.032Z"
 }

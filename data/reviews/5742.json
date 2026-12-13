@@ -1,67 +1,11 @@
 {
   "char": "坂",
-  "revision": "f8805692f1f5e6c0d83b545f500698e30f4e10b58eebfd2f352df82902d31748",
-  "glyph_sha256": "19d21c622e10de377cfef6427c2ba38aacb603e80031532f4fece8930cbfff8b",
-  "decision": "needs_review",
+  "revision": "0762d059bccfe0e0457f94fd223d536a554d07a180bbcb00370e3dcecd7dc2a3",
+  "glyph_sha256": "4cee88187dbe947ff39baba9d25c435a51c49a75f035f89dcf2a3445d37267ef",
+  "product_sha256": "045b08a327ad2845ed06fdb9df18550631a35f8d3a1050ec43cbdc81ea02f472",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3",
-  "updated_at": "2026-11-24T18:03:19.192Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.192Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T02:51:38.388Z",
-    "revision": "517ea81bf9f9de17731681956418ebcec98764a7edc80f7909a959044cf69db6",
-    "glyph_sha256": "18c0a7649bcf829fc975894abf2831e21abe6198bb9e04b67990fbe3f225aa25",
-    "note": "土的交叉格、反的平撇、撇、横撇起于撇右缘、横撇×捺交叉菱形都对",
-    "product_sha256": "ec72d4031461a7942903bb380b21d329886f513052e8ba202d4aef0396e32c68"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:36:20.937Z"
 }

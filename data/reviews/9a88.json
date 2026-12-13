@@ -1,77 +1,30 @@
 {
   "char": "骈",
-  "revision": "4ef89f3389f6235ad920d84bfd28b430d311f13222ee456fe35fedb6b4b8332c",
   "glyph_sha256": "47c2a84eca650e4b08094e26a3fb30d833718e5676595d5fc261d587c39079bd",
+  "revision": "4ef89f3389f6235ad920d84bfd28b430d311f13222ee456fe35fedb6b4b8332c",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 7；加粗中线未覆盖 14529（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.315Z",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      7
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
     "stroke_checks": [],
     "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.315Z"
+    "source": "regenerate",
+    "group": "D",
+    "hits": [],
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
   },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖折折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:07:01.963Z",
-    "revision": "1b17383bb73a4c52f1eea54a59fb073f7bf092349c702b26629135541edd423a",
-    "glyph_sha256": "2089ff7297b7292d34e23bc3d8eb7f98b0b143819d3bda42216f0b735880a28d",
-    "note": "马、并的点撇、两横×撇竖交叉格、撇尾接横、竖顶接横都对",
-    "product_sha256": "4f4528ac27ff119c50252dfc446fac53c6392b8a1868b866e74c70498be7935f"
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 7；加粗中线未覆盖 14529（上限 8000）",
+    "revision": "4ef89f3389f6235ad920d84bfd28b430d311f13222ee456fe35fedb6b4b8332c",
+    "confirmed": false,
+    "updated_at": "2026-11-24T18:03:19.315Z"
   }
 }

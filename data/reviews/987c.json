@@ -1,89 +1,11 @@
 {
   "char": "顼",
-  "revision": "e29fbed77c3eec2731f08018af4a69954118d551db36da1006b07c3b8a52f471",
-  "glyph_sha256": "56afcb8831d2a0e22819b4c4c5968d86e69798605712377487644a5098198b7c",
-  "decision": "needs_review",
+  "revision": "4121d7c96febf778b257aab9112bbb92a839517c52eaf63307141f1e3021fed0",
+  "glyph_sha256": "830b63d561efeaaddcba914435aab28ca48ad68d36acf2765b8b73db53a34374",
+  "product_sha256": "caa73ec4984cb5bd14aff289afc9c22cfaa26f33fe6f268288295b3ca7cf7467",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4、7",
-  "updated_at": "2026-11-24T18:03:19.316Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      4,
-      7
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 7,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 113.67"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.316Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:07:01.965Z",
-    "revision": "e3f233b44fdc22127b32e4fba4aba4defbc22e99f5a5ef11320ff23f07c4fe10",
-    "glyph_sha256": "5e4721a0438e05b7cb31299fcba4352c8e59588f1015c521e30e971d406d7093",
-    "note": "王、页的横、撇尾接横折横、竖、横折、竖撇、点都对",
-    "product_sha256": "11c1d740c5f1232a819f934e306ddb8f29d2e0210ca4a5ca66d5b7ae68c78175"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:48:50.444Z"
 }

@@ -1,70 +1,33 @@
 {
   "char": "凌",
-  "revision": "eb04e9969a97c91f3fa16ceed962fa1b2437164a8bdb41301b838c274bed3538",
   "glyph_sha256": "38ecab185189b64d767339abd84890b01b2fdd96c23be70ff099e3628c848c4b",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "revision": "eb04e9969a97c91f3fa16ceed962fa1b2437164a8bdb41301b838c274bed3538",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:33:28.802Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "捺",
-        "verdict": "ok"
-      }
+  "decision": "needs_review",
+  "confirmed": false,
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：自动通过、没有人工确认；产物命中名形强判据或与存档候选对不上；命中 4名形矛盾、4直笔带折；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
+  "rejudged": {
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "source": "regenerate",
+    "group": "A",
+    "hits": [
+      "4名形矛盾",
+      "4直笔带折"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T21:16:03.750Z",
-    "revision": "1f9e45b89609260a7bef044e7bd5441728b8c9b71b3adbb94027ab879943cd66",
-    "glyph_sha256": "fc39b9a0529065e72c9ba61f5604181912380a82ab97d3953dcbee2eadea99b0",
-    "product_sha256": "9edd85a865062b1554cc0123cb1212acb952c22fe1568b12365735a46830e191"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "automatic_pass",
+    "reason": "自动检查完全通过",
+    "revision": "eb04e9969a97c91f3fa16ceed962fa1b2437164a8bdb41301b838c274bed3538",
+    "confirmed": false,
+    "updated_at": "2026-11-16T11:33:28.802Z"
   }
 }

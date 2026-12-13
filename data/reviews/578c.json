@@ -1,90 +1,11 @@
 {
   "char": "垌",
-  "revision": "4285aa1ca81d0b1c2102cbc6f9baad4ac210e9aee452deeb11e6231de0e5e807",
-  "glyph_sha256": "ccb7c57a1e6dec7190ce7d76eb04e0d2d13d2d7556544c54c69d32892f3bf6fc",
-  "decision": "needs_review",
+  "revision": "0347acf048d7030bae63ccad9810df3889283c3b35c5f7aa34c10371cfda668e",
+  "glyph_sha256": "3da57a069d35c3e446ed5ba8bb9b6906bd3291f566b8818996e3345a8530e39a",
+  "product_sha256": "021ae4c9dade9750bc78107a86b5ed69775b0a69ff5124ab9182156fc3ebad38",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3、4、7",
-  "updated_at": "2026-11-24T18:03:19.266Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3,
-      4,
-      7
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 4,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 141.00"
-      },
-      {
-        "stroke": 7,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 42.33"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.266Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:01:26.280Z",
-    "revision": "84927ec4769bfa9c38db641c6b3c4e3c43186b3996946412a1677bafd15f6972",
-    "glyph_sha256": "8204d0c60169eafeb4fd6477f0ca43789727e831b5c8e67af5a3dca021508499",
-    "note": "土的交叉格、同的竖底接横折钩横、内部横竖小口都对",
-    "product_sha256": "11a77790652409980a9190d7aa6735356c6e3778332456ebb398c26583c81866"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:43:18.058Z"
 }

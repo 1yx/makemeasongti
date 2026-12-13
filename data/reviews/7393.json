@@ -1,67 +1,11 @@
 {
   "char": "玓",
-  "revision": "c52b94fa97a574365df23d93af0a0aa7a3c9ad20ebc7a26a959d70a6e69d35b3",
-  "glyph_sha256": "0b0c3bafc6db588227b1ee09ab6901145b00be79b3eda7776eb7c63ed733c602",
-  "decision": "needs_review",
+  "revision": "4b6ca0b8acc71d6dd96e28f23eda608a8e852e717fc0bd584e5157e0307936f8",
+  "glyph_sha256": "57b0d34374483dacd1c43eee4461212108ef79db8be509792c065326f1fb73e2",
+  "product_sha256": "14a179b5ead1c8f06c6fa0ae75d49b49ceef215eb7214a4c13e66a91635226f0",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4",
-  "updated_at": "2026-11-24T18:03:19.469Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      4
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.469Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:44:03.240Z",
-    "revision": "475e6ef3ed98a664582d8288b0adbb59a5655db8890bd34adee5be6cf3dcb157",
-    "glyph_sha256": "18dda036903c0a41abb015e00f0bf27457005545a6e54d57aae743c4a1130761",
-    "note": "王 的两处横×竖交叉格、提；勺 的撇、横折钩、点 都对",
-    "product_sha256": "565eda839fd18de3a33bcdb6d54609eac04941340e84fed49efad3454a556c5d"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:40:59.810Z"
 }

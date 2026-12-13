@@ -1,90 +1,11 @@
 {
   "char": "剐",
-  "revision": "ada7538fba73ef0b3bc9532bb4f3eaba9fa8f7a1fd006447c39f74a4168a27ec",
-  "glyph_sha256": "791a5d6f519fd9c41fcebbf37db8b00f63d30712043830755b9508d095cc4105",
-  "decision": "needs_review",
+  "revision": "b742bf2f029f3f4db32f400f478e38de066d25929865406334e383b7e3a9ef1b",
+  "glyph_sha256": "cdd0b42cf9e07fb6dc067a6f4f98e1ebeee2e830ad1da567b83067adfd1f2d0a",
+  "product_sha256": "3c4f4872d9dd5b2059513dde119f16a0c862a56149f2e85a45010cc4c69bdd9b",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、4",
-  "updated_at": "2026-11-24T18:03:19.283Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      1,
-      4
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 1,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 148.50"
-      },
-      {
-        "stroke": 4,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 48.67"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.283Z"
-  },
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖带进了横折钩横段的左半，成 L 形"
-      },
-      {
-        "stroke": 5,
-        "name": "横折钩",
-        "verdict": "wrong",
-        "issue": "横折钩的横段只剩右半"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖钩",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:01:26.282Z",
-    "revision": "a7495c71989492434d7866abfcb14b711d30bbdabfc9393b3403cadaf3ab5b94",
-    "glyph_sha256": "bc476ca3787650c37fd00acad670e93f4fbfa983c888221e07634bf9820c0c1f",
-    "product_sha256": "9bd2d006fcd4a9ebe0bd05b1a898e2f5e7090ffa17e3d157bce0d36d3b985b8a"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:35:25.947Z"
 }

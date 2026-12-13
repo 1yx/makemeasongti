@@ -1,77 +1,11 @@
 {
   "char": "飒",
-  "revision": "ff602263e00b92dec14e851e960b7b41ce23b6d4eeffbbf8e95a735537342125",
-  "glyph_sha256": "32991e99458309279ab837536cc798dbf7b9d90e7857c248eb01136832b13e0b",
-  "decision": "needs_review",
+  "revision": "fc52920c14147ca1f4b77c42560d3f64e439f374f8fa95e8a89655408dc7ca6d",
+  "glyph_sha256": "685334ff3819c0fed897e1315a19200de7f25af3871de20ead944af2d0a7ae34",
+  "product_sha256": "abbf85512f2c1ff06d305444e0be11f4a10e32addb658f271acd1b06751df007",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 5",
-  "updated_at": "2026-11-24T18:03:19.302Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      5
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.302Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横斜钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:01:26.286Z",
-    "revision": "4143a97b6a8678e1df87057bce447f261fefcea84f02fbaccd08afaf3153fc5d",
-    "glyph_sha256": "136f4f6b76517ba0fa5049b884685d235744d9675a63108097f4dbd4f3674ce5",
-    "note": "从、风的撇、横斜钩、撇×捺交叉菱形都对",
-    "product_sha256": "b8456157fd157b6644772b826d0ce37aa7a06d19555919ed86c100d13ce60db1"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:30:16.479Z"
 }

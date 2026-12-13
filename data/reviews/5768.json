@@ -1,72 +1,30 @@
 {
   "char": "坨",
-  "revision": "d56af39ac5811bbb17a2f25a1ceff7d53d6288dacd7f781ab965d0f4030c43ba",
   "glyph_sha256": "6be601a79c94d2aeed860f90db20141cf660dbdff2b981ecf2b4743d7bfef35f",
+  "revision": "d56af39ac5811bbb17a2f25a1ceff7d53d6288dacd7f781ab965d0f4030c43ba",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3；加粗中线未覆盖 9345（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.227Z",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
     "stroke_checks": [],
     "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.227Z"
+    "source": "regenerate",
+    "group": "D",
+    "hits": [],
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
   },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T02:55:48.414Z",
-    "revision": "37a6fc6f1299be39de479e55b4d3881d70b4e55a719a65dc5f42f215eed54011",
-    "glyph_sha256": "600921d5bb3b63ad0effce681426bdb3836a2f2829219b3219a94ae4b6c0bde5",
-    "note": "土、它的点、宀左点与横钩、平撇、竖弯钩都对",
-    "product_sha256": "b625adca7062cd706aff2f4359e62092d539495a43edaf28ad363ad1eea83593"
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3；加粗中线未覆盖 9345（上限 8000）",
+    "revision": "d56af39ac5811bbb17a2f25a1ceff7d53d6288dacd7f781ab965d0f4030c43ba",
+    "confirmed": false,
+    "updated_at": "2026-11-24T18:03:19.227Z"
   }
 }

@@ -1,80 +1,11 @@
 {
   "char": "浣",
-  "revision": "8e9ea20ca72a5a85988814ecc1fbba0a52e20beb91db88b10a6552cffbab2d26",
-  "glyph_sha256": "10e7b76a3b78d2bb7398941265cf5ad8f2fc1545bc93d1d3059bce8894cc96f5",
-  "decision": "needs_review",
+  "revision": "5b250d87a1bd9b1a16a453d4de27bb2994ae0e0c1ac2c9d56049ddedec9ef1d4",
+  "glyph_sha256": "139956ef0b676f01c625bb3034877ac1e986d869c6ec0fa2757d565fe8574010",
+  "product_sha256": "f85e75f176032b69b24f1222812558f3c91b945afe8ae062c5fd4ca16034c907",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 8397（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.340Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.340Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:14:01.112Z",
-    "revision": "9292b8986dd1b816c1c4da590acfa82575f82f4057d0b82552b776cfc88f4d95",
-    "glyph_sha256": "10e7b76a3b78d2bb7398941265cf5ad8f2fc1545bc93d1d3059bce8894cc96f5",
-    "note": "氵、完 的宀、两横、撇起于横下、竖弯钩都对",
-    "product_sha256": "8ee0ccfb1352d960cd7f46f15b15b6c9ef50e1aaf760196e04d047b04251eda8"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:36:46.035Z"
 }

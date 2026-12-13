@@ -1,142 +1,35 @@
 {
   "char": "濞",
-  "revision": "b5567575db8b40d6ad55fc0dec55178b95e8db106464f533fb73b98410828c67",
   "glyph_sha256": "6627a4704210af8dfe64fb96ecc04e83b9764dc4c3807a30e7aaba34bc1a34a4",
+  "revision": "b5567575db8b40d6ad55fc0dec55178b95e8db106464f533fb73b98410828c67",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 5、10、11、12、14",
-  "updated_at": "2026-11-24T18:03:19.457Z",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；命中 10名形矛盾、11折笔无转折、12直笔带折、14直笔带折；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      5,
-      10,
-      11,
-      12,
-      14
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 10,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 160.00"
-      },
-      {
-        "stroke": 12,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 99.50"
-      },
-      {
-        "stroke": 14,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 59.50"
-      }
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
     "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.457Z"
-  },
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖中线只剩 3px 小段，区域却占了左边一大条"
-      },
-      {
-        "stroke": 6,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折带进了田的左竖"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "区域只是中间一小块，中线却跑在外面的 ⊏ 形上、尾部反向"
-      },
-      {
-        "stroke": 12,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横却呈 45° 短斜线"
-      },
-      {
-        "stroke": 13,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖槽位分到的是一段横"
-      },
-      {
-        "stroke": 14,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了左竖和上下两段，成 ⊏ 形"
-      },
-      {
-        "stroke": 15,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 16,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 17,
-        "name": "竖",
-        "verdict": "ok"
-      }
+    "source": "regenerate",
+    "group": "D",
+    "hits": [
+      "10名形矛盾",
+      "11折笔无转折",
+      "12直笔带折",
+      "14直笔带折"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:44:03.225Z",
-    "revision": "08945bbd31ea8835f9f94b36a381abec057fb3ae3628c14e28ab3e035c1d361b",
-    "glyph_sha256": "5657c47861403eec13badcffb3db40f6d4a07df6617faea4598d93d9845e0d17",
-    "product_sha256": "96874cea73567b3147157c645d4fc180652fbd5fcdf2a4267bf20dbbd7a6fb2b"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 5、10、11、12、14",
+    "revision": "b5567575db8b40d6ad55fc0dec55178b95e8db106464f533fb73b98410828c67",
+    "confirmed": false,
+    "updated_at": "2026-11-24T18:03:19.457Z"
   }
 }

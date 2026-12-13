@@ -1,75 +1,33 @@
 {
   "char": "尉",
-  "revision": "1c66d2a506fec83671a0ef13dd82ac8d742776e73e13223df443e9149c2b2840",
   "glyph_sha256": "3d1f1ae2bb5ac57b3d6af05fe306655dcc8c38396cfee675bd45176e3ecae1ef",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "revision": "1c66d2a506fec83671a0ef13dd82ac8d742776e73e13223df443e9149c2b2840",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:47:59.973Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "点",
-        "verdict": "ok"
-      }
+  "decision": "needs_review",
+  "confirmed": false,
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：自动通过、没有人工确认；产物命中名形强判据或与存档候选对不上；命中 1折笔无转折、3直笔带折；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
+  "rejudged": {
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "source": "regenerate",
+    "group": "A",
+    "hits": [
+      "1折笔无转折",
+      "3直笔带折"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:09:07.655Z",
-    "revision": "e9499ef220d9b6062aa98437be23dff2a08f5ced87babab67528dfaff1754a06",
-    "glyph_sha256": "2ff0329ff40c9d5df0a2b2d37c735440bc916fee7a3996c2cc48c63daf241eaf",
-    "product_sha256": "4e111ef152dae08d68dcbdf96f38bb622f1e6fe9a9c774e86dd3646fa91e1107"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "automatic_pass",
+    "reason": "自动检查完全通过",
+    "revision": "1c66d2a506fec83671a0ef13dd82ac8d742776e73e13223df443e9149c2b2840",
+    "confirmed": false,
+    "updated_at": "2026-11-16T11:47:59.973Z"
   }
 }

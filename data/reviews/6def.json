@@ -1,94 +1,11 @@
 {
   "char": "淯",
-  "revision": "60211146033db22e4af4b2927023e025048cff9ce97ec591f067206f0c93ef99",
-  "glyph_sha256": "2c0a0750c7d0148d56d2a091bf0664293433979b79f28c78a434a1760fb9971c",
-  "decision": "needs_review",
+  "revision": "e9524ec3ecab74dd25fd1e893bb9756b3886aaa7bfda5319a96b09b92f5067f9",
+  "glyph_sha256": "f1421a0e60153c9e521e5db3e77309c8023fdb2aaf35be87d3dec118fbed7325",
+  "product_sha256": "449846c5b476c7906680581096c17ab7fd21f2669e4bc8cf78695c2dbb2e83b8",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 5、8；加粗中线未覆盖 12626（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.501Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      5,
-      8
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 8,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 105.33"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.501Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:48:00.537Z",
-    "revision": "70f9d386c583ea7d1b298d7fe0a7400629e050c72e29c0617edc29d46dbc2476",
-    "glyph_sha256": "114ffc4f0f5c2f76fd37fd0b1f18ed1c16f0431545b74162d0f8dc3aabe208dd",
-    "note": "氵、亠 的点、横、撇折、撇；月 的竖、横折钩、两横 都对",
-    "product_sha256": "a4df8a62d79dfb48bf5ac9cb9b84476ad45d46185c426260331a05c114d07274"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:29:18.646Z"
 }

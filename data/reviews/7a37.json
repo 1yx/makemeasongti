@@ -1,115 +1,30 @@
 {
   "char": "稷",
-  "revision": "801d3d3cbc110aea54f9d2b799f7c85287b90e2833a6ec36a760d8f0c2b36874",
   "glyph_sha256": "31712e65131aa3352f80054934f873283c348686ad97c24d4498c08e5de08128",
+  "revision": "801d3d3cbc110aea54f9d2b799f7c85287b90e2833a6ec36a760d8f0c2b36874",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 7",
-  "updated_at": "2026-11-24T18:03:19.435Z",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      7
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 7,
-        "rule": "折笔尾部反向",
-        "detail": "拐点后反向行程 389"
-      }
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
     "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.435Z"
+    "source": "regenerate",
+    "group": "D",
+    "hits": [],
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
   },
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折带进了田的中竖和右半中横，占了大片"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "中横只剩左半"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖只剩上段一小截"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 15,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:30:28.397Z",
-    "revision": "0dc37c72326a8508ff502a1f03aa5582699fd665166a5307c786906d842db7f8",
-    "glyph_sha256": "f884c412c367d8752238412668c08bb70043afb9868238481cc494b87b4651e4",
-    "product_sha256": "32c791f51d4336c06c4fed7b81408e5c332552b25b562b5d8a69aa9fbeefed40"
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 7",
+    "revision": "801d3d3cbc110aea54f9d2b799f7c85287b90e2833a6ec36a760d8f0c2b36874",
+    "confirmed": false,
+    "updated_at": "2026-11-24T18:03:19.435Z"
   }
 }

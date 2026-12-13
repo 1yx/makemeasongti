@@ -1,72 +1,30 @@
 {
   "char": "炘",
-  "revision": "8183bc34b84b563b309241a724a7a745da001c62c8916dc35a9a86ca334bd26d",
   "glyph_sha256": "8eb7c31b76e60543df6ada066cf1eb67f641356d6472cd3c6528d217c1e8d20c",
+  "revision": "8183bc34b84b563b309241a724a7a745da001c62c8916dc35a9a86ca334bd26d",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3",
-  "updated_at": "2026-11-24T18:03:19.250Z",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
     "stroke_checks": [],
     "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.250Z"
+    "source": "regenerate",
+    "group": "D",
+    "hits": [],
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
   },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T09:05:11.625Z",
-    "revision": "0480f4a265b6ac0fb87aa2955f4f95a0de4f89fabbd6031e4a7e37de61f1544c",
-    "glyph_sha256": "8eb7c31b76e60543df6ada066cf1eb67f641356d6472cd3c6528d217c1e8d20c",
-    "product_sha256": "dea7284e195f4bf33ae9ba9a23d6de4a39d023d1865cf18709aba0829cf132c9",
-    "note": "本次重建的产物与第 6 批所审逐字节相同（产物指纹 dea7284e），沿用当时结论：火 的点、撇、撇接捺；斤 的平撇、竖撇、横接撇、竖 都对"
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3",
+    "revision": "8183bc34b84b563b309241a724a7a745da001c62c8916dc35a9a86ca334bd26d",
+    "confirmed": false,
+    "updated_at": "2026-11-24T18:03:19.250Z"
   }
 }

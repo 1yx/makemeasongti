@@ -1,70 +1,11 @@
 {
   "char": "祇",
-  "revision": "f91ea70dd68674a6aa2adc372bc642aa7f3edcfcb8e810380f2b7ca7f96c6631",
-  "glyph_sha256": "34208cfaed65daf65dff83e85b45fae352e1c9cf2c62db93d622ddb354c99388",
-  "decision": "needs_review",
+  "revision": "ebd16f326dd44b23afe59f21e61205bff2deeb6d403ae8d5220aa059df198fb8",
+  "glyph_sha256": "ae812ac9d9a49a5b0cc9a1752704ec711f2b9ce78bb5ffae71c458d1e75a7a36",
+  "product_sha256": "5e88fab6efe4b054724a8bf2ce98c7189a2ab9069524adb5428d6e31f3ff727b",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 17286（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.258Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.258Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "斜钩",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T02:55:48.423Z",
-    "revision": "b3e83e39e21fcdc2edd2f0ef5f34d0d1f2ae4738ea07bb2e1a5c8f0a6e0a440e",
-    "glyph_sha256": "907df2ae2900cf3a8e5894b860210e20927f2cba7c034a46bdd01db9b8f37abc",
-    "note": "礻、氏的平撇、竖提、横起于竖提右缘、斜钩顶接平撇都对",
-    "product_sha256": "17474c7aea3a4603210ec38b4d76b275832ed5e793a8fa54711a9df9cb876d85"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:36:51.367Z"
 }

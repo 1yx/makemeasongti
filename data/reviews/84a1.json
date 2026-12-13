@@ -1,11 +1,36 @@
 {
   "char": "蒡",
-  "revision": "2594e61fdd8f60e19e1761b196c58fd21a5279cb6a21d9fd697133c55a0aa4ae",
   "glyph_sha256": "01e6d0e11263232944d820d7ce156cac7ea9578312cac3768de446c1cbd4a3d6",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "product_sha256": "7acd3db193b6ea72fb51327e4469e852d87dbf5ca0297a660bf95ea19be51cfa",
+  "revision": "2594e61fdd8f60e19e1761b196c58fd21a5279cb6a21d9fd697133c55a0aa4ae",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-15T19:25:54.138Z",
-  "product_sha256": "7acd3db193b6ea72fb51327e4469e852d87dbf5ca0297a660bf95ea19be51cfa"
+  "decision": "needs_review",
+  "confirmed": false,
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：自动通过、没有人工确认；产物命中名形强判据或与存档候选对不上；命中 2名形矛盾、2直笔带折、3名形矛盾、3直笔带折；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
+  "rejudged": {
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "source": "regenerate",
+    "group": "A",
+    "hits": [
+      "2名形矛盾",
+      "2直笔带折",
+      "3名形矛盾",
+      "3直笔带折"
+    ],
+    "mismatch": null,
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "automatic_pass",
+    "reason": "自动检查完全通过",
+    "revision": "2594e61fdd8f60e19e1761b196c58fd21a5279cb6a21d9fd697133c55a0aa4ae",
+    "confirmed": false,
+    "updated_at": "2026-11-15T19:25:54.138Z"
+  }
 }

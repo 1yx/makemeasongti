@@ -1,29 +1,11 @@
 {
   "char": "矻",
-  "revision": "f028894e82c54642c5d88166b6ae60dcb3e6053a2760673fa736a56949b040ee",
-  "glyph_sha256": "e3e3538dad780b664442006025b45a8f989d1de83c24ca0213730ad59cb7dbc1",
-  "decision": "needs_review",
+  "revision": "3ec0a59f36d75692e8caee6201e3cede8f0b7efb5b0aec7d72c708352641a477",
+  "glyph_sha256": "03910fa822025482ababef3d2a1ecd1d88120db8cb47a12a911213342b4b5602",
+  "product_sha256": "e9de6155927db91558b53bbc5f9166923494cfda35e38834459deea9da26ef9c",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-12-10.1）：可疑笔号 4",
-  "updated_at": "2026-12-09T23:30:34.040Z",
-  "product_sha256": "25a1c0dd8088a19b21c1f0b67a42f83f78bf4dc54569d96a835096482cd27e55",
-  "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      4
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 4,
-        "rule": "口右下角横折不到底",
-        "detail": "横折的竖脚离底 11%（约定：横折到底，角块归横折）",
-        "confidence": "suspect"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-12-09T23:30:34.040Z"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:40:45.760Z"
 }

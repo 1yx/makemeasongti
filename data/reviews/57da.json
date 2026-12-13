@@ -1,96 +1,11 @@
 {
   "char": "埚",
-  "revision": "b33c751d97cca88100f70fddf56d5dc2db5da25625dedce4eaaa9ea39e7d11db",
-  "glyph_sha256": "73b586d21f8cc0881cf47c23c311f22b917ea70aa1bd41e786c56e200138465d",
-  "decision": "needs_review",
+  "revision": "fc3aa0c1d718172c3902e49638c592d31299f5a4182116fc2ee4abbe6069a4e2",
+  "glyph_sha256": "04249d79b4e15715276734f43256e59de9a42f0e86fe37a6d3b056bdad822329",
+  "product_sha256": "73be92c3aa224ce67693ebd0ae85890fd95e235ae75646e736f2d3f7820fe4ec",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3、4、5、7；加粗中线未覆盖 11989（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.321Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3,
-      4,
-      5,
-      7
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 4,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 103.33"
-      },
-      {
-        "stroke": 7,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 57.67"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.321Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:07:01.967Z",
-    "revision": "f79f0d58034da5644f975caf237f4c1dca6afe071183f259e5ba70fd8337e6f6",
-    "glyph_sha256": "cfabaf0c320115e668b8272370bdc5622b5c52ee3f67b53d5f7316b9fd11421e",
-    "note": "土、口、呙 的竖、横折钩×撇交叉格、撇顶接口底、点都对",
-    "product_sha256": "02cd9fa8166f7b069dc5b21a257bd03adbeb814d729c2dd3a482e6fa099854d4"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:41:52.764Z"
 }

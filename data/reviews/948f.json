@@ -1,70 +1,11 @@
 {
   "char": "钏",
-  "revision": "6c8766e20319690953f38718e249b4cfbee7306a55c5e156fabf0f15f4dd587d",
-  "glyph_sha256": "64fcae3faf588996a2ecbb53108f4b8718fbc8c062119d5c92c5a9f55f1f3cc9",
-  "decision": "needs_review",
+  "revision": "ca57f8656ea8c1f3539307b19b1a103f79b26e51ea72ac986060d592412ee9f5",
+  "glyph_sha256": "f27981ef15c094ca89dfd10a12b8d30898ebe8c09753c899fe7cdc3c8951377f",
+  "product_sha256": "f50c2c13d3181bf2773d54d5096f3ee607018cd64652fb5c391df190437e317c",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 11794（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.239Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.239Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T02:55:48.417Z",
-    "revision": "c771ed221c052beed0128d88ae61986860ce61c87496302eb7c8ed9d61a8b7a8",
-    "glyph_sha256": "89e141bcbe69df2afd70ca0a392af2981632d1cdd326c9b584a3e357b70a0c6b",
-    "note": "钅的撇、三横、竖提两处交叉格；川都对",
-    "product_sha256": "d27ba59f10ee327c974314198a897c025873ef17847cf55656d13331a2e2f671"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:40:30.176Z"
 }

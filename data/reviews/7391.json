@@ -1,62 +1,11 @@
 {
   "char": "玑",
-  "revision": "734b5aa647e7434491ae8aa25799f27d1a65590e65b4732ac27bdcdc233abb5b",
-  "glyph_sha256": "63787a4b831be754d29474e04c749b7db250d453c6a16393fe899a490929e73f",
-  "decision": "needs_review",
+  "revision": "0ad57efe9070bd9eca03967b73561dbc2b43637aa0692ecfcbae92be7166ba87",
+  "glyph_sha256": "caa657b973e7226a4322327d4bb984c1a4f19d7fcb0a58c036f5d5573dbf89e2",
+  "product_sha256": "bd5f3297ec4b013a0ab86e12051a7123a8a4c98e7bedcfad8a43e2ba33c48850",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4",
-  "updated_at": "2026-11-24T18:03:19.176Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      4
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.176Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折弯钩",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T02:51:38.381Z",
-    "revision": "9a1b88b616421645fecd6b8c1ffa330414d216f53278006b11261c2ec38ad87e",
-    "glyph_sha256": "cb272a001f8e965e0c743b3ef17e7bdda25d71bdd0aba6981a381b8d9cad161e",
-    "note": "王的三横一竖两处交叉格、提接竖底、几的撇×横折弯钩都对",
-    "product_sha256": "a1b16eecebad293bc519c6a5e630f28163c32215a45f33d1478b90c78bd5fc86"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:48:57.680Z"
 }

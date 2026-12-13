@@ -1,40 +1,35 @@
 {
   "char": "躺",
   "glyph_sha256": "303de65387778128bd4ae532134f4de0b4f75b8959dbd6573d126adcc9af8239",
-  "confirmed_warnings": [
-    "uncertain_stroke_correspondence"
-  ],
-  "revision": "a23ee5d69bea6acf9a26f397605bff5ad4be3497acedd4ea33ebf91e2110fe15",
-  "decision": "reviewed_pass",
-  "reason": "",
-  "confirmed": true,
-  "updated_at": "2026-12-12T02:59:54.189Z",
   "product_sha256": "6cd3005ebdf4229a6a63bc8fcb27b0fe50407e47e162bae554c72f8833a95792",
-  "median_refresh": {
-    "version": "outline-legs-v1",
-    "rules": "26da6112b948",
-    "at": "2026-12-12T02:59:54.189Z",
-    "strokes": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12,
-      13,
-      14,
-      15
+  "revision": "a23ee5d69bea6acf9a26f397605bff5ad4be3497acedd4ea33ebf91e2110fe15",
+  "confirmed_warnings": [],
+  "decision": "needs_review",
+  "confirmed": false,
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：人工确认过；产物命中名形强判据；命中 14折笔无转折、15名形矛盾、15直笔带折；原先人工确认过，新候选要人按 y 才重新验收",
+  "updated_at": "2026-12-13T03:07:29.637Z",
+  "rejudged": {
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "source": "retract",
+    "group": "B",
+    "hits": [
+      "14折笔无转折",
+      "15名形矛盾",
+      "15直笔带折"
     ],
-    "uncovered": [
-      6344,
-      6344
-    ],
-    "bulges": 0
+    "mismatch": null,
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "reviewed_pass",
+    "reason": "",
+    "revision": "a23ee5d69bea6acf9a26f397605bff5ad4be3497acedd4ea33ebf91e2110fe15",
+    "confirmed": true,
+    "updated_at": "2026-12-12T02:59:54.189Z"
   }
 }

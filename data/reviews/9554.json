@@ -1,105 +1,11 @@
 {
   "char": "镔",
-  "revision": "307798c469edd8bb5594e956203d662ba7d862f20d641e4af3484d8e88c34b2f",
-  "glyph_sha256": "1a19be9e4ad28ddc2a852992efe3a5e4f9882ab3bbb164b1a84ff7495abd236e",
-  "decision": "needs_review",
+  "revision": "1680c0585662f1c9bbd156c19b67b4119466a59d358d69eb9999bdb244dec2ef",
+  "glyph_sha256": "b32fa466ff803ba78105df6c273b19cf11b342b99b929216b2bf5cb756f2eb5d",
+  "product_sha256": "4e489888c7fbd578479f72d1f9659cc2c24999b2ce3120a0ced7ef5d0df17c8d",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 15030（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.433Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.433Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 15,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:30:28.396Z",
-    "revision": "fcf06c6bd781b4df97d06f112c92a62bb7259ffa5b52d7f82bc85a9838185279",
-    "glyph_sha256": "0a39e4ac3325300100591ed2536830ec13a9c39456810042ee51f12251fd43b5",
-    "note": "钅、宾 的宀、撇、竖、横×竖交叉格、竖、横、撇捺都对",
-    "product_sha256": "4040524b8466230c8edb0b80c8a76bac0cf0d4f99bdec5dcbc385a54e3a236a8"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:46:18.380Z"
 }

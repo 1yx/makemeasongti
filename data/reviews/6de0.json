@@ -1,94 +1,11 @@
 {
   "char": "淠",
-  "revision": "2f52ee4883b8f4c5aacaef17d106d90d92028f1c9943ed2ba6488e325c2a2780",
-  "glyph_sha256": "ea4af4bc8794126602c5a781d65d772507119b6dfe97bc45867664ca54848407",
-  "decision": "needs_review",
+  "revision": "343ef4a8bf273a7c18e7bf3862582068f8bd312349fb90b0f93493e3f1d38a6c",
+  "glyph_sha256": "de81ff4caa690b61f608a4cc0744b2d4d77d3eeaf1a401a6d1f8d67f0bd3b851",
+  "product_sha256": "6ee68cf98a31b3e394d7bacbc1c5f741c976bef94d9bef3d2c3ebecdaf6a7be0",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4",
-  "updated_at": "2026-11-24T18:03:19.362Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      4
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 4,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 137.00"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.362Z"
-  },
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖槽位分到的是田中横的左半"
-      },
-      {
-        "stroke": 5,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横只是中横的右半"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "竖",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:14:01.123Z",
-    "revision": "206a28ab1865df4e0593803996de795e356360739e6061ab3db06f1d6d2e3709",
-    "glyph_sha256": "ea4af4bc8794126602c5a781d65d772507119b6dfe97bc45867664ca54848407",
-    "product_sha256": "1aa444039b89bd25cc6a3c4c5d9b84d26edf46f9495b57aa95129e27eb5abf22"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:39:24.454Z"
 }

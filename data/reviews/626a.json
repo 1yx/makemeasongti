@@ -1,29 +1,11 @@
 {
   "char": "扪",
-  "revision": "f84a627d73643a6a08d17e2438c9e849804d1992ca48052ecbaa38de88fa82a8",
-  "glyph_sha256": "2a46691cb70dc467bf7cf334d35993a0e8f48f75362bce92c183f71af7d3f0a7",
-  "decision": "needs_review",
+  "revision": "fbadfb4cfb0b95515be4bb2d08256136a0e8c58d2c0aa8404effa0fa1f27b618",
+  "glyph_sha256": "5fb290c54fcf4d4add6d81a0291f22d267112d80ed9512a9d81c5048e76798f2",
+  "product_sha256": "b3a7270639ea764fdc2cd9d2597b58b2ec632efb5fe91d616af9741110cf4f80",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-12-10.1）：可疑笔号 2；区域鼓包：第 2 笔腿 1 24% 处左侧半宽 168，笔身 32（折笔腿，待定标）",
-  "updated_at": "2026-12-09T23:30:33.872Z",
-  "product_sha256": "39457ed9b2eb3a518a1755bc75e9fd1566cf096882d7681418f43a56e7c625f1",
-  "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      2
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 2,
-        "rule": "区域鼓包",
-        "detail": "腿 1 24% 处左侧半宽 168，笔身 32（折笔腿，待定标）",
-        "confidence": "medium"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-12-09T23:30:33.872Z"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:46:22.499Z"
 }

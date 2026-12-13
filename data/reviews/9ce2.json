@@ -1,155 +1,32 @@
 {
   "char": "鳢",
-  "revision": "230693b1e55840cc81f3f33183421d50d2f96e1060ba773911c5d9080a8705d6",
   "glyph_sha256": "c23fcbccaea8bfae06ee7796300f204d01ff7396ac0ad33e7ac0b6a99d203f69",
+  "revision": "230693b1e55840cc81f3f33183421d50d2f96e1060ba773911c5d9080a8705d6",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 9、14、18",
-  "updated_at": "2026-11-24T18:03:19.462Z",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；命中 17折笔无转折；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      9,
-      14,
-      18
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 9,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 23.67"
-      },
-      {
-        "stroke": 14,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 82.00"
-      },
-      {
-        "stroke": 18,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 36.50"
-      }
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
     "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.462Z"
-  },
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横的右端带进了右中竖的下段，中线右端上翘"
-      },
-      {
-        "stroke": 15,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 16,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 17,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 18,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 19,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 20,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 21,
-        "name": "横",
-        "verdict": "ok"
-      }
+    "source": "regenerate",
+    "group": "D",
+    "hits": [
+      "17折笔无转折"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:44:03.228Z",
-    "revision": "60997fb4df63d9390257d5bea2555370b6fd77e46cf91263dc8b3043f53f72f5",
-    "glyph_sha256": "e97b684f0e25749e835c239eea062c6d4799318b322b98c89c2906d9428a12ed",
-    "product_sha256": "17a6aaca4b2d8022ea88666c07115828cf73e8488c0f6bbad6104af37eb37500"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 9、14、18",
+    "revision": "230693b1e55840cc81f3f33183421d50d2f96e1060ba773911c5d9080a8705d6",
+    "confirmed": false,
+    "updated_at": "2026-11-24T18:03:19.462Z"
   }
 }

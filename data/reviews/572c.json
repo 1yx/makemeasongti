@@ -1,62 +1,11 @@
 {
   "char": "圬",
-  "revision": "f2e325e08e3f6825c34cb133442e62aa84e11c4070f6a000b8ccb6ac093a878e",
-  "glyph_sha256": "a150432f76ea078197ce00564baf09475951ac8e63b722e8785d31210dc06e73",
-  "decision": "needs_review",
+  "revision": "64671d5f42c0228a1b34924adf049f32fc2fe2b95d2eaf6251f352e01534cc52",
+  "glyph_sha256": "ad8bfbf8e9c28efe5a1a7db1171be0cef2562b1bcf543dfbc1cc5fb333fc8727",
+  "product_sha256": "9fa374a3e659a5ae7a019704e8716b784b602dea2a32320d76ff8022423320b8",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3",
-  "updated_at": "2026-11-24T18:03:19.178Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.178Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖折折钩",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T02:51:38.383Z",
-    "revision": "52ec79115ddc62f8e61180d6d2e3bb82f9d0889fdd99f009251dd3296daf908e",
-    "glyph_sha256": "6181df39fa400ba546c3910fbc9a63f646569030a7f6a1a27b6f4601b545854c",
-    "note": "土的交叉格与提、亏的两横与竖折折钩两处折都对",
-    "product_sha256": "a04c54c81290c97597b8f81495660ef047bd0c28e4005ee97e1ace18bf1ad9f1"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:33:23.812Z"
 }

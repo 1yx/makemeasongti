@@ -1,81 +1,30 @@
 {
   "char": "剜",
-  "revision": "a0e3640201032b88767524849d5f3ed97994cd98e20caadf12d36df370cb73cc",
   "glyph_sha256": "7d4ea71193c757c1161c8004dffc43bc13f91ff2e9c13c807302d5efa5a1827e",
+  "revision": "a0e3640201032b88767524849d5f3ed97994cd98e20caadf12d36df370cb73cc",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 12474（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.343Z",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
+    "criterion": null,
+    "verdict": null,
     "suspect_strokes": [],
     "stroke_checks": [],
     "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.343Z"
+    "source": "regenerate",
+    "group": "D",
+    "hits": [],
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
   },
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "wrong",
-        "issue": "撇带进了夕横撇的横段，区域成方块"
-      },
-      {
-        "stroke": 5,
-        "name": "横撇",
-        "verdict": "wrong",
-        "issue": "横撇的横段只剩右端一小截"
-      },
-      {
-        "stroke": 6,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "竖钩",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:14:01.114Z",
-    "revision": "6ae860c55efe01b7cbbcb461ce666c56e1088620658cdc015d6e58b7c7126b87",
-    "glyph_sha256": "bebcf94e92f5dd517f88f93ae0c882286d47446337c398c5a3fe383e25f756a6",
-    "product_sha256": "ad997af347c99cb57225ebb21ed04da96e8f1e44d20eed0445acfa429fc1abe7"
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 12474（上限 8000）",
+    "revision": "a0e3640201032b88767524849d5f3ed97994cd98e20caadf12d36df370cb73cc",
+    "confirmed": false,
+    "updated_at": "2026-11-24T18:03:19.343Z"
   }
 }

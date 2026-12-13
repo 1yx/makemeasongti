@@ -1,84 +1,34 @@
 {
   "char": "垣",
-  "revision": "21127a1f2212107ae1b50024e57d39cb99708aededfb6f24ba2bfd1eb9fd1c9c",
   "glyph_sha256": "7b4f5c8ec10edd984ce394f6b413938c1837c58437f4e8b7bfd8fbc5f041c8e7",
+  "revision": "21127a1f2212107ae1b50024e57d39cb99708aededfb6f24ba2bfd1eb9fd1c9c",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3、5",
-  "updated_at": "2026-11-24T18:03:19.264Z",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；命中 5名形矛盾、5直笔带折、6折笔无转折；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3,
-      5
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 5,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 100.00"
-      }
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
     "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.264Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      }
+    "source": "regenerate",
+    "group": "D",
+    "hits": [
+      "5名形矛盾",
+      "5直笔带折",
+      "6折笔无转折"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T02:55:48.424Z",
-    "revision": "acc6accfb99f67971a08524c135aaf0c0996bf67af0f8fe865a140737327db6e",
-    "glyph_sha256": "87a84d952d56a9e835d8cb1d96fccce9ee44af12297cf08e352ab15eaaae4ebc",
-    "note": "土、亘的竖、横折、两横、底横都对",
-    "product_sha256": "f41ecbd50b40dcd226e43e059016f651899a6295da28f8bf31c98c42f27e1583"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3、5",
+    "revision": "21127a1f2212107ae1b50024e57d39cb99708aededfb6f24ba2bfd1eb9fd1c9c",
+    "confirmed": false,
+    "updated_at": "2026-11-24T18:03:19.264Z"
   }
 }

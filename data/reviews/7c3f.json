@@ -1,117 +1,35 @@
 {
   "char": "簿",
-  "revision": "c319536297e2cd998e7d58cb9f8013d2e129713b06353fb515cb9863a9b73b87",
   "glyph_sha256": "e7c0e0aeb294fe91a6836ff2e66b16f99fd670003087f20f6b2d90557b9d0bd1",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "revision": "c319536297e2cd998e7d58cb9f8013d2e129713b06353fb515cb9863a9b73b87",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:33:56.387Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横折钩",
-        "verdict": "wrong",
-        "issue": "机器错笔（③横被斜笔切开或撇尾穿角）：横折钩 钩缺失；中线分段 横→452；起 455,446 止 905,442"
-      },
-      {
-        "stroke": 13,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 15,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 16,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 17,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 18,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 19,
-        "name": "点",
-        "verdict": "ok"
-      }
+  "decision": "needs_review",
+  "confirmed": false,
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：自动通过、没有人工确认；产物命中名形强判据或与存档候选对不上；命中 11名形矛盾、11直笔带折、12钩缺失、15名形矛盾；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
+  "rejudged": {
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "source": "regenerate",
+    "group": "A",
+    "hits": [
+      "11名形矛盾",
+      "11直笔带折",
+      "12钩缺失",
+      "15名形矛盾"
     ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:37:53.182Z",
-    "revision": "a8ef8ad5cf0e13f09ac54b9a19dcc712eef510a38e5723fe6cc27eae5157784a",
-    "glyph_sha256": "e6903b28b81353e8c4f1381ebe39591c67e3334372d2f89d734b1f0f938ed055",
-    "product_sha256": "dda7d39b3e25489e1a9885ae4b87478375ebae0b46165074eb4ac622e82ebd4a",
-    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "automatic_pass",
+    "reason": "自动检查完全通过",
+    "revision": "c319536297e2cd998e7d58cb9f8013d2e129713b06353fb515cb9863a9b73b87",
+    "confirmed": false,
+    "updated_at": "2026-11-16T11:33:56.387Z"
   }
 }

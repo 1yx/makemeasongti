@@ -1,68 +1,11 @@
 {
   "char": "冱",
-  "revision": "2fd113617b3aacecbb24d7a0caf4745291ee8c5b70cf3835a533c9527713e40e",
-  "glyph_sha256": "94d1c065128f33b10129ef66733760d7f854c9aa7ef189a00d05497d0331aefe",
-  "decision": "needs_review",
+  "revision": "cfd2031d4c1c4a29c837bbfd76c42ba6af385a0aca24d0ccfb77c4eeb94facca",
+  "glyph_sha256": "66ed53b13ae2973b3f0b946ba78ead60da7c5eadd0c664d648a11ce15b75772c",
+  "product_sha256": "5af9762d7e65db30dddd8ccc96439410d89789f14a4cc6cdd0e5aa60225249d4",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 5",
-  "updated_at": "2026-11-24T18:03:19.467Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      5
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 5,
-        "rule": "折笔尾部反向",
-        "detail": "拐点后反向行程 115"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.467Z"
-  },
-  "ai_prescreen": {
-    "verdict": "unsure",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "提",
-        "verdict": "unsure",
-        "issue": "提的左侧中段多出一根细刺（区域带岔），是不是字里的墨看不清"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:44:03.239Z",
-    "revision": "48cf61cbbde9e19b49de16eed38c1e590c9fe7f8436bf39631de630c9e7102c6",
-    "glyph_sha256": "94d1c065128f33b10129ef66733760d7f854c9aa7ef189a00d05497d0331aefe",
-    "product_sha256": "70c09afca7f777b4100f457be0cfdb20ec07515bac7e6f66968af6479bb3f217"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:48:00.015Z"
 }

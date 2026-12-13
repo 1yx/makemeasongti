@@ -1,31 +1,11 @@
 {
   "char": "汀",
-  "revision": "aa8c5d62e003717953701ac498ae8ce2e7fd93ab3bb9ab8ac03b2807db034578",
-  "glyph_sha256": "228c50d31607446ffc2590adfec159f05fcee50e01469cc1df57a40d9942f433",
-  "decision": "needs_review",
+  "revision": "7f5db6638de7e37e9ad2028682655d84085844e636c188dfe13875fa90ea54f8",
+  "glyph_sha256": "f5395e25dfa22143b2f88b70f7daf945bf52b79dfe63092915eb7ac9c93babaf",
+  "product_sha256": "c4aa9947bac01e7db33b91940d49e3241d78b099a94375efd98ead5ae09c62c9",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-12-10.1）：region_bulge；可疑笔号 3；区域鼓包：第 3 笔腿 1 32% 处左侧半宽 99，笔身 33",
-  "updated_at": "2026-12-09T23:30:33.864Z",
-  "product_sha256": "6125630057eeb6654929d3b9812dea3a6fbe661b272a997e8e176ad9e6833b8f",
-  "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 3,
-        "rule": "区域鼓包",
-        "detail": "腿 1 32% 处左侧半宽 99，笔身 33",
-        "confidence": "high"
-      }
-    ],
-    "blocking": [
-      "region_bulge"
-    ],
-    "missing_evidence": [],
-    "applied_at": "2026-12-09T23:30:33.864Z"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:48:54.587Z"
 }

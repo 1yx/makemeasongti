@@ -1,86 +1,34 @@
 {
   "char": "邵",
-  "revision": "f94a86b0c5621691fd01a765dc7cf32e8cdc5faf376c107a040854a058423b19",
   "glyph_sha256": "090a67c7aea506c5a1919f7cdf6b3f6a07806e9c3634bfefeacb99259232b485",
+  "revision": "f94a86b0c5621691fd01a765dc7cf32e8cdc5faf376c107a040854a058423b19",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3、4、5、7",
-  "updated_at": "2026-11-24T18:03:19.223Z",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；命中 1钩缺失、5名形矛盾、7直笔带折；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3,
-      4,
-      5,
-      7
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 3,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 282.00"
-      },
-      {
-        "stroke": 5,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 274.00"
-      },
-      {
-        "stroke": 7,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 216.00"
-      }
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
     "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.223Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横撇弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      }
+    "source": "regenerate",
+    "group": "D",
+    "hits": [
+      "1钩缺失",
+      "5名形矛盾",
+      "7直笔带折"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T02:55:48.410Z",
-    "revision": "e0f5b1500be83fcc4160a2db2ce0c56ef0bd4a78095efa8acb12ed1c32794aeb",
-    "glyph_sha256": "90eb84bd0bd3775e6f0232cb9ff1af29674e9fe22b7e4ccc9b541af8f1b3056e",
-    "note": "召的横折钩、撇顶接横底、口；阝都对",
-    "product_sha256": "713b8dcfc2a25a5fec40cc9d21d8f100393bc1bd3176fdbc1a1d126ac880bb63"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3、4、5、7",
+    "revision": "f94a86b0c5621691fd01a765dc7cf32e8cdc5faf376c107a040854a058423b19",
+    "confirmed": false,
+    "updated_at": "2026-11-24T18:03:19.223Z"
   }
 }

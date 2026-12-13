@@ -1,79 +1,33 @@
 {
   "char": "劾",
-  "revision": "b447377d3ef4526a95d365c8693e433d48ee374f9fbfa97d17c44af6f821be15",
   "glyph_sha256": "a94acee6854c5d34609b9d5792a8882571c8e7c1423bb48e4a908185718b6c01",
+  "revision": "b447377d3ef4526a95d365c8693e433d48ee374f9fbfa97d17c44af6f821be15",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2、3；加粗中线未覆盖 12615（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.247Z",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；命中 2直笔带折、3折笔无转折；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      2,
-      3
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 2,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 1.30"
-      }
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
     "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.247Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "撇折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "ok"
-      }
+    "source": "regenerate",
+    "group": "D",
+    "hits": [
+      "2直笔带折",
+      "3折笔无转折"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T02:55:48.419Z",
-    "revision": "85d7f41976d41164f74961f537699016a8e46ffae625d899951ba6111a0c8b74",
-    "glyph_sha256": "ee361556527ca985cf7e119a71a1ecc40abc86a40fdc66ddab03b082f258e51b",
-    "note": "亥的撇折折尖、撇起于折末端、点；力的横折钩×撇交叉格都对",
-    "product_sha256": "5376ecc16d30edf2986a7c24d657d28bf46bc65f406877217d5c3ea9d7ac5a9a"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2、3；加粗中线未覆盖 12615（上限 8000）",
+    "revision": "b447377d3ef4526a95d365c8693e433d48ee374f9fbfa97d17c44af6f821be15",
+    "confirmed": false,
+    "updated_at": "2026-11-24T18:03:19.247Z"
   }
 }

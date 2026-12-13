@@ -1,60 +1,11 @@
 {
   "char": "汔",
-  "revision": "728134acc660cffa7607d1ab0a83ceac19f59d2653ce5462d512744df4eae1f1",
-  "glyph_sha256": "204d7d5f23e8604e65b96d9a5ee2848e9845f869b3a2713fc5e6a38d52434bf5",
-  "decision": "needs_review",
+  "revision": "2b1e36c662e322aa555213937e3a85a130879f250d06f8837a4c865387cf9ba0",
+  "glyph_sha256": "ebd09389a4d85a399ffb8abe6b9c29895211d8288b078836ac69479da9b549de",
+  "product_sha256": "3049e38287c4005a698836ef9f4bc1e711ee0f975d6aa317d7614d6dddd4b97c",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：加粗中线未覆盖 9076（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.186Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.186Z"
-  },
-  "ai_prescreen": {
-    "verdict": "unsure",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "unsure",
-        "issue": "提的下端左侧多出一小段横向墨迹，看不清是笔头还是别笔残余（沌 的提同样有，可能是字体笔头）"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折弯钩",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T02:51:38.386Z",
-    "revision": "7395c3399a03d392f2ac07be00e45368018d5fc714c795fba74afc6b56e9bfed",
-    "glyph_sha256": "204d7d5f23e8604e65b96d9a5ee2848e9845f869b3a2713fc5e6a38d52434bf5",
-    "product_sha256": "ff09d180736295fe84fa1e24e8e439e0fced517ef419714593f28696e0249bd3"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:39:43.557Z"
 }

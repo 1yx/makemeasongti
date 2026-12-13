@@ -1,97 +1,32 @@
 {
   "char": "焓",
-  "revision": "21691a369bb92682944b6c721cc73ef5bffba7169c9d9202dd5887b8d98e9ecd",
   "glyph_sha256": "0041317fb45e9b98e2a063e376809205916d47ed993964598df5dbf68919844b",
+  "revision": "21691a369bb92682944b6c721cc73ef5bffba7169c9d9202dd5887b8d98e9ecd",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 9、10、11",
-  "updated_at": "2026-11-24T18:03:19.360Z",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；命中 11直笔带折；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      9,
-      10,
-      11
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 11,
-        "rule": "横画倾斜",
-        "detail": "主体段横向与纵向行程之比 188.00"
-      }
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
     "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.360Z"
-  },
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖只剩口左下角一小块"
-      },
-      {
-        "stroke": 10,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折带的是左竖，中线向上收"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了口的右竖"
-      }
+    "source": "regenerate",
+    "group": "D",
+    "hits": [
+      "11直笔带折"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:14:01.122Z",
-    "revision": "d56a87bd448542f431460ca06414858a31e2bb68f53c76e159dee72841f21e28",
-    "glyph_sha256": "0041317fb45e9b98e2a063e376809205916d47ed993964598df5dbf68919844b",
-    "product_sha256": "56a3cada56d6d73c31c787ddf302e40fbb038467773426255ef13ff3510a1be5"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 9、10、11",
+    "revision": "21691a369bb92682944b6c721cc73ef5bffba7169c9d9202dd5887b8d98e9ecd",
+    "confirmed": false,
+    "updated_at": "2026-11-24T18:03:19.360Z"
   }
 }

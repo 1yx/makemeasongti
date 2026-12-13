@@ -1,69 +1,11 @@
 {
   "char": "邴",
-  "revision": "837d8c8237ed065bd545ad56cf0a03fbbbe677ac7438e163e6ca3277469f302a",
-  "glyph_sha256": "007e89706aa92ec169431790878fad22b097a1aa6bdd65aca92f933393f4a29a",
-  "decision": "needs_review",
+  "revision": "7f341a2a910b1e53b0f48261a424aee5f0e9251480c16fca4e0feda63a071183",
+  "glyph_sha256": "7eeb18f32cd732d83f8f56814bad0b2fff8bb869154a50f07a11cff52ea1b8d1",
+  "product_sha256": "082161e7950a5cd504e6a747de9104ea6e593cd570cebc5321668954a9726840",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 2、7",
-  "updated_at": "2026-11-24T18:03:19.197Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      2,
-      7
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.197Z"
-  },
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖的顶部带进了横折钩横段的左半，成 L 形"
-      },
-      {
-        "stroke": 3,
-        "name": "横折钩",
-        "verdict": "wrong",
-        "issue": "横折钩的横段只剩右半，从撇的右侧才开始"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横撇弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T02:51:38.390Z",
-    "revision": "dba5d0aa8eb40d265ba71738505282e61b9f4d814c113837791765a47b568c9a",
-    "glyph_sha256": "34720acaf5abceb5c517c55f04c84a3d0a2c6cb0a822d755c955e6b1bf81ed92",
-    "product_sha256": "826f6b2d4a9d7845319ed65cadb4e34a6763327533ea13c08a419c95adea3ddd"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:42:06.892Z"
 }

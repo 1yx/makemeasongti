@@ -1,96 +1,34 @@
 {
   "char": "馔",
   "glyph_sha256": "1856661bb0d85f57624f37261aedecb5df848963270aa13449e312060682992e",
-  "confirmed_warnings": [],
   "revision": "76e5ca39a5e564aee8b8d8fdb3db0ee2a4ad4cdcb719b49c9939fa3d08f56a2f",
+  "confirmed_warnings": [],
   "decision": "needs_review",
-  "reason": "用户确认：左侧饣部验收通过，右侧部件不正确。",
-  "confirmed": true,
-  "updated_at": "2026-11-26T09:21:16.319Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了右侧斜向的一块，中线倾斜"
-      },
-      {
-        "stroke": 6,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 15,
-        "name": "捺",
-        "verdict": "ok"
-      }
+  "confirmed": false,
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：人工确认过；产物命中名形强判据；命中 4折笔无转折、7折笔无转折、11名形矛盾；记录与候选+产物对不上；原先人工确认过，新候选要人按 y 才重新验收",
+  "updated_at": "2026-12-13T03:07:29.637Z",
+  "rejudged": {
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "source": "retract",
+    "group": "B",
+    "hits": [
+      "4折笔无转折",
+      "7折笔无转折",
+      "11名形矛盾"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:30:28.400Z",
-    "revision": "125860067ce37eac68f379ecf94e8c149057dd9dce5ac8f48b5c9ea2b6aec1c8",
-    "glyph_sha256": "46140458e2d6bfd6cea8a3cd8baafb7f521f3995011457b1e9bc2c07eb33e52c",
-    "product_sha256": "c935012903a3feec75e13716e0b6c93f0116773da8b24e16deb8695329643a6f"
+    "mismatch": "候选+产物",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "needs_review",
+    "reason": "用户确认：左侧饣部验收通过，右侧部件不正确。",
+    "revision": "76e5ca39a5e564aee8b8d8fdb3db0ee2a4ad4cdcb719b49c9939fa3d08f56a2f",
+    "confirmed": true,
+    "updated_at": "2026-11-26T09:21:16.319Z"
   }
 }

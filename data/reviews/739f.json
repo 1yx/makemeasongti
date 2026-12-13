@@ -1,72 +1,11 @@
 {
   "char": "玟",
-  "revision": "591bf0cfa849367d8869078fdfce8a0c2e2cf03528245b8dc3729217c38d2fe3",
-  "glyph_sha256": "96f21117c76edae9422a4254e889f4f81278e215b56c3ca06e6f43e1537eaad0",
-  "decision": "needs_review",
+  "revision": "a0a4e158a63fe1048d367c5678ec6ef85dd9ba631b4b0a8599a7e56383a17b05",
+  "glyph_sha256": "dc37fd7d49bf41b6b271d968013d3c44f41f939447033b5ba1cd507113c77204",
+  "product_sha256": "cf10af5f6f8bda462c6f17b8b71f8eb6ccce921e924f2239a22f08cef3a73750",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 4",
-  "updated_at": "2026-11-24T18:03:19.473Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      4
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.473Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:44:03.243Z",
-    "revision": "e30e114f1175aef7aca7552705cfd13e6d090104a5cd39111b897fa6da8bf9f6",
-    "glyph_sha256": "600103f4ff8b0ef3c6abd7c50703dcec6edc7672278cfcf76b8e7ca03f64fd68",
-    "note": "王 的两处交叉格、提；文 的点、横×撇、撇×捺菱形都对",
-    "product_sha256": "e880ff6f89c9c9cdd17c5d120cd86f1ed92dfe7703a76e1362798ffbc0f23d81"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:33:35.648Z"
 }

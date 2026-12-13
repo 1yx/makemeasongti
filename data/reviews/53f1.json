@@ -1,29 +1,11 @@
 {
   "char": "叱",
-  "revision": "138ab018ab786b7d3184359754011124e12bf449723ec2106fd6124f800bb696",
-  "glyph_sha256": "36b6187080476fc8fe83ca7aff5f571f3c99ad9769211422c02a89b643914400",
-  "decision": "needs_review",
+  "revision": "fee0ef877e9ac27c0e448b632ac899a7b25d3fe10c52b14591bf7fa1d884fa56",
+  "glyph_sha256": "03f00bfcb6749b174e69c18d5f801695dc55d1266ef8b59acc3f1d40850a0a7f",
+  "product_sha256": "6016f152c1c7ad90bc8562de103f6833390ec3c746692105ca45f66c1259a163",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-12-10.1）：可疑笔号 5；区域鼓包：第 5 笔腿 1 62% 处左侧半宽 89，笔身 35（折笔腿，待定标）",
-  "updated_at": "2026-12-09T23:30:33.862Z",
-  "product_sha256": "e4826a394957c15453b3e6efd33022a2e2f0af967be08c3523e287659bc166e8",
-  "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      5
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 5,
-        "rule": "区域鼓包",
-        "detail": "腿 1 62% 处左侧半宽 89，笔身 35（折笔腿，待定标）",
-        "confidence": "medium"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-12-09T23:30:33.862Z"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:30:37.207Z"
 }

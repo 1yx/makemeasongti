@@ -1,100 +1,11 @@
 {
   "char": "惆",
-  "revision": "18bf222595330343cdf8f4c9887cb5ea90ecea6ac0ce7ad41f2a31d85e0f3f69",
-  "glyph_sha256": "05dc19e9da758a1a0b4d48fec645e7f32389b53780414eb6bb19636dbd28d32d",
-  "decision": "needs_review",
+  "revision": "699305a4c56fff420507b919734465a503347e4308aa9916928927e06aa30539",
+  "glyph_sha256": "5e13dafb5614d8f57e7dc537e3aa5aba769250c9f53cbc734ae640a044c56325",
+  "product_sha256": "8dc7b88761ad6d59afcd5992f3a0c8d4811ffef6f91e1495f11f7db023da9884",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 7、9、10",
-  "updated_at": "2026-11-24T18:03:19.364Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      7,
-      9,
-      10
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 7,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 126.00"
-      },
-      {
-        "stroke": 9,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 172.00"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.364Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:14:01.127Z",
-    "revision": "bbcebf2a350f3f07a124d300e748478edffedae47447b765e459a8aded3908cb",
-    "glyph_sha256": "5b9ab1fc08c0e2229b67e3a853a95f229c82f48279ec829fefb0b7ba63d9211c",
-    "note": "忄、周的撇、横折钩、横×竖交叉格、竖底接横、口都对",
-    "product_sha256": "f141bf8e65b5fd0ddf173ac325670b6b997a8604108d6667426ea5fdda457c56"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:47:11.893Z"
 }

@@ -1,78 +1,11 @@
 {
   "char": "胪",
-  "revision": "633123e9d8060ec372f716c5ac0c2e7ced55de3531911f692c715aa17a04fc1c",
-  "glyph_sha256": "7099519aa037f507af941d4ea61aba73bb7e239b79c4776c8c53ce23fe185789",
-  "decision": "needs_review",
+  "revision": "28027ba1ea5f388fc6252b0b875e5ed03f6b1fcffc4568f4a8da5c93434ca6bc",
+  "glyph_sha256": "5c1d41fa100bd452f189c8d056c6500dfc22521533a6167e73be44ee2611e06c",
+  "product_sha256": "64809d5da2d5215ed72d74177f84d3cf71519c648f1ecaaacecbfe55ee7a4814",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 7",
-  "updated_at": "2026-11-24T18:03:19.295Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      7
-    ],
-    "stroke_checks": [],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.295Z"
-  },
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩横和一点折头，右竖并进了 8"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横带进了横折的右竖，成 L 形"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:01:26.285Z",
-    "revision": "66ed3669e813f1edf6495a7f06b239a42d55b9ac15377d9ccd617f5e0c745e6e",
-    "glyph_sha256": "e81771a90c0833e59acc09bc0778ccb09330004b529a88b79d6b40676e58b19b",
-    "product_sha256": "47a42484c0f98ecf9ec2ec3e6324f00bb608bd5786ee7e23ba813db65b70810c"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:38:36.969Z"
 }

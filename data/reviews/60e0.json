@@ -1,80 +1,35 @@
 {
   "char": "惠",
-  "revision": "1f08aa88a370333fa20f08df0af9b6171600fd9628cffa36bb218953df4f8a21",
   "glyph_sha256": "ac5f35dc780a3bab701b19ee7d24217830266d1c2e0f8d76442983eb0081e3c2",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "revision": "1f08aa88a370333fa20f08df0af9b6171600fd9628cffa36bb218953df4f8a21",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:52:53.064Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "点",
-        "verdict": "ok"
-      }
+  "decision": "needs_review",
+  "confirmed": false,
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：自动通过、没有人工确认；产物命中名形强判据或与存档候选对不上；命中 2名形矛盾、2直笔带折、6名形矛盾、6直笔带折；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
+  "rejudged": {
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "source": "regenerate",
+    "group": "A",
+    "hits": [
+      "2名形矛盾",
+      "2直笔带折",
+      "6名形矛盾",
+      "6直笔带折"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:38:35.452Z",
-    "revision": "7238ef8b81fab92bbb2ceb6af677ee09af332e8e1ef98cc8c6bb72b8312a2aa0",
-    "glyph_sha256": "b756b1b9dcbf10bcdaabfe4b621c80fcc9190c711567200750d4a01ea13672b5",
-    "product_sha256": "57fe97c19d6d749a153d48988b4395dbd7da1d916496678be9836e227e4f2749"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "automatic_pass",
+    "reason": "自动检查完全通过",
+    "revision": "1f08aa88a370333fa20f08df0af9b6171600fd9628cffa36bb218953df4f8a21",
+    "confirmed": false,
+    "updated_at": "2026-11-16T11:52:53.064Z"
   }
 }

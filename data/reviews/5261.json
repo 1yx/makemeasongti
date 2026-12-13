@@ -1,83 +1,30 @@
 {
   "char": "剡",
-  "revision": "f381a13e7b75e069734de9f06f8743bf2869c259884c61340b6b265e741cd66f",
   "glyph_sha256": "8f2dfb908e35aad532e401e3c15290699da750c4602547fc3773d78ffed0c5f3",
+  "revision": "f381a13e7b75e069734de9f06f8743bf2869c259884c61340b6b265e741cd66f",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、5",
-  "updated_at": "2026-11-24T18:03:19.339Z",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      1,
-      5
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
     "stroke_checks": [],
     "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.339Z"
+    "source": "regenerate",
+    "group": "D",
+    "hits": [],
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
   },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "竖钩",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:14:01.112Z",
-    "revision": "8cf2a712a5f2642d07dd5f75014e29b4f029df91e78accec82749d26bd8065a0",
-    "glyph_sha256": "8f2dfb908e35aad532e401e3c15290699da750c4602547fc3773d78ffed0c5f3",
-    "note": "两个火的点撇撇捺、刂 都对",
-    "product_sha256": "fea88cfb44e2eafec31c255c3327eaf1af81d9b46468a065108f60b24ee942e3"
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、5",
+    "revision": "f381a13e7b75e069734de9f06f8743bf2869c259884c61340b6b265e741cd66f",
+    "confirmed": false,
+    "updated_at": "2026-11-24T18:03:19.339Z"
   }
 }

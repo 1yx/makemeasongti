@@ -1,77 +1,38 @@
 {
   "char": "患",
-  "revision": "670d064a6cdabce2e80a6618133923cb959e4f8b1806035fad908a8d1191e2c5",
   "glyph_sha256": "63f00cf5c8cbda8963a20effc2bb36f76faa0ac5faec3cc3b8edab014c46ab6d",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "revision": "670d064a6cdabce2e80a6618133923cb959e4f8b1806035fad908a8d1191e2c5",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:41:37.059Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "机器错笔（①原生切刀被后续步骤删除或改残／②横折拐角多出切刀）：横折 折笔无转折；中线分段 横→684；起 225,431 止 907,428"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "点",
-        "verdict": "ok"
-      }
+  "decision": "needs_review",
+  "confirmed": false,
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：自动通过、没有人工确认；产物命中名形强判据或与存档候选对不上；命中 1名形矛盾、1直笔带折、4名形矛盾、4直笔带折、5折笔无转折、6直笔带折、7直笔带折；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
+  "rejudged": {
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "source": "regenerate",
+    "group": "A",
+    "hits": [
+      "1名形矛盾",
+      "1直笔带折",
+      "4名形矛盾",
+      "4直笔带折",
+      "5折笔无转折",
+      "6直笔带折",
+      "7直笔带折"
     ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:37:53.159Z",
-    "revision": "2494fb311ae674ac6d4eb026f1b6cae7c107bb97dea4940e1cd1c286942cd287",
-    "glyph_sha256": "fec093cc806dde0bd2fc4ddbc60ebf92a2c40fe231b48207b30a245758e97096",
-    "product_sha256": "20cb3ee94e6db3eb8dc398b994df3c9162803e47d2c0112231723efd6137a9c0",
-    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "automatic_pass",
+    "reason": "自动检查完全通过",
+    "revision": "670d064a6cdabce2e80a6618133923cb959e4f8b1806035fad908a8d1191e2c5",
+    "confirmed": false,
+    "updated_at": "2026-11-16T11:41:37.059Z"
   }
 }

@@ -1,77 +1,11 @@
 {
   "char": "黄",
-  "revision": "ef19f6a75a384e0a393c49425ccc07723e1d504962c216ef0dc0fd560e107d94",
-  "glyph_sha256": "6bc33d185da625923fa87feebeb3530298f591a05568f6bb99316feeb69e494c",
+  "revision": "d99e4b96aab5ce05a52bce681cb4609b68a830d921562a23e602e40c86639ae4",
+  "glyph_sha256": "ab5cf0fe0449011a7cbfb7467138a8ff87fb6f3861dabcceba7edfb558d2e54a",
+  "product_sha256": "3b8bce8ff23d1b8dbcf34aae3961ae59736594d356b5e269ee982134d69f7900",
   "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:38:33.379Z",
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "机器错笔（①原生切刀被后续步骤删除或改残／③横被斜笔切开或撇尾穿角）：横折 区域带岔（单侧206超出半宽14@766,306，多出面积21517）；删原生切刀2条@762,439/762,322；中线分段 横→517 竖↑40 竖↓191 横←247；起 280,446 止 550,601"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:37:53.157Z",
-    "revision": "ddea22b59b234a5b473a9d582b1f0cb7149c20a7e5b60baacee0aededf73114a",
-    "glyph_sha256": "fdb242fa47eb656f03f9ab5211a8dc01c57a2bf102b2588c8ad2947b5cfee52b",
-    "product_sha256": "fe6ab8b407dbafa55f46fb03bf989a1c13cedcd47cb80875148d4fd00fdeb31e",
-    "note": "人工 n 后复核：read.mjs 已报 ✗ 错笔，当时误判 pass"
-  }
+  "updated_at": "2026-12-13T03:19:41.068Z"
 }

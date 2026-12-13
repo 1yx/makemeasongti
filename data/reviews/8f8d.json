@@ -2,10 +2,30 @@
   "char": "辍",
   "glyph_sha256": "aa84f461fc479fa7befdbfb42041e67cc2fff88cd54ffb8908febd97027917c6",
   "product_sha256": "fcf4ed528d842f5a56ba78e93af9460a82d5fc24b6f500ce982f9dc8f530cea1",
-  "confirmed_warnings": [],
   "revision": "3658b1caa46deb911e77a0f80bd8a83fa290f221e62f6128e37d1a2768a68625",
+  "confirmed_warnings": [],
   "decision": "needs_review",
-  "reason": "未描述",
-  "confirmed": true,
-  "updated_at": "2026-12-07T10:55:42.768Z"
+  "confirmed": false,
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：人工确认过；验收记录与存档候选对不上；记录与产物对不上；原先人工确认过，新候选要人按 y 才重新验收",
+  "updated_at": "2026-12-13T03:07:29.637Z",
+  "rejudged": {
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "source": "retract",
+    "group": "C",
+    "hits": [],
+    "mismatch": "产物",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "needs_review",
+    "reason": "未描述",
+    "revision": "3658b1caa46deb911e77a0f80bd8a83fa290f221e62f6128e37d1a2768a68625",
+    "confirmed": true,
+    "updated_at": "2026-12-07T10:55:42.768Z"
+  }
 }

@@ -1,124 +1,39 @@
 {
   "char": "犒",
-  "revision": "a27281117f2450b42332a72d5e511f148036d036e10dca3c49abbf439114fe6c",
   "glyph_sha256": "3a86b9721332a9341a54e625ab2ee9e464b49d954dd4458d294b0813286a843d",
+  "revision": "a27281117f2450b42332a72d5e511f148036d036e10dca3c49abbf439114fe6c",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 7、8、10、11、12、13",
-  "updated_at": "2026-11-24T18:03:19.420Z",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；命中 7名形矛盾、7直笔带折、8折笔无转折、10名形矛盾、10直笔带折、12名形矛盾、12直笔带折、13折笔无转折；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      7,
-      8,
-      10,
-      11,
-      12,
-      13
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 7,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 281.00"
-      },
-      {
-        "stroke": 10,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 145.00"
-      },
-      {
-        "stroke": 12,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 176.00"
-      }
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
     "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.420Z"
-  },
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折只剩横和一点折头，右竖成了 14"
-      },
-      {
-        "stroke": 14,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横槽位分到的是口的右竖"
-      }
+    "source": "regenerate",
+    "group": "D",
+    "hits": [
+      "7名形矛盾",
+      "7直笔带折",
+      "8折笔无转折",
+      "10名形矛盾",
+      "10直笔带折",
+      "12名形矛盾",
+      "12直笔带折",
+      "13折笔无转折"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:30:28.391Z",
-    "revision": "9d243b0f29432da89ecac8c53ce6b7776730ef1ca03997a8ec9bbc47055db195",
-    "glyph_sha256": "3f82bf79c3ee6266d5e3ce454130b8721194a6314b564a7e14ada5e04b4d4dc7",
-    "product_sha256": "6d717ba9aa5513c808cb06acf418da41ad5e669ed386ddbdfdde22080edab686"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 7、8、10、11、12、13",
+    "revision": "a27281117f2450b42332a72d5e511f148036d036e10dca3c49abbf439114fe6c",
+    "confirmed": false,
+    "updated_at": "2026-11-24T18:03:19.420Z"
   }
 }

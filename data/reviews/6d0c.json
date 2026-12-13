@@ -1,87 +1,31 @@
 {
   "char": "洌",
-  "revision": "daf4980d91d01cca50b1afc063b042309f495ebf366182ba10f24fdf5952d5eb",
   "glyph_sha256": "b517713e43151c4bc0231c63e06b98474121884e9324d23ba67ac075bb4171c3",
+  "product_sha256": "82d7cbf2bd8c1aa87b8bece97c1bfb1317265c5da43f9de4013bae0c4535f825",
+  "revision": "daf4980d91d01cca50b1afc063b042309f495ebf366182ba10f24fdf5952d5eb",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-12-10.1）：region_bulge；可疑笔号 3；区域鼓包：第 3 笔腿 1 35% 处左侧半宽 91，笔身 30",
-  "updated_at": "2026-12-09T23:30:33.934Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖钩",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:01:26.287Z",
-    "revision": "daf4980d91d01cca50b1afc063b042309f495ebf366182ba10f24fdf5952d5eb",
-    "glyph_sha256": "b517713e43151c4bc0231c63e06b98474121884e9324d23ba67ac075bb4171c3",
-    "note": "氵、列的撇起于横下、横撇、平点尾接横撇、竖、竖钩都对",
-    "product_sha256": "82d7cbf2bd8c1aa87b8bece97c1bfb1317265c5da43f9de4013bae0c4535f825"
-  },
-  "product_sha256": "82d7cbf2bd8c1aa87b8bece97c1bfb1317265c5da43f9de4013bae0c4535f825",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 3,
-        "rule": "区域鼓包",
-        "detail": "腿 1 35% 处左侧半宽 91，笔身 30",
-        "confidence": "high"
-      }
-    ],
-    "blocking": [
-      "region_bulge"
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-12-09T23:30:33.934Z"
+    "source": "regenerate",
+    "group": "D",
+    "hits": [],
+    "mismatch": null,
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-12-10.1）：region_bulge；可疑笔号 3；区域鼓包：第 3 笔腿 1 35% 处左侧半宽 91，笔身 30",
+    "revision": "daf4980d91d01cca50b1afc063b042309f495ebf366182ba10f24fdf5952d5eb",
+    "confirmed": false,
+    "updated_at": "2026-12-09T23:30:33.934Z"
   }
 }

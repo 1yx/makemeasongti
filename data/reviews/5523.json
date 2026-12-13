@@ -1,89 +1,36 @@
 {
   "char": "唣",
-  "revision": "6c78c32cbfcf0b0928d3f4ed7f3d29c63dbe982730270aa86ea8056fe8ac31a1",
   "glyph_sha256": "9192a33da476889000f3a3e259d770591f72a4ee987b455420312ec63e435e52",
+  "revision": "6c78c32cbfcf0b0928d3f4ed7f3d29c63dbe982730270aa86ea8056fe8ac31a1",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、5；加粗中线未覆盖 11670（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.332Z",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；命中 1直笔带折、2折笔无转折、5名形矛盾、5直笔带折、6折笔无转折；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      1,
-      5
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 5,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 110.67"
-      }
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
     "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.332Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      }
+    "source": "regenerate",
+    "group": "D",
+    "hits": [
+      "1直笔带折",
+      "2折笔无转折",
+      "5名形矛盾",
+      "5直笔带折",
+      "6折笔无转折"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:07:01.969Z",
-    "revision": "665572559c5ad8eaa5a9b0134783a0e83692203f59f36a9a4cb57d954b6f2631",
-    "glyph_sha256": "acf3aabc40caa24d9a58b4d7c7f882466b5c3c352a26058815ecc2398d5dd71a",
-    "note": "口、卑 的撇尾接白顶、白、横×竖弯钩交叉格、竖弯钩都对",
-    "product_sha256": "bb95b0147df1bc85011696c71adc86de67934e701ffafb19d4260fe56b69cb79"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 1、5；加粗中线未覆盖 11670（上限 8000）",
+    "revision": "6c78c32cbfcf0b0928d3f4ed7f3d29c63dbe982730270aa86ea8056fe8ac31a1",
+    "confirmed": false,
+    "updated_at": "2026-11-24T18:03:19.332Z"
   }
 }

@@ -1,38 +1,31 @@
 {
   "char": "悃",
-  "revision": "86a8713e12a1c1de4857e0c2fcb4a83eb501546793fcd3f209627a8ae622195a",
   "glyph_sha256": "f8363b4d5ed7feaf6c0f69204a8426d3d1d4c0633aeaebd22859b764cb093261",
+  "product_sha256": "aa37127cd43b95b1fe9d079655d3286a10ed033b79b7b6fc400d7ccaec51e987",
+  "revision": "86a8713e12a1c1de4857e0c2fcb4a83eb501546793fcd3f209627a8ae622195a",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-12-10.1）：可疑笔号 8、9；证据不足：witness",
-  "updated_at": "2026-12-09T23:30:34.058Z",
-  "product_sha256": "aa37127cd43b95b1fe9d079655d3286a10ed033b79b7b6fc400d7ccaec51e987",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      8,
-      9
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 9,
-        "rule": "见证证据不足",
-        "detail": "按像素覆盖收点后仍有采样点所在像素覆盖不足",
-        "confidence": "insufficient"
-      },
-      {
-        "stroke": 8,
-        "rule": "木交叉块归撇（约定归竖）",
-        "detail": "交叉中心 (661,566) 落在第 8 笔撇上",
-        "confidence": "high"
-      }
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
     "blocking": [],
-    "missing_evidence": [
-      "witness"
-    ],
-    "applied_at": "2026-12-09T23:30:34.058Z"
+    "missing_evidence": [],
+    "source": "regenerate",
+    "group": "D",
+    "hits": [],
+    "mismatch": null,
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-12-10.1）：可疑笔号 8、9；证据不足：witness",
+    "revision": "86a8713e12a1c1de4857e0c2fcb4a83eb501546793fcd3f209627a8ae622195a",
+    "confirmed": false,
+    "updated_at": "2026-12-09T23:30:34.058Z"
   }
 }

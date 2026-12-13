@@ -1,80 +1,11 @@
 {
   "char": "坫",
-  "revision": "a47c6ee0f87665de9125913abcfc4e2fd982b1ded32da2beb63c5397c400ba7d",
-  "glyph_sha256": "61f27a9a9368450aac3061b60a8eee52d8d2f7d4ddb3f68848b5af539fad9acf",
-  "decision": "needs_review",
+  "revision": "d139ea4c94ccf70dffdd58ad58b46f8c7188a63e48740f5cacb879144c7eb139",
+  "glyph_sha256": "a9bf3b00faaa327c0b1531ebc82bbdc904faec035db0bbebd75776e95ac2bc30",
+  "product_sha256": "9c94e1a73e9743146ddd6ee493e7d682b601a282bd7bf7ce4c17706c5abdc718",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 3、6、7",
-  "updated_at": "2026-11-24T18:03:19.224Z",
-  "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      3,
-      6,
-      7
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 6,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 117.67"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.224Z"
-  },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T02:55:48.412Z",
-    "revision": "f9fb426b833ca7a6f776b498d74d78e80d9df94ea5823b2abd57475262b71fe9",
-    "glyph_sha256": "6b39c93b15cf087bc495717eccb03518c8e9bcdfa6571f778189a9b1083d361b",
-    "note": "土的交叉格、占的竖底接口顶横、口都对",
-    "product_sha256": "51ef423a1ce04fe270f023832f590bb1d3e5201d7a9897938c8b3e163d54bfaf"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T03:43:54.723Z"
 }

@@ -1,29 +1,11 @@
 {
   "char": "砺",
-  "revision": "ad215ef2ea81abddeecf280a5d1b662fdc1ec6bd73fd5ea281be4b661a146092",
-  "glyph_sha256": "37ee86b43fb81678456314aeb4192def7a1760f5a70e3a52fccf8c66c406d6f3",
-  "decision": "needs_review",
+  "revision": "6cec3325e21431cdafb3d98a33931299c6a3b1453684ca0d44ced9959ad33e22",
+  "glyph_sha256": "ee5cbe8655e3922492dd721a8d7e0b8a45f5d9a8eb463786ddc4a8b2af49732d",
+  "product_sha256": "243647c07af14f3b7a0e1eb150c0518f49dbb1869ce5c718efd857165d1e0896",
+  "decision": "automatic_pass",
   "confirmed": false,
   "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-12-10.1）：可疑笔号 4",
-  "updated_at": "2026-12-09T23:30:33.950Z",
-  "product_sha256": "e568d3e3ec87bbba6e1e93c81beff9fba7e814b85dd2fb6a93fb5ded6739e962",
-  "rejudged": {
-    "criterion": "2026-12-10.1",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      4
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 4,
-        "rule": "口右下角横折不到底",
-        "detail": "横折的竖脚离底 11%（约定：横折到底，角块归横折）",
-        "confidence": "suspect"
-      }
-    ],
-    "blocking": [],
-    "missing_evidence": [],
-    "applied_at": "2026-12-09T23:30:33.950Z"
-  }
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-13T04:32:57.316Z"
 }

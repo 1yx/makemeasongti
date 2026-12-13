@@ -1,80 +1,33 @@
 {
   "char": "堪",
-  "revision": "492c7c5245066d0af08f5a300f5aa2d75ec8d64b976748cabcf098914a972f28",
   "glyph_sha256": "be554dcd0b7851dc326d4827215b9737d6628412d294b714db8259e31e876451",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "revision": "492c7c5245066d0af08f5a300f5aa2d75ec8d64b976748cabcf098914a972f28",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-11-16T11:49:28.085Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "竖折",
-        "verdict": "ok"
-      }
+  "decision": "needs_review",
+  "confirmed": false,
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：自动通过、没有人工确认；产物命中名形强判据或与存档候选对不上；命中 9直笔带折、12折笔无转折；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
+  "rejudged": {
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "source": "regenerate",
+    "group": "A",
+    "hits": [
+      "9直笔带折",
+      "12折笔无转折"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:17:42.485Z",
-    "revision": "49949c8b89ff047d0732607b3e1f4399767b9e8442246b65b2d3241b858b5cd4",
-    "glyph_sha256": "8f2bb90c22914f37a323da0523cb8a091b57f8588f6e31cc5cd8424878bf801a",
-    "product_sha256": "41928798a01a217f461367df7779af8a5ab35a8ed99dd7711eec044b44ab9f44"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "automatic_pass",
+    "reason": "自动检查完全通过",
+    "revision": "492c7c5245066d0af08f5a300f5aa2d75ec8d64b976748cabcf098914a972f28",
+    "confirmed": false,
+    "updated_at": "2026-11-16T11:49:28.085Z"
   }
 }

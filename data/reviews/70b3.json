@@ -1,84 +1,33 @@
 {
   "char": "炳",
-  "revision": "d49a5be549e441bfcd94c43987096617118e0d8245f86146bbb5982ce64ef1a2",
   "glyph_sha256": "ed14c1c20f5f2a60b2059b61765807d0f1ed831a3005d2fb4e3ab8ec3df43b4d",
+  "revision": "d49a5be549e441bfcd94c43987096617118e0d8245f86146bbb5982ce64ef1a2",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 6、8；加粗中线未覆盖 11654（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.303Z",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；命中 6直笔带折、8直笔带折；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      6,
-      8
-    ],
-    "stroke_checks": [
-      {
-        "stroke": 6,
-        "rule": "竖画倾斜",
-        "detail": "主体段横向与纵向行程之比 51.67"
-      }
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
     "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.303Z"
-  },
-  "ai_prescreen": {
-    "verdict": "unsure",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "横的中段多一根向下的短茎接到丙的横上，归属看不清"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "点",
-        "verdict": "ok"
-      }
+    "source": "regenerate",
+    "group": "D",
+    "hits": [
+      "6直笔带折",
+      "8直笔带折"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:01:26.287Z",
-    "revision": "de1175dea491fd441f7290f37e8355a8b6997a78db16cbeabeca4c3e377b3259",
-    "glyph_sha256": "def9ca62ad669f85407010593c18187efdd269a0c682d6fe3aeab10feae595fb",
-    "product_sha256": "b1ce92e1d04524d2a35c14160182de7b739b2c1f009e118d483e5ed9663f8497"
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 6、8；加粗中线未覆盖 11654（上限 8000）",
+    "revision": "d49a5be549e441bfcd94c43987096617118e0d8245f86146bbb5982ce64ef1a2",
+    "confirmed": false,
+    "updated_at": "2026-11-24T18:03:19.303Z"
   }
 }

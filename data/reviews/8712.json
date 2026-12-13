@@ -2,106 +2,32 @@
   "char": "蜒",
   "glyph_sha256": "810cec6cea4659505c9fe03242aa3735f644bf43172776e341112b2d2b31daa1",
   "product_sha256": "4c944a6acacd7491b9ebdaa2310b41ce91a09d988de47f700373711ce3af0649",
-  "confirmed_warnings": [
-    "uncertain_stroke_correspondence"
-  ],
   "revision": "caa06dd3dcf215e6c75085fc837cc2e4f86c986b71482a59b84552838b52d740",
-  "decision": "reviewed_pass",
-  "reason": "",
-  "confirmed": true,
-  "updated_at": "2026-12-12T17:04:16.002Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "竖折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横折折撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "平捺",
-        "verdict": "ok"
-      }
+  "confirmed_warnings": [],
+  "decision": "needs_review",
+  "confirmed": false,
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：人工确认过；产物命中名形强判据；命中 9名形矛盾；原先人工确认过，新候选要人按 y 才重新验收",
+  "updated_at": "2026-12-13T03:07:29.637Z",
+  "rejudged": {
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "source": "retract",
+    "group": "B",
+    "hits": [
+      "9名形矛盾"
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:48:22.422Z",
-    "revision": "e30f017fb0991f92987658d9083cb3aa8da2c7153a41ad54cfc6b21c6193f070",
-    "glyph_sha256": "29ec535ef23ff37229da13b0d72f4f207d6f625047ec6a908d3b7146a6144e31",
-    "product_sha256": "6f6bb32f03cf88e63ab783b15ff2de0a937de9bc7457517b0f2a823f3824cde5"
+    "mismatch": null,
+    "applied_at": "2026-12-13T03:07:29.637Z"
   },
-  "median_refresh": {
-    "version": "outline-legs-v1",
-    "rules": "bad359812871",
-    "at": "2026-12-12T17:04:16.002Z",
-    "strokes": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12
-    ],
-    "uncovered": [
-      6939,
-      7791
-    ],
-    "bulges": 0
+  "previous": {
+    "decision": "reviewed_pass",
+    "reason": "",
+    "revision": "caa06dd3dcf215e6c75085fc837cc2e4f86c986b71482a59b84552838b52d740",
+    "confirmed": true,
+    "updated_at": "2026-12-12T17:04:16.002Z"
   }
 }

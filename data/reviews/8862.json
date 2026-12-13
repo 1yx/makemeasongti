@@ -1,142 +1,31 @@
 {
   "char": "衢",
-  "revision": "69b98f2eae69c62fa2be491a45a7f94b13b467ae4592f57cc4a53bcd6cde668a",
   "glyph_sha256": "5a5252160b5ff62ecb9783f658b40a97d27591707ca169f7d8f6c8eadf7b8c02",
   "product_sha256": "a173579ac834fa1c0902ca8c88b73e6c56ee390edab9428228790ebf7856390d",
-  "decision": "automatic_pass",
-  "confirmed": false,
+  "revision": "69b98f2eae69c62fa2be491a45a7f94b13b467ae4592f57cc4a53bcd6cde668a",
   "confirmed_warnings": [],
-  "reason": "自动检查完全通过",
-  "updated_at": "2026-12-03T04:06:07.621Z",
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 15,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 16,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 17,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 18,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 19,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 20,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 21,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 22,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 23,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 24,
-        "name": "竖钩",
-        "verdict": "ok"
-      }
-    ],
-    "model": "",
-    "at": "2026-12-03T07:22:41.732Z",
+  "decision": "needs_review",
+  "confirmed": false,
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：自动通过、没有人工确认；产物命中名形强判据或与存档候选对不上；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
+  "rejudged": {
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
+    "stroke_checks": [],
+    "blocking": [],
+    "missing_evidence": [],
+    "source": "regenerate",
+    "group": "A",
+    "hits": [],
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
+  },
+  "previous": {
+    "decision": "automatic_pass",
+    "reason": "自动检查完全通过",
     "revision": "69b98f2eae69c62fa2be491a45a7f94b13b467ae4592f57cc4a53bcd6cde668a",
-    "glyph_sha256": "5a5252160b5ff62ecb9783f658b40a97d27591707ca169f7d8f6c8eadf7b8c02",
-    "product_sha256": "a173579ac834fa1c0902ca8c88b73e6c56ee390edab9428228790ebf7856390d",
-    "note": "AI 预审 12-03：machine_pass；行＋瞿 24 笔逐笔看过，均正确"
+    "confirmed": false,
+    "updated_at": "2026-12-03T04:06:07.621Z"
   }
 }

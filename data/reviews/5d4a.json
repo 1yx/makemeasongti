@@ -1,98 +1,30 @@
 {
   "char": "嵊",
-  "revision": "8f03adecd4b33e59db54e0d7e0124128f2f2c0475052d67b352b4f10387f55b2",
   "glyph_sha256": "535e0d20c80b9904893b508d3117f126578557bf10d9fd79c597531677bb8772",
+  "revision": "8f03adecd4b33e59db54e0d7e0124128f2f2c0475052d67b352b4f10387f55b2",
+  "confirmed_warnings": [],
   "decision": "needs_review",
   "confirmed": false,
-  "confirmed_warnings": [],
-  "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 6、7；加粗中线未覆盖 26596（上限 8000）",
-  "updated_at": "2026-11-24T18:03:19.395Z",
+  "reason": "撤回旧产物、按现在的生成器重新生成后重判（2026-12-13）：记录是机器复判的 needs_review，产物还在；记录与候选对不上；新候选全过则重新自动落盘",
+  "updated_at": "2026-12-13T03:07:29.637Z",
   "rejudged": {
-    "criterion": "2026-11-25.2",
-    "verdict": "needs_review",
-    "suspect_strokes": [
-      6,
-      7
-    ],
+    "criterion": null,
+    "verdict": null,
+    "suspect_strokes": [],
     "stroke_checks": [],
     "blocking": [],
     "missing_evidence": [],
-    "applied_at": "2026-11-24T18:03:19.395Z"
+    "source": "regenerate",
+    "group": "D",
+    "hits": [],
+    "mismatch": "候选",
+    "applied_at": "2026-12-13T03:07:29.637Z"
   },
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "捺",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T03:21:41.941Z",
-    "revision": "ea16473d2b3726f48433ee145f9c17f7d2f4cb7720a99a0b656b42dd9c93557d",
-    "glyph_sha256": "c0f9b71303be08b7a96c17463658577c6b5dd51f4f9a5c887352c4a7b4e1a764",
-    "note": "山、乘 的平撇、横×竖交叉格、两竖、两横、平撇、竖弯钩、撇起于竖中、捺都对",
-    "product_sha256": "dae43173cc84cbd2bf9888d0b069d16411b4b4834b2022eb011a43a5102dbf6d"
+  "previous": {
+    "decision": "needs_review",
+    "reason": "历史复判（判据 2026-11-25.2）：可疑笔号 6、7；加粗中线未覆盖 26596（上限 8000）",
+    "revision": "8f03adecd4b33e59db54e0d7e0124128f2f2c0475052d67b352b4f10387f55b2",
+    "confirmed": false,
+    "updated_at": "2026-11-24T18:03:19.395Z"
   }
 }
