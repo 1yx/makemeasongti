@@ -2,6 +2,7 @@
 // 没有记录的类排前面（最少的在前），每类的样例按码点序，保存与看过分开标，看过但签名变了的不算，「下一个没看过的样例」与 lib 一致；
 // 索引按旧规则生成时给出提示；没有这个笔名、没有索引时报错退出；字没有人工确认的笔标成「字未确认」、不算样例，只有这种笔的类等字确认。索引用 15 个字在临时目录里生成，仓库数据不动。
 import test from 'node:test';
+import {trendsDataDir, pinYueTwo, TRENDS_CHARS} from './helpers/trends-fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -19,7 +20,8 @@ const run = (...args) => spawnSync(process.execPath, [script, ...args], {cwd: ro
 
 test.before(() => {
   template = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-sampling-template-'));
-  buildStrokeTrendsIndex({root, outDir: path.join(template, 'stroke-trends'), chars: Array.from('两习月木分各来未大元口国主编纵'), at: '2026-12-11T00:00:00.000Z'});
+  buildStrokeTrendsIndex({root, dataDir: trendsDataDir(root), outDir: path.join(template, 'stroke-trends'), chars: TRENDS_CHARS, at: '2026-12-11T00:00:00.000Z'});
+  { const file = path.join(template, 'stroke-trends', 'index.json'), index = JSON.parse(fs.readFileSync(file, 'utf8')); pinYueTwo(index); fs.writeFileSync(file, JSON.stringify(index)); }
 });
 
 function fresh() {

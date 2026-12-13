@@ -8,12 +8,16 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {productFile} from './helpers/products.mjs';
+import {trendsDataDir} from './helpers/trends-fixture.mjs';
 import {INDEX_SCHEMA, BUILD_COMMAND, buildStrokeTrendsIndex, catalogStrokeNames, strokeCacheKey, trendRulesHash, changedProductsSince, updateStrokeTrendsIndex} from '../lib/stroke-trends-index.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const chars = Array.from('两习月木分各来未大元口国主编纵');
 const at = '2026-12-11T00:00:00.000Z';
-const build = (outDir, extra = {}) => buildStrokeTrendsIndex({root, outDir, chars, at, ...extra});
+// 产物与记录来自共用的测试数据目录（两 被撤回重建后 data/reviewed 里没有它）
+const fixtureDir = trendsDataDir(root);
+const build = (outDir, extra = {}) => buildStrokeTrendsIndex({root, dataDir: fixtureDir, outDir, chars, at, ...extra});
 const tmp = prefix => fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 
 test('索引：同一批字跑两遍逐字节相同，第二遍全部命中缓存；笔名 33 个全有一栏，标 partial', () => {
@@ -139,7 +143,7 @@ test('产物比索引新时增量更新：改动的字按现在的产物重新�
   try {
     // 数据目录里放这 15 个字的产物，索引按它建（时间固定在 2026-12-11）
     const dataDir = path.join(dir, 'data'); fs.mkdirSync(path.join(dataDir, 'reviewed'), {recursive: true});
-    for (const c of chars) { const to = path.join(dataDir, 'reviewed', c + '.json'); fs.copyFileSync(path.join(root, 'data/reviewed', c + '.json'), to); fs.utimesSync(to, new Date(at), new Date(at)); }
+    for (const c of chars) { const to = path.join(dataDir, 'reviewed', c + '.json'); fs.copyFileSync(productFile(root, c), to); fs.utimesSync(to, new Date(at), new Date(at)); }
     const outDir = path.join(dataDir, 'stroke-trends');
     buildStrokeTrendsIndex({root, dataDir, outDir, chars, at});
     assert.deepEqual(changedProductsSince(dataDir, Date.parse(at) + 1000), [], '产物都没比索引新');
@@ -178,7 +182,7 @@ test('画板上保存了手画中线的笔按保存的中线归类：增量更�
   const dir = tmp('trends-saved-');
   try {
     const dataDir = path.join(dir, 'data'); fs.mkdirSync(path.join(dataDir, 'reviewed'), {recursive: true});
-    for (const c of chars) { const to = path.join(dataDir, 'reviewed', c + '.json'); fs.copyFileSync(path.join(root, 'data/reviewed', c + '.json'), to); fs.utimesSync(to, new Date(at), new Date(at)); }
+    for (const c of chars) { const to = path.join(dataDir, 'reviewed', c + '.json'); fs.copyFileSync(productFile(root, c), to); fs.utimesSync(to, new Date(at), new Date(at)); }
     const outDir = path.join(dataDir, 'stroke-trends');
     buildStrokeTrendsIndex({root, dataDir, outDir, chars, at});
     const classOf = (index, name, char, stroke) => Object.entries(index.names[name].sigs).filter(([, l]) => l.some(([c, k]) => c === char && k === stroke)).map(([k]) => k);

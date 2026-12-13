@@ -4,6 +4,8 @@
 // 看过的记录与保存分开标，走势变了的不算，每个笔名给「下一个没看过的样例」；字没有人工确认的笔不算样例（标成字未确认，只有这种笔的类等字确认）。
 // 索引用临时目录里的 15 个字生成，每个用例各拷一份，仓库数据不动。
 import test from 'node:test';
+import {productFile} from './helpers/products.mjs';
+import {trendsDataDir, pinYueTwo} from './helpers/trends-fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -18,7 +20,11 @@ let template = null;
 
 test.before(() => {
   template = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-trends-template-'));
-  buildStrokeTrendsIndex({root, outDir: path.join(template, 'stroke-trends'), chars, at: '2026-12-11T00:00:00.000Z'});
+  // 产物与记录来自共用的测试数据目录（helpers/trends-fixture.mjs）；月 2 钉回「直 > 钩」类
+  buildStrokeTrendsIndex({root, dataDir: trendsDataDir(root), outDir: path.join(template, 'stroke-trends'), chars, at: '2026-12-11T00:00:00.000Z'});
+  const file = path.join(template, 'stroke-trends', 'index.json'), index = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!pinYueTwo(index)) throw new Error('模板索引里横折钩「直 > 直 > 钩」类没有 月2');
+  fs.writeFileSync(file, JSON.stringify(index));
 });
 
 // 每个用例一份新的数据目录：索引从模板拷，合并文件、手画标准从空开始
@@ -228,7 +234,7 @@ test('产物比索引新：改动的字在请求里增量更新进索引（类�
   const {trends, dir, file} = fresh();
   // 两 的产物比索引（2026-12-11 生成）新：内容照旧，但索引的时间要跟上、类不变
   fs.mkdirSync(path.join(dir, 'reviewed'));
-  fs.copyFileSync(path.join(root, 'data/reviewed/两.json'), path.join(dir, 'reviewed/两.json'));
+  fs.copyFileSync(productFile(root, '两'), path.join(dir, 'reviewed/两.json'));
   const r = trends.get();
   assert.equal(r.stale, false);
   assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).at > '2026-12-11T00:00:00.000Z', true, '索引时间更新到这次请求');

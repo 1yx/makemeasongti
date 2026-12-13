@@ -2,12 +2,14 @@
 // 打开 亨 第 6 笔，预载按轮廓量的中线；画板上的点改过时「看过，没问题」不可点，恢复预载后可点；点过之后 data/hand-medians/亨.json 的 looked 多出第 6 笔
 // （带走势签名）、strokes 为空，笔号上出绿色 ✓、按钮换成「取消看过」，刷新后仍在；取消后文件删掉、标记消失。只拷 亨 的候选、验收记录与已验收产物，仓库数据不动。
 import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import net from 'node:net';
 import {spawn} from 'node:child_process';
 import {after, before, test} from 'node:test';
+import {productFile} from './helpers/products.mjs';
 import {chromium} from 'playwright';
 
 const root = new URL('../../', import.meta.url).pathname;
@@ -20,7 +22,8 @@ async function freePort() { const probe = net.createServer(); await new Promise(
 before(async () => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-lab-page-'));
   for (const d of ['reviews', 'reviewed', 'auto', 'bridges', 'hand-medians', 'stroke-trends']) fs.mkdirSync(path.join(dir, d), {recursive: true});
-  for (const [from, to] of [[`auto/${hex('亨')}.json`, `auto/${hex('亨')}.json`], ['reviewed/亨.json', 'reviewed/亨.json'], [`reviews/${hex('亨')}.json`, `reviews/${hex('亨')}.json`]]) fs.copyFileSync(path.join(repoData, from), path.join(dir, to));
+  for (const [from, to] of [[`auto/${hex('亨')}.json`, `auto/${hex('亨')}.json`], [`reviews/${hex('亨')}.json`, `reviews/${hex('亨')}.json`]]) fs.copyFileSync(path.join(repoData, from), path.join(dir, to));
+  fs.copyFileSync(productFile(fileURLToPath(new URL('../../', import.meta.url)), '亨'), path.join(dir, 'reviewed/亨.json'));
   handFile = path.join(dir, 'hand-medians', '亨.json');
   const port = await freePort();
   base = 'http://127.0.0.1:' + port;

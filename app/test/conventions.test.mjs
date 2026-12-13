@@ -17,6 +17,8 @@ const root = new URL('../../', import.meta.url).pathname;
 const read = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 const catalog = read('data/catalog.json');
 const fixtures = read('app/test/fixtures/conventions.json');
+// 已不在 data/reviewed 里的旧产物（撤回重建后进复看队列）
+const legacyProducts = read('app/test/fixtures/legacy-strokes.json').products;
 const check = glyph => conventionChecks({char: glyph.char, glyph, sequence: glyph.sequence ?? catalog.characters[glyph.char].sequence, catalog});
 
 test('横折的「底」以底横下缘为准（撇穿过口左壁：破 的 石、苟 的 句）：横折到了自己的底就不报不到底；竖脚真在底横下缘之上才报', () => {
@@ -31,8 +33,8 @@ test('横折的「底」以底横下缘为准（撇穿过口左壁：破 的 石
   const height = Math.max(...boxes.map(b => b[3])) - Math.min(...boxes.map(b => b[1]));
   assert.ok((boxes[1][1] - Math.min(...boxes.map(b => b[1]))) / height >= 0.10, '按外框底算确实是 11%，所以旧口径误报');
   assert.ok(boxes[1][1] - boxes[2][1] < 0.10 * height, '横折的竖脚到了底横的下缘');
-  // 真正不到底的：鳢 的 口（已验收里的漏网之鱼）——竖脚在底横下缘之上 70%
-  const bad = check(read('data/reviewed/鳢.json'));
+  // 真正不到底的：鳢 的 口（已验收里的漏网之鱼，2026-12-13 撤回重建前的产物）——竖脚在底横下缘之上 70%
+  const bad = check(legacyProducts['鳢']);
   assert.ok(bad.hits.some(h => /口右下角横折不到底/.test(h.rule) && h.measure >= 0.5), JSON.stringify(bad.hits));
 });
 
@@ -87,8 +89,8 @@ test('接入判定层：命中进逐笔检查与可疑笔并要求复核；无�
 test('生产写入路径：违反约定的候选经 applyReviewGate 后进复核，笔号在逐笔检查里', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songti-conventions-'));
   const context = createContext(root, dir);
-  // 用已验收里仍命中的 鳢（原先是 苟：它的横折其实到了底横下缘，旧口径误报，见上一个用例）
-  const char = '鳢', product = read('data/reviewed/' + char + '.json'), sequence = catalog.characters[char].sequence;
+  // 用仍命中的 鳢（撤回重建前的产物；原先是 苟：它的横折其实到了底横下缘，旧口径误报，见上一个用例）
+  const char = '鳢', product = legacyProducts[char], sequence = catalog.characters[char].sequence;
   const input = read('data/font-inputs/' + char.codePointAt(0).toString(16) + '.json');
   const geometry = measure(product.strokes, rasterize([input.path], 1024), product.medians, 1024);
   const candidate = {char, expected_count: sequence.length, path: input.path, hash: input.hash, glyph: product, bridges: [], order: [], reversed: [], raw: [],

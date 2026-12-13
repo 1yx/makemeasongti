@@ -1,5 +1,5 @@
 // 逐笔中线按轮廓量（outline-median.mjs）的回归：
-//  ① 50 笔人工标准（app/test/fixtures/hand-medians.json；含 紧 第 6 笔撇折——拐点在脚中段）：新中线相对手画中线的偏差 ≤16（等弧长 16 采样点 ↔ 手画点集，双向最大距离），
+//  ① 52 笔人工标准（app/test/fixtures/hand-medians.json；含 紧 第 6 笔撇折——拐点在脚中段）：新中线相对手画中线的偏差 ≤16（等弧长 16 采样点 ↔ 手画点集，双向最大距离），
 //     所有点在本笔内——按生产路径查：门禁（outlineMedianForStroke，含按像素覆盖收端点）须通过，查的是门禁后的线
 //  ② 细化不吃细尾巴：2 单位宽的斜线（两个方向）、竖带、尖楔形、实心块的骨架都完整
 //  ③ 横、竖：贴正、端点在两端边界上、位置在上下（左右）边的正中，不向衬线鼓出
@@ -13,9 +13,13 @@ import {strokeCoverage, MEDIAN_PIXEL_COVERAGE} from '../lib/bridges/median-cover
 
 const data = fileURLToPath(new URL('../../data/', import.meta.url));
 const fixtures = JSON.parse(fs.readFileSync(new URL('./fixtures/hand-medians.json', import.meta.url), 'utf8')).strokes;
+// 已不在产物里的旧轮廓（撤回重建后切分变了，规则只剩这份轮廓可测）
+const legacyStrokes = JSON.parse(fs.readFileSync(new URL('./fixtures/legacy-strokes.json', import.meta.url), 'utf8'));
 
 // 该笔的轮廓：已验收产物优先，其次候选。
 function strokePath(char, k) {
+  const legacy = legacyStrokes[`${char}-${k}`];
+  if (legacy) return legacy.stroke;
   const reviewed = path.join(data, 'reviewed', `${char}.json`);
   if (fs.existsSync(reviewed)) return JSON.parse(fs.readFileSync(reviewed, 'utf8')).strokes[k - 1];
   const cand = JSON.parse(fs.readFileSync(path.join(data, 'auto', `${char.codePointAt(0).toString(16)}.json`), 'utf8'));
@@ -34,7 +38,7 @@ const toLine = (p, line) => Math.min(...line.slice(1).map((b, i) => { const a = 
 // 偏差口径（与画线页核对同口径）：中线等弧长 16 个采样点到手画折线的最大距离，手画各点到中线的最大距离，取大者。
 export const deviation = (line, hand) => Math.max(...resampleN(line, 16).map(p => toLine(p, hand)), ...hand.map(p => toLine(p, line)));
 
-test('50 笔人工标准：新中线相对手画中线偏差 ≤16、起收端一致，所有点在本笔墨迹内', () => {
+test('52 笔人工标准：新中线相对手画中线偏差 ≤16、起收端一致，所有点在本笔墨迹内', () => {
   const rows = [];
   for (const {char, k, feature, points: hand} of fixtures) {
     const d = strokePath(char, k), res = outlineMedian(d, feature);
@@ -57,7 +61,7 @@ test('50 笔人工标准：新中线相对手画中线偏差 ≤16、起收端�
 test('人工标准覆盖的笔名', () => {
   const names = [...new Set(fixtures.map(s => s.feature))].sort();
   assert.deepEqual(names, ['捺', '提', '撇', '撇折', '斜钩', '横', '横折', '横折折折钩', '横折钩', '横撇', '横撇弯钩', '横钩', '点', '竖', '竖弯钩', '竖折', '竖钩'].sort());
-  assert.equal(fixtures.length, 50, '2026-12-12 加 缶 2、忒 1 两笔横（用户抽审时保存的，与自动中线相同）、亸 6 横撇（撇腿挂在横的右段下面，自动中线丢了撇腿，用户在画板上补画）');
+  assert.equal(fixtures.length, 52, '2026-12-12 加 缶 2、忒 1 两笔横（用户抽审时保存的，与自动中线相同）、亸 6 横撇（撇腿挂在横的右段下面，自动中线丢了撇腿，用户在画板上补画）');
 });
 
 // 合成形状：多边形路径
@@ -260,7 +264,7 @@ test('横、竖只有两条腿时短的那条是毛刺：不管多粗都去掉�
   assert.deepEqual(fen.points.map(p => p.map(Math.round)), [[355, 854], [355, 777], [355, 700], [355, 623]]);
 });
 
-test('提的收端鼓成圆头（廖 第 9 笔：末梢鼓成一个 50 宽的圆头）：沿笔身走向走到出墨迹处，不跟着尾巴中心线在鼓包里绕', () => {
+test('提的收端鼓成圆头（廖 第 9 笔，撤回重建前的旧轮廓：末梢鼓成一个 50 宽的圆头）：沿笔身走向走到出墨迹处，不跟着尾巴中心线在鼓包里绕', () => {
   const d = strokePath('廖', 9), res = outlineMedian(d, '提');
   assert.ok(res.notes.some(n => n.startsWith('收端：提的末端鼓成圆头')), res.notes.join('；'));
   const p = res.points, a = p.at(-2), b = p.at(-1), u0 = [a[0] - p.at(-3)[0], a[1] - p.at(-3)[1]], u1 = [b[0] - a[0], b[1] - a[1]];
