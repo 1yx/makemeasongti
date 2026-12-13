@@ -54,24 +54,32 @@ export function endpointsFor(input){
  return result;
 }
 
-// Cast a ray in glyph coordinates (positive y is up).
-export function bridgeAbove(point, bridges) {
+// Cast a ray in glyph coordinates (positive y is up) from an endpoint toward a direction, to the nearest existing bridge.
+// dir：up 正上、down 正下、right 正右、left 正左（审查页「向上／向下／向左／向右建桥」）。
+const DIRECTIONS={up:[0,1],down:[0,-1],right:[1,0],left:[-1,0]};
+const SIDE={up:'上方',down:'下方',right:'右方',left:'左方'};
+export function bridgeToward(point, bridges, dir='up') {
+ const d=DIRECTIONS[dir];
+ if(!d)throw Error('投影方向无效');
  const hits=[];
  for(const bridge of bridges){
   const [a,b]=bridge;
-  if(a[0]===b[0])continue;
-  const t=(point[0]-a[0])/(b[0]-a[0]);
+  // 沿射线走：竖直的射线要桥不竖直，水平的射线要桥不水平
+  if(d[0]===0?a[0]===b[0]:a[1]===b[1])continue;
+  const t=d[0]===0?(point[0]-a[0])/(b[0]-a[0]):(point[1]-a[1])/(b[1]-a[1]);
   if(t<0||t>1)continue;
-  const y=a[1]+t*(b[1]-a[1]);
-  if(y<=point[1]+0.001)continue;
-  hits.push({point:[point[0],y],bridge});
+  const q=d[0]===0?[point[0],a[1]+t*(b[1]-a[1])]:[a[0]+t*(b[0]-a[0]),point[1]];
+  const far=(q[0]-point[0])*d[0]+(q[1]-point[1])*d[1];
+  if(far<=0.001)continue;
+  hits.push({point:q,bridge,far});
  }
- hits.sort((a,b)=>a.point[1]-b.point[1]);
- if(!hits.length)throw Error('端点正上方没有切分桥');
- if(hits[1]&&Math.abs(hits[0].point[1]-hits[1].point[1])<0.001)
+ hits.sort((x,y)=>x.far-y.far);
+ if(!hits.length)throw Error(`端点正${SIDE[dir]}没有切分桥`);
+ if(hits[1]&&Math.abs(hits[0].far-hits[1].far)<0.001)
   throw Error('交点同时位于多条桥上，请手工选择端点');
- return hits[0];
+ return {point:hits[0].point,bridge:hits[0].bridge};
 }
+export const bridgeAbove=(point,bridges)=>bridgeToward(point,bridges,'up');
 
 function splitProjectedFace(input,cuts,junction,cut){
  const same=(a,b)=>String(a)===String(b);
@@ -90,10 +98,10 @@ function splitProjectedFace(input,cuts,junction,cut){
   }));
   if(found)matches.push({i,divided});
  }
- if(matches.length!==1)throw Error('无法唯一确定向上建桥要切分的笔画区域');
+ if(matches.length!==1)throw Error('无法唯一确定投影建桥要切分的笔画区域');
  const {i,divided}=matches[0];
  const split=tool.stroke_extractor.getStrokes(tool.svg.convertPathsToSVGPath(divided),[cut]);
- if(split.strokes.length!==2||split.log.some(l=>l.cls==='error'))throw Error('向上投影未将所选区域切为两块');
+ if(split.strokes.length!==2||split.log.some(l=>l.cls==='error'))throw Error('投影未将所选区域切为两块');
  return {...base,strokes:base.strokes.flatMap((s,k)=>k===i?split.strokes:[s])};
 }
 
@@ -101,7 +109,7 @@ function extractRegions(input, bridges){
  let path=input.path;
  let cuts=bridges;
  const active=(input.bridgeJunctions??[]).filter(({point})=>cuts.some(b=>b.some(p=>p.join(',')===point.join(','))));
- for(const j of active.filter(j=>j.projection==='up')){
+ for(const j of active.filter(j=>DIRECTIONS[j.projection])){   // 投影建桥的接头：沿新桥把含出发端点的那块区域切成两块，与方向无关
   const cut=cuts.find(b=>b.some(p=>String(p)===String(j.point)));
   return splitProjectedFace(input,cuts,j,cut);
  }

@@ -26,7 +26,6 @@ export default function BridgeEditor({char, onSaved}: Props) {
   const [state, setState] = useState<BridgeState | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [endpoint, setEndpoint] = useState<number[] | null>(null);
-  const [constructing, setConstructing] = useState<number[][] | null>(null);
   const [history_, setHistory] = useState<any[]>([]);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
@@ -121,7 +120,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
     // Endpoints can overlap visually. Resolve a pointer hit by its distance
     // in SVG coordinates, including zoom and the flipped glyph axis. The pick
     // radius stays 30 units on screen at any zoom, so it is divided by zoom here.
-    if (event && (constructing || pointEl)) {
+    if (event && pointEl) {
       const svg = event.currentTarget as unknown as SVGSVGElement;
       const transform = svg.getScreenCTM();
       if (transform) {
@@ -132,27 +131,6 @@ export default function BridgeEditor({char, onSaved}: Props) {
           if (distance < nearest) { nearest = distance; p = e.point; }
         }
       }
-    }
-    if (constructing) {
-      if (!p) return;
-      if (constructing.some(q => q.join(',') === p!.join(','))) return;
-      const next = [...constructing, p];
-      if (next.length < 4) { setConstructing(next); return; }
-      const [a1, a2, b1, b2] = next;
-      const d1 = [a2[0] - a1[0], a2[1] - a1[1]], d2 = [b2[0] - b1[0], b2[1] - b1[1]];
-      const den = d1[0] * d2[1] - d1[1] * d2[0];
-      if (!den) { setStatus('两条构造线平行，无交点'); setConstructing(null); return; }
-      const t = ((b1[0] - a1[0]) * d2[1] - (b1[1] - a1[1]) * d2[0]) / den;
-      const cross = [a1[0] + t * d1[0], a1[1] + t * d1[1]];
-      setConstructing(null);
-      task(async () => {
-        const s = await api<BridgeState>('/api/edit', {id: state.id, action: 'add_endpoint', point: cross, lines: next,
-          bridges: state.bridges, preserve_bridges: state.preserve_bridges, cap_precision: state.cap_precision,
-          cut_style: state.cut_style, auto_recovery: state.auto_recovery, order: state.order, reversed: state.reversed});
-        setState(s);
-        setSaved('已在交点处新增端点');
-      });
-      return;
     }
     const bridge = target.closest('[data-bridge]') as HTMLElement | null;
     const point = p;
@@ -243,18 +221,9 @@ export default function BridgeEditor({char, onSaved}: Props) {
   const points = state.endpoints.filter(e => showAllPoints || e.corner || e.point.join(',') === activeKey);
   const duration = Math.max(1, state.order.length) * 600;
   const inkP = ((inkProgress - inkAnchor.current) % duration) / duration;
-  // 端点圆、标签与构造标记的尺寸按放大倍率反算：放大只放大字形，标记在屏幕上的大小不变。
+  // 端点圆与标签的尺寸按放大倍率反算：放大只放大字形，标记在屏幕上的大小不变。
   const fixed = (n: number) => +(n / zoom).toFixed(2);
   const bridgesSvg = `<g transform="translate(0 900) scale(1 -1)">`
-    + (constructing || []).map((p, i) => {
-      // 已选构造点连成线并延伸到画布边缘
-      if (i % 2) return '';
-      const a = constructing![i], b = constructing![i + 1];
-      if (!b) return `<circle cx="${a[0]}" cy="${a[1]}" r="${fixed(14)}" fill="#0a0"/>`;
-      const dx = b[0] - a[0], dy = b[1] - a[1];
-      const far = 2000 / (Math.hypot(dx, dy) || 1);
-      return `<line x1="${a[0] - dx * far}" y1="${a[1] - dy * far}" x2="${a[0] + dx * far}" y2="${a[1] + dy * far}" stroke="#0a0" stroke-width="${fixed(5)}" stroke-dasharray="${fixed(14)} ${fixed(10)}"/>`;
-    }).join('')
     + state.bridges.map((b, i) =>
       `<line data-bridge="${i}" x1="${b[0][0]}" y1="${b[0][1]}" x2="${b[1][0]}" y2="${b[1][1]}" stroke="transparent" stroke-width="22"/>` +
       `<line data-bridge="${i}" x1="${b[0][0]}" y1="${b[0][1]}" x2="${b[1][0]}" y2="${b[1][1]}" stroke="#e22" stroke-width="4"/>`).join('')
@@ -288,14 +257,11 @@ export default function BridgeEditor({char, onSaved}: Props) {
       <label>放大 <input type="range" min={1} max={6} step={0.5} value={zoom}
                           onInput={e => setZoom(Number((e.target as HTMLInputElement).value))}/></label>
       <label><input type="checkbox" checked={showAllPoints} onChange={e => setShowAllPoints(e.target.checked)}/>显示所有端点</label>
-      <button onClick={() => { setConstructing(constructing ? null : []); setEndpoint(null); }} disabled={isRecording}
-              style={constructing ? {background: '#dfd', borderColor: '#0a0'} : undefined}>
-        {constructing ? `取消构造（已选 ${(constructing).length}/4 点）` : '新增端点'}
-      </button>
-      <button disabled={busy || !endpoint || isRecording} onClick={() => task(async () => {
-        await edit({action: 'project_up', point: endpoint});
-        setStatus('已连接到正上方最近的切分桥');
-      })}>向上建桥</button>
+      {[['up', '向上建桥', '正上方'], ['down', '向下建桥', '正下方'], ['left', '向左建桥', '正左方'], ['right', '向右建桥', '正右方']].map(([direction, label, side]) =>
+        <button key={direction} disabled={busy || !endpoint || isRecording} onClick={() => task(async () => {
+          await edit({action: 'project_' + direction, point: endpoint});
+          setStatus(`已连接到${side}最近的切分桥`);
+        })}>{label}</button>)}
       <button onClick={() => setEndpoint(null)} disabled={!endpoint}>取消选点</button>
       <button onClick={undo} disabled={busy || !history_.length || isRecording}>撤销加桥</button>
     </section>
@@ -367,7 +333,7 @@ export default function BridgeEditor({char, onSaved}: Props) {
       <button disabled={busy || isRecording} onClick={() => task(() => edit({action: 'restore_order', order: undefined, reversed: undefined}))}>恢复提取的笔顺与方向</button>
       <button disabled={busy && !isRecording} onClick={() => {
         if (isRecording) { setRecording(null); setStatus('已放弃录制'); return; }
-        setRecording([]); setSelected(new Set()); setConstructing(null); setEndpoint(null); setProgress(1); setStatus('');
+        setRecording([]); setSelected(new Set()); setEndpoint(null); setProgress(1); setStatus('');
       }}>{isRecording ? '放弃录制' : '录制笔顺'}</button>
       <pre className="metrics">{logText}</pre>
     </section>

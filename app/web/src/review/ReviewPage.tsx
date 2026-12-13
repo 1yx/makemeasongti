@@ -15,7 +15,7 @@ interface Candidate {
   stroke_witness?: ({bulges:{leg:number;s:number;side:string;h:number;base:number;area:number}[];short:{leg:number;reason:string}[]}|{insufficient:string}|null)[];
   witness_bands?: ({outer:number[];inner:number[];hot:number[][]}|null)[];
   // 中线按轮廓量的按需刷新（OpenSpec recompute-medians-from-outline D21）：kept＝上次加载判为保留（原因）
-  median_refresh?: {version?:string; rules?:string; kept?:string; strokes?:number[]};
+  median_refresh?: {version?:string; rules?:string; kept?:string; strokes?:number[]; pending_review?:string; flags_reset?:number[]};
 }
 
 export default function ReviewPage({initialChar, initialParams}: {initialChar?: string; initialParams: URLSearchParams}) {
