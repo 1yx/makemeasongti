@@ -270,3 +270,16 @@ test('横撇统一归类，原始签名仍用于复看，旧合并组不拆出�
   assert.equal(n.next.char, '分');
   assert.equal(n.failed.length, 1);
 });
+
+test('手画外缘的标记：outer_edges 按字+笔号记进 outerMarked 与 outerMarkedCount，与手画中线、看过互相独立', () => {
+  const {trends, dir} = fresh();
+  const handDir = path.join(dir, 'hand-medians');
+  fs.mkdirSync(handDir);
+  fs.writeFileSync(path.join(handDir, '两.json'), JSON.stringify({schema: 'hand-median-v1', char: '两', strokes: [], outer_edges: [{stroke: 3, feature: '横折钩', runs: [[[1, 1], [2, 2]]], saved_at: at}]}));
+  const h = trends.get().names.find(n => n.name === '横折钩');
+  assert.equal(h.outerMarkedCount, 1);
+  assert.equal(h.markedCount, 0);
+  assert.equal(h.lookedCount, 0);
+  assert.deepEqual(h.classes.find(c => c.sig === main).outerMarked, ['两3']);
+  assert.deepEqual(h.classes.find(c => c.sig === cut).outerMarked, []);
+});

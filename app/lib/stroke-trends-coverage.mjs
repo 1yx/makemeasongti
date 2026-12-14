@@ -11,10 +11,10 @@ export const HAND_SCHEMA = 'hand-median-v1';
 export const SAVED = '保存', LOOKED = '看过', STALE = '看过但走势变了', UNSEEN = '没看', BLOCKED = '字未确认';
 export const keyOf = (char, stroke) => `${char}#${stroke}`;
 
-// data/hand-medians/ → {saved: Set<「字#笔号」>, looked: Map<「字#笔号」, {sig, at, feature}>}；文件不是这个格式、条目没有笔号的不算
+// data/hand-medians/ → {saved: Set<「字#笔号」>, looked: Map<「字#笔号」, {sig, at, feature}>, outer: Set<「字#笔号」>}；文件不是这个格式、条目没有笔号的不算
 export function readHandRecords(dataDir) {
-  const saved = new Set(), looked = new Map(), folder = path.join(dataDir, 'hand-medians');
-  if (!fs.existsSync(folder)) return {saved, looked};
+  const saved = new Set(), looked = new Map(), outer = new Set(), folder = path.join(dataDir, 'hand-medians');
+  if (!fs.existsSync(folder)) return {saved, looked, outer};
   for (const f of fs.readdirSync(folder)) {
     if (!f.endsWith('.json')) continue;
     let d = null;
@@ -23,8 +23,9 @@ export function readHandRecords(dataDir) {
     const char = d.char ?? f.slice(0, -5);
     for (const s of Array.isArray(d.strokes) ? d.strokes : []) if (Number.isInteger(s?.stroke)) saved.add(keyOf(char, s.stroke));
     for (const l of Array.isArray(d.looked) ? d.looked : []) if (Number.isInteger(l?.stroke)) looked.set(keyOf(char, l.stroke), {sig: l.sig ?? null, at: l.at ?? null, feature: l.feature ?? null});
+    for (const o of Array.isArray(d.outer_edges) ? d.outer_edges : []) if (Number.isInteger(o?.stroke) && Array.isArray(o?.runs) && o.runs.length) outer.add(keyOf(char, o.stroke));
   }
-  return {saved, looked};
+  return {saved, looked, outer};
 }
 
 // 人工确认过的：<数据目录>/reviews/<码点十六进制>.json 的决定是 reviewed_pass 或 automatic_pass且带确认（confirmed）；其余（needs_review、skipped、没有记录）不算

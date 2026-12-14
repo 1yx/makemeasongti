@@ -274,6 +274,7 @@ const server = http.createServer(async (req, res) => {
       send(res, {...saved, writeback}); return;
     }
     if (url.pathname === '/api/median-looked') {send(res, body.remove ? medianLab.unlook(body) : medianLab.look(body)); return;}
+    if (url.pathname === '/api/median-outer') {send(res, body.remove ? medianLab.removeOuter(body) : medianLab.saveOuter(body)); return;}
     if (url.pathname === '/api/stroke-trends/merge') {send(res, strokeTrends.merge(body)); return;}
     if (url.pathname === '/api/stroke-trends/unmerge') {send(res, strokeTrends.unmerge(body)); return;}
     if (url.pathname === '/api/prior/recheck') {

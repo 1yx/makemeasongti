@@ -108,16 +108,21 @@ canvas.trace{width:100%;max-width:680px;height:auto;display:block;touch-action:n
 .median-lab-panel button:hover { background: #f0f0f0; }
 .median-lab-panel button.danger { color: #b00; border-color: #d99; }
 .median-lab-panel button.active { background: #e3f0fb; border-color: #2980b9; }
+.median-lab-panel .mode-switch button { flex: 1; font-weight: 600; }
+.median-lab-panel .mode-switch button.outer-tab.active { background: #f3e8ff; border-color: #9333ea; color: #6b21a8; }
 .median-lab-panel .strokes { display: flex; flex-wrap: wrap; gap: 4px; }
 .median-lab-panel .strokes button { padding: 2px 6px; display: inline-flex; gap: 3px; align-items: baseline; }
 .median-lab-panel .strokes small { color: #777; font-size: 11px; }
 .median-lab-panel .strokes b.saved { color: #06c; font-size: 8px; line-height: 1; }
 .median-lab-panel .strokes i.looked { color: #2a2; font-size: 9px; line-height: 1; font-style: normal; font-weight: 700; }
+.median-lab-panel .strokes em.outer-saved { color: #9333ea; font-size: 9px; line-height: 1; font-style: normal; }
 .median-lab-panel label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 13px; }
 .median-lab-panel .hint { color: #666; font-size: 12.5px; margin: 0; }
 .median-lab-panel .stats { font-variant-numeric: tabular-nums; color: #444; }
 .median-lab-panel .stats b { color: #d00; }
+.median-lab-panel .stats.outer-stats b { color: #9333ea; }
 .median-lab-panel textarea { width: 100%; height: 180px; font: 12px/1.4 ui-monospace, Menlo, monospace; border: 1px solid #ccc; border-radius: 6px; padding: 6px; resize: vertical; }
+.median-lab-panel textarea.outer-textarea { height: 110px; }
 .median-lab-panel .readout { min-height: 18px; color: #06c; font-variant-numeric: tabular-nums; margin: 0; font-size: 13px; }
 .median-lab-panel .readout.error, .median-lab-panel .error { color: #b00; }
 .median-lab-panel fieldset { border: 1px solid #e3e3e3; border-radius: 8px; padding: 6px 10px; margin: 0; }
@@ -141,7 +146,9 @@ canvas.trace{width:100%;max-width:680px;height:auto;display:block;touch-action:n
 .trends .names .mark.looked { background: #a5d6a7; }
 .trends .mark.stale { background: #f3f3f3; border: 1px dashed #bbb; color: #777; }
 .trends .mark.blocked { background: #f6f6f6; border: 1px solid #ccc; color: #888; }
-.trends [data-next] a { font-weight: 600; }
+.trends .outer-mark { display: inline-block; margin: 0 4px 4px 0; padding: 0 6px; border-radius: 4px; background: #f3e8ff; border: 1px solid #c084fc; color: #6b21a8; font-size: 13px; }
+.trends .names .outer-mark { margin: 0 0 0 6px; background: #e9d5ff; }
+.trends [data-next] a, .trends [data-next-outer] a { font-weight: 600; }
 .trends .example { display: inline-block; margin: 0 12px 4px 0; white-space: nowrap; }
 .trends .example a { font-size: 13px; margin-right: 6px; }
 .trends svg.trend-icon { width: 44px; height: 44px; vertical-align: middle; background: #fafafa; border: 1px solid #ddd; border-radius: 4px; margin-right: 2px; }

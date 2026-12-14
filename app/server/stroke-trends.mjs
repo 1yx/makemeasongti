@@ -68,7 +68,11 @@ export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES, maxS
       if (own.length) classes.push({key: sig, sig, merged: false, entries: own});
     }
     return classes.sort((a, b) => b.entries.length - a.entries.length || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
-      .map(c => ({...c, groupId: c.groupId ?? null, marked: c.entries.filter(e => hands.saved.has(key(e.char, e.stroke))).map(e => `${e.char}${e.stroke}`)}));
+      .map(c => ({
+        ...c, groupId: c.groupId ?? null,
+        marked: c.entries.filter(e => hands.saved.has(key(e.char, e.stroke))).map(e => `${e.char}${e.stroke}`),
+        outerMarked: c.entries.filter(e => hands.outer?.has(key(e.char, e.stroke))).map(e => `${e.char}${e.stroke}`),
+      }));
   }
   // 给类补上看过的标记、覆盖数与「下一个没看过的样例」（没有记录的最少见类里码点最小的样例）。
   // 页面与取样清单只列人工确认过的字的笔：类里能抽的笔才算笔数、当样例；一条都没有、又没有保存或看过记录的类整个不列（等字确认），只在笔名头上计数
@@ -83,7 +87,7 @@ export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES, maxS
         seen.add(e.char);
         examples.push({char: e.char, stroke: e.stroke, ...links(e.char, e.stroke)});
       }
-      const hasRecord = c.saved.length > 0 || c.looked.length > 0 || c.stale.length > 0;
+      const hasRecord = c.saved.length > 0 || c.looked.length > 0 || c.stale.length > 0 || (c.outerMarked?.length ?? 0) > 0;
       return {...c, count: open.length, share: sampleable ? open.length / sampleable : 0, examples, hidden: !open.length && !hasRecord};
     });
     const hidden = all.filter(c => c.hidden), shown = all.filter(c => !c.hidden);
@@ -101,7 +105,7 @@ export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES, maxS
       const cov = coverageOf(name, expand(name, data, merges.groups.filter(g => g.name === name), hands), exampleCount, hands, passing);
       return {name, total: data.total ?? 0, failed: (data.failed ?? []).map(([char, stroke, reason]) => ({char, stroke, reason})),
         sampleable: cov.sampleable, hiddenClasses: cov.hiddenClasses, hiddenStrokes: cov.hiddenStrokes,
-        classCount: cov.classes.length + cov.hiddenClasses, shownClassCount: cov.classes.length, markedCount: cov.classes.filter(c => c.marked.length).length, lookedCount: cov.lookedCount, coveredCount: cov.coveredCount, allCovered: cov.allCovered, pendingCount: cov.pendingCount, blockedCount: cov.blockedCount, next: cov.next,
+        classCount: cov.classes.length + cov.hiddenClasses, shownClassCount: cov.classes.length, markedCount: cov.classes.filter(c => c.marked.length).length, outerMarkedCount: cov.classes.filter(c => c.outerMarked.length).length, lookedCount: cov.lookedCount, coveredCount: cov.coveredCount, allCovered: cov.allCovered, pendingCount: cov.pendingCount, blockedCount: cov.blockedCount, next: cov.next,
         classes: cov.classes.map(({entries, suggestions, ...c}) => c)};
     }).sort((a, b) => b.total - a.total || byCodePoint(a.name, b.name));
     return {stale: false, rules, at: index.at, partial: !!index.partial, chars: index.chars ?? null, strokes: index.strokes ?? null,

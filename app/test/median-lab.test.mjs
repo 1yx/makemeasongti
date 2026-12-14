@@ -176,3 +176,40 @@ test('拒绝：未知的字、超出笔数的笔号、少于两个点或不是�
   assert.equal(fs.existsSync(file), false);
   assert.throws(() => lab.remove({char: '七', stroke: 9}), /笔号须在/);
 });
+
+test('手画外缘：写进 outer_edges（多段折线、四舍五入到 0.1），与手画中线、看过记录互相独立；删除至全空才删文件', () => {
+  const {lab, candidate, file} = fixture();
+  lab.look({char: '七', stroke: 1});
+  const r = lab.saveOuter({char: '七', stroke: 1, runs: [[[100.04, 500], [700, 500]], [[100, 540], [200, 540]]]});
+  assert.equal(r.ok, true);
+  assert.equal(r.runCount, 2);
+  assert.equal(r.pointCount, 4);
+  assert.equal(r.replaced, false);
+  const stored = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(stored.schema, 'hand-median-v1');
+  assert.deepEqual(stored.strokes, []);
+  assert.deepEqual(stored.looked.map(l => l.stroke), [1], '保存外缘不动看过记录');
+  assert.equal(stored.outer_edges.length, 1);
+  assert.deepEqual(stored.outer_edges[0].runs, [[[100, 500], [700, 500]], [[100, 540], [200, 540]]]);
+  assert.equal(stored.outer_edges[0].feature, '横');
+  const d = lab.preview(new URLSearchParams('char=七&stroke=1'));
+  assert.deepEqual(d.savedOuter.runs, stored.outer_edges[0].runs);
+  assert.deepEqual(d.outerStrokes, [1]);
+  assert.deepEqual(d.lookedStrokes, [1]);
+  // 再保存手画中线：outer_edges 保持不动
+  lab.save(saveArgs(1, [[100, 520], [700, 520]]));
+  assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).outer_edges.length, 1);
+  // 删除中线后文件因为还有 outer_edges 而保留
+  lab.remove({char: '七', stroke: 1});
+  assert.equal(fs.existsSync(file), true);
+  // 删除外缘后全空，文件删掉
+  assert.equal(lab.removeOuter({char: '七', stroke: 1}).removed, true);
+  assert.equal(fs.existsSync(file), false);
+  assert.equal(lab.removeOuter({char: '七', stroke: 1}).removed, false);
+  assert.deepEqual(candidate.glyph.medians, [[[100, 520], [700, 520]], [[400, 120], [400, 520]]], '候选原样不动');
+  // 非法外缘被拒
+  for (const runs of [[], [[1, 1]], [[[1, 1]]], [[[1, 1], [9999, 2]]]]) {
+    assert.throws(() => lab.saveOuter({char: '七', stroke: 1, runs}));
+  }
+  assert.equal(fs.existsSync(file), false);
+});

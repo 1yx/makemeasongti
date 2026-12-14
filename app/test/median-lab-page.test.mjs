@@ -84,3 +84,72 @@ test('画板：「看过，没问题」只留痕（looked 多出这一笔、stro
     assert.equal(await page.getByRole('button', {name: '看过，没问题'}).count(), 1);
   } finally { await page.close(); }
 });
+
+test('画板：画外缘模式拖动沿轮廓吸附画线、保存写入 outer_edges（不改 strokes）、刷新后仍在并可删除', async () => {
+  const page = await browser.newPage({viewport: {width: 1280, height: 860}});
+  page.on('dialog', d => d.accept());
+  try {
+    await page.goto(`${base}/#/median-lab?char=${encodeURIComponent('亨')}&stroke=6&mode=outer`);
+    await page.locator('#median-board polygon').first().waitFor({timeout: 30000});
+    await waitStatus(page, /画外缘模式/);
+    assert.equal(await page.locator('#median-board').getAttribute('data-mode'), 'outer');
+    assert.equal(fs.existsSync(handFile), false);
+    // 用 SVG 的 CTM 把字形坐标换算成屏幕点击坐标，沿 亨6 横的下缘 → 151° 内拐角 → 撇左缘一路拖动
+    const glyphPts = [[105, 310], [350, 310], [580, 310], [748, 312], [680, 280], [600, 245], [550, 220]];
+    const clientPts = await page.evaluate(gpts => {
+      const svg = document.querySelector('#median-board');
+      const ctm = svg.getScreenCTM();
+      return gpts.map(([gx, gy]) => {
+        const pt = svg.createSVGPoint(); pt.x = gx; pt.y = 900 - gy;
+        const s = pt.matrixTransform(ctm);
+        return [s.x, s.y];
+      });
+    }, glyphPts);
+    await page.mouse.move(clientPts[0][0], clientPts[0][1]);
+    await page.mouse.down();
+    for (let k = 1; k < clientPts.length; k++) {
+      await page.mouse.move(clientPts[k][0], clientPts[k][1], {steps: 5});
+    }
+    await page.mouse.up();
+    await page.locator('#median-board [data-hand-outer] polyline').first().waitFor({state: 'attached', timeout: 10000});
+    assert.equal(await page.locator('#median-board [data-outer-run]').count(), 1);
+    await page.getByRole('button', {name: '保存外缘（⌘S）'}).click();
+    await waitStatus(page, /已保存外缘/);
+    const stored = JSON.parse(fs.readFileSync(handFile, 'utf8'));
+    assert.equal(stored.schema, 'hand-median-v1');
+    assert.deepEqual(stored.strokes, [], '只存外缘，不动 strokes');
+    assert.equal(stored.outer_edges.length, 1);
+    assert.equal(stored.outer_edges[0].stroke, 6);
+    assert.equal(stored.outer_edges[0].feature, '横撇');
+    assert.equal(stored.outer_edges[0].runs.length, 1);
+    assert.ok(stored.outer_edges[0].runs[0].length > 20, '跨过 151° 内拐角顺着撇的曲边吸附出整条外缘');
+    assert.equal(await page.locator('.strokes em.outer-saved').count(), 1, '笔号上标出 ◆');
+    const shots = path.join(repoData, 'tmp');
+    if (fs.existsSync(shots)) await page.screenshot({path: path.join(shots, 'lab-outer-亨6.png')});
+    // 刷新后仍保留已保存外缘，且可以拖动终点手柄微调
+    await page.reload();
+    await page.locator('#median-board [data-hand-outer] polyline').first().waitFor({state: 'attached', timeout: 30000});
+    await waitStatus(page, /已预载你 .* 保存的外缘/);
+    assert.equal(await page.locator('.strokes em.outer-saved').count(), 1);
+    // 拖动起点（103.4, 314.4）往右缩短到约 (300, 314.4)
+    const [h0, h1] = await page.evaluate(() => {
+      const svg = document.querySelector('#median-board');
+      const ctm = svg.getScreenCTM();
+      const map = (gx, gy) => { const pt = svg.createSVGPoint(); pt.x = gx; pt.y = 900 - gy; const s = pt.matrixTransform(ctm); return [s.x, s.y]; };
+      return [map(103.4, 314.4), map(300, 312)];
+    });
+    await page.mouse.move(h0[0], h0[1]);
+    await page.mouse.down();
+    await page.mouse.move(h1[0], h1[1], {steps: 5});
+    await page.mouse.up();
+    await page.getByRole('button', {name: '保存外缘（⌘S）'}).click();
+    await waitStatus(page, /已保存外缘[\s\S]*覆盖了之前的外缘/);
+    const adjusted = JSON.parse(fs.readFileSync(handFile, 'utf8'));
+    assert.ok(adjusted.outer_edges[0].runs[0][0][0] > 250, '拖动起点手柄后起点跟着右移');
+    // 删除外缘：文件全空时删掉
+    await page.getByRole('button', {name: '删除外缘'}).click();
+    await waitStatus(page, /已删除/);
+    assert.equal(fs.existsSync(handFile), false);
+    assert.equal(await page.locator('.strokes em.outer-saved').count(), 0);
+  } finally { await page.close(); }
+});
