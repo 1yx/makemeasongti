@@ -1,28 +1,28 @@
-// 外缘垂线中线（app/lib/bridges/outer-edge-median.mjs，OpenSpec folded-stroke-median-sampling design D26）：
-// 用画板上手画的外缘链算中线，五步纯几何规则。夹具是用户 2026-12-14 定稿的两笔：
-//  汰 3 提（带瓣、凹弯、长锋；外缘链两段、往返分叉在瓣心上方折返，折返端延拓到离瓣底一个半宽处）、
-//  汰 7 点（宽窄差 4 倍、圆头收笔；外缘尽头外两侧自然延拓后取中点，无折角）。
-// 断言：中线各点离手调中线 ≤ 6、手调中线各处离中线 ≤ 6（汰 3 手调里折返点以下那段按新规则不再画，只比折返点以上）、
-// 分叉折返点的位置与折返端、汰 7 末端不出墨迹且无折角（相邻段转角 < 25°）。
+// 参考缘垂线中线（app/lib/bridges/outer-edge-median.mjs，OpenSpec folded-stroke-median-sampling design D26）。
+// 用画板上手画的参考缘链算中线，五步纯几何规则。夹具是用户 2026-12-14 定稿的四笔：
+//  汰 3 提（带瓣、凹弯、长锋；参考缘链两段、往返分叉在瓣心上方折返，折返端延拓到离瓣底一个半宽处）、
+//  汰 7 点（宽窄差 4 倍、圆头收笔；参考缘尽头外两侧自然延拓后取中点，无折角）、
+//  一 1 横（最常规的横：笔身等宽，收笔鳞是端头衬线区——鳞内不取垂线中点，笔身两侧曲线自然延拓到出墨迹）、
+//  逊 3 横（更像提：两端渐细，起笔顿笔衬线是端头衬线区；起端由延拓补到墨迹头）。
+// 断言：中线各点离手调／现行自动中线 ≤ 6、端头位置、端头衬线区的判别、汰 7 末端无折角。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {pathToRings} from '../lib/bridges/outline-median.mjs';
+import {pathToRings, outlineMedian} from '../lib/bridges/outline-median.mjs';
 import {outerEdgeMedian, joinRuns, fitCircle, extendNatural} from '../lib/bridges/outer-edge-median.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
-const tai = () => {
-  const g = read('data/reviewed/汰.json'), hand = read('data/hand-medians/汰.json');
-  return {g, hand};
-};
-const run = (g, hand, k) => {
+const run = (char, k) => {
+  const g = read(`data/reviewed/${char}.json`), hand = read(`data/hand-medians/${char}.json`);
   const info = pathToRings(g.strokes[k - 1]);
   const runs = hand.outer_edges.find(s => s.stroke === k).runs;
-  return {r: outerEdgeMedian(info, runs), hand: hand.strokes.find(s => s.stroke === k).points, ring: info[0]};
+  const feature = read('data/catalog.json').characters[char].sequence[k - 1][0];
+  return {r: outerEdgeMedian(info, runs), hand: hand.strokes?.find(s => s.stroke === k)?.points ?? null, auto: outlineMedian(g.strokes[k - 1], feature).points, ring: info[0]};
 };
+const insideOf = ring => p => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 const distTo = (p, l) => { let bd = 1e9; for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i], vx = b[0] - a[0], vy = b[1] - a[1], l2 = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l2)); bd = Math.min(bd, Math.hypot(p[0] - a[0] - vx * t, p[1] - a[1] - vy * t)); } return bd; };
 const sampleLine = (pts, K) => {
   const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
@@ -45,8 +45,7 @@ const maxTurn = line => {
 };
 
 test('汰 3 提：沿外缘垂线取中点，凹弯处缓慢过渡，往返在去程／回程交点折返并延拓到离瓣底一个半宽处', () => {
-  const {g, hand} = tai();
-  const {r, hand: handM} = run(g, hand, 3);
+  const {r, hand: handM} = run('汰', 3);
   assert.ok(r.points, r.reason);
   assert.ok(r.gaps.length >= 1, '凹弯／岔口处检测到突兀鼓包区间');
   assert.equal(r.fork?.kind, 'cross', '去程与回程有真实交点');
@@ -69,8 +68,7 @@ test('汰 3 提：沿外缘垂线取中点，凹弯处缓慢过渡，往返在�
 });
 
 test('汰 7 点：宽窄差 4 倍不触发过渡；圆头收笔两侧自然延拓后取中点，末端无折角、不出墨迹', () => {
-  const {g, hand} = tai();
-  const {r, hand: handM, ring} = run(g, hand, 7);
+  const {r, hand: handM, ring} = run('汰', 7);
   assert.ok(r.points, r.reason);
   assert.equal(r.gaps.length, 0, '平滑加粗不是突兀鼓包');
   assert.equal(r.fork, null, '没有往返');
@@ -82,9 +80,39 @@ test('汰 7 点：宽窄差 4 倍不触发过渡；圆头收笔两侧自然延�
   assert.ok(maxTurn(r.points) < 25, `相邻段最大转角 ${maxTurn(r.points).toFixed(1)}°（端帽处不拐弯）`);
   const end = r.points.at(-1);
   assert.ok(Math.abs(end[0] - 670.8) < 6 && Math.abs(end[1] + 17.5) < 6, `末端 (${end.map(v => v.toFixed(1))})`);
-  // 中线每一点都在轮廓内（偶奇规则）
-  const inside = p => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-  assert.ok(r.points.every(inside), '中线全在墨迹内');
+  assert.ok(r.points.every(insideOf(ring)), '中线全在墨迹内');
+});
+
+test('一 1 横（最常规的横）：收笔鳞判为端头衬线区，鳞内不取垂线中点，笔身两侧曲线自然延拓到出墨迹，中线是一条直线', () => {
+  const {r, auto, ring} = run('一', 1);
+  assert.ok(r.points, r.reason);
+  assert.ok(r.tailSerif, '收笔鳞（对边 53° 斜坡）判为端头衬线区');
+  assert.equal(r.headSerif, null, '起笔斜切面不是衬线区');
+  assert.equal(r.gaps.length, 0, '笔身没有中段鼓包');
+  assert.ok(r.tailExt.pts.length > 20, `鳞区由延拓补足（${r.tailExt.pts.length} 点）`);
+  const ys = r.points.map(p => p[1]);
+  assert.ok(Math.max(...ys) - Math.min(...ys) < 1.5, `中线是直线（y 范围 ${Math.min(...ys).toFixed(1)}–${Math.max(...ys).toFixed(1)}）`);
+  assert.ok(Math.abs(r.points[0][0] - 57.4) < 3 && Math.abs(r.points.at(-1)[0] - 977.4) < 4, `起 ${r.points[0].map(v => v.toFixed(1))} 止 ${r.points.at(-1).map(v => v.toFixed(1))}`);
+  const h2g = sampleLine(auto, 60).map(p => distTo(p, r.points)), g2h = sampleLine(r.points, 60).map(p => distTo(p, auto));
+  assert.ok(Math.max(...h2g, ...g2h) <= 6, `与现行自动中线最大差 ${Math.max(...h2g, ...g2h).toFixed(1)}（收笔端按规则比自动中线多走到鳞尖）`);
+  assert.ok(r.points.every(insideOf(ring)), '中线全在墨迹内');
+});
+
+test('逊 3 横（更像提）：起笔顿笔衬线判为端头衬线区，起端由延拓补到墨迹头；两端渐细的笔身全程垂线中点', () => {
+  const {r, auto, ring} = run('逊', 3);
+  assert.ok(r.points, r.reason);
+  assert.ok(r.headSerif, '起笔顿笔衬线判为端头衬线区');
+  assert.equal(r.tailSerif, null, '收笔尖端没有衬线区');
+  assert.equal(r.gaps.length, 0);
+  assert.ok(r.headExt.pts.length >= 8, `起端由延拓补到墨迹头（${r.headExt.pts.length} 点）`);
+  assert.ok(Math.abs(r.points[0][0] - 309.2) < 4 && Math.abs(r.points[0][1] - 353) < 4, `起 ${r.points[0].map(v => v.toFixed(1))}`);
+  assert.ok(Math.abs(r.points.at(-1)[0] - 566.7) < 4 && Math.abs(r.points.at(-1)[1] - 507.5) < 4, `止 ${r.points.at(-1).map(v => v.toFixed(1))}`);
+  const h2g = sampleLine(auto, 60).map(p => distTo(p, r.points)), g2h = sampleLine(r.points, 60).map(p => distTo(p, auto));
+  assert.ok(Math.max(...h2g, ...g2h) <= 6, `与现行自动中线最大差 ${Math.max(...h2g, ...g2h).toFixed(1)}`);
+  const rs = r.stations.map(st => st.r);
+  assert.ok(rs[0] > 30 && rs.at(-1) < 10, `半宽 ${rs[0].toFixed(1)} → ${rs.at(-1).toFixed(1)}`);
+  assert.ok(maxTurn(r.points) < 25, `相邻段最大转角 ${maxTurn(r.points).toFixed(1)}°`);
+  assert.ok(r.points.every(insideOf(ring)), '中线全在墨迹内');
 });
 
 test('工具：相邻段首尾相接的外缘合成一条链；拟合圆与自然延拓', () => {
