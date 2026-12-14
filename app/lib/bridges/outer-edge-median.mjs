@@ -1,21 +1,27 @@
-// 参考缘垂线中线（OpenSpec folded-stroke-median-sampling，design D26；用户 2026-12-14 在 汰 3、汰 7、一 1、逊 3 上定稿）。
-// 只用该笔的轮廓环与用户在画板上沿轮廓边吸附画出的参考缘链（data/hand-medians/<字>.json 的 outer_edges），
-// 不看笔名、不用骨架、不做栅格化。字形坐标 x 向右、y 向上。
-// 规则（五步，全是纯几何）：
-//  1. 沿参考缘每 STEP 单位站一站，垂直于参考缘切线（前后各 TAN 单位的中心差分）向墨迹里打垂线，记半宽 r(s) = 弦长 / 2；
-//     墨迹在哪一侧按「两侧探针在环内的多数」定。
-//  2. 一维序列 r(s) 上的异常区间（陡跳 |dr/ds| > JUMP_STEP，或相邻斜率突变 |Δ(dr/ds)| > JUMP_SLOPE）：
-//     往两侧扩到斜率回稳；贴近首／末端的区间并到端点，判为「端头衬线区」（如 一 1 收笔鳞、逊 3 起笔顿笔衬线）；
-//     落在笔身中段的区间（两侧都是笔身，如 汰 3 岔口）用两端值与两端斜率的三次 Hermite 缓慢过渡，且不超过原 r(s)。
-//     平滑加粗的点（汰 7：宽窄差 4 倍，|dr/ds| ≤ 0.34、单步斜率变化 < 0.05）不触发。
-//  3. 等距偏置曲线 c(s) = p(s) + r(s)·n(s) 在参考缘曲率半径小于 r 处越过渐屈线，中线行进方向相对参考缘切线倒过来
-//     （c'·T < 0，燕尾尖点、不再光滑）：这段往返分叉不取中线。
-//  4. 分叉折返点是去程折线与回程折线最深入折返处的真实交点（没有交点时取相距 ≤ TOUCH 的最深重合点）；
-//     若交点沿瓣轴（去程方向与回程反方向的角平分线）到瓣底轮廓的距离超过交点处笔身半宽 R，则把中线沿瓣轴延拓到离瓣底恰好 R 处的圆心 T，
-//     在 T 折返（使「T 到瓣底的距离」＝「交点到侧壁的半宽 R」），中间燕尾一律不取（汰 3 提的瓣）。
-//  5. 端头衬线区与参考缘尽头之外的端帽（起端、收端对称处理）：保留干净笔身的参考缘与对边，两条曲线各自按 C¹ 圆弧自然延拓，
-//     在两条延拓曲线之间沿参考缘法向取中点，直到中点出墨迹（回缩 2）。既统一处理 一 1 收笔鳞、逊 3 起笔衬线，也处理 汰 7 圆头收笔（无折角）。
-// 输出 {points, stations, skipped, fork, headSerif, tailSerif, headExt, tailExt, extended}。
+// 参考缘垂线中线（OpenSpec folded-stroke-median-sampling，design D26、D27；用户 2026-12-14 在 汰 3、汰 7、一 1、逊 3、中 1、中 4、置 7 上定稿）。
+// 只用该笔的轮廓环、笔名与用户在画板上沿轮廓边吸附画出的参考缘链（data/hand-medians/<字>.json 的 outer_edges），不用骨架、不栅格化。
+// 字形坐标 x 向右、y 向上。
+//
+// 结构（用户 2026-12-14：应在顶部就按笔名拆分类，每个笔名内搭配不同的函数处理；中线与参考缘都这样）：
+//   顶层两级分派 **笔名 → 类 → 策略对象**。类是用户主动定的（横：常规横／类似提；竖：常规竖……；走势页「直 > 直」这类以后会被清理掉，
+//   不在这里建策略）。策略对象声明这一类的中线和参考缘各步用哪些零件：{ends: 端头衬线区的延拓方式（'linear' 直线 / 'natural' C¹ 圆弧）, …}。
+//   一类沿用另一类时直接引用同一个策略对象：「类似提」= 以后的「常规提」，「竖钩」里的「类似竖」=「常规竖」。
+//   `referenceMedian(rings, name, outerRuns, {kind, strokePath})` 按（笔名, 类）取策略，再把通用流程的各步用策略里的零件拼起来；
+//   零件库：打垂线（measure）、异常区间（gapsOf）、端头衬线区（serifOf）、Hermite 过渡、燕尾（swallowtails）、交点折返（forkAt）、
+//           双侧延拓（extendEnd：衬线区用策略的 ends，圆头端帽固定用 C¹ 圆弧）。
+//   类的判据与走势页同一份：横的类由 stroke-trends.mjs 的 taperKind 定（kindOf）；没给 kind 时按轮廓判，判不出用笔名的默认类。
+// 目前定下的差异只有端头衬线区的延拓方式：竖按直线（中 1、中 4、置 7），横／点／提按 C¹ 圆弧（一 1 收笔鳞、逊 3 起笔顿笔、汰 7 圆头）。
+//
+// 通用流程（五步，纯几何）：
+//  1. 沿参考缘每 STEP 单位站一站，垂直于参考缘切线（前后各 TAN 单位的中心差分）向墨迹里打垂线，记半宽 r(s) = 弦长 / 2；墨迹在哪一侧按探针多数定。
+//  2. 一维序列 r(s) 上的异常区间（陡跳 |dr/ds| > JUMP_STEP，或相邻斜率突变 > JUMP_SLOPE）：往两侧扩到斜率回稳；贴近首／末端的并到端点，
+//     再按「半宽回到笔身众数 rBody 的 ±BODY_TOL、连续 3 站」延长成端头衬线区（起端、收端各判）；落在笔身中段的区间用三次 Hermite 缓慢过渡。
+//     平滑加粗（汰 7：宽窄差 4 倍）不触发。
+//  3. 等距偏置曲线 c(s) = p(s) + r(s)·n(s) 在参考缘曲率半径小于 r 处越过渐屈线，中线行进方向相对参考缘切线倒过来（c'·T < 0）：这段往返分叉不取。
+//  4. 分叉折返点是去程折线与回程折线最深入折返处的真实交点；若交点沿瓣轴到瓣底的距离超过交点处半宽 R，中线沿瓣轴延拓到离瓣底恰好 R 处再折返。
+//  5. 端头衬线区与参考缘尽头之外的端帽：保留干净笔身的参考缘与对边，两条曲线各自按策略给的方式延拓（竖：直线；其余：C¹ 圆弧），
+//     在两条延拓曲线之间沿参考缘法向取中点，直到中点出墨迹（回缩 2）。
+// 输出 {points, stations, skipped, fork, headSerif, tailSerif, headExt, tailExt, extended, strategy}。
 const STEP = 4;          // 参考缘上的站距
 const TAN = 8;           // 切线的中心差分半窗
 const PROBE = 2.5;       // 判「墨在哪一侧」的探针距离
@@ -23,6 +29,7 @@ const JUMP_STEP = 0.52;  // 相邻站半宽每单位弧长的跳变门槛（覆�
 const JUMP_SLOPE = 0.35; // 相邻站斜率突然改变量的门槛（抓住对边折角；平滑圆弧单步 < 0.05）
 const SETTLE = 0.36;     // 异常区间两端回稳的斜率上限
 const RISE = 0.32, FALL = -0.22; // 中段鼓包上坡／下坡回稳斜率
+const BODY_TOL = 0.03;   // 端头衬线区的延长：半宽回到笔身众数的这个比例以内才算进笔身（连续 3 站）
 const SMOOTH_BACK = 2.2; // 回到光滑行进：c'·T 至少这么大
 const SMOOTH_TURN = 18;  // 回到光滑行进：转角至多这么大（度）
 const FORK_REACH = 25;   // 找去程／回程交点时向燕尾两侧各看几站
@@ -31,8 +38,46 @@ const EXT_STEP = 2;      // 端头延拓的步长
 const EXT_REACH = 80;    // 圆头／切面端帽延拓距离
 const SERIF_REACH = 260; // 端头衬线区（长鳞、大顿笔）延拓距离
 
+import {taperKind} from '../stroke-trends.mjs';
+
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
+// ---------- 笔名 → 策略 ----------
+// ends：端头衬线区里参考缘与对边的延拓函数（linearNatural 直线 / extendNatural C¹ 圆弧）。
+// 圆头端帽（参考缘尽头外还有墨迹、没有衬线跳变的，如 汰 7 收笔）不按笔名，固定用 C¹ 圆弧。
+// 各「类」的策略对象（可以互相沿用：写成同一个对象的引用）
+const STRATEGY = {
+  常规竖: {ends: 'linear'},    // 起笔顿笔／接合块是衬线区，两端按直线延拓（中 1、中 4、置 7）
+  常规横: {ends: 'natural'},   // 收笔鳞／起笔顿笔是衬线区，两端按 C¹ 圆弧延拓（一 1、逊 3）
+  常规点: {ends: 'natural'},   // 圆头收笔（汰 7）按 C¹ 圆弧延拓
+  常规提: {ends: 'natural'},   // 汰 3 定稿（往返分叉折返、瓣）；延拓暂按圆弧，「常规提」另有规则时再拆
+  DEFAULT: {ends: 'natural'},   // 还没有专门定过规则的笔名
+};
+STRATEGY.类似提 = STRATEGY.常规提;  // 「类似提」就是写成提的横：直接沿用常规提（用户 2026-12-14）
+Object.freeze(STRATEGY);
+// 端头衬线区的延拓函数：竖按直线（末段最小二乘方向），其余按 C¹ 圆弧
+const EXTENDERS = {linear: pts => linearNatural(pts, {reach: SERIF_REACH, step: EXT_STEP, fitFrom: 0.6}),
+  natural: pts => extendNatural(pts, {reach: SERIF_REACH, step: EXT_STEP, fitFrom: 0.4})};
+// 笔名 → {default: 默认类, kinds: 另分的类 → 策略}。没列出的笔名用 DEFAULT 策略
+export const STRATEGIES = Object.freeze({
+  横: {default: '常规横', kinds: {类似提: STRATEGY.类似提}},
+  竖: {default: '常规竖', kinds: {}},
+  点: {default: '常规点', kinds: {}},
+  提: {default: '常规提', kinds: {}},
+  竖钩: {default: null, kinds: {类似竖: STRATEGY.常规竖}},  // 竖接小钩、钩短到可以忽略的沿用常规竖；默认等用户定竖钩的规则
+});
+// 类的判据：与走势索引同一份（stroke-trends.mjs taperKind）。返回 null 表示用笔名的默认类
+export function kindOf(name, strokePath) {
+  if (name === '横' && strokePath) return taperKind(strokePath) ?? null;
+  return null;
+}
+export function strategyFor(name, kind = null) {
+  const entry = name && Object.prototype.hasOwnProperty.call(STRATEGIES, name) ? STRATEGIES[name] : null;
+  if (kind) { const byKind = entry?.kinds?.[kind] ?? (Object.prototype.hasOwnProperty.call(STRATEGY, kind) ? STRATEGY[kind] : null); if (byKind) return byKind; }
+  return (entry?.default && STRATEGY[entry.default]) || STRATEGY.DEFAULT;
+}
+
+// ---------- 零件：曲线 ----------
 // 最小二乘圆（Kåsa）
 export function fitCircle(pts) {
   const n = pts.length;
@@ -85,6 +130,22 @@ export function extendNatural(pts, {reach = EXT_REACH, step = EXT_STEP, fitFrom 
   return out;
 }
 
+// 折线末端的直线延拓：方向取末段（最后 40%）的最小二乘拟合直线，从末点沿这条直线走
+export function linearNatural(pts, {reach = EXT_REACH, step = EXT_STEP, fitFrom = 0.6} = {}) {
+  if (pts.length < 2) return [];
+  const sub = pts.slice(Math.floor(pts.length * fitFrom));
+  const n = sub.length, mx = sub.reduce((s, p) => s + p[0], 0) / n, my = sub.reduce((s, p) => s + p[1], 0) / n;
+  let sxx = 0, syy = 0, sxy = 0;
+  for (const [x, y] of sub) { const u = x - mx, v = y - my; sxx += u * u; syy += v * v; sxy += u * v; }
+  const th = 0.5 * Math.atan2(2 * sxy, sxx - syy), dx = Math.cos(th), dy = Math.sin(th);
+  const pEnd = pts[pts.length - 1], pPrev = pts[Math.max(0, pts.length - 3)];
+  const sgn = Math.sign((pEnd[0] - pPrev[0]) * dx + (pEnd[1] - pPrev[1]) * dy) || 1;
+  const out = [];
+  for (let ds = step; ds <= reach; ds += step) out.push([pEnd[0] + sgn * dx * ds, pEnd[1] + sgn * dy * ds]);
+  return out;
+}
+
+// ---------- 零件：几何 ----------
 // 射线与折线的全部交点（s > sMin），按距离排
 function rayHits(pts, closed, p, dir, sMin) {
   const hits = [], n = pts.length, m = closed ? n : n - 1;
@@ -125,7 +186,7 @@ function segCross(p1, p2, p3, p4) {
   return [p1[0] + d1x * t, p1[1] + d1y * t];
 }
 
-// 把外缘链的若干段接成一条（相邻段首尾相接时去掉重复点）
+// 把参考缘链的若干段接成一条（相邻段首尾相接时去掉重复点）
 export function joinRuns(runs) {
   const chain = [];
   for (const run of runs ?? []) for (const p of run) {
@@ -134,24 +195,15 @@ export function joinRuns(runs) {
   return chain;
 }
 
-// rings：该笔的轮廓环数组（取最长的环），outerRuns：手画外缘的几段折线。
-export function outerEdgeMedian(rings, outerRuns) {
-  const ring = (rings ?? []).slice().sort((a, b) => b.length - a.length)[0];
-  const chain = joinRuns(outerRuns);
-  const fail = reason => ({points: null, reason, stations: [], skipped: [], fork: null, extended: []});
-  if (!ring || ring.length < 3) return fail('没有轮廓');
-  if (chain.length < 3) return fail('没有外缘');
-  const inside = makeInside(ring);
+// ---------- 零件：第 1 步 打垂线 ----------
+// 返回 {raw, side, fail}。每站：s、p、切线 (tx,ty)、垂线 (nx,ny)（指向墨内）、rayR 半宽、exit 对边命中点。
+function measure(ring, chain, inside) {
   const C = parametrize(chain), total = C.total;
-  if (total < 2 * STEP) return fail('外缘太短');
-
-  // 第 1 步：每站的外缘切线、垂线方向、半宽
   const raw = [];
   for (let s = 0; ; s = Math.min(total, s + STEP)) {
     const p = C.at(s), a = C.at(Math.max(0, s - TAN)), b = C.at(Math.min(total, s + TAN));
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    const tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l;
-    raw.push({s, p, tx, ty, nx: -ty, ny: tx});
+    raw.push({s, p, tx: (b[0] - a[0]) / l, ty: (b[1] - a[1]) / l, nx: -(b[1] - a[1]) / l, ny: (b[0] - a[0]) / l});
     if (s >= total) break;
   }
   let leftIn = 0, rightIn = 0;
@@ -168,14 +220,17 @@ export function outerEdgeMedian(rings, outerRuns) {
     st.exit = hits[0]?.pt ?? null;
   }
   // 链的首／末站若正落在轮廓顶点上（参考缘与对边在笔画的尖端相接），这一站的垂线贴着邻边掠过，量不出宽度：不当作量测站，
-  // 端头由第 5 步的自然延拓补到尖端。只在最前／最后 2 站里找，离轮廓顶点 0.3 以内才算（环顶点可能被取整到 0.1）。
+  // 端头交给第 5 步的延拓补到尖端。只在最前／最后 2 站里找，离轮廓顶点 0.3 以内才算（环顶点可能被取整到 0.1）。
   const onRingVertex = p => ring.some(q => dist(p, q) < 0.3);
   for (const st of raw.slice(0, 2)) if (st.rayR > 0 && onRingVertex(st.p)) st.rayR = 0;
   for (const st of raw.slice(-2)) if (st.rayR > 0 && onRingVertex(st.p)) st.rayR = 0;
-  const live = raw.filter(st => st.rayR > 0);
-  if (live.length < 3) return fail('垂线打不到对边');
+  return {raw, side, total};
+}
 
-  // 第 2 步：一维异常区间（中段鼓包 → Hermite 过渡；贴近端点的 → 端头衬线区，由第 5 步双侧延拓）
+// ---------- 零件：第 2 步 异常区间 ----------
+// 返回 {allGaps, headSerif, tailSerif, gaps, rBody}。
+// allGaps：按斜率判的异常区间（站下标闭区间）；headSerif / tailSerif：端头衬线区（再按「半宽回到笔身」延长）；gaps：笔身中段的鼓包区。
+function gapsOf(raw) {
   const M = raw.length, dr = new Array(M).fill(0), r0 = raw.map(st => st.rayR || NaN);
   for (let i = 1; i < M - 1; i++) dr[i] = (r0[i + 1] - r0[i - 1]) / Math.max(1, raw[i + 1].s - raw[i - 1].s);
   dr[0] = M > 1 ? (r0[1] - r0[0]) / Math.max(1, raw[1].s - raw[0].s) : 0;
@@ -200,12 +255,53 @@ export function outerEdgeMedian(rings, outerRuns) {
     else allGaps.push([L, R]);
     i = R;
   }
-  const headSerif = allGaps.find(([L, R]) => L === 0 && R < M - 4) ?? null;
-  const tailSerif = allGaps.find(([L, R]) => R === M - 1 && L > 3) ?? null;
-  const gaps = allGaps.filter(([L, R]) => L > 0 && R < M - 1);
-  const bodyStart = headSerif ? headSerif[1] : 0;
-  const bodyEnd = tailSerif ? tailSerif[0] : M - 1;
+  return serifOf(raw, allGaps, r0);
+}
 
+// 端头衬线区：斜率判出的贴近端点的区间，再按「半宽回到笔身」延长（用户 2026-12-14：中 1 起笔衬线下方 r 平滑回落的那段也是衬线）。
+// 笔身的半宽是一条平线，取中间 60% 站的众数为 rBody；衬线区从斜率回稳处继续往外推，直到连续 3 站都落在 rBody 的 BODY_TOL 以内。
+// 没判出端头衬线区、但首／末几站的半宽明显偏离 rBody 且一路回到 rBody 的（起笔顿笔／斜切面造成的渐变），也判为端头衬线区。
+function serifOf(raw, allGaps, r0) {
+  const M = raw.length;
+  const headSerif0 = allGaps.find(([L, R]) => L === 0 && R < M - 4) ?? null;
+  const tailSerif0 = allGaps.find(([L, R]) => R === M - 1 && L > 3) ?? null;
+  const mid0 = Math.floor(M * 0.2), mid1 = Math.max(mid0 + 2, Math.floor(M * 0.8));
+  const mids = r0.slice(mid0, mid1).filter(v => v > 0).sort((a, b) => a - b);
+  const rBody = mids.length ? mids[Math.floor(mids.length / 2)] : 0;
+  const settleIdx = (start, step, stop) => {
+    let run = 0;
+    for (let i = start; step > 0 ? i <= stop : i >= stop; i += step) {
+      if (!(r0[i] > 0)) { run = 0; continue; }
+      if (Math.abs(r0[i] - rBody) <= BODY_TOL * rBody) { if (++run >= 3) return i - step * 2; } else run = 0;
+    }
+    return null;
+  };
+  let headSerif = headSerif0, tailSerif = tailSerif0;
+  if (rBody > 0) {
+    if (headSerif0) { const e = settleIdx(headSerif0[1], 1, mid0); if (e != null && e > headSerif0[1]) headSerif = [0, e]; }
+    else if (!(tailSerif0 && tailSerif0[0] <= 4)) {
+      let k = 0;
+      while (k + 1 < mid0 && r0[k] > 0 && Math.abs(r0[k] - rBody) > BODY_TOL * rBody) k++;
+      if (k >= 2) { const e = settleIdx(k, 1, mid0); if (e != null) headSerif = [0, e]; }
+    }
+    if (tailSerif0) { const e = settleIdx(tailSerif0[0], -1, mid1); if (e != null && e < tailSerif0[0]) tailSerif = [e, M - 1]; }
+    else if (!(headSerif && headSerif[1] >= M - 5)) {
+      let k = M - 1;
+      while (k - 1 >= mid1 && r0[k] > 0 && Math.abs(r0[k] - rBody) > BODY_TOL * rBody) k--;
+      if (M - 1 - k >= 2) { const e = settleIdx(k, -1, mid1); if (e != null) tailSerif = [e, M - 1]; }
+    }
+    // 两端衬线区不能碰头：碰头时（整条都是衬线）保留斜率判出的那两段
+    if (headSerif && tailSerif && tailSerif[0] <= headSerif[1]) { headSerif = headSerif0; tailSerif = tailSerif0; }
+  }
+  const gaps = allGaps.filter(([L, R]) => L > 0 && R < M - 1);
+  return {allGaps, headSerif, tailSerif, gaps, rBody, r0};
+}
+
+// ---------- 零件：笔身站 ----------
+// 取笔身段（去掉端头衬线区）的站；中段鼓包区做三次 Hermite 过渡（不超过原值）
+function bodyStations(raw, {headSerif, tailSerif, gaps, r0}) {
+  const M = raw.length;
+  const bodyStart = headSerif ? headSerif[1] : 0, bodyEnd = tailSerif ? tailSerif[0] : M - 1;
   const rSmooth = r0.slice();
   const clampSlope = v => Math.max(-0.35, Math.min(0.35, v));
   for (const [L, R] of gaps) {
@@ -219,13 +315,16 @@ export function outerEdgeMedian(rings, outerRuns) {
       rSmooth[k] = Math.min(r0[k], Math.max(1, val));
     }
   }
-  const stations = raw.slice(bodyStart, bodyEnd + 1).filter(st => st.rayR > 0).map(st => {
+  return raw.slice(bodyStart, bodyEnd + 1).filter(st => st.rayR > 0).map(st => {
     const k = raw.indexOf(st), r = rSmooth[k];
     return {...st, k, r, inGap: gaps.some(([L, R]) => k > L && k < R), mid: [st.p[0] + st.nx * r, st.p[1] + st.ny * r], end: [st.p[0] + st.nx * 2 * r, st.p[1] + st.ny * 2 * r]};
   });
+}
 
-  // 第 3 步：非光滑燕尾（中线相对外缘切线倒着走）
-  const S = stations.length, skip = new Array(S).fill(false), dotT = new Array(S).fill(4), turn = new Array(S).fill(0);
+// ---------- 零件：第 3 步 非光滑燕尾 ----------
+// 等距偏置曲线在参考缘曲率半径小于 r 处越过渐屈线，中线相对参考缘切线倒着走（c'·T < 0）：返回每处燕尾两侧回到光滑行进的站 [a, b]
+function swallowtails(stations) {
+  const S = stations.length, dotT = new Array(S).fill(4), turn = new Array(S).fill(0);
   for (let i = 1; i < S - 1; i++) {
     const a = stations[i - 1].mid, c = stations[i].mid, b = stations[i + 1].mid;
     dotT[i] = (b[0] - a[0]) * stations[i].tx + (b[1] - a[1]) * stations[i].ty;
@@ -243,9 +342,14 @@ export function outerEdgeMedian(rings, outerRuns) {
     tails.push({a, b});
     i = b;
   }
+  return tails;
+}
 
-  // 第 4 步：去程与回程的真实交点＝分叉折返点
-  let fork = null;
+// ---------- 零件：第 4 步 交点折返 ----------
+// 去程折线与回程折线最深入折返处的真实交点 = 分叉折返点（没有交点时取相距 ≤ TOUCH 的最深重合点）；
+// 交点沿瓣轴到瓣底的距离超过交点处半宽 R 时，折返端延拓到离瓣底恰好 R 处。写入 skip，返回 fork
+function forkAt(stations, tails, skip, ring) {
+  const S = stations.length;
   for (const t of tails) {
     let best = null;
     const lo = Math.max(1, t.a - FORK_REACH), hi = Math.min(S - 2, t.b + FORK_REACH);
@@ -259,24 +363,91 @@ export function outerEdgeMedian(rings, outerRuns) {
     }
     if (best) {
       for (let k = best.cutA + 1; k < best.cutB; k++) skip[k] = true;
-      // 交点处笔身半宽 R（第一条线长度）：沿瓣轴向前找瓣底 B，若 dist(X, B) > R，把折返点延拓到离瓣底恰好 R 的 T（第二条线长度 = 第一条线长度）
       const R = (stations[best.cutA].r + stations[best.cutB].r) / 2;
-      const inPrev = stations[Math.max(0, best.cutA - 4)].mid, inCur = stations[best.cutA].mid;
-      const outCur = stations[best.cutB].mid, outNext = stations[Math.min(S - 1, best.cutB + 4)].mid;
       const unit = (u, v) => { const dx = v[0] - u[0], dy = v[1] - u[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
-      const dIn = unit(inPrev, inCur), dOutBack = unit(outNext, outCur);
-      let ax = dIn[0] + dOutBack[0], ay = dIn[1] + dOutBack[1];
+      const dIn = unit(stations[Math.max(0, best.cutA - 4)].mid, stations[best.cutA].mid);
+      const dOut = unit(stations[Math.min(S - 1, best.cutB + 4)].mid, stations[best.cutB].mid);
+      let ax = dIn[0] + dOut[0], ay = dIn[1] + dOut[1];
       const al = Math.hypot(ax, ay) || 1; ax /= al; ay /= al;
       const hitB = rayHits(ring, true, best.X, [ax, ay], 1)[0];
-      let tip = best.X, bottom = hitB?.pt ?? null;
-      if (hitB && hitB.s > R + 1) {
-        tip = [best.X[0] + ax * (hitB.s - R), best.X[1] + ay * (hitB.s - R)];
-      }
-      fork = {...best, R, axis: [ax, ay], bottom, tip};
+      const tip = hitB && hitB.s > R + 1 ? [best.X[0] + ax * (hitB.s - R), best.X[1] + ay * (hitB.s - R)] : best.X;
+      return {...best, R, axis: [ax, ay], bottom: hitB?.pt ?? null, tip};
     }
-    else { for (let k = t.a + 1; k < t.b; k++) skip[k] = true; fork = {cutA: t.a, cutB: t.b, X: null, tip: null, kind: 'none'}; }
-    break;  // 一条外缘链上只处理最前面的一处往返
+    for (let k = t.a + 1; k < t.b; k++) skip[k] = true;
+    return {cutA: t.a, cutB: t.b, X: null, tip: null, kind: 'none'};  // 一条参考缘链上只处理最前面的一处往返
   }
+  return null;
+}
+
+// ---------- 零件：第 5 步 端头双侧延拓 ----------
+// 端头衬线区（isSerif）里不取垂线中点：拿干净笔身的参考缘与对边两条曲线各自按策略给的方式延拓（竖：直线；其余：C¹ 圆弧），
+// 在两条延拓曲线之间沿参考缘法向取中点直到出墨迹（回缩 2）。没有衬线区的端头若参考缘尽头外还有墨迹（圆头，汰 7），对边在收口前切出、
+// 两条曲线都按 C¹ 圆弧延拓（这里不按笔名）。返回 {pts, ext, outerExt, oppExt, trimCount}
+function extendEnd({ring, inside, side, stations, skip, body, atStart, isSerif, extendSerif}) {
+  const valid = stations.filter((st, i) => !skip[i] && st.exit);
+  const empty = {pts: [], ext: [], outerExt: [], oppExt: [], trimCount: 0};
+  if (valid.length < 6) return empty;
+  let refPts = valid.map(st => st.p), oppPts = valid.map(st => st.exit);
+  if (atStart) { refPts = refPts.slice().reverse(); oppPts = oppPts.slice().reverse(); }
+  let trimCount = 0, extendRef = extendSerif, extendOpp = extendSerif;
+  if (!isSerif) {
+    const probe = extendNatural(refPts, {reach: 20, step: 3})[0];
+    if (!probe) return empty;
+    const dx = probe[0] - refPts.at(-1)[0], dy = probe[1] - refPts.at(-1)[1], l = Math.hypot(dx, dy) || 1;
+    const nSign = atStart ? -side : side;
+    const nearTip = rayHits(ring, true, probe, [-(dy / l) * nSign, (dx / l) * nSign], 0.2).length >= 2;
+    const endMid = atStart ? body[0] : body.at(-1);
+    if (!nearTip && (!endMid || !inside([endMid[0] + dx / l * 3, endMid[1] + dy / l * 3]))) return empty;
+    if (nearTip) {
+      trimCount = Math.min(8, Math.floor(valid.length * 0.15), Math.max(0, valid.length - 8));
+      if (trimCount > 0) oppPts = oppPts.slice(0, oppPts.length - trimCount);
+    }
+    extendRef = extendOpp = pts => extendNatural(pts, {reach: EXT_REACH, step: EXT_STEP, fitFrom: 0.4});
+  }
+  const outerExt = extendRef(refPts);
+  const oppExt = extendOpp(oppPts);
+  const keepTail = Math.max(10, trimCount + 6);
+  const refFull = [...refPts.slice(-keepTail), ...outerExt];
+  const oppFull = [...oppPts.slice(-keepTail), ...oppExt];
+  const Rfull = parametrize(refFull);
+  const startIdx = Math.max(0, (refFull.length - outerExt.length) - 1 - trimCount);
+  const s0 = Rfull.cum[startIdx], nSign = atStart ? -side : side;
+  const ext = [], pts = [];
+  for (let s = s0 + EXT_STEP; s <= Rfull.total - TAN; s += EXT_STEP) {
+    const p = Rfull.at(s), a = Rfull.at(Math.max(0, s - TAN)), b = Rfull.at(Math.min(Rfull.total, s + TAN));
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const nx = -(b[1] - a[1]) / l * nSign, ny = (b[0] - a[0]) / l * nSign;
+    const hit = rayHits(oppFull, false, p, [nx, ny], 1)[0];
+    if (!hit) break;
+    const mid = [(p[0] + hit.pt[0]) / 2, (p[1] + hit.pt[1]) / 2];
+    if (!inside(mid)) break;
+    pts.push(mid);
+    ext.push({p, exit: hit.pt, mid, pastEnd: s > Rfull.cum[refFull.length - outerExt.length - 1]});
+  }
+  if (pts.length > 1) { pts.pop(); ext.pop(); }
+  return {pts: atStart ? pts.reverse() : pts, ext, outerExt: [refPts.at(-1), ...outerExt], oppExt: [oppPts.at(-1), ...oppExt], trimCount};
+}
+
+// ---------- 顶层：按（笔名, 类）取策略，拼装流程 ----------
+// rings：该笔的轮廓环数组（取最长的环）；name：笔名；outerRuns：手画参考缘的几段折线；
+// options.kind：类（不给就按轮廓判 kindOf，横判「类似提」；判不出用笔名的默认类）；options.strokePath：判类用的轮廓路径。
+export function referenceMedian(rings, name, outerRuns, {kind = undefined, strokePath = null} = {}) {
+  const resolved = kind ?? kindOf(name, strokePath) ?? null;
+  const strategy = strategyFor(name, resolved);
+  const kindName = resolved ?? STRATEGIES[name]?.default ?? '默认';
+  const ring = (rings ?? []).slice().sort((a, b) => b.length - a.length)[0];
+  const chain = joinRuns(outerRuns);
+  const fail = reason => ({points: null, reason, strategy, kind: kindName, stations: [], skipped: [], fork: null, headSerif: null, tailSerif: null, extended: []});
+  if (!ring || ring.length < 3) return fail('没有轮廓');
+  if (chain.length < 2) return fail('没有参考缘');
+  const inside = makeInside(ring);
+  const {raw, side} = measure(ring, chain, inside);
+  if (raw.filter(st => st.rayR > 0).length < 3) return fail('垂线打不到对边');
+
+  const {headSerif, tailSerif, gaps, r0} = gapsOf(raw);
+  const stations = bodyStations(raw, {headSerif, tailSerif, gaps, r0});
+  const S = stations.length, skip = new Array(S).fill(false);
+  const fork = forkAt(stations, swallowtails(stations), skip, ring);
 
   const body = [];
   for (let i = 0; i < S; i++) {
@@ -288,60 +459,16 @@ export function outerEdgeMedian(rings, outerRuns) {
     }
   }
 
-  // 第 5 步：起端与收端的双侧自然延拓（统一处理端头衬线区、斜切面与圆头收笔）
-  function extendEndDual(atStart, isSerif) {
-    const valid = stations.filter((st, i) => !skip[i] && st.exit);
-    const empty = {pts: [], ext: [], outerExt: [], oppExt: [], trimCount: 0};
-    if (valid.length < 6) return empty;
-    let refPts = valid.map(st => st.p), oppPts = valid.map(st => st.exit);
-    if (atStart) { refPts = refPts.slice().reverse(); oppPts = oppPts.slice().reverse(); }
-    let trimCount = 0;
-    if (!isSerif) {
-      const probe = extendNatural(refPts, {reach: 20, step: 3})[0];
-      if (!probe) return empty;
-      const dx = probe[0] - refPts.at(-1)[0], dy = probe[1] - refPts.at(-1)[1], l = Math.hypot(dx, dy) || 1;
-      const nSign = atStart ? -side : side;
-      const hits = rayHits(ring, true, probe, [-(dy / l) * nSign, (dx / l) * nSign], 0.2);
-      const endMid = atStart ? body[0] : body.at(-1);
-      const nearTip = hits.length >= 2;
-      if (!nearTip && (!endMid || !inside([endMid[0] + dx / l * 3, endMid[1] + dy / l * 3]))) return empty;
-      if (nearTip) {
-        trimCount = Math.min(8, Math.floor(valid.length * 0.15), Math.max(0, valid.length - 8));
-        if (trimCount > 0) oppPts = oppPts.slice(0, oppPts.length - trimCount);
-      }
-    }
-    const reach = isSerif ? SERIF_REACH : EXT_REACH;
-    const outerExt = extendNatural(refPts, {reach, step: EXT_STEP, fitFrom: 0.4});
-    const oppExt = extendNatural(oppPts, {reach: reach + 60, step: EXT_STEP, fitFrom: 0.4});
-    const keepTail = Math.max(10, trimCount + 6);
-    const refFull = [...refPts.slice(-keepTail), ...outerExt];
-    const oppFull = [...oppPts.slice(-keepTail), ...oppExt];
-    const Rfull = parametrize(refFull);
-    const startIdx = Math.max(0, (refFull.length - outerExt.length) - 1 - trimCount);
-    const s0 = Rfull.cum[startIdx], nSign = atStart ? -side : side;
-    const ext = [], pts = [];
-    for (let s = s0 + EXT_STEP; s <= Rfull.total - TAN; s += EXT_STEP) {
-      const p = Rfull.at(s), a = Rfull.at(Math.max(0, s - TAN)), b = Rfull.at(Math.min(Rfull.total, s + TAN));
-      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-      const nx = -(b[1] - a[1]) / l * nSign, ny = (b[0] - a[0]) / l * nSign;
-      const hit = rayHits(oppFull, false, p, [nx, ny], 1)[0];
-      if (!hit) break;
-      const mid = [(p[0] + hit.pt[0]) / 2, (p[1] + hit.pt[1]) / 2];
-      if (!inside(mid)) break;
-      pts.push(mid);
-      ext.push({p, exit: hit.pt, mid, pastEnd: s > Rfull.cum[refFull.length - outerExt.length - 1]});
-    }
-    if (pts.length > 1) { pts.pop(); ext.pop(); }
-    return {pts: atStart ? pts.reverse() : pts, ext, outerExt: [refPts.at(-1), ...outerExt], oppExt: [oppPts.at(-1), ...oppExt], trimCount};
-  }
-
-  const headExt = extendEndDual(true, !!headSerif);
-  const tailExt = extendEndDual(false, !!tailSerif);
+  const extendSerif = EXTENDERS[strategy.ends];
+  const headExt = extendEnd({ring, inside, side, stations, skip, body, atStart: true, isSerif: !!headSerif, extendSerif});
+  const tailExt = extendEnd({ring, inside, side, stations, skip, body, atStart: false, isSerif: !!tailSerif, extendSerif});
   const trimmedBody = body.slice(headExt.trimCount, body.length - tailExt.trimCount);
   const points = [...headExt.pts, ...trimmedBody, ...tailExt.pts];
-  const extended = [...headExt.ext, ...tailExt.ext];
-  const outerExtPts = [...(headExt.outerExt.length > 1 ? headExt.outerExt : []), ...(tailExt.outerExt.length > 1 ? tailExt.outerExt : [])];
-  const oppExtPts = [...(headExt.oppExt.length > 1 ? headExt.oppExt : []), ...(tailExt.oppExt.length > 1 ? tailExt.oppExt : [])];
 
-  return {points, stations, skipped: stations.filter((_, i) => skip[i]), fork, headSerif, tailSerif, headExt, tailExt, extended, outerExtPts, oppExtPts, side, gaps};
+  return {points, stations, skipped: stations.filter((_, i) => skip[i]), fork, headSerif, tailSerif, headExt, tailExt,
+    extended: [...headExt.ext, ...tailExt.ext],
+    outerExtPts: [...(headExt.outerExt.length > 1 ? headExt.outerExt : []), ...(tailExt.outerExt.length > 1 ? tailExt.outerExt : [])],
+    oppExtPts: [...(headExt.oppExt.length > 1 ? headExt.oppExt : []), ...(tailExt.oppExt.length > 1 ? tailExt.oppExt : [])],
+    side, gaps, strategy, kind: kindName};
 }
+

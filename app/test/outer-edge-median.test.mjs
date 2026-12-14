@@ -1,17 +1,20 @@
-// 参考缘垂线中线（app/lib/bridges/outer-edge-median.mjs，OpenSpec folded-stroke-median-sampling design D26）。
-// 用画板上手画的参考缘链算中线，五步纯几何规则。夹具是用户 2026-12-14 定稿的四笔：
+// 参考缘垂线中线（app/lib/bridges/outer-edge-median.mjs，OpenSpec folded-stroke-median-sampling design D26、D27）。
+// 顶层两级分派：笔名 → 类 → 策略对象（类是用户主动定的；「类似提」沿用「常规提」，「竖钩」里的「类似竖」沿用「常规竖」），
+// 再用零件库拼出五步纯几何流程。夹具是用户 2026-12-14 定稿的七笔：
 //  汰 3 提（带瓣、凹弯、长锋；参考缘链两段、往返分叉在瓣心上方折返，折返端延拓到离瓣底一个半宽处）、
 //  汰 7 点（宽窄差 4 倍、圆头收笔；参考缘尽头外两侧自然延拓后取中点，无折角）、
 //  一 1 横（最常规的横：笔身等宽，收笔鳞是端头衬线区——鳞内不取垂线中点，笔身两侧曲线自然延拓到出墨迹）、
-//  逊 3 横（更像提：两端渐细，起笔顿笔衬线是端头衬线区；起端由延拓补到墨迹头）。
-// 断言：中线各点离手调／现行自动中线 ≤ 6、端头位置、端头衬线区的判别、汰 7 末端无折角。
+//  逊 3 横（类似提：两端渐细，起笔顿笔衬线是端头衬线区；起端由延拓补到墨迹头）、
+//  中 1 竖（起笔衬线是斜切面下方的渐变段：按「半宽回到笔身」判出，直线延拓到墨迹头；收笔同样）、
+//  中 4 竖（悬针竖穿过横：两端接合块是衬线区，直线延拓）、置 7 竖（斜竖、下端搭在横上）。
+// 断言：中线各点离手调／现行自动中线 ≤ 6、端头位置、端头衬线区的判别、汰 7 末端无折角、按（笔名, 类）分派与沿用。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {pathToRings, outlineMedian} from '../lib/bridges/outline-median.mjs';
-import {outerEdgeMedian, joinRuns, fitCircle, extendNatural} from '../lib/bridges/outer-edge-median.mjs';
+import {referenceMedian, strategyFor, kindOf, STRATEGIES, joinRuns, fitCircle, extendNatural, linearNatural} from '../lib/bridges/outer-edge-median.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
@@ -20,7 +23,7 @@ const run = (char, k) => {
   const info = pathToRings(g.strokes[k - 1]);
   const runs = hand.outer_edges.find(s => s.stroke === k).runs;
   const feature = read('data/catalog.json').characters[char].sequence[k - 1][0];
-  return {r: outerEdgeMedian(info, runs), hand: hand.strokes?.find(s => s.stroke === k)?.points ?? null, auto: outlineMedian(g.strokes[k - 1], feature).points, ring: info[0]};
+  return {r: referenceMedian(info, feature, runs, {strokePath: g.strokes[k - 1]}), hand: hand.strokes?.find(s => s.stroke === k)?.points ?? null, auto: outlineMedian(g.strokes[k - 1], feature).points, ring: info[0]};
 };
 const insideOf = ring => p => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 const distTo = (p, l) => { let bd = 1e9; for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i], vx = b[0] - a[0], vy = b[1] - a[1], l2 = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l2)); bd = Math.min(bd, Math.hypot(p[0] - a[0] - vx * t, p[1] - a[1] - vy * t)); } return bd; };
@@ -131,5 +134,44 @@ test('工具：相邻段首尾相接的外缘合成一条链；拟合圆与自�
   const line = Array.from({length: 10}, (_, i) => [i * 10, 0]);
   for (const p of extendNatural(line, {reach: 30, step: 5})) assert.ok(Math.abs(p[1]) < 1e-6);
   // 没有外缘或外缘太短时说明原因
-  assert.match(outerEdgeMedian([[[0, 0], [10, 0], [10, 10], [0, 10]]], []).reason, /没有外缘/);
+  assert.match(referenceMedian([[[0, 0], [10, 0], [10, 10], [0, 10]]], '横', []).reason, /没有参考缘/);
+});
+
+test('按（笔名, 类）两级分派：竖的端头衬线区按直线延拓，横／点按 C¹ 圆弧；类似提沿用常规提，竖钩里的类似竖沿用常规竖；未知笔名走默认', () => {
+  assert.equal(strategyFor('竖').ends, 'linear');
+  assert.equal(strategyFor('横').ends, 'natural');
+  assert.equal(strategyFor('点').ends, 'natural');
+  assert.equal(strategyFor('不存在').ends, 'natural');
+  assert.equal(strategyFor(null).ends, 'natural');
+  assert.equal(strategyFor('竖钩').ends, 'natural', '竖钩默认还没定规则，走默认');
+  assert.equal(strategyFor('竖钩', '类似竖').ends, 'linear', '类似竖沿用常规竖');
+  assert.equal(strategyFor('横', '类似提'), strategyFor('提'), '类似提的策略对象就是常规提的');
+  assert.equal(kindOf('横', read('data/reviewed/逊.json').strokes[2]), '类似提');
+  assert.equal(kindOf('横', read('data/reviewed/一.json').strokes[0]), null, '常规横判不出「类似提」就用默认类');
+  const {r: v} = run('中', 1), {r: h} = run('一', 1), {r: t} = run('逊', 3);
+  assert.deepEqual([v.kind, v.strategy.ends], ['常规竖', 'linear']);
+  assert.deepEqual([h.kind, h.strategy.ends], ['常规横', 'natural']);
+  assert.deepEqual([t.kind, t.strategy.ends], ['类似提', 'natural']);
+  // 直线延拓是直线：延拓点都在末段拟合直线上
+  const ext = linearNatural([[0, 0], [0, 100], [0, 200], [0, 300]], {reach: 60, step: 10});
+  assert.ok(ext.every(p => Math.abs(p[0]) < 1e-9)); assert.deepEqual(ext.map(p => p[1]), [310, 320, 330, 340, 350, 360]);
+});
+
+// 三笔竖：端头衬线区（起笔顿笔／接合块／斜切面下方的渐变）按「半宽回到笔身」切干净，直线延拓到墨迹两端
+test('中 1、中 4、置 7 竖：端头衬线区按半宽回到笔身切干净，两端按直线延拓', () => {
+  const cases = [['中', 1, [142.9, 659.9], [142.2, 219.9], 2.5], ['中', 4, [508.4, 852.1], [507.4, -73.9], 2.5], ['置', 7, [506.0, 599.6], [463.9, 439.6], 3.5]];
+  for (const [char, k, head, tail, tol] of cases) {
+    const {r, auto, ring} = run(char, k);
+    assert.ok(r.points, r.reason);
+    assert.ok(r.headSerif && r.tailSerif, `${char}${k}：两端都有衬线区（起 ${JSON.stringify(r.headSerif)} 收 ${JSON.stringify(r.tailSerif)}）`);
+    assert.equal(r.gaps.length, 0, `${char}${k}：笔身没有中段鼓包`);
+    assert.ok(Math.abs(r.points[0][0] - head[0]) < 3 && Math.abs(r.points[0][1] - head[1]) < 3, `${char}${k} 起 ${r.points[0].map(v => v.toFixed(1))}`);
+    assert.ok(Math.abs(r.points.at(-1)[0] - tail[0]) < 3 && Math.abs(r.points.at(-1)[1] - tail[1]) < 3, `${char}${k} 止 ${r.points.at(-1).map(v => v.toFixed(1))}`);
+    const h2g = sampleLine(auto, 60).map(p => distTo(p, r.points)), g2h = sampleLine(r.points, 80).map(p => distTo(p, auto));
+    assert.ok(Math.max(...h2g, ...g2h) <= tol, `${char}${k} 与现行自动中线最大差 ${Math.max(...h2g, ...g2h).toFixed(1)}`);
+    assert.ok(r.points.every(insideOf(ring)), `${char}${k} 中线全在墨迹内`);
+  }
+  // 中 1：起笔衬线区要一直切到 y≈613（斜切面下方 r 平滑回落的那段也是衬线，用户 2026-12-14 圈出），而不是只切到 641
+  const {r} = run('中', 1);
+  assert.ok(r.stations[0].p[1] < 618, `中 1 笔身首站 y=${r.stations[0].p[1].toFixed(1)}（须 < 618）`);
 });
