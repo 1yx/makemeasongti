@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {pathToRings, outlineMedian} from '../lib/bridges/outline-median.mjs';
-import {referenceMedian, strategyFor, kindOf, STRATEGIES, joinRuns, fitCircle, extendNatural, linearNatural} from '../lib/bridges/outer-edge-median.mjs';
+import {referenceMedian, strategyFor, kindOf, STRATEGIES, STRATEGY, joinRuns, fitCircle, extendNatural, linearNatural} from '../lib/bridges/outer-edge-median.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
@@ -145,7 +145,8 @@ test('按（笔名, 类）两级分派：竖的端头衬线区按直线延拓，
   assert.equal(strategyFor(null).ends, 'natural');
   assert.equal(strategyFor('竖钩').ends, 'natural', '竖钩默认还没定规则，走默认');
   assert.equal(strategyFor('竖钩', '类似竖').ends, 'linear', '类似竖沿用常规竖');
-  assert.equal(strategyFor('横', '类似提'), strategyFor('提'), '类似提的策略对象就是常规提的');
+  assert.equal(strategyFor('横', '类似提'), strategyFor('提'), '类似提在 STRATEGIES 里直接引用常规提的策略对象');
+  assert.equal(STRATEGIES.横.kinds.类似提, STRATEGY.常规提);
   assert.equal(kindOf('横', read('data/reviewed/逊.json').strokes[2]), '类似提');
   assert.equal(kindOf('横', read('data/reviewed/一.json').strokes[0]), null, '常规横判不出「类似提」就用默认类');
   const {r: v} = run('中', 1), {r: h} = run('一', 1), {r: t} = run('逊', 3);

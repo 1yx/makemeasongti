@@ -45,26 +45,26 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 // ---------- 笔名 → 策略 ----------
 // ends：端头衬线区里参考缘与对边的延拓函数（linearNatural 直线 / extendNatural C¹ 圆弧）。
 // 圆头端帽（参考缘尽头外还有墨迹、没有衬线跳变的，如 汰 7 收笔）不按笔名，固定用 C¹ 圆弧。
-// 各「类」的策略对象（可以互相沿用：写成同一个对象的引用）
-const STRATEGY = {
+// 各「类」的策略对象：声明这一类的中线和参考缘各步用哪些零件。目前只有 ends（端头衬线区的延拓方式：
+// 'linear' 直线 / 'natural' C¹ 圆弧）。一类沿用另一类时在 STRATEGIES 里直接引用那一件的策略对象
+export const STRATEGY = Object.freeze({
+  常规横: {ends: 'natural'},   // 收笔鳞／起笔顿笔是衬线区，两端按 C¹ 圆弧延拓（一 1）
   常规竖: {ends: 'linear'},    // 起笔顿笔／接合块是衬线区，两端按直线延拓（中 1、中 4、置 7）
-  常规横: {ends: 'natural'},   // 收笔鳞／起笔顿笔是衬线区，两端按 C¹ 圆弧延拓（一 1、逊 3）
   常规点: {ends: 'natural'},   // 圆头收笔（汰 7）按 C¹ 圆弧延拓
-  常规提: {ends: 'natural'},   // 汰 3 定稿（往返分叉折返、瓣）；延拓暂按圆弧，「常规提」另有规则时再拆
+  常规提: {ends: 'natural'},   // 汰 3 定稿（往返分叉折返、瓣）
   DEFAULT: {ends: 'natural'},   // 还没有专门定过规则的笔名
-};
-STRATEGY.类似提 = STRATEGY.常规提;  // 「类似提」就是写成提的横：直接沿用常规提（用户 2026-12-14）
-Object.freeze(STRATEGY);
+});
 // 端头衬线区的延拓函数：竖按直线（末段最小二乘方向），其余按 C¹ 圆弧
 const EXTENDERS = {linear: pts => linearNatural(pts, {reach: SERIF_REACH, step: EXT_STEP, fitFrom: 0.6}),
   natural: pts => extendNatural(pts, {reach: SERIF_REACH, step: EXT_STEP, fitFrom: 0.4})};
-// 笔名 → {default: 默认类, kinds: 另分的类 → 策略}。没列出的笔名用 DEFAULT 策略
+// 两级分派：笔名 → 类 → 策略对象。default 是这一笔名的默认类；kinds 是笔下另分的类（类是用户主动定的），
+// 沿用另一类就把那一件的策略对象直接写进来（类似提 = 常规提；竖钩里的类似竖 = 常规竖）。没列出的笔名用 STRATEGY.DEFAULT
 export const STRATEGIES = Object.freeze({
-  横: {default: '常规横', kinds: {类似提: STRATEGY.类似提}},
-  竖: {default: '常规竖', kinds: {}},
-  点: {default: '常规点', kinds: {}},
-  提: {default: '常规提', kinds: {}},
-  竖钩: {default: null, kinds: {类似竖: STRATEGY.常规竖}},  // 竖接小钩、钩短到可以忽略的沿用常规竖；默认等用户定竖钩的规则
+  横:   {default: '常规横', kinds: {类似提: STRATEGY.常规提}},
+  竖:   {default: '常规竖', kinds: {}},
+  点:   {default: '常规点', kinds: {}},
+  提:   {default: '常规提', kinds: {}},
+  竖钩: {default: null, kinds: {类似竖: STRATEGY.常规竖}},  // 竖钩默认还没定规则，走 DEFAULT；类似竖沿用常规竖
 });
 // 类的判据：与走势索引同一份（stroke-trends.mjs taperKind）。返回 null 表示用笔名的默认类
 export function kindOf(name, strokePath) {
@@ -73,9 +73,11 @@ export function kindOf(name, strokePath) {
 }
 export function strategyFor(name, kind = null) {
   const entry = name && Object.prototype.hasOwnProperty.call(STRATEGIES, name) ? STRATEGIES[name] : null;
-  if (kind) { const byKind = entry?.kinds?.[kind] ?? (Object.prototype.hasOwnProperty.call(STRATEGY, kind) ? STRATEGY[kind] : null); if (byKind) return byKind; }
+  if (kind && entry?.kinds && Object.prototype.hasOwnProperty.call(entry.kinds, kind)) return entry.kinds[kind];
   return (entry?.default && STRATEGY[entry.default]) || STRATEGY.DEFAULT;
 }
+// 这一笔归哪个类（给结果里标的 kind 名）：给了 kind 用 kind；笔名下没另分类的用 default；都没有记 null
+export const kindNameOf = (name, kind = null) => kind ?? STRATEGIES[name]?.default ?? null;
 
 // ---------- 零件：曲线 ----------
 // 最小二乘圆（Kåsa）
@@ -434,7 +436,7 @@ function extendEnd({ring, inside, side, stations, skip, body, atStart, isSerif, 
 export function referenceMedian(rings, name, outerRuns, {kind = undefined, strokePath = null} = {}) {
   const resolved = kind ?? kindOf(name, strokePath) ?? null;
   const strategy = strategyFor(name, resolved);
-  const kindName = resolved ?? STRATEGIES[name]?.default ?? '默认';
+  const kindName = kindNameOf(name, resolved);
   const ring = (rings ?? []).slice().sort((a, b) => b.length - a.length)[0];
   const chain = joinRuns(outerRuns);
   const fail = reason => ({points: null, reason, strategy, kind: kindName, stations: [], skipped: [], fork: null, headSerif: null, tailSerif: null, extended: []});
