@@ -22,18 +22,23 @@ interface Candidate {
 export default function ReviewPage({initialChar, initialParams, playerOnly = false, routeName = 'review'}: {initialChar?: string; initialParams: URLSearchParams; playerOnly?: boolean; routeName?: string}) {
   const [q, setQ] = useState(initialParams.get('q') || '');
   const [status, setStatus] = useState(initialParams.get('status') || '');
-  const sampleQueue = initialParams.get('operator') === '⿰' && !initialParams.has('component') && !initialParams.has('charList');
-  const charList = initialParams.get('charList') || '';
-  const [position, setPosition] = useState<{operator: string; slot: number; component: string; source: string} | null>(() => {
-    const operator = initialParams.get('operator'), component = initialParams.get('component');
-    const source = initialParams.get('source') || initialChar, slot = initialParams.get('slot');
-    return operator && component && source && slot !== null && /^[0-2]$/.test(slot)
-      ? {operator, component, source, slot: Number(slot)} : null;
+  const queueOf = (params: URLSearchParams) => ({
+    sampleQueue: params.get('operator') === '⿰' && !params.has('component') && !params.has('charList'),
+    charList: params.get('charList') || '',
+    position: (() => {
+      const operator = params.get('operator'), component = params.get('component');
+      const source = params.get('source') || initialChar, slot = params.get('slot');
+      return operator && component && source && slot !== null && /^[0-2]$/.test(slot) ? {operator, component, source, slot: Number(slot)} : null;
+    })(),
+    offset: (() => {
+      const page = Number(params.get('page'));
+      return Number.isSafeInteger(page) && page > 0 && page <= Math.floor(Number.MAX_SAFE_INTEGER / 20) ? (page - 1) * 20 : 0;
+    })(),
   });
-  const [offset, setOffset] = useState(() => {
-    const page = Number(initialParams.get('page'));
-    return Number.isSafeInteger(page) && page > 0 && page <= Math.floor(Number.MAX_SAFE_INTEGER / 20) ? (page - 1) * 20 : 0;
-  });
+  const [sampleQueue, setSampleQueue] = useState(() => queueOf(initialParams).sampleQueue);
+  const [charList, setCharList] = useState(() => queueOf(initialParams).charList);
+  const [position, setPosition] = useState(() => queueOf(initialParams).position);
+  const [offset, setOffset] = useState(() => queueOf(initialParams).offset);
   const syncRequested = useRef(false);
   const [syncRun, setSyncRun] = useState(0);
   const turnPage = (nextOffset: number) => {
@@ -95,6 +100,17 @@ export default function ReviewPage({initialChar, initialParams, playerOnly = fal
     return data.rows as Row[];
     } finally {setPendingReads(n => n - 1); setCompletedReads(n => n + 1);}
   }, [q, status, offset, position, sampleQueue, charList]);
+
+  // 页面不再按 URL 参数重建（换字、换页时播放器等保持原实例），所以外部跳转带来的新参数在这里同步进来。
+  // 页内自己的 replaceState 不触发 hashchange、不会改 initialParams，不会和这里打架。
+  const lastParams = useRef(initialParams.toString());
+  useEffect(() => {
+    if (initialParams.toString() === lastParams.current) return;
+    lastParams.current = initialParams.toString();
+    const next = queueOf(initialParams);
+    setQ(initialParams.get('q') || ''); setStatus(initialParams.get('status') || '');
+    setSampleQueue(next.sampleQueue); setCharList(next.charList); setPosition(next.position); setOffset(next.offset);
+  }, [initialParams]);
 
   const load = useCallback(async (next: string) => {
     setPendingReads(n => n + 1);
@@ -468,7 +484,14 @@ export default function ReviewPage({initialChar, initialParams, playerOnly = fal
     return () => {stopped = true; ro?.disconnect(); wideList?.removeEventListener('change', wideSync!);};
   }, [char, candidate?.revision]);
 
-  useEffect(() => {if (initialChar && initialChar !== char) task(() => load(initialChar));}, [initialChar]);
+  // 外部跳转指定了字就直接切过去（不等后台任务）；没指定就清掉当前字，让初始化逻辑去加载新队列的第一行。
+  const lastChar = useRef(initialChar);
+  useEffect(() => {
+    if (initialChar === lastChar.current) return;
+    lastChar.current = initialChar;
+    if (initialChar) {setChar(initialChar); void load(initialChar).catch((error: any) => setMessage(error.message || String(error)));}
+    else setChar(null);
+  }, [initialChar, load]);
 
   // 当前字候选过期时直接重建（不依赖页内列表，避免分页看不到）
   useEffect(() => {

@@ -64,7 +64,8 @@ export default function App() {
      route.name==='review' && route.params.get('operator')==='⿰' && !route.params.has('component') && !route.params.has('charList') &&
        (!route.params.has('char') || sample.some(([ch])=>ch===route.params.get('char'))) ?
        <TransferSample key={round} initialChar={sampleChar} round={round}/> :
-     route.name === 'quick-review' ? <ReviewPage key={route.params.toString()} initialChar={route.params.get('char') || undefined} initialParams={route.params} playerOnly routeName="quick-review"/> :
-     <ReviewPage key={route.params.toString()} initialChar={route.params.get('char') || undefined} initialParams={route.params}/>}
+     route.name === 'quick-review' ? <ReviewPage initialChar={route.params.get('char') || undefined} initialParams={route.params} playerOnly routeName="quick-review"/> :
+     // 审查页不按参数加 key：换字、换页不重建（播放器保持原实例），参数变化由页面自己同步。
+     <ReviewPage initialChar={route.params.get('char') || undefined} initialParams={route.params}/>}
   </>;
 }
