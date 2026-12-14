@@ -18,7 +18,8 @@ interface Candidate {
   median_refresh?: {version?:string; rules?:string; kept?:string; strokes?:number[]; pending_review?:string; flags_reset?:number[]};
 }
 
-export default function ReviewPage({initialChar, initialParams}: {initialChar?: string; initialParams: URLSearchParams}) {
+// playerOnly：快速审查页（#/quick-review）——页面头部、队列、快捷键都与审查页相同，main.review 里只留 #player-panel。
+export default function ReviewPage({initialChar, initialParams, playerOnly = false, routeName = 'review'}: {initialChar?: string; initialParams: URLSearchParams; playerOnly?: boolean; routeName?: string}) {
   const [q, setQ] = useState(initialParams.get('q') || '');
   const [status, setStatus] = useState(initialParams.get('status') || '');
   const sampleQueue = initialParams.get('operator') === '⿰' && !initialParams.has('component') && !initialParams.has('charList');
@@ -124,8 +125,8 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
       params.set('source', position.source);
     } else if (sampleQueue) params.set('operator', '⿰');
     params.set('page', String(offset / 20 + 1));
-    history.replaceState(null, '', '#/review?' + params);
-  }, [char, q, status, position, offset, sampleQueue, charList]);
+    history.replaceState(null, '', '#/' + routeName + '?' + params);
+  }, [char, q, status, position, offset, sampleQueue, charList, routeName]);
 
   const check = useCallback(async function checkCandidate(cand: Candidate, retry=true): Promise<Candidate> {
     if (cand.status === 'failed') return cand;
@@ -593,7 +594,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
                       disabled={busy} onAutoRepair={() => task(autoRepair)} onForceRegenerate={() => task(forceRegenerate)} title={metricsText}/>
         {focusStroke && <p className="approval-reason" data-focus-note>来自走势页：第 {focusStroke} 笔，播放从它开始</p>}
       </section>
-      <section id="review-panel">
+      {!playerOnly && <section id="review-panel">
         <h3>笔顺与审查</h3>
         <p>{stateLine}</p>
         <ol className="seq">
@@ -611,8 +612,8 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
         <button disabled={busy} onClick={() => task(() => review_('needs_review'))}>需要修复</button>
         <button disabled={busy} onClick={() => task(() => review_('skipped'))}>跳过</button>
         <details><summary>部件树与数据来源</summary><pre className="metrics">{treeText}</pre></details>
-      </section>
-      {candidate?.path && candidate.status !== 'stale' && char ? <BridgeEditor key={candidate.revision} char={char} onSaved={() => task(() => generate(char, true))}/> : null}
+      </section>}
+      {!playerOnly && candidate?.path && candidate.status !== 'stale' && char ? <BridgeEditor key={candidate.revision} char={char} onSaved={() => task(() => generate(char, true))}/> : null}
     </main>
   </>;
 }
