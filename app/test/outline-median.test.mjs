@@ -271,3 +271,19 @@ test('提的收端鼓成圆头（廖 第 9 笔，撤回重建前的旧轮廓：�
   assert.ok((u0[0] * u1[0] + u0[1] * u1[1]) / Math.hypot(...u0) / Math.hypot(...u1) > 0.95, `末段沿笔身走向：${JSON.stringify(p.map(q => q.map(Math.round)))}`);
   assert.ok(b[1] < 520 && b[0] > 735, `终点在鼓包的边界上：${JSON.stringify(b.map(Math.round))}`);
 });
+
+test('转折和圆头：21 笔手调样本，门禁后的中线双向偏差不超过 5', () => {
+  const samples = JSON.parse(fs.readFileSync(new URL('./fixtures/median-transitions.json', import.meta.url), 'utf8'));
+  assert.equal(samples.length, 21);
+  // 折线顶点也要检查，避免等距采样跳过短促的回折。
+  const peak = (a, b) => Math.max(...[...a, ...resampleN(a, 1024)].map(p => toLine(p, b)));
+  for (const [char, k, feature, hand] of samples) {
+    const d = strokePath(char, k);
+    const raw = outlineMedian(d, feature);
+    assert.ok(raw.points, char + k);
+    const {line, reason} = outlineMedianForStroke(d, feature, raw.points);
+    assert.ok(line, char + k + ' ' + reason);
+    const error = Math.max(peak(line, hand), peak(hand, line));
+    assert.ok(error <= 5, char + k + ' 双向偏差 ' + error.toFixed(2));
+  }
+});

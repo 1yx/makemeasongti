@@ -33,6 +33,7 @@
 //  6. 轻度平滑（两端不动）；出区的点收进墨迹；输出按 Douglas–Peucker 去近共线点（保留拐点，过长的一段按 ≤90px 插点），坐标取整，
 //     取整后按偶奇规则仍须在本笔轮廓内，不在就沿中线往邻点收（最多 4）
 // 坐标一律用字形坐标（x 向右、y 向上，1024 栅格，基线 900）。
+import {medianTransition} from './median-transitions.mjs';
 import {strokeCoverage, pullMedianByCoverage, MEDIAN_PIXEL_COVERAGE} from './median-coverage.mjs';
 
 // ---------- 可调常量 ----------
@@ -860,6 +861,22 @@ export function outlineMedian(strokePath, feature = null, {scale = RASTER_SCALE,
       notes.push(`量出的中线离开笔身中线（横离中线最远 ${Math.round(stray)}、笔身厚 ${Math.round(body.thick)}）：按笔身中线走 ${body.reachLine.map(p => p.map(Math.round).join(',')).join('→')}`);
       final = body.reachLine.map(p => [Math.round(p[0]), Math.round(p[1])]).map((p, i) => inInk(p) ? p : pullIn(p, final[Math.min(i, final.length - 1)]));
     }
+  }
+  // 转折修整放在最终剖面和像素门禁之前。只改局部，不能越出轮廓或改变整笔走向。
+  const adjusted = rings.length === 1 && medianTransition(final, ring0, name);
+  if (adjusted) {
+    const next = simplify(adjusted, 0.45).map((p, i, line) => {
+      const near = line[i ? i - 1 : 1];
+      return inInk(p) ? p : pullIn(p, near);
+    });
+    const valid = next.every((p, i) => {
+      if (!inInk(p)) return false;
+      if (!i) return true;
+      const a = next[i - 1], n = Math.ceil(Math.hypot(...sub(p, a)) / 3);
+      for (let k = 1; k < n; k++) if (!exact(add(a, sub(p, a), k / n))) return false;
+      return true;
+    });
+    if (valid && Math.abs(polylineLength(next) - polylineLength(final)) < 40) final = next;
   }
   return {points: final.length >= 2 ? final : null, notes, caps, legs: ctx.legs ?? [], profile: buildProfile(ctx.legProfiles ?? [], caps, final), skeleton, grid, dist, detour: detourTotal};
 }
