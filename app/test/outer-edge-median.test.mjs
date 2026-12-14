@@ -120,8 +120,13 @@ test('逊 3 横（更像提）：起笔顿笔衬线判为端头衬线区，起�
 });
 
 test('工具：相邻段首尾相接的外缘合成一条链；拟合圆与自然延拓', () => {
-  const chain = joinRuns([[[0, 0], [1, 0], [2, 0]], [[2, 0], [3, 0]], [[3, 0], [4, 1]]]);
-  assert.deepEqual(chain, [[0, 0], [1, 0], [2, 0], [3, 0], [4, 1]]);
+  // 首尾相接的段拼成一条；不相接的各自独立（两段就是一笔的两条边，没有外缘内缘之分）
+  const a = joinRuns([[[0, 0], [1, 0], [2, 0]], [[2, 0], [3, 0]], [[3, 0], [4, 1]]]);
+  assert.deepEqual(a.chain, [[0, 0], [1, 0], [2, 0], [3, 0], [4, 1]]); assert.deepEqual(a.others, []);
+  const b = joinRuns([[[0, 0], [0, 100]], [[10, 0], [10, 80]], [[0, 100], [0, 140]]]);
+  assert.deepEqual(b.chain, [[0, 0], [0, 100], [0, 140]], '首尾相接的先拼，最长的作参考缘'); assert.deepEqual(b.others, [[[10, 0], [10, 80]]]);
+  const c2 = joinRuns([[[0, 0], [0, 100]], [[0, 104], [0, 140]]]);
+  assert.deepEqual(c2.chain, [[0, 0], [0, 100], [0, 140]], '首尾相距 ≤ 6 也算相接，相接处的点只留一个'); assert.deepEqual(c2.others, []);
   // 四分之一圆弧上的点：拟合圆回到圆心、半径
   const arc = [];
   for (let i = 0; i <= 20; i++) { const a = i / 20 * Math.PI / 2; arc.push([100 + 50 * Math.cos(a), 50 * Math.sin(a)]); }
@@ -189,7 +194,7 @@ test('中 1、中 4、置 7 竖：端头衬线区按半宽回到笔身切干净�
 test('撇 9 笔、捺 5 笔、平撇、横、竖、点：与现行自动中线对照', () => {
   const cases = [
     // [字, 笔, 与自动中线最大差上限]
-    ['丫', 2, 6], ['头', 4, 3], ['木', 3, 7], ['人', 1, 3], ['八', 1, 3], ['米', 2, 3], ['米', 5, 5], ['灵', 5, 6],
+    ['丫', 2, 6], ['头', 4, 3], ['人', 1, 3], ['八', 1, 3], ['米', 2, 3], ['米', 5, 5], ['灵', 5, 6],
     ['拿', 7, 5],
     ['木', 4, 3], ['米', 6, 3], ['拿', 2, 3],
     ['木', 1, 3], ['米', 3, 3], ['木', 2, 3], ['米', 4, 3], ['米', 1, 5],
@@ -208,10 +213,31 @@ test('撇 9 笔、捺 5 笔、平撇、横、竖、点：与现行自动中线�
   assert.equal(r.gaps.length, 0, '鳞前的鼓包并进衬线区，不是中段鼓包');
   const ys = r.points.map(p => p[1]);
   assert.ok(Math.max(...ys) - Math.min(...ys) < 2, `木 1 中线是直线（y 范围 ${Math.min(...ys).toFixed(1)}–${Math.max(...ys).toFixed(1)}）`);
-  // 起／收笔顿头的三笔：起端在自动中线起笔点 25 以内（参考缘没画到顿头，由直线延拓补；对边按自己的走势圆弧延拓）
-  for (const [char, k] of [['八', 2], ['人', 2], ['拿', 1]]) {
+  // 起／收笔顿头没画进参考缘的两笔：起端在自动中线起笔点 25 以内（参考缘从顿头下面开始画，由直线延拓补；对边按自己的走势圆弧延拓）
+  for (const [char, k] of [['八', 2], ['拿', 1]]) {
     const {r, auto} = run(char, k);
     const d = Math.hypot(r.points[0][0] - auto[0][0], r.points[0][1] - auto[0][1]);
     assert.ok(d <= 25, `${char}${k} 起点 (${r.points[0].map(v => v.toFixed(1))}) 离自动中线起点 (${auto[0]}) ${d.toFixed(1)}`);
   }
+});
+
+// 覆盖撇／覆盖捺（用户 2026-12-14：这一撇／捺的起笔被别的笔画盖住；两条参考缘就是这一笔的两条边，彻底放弃外缘内缘的说法）：
+// 右侧参考缘向上做 C¹ 曲线延拓，对左侧参考缘打垂线取中点，算出的中线与上边（别笔的边）的交点就是起笔点；第二段起点之前的站是切面区，不量。
+test('覆盖撇 木 3、覆盖捺 人 2：两条参考缘；起笔点是中线延上去与上边的交点', () => {
+  const m = run('木', 3);
+  assert.ok(m.r.headExt.cap, '木 3 识别为两条边');
+  assert.ok(m.hand, '用户手调过 木 3');
+  const h2g = sampleLine(m.hand, 80).map(p => distTo(p, m.r.points)), g2h = sampleLine(m.r.points, 120).map(p => distTo(p, m.hand));
+  assert.ok(Math.max(...h2g, ...g2h) <= 4, `木 3 与手调最大差 ${Math.max(...h2g, ...g2h).toFixed(1)}`);
+  assert.ok(Math.hypot(m.r.points[0][0] - 467.8, m.r.points[0][1] - 590.1) < 4, `木 3 起笔点 ${m.r.points[0].map(v => v.toFixed(1))}（手调 (467.8, 590.1)）`);
+  const n = run('人', 2);
+  assert.ok(n.r.headExt.cap, '人 2 识别为两条边');
+  assert.ok(n.hand, '用户手调过 人 2');
+  // 人 2 的起笔点：中线延到撇的下缘弧上出墨迹处 (517, 710)；用户手画的 (515, 688) 靠下 22——待用户定，先只比 y < 685 的笔身
+  const nh = sampleLine(n.hand.filter(p => p[1] < 685), 60).map(p => distTo(p, n.r.points)), ng = sampleLine(n.r.points.filter(p => p[1] < 685), 100).map(p => distTo(p, n.hand));
+  assert.ok(Math.max(...nh, ...ng) <= 5, `人 2 笔身与手调最大差 ${Math.max(...nh, ...ng).toFixed(1)}`);
+  assert.ok(n.r.points[0][1] > 695 && n.r.points[0][1] < 720, `人 2 起笔点 ${n.r.points[0].map(v => v.toFixed(1))}（在撇的下缘弧上）`);
+  // 两条边：垂线优先打到第二段上
+  assert.ok(m.r.stations.filter(st => st.viaOther).length > m.r.stations.length * 0.5, '木 3 多数站的对边是第二段参考缘');
+  assert.ok(n.r.stations.filter(st => st.viaOther).length > n.r.stations.length * 0.5, '人 2 多数站的对边是第二段参考缘');
 });

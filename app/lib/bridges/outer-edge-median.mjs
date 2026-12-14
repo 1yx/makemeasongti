@@ -40,6 +40,7 @@ const FORK_REACH = 25;   // 找去程／回程交点时向燕尾两侧各看几�
 const TOUCH = 2.0;       // 没有交点时算重合的距离
 const EXT_STEP = 2;      // 端头延拓的步长
 const EXT_REACH = 80;    // 圆头／切面端帽延拓距离
+const CAP_INSET = 2;     // 覆盖撇／覆盖捺：起笔点从切面中点往笔身内移这么多
 const SERIF_REACH = 260; // 端头衬线区（长鳞、大顿笔）延拓距离
 
 import {taperKind} from '../stroke-trends.mjs';
@@ -68,8 +69,10 @@ const EXTENDERS = {linear: pts => linearNatural(pts, {reach: SERIF_REACH, step: 
 export const STRATEGIES = Object.freeze({
   横:   {default: '常规横', kinds: {类似提: STRATEGY.常规提}},
   竖:   {default: '常规竖', kinds: {}},
-  撇:   {default: '常规撇', kinds: {}},
-  捺:   {default: '常规捺', kinds: {}},
+  // 覆盖撇／覆盖捺：起笔被别的笔画盖住（木 3 的撇被横竖的交叉处盖住、人 2 的捺被撇盖住）。用户画了两段参考缘（这一笔的两条边）时自动识别，
+  // 规则与常规撇／捺相同，只在起端多一步「右侧参考缘向上 C¹ 延拓、对左侧打垂线取中点、与上边的交点即起笔点」——不另设策略对象
+  撇:   {default: '常规撇', kinds: {覆盖撇: STRATEGY.常规撇}},
+  捺:   {default: '常规捺', kinds: {覆盖捺: STRATEGY.常规捺}},
   点:   {default: '常规点', kinds: {}},
   提:   {default: '常规提', kinds: {}},
   平撇: {default: '常规撇', kinds: {常规平撇: STRATEGY.常规撇}},    // 平撇与撇共用一套：默认就是常规撇，kinds 里显式写着沿用（用户 2026-12-14）
@@ -199,18 +202,43 @@ function segCross(p1, p2, p3, p4) {
   return [p1[0] + d1x * t, p1[1] + d1y * t];
 }
 
-// 把参考缘链的若干段接成一条（相邻段首尾相接时去掉重复点）
+// 把参考缘的若干段接成一条：相邻段首尾相接（上一段末点与下一段首点相距 ≤ JOIN_GAP）才拼，否则各段独立。
+// 返回 {chain, others}：chain 是最长的一条（作参考缘），others 是其余段（另一条边：对边只画到弧线部分的「覆盖撇／覆盖捺」，用户 2026-12-14）
+export const JOIN_GAP = 6;
 export function joinRuns(runs) {
-  const chain = [];
-  for (const run of runs ?? []) for (const p of run) {
-    if (!chain.length || dist(p, chain[chain.length - 1]) > 0.05) chain.push([p[0], p[1]]);
+  const segs = (runs ?? []).map(run => run.filter(p => Array.isArray(p) && p.length === 2)).filter(run => run.length >= 2);
+  if (!segs.length) return {chain: [], others: []};
+  // 先按首尾相接合并
+  const merged = [];
+  for (const run of segs) {
+    let hit = null;
+    for (const m of merged) {
+      const a = m[m.length - 1], b = m[0];
+      if (dist(a, run[0]) <= JOIN_GAP) hit = {m, at: 'end'};
+      else if (dist(b, run[run.length - 1]) <= JOIN_GAP) hit = {m, at: 'start'};
+      else if (dist(b, run[0]) <= JOIN_GAP) hit = {m, at: 'start-rev'};
+      else if (dist(a, run[run.length - 1]) <= JOIN_GAP) hit = {m, at: 'end-rev'};
+      if (hit) break;
+    }
+    if (!hit) { merged.push(run.slice()); continue; }
+    // 拼接处相接的那个点只留一个（新段的首／末点与已有段的端点相距 ≤ JOIN_GAP 时不再重复放进去）
+    const body = run.slice();
+    if (hit.at === 'end') { if (dist(body[0], hit.m[hit.m.length - 1]) <= JOIN_GAP) body.shift(); hit.m.push(...body); }
+    else if (hit.at === 'start') { if (dist(body[body.length - 1], hit.m[0]) <= JOIN_GAP) body.pop(); hit.m.unshift(...body); }
+    else if (hit.at === 'start-rev') { const rev = body.reverse(); if (dist(rev[0], hit.m[0]) <= JOIN_GAP) rev.shift(); hit.m.unshift(...rev); }
+    else { const rev = body.reverse(); if (dist(rev[rev.length - 1], hit.m[hit.m.length - 1]) <= JOIN_GAP) rev.pop(); hit.m.push(...rev); }
   }
-  return chain;
+  merged.sort((a, b) => polylineLen(b) - polylineLen(a));
+  const chain = merged[0];
+  return {chain, others: merged.slice(1)};
 }
+const polylineLen = pts => pts.slice(1).reduce((u, p, i) => u + dist(p, pts[i]), 0);
 
 // ---------- 零件：第 1 步 打垂线 ----------
 // 返回 {raw, side, fail}。每站：s、p、切线 (tx,ty)、垂线 (nx,ny)（指向墨内）、rayR 半宽、exit 对边命中点。
-function measure(ring, chain, inside) {
+// other：另一条边（用户画了第二段参考缘时）。有它时垂线优先打到它上面（另一条边只画到弧线部分：它覆盖得到的站量真宽度，
+// 覆盖不到的站照旧打轮廓），并记 st.viaOther
+function measure(ring, chain, inside, other = null) {
   const C = parametrize(chain), total = C.total;
   const raw = [];
   for (let s = 0; ; s = Math.min(total, s + STEP)) {
@@ -228,9 +256,12 @@ function measure(ring, chain, inside) {
   for (const st of raw) {
     st.nx *= side; st.ny *= side;
     const hits = rayHits(ring, true, st.p, [st.nx, st.ny], 1);
+    const oh = other ? rayHits(other, false, st.p, [st.nx, st.ny], 1) : [];
+    const useOther = oh.length > 0 && (!hits.length || oh[0].s < hits[0].s + 1);
     st.hits = hits;
-    st.rayR = hits.length ? hits[0].s / 2 : 0;
-    st.exit = hits[0]?.pt ?? null;
+    st.viaOther = useOther;
+    st.rayR = useOther ? oh[0].s / 2 : (hits.length ? hits[0].s / 2 : 0);
+    st.exit = useOther ? oh[0].pt : (hits[0]?.pt ?? null);
   }
   // 链的首／末站若正落在轮廓顶点上（参考缘与对边在笔画的尖端相接），这一站的垂线贴着邻边掠过，量不出宽度：不当作量测站，
   // 端头交给第 5 步的延拓补到尖端。只在最前／最后 2 站里找，离轮廓顶点 0.3 以内才算（环顶点可能被取整到 0.1）。
@@ -534,15 +565,43 @@ export function referenceMedian(rings, name, outerRuns, {kind = undefined, strok
   const strategy = strategyFor(name, resolved);
   const kindName = kindNameOf(name, resolved);
   const ring = (rings ?? []).slice().sort((a, b) => b.length - a.length)[0];
-  const chain = joinRuns(outerRuns);
+  const {chain, others} = joinRuns(outerRuns);
   const fail = reason => ({points: null, reason, strategy, kind: kindName, stations: [], skipped: [], fork: null, headSerif: null, tailSerif: null, extended: []});
   if (!ring || ring.length < 3) return fail('没有轮廓');
   if (chain.length < 2) return fail('没有参考缘');
   const inside = makeInside(ring);
-  const {raw, side} = measure(ring, chain, inside);
+  // 两条参考缘（用户 2026-12-14：彻底放弃外缘内缘的说法——两段就是这一笔的两条边）：另一条边从它的起点起作对边用。
+  // 起笔被别笔盖住的「覆盖撇／覆盖捺」：另一条边只画到弧线部分，起点在起笔切面的另一角；两条边的起点之间就是切面，起笔点在切面中点
+  const other = others[0] ?? null;
+  const {raw, side} = measure(ring, chain, inside, other);
+  // 两条边的起点之间的边界是起笔切面（覆盖撇／覆盖捺：起笔被别笔盖住）。参考缘上 s 小于「另一条边起点所在 s」的站都在切面区里，
+  // 不量（它们的对边是别笔的边）；起笔点 = 切面中点（切面 = 环上两个起点之间的短弧），之后两条边各自 C¹ 延拓之间取中点到 s0
+  let twoSided = null;
+  if (other) {
+    const s0Of = p => { let best = 0, bd = Infinity; for (const st of raw) { const d = dist(st.p, p); if (d < bd) { bd = d; best = st.s; } } return {s: best, d: bd}; };
+    const a = s0Of(chain[0]), b = s0Of(other[0]);
+    const far = Math.max(a.s, b.s);
+    if (far >= 2 * STEP) {
+      const refStart = far === a.s ? chain[0] : other[0], oppStart = far === a.s ? other[0] : chain[0];
+      // 切面：环上两个起点之间的短弧
+      const N = ring.length, near = q => { let bi = 0, bd = Infinity; for (let i = 0; i < N; i++) { const d = dist(q, ring[i]); if (d < bd) { bd = d; bi = i; } } return bi; };
+      const ia = near(refStart), ib = near(oppStart);
+      let arc = [], lenA = 0, lenB = 0; const arcB = [];
+      for (let i = ia, n = 0; n <= N / 2; i = (i + 1) % N, n++) { arc.push(ring[i]); if (i === ib) break; }
+      for (let i = ia, n = 0; n <= N / 2; i = (i - 1 + N) % N, n++) { arcB.push(ring[i]); if (i === ib) break; }
+      if (arcB.length && (!arc.length || arcB.length < arc.length)) arc = arcB;
+      twoSided = {s0: far, capStart: refStart, oppStart, cap: arc};
+    }
+  }
   if (raw.filter(st => st.rayR > 0).length < 3) return fail('垂线打不到对边');
 
-  const {headSerif, tailSerif, gaps, r0} = gapsOf(raw);
+  let {headSerif, tailSerif, gaps, r0} = gapsOf(raw);
+  if (twoSided) {
+    // 切面区的站不量：半宽置 0（bodyStations 会跳过），起端交给下面的两条边延拓；起端不再判衬线区（切面已经明确）
+    for (const st of raw) if (st.s < twoSided.s0 - STEP / 2) st.rayR = 0;
+    ({headSerif, tailSerif, gaps, r0} = gapsOf(raw));
+    headSerif = null;
+  }
   const stations = bodyStations(raw, {headSerif, tailSerif, gaps, r0});
   const S = stations.length, skip = new Array(S).fill(false);
   const fork = forkAt(stations, swallowtails(stations), skip, ring);
@@ -558,7 +617,34 @@ export function referenceMedian(rings, name, outerRuns, {kind = undefined, strok
   }
 
   const extendSerif = EXTENDERS[strategy.ends];
-  const headExt = extendEnd({ring, inside, side, stations, skip, body, atStart: true, isSerif: !!headSerif, extendSerif, strategy});
+  let headExt;
+  if (twoSided && stations.length) {
+    // 覆盖撇／覆盖捺的起端：起笔点 = 切面中点内移 CAP_INSET；从起笔点到笔身首站，两条边各自按策略延拓（C¹ 圆弧——对边是别笔的弧线）、之间取中点
+    // 用户 2026-12-14 定：右侧参考缘向上做曲线延拓，对左侧参考缘打垂线取中点，算出的中线与上边的交点就是起笔点——
+    // 起笔点不另找切面中点，就是中线自己延上去、出墨迹前的最后一点
+    const pts = [], ext = [];
+    // 两条边都从起点往起笔方向延拓：另一条边（右侧）按 C¹ 圆弧（对边是别笔的弧线）；参考缘按策略（撇是直线）
+    const oppBack = extendNatural(other.slice(0, 12).reverse(), {reach: 240, step: EXT_STEP, fitFrom: 0.3}).reverse();
+    const refBack = EXTENDERS[strategy.ends](chain.slice(0, 12).reverse()).reverse();
+    const refLine = [...refBack, ...chain.slice(0, 40)];
+    const oppLine = [...oppBack, ...other.slice(0, 40)];
+    const R = parametrize(refLine);
+    // 从两条边都存在的地方（s = s0：另一条边的起点所在的 s）往起笔方向逐站走，垂线打到右侧延拓线上取中点，直到出墨迹
+    const Cc = parametrize(chain);
+    const sRef0 = R.cum[refBack.length] + twoSided.s0;
+    for (let sr = sRef0; sr >= 0; sr -= EXT_STEP) {
+      const p = R.at(sr), a = R.at(Math.max(0, sr - TAN)), b = R.at(Math.min(R.total, sr + TAN));
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const nx = -(b[1] - a[1]) / l * side, ny = (b[0] - a[0]) / l * side;
+      const hit = rayHits(oppLine, false, p, [nx, ny], 1)[0];
+      if (!hit) break;
+      const m = [(p[0] + hit.pt[0]) / 2, (p[1] + hit.pt[1]) / 2];
+      if (!inside(m)) break;
+      pts.push(m); ext.push({p, exit: hit.pt, mid: m});
+    }
+    pts.reverse();
+    headExt = {pts, ext, outerExt: [chain[0], ...refBack], oppExt: [other[0], ...oppBack], trimCount: 0, cap: twoSided, start: pts[0]};
+  } else headExt = extendEnd({ring, inside, side, stations, skip, body, atStart: true, isSerif: !!headSerif, extendSerif, strategy});
   const tailExt = extendEnd({ring, inside, side, stations, skip, body, atStart: false, isSerif: !!tailSerif, extendSerif, strategy});
   const trimmedBody = body.slice(headExt.trimCount, body.length - tailExt.trimCount);
   const points = [...headExt.pts, ...trimmedBody, ...tailExt.pts];
