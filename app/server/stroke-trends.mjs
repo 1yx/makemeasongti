@@ -57,7 +57,7 @@ export function createStrokeTrends({dataDir, root, exampleCount = EXAMPLES, maxS
     const automatic = automaticClasses(name, data.sigs);
     const entries = automatic.flatMap(c => c.entries).sort(order);
     const used = new Set(), classes = [];
-    for (const g of groups.filter(g => g.signatures.every(sig => /^(直|曲|钩)( > (直|曲|钩))*$/.test(sig)))) {
+    for (const g of groups.filter(g => g.signatures.every(sig => /^(常规横|类似提|(直|曲|钩)( > (直|曲|钩))*)$/.test(sig)))) {
       const members = new Set(g.members ?? []), sigs = new Set(g.signatures ?? []);
       const own = entries.filter(e => members.has(key(e.char, e.stroke)) || sigs.has(e.structure));
       for (const e of own) used.add(key(e.char, e.stroke));

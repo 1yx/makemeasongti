@@ -13,7 +13,7 @@
 //     ——最后两成已经在折角块里、或者正拐进钩；
 //   - 不足 TREND.shortLeg 单位的腿只记直／曲。
 // 角度是 1024 栅格（y 向上）里中线前进方向的度数，取 (-180, 180]：横 0、竖 -90、撇 -120 前后、捺 -45 前后、提 30 前后。
-import {polylineLength} from './bridges/outline-median.mjs';
+import {polylineLength, pathToRings} from './bridges/outline-median.mjs';
 
 export const TREND = Object.freeze({start: [0.1, 0.3], end: [0.8, 1], endBeforeJoint: [0.6, 0.8], startBin: 10, endBin: 20, endOffset: 10, flat: 15,
   shortLeg: 40, headMax: 100, hookMax: 320, hookWhole: 260, hookMin: 25, hookTurn: 60, align: 25, settle: 40, smooth: 10});
@@ -163,11 +163,52 @@ export function trendSignature(line, profile, {hook = true} = {}) {
   return {structure, sig: parts.map(p => p.text).join(' > '), legs: parts, fallback};
 }
 
-// 接 outlineMedianForStroke 的结果与笔名：算得出中线的给签名，算不出的给原因；笔名里没有「钩」就不认钩
-export function trendFor(measured, name = null) {
+// 接 outlineMedianForStroke 的结果与笔名：算得出中线的给签名，算不出的给原因；笔名里没有「钩」就不认钩。
+// variant（可选，taperKind 的结果）：直的横按轮廓截面宽拆成「常规横」与「类似提」两类（用户 2026-12-14：一 1 常规横、逊 3 类似提），
+// 结构键直接用「常规横」／「类似提」，签名本身不变（看过的记录仍按签名比）
+export function trendFor(measured, name = null, {variant = null} = {}) {
   if (!measured?.line) return {sig: null, reason: measured?.reason ?? '算不出：没有中线'};
   const t = trendSignature(measured.line, measured.profile, {hook: name == null || /钩/.test(name)});
-  return t ? {structure: t.structure, sig: t.sig, legs: t.legs, fallback: t.fallback, reason: null} : {sig: null, reason: '算不出：中线不足两点或没有腿'};
+  if (!t) return {sig: null, reason: '算不出：中线不足两点或没有腿'};
+  const structure = variant && t.structure === '直' ? variant : t.structure;
+  return {structure, sig: t.sig, legs: t.legs, fallback: t.fallback, variant, reason: null};
+}
+
+// 横的「类似提」：中线是直的横里，起粗收细、宽度沿笔单调收窄的那种（马、子、孔 一族部件里写成提的横：首/中 ≈ 1.5、末/中 ≈ 0.55）。
+// 沿轮廓最小二乘主轴量 11 个截面宽，按书写方向排（x 大的一端是收笔）；常规横收笔有鳞（末/中 ≥ 1.4）或等宽，不在此列。
+// 返回 '类似提' 或 null。只用轮廓，不看笔名以外的东西。
+export const TAPER = Object.freeze({head: 1.15, tail: 0.8, sections: 11});
+export function taperKind(strokePath) {
+  let ring;
+  try { ring = pathToRings(strokePath).slice().sort((a, b) => b.length - a.length)[0]; } catch { return null; }
+  if (!ring || ring.length < 4) return null;
+  const xs = ring.map(p => p[0]), ys = ring.map(p => p[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  let sxx = 0, syy = 0, sxy = 0;
+  for (const p of ring) { const dx = p[0] - cx, dy = p[1] - cy; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+  const th = 0.5 * Math.atan2(2 * sxy, sxx - syy), ux = Math.cos(th), uy = Math.sin(th), vx = -uy, vy = ux;
+  const proj = ring.map(p => [(p[0] - cx) * ux + (p[1] - cy) * uy, (p[0] - cx) * vx + (p[1] - cy) * vy]);
+  let t0 = Infinity, t1 = -Infinity;
+  for (const [t] of proj) { t0 = Math.min(t0, t); t1 = Math.max(t1, t); }
+  const n = TAPER.sections, ws = [];
+  for (let k = 1; k <= n; k++) {
+    const t = t0 + (t1 - t0) * k / (n + 1);
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < proj.length; i++) {
+      const a = proj[i], b = proj[(i + 1) % proj.length];
+      if ((a[0] - t) * (b[0] - t) > 0 || a[0] === b[0]) continue;
+      const u = (t - a[0]) / (b[0] - a[0]), v = a[1] + (b[1] - a[1]) * u;
+      lo = Math.min(lo, v); hi = Math.max(hi, v);
+    }
+    if (!Number.isFinite(lo)) return null;
+    ws.push(hi - lo);
+  }
+  // 横从左往右写：主轴朝左时把截面顺序倒过来
+  if (ux < 0) ws.reverse();
+  const mid = (ws[4] + ws[5] + ws[6]) / 3;
+  if (!(mid > 0)) return null;
+  const head = (ws[0] + ws[1] + ws[2]) / 3 / mid, tail = (ws[n - 3] + ws[n - 2] + ws[n - 1]) / 3 / mid;
+  return head >= TAPER.head && tail <= TAPER.tail ? '类似提' : null;
 }
 
 // 等弧长取 25 个点，起点对齐，坐标以笔长的万分之一为单位。

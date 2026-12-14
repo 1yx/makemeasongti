@@ -10,7 +10,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {outlineMedianForStroke, polylineLength} from './bridges/outline-median.mjs';
-import {trendFor, encodeShape, legsFitLine, legsOfLine} from './stroke-trends.mjs';
+import {trendFor, encodeShape, legsFitLine, legsOfLine, taperKind} from './stroke-trends.mjs';
 import {medianRulesHash} from '../server/median-refresh.mjs';
 
 export const DEFAULT_ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -132,8 +132,10 @@ function collectChar({char, g, entry, names, medianRules, cache, signature, onMi
         onMiss(JSON.stringify({v: CACHE_VERSION, k, ...e}) + '\n');
       }
       // 签名每次都从量测结果算：四万笔几秒钟，换来签名规则可以随便改
+      // 直的横按轮廓截面宽拆成「常规横」「类似提」两类（stroke-trends.mjs taperKind）：只对轮廓判，签名不变
       const savedLine = saved?.get(i + 1);
-      const t = signature(savedLine ? withSavedLine(e, savedLine, name) : toMeasured(e), name);
+      const variant = name === '横' ? (taperKind(strokePath) ?? '常规横') : null;
+      const t = signature(savedLine ? withSavedLine(e, savedLine, name) : toMeasured(e), name, {variant});
       out.strokes++; names[name].total++;
       if (t.sig) (names[name].sigs[t.structure ?? t.sig] ??= []).push([char, i + 1, t.sig, encodeShape(savedLine ?? e.m.line)]);
       else names[name].failed.push([char, i + 1, t.reason]);

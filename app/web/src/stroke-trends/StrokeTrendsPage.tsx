@@ -122,6 +122,7 @@ export default function StrokeTrendsPage({initialParams}: {initialParams: URLSea
         </table>
         <p className="hint" style={{fontSize: 14, color: '#666'}}>
           每节是一条直腿、曲腿或末端钩。每笔沿中线取 25 点，按笔长归一；类内平均点距超过笔长 5% 时继续取样。
+          横的单腿「直」类另按轮廓拆成「常规横」（等宽，收笔带鳞）与「类似提」（起粗收细、宽度沿笔单调收窄：马、子、孔 一族部件里写成提的横）。
         </p>
         {failed.length > 0 && <details><summary>算不出新中线的笔 {failed.length} 笔</summary>
           <ul>{failed.slice(0, 40).map(f => <li key={`${f.char}${f.stroke}`}>{f.char} 第 {f.stroke} 笔：{f.reason} <a href={`#/review?char=${encodeURIComponent(f.char)}&stroke=${f.stroke}`}>审查</a></li>)}</ul>

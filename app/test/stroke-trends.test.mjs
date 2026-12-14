@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {binAngle, angleGap, windowDirection, legCuts, hookTailStart, trendSignature, trendFor, TREND, legsOfLine} from '../lib/stroke-trends.mjs';
+import {binAngle, angleGap, windowDirection, legCuts, hookTailStart, trendSignature, trendFor, TREND, legsOfLine, taperKind} from '../lib/stroke-trends.mjs';
 import {outlineMedianForStroke} from '../lib/bridges/outline-median.mjs';
 import {productFile} from './helpers/products.mjs';
 
@@ -178,4 +178,26 @@ test('手画的中线自己切腿：横撇是直 > 直，横折钩末腿记钩�
   assert.equal(of([[100, 600], [300, 600], [310, 580], [250, 450], [200, 400], [150, 370]], '横撇').structure, '直 > 曲', '撇越写越平是一条曲腿，不再多切一刀');
   assert.equal(of([[500, 800], [500, 100]], '竖').structure, '直');
   assert.deepEqual(legsOfLine([[500, 800]], '竖'), []); assert.deepEqual(legsOfLine([[500, 800], [500, 800]], '竖'), []);
+});
+
+// 横的两类（用户 2026-12-14：一 1 是最常规的横，逊 3 更接近提）：直的横按轮廓截面宽拆成「常规横」「类似提」，只在结构键上分、签名不变
+test('直的横按轮廓拆成「常规横」「类似提」：起粗收细、宽度沿笔单调收窄的是类似提（马、子、孔 一族部件里写成提的横）；常规横收笔有鳞或等宽', () => {
+  assert.equal(taperKind(read('data/reviewed/一.json').strokes[0]), null, '一 1：等宽、收笔有鳞 → 常规横');
+  assert.equal(taperKind(read('data/reviewed/栈.json').strokes[4]), null, '栈 5：等宽、收笔有鳞 → 常规横');
+  assert.equal(taperKind(read('data/reviewed/且.json').strokes[2]), null, '且 3：等宽短横 → 常规横');
+  assert.equal(taperKind(read('data/reviewed/逊.json').strokes[2]), '类似提', '逊 3：起粗收细 → 类似提');
+  assert.equal(taperKind(read('data/reviewed/取.json').strokes[5]), '类似提', '取 6：起粗收细 → 类似提');
+  assert.equal(taperKind(read('data/reviewed/骗.json').strokes[2]), '类似提', '骗 3（马 的横）：类似提');
+  // 直的横才按这个拆：签名不变（逊 3 的中线是上扬的直腿，记 30），结构键换成类名
+  const g = read('data/reviewed/逊.json');
+  const m = outlineMedianForStroke(g.strokes[2], '横', g.medians[2]);
+  const t = trendFor(m, '横', {variant: taperKind(g.strokes[2]) ?? '常规横'});
+  assert.equal(t.sig, '30', '中线本身上扬 30°（更像提），签名照记'); assert.equal(t.structure, '类似提');
+  const plain = trendFor(m, '横');
+  assert.equal(plain.structure, '直', '不给 variant 时照旧');
+  // 合成的横：左端粗、右端细 → 类似提；等宽 → null
+  const bar = `M0,0 L400,0 L400,20 L0,60 Z`, even = `M0,0 L400,0 L400,30 L0,30 Z`;
+  assert.equal(taperKind(bar), '类似提'); assert.equal(taperKind(even), null);
+  // 朝左写的（主轴朝左）截面顺序倒过来：粗端在右才是起笔
+  assert.equal(taperKind(`M0,0 L400,0 L400,60 L0,20 Z`), null, '左细右粗：起笔细、收笔粗，不是类似提');
 });
