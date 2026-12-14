@@ -1,8 +1,9 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {api} from '../shared';
+import StrokePlayer from '../review/StrokePlayer';
 import {PAGE, imageUrl, selectQueue, startIndex} from './queue.mjs';
 
-// 快速审查：只展示 data/ai-screen 的审图页，y／n 的判定立即写入 data/ai-screen/human-review.json（经 /api/quick-review）。
+// 快速审查：队列来自 data/ai-screen 的审图页，页面上只留审查页的 #player-panel（逐笔播放），y／n 的判定立即写入 data/ai-screen/human-review.json（经 /api/quick-review）。
 // j／k 上下一张，h／l 上下翻页（每页 20 张）；判定后自动跳到下一张（可关）。写入按顺序排队，不阻塞翻页；失败的在缩略图上标出。
 // charList 与审查页同一写法（连写、按给出顺序排列），只保留其中有审图页的字。
 
@@ -24,6 +25,8 @@ export default function QuickReviewPage({initialParams}: {initialParams: URLSear
   const [auto, setAuto] = useState(initialParams.get('auto') !== '0');
   const [message, setMessage] = useState('加载审图页清单…');
   const [loading, setLoading] = useState(true);
+  const [candidate, setCandidate] = useState<(any & {char: string}) | null>(null);
+  const reads = useRef({ticket: 0, char: ''});
   const indexRef = useRef(0), imagesRef = useRef<Image[]>([]);
   const writes = useRef<Promise<unknown>>(Promise.resolve());
 
@@ -102,6 +105,18 @@ export default function QuickReviewPage({initialParams}: {initialParams: URLSear
     return () => document.removeEventListener('keydown', onKey);
   }, [loading, go, judge]);
 
+  const current = images[index] || null;
+  // 当前字的候选：播放器只挂一个实例，换字只换 candidate，不重建。
+  useEffect(() => {
+    const char = current?.char;
+    if (!char) {setCandidate(null); return;}
+    const ticket = ++reads.current.ticket;
+    reads.current.char = char;
+    api<{candidate: any}>('/api/character?char=' + encodeURIComponent(char))
+      .then(data => {if (reads.current.ticket === ticket) setCandidate(data.candidate ? {...data.candidate, char} : null);})
+      .catch((error: any) => {if (reads.current.ticket === ticket) setMessage(`「${char}」候选加载失败：${error.message || error}`);});
+  }, [current?.char]);
+
   // 相邻几张预取；ETag 协商，图重新生成后自动换新。
   useEffect(() => {
     for (const delta of [-2, -1, 1, 2]) {
@@ -126,7 +141,8 @@ export default function QuickReviewPage({initialParams}: {initialParams: URLSear
 
   const page = Math.floor(index / PAGE);
   const pages = Math.max(1, Math.ceil(images.length / PAGE));
-  const current = images[index] || null;
+  // 只给播放器属于当前字的候选；换字后新候选没到之前标题显示「加载中」，播放器实例不动。
+  const shown = candidate && candidate.char === current?.char ? candidate : null;
   const currentReview = current ? reviews[current.char] : undefined;
   const counts = useMemo(() => {
     const c = {total: images.length, judged: 0, pass: 0, fail: 0};
@@ -161,9 +177,12 @@ export default function QuickReviewPage({initialParams}: {initialParams: URLSear
           onClick={() => go(at)}><img src={imageUrl(image.code)} alt="" loading="lazy"/></button>;
       })}
     </div>
-    <div className="quick-stage" id="quick-stage">
-      {current ? <img id="quick-image" src={imageUrl(current.code)} alt={`「${current.char}」审图页`}/> : <p>{loading ? '加载中…' : 'data/ai-screen 里没有审图页'}</p>}
-    </div>
+    <main className="review">
+      <section id="player-panel">
+        <h2>{current ? `${current.char}${shown ? ` · ${shown.glyph.strokes.length} 笔` : ' · 加载中'}` : loading ? '加载中' : '选择目标字'}</h2>
+        <StrokePlayer candidate={shown}/>
+      </section>
+    </main>
     <p id="message" role="status">{message}</p>
     <p className="quick-keys">快捷键：y 通过 · n 不通过 · j 上一张 · k 下一张 · h 上一页 · l 下一页 · 输入时不触发</p>
   </>;
