@@ -178,12 +178,12 @@
         518
       ],
       [
-        448,
-        562
+        452.3,
+        550.5
       ],
       [
-        458,
-        587
+        467.8,
+        588.1
       ]
     ],
     [
@@ -774,7 +774,7 @@
   },
   "reasons": [],
   "review": "pending",
-  "status": "machine_pass",
+  "status": "awaiting_geometry",
   "method": "median_guided_bridge",
   "glyph": {
     "char": "木",
@@ -887,12 +887,12 @@
       ],
       [
         [
-          458,
-          587
+          467.8,
+          588.1
         ],
         [
-          448,
-          562
+          452.3,
+          550.5
         ],
         [
           438,
@@ -1000,51 +1000,8 @@
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
     "algorithm_hash": "e98e1eb9adf04477a02ca0d939eee7577ffffbfc696b7f8d46b158c91b79fc73"
   },
-  "revision": "4b247b56f455ca38f42b9e38582bff7caa913c4fba2a856d81072a33a6feb9a2",
-  "geometry": {
-    "ink_px": 168959,
-    "missing_px": 1,
-    "overflow_px": 2,
-    "missing_ratio": 0.0000059185956356275785,
-    "overflow_ratio": 0.000011837191271255157,
-    "empty_strokes": [],
-    "fragmented_strokes": [],
-    "strokes": [
-      {
-        "stroke": 1,
-        "area_px": 31920,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 12
-      },
-      {
-        "stroke": 2,
-        "area_px": 63993,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 12
-      },
-      {
-        "stroke": 3,
-        "area_px": 37141,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 15
-      },
-      {
-        "stroke": 4,
-        "area_px": 37946,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 10
-      }
-    ],
-    "median_uncovered_px": 3615
-  },
+  "revision": "1f33835bb012727b2e0e6e6f3d8837e4ef669e5ff94c75a85c1a14df69dc656c",
+  "geometry": null,
   "geometry_policy": {
     "size": 1024,
     "missing_max": 2,
@@ -1068,10 +1025,7 @@
       "bulges": [],
       "short": []
     },
-    {
-      "bulges": [],
-      "short": []
-    },
+    null,
     {
       "bulges": [],
       "short": []
@@ -1092,5 +1046,10 @@
       3615
     ],
     "bulges": 0
-  }
+  },
+  "hand_medians": [
+    3
+  ],
+  "measurement_source": null,
+  "prior": null
 }

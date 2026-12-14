@@ -151,16 +151,16 @@
         564
       ],
       [
-        526,
-        618
+        525.9,
+        617.5
       ],
       [
-        523,
-        697
+        520.4,
+        648.7
       ],
       [
-        520,
-        775
+        516,
+        686.9
       ]
     ]
   ],
@@ -374,7 +374,7 @@
   "reference": null,
   "reasons": [],
   "review": "pending",
-  "status": "machine_pass",
+  "status": "awaiting_geometry",
   "method": "saved_bridges",
   "glyph": {
     "char": "人",
@@ -459,16 +459,16 @@
       ],
       [
         [
-          520,
-          775
+          516,
+          686.9
         ],
         [
-          523,
-          697
+          520.4,
+          648.7
         ],
         [
-          526,
-          618
+          525.9,
+          617.5
         ],
         [
           535,
@@ -538,35 +538,8 @@
     "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
     "algorithm_hash": "0dafae3228ff232e3510ec779dab59178f1a131c9174063ba88d21fbfb54057a"
   },
-  "revision": "8f35e6b62b2fe36c435e4958eca7cfd40905836f8a73b7577a347f685b1752da",
-  "geometry": {
-    "ink_px": 111393,
-    "missing_px": 0,
-    "overflow_px": 0,
-    "missing_ratio": 0,
-    "overflow_ratio": 0,
-    "empty_strokes": [],
-    "fragmented_strokes": [],
-    "strokes": [
-      {
-        "stroke": 1,
-        "area_px": 60917,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 18
-      },
-      {
-        "stroke": 2,
-        "area_px": 50476,
-        "components_4": 1,
-        "small_components": 0,
-        "median_points_outside": 0,
-        "median_points": 17
-      }
-    ],
-    "median_uncovered_px": 2120
-  },
+  "revision": "60ca119ec270ac574959d7b71436ba5b3dc1530633c28733c0a1eb9462da2062",
+  "geometry": null,
   "geometry_policy": {
     "size": 1024,
     "missing_max": 2,
@@ -584,10 +557,7 @@
       "bulges": [],
       "short": []
     },
-    {
-      "bulges": [],
-      "short": []
-    }
+    null
   ],
   "median_refresh": {
     "version": "outline-legs-v1",
@@ -602,5 +572,10 @@
       2120
     ],
     "bulges": 0
-  }
+  },
+  "hand_medians": [
+    2
+  ],
+  "measurement_source": null,
+  "prior": null
 }
