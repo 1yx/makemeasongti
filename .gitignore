@@ -1,0 +1,27 @@
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+vendor/
+.venv/
+__pycache__/
+*.pyc
+
+# 系统与编辑器
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# 本地环境
+.env
+.env.*
+!.env.example
+
+# 工具缓存
+.playwright-mcp/
+.cache/
+coverage/
+
+# 字体运行缓存（按需解除忽略）
+font-cache/
