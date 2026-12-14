@@ -6,8 +6,9 @@
 //  一 1 横（最常规的横：笔身等宽，收笔鳞是端头衬线区——鳞内不取垂线中点，笔身两侧曲线自然延拓到出墨迹）、
 //  逊 3 横（类似提：两端渐细，起笔顿笔衬线是端头衬线区；起端由延拓补到墨迹头）、
 //  中 1 竖（起笔衬线是斜切面下方的渐变段：按「半宽回到笔身」判出，直线延拓到墨迹头；收笔同样）、
-//  中 4 竖（悬针竖穿过横：两端接合块是衬线区，直线延拓）、置 7 竖（斜竖、下端搭在横上）。
-// 断言：中线各点离手调／现行自动中线 ≤ 6、端头位置、端头衬线区的判别、汰 7 末端无折角、按（笔名, 类）分派与沿用。
+//  中 4 竖（悬针竖穿过横：两端接合块是衬线区，直线延拓）、置 7 竖（斜竖、下端搭在横上）；
+//  撇 9 笔、捺 5 笔、平撇 1 笔、横竖点各几笔（用户 2026-12-14 画）：撇、捺的起笔顿头／收笔尖／捺脚是端头衬线区，两端按直线延拓。
+// 断言：中线各点离手调／现行自动中线 ≤ 6（撇捺起笔头没画到参考缘里的三笔另记）、端头位置、端头衬线区的判别、汰 7 末端无折角、按（笔名, 类）分派与沿用。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -137,10 +138,14 @@ test('工具：相邻段首尾相接的外缘合成一条链；拟合圆与自�
   assert.match(referenceMedian([[[0, 0], [10, 0], [10, 10], [0, 10]]], '横', []).reason, /没有参考缘/);
 });
 
-test('按（笔名, 类）两级分派：竖的端头衬线区按直线延拓，横／点按 C¹ 圆弧；类似提沿用常规提，竖钩里的类似竖沿用常规竖；未知笔名走默认', () => {
+test('按（笔名, 类）两级分派：横、竖、撇、捺、平撇的端头衬线区按直线延拓，点按 C¹ 圆弧；平撇／类似提沿用，类似竖沿用常规竖；未知笔名走默认', () => {
   assert.equal(strategyFor('竖').ends, 'linear');
-  assert.equal(strategyFor('横').ends, 'natural');
+  assert.equal(strategyFor('横').ends, 'linear');
+  assert.equal(strategyFor('撇').ends, 'linear');
+  assert.equal(strategyFor('捺').ends, 'linear');
+  assert.equal(strategyFor('平撇').ends, 'linear', '平撇与撇共用一套');
   assert.equal(strategyFor('点').ends, 'natural');
+  assert.equal(STRATEGIES.平撇.kinds.常规平撇, STRATEGY.常规撇, '平撇的「常规平撇」直接引用常规撇');
   assert.equal(strategyFor('不存在').ends, 'natural');
   assert.equal(strategyFor(null).ends, 'natural');
   assert.equal(strategyFor('竖钩').ends, 'natural', '竖钩默认还没定规则，走默认');
@@ -149,10 +154,12 @@ test('按（笔名, 类）两级分派：竖的端头衬线区按直线延拓，
   assert.equal(STRATEGIES.横.kinds.类似提, STRATEGY.常规提);
   assert.equal(kindOf('横', read('data/reviewed/逊.json').strokes[2]), '类似提');
   assert.equal(kindOf('横', read('data/reviewed/一.json').strokes[0]), null, '常规横判不出「类似提」就用默认类');
-  const {r: v} = run('中', 1), {r: h} = run('一', 1), {r: t} = run('逊', 3);
+  const {r: v} = run('中', 1), {r: h} = run('一', 1), {r: t} = run('逊', 3), {r: p} = run('拿', 7), {r: n} = run('木', 4);
   assert.deepEqual([v.kind, v.strategy.ends], ['常规竖', 'linear']);
-  assert.deepEqual([h.kind, h.strategy.ends], ['常规横', 'natural']);
+  assert.deepEqual([h.kind, h.strategy.ends], ['常规横', 'linear']);
   assert.deepEqual([t.kind, t.strategy.ends], ['类似提', 'natural']);
+  assert.deepEqual([p.kind, p.strategy.ends], ['常规撇', 'linear'], '平撇默认就是常规撇');
+  assert.deepEqual([n.kind, n.strategy.ends], ['常规捺', 'linear']);
   // 直线延拓是直线：延拓点都在末段拟合直线上
   const ext = linearNatural([[0, 0], [0, 100], [0, 200], [0, 300]], {reach: 60, step: 10});
   assert.ok(ext.every(p => Math.abs(p[0]) < 1e-9)); assert.deepEqual(ext.map(p => p[1]), [310, 320, 330, 340, 350, 360]);
@@ -175,4 +182,36 @@ test('中 1、中 4、置 7 竖：端头衬线区按半宽回到笔身切干净�
   // 中 1：起笔衬线区要一直切到 y≈613（斜切面下方 r 平滑回落的那段也是衬线，用户 2026-12-14 圈出），而不是只切到 641
   const {r} = run('中', 1);
   assert.ok(r.stations[0].p[1] < 618, `中 1 笔身首站 y=${r.stations[0].p[1].toFixed(1)}（须 < 618）`);
+});
+
+// 撇、捺、平撇、横、竖、点（用户 2026-12-14 画）：同一套五步规则直接出中线，端头衬线区（起笔顿头／收笔尖／捺脚／鳞／接合块）按直线延拓。
+// 八 2、人 2 的起笔顿头没画进参考缘（八 2 从顿头下面开始画，人 2 起点在撇捺交叉的尖点上），拿 1 整笔渐细没有几何分界——这三笔的起端另记，不在这里断言
+test('撇 9 笔、捺 5 笔、平撇、横、竖、点：与现行自动中线对照', () => {
+  const cases = [
+    // [字, 笔, 与自动中线最大差上限]
+    ['丫', 2, 6], ['头', 4, 3], ['木', 3, 7], ['人', 1, 3], ['八', 1, 3], ['米', 2, 3], ['米', 5, 5], ['灵', 5, 6],
+    ['拿', 7, 5],
+    ['木', 4, 3], ['米', 6, 3], ['拿', 2, 3],
+    ['木', 1, 3], ['米', 3, 3], ['木', 2, 3], ['米', 4, 3], ['米', 1, 5],
+  ];
+  for (const [char, k, tol] of cases) {
+    const {r, auto, ring} = run(char, k);
+    assert.ok(r.points, r.reason);
+    const h2g = sampleLine(auto, 60).map(p => distTo(p, r.points)), g2h = sampleLine(r.points, 80).map(p => distTo(p, auto));
+    const worst = sampleLine(auto, 60).map((p, i) => [h2g[i], p]).sort((x, y) => y[0] - x[0])[0];
+    assert.ok(Math.max(...h2g, ...g2h) <= tol, `${char}${k}（${r.kind}）与自动中线最大差 ${Math.max(...h2g, ...g2h).toFixed(1)}（自动中线点 ${worst[1].map(v => v.toFixed(0))}）`);
+    assert.ok(r.points.every(insideOf(ring)), `${char}${k} 中线全在墨迹内`);
+    assert.ok(['常规横', '常规竖', '常规撇', '常规捺', '常规点'].includes(r.kind), `${char}${k} 归到 ${r.kind}`);
+  }
+  // 木 1 的参考缘画进了收笔鳞的下缘（用户：参考缘画多了，保持直线就好）：鳞前那段与鳞并成一个端头衬线区，中线是一条直线
+  const {r} = run('木', 1);
+  assert.equal(r.gaps.length, 0, '鳞前的鼓包并进衬线区，不是中段鼓包');
+  const ys = r.points.map(p => p[1]);
+  assert.ok(Math.max(...ys) - Math.min(...ys) < 2, `木 1 中线是直线（y 范围 ${Math.min(...ys).toFixed(1)}–${Math.max(...ys).toFixed(1)}）`);
+  // 起／收笔顿头的三笔：起端在自动中线起笔点 25 以内（参考缘没画到顿头，由直线延拓补；对边按自己的走势圆弧延拓）
+  for (const [char, k] of [['八', 2], ['人', 2], ['拿', 1]]) {
+    const {r, auto} = run(char, k);
+    const d = Math.hypot(r.points[0][0] - auto[0][0], r.points[0][1] - auto[0][1]);
+    assert.ok(d <= 25, `${char}${k} 起点 (${r.points[0].map(v => v.toFixed(1))}) 离自动中线起点 (${auto[0]}) ${d.toFixed(1)}`);
+  }
 });

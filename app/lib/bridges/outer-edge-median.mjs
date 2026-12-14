@@ -29,7 +29,11 @@ const JUMP_STEP = 0.52;  // 相邻站半宽每单位弧长的跳变门槛（覆�
 const JUMP_SLOPE = 0.35; // 相邻站斜率突然改变量的门槛（抓住对边折角；平滑圆弧单步 < 0.05）
 const SETTLE = 0.36;     // 异常区间两端回稳的斜率上限
 const RISE = 0.32, FALL = -0.22; // 中段鼓包上坡／下坡回稳斜率
-const BODY_TOL = 0.03;   // 端头衬线区的延长：半宽回到笔身众数的这个比例以内才算进笔身（连续 3 站）
+const BODY_TOL = 0.03;   // 端头衬线区的延长：半宽回到局部笔身的这个比例以内才算进笔身（连续 3 站）
+const SERIF_LOOK = 6;    // 延长时局部笔身取紧挨衬线区外侧这么多站的中位
+const SERIF_MAX = 40;    // 端头衬线区最多延长这么多站
+const SLOPE_TOL = 0.10;  // 端点站的半宽斜率与笔身斜率差这么多以内才算同一走势
+const LINEAR_LOOK = 10;  // 直线延拓：方向取末尾这么多点的最小二乘直线
 const SMOOTH_BACK = 2.2; // 回到光滑行进：c'·T 至少这么大
 const SMOOTH_TURN = 18;  // 回到光滑行进：转角至多这么大（度）
 const FORK_REACH = 25;   // 找去程／回程交点时向燕尾两侧各看几站
@@ -48,22 +52,27 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 // 各「类」的策略对象：声明这一类的中线和参考缘各步用哪些零件。目前只有 ends（端头衬线区的延拓方式：
 // 'linear' 直线 / 'natural' C¹ 圆弧）。一类沿用另一类时在 STRATEGIES 里直接引用那一件的策略对象
 export const STRATEGY = Object.freeze({
-  常规横: {ends: 'natural'},   // 收笔鳞／起笔顿笔是衬线区，两端按 C¹ 圆弧延拓（一 1）
+  常规横: {ends: 'linear'},    // 收笔鳞／起笔顿笔是衬线区，两端按直线延拓（一 1、木 1）
   常规竖: {ends: 'linear'},    // 起笔顿笔／接合块是衬线区，两端按直线延拓（中 1、中 4、置 7）
+  常规撇: {ends: 'linear'},    // 起笔顿头／收笔尖是衬线区，两端按直线延拓（人 1、八 1、木 3、拿 1……）
+  常规捺: {ends: 'linear'},    // 起笔顿头／捺脚是衬线区，两端按直线延拓（人 2、八 2、木 4……）
   常规点: {ends: 'natural'},   // 圆头收笔（汰 7）按 C¹ 圆弧延拓
   常规提: {ends: 'natural'},   // 汰 3 定稿（往返分叉折返、瓣）
   DEFAULT: {ends: 'natural'},   // 还没有专门定过规则的笔名
 });
 // 端头衬线区的延拓函数：竖按直线（末段最小二乘方向），其余按 C¹ 圆弧
-const EXTENDERS = {linear: pts => linearNatural(pts, {reach: SERIF_REACH, step: EXT_STEP, fitFrom: 0.6}),
+const EXTENDERS = {linear: pts => linearNatural(pts, {reach: SERIF_REACH, step: EXT_STEP}),
   natural: pts => extendNatural(pts, {reach: SERIF_REACH, step: EXT_STEP, fitFrom: 0.4})};
 // 两级分派：笔名 → 类 → 策略对象。default 是这一笔名的默认类；kinds 是笔下另分的类（类是用户主动定的），
 // 沿用另一类就把那一件的策略对象直接写进来（类似提 = 常规提；竖钩里的类似竖 = 常规竖）。没列出的笔名用 STRATEGY.DEFAULT
 export const STRATEGIES = Object.freeze({
   横:   {default: '常规横', kinds: {类似提: STRATEGY.常规提}},
   竖:   {default: '常规竖', kinds: {}},
+  撇:   {default: '常规撇', kinds: {}},
+  捺:   {default: '常规捺', kinds: {}},
   点:   {default: '常规点', kinds: {}},
   提:   {default: '常规提', kinds: {}},
+  平撇: {default: '常规撇', kinds: {常规平撇: STRATEGY.常规撇}},    // 平撇与撇共用一套：默认就是常规撇，kinds 里显式写着沿用（用户 2026-12-14）
   竖钩: {default: null, kinds: {类似竖: STRATEGY.常规竖}},  // 竖钩默认还没定规则，走 DEFAULT；类似竖沿用常规竖
 });
 // 类的判据：与走势索引同一份（stroke-trends.mjs taperKind）。返回 null 表示用笔名的默认类
@@ -73,8 +82,10 @@ export function kindOf(name, strokePath) {
 }
 export function strategyFor(name, kind = null) {
   const entry = name && Object.prototype.hasOwnProperty.call(STRATEGIES, name) ? STRATEGIES[name] : null;
-  if (kind && entry?.kinds && Object.prototype.hasOwnProperty.call(entry.kinds, kind)) return entry.kinds[kind];
-  return (entry?.default && STRATEGY[entry.default]) || STRATEGY.DEFAULT;
+  if (!entry) return STRATEGY.DEFAULT;
+  const k = kind ?? entry.default;   // 没给类就用这一笔名的默认类；默认类也可以是 kinds 里沿用别类的那一项
+  if (k && Object.prototype.hasOwnProperty.call(entry.kinds, k)) return entry.kinds[k];
+  return (k && STRATEGY[k]) || STRATEGY.DEFAULT;
 }
 // 这一笔归哪个类（给结果里标的 kind 名）：给了 kind 用 kind；笔名下没另分类的用 default；都没有记 null
 export const kindNameOf = (name, kind = null) => kind ?? STRATEGIES[name]?.default ?? null;
@@ -132,10 +143,10 @@ export function extendNatural(pts, {reach = EXT_REACH, step = EXT_STEP, fitFrom 
   return out;
 }
 
-// 折线末端的直线延拓：方向取末段（最后 40%）的最小二乘拟合直线，从末点沿这条直线走
-export function linearNatural(pts, {reach = EXT_REACH, step = EXT_STEP, fitFrom = 0.6} = {}) {
+// 折线末端的直线延拓：方向取末段（最后 LINEAR_LOOK 个点，默认 10）的最小二乘拟合直线，从末点沿这条直线走
+export function linearNatural(pts, {reach = EXT_REACH, step = EXT_STEP} = {}) {
   if (pts.length < 2) return [];
-  const sub = pts.slice(Math.floor(pts.length * fitFrom));
+  const sub = pts.slice(Math.max(0, pts.length - LINEAR_LOOK));
   const n = sub.length, mx = sub.reduce((s, p) => s + p[0], 0) / n, my = sub.reduce((s, p) => s + p[1], 0) / n;
   let sxx = 0, syy = 0, sxy = 0;
   for (const [x, y] of sub) { const u = x - mx, v = y - my; sxx += u * u; syy += v * v; sxy += u * v; }
@@ -278,24 +289,102 @@ function serifOf(raw, allGaps, r0) {
     }
     return null;
   };
-  let headSerif = headSerif0, tailSerif = tailSerif0;
-  if (rBody > 0) {
-    if (headSerif0) { const e = settleIdx(headSerif0[1], 1, mid0); if (e != null && e > headSerif0[1]) headSerif = [0, e]; }
-    else if (!(tailSerif0 && tailSerif0[0] <= 4)) {
-      let k = 0;
-      while (k + 1 < mid0 && r0[k] > 0 && Math.abs(r0[k] - rBody) > BODY_TOL * rBody) k++;
-      if (k >= 2) { const e = settleIdx(k, 1, mid0); if (e != null) headSerif = [0, e]; }
+  // 延长时「笔身」取紧挨着衬线区外侧的 SERIF_LOOK 站的中位（局部笔身）：撇、捺的半宽沿笔一路在变，全局众数不是它们的笔身；
+  // 横、竖的局部笔身就是全局笔身。延长的长度不超过 SERIF_MAX 站，且只在半宽一路单调回到局部笔身时才延（弯笔画的尖端不算）。
+  // 等宽笔画（横、竖：中段半宽的离散不到 UNIFORM 的 5%）笔身就是全局众数 rBody；渐细的（撇、捺）取紧挨衬线区外侧的局部中位
+  const spread = mids.length > 2 ? (mids[Math.floor(mids.length * 0.9)] - mids[Math.floor(mids.length * 0.1)]) / rBody : 0;
+  const uniform = spread < 0.05;
+  const localBody = (from, step) => {
+    if (uniform) return rBody;
+    const w = [];
+    for (let i = from, n = 0; i >= 0 && i < M && n < SERIF_LOOK; i += step, n++) if (r0[i] > 0) w.push(r0[i]);
+    return w.length >= 3 ? w.sort((a, b) => a - b)[Math.floor(w.length / 2)] : rBody;
+  };
+  const settleTo = (start, step, stop, target, maxRun) => {
+    let run = 0, mono = true, prev = null;
+    for (let i = start, n = 0; step > 0 ? i <= stop : i >= stop; i += step, n++) {
+      if (!(r0[i] > 0)) { run = 0; continue; }
+      const d = r0[i] - target;
+      if (prev != null && Math.abs(d) > Math.abs(prev) + 0.5) mono = false;
+      prev = d;
+      if (Math.abs(d) <= BODY_TOL * target) { if (++run >= 3) return i - step * 2; } else { run = 0; if (!mono || n > maxRun) return null; }
     }
-    if (tailSerif0) { const e = settleIdx(tailSerif0[0], -1, mid1); if (e != null && e < tailSerif0[0]) tailSerif = [e, M - 1]; }
-    else if (!(headSerif && headSerif[1] >= M - 5)) {
+    return null;
+  };
+  // 端点往里走：第 i 站算不算「已在笔身」——半宽的局部斜率（前后各 2 站）与笔身斜率（紧挨外侧 SERIF_LOOK 站的中位斜率）一致，
+  // 且半宽与从那里沿笔身斜率外推回去的值接近（渐细笔画也能比）。连续 3 站都算才算进笔身。
+  const medianSlope = (from, step) => { const w = []; for (let i = from, n = 0; i >= 0 && i < M && n < SERIF_LOOK; i += step, n++) { const sl = slopeAt(i); if (sl != null) w.push(sl); } return w.length ? w.sort((u, v) => u - v)[Math.floor(w.length / 2)] : null; };
+  const slopeAt = i => (i - 2 >= 0 && i + 2 < M && r0[i - 2] > 0 && r0[i + 2] > 0) ? (r0[i + 2] - r0[i - 2]) / Math.max(1, raw[i + 2].s - raw[i - 2].s) : null;
+  const inBody = (i, step) => {
+    if (!(r0[i] > 0)) return false;
+    // 笔身（紧挨外侧 SERIF_LOOK 站）：半宽中位 m 与斜率中位 b；端点站须斜率与 b 一致、半宽与「从 m 沿 b 外推回本站」的值接近。
+    // 鳞（一 1 收笔：半宽 15 → 30 再回落）与瓣（汰 3）半宽是笔身的两倍，斜率再像也进不了笔身
+    const ref = [], vals = [];
+    for (let j = i + step, n = 0; j >= 0 && j < M && n < SERIF_LOOK; j += step, n++) { const sl = slopeAt(j); if (sl != null) ref.push(sl); if (r0[j] > 0) vals.push(r0[j]); }
+    if (vals.length < 2) return true;
+    const b = ref.sort((u, v) => u - v)[Math.floor(ref.length / 2)] ?? 0;
+    const m = vals.sort((u, v) => u - v)[Math.floor(vals.length / 2)];
+    const sm = raw[Math.min(M - 1, Math.max(0, i + step * Math.floor(SERIF_LOOK / 2)))].s;
+    const expect = m - b * (sm - raw[i].s);
+    if (Math.abs(r0[i] - expect) > BODY_TOL * Math.max(1, expect)) return false;
+    const sl = slopeAt(i);
+    return sl == null || Math.abs(sl - b) <= SLOPE_TOL;
+  };
+  const settleBody = (start, step, stop) => {
+    let run = 0;
+    for (let i = start, n = 0; step > 0 ? i <= stop : i >= stop; i += step, n++) {
+      if (n > SERIF_MAX) return null;
+      if (inBody(i, step)) { if (++run >= 3) return i - step * 2; } else run = 0;
+    }
+    return null;
+  };
+  // 起笔顿头（撇、捺的头）：对边先鼓出来再收回（头 4、人 1：半宽 18 → 54 → 36），或起点比渐细的笔身粗、落得比笔身快
+  // （拿 1：43 → 34，斜率是笔身的两倍）。从起点找到半宽停止下降（局部极大之后的平台）为止，都算衬线区
+  const headBulge = () => {
+    let k = 0;
+    while (k + 1 < mid0 && !(r0[k] > 0)) k++;
+    if (k + 2 >= mid0) return null;
+    // 峰：从头几个站里找最大值；峰后连续 3 站不再下降（或开始按笔身斜率缓变）处为衬线区末
+    let peak = k;
+    for (let i = k; i < Math.min(mid0, k + 8); i++) if (r0[i] > (r0[peak] || 0)) peak = i;
+    const after = Math.min(M - 1, peak + 8);
+    if (!(r0[peak] > 1.15 * (r0[after] || 0))) {
+      // 没有明显的鼓：看斜率——顿笔段落得比笔身快得多
+      const bodySlope = medianSlope(peak + SERIF_LOOK, 1);
+      let j = k;
+      while (j + 1 < mid0 && slopeAt(j) != null && bodySlope != null && slopeAt(j) < bodySlope - 0.08) j++;
+      return j >= k + 2 ? j : null;
+    }
+    let j = peak;
+    while (j + 1 < mid0 && r0[j + 1] < r0[j] - 0.3) j++;
+    return j >= k + 2 ? j : null;
+  };
+  let headSerif = headSerif0, tailSerif = tailSerif0;
+  {
+    if (headSerif0) { const e = settleBody(headSerif0[1], 1, mid0); if (e != null && e > headSerif0[1]) headSerif = [0, e]; }
+    else if (!(tailSerif0 && tailSerif0[0] <= 6)) {
+      // 没判出衬线区：起笔顿头（对边先鼓后收 / 起点比渐细笔身粗），或起点几站偏离笔身
+      const b = headBulge();
+      if (b != null) { const e = settleBody(b, 1, mid0); headSerif = [0, e ?? b]; }
+      else {
+        let k = 0;
+        while (k + 1 < mid0 && !inBody(k, 1)) k++;
+        if (k >= 2) { const e = settleBody(k, 1, mid0); if (e != null) headSerif = [0, e]; }
+      }
+    }
+    if (tailSerif0) { const e = settleBody(tailSerif0[0], -1, mid1); if (e != null && e < tailSerif0[0]) tailSerif = [e, M - 1]; }
+    else if (!(headSerif && headSerif[1] >= M - 7)) {
       let k = M - 1;
-      while (k - 1 >= mid1 && r0[k] > 0 && Math.abs(r0[k] - rBody) > BODY_TOL * rBody) k--;
-      if (M - 1 - k >= 2) { const e = settleIdx(k, -1, mid1); if (e != null) tailSerif = [e, M - 1]; }
+      while (k - 1 >= mid1 && !inBody(k, -1)) k--;
+      if (M - 1 - k >= 2) { const e = settleBody(k, -1, mid1); if (e != null) tailSerif = [e, M - 1]; }
     }
     // 两端衬线区不能碰头：碰头时（整条都是衬线）保留斜率判出的那两段
     if (headSerif && tailSerif && tailSerif[0] <= headSerif[1]) { headSerif = headSerif0; tailSerif = tailSerif0; }
   }
-  const gaps = allGaps.filter(([L, R]) => L > 0 && R < M - 1);
+  // 紧挨端头衬线区的中段鼓包区并进衬线区（木 1：参考缘画进了鳞的下缘，鳞前那一段被判成中段鼓包——它与衬线是同一个特征）
+  let gaps = allGaps.filter(([L, R]) => L > 0 && R < M - 1);
+  if (headSerif) for (const [L, R] of gaps.slice()) if (L <= headSerif[1] + SERIF_LOOK && R > headSerif[1]) { headSerif = [0, Math.max(headSerif[1], R)]; gaps = gaps.filter(g => g[0] !== L); }
+  if (tailSerif) for (const [L, R] of gaps.slice()) if (R >= tailSerif[0] - SERIF_LOOK && L < tailSerif[0]) { tailSerif = [Math.min(tailSerif[0], L), M - 1]; gaps = gaps.filter(g => g[0] !== L); }
   return {allGaps, headSerif, tailSerif, gaps, rBody, r0};
 }
 
@@ -385,7 +474,7 @@ function forkAt(stations, tails, skip, ring) {
 // 端头衬线区（isSerif）里不取垂线中点：拿干净笔身的参考缘与对边两条曲线各自按策略给的方式延拓（竖：直线；其余：C¹ 圆弧），
 // 在两条延拓曲线之间沿参考缘法向取中点直到出墨迹（回缩 2）。没有衬线区的端头若参考缘尽头外还有墨迹（圆头，汰 7），对边在收口前切出、
 // 两条曲线都按 C¹ 圆弧延拓（这里不按笔名）。返回 {pts, ext, outerExt, oppExt, trimCount}
-function extendEnd({ring, inside, side, stations, skip, body, atStart, isSerif, extendSerif}) {
+function extendEnd({ring, inside, side, stations, skip, body, atStart, isSerif, extendSerif, strategy}) {
   const valid = stations.filter((st, i) => !skip[i] && st.exit);
   const empty = {pts: [], ext: [], outerExt: [], oppExt: [], trimCount: 0};
   if (valid.length < 6) return empty;
@@ -393,21 +482,26 @@ function extendEnd({ring, inside, side, stations, skip, body, atStart, isSerif, 
   if (atStart) { refPts = refPts.slice().reverse(); oppPts = oppPts.slice().reverse(); }
   let trimCount = 0, extendRef = extendSerif, extendOpp = extendSerif;
   if (!isSerif) {
-    const probe = extendNatural(refPts, {reach: 20, step: 3})[0];
+    // 端帽：参考缘尽头外还有墨迹（圆头，或用户从顿头下面才开始画参考缘的起笔头）。探测与延拓都按策略的延拓方式
+    // （点才是 C¹ 圆弧；撇、捺、横、竖都是直线——用户 2026-12-14：延拓按直线延就好）
+    // 参考缘按策略延拓（撇、捺、横、竖直线；点圆弧）；对边按它自己的走势 C¹ 圆弧延拓（顿头处的对边本来就是弯的，曲率小到可忽略时自动退化为直线）
+    extendRef = EXTENDERS[strategy.ends];
+    extendOpp = pts => extendNatural(pts, {reach: EXT_REACH, step: EXT_STEP, fitFrom: 0.4});
+    const probe = extendRef(refPts.slice(-LINEAR_LOOK))[0];
     if (!probe) return empty;
     const dx = probe[0] - refPts.at(-1)[0], dy = probe[1] - refPts.at(-1)[1], l = Math.hypot(dx, dy) || 1;
     const nSign = atStart ? -side : side;
     const nearTip = rayHits(ring, true, probe, [-(dy / l) * nSign, (dx / l) * nSign], 0.2).length >= 2;
     const endMid = atStart ? body[0] : body.at(-1);
-    if (!nearTip && (!endMid || !inside([endMid[0] + dx / l * 3, endMid[1] + dy / l * 3]))) return empty;
-    if (nearTip) {
+    // 走出墨迹的方向才算端帽：参考缘端点沿切线前进 3 单位还在墨里，或垂线能打穿
+    const forwardIn = endMid ? inside([endMid[0] + dx / l * 3, endMid[1] + dy / l * 3]) : false;
+    if (!nearTip && !forwardIn) return empty;
+    if (nearTip && strategy.ends === 'natural') {
       trimCount = Math.min(8, Math.floor(valid.length * 0.15), Math.max(0, valid.length - 8));
       if (trimCount > 0) oppPts = oppPts.slice(0, oppPts.length - trimCount);
     }
-    extendRef = extendOpp = pts => extendNatural(pts, {reach: EXT_REACH, step: EXT_STEP, fitFrom: 0.4});
   }
-  const outerExt = extendRef(refPts);
-  const oppExt = extendOpp(oppPts);
+  const outerExt = extendRef(refPts), oppExt = extendOpp(oppPts);
   const keepTail = Math.max(10, trimCount + 6);
   const refFull = [...refPts.slice(-keepTail), ...outerExt];
   const oppFull = [...oppPts.slice(-keepTail), ...oppExt];
@@ -430,6 +524,8 @@ function extendEnd({ring, inside, side, stations, skip, body, atStart, isSerif, 
   return {pts: atStart ? pts.reverse() : pts, ext, outerExt: [refPts.at(-1), ...outerExt], oppExt: [oppPts.at(-1), ...oppExt], trimCount};
 }
 
+// 端头之外的切面：对边延拓线依次出墨迹的点 A（延拓线上最后一个在墨内的点往后再走一步），参考缘端点 B；
+// 环上从 A 到 B（沿短的那一侧）的顶点转角都 < 12° 才是直的切面。返回 {A, B, k}（k：A 在对边延拓线里的下标），不是切面返回 null
 // ---------- 顶层：按（笔名, 类）取策略，拼装流程 ----------
 // rings：该笔的轮廓环数组（取最长的环）；name：笔名；outerRuns：手画参考缘的几段折线；
 // options.kind：类（不给就按轮廓判 kindOf，横判「类似提」；判不出用笔名的默认类）；options.strokePath：判类用的轮廓路径。
@@ -462,8 +558,8 @@ export function referenceMedian(rings, name, outerRuns, {kind = undefined, strok
   }
 
   const extendSerif = EXTENDERS[strategy.ends];
-  const headExt = extendEnd({ring, inside, side, stations, skip, body, atStart: true, isSerif: !!headSerif, extendSerif});
-  const tailExt = extendEnd({ring, inside, side, stations, skip, body, atStart: false, isSerif: !!tailSerif, extendSerif});
+  const headExt = extendEnd({ring, inside, side, stations, skip, body, atStart: true, isSerif: !!headSerif, extendSerif, strategy});
+  const tailExt = extendEnd({ring, inside, side, stations, skip, body, atStart: false, isSerif: !!tailSerif, extendSerif, strategy});
   const trimmedBody = body.slice(headExt.trimCount, body.length - tailExt.trimCount);
   const points = [...headExt.pts, ...trimmedBody, ...tailExt.pts];
 
