@@ -12,6 +12,7 @@ uv pip install -r requirements.txt
 pnpm install --frozen-lockfile
 pnpm exec playwright install chromium
 pnpm generate 从烹灌潜
+pnpm generate 从烹灌潜 --blind --out blind_demo
 ```
 
 单次生成默认使用时间戳目录，也可指定 `--out trial1 -j 2`。已有目录不会覆盖。目录中可直接打开 index.html 查看彩色分笔、切口、中线和模板来源。glyphs 按字保存，graphics.txt 每行一字，包含待复核和被阻断的候选。summary.json 列出未生成、阻断、Node 像素差异和计数。每字 detail 记录初始候选桥、模板、投影范围、笔号及校正，最终边界以 glyphs 为准。以 -qa.json 结尾的文件保存浏览器与 Node 测量和验收判定。未出结果时命令返回非零，候选有复核提示或阻断时依然可以查看。
@@ -25,8 +26,8 @@ data/rejected/index.json 按候选哈希记录人工确认的错误。预览和�
 ## 生成流程
 
 1. 读取 data/catalog.json 中的笔名、原始部件、局部笔号和结构骨架。v2 创建时缺少此目录，从 dev 补入，源版本和校验值记录在文件的 source 中。
-2. 检索 reviewed 中带 reviewed_pass 或 automatic_pass 的模板。整批目标字同时排除出模板库和走势统计，分进程与重试保持相同排除名单。同一字在不同批次中可选模板可能不同。
-3. 解析结构层级，利用墨迹投影低谷、轮廓包围盒和多尺度图像匹配自动定位。支持按不连续笔号还原包围部件。对氵的孤立点、冂的内部布局有部件级规则。没有逐字窗口、笔号补丁或手填桥坐标。
+2. 模板必须为同一版本机器通过且人工确认或 Pi 整字通过。历史稿同时核对 auto-status.json 的 machine_pass、人工确认标记和 reviews 的字形哈希。V2 稿核对 template-approvals.json 中的版本哈希，人工通过优先。普通生成逐字排除自身，同批其他字已通过审核的历史稿仍可参与匹配。当前字的全部笔画也从笔型比对中排除。重试沿用同一策略。对照实验用 `--blind` 排除整批输入，`@blind` 和 `@water` 自动使用整批排除。递归实验仍按下文排除 3500 字。
+3. 解析结构层级，利用墨迹投影低谷、轮廓包围盒和多尺度图像匹配自动定位。当逐笔最小 IoU 低于 0.68 时，对有独立连通域的上下或左右结构尝试部件连通域对位。在两个部件各自的墨迹中选模板，误差相差不超过 0.035 时优先直接处在同一 IDS 位置且通过归属检查的模板。只采用唯一匹配、逐笔连通、逐笔 IoU 超过 0.75 且两组笔画分别覆盖原部件的结果。支持按不连续笔号还原包围部件。对氵的孤立点、冂的内部布局有部件级规则。没有逐字窗口、笔号补丁或手填桥坐标。
 4. 光流对位后，迁移模板内切边，在实际字形凹角吸附或补桥。分面后按覆盖和连通性分配笔画。重建笔身，按局部几何修正肩部、交点和同向横画。校正前后要求局部墨迹并集一致。缺少同名折笔时用结构骨架提出引导并强制复核。
 5. 恢复原轮廓的二次曲线，按笔画轮廓求中线，模板提供方向。复用 geometry 中的几何计算和验收判据。主测量使用 Chromium 的 1024 栅格，并保留 Node 对照。在需要时使用已有像素修正并记录补丁。
 6. 未生成或有阻断时，尽可能换用其他多笔模板再试一次。仅当新候选无阻断、Node 缺墨和溢出各不超过 3 像素、每笔与投影模板的重合度至少 0.5 时替换。first 保留被替换的初稿，retry 存放重试结果。重试仍可能需要人工复核。
@@ -55,17 +56,89 @@ pnpm test:results
 在 v2 根目录运行。用新的输出名开始一次实验，同名同计划重启会复用已完成的整轮。
 
 ```sh
-.venv/bin/python recursive.py --out gsc1 -j 6 --width 500
+.venv/bin/python recursive.py --out gsc1 -j 6 --width 500 --pi-review whole --kaishu
 .venv/bin/python bench/gsc_control.py build/gsc1 -j 2
 .venv/bin/python bench/gsc_report.py build/gsc1
 .venv/bin/python bench/gsc_output.py build/gsc1 --export
 .venv/bin/python tests/test_recursive.py
 ```
 
-字表取自 data/catalog.json，按原顺序选 tier 为 1 的 3500 字。每轮生成和重试都排除整个一级字表的历史稿与走势。同一轮的字无法互相引用。首轮只使用一级字表外的合格模板。每轮结束后用最终验收结果筛选，要求机器通过、无阻断且笔画归属复查无命中。新模板从下一轮起按相同的部件和笔画索引参与匹配，读取时验证内容哈希。仅 Node 像素差异超限仍沿用现有浏览器验收口径，结果单列。
+字表取自 data/catalog.json，按原顺序选 tier 为 1 的 3500 字。每轮生成和重试都排除整个一级字表的历史稿与走势。同一轮的字无法互相引用。首轮只使用一级字表外的合格模板。每轮结束后仅将机器通过、无阻断、归属复查无命中且 Pi 整字通过的候选加入模板池。未开启 Pi 时不回流。新模板从下一轮起按相同的部件和笔画索引参与匹配，读取时验证内容哈希。仅 Node 像素差异超限仍沿用现有浏览器验收口径，结果单列。
 
 build/gsc1 的 poolNN.json 是各轮开始前的模板快照，pool.json 是最终可供复用的集合。lineage.json 记录选中的前轮来源和深度，首轮深度为 1。detail 内保留来源起笔号和目标笔号。compare.html 提供对照和来源跳转，index.html 包含全部候选。exposure.json 沿选中模板的笔号追踪与确认稿不一致的区域。被引用本身不能证明异常传播。
 
 对照组排除 fixtures/blind.txt 和 fixtures/water.txt 中的字，选择有 confirmed 记录和对应文件的字，关闭模板回流。两组完成后才将结果与历史稿比较。严格达标沿用 bench/compare.py 的逐笔轮廓和方向指标。人工审核稿与已确认的自动稿分别统计。首轮没有递归机会，报告另列第 2 轮起的配对结果。
 
 最后一个输出步骤去掉 --export 可只刷新页面。指定该参数时会新建 data/candidates/实验名 并保存 reports/实验名.json，已有目录不会被覆盖。候选包含复看和阻断项，保持与 data/confirmed、data/reviewed 隔离。
+
+## 使用 Pi Agent 做视觉预审
+
+Pi CLI 需可调用支持图片输入的模型。默认使用 zai-coding-cn/glm-5.4。脚本将本工作树 .agents/skills/ai-review-glyph-candidates/SKILL.md 作为系统提示，显式告诉 Pi 可以用 read 工具看图。每次在临时目录放置本批 PNG，禁用其他工具、项目上下文、扩展和会话保存。图片及预审提示会发送给所选模型。每张图包含全字、交点放大窗和单笔起止图。程序校验每张图的 read 成功事件、图片返回、逐笔判定数量和异常理由。
+
+```sh
+# 针对已有机器通过候选单独预审
+.venv/bin/python pi_review.py build/gsc1 手练铁 --batch 3
+# 新实验，逐轮调用 Pi，按笔号限制供体
+.venv/bin/python recursive.py --out pi_trial --chars 手月阴拿 --width 2 --pi-review whole
+# 复跑既有 GSC 评测集中的配对样本
+.venv/bin/python pi_review.py build/gsc1 "$(.venv/bin/python bench/pi_trial.py build/gsc1 --list)" -j 2
+.venv/bin/python bench/pi_trial.py build/gsc1
+```
+
+单独预审只写入实验目录下的 pi-read/，不会反向修改已有池。用 --pi-review whole 时必须每一笔都是 ok 才能作为模板。parts 作为兼容别名也执行整字准入，未指定该参数时关闭回流。模型切换分别用 --model 和 --pi-model。
+
+批次 JSON 无效会拆成单字再审。若仍有缺失，当前轮暂停入池，同一命令可断点续跑。模型、审图、候选、笔名、桥、技能和提示变动会使预审缓存失效。旧池与新判定冲突时需使用新输出名。预审结果与人工审核记录隔离，不直接改变生产验收结论。配对试验刻意增加差异字占比，不能用来推算字库总体的错误率。
+
+### 楷体参考图
+
+可选参数 --kaishu 让 Pi 同时读取宋体审图和同字的楷体拆笔图。参考图仅用于看笔画归属、起止与方向，不能覆盖项目中的笔名、笔数和笔顺。缺少参考时记录为空并退回单看宋体。参考图和任务提示的指纹及两张图片的 read 回执保存在 pi-kaishu/。生成、验收、人工数据均不从楷体复制轮廓。
+
+本机的 vendor/makemeahanzi/graphics.txt 来自 [Make Me a Hanzi](https://github.com/skishore/makemeahanzi)，共 9574 条。来源说明和 Arphic Public License 保存在同目录。vendor 目录不进 Git。新工作树可在根目录安装本次使用的数据。
+
+```sh
+mkdir -p vendor/makemeahanzi
+cd vendor/makemeahanzi
+curl -fL https://raw.githubusercontent.com/skishore/makemeahanzi/master/graphics.txt -o graphics.txt.part
+echo 'a28c478b5178e98f67f510b2d52fde08a69dc664654ef43498253b9b764d46ee  graphics.txt.part' | shasum -a 256 -c - && mv graphics.txt.part graphics.txt
+cd ../..
+```
+
+```sh
+.venv/bin/python pi_review.py build/gsc1 手练铁 --kaishu --batch 1
+.venv/bin/python recursive.py --out pi_kai_trial --chars 手心拿 --width 2 --pi-review whole --kaishu
+.venv/bin/python pi_review.py build/gsc1 "$(.venv/bin/python bench/pi_trial.py build/gsc1 --list)" --kaishu -j 2
+.venv/bin/python bench/kaishu_trial.py build/gsc1
+```
+
+比较页在 build/gsc1/pi-kaishu/index.html。比较前会验证两轮宋体审图逐字节相同，且已提供的参考图都有成功读取凭据。两次调用的批次组成、失败重试及模型随机性可能影响结果。
+
+### GSC 单轮全量预审
+
+对已经完成的轮次单独评估，包含机器复看和阻断字。传入轮次目录即可。默认递归模板准入仍须先通过机器验收。此命令不修改原轮次的模板快照或人工判定。
+
+```sh
+.venv/bin/python bench/pi_batch.py build/gsc1/round01 -j 4
+.venv/bin/python bench/pi_round_report.py build/gsc1/round01
+node bench/pi_flagged.mjs build/gsc1/round01
+node tests/pi-round.mjs build/gsc1/round01/pi-kaishu
+```
+
+逐字图、Pi 读图凭据、异常笔号和交互页在轮次的 pi-kaishu 目录。reports/gsc1-round01-pi.json 保存分组统计和明细。判错与不确定均计入标记。只对有确认记录和对应稿件的字计算对照差异。字级标记和命中实际差异笔号分开统计，机器与 Pi 的双通过结果只供分析。
+
+### 笔型反向验证
+
+`generate.py` 会在输出目录生成 `stroke-bank.npz`。样本只来自已确认通过的字，按运行策略排除样本。生产模式在逐笔计算距离时剔除当前字的全部样本，盲测建库时排除整批输入。GSC 递归实验排除全部 3500 字，后续晋级的候选可以提供生成模板，但不能参与判定笔型。每次初次生成会重建样本库，切分和复查共用同一份，重试会核对留出集。
+
+1. 对每笔的轮廓做平移和尺寸归一化，用 24 × 24 灰度覆盖差和宽高比差查找最接近的同名笔画。距离越小越接近，不能换算成正确率。
+2. 检查分离区域和边缘异常。沿轮廓两端切线找出偏离局部走势的区域。只有邻笔提供了几何证据、笔画合并后的墨迹不变时才重新分配。孤立的转角可能是合法钩、折或衬线。
+3. 若候选仍有疑点，重新尝试对位。要求替代方案逐笔连通、总墨迹不变、整字笔型距离下降，并限制单笔退化。选择依据保存在 `detail/<字>.json` 的 `matches[0].shape_retry`。
+4. 中线、曲线和像素修复完成后，再检查序列化的轮廓。结果在 `detail/<字>-qa.json` 的 `shape_checks`。同名样本少于 20 笔时只记录距离。无样本也会检查碎片和局部接缝。无法自动解决的笔型疑点标为 `stroke_shape`，进入复看并暂停自动入池。
+
+用现有的首轮、独立组和三点水组输出评估检查器。以下命令需要本地已有 `build/gsc1_recut`、`build/ownership500`、`build/ownership52` 和 `build/gsc1/plan.json`。
+
+```sh
+.venv/bin/python bench/shape_eval.py
+.venv/bin/python bench/shape_recheck.py --run
+```
+
+`reports/shape-guard.json` 统计同名轮廓和碎片检查单独标记的笔号。逐笔对照只按轮廓 IoU 是否低于 0.90 计数，另列局部归属规则命中。未确认的字不进入准确性统计。`reports/shape-recheck.json` 比较独立组中被任一检查标记的字重跑前后的结果，包含其他切分规则调整的影响。
