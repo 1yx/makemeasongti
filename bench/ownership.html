@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>笔画归属复核 · V2</title>
+<style>
+body{margin:3vw auto;width:94%;max-width:1140px;background:#f4f5f2;color:#182e34;font:16px system-ui}
+nav,header,section,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:23px}button{cursor:pointer;font:inherit;background:white;color:inherit;border:1px solid #d7dfdd;border-radius:8px;padding:7px 14px}
+nav button{font-size:22px}button.on{background:#174850;color:white}button:last-child{margin-left:10px}h2{font-size:18px;margin-top:32px}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}article{background:white;border-radius:12px;text-align:center;padding:16px 0}article:nth-child(2){outline:2px solid #268673}
+svg{width:100%;display:block}small,p{color:#546970}footer{margin-top:18px}b{font-weight:550}
+@media(max-width:650px){main{gap:5px}article{font-size:13px}button{padding:6px 10px}}
+</style>
+<header><h1>笔画归属复核 · V2</h1><label><input id="lines" type="checkbox"> 显示中线</label></header>
+<nav></nav><h2></h2><section></section><main></main><footer></footer><p>数字为单笔与原审核稿的轮廓交并比。可点笔号单独查看，用 ← → 切换字。末尾的「抵」是额外样本。</p>
+<script>
+const rows=DATA_HERE, $=s=>document.querySelector(s), colors=['#008778','#db5440','#345bc3','#c48614'];
+let idx=0,slot=0;
+function buttons(tag,labels,active,fn){
+ $(tag).replaceChildren(...labels.map((label,i)=>{let b=document.createElement('button');b.textContent=label;b.className=i===active?'on':'';b.onclick=()=>fn(i);return b}))
+}
+function go(i){idx=(i+rows.length)%rows.length;slot=0;draw()}
+function draw(){
+ const r=rows[idx], ids=[...new Set(r.hits.flatMap(h=>h.strokes))].sort((a,b)=>a-b);
+ buttons('nav',rows.map(a=>a.char),idx,go);
+ $('h2').textContent=r.char+'　'+[...new Set(r.hits.map(h=>h.rule))].join('、')+(r.swaps.length?'　模板 '+r.swaps.join(' / '):'');
+ buttons('section',['相关笔画',...ids.map(i=>'第 '+i+' 笔'),'全字'],slot,i=>{slot=i;draw()});
+ const show=i=>slot===ids.length+1||(!slot?ids.includes(i):ids[slot-1]===i);
+ const color=i=>slot===ids.length+1?colors[i%4]:colors[ids.indexOf(i)];
+ const pct=v=>(v*100).toFixed(1)+'%';
+ $('main').innerHTML=r.g.map((g,n)=>{
+ const paths=g.strokes.map((d,j)=>'<path fill-rule="evenodd" fill="'+(show(j+1)?color(j+1):'#e2e7e8')+'" d="'+d+'"/>');
+ const lines=g.medians.map((m,j)=>show(j+1)?'<polyline points="'+m.join(' ')+'" stroke="#162e3b" fill="none" stroke-width="4"/>':'');
+ return '<article><b>'+['修正前','修正后','原审核稿'][n]+'</b><svg viewBox="0 0 1024 1024"><g transform="translate(0 914) scale(1 -1)">'+[false,true].map(flag=>paths.filter((_,i)=>show(i+1)===flag).join('')).join('')+($('#lines').checked?lines.join(''):'')+'</g></svg><small>'+(n===2?'对照':('全字最低 '+pct(Math.min(...(n?r.after:r.before).iou))))+'</small></article>'
+ }).join('');
+ $('footer').innerHTML=ids.map(i=>'<b style="color:'+colors[ids.indexOf(i)]+'">第 '+i+' 笔　'+pct(r.before.iou[i-1])+' → '+pct(r.after.iou[i-1])+'</b>').join('　');
+}
+$('#lines').onchange=draw;onkeydown=e=>{if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1)};go(0)
+</script></html>

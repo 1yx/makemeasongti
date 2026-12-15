@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="zh"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宋体 · 逐笔对照</title>
+<style>
+body{max-width:1120px;margin:auto;padding:22px;background:#f4f6f8;color:#203343;font:15px/1.55 system-ui}
+h1{font-size:24px;margin:0}p{margin:6px 0 14px;color:#54677a}
+button,select,input{font:inherit;padding:6px 11px;border-radius:6px;background:white;color:inherit;border:1px solid #cad6e0;margin:2px;cursor:pointer}
+input{width:5em} .active{background:#174f77;color:white} .warn{border-bottom:3px solid #dc7d32}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+section{background:white;border-radius:10px;padding:12px;text-align:center}
+svg{display:block;width:100%;margin:8px auto} b{color:#114366}
+#chars{max-height:146px;overflow:auto;margin-top:10px}#chars button{font-size:17px}
+@media(max-width:680px){body{padding:8px}section{padding:4px;font-size:12px}#cards{gap:4px}}
+</style>
+<h1>宋体 · 逐笔对照</h1><p id="stat"></p>
+<select id="mode"><option value="pending">尚待人工判断</option><option value="repair">V2 待修复</option><option value="confirmed">人工确认 V2 正确</option><option value="loss">仅旧引擎达标</option><option value="win">仅 V2 达标</option><option value="both">两者都未达标</option><option value="all">全部样本</option></select>
+<input id="find" placeholder="输入单字"><button id="prev">←</button><button id="next">→</button>
+<label><input type="checkbox" id="median" style="width:auto" checked>中线</label>
+<div id="chars"></div><div id="cards"></div><div id="strokes"></div>
+<p>橙色下划线标出 V2 轮廓交并比低于 90% 或方向不一致的笔。数字为同笔号轮廓交并比。蓝点起笔，红点收笔。笔数不符时整字计零分。</p>
+<script>
+const rows=ROWS_HERE, $=id=>document.getElementById(id)
+let row,visible,n
+const strict=(k)=>rows.filter(r=>r[k].strict).length
+$('stat').textContent=rows.length+' 字　按原审核稿计算，每笔交并比 ≥ 90% 且方向全部一致　｜　旧引擎 '+strict('old')+' 字　·　V2 '+strict('new')+' 字'
+function render(){
+ const paths=row.glyphs
+ $('cards').innerHTML=paths.map((g,j)=>{
+ const s=[row.old,null,row.new][j],color=['#7f739c','#405065','#008677'][j]
+ let body='<path d="'+row.raw+'" fill="#e5eaef" fill-rule="evenodd"/>'
+ for(const [i,path] of (g?.strokes||[]).entries()){
+ if(n!==-1&&i!==n)continue
+ body+='<path fill-rule="evenodd" d="'+path+'" fill="'+(n===-1?['#346da7','#008677','#da773e','#9a579a','#be5269'][i%5]:color)+'"/>'
+ const m=g.medians?.[i]
+ if(m?.length&&$('median').checked)body+='<polyline points="'+m.join(' ')+'" stroke="#182839" fill="none" stroke-width="4"/>'+[m[0],m.at(-1)].map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="9" stroke="white" stroke-width="2" fill="'+(i?'#ec3635':'#165eee')+'"/>').join('')
+ }
+ const label=!s?row.char+(n<0?' · '+g.strokes.length+' 笔':' · 第 '+(n+1)+' 笔'):!s.complete?'笔数不符或产物不完整':n<0?(s.strict?'达标':'未达标'):(100*s.iou[n]).toFixed(1)+'% · '+(s.direction[n]?'同向':'方向不一致')
+ return '<section><b>'+['旧引擎',row.confirmed?'原审核稿（有误）':'人工审核稿',row.rejected?'V2（待修复）':row.confirmed?'V2（人工确认）':'V2'][j]+'</b><svg viewBox="0 -900 1024 1024"><g transform="scale(1,-1)">'+body+'</g></svg>'+label+'</section>'
+ }).join('')
+ $('strokes').innerHTML=[-1,...row.new.iou.keys()].map(i=>'<button class="'+(n===i?'active ':'')+(i>=0&&(row.new.iou[i]<.9||!row.new.direction[i])?'warn':'')+'" onclick="n='+i+';render()">'+(i<0?'整字':i+1)+'</button>').join('')
+}
+function select(r){
+ row=r;location.hash=r.char
+ n=r.new.iou.findIndex((v,i)=>v<.9||!r.new.direction[i])
+ $('chars').innerHTML=visible.map((t,i)=>'<button class="'+(row===t?'active':'')+'" onclick="select(visible['+i+'])">'+t.char+'</button>').join('')
+ render()
+}
+function filter(k){
+ visible=rows.filter(r=>({pending:(r.old.strict||r.status==='machine_pass')&&!r.new.strict&&!r.confirmed&&!r.rejected,repair:r.rejected,confirmed:r.confirmed,win:r.new.strict&&!r.old.strict,loss:!r.new.strict&&r.old.strict,both:!r.new.strict&&!r.old.strict,all:true}[$('mode').value]))
+ if(!visible.length||(k&&!visible.some(r=>r.char===k))){$('mode').value='all';visible=rows}
+ select(visible.find(r=>r.char===k)||visible[0])
+}
+$('mode').onchange=()=>filter()
+$('find').oninput=e=>{if(rows.some(r=>r.char===e.target.value))filter(e.target.value)}
+$('median').onchange=render
+for(const id of ['prev','next'])$(id).onclick=()=>select(visible[(visible.indexOf(row)+visible.length+(id==='next'?1:-1))%visible.length])
+filter(decodeURIComponent(location.hash.slice(1)))
+</script></html>

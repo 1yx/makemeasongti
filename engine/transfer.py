@@ -1,0 +1,446 @@
+"""Index accepted donors and fit their contours to the target layout."""
+
+import functools
+import hashlib
+import json
+import math
+import os
+import subprocess
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import cv2 as cv
+import numpy as np
+from outlines import parse, shape
+from ownership import inspect as ownership_checks
+from shapely.geometry import LineString, Point
+
+cv.setNumThreads(1)
+here = Path(__file__).parent
+root = here.parent
+data = root / "data"
+out = Path(os.environ["OUTPUT"])
+read = lambda p: json.loads(p.read_text())
+chars = os.environ["TARGETS"]
+structures = json.loads(
+    subprocess.check_output(["node", "engine/structure.mjs", chars])
+)
+catalog = read(data / "catalog.json")
+cat = catalog["characters"]
+seq = lambda k: [tuple(s) for s in cat[k]["sequence"]]
+# Matching key: ordered stroke names + atomic component + local stroke index.
+# Within each exact component pattern, prefer the prevalent stroke-trend class.
+confirmed = read(data / "confirmed/index.json")
+trends = {
+    (c, n - 1): kind
+    for name, entry in read(data / "stroke-trends/index.json")["names"].items()
+    for kind, items in entry["sigs"].items()
+    for c, n, *_ in items
+    if c not in chars and c not in confirmed
+}
+
+
+def signature(k, i, n):
+    return tuple(trends.get((k, t), "未索引") for t in range(i, i + n))
+
+
+sources = defaultdict(list)
+byname = defaultdict(list)
+for f in sorted((data / "reviewed").glob("*.json")):
+    k = f.stem
+    if k in chars or k not in cat:
+        continue
+    r = data / "reviews" / ("%x.json" % ord(k))
+    if not r.exists() or read(r).get("decision") not in (
+        "automatic_pass",
+        "reviewed_pass",
+    ):
+        continue
+    s = seq(k)
+    for i in range(len(s)):
+        byname[s[i][0]].append((k, i))
+        for j in range(i + 1, len(s) + 1):
+            sources[tuple(s[i:j])].append((k, i))
+
+
+def raster(loops, size=384):
+    a = np.zeros((size, size), np.uint8)
+    cv.fillPoly(
+        a,
+        [np.rint(p * (size / 1024) * 16).astype(np.int32) for p in loops],
+        255,
+        shift=4,
+    )
+    return a
+
+
+def box(pts):
+    return np.array([pts.min(0), pts.max(0)])
+
+
+def fit(p, a, b):
+    return (p - a[0]) / (a[1] - a[0]) * (b[1] - b[0]) + b[0]
+
+
+# Work in (x,y+110), y up.
+@functools.lru_cache(500)
+def glyph(k):
+    if k in chars:
+        raise ValueError("target is not a template: " + k)
+    if k in confirmed:
+        content = (data / "confirmed" / (k + ".json")).read_bytes()
+        if hashlib.sha256(content).hexdigest() != confirmed[k]["glyph_sha256"]:
+            raise ValueError("confirmed glyph changed: " + k)
+        return json.loads(content)
+    return read(data / "reviewed" / (k + ".json"))
+
+
+@functools.lru_cache(1900)
+def donor(k, i, n):
+    g = glyph(k)
+    ls = [parse(p) for p in g["strokes"][i : i + n]]
+    if len(ls) != n or not all(ls):
+        return
+    pts = [[p for p, *_ in s] for s in ls]
+    bounds = box(np.vstack(sum(pts, [])))
+    norm = [[fit(p, bounds, np.array([[1, 1], [126, 126]])) for p in r] for r in pts]
+    im = np.zeros((128, 128), np.uint8)
+    for r in norm:
+        cv.fillPoly(im, [np.rint(p * 16).astype(np.int32) for p in r], 255, shift=4)
+    return ls, bounds, cv.GaussianBlur(im, (9, 9), 2)
+
+
+def choices(key):
+    pool = sources.get(key) or (byname[key[0][0]] if len(key) == 1 else [])
+    # A bounded, deterministic sample for common components.
+    if len(pool) > 100:
+        pool = [pool[i * len(pool) // 80] for i in range(80)]
+    return pool
+
+
+@functools.lru_cache(4096)
+def donor_risks(c, i, n):
+    if n < 2:
+        return []
+    polygons = [shape(s) for s in donor(c, i, n)[0]]
+    return ownership_checks([entry[0] for entry in seq(c)[i : i + n]], polygons)[1]
+
+
+def pick(key, b, mask, avoid):
+    (x, y), (X, Y) = np.clip(np.rint((b + [0, 110]) * 0.375).astype(int), 0, 384)
+    goal = cv.GaussianBlur(
+        cv.resize(
+            mask[y : max(y + 1, Y), x : max(x + 1, X)],
+            (128, 128),
+            interpolation=cv.INTER_AREA,
+        ),
+        (9, 9),
+        2,
+    )
+    pool = choices(key)
+    classes = Counter(signature(k, i, len(key)) for k, i in pool)
+    ranks = []
+    for k, i in pool:
+        d = donor(k, i, len(key))
+        if not d:
+            continue
+        _, a, im = d
+        ratio = (a[1] - a[0]) / (b[1] - b[0])
+        err = cv.norm(im, goal, cv.NORM_L1) / (
+            cv.sumElems(goal)[0] + cv.sumElems(im)[0]
+        ) + 0.04 * abs(math.log(ratio[0] / ratio[1]))
+        sig = signature(k, i, len(key))
+        err += 0.01 * (1 - classes[sig] / len(pool))
+        ranks.append((err, k, i))
+    if not ranks:
+        raise ValueError("no template " + str(key))
+    ordered = sorted(r for r in ranks if r[1:] not in avoid) or sorted(ranks)
+    best = ordered[0]
+    # A strong silhouette match cannot distinguish alternative interior cuts.
+    # Only switch when a comparably close donor clears the ownership checks.
+    for candidate in ordered:
+        score, c, i = candidate
+        if score > best[0] + 0.12:
+            break
+        if not donor_risks(c, i, len(key)):
+            return candidate, best
+    return best, best
+
+
+def tight(mask, b):
+    (x, y), (X, Y) = np.clip(np.rint((b + [0, 110]) * 0.375).astype(int), 0, 384)
+    u, v, w, h = cv.boundingRect(mask[y:Y, x:X])
+    if min(w, h) < 4:
+        return b
+    return np.array([[x + u, y + v], [x + u + w - 1, y + v + h - 1]]) / 0.375 - [0, 110]
+
+
+def search(im, mask, b):
+    # Multi-scale local correlation. Position and size penalties keep repeated
+    # components in distinct slots even when they have similar ink.
+    goal = cv.resize(mask, (128, 128), interpolation=cv.INTER_AREA)
+    goal = cv.GaussianBlur(goal, (3, 3), 0.65)
+    base = (b + [0, 110]) / 8
+    center = base.mean(0)
+    size = base[1] - base[0]
+    wh = size
+    best = -1
+    for scales in ([0.73, 0.88, 1.0, 1.13, 1.29], [0.935, 1.0, 1.065]):
+        ref = wh
+        for w in set(np.round(ref[0] * np.array(scales)).astype(int)):
+            for h in set(np.round(ref[1] * np.array(scales)).astype(int)):
+                if min(w, h) < 3 or max(w, h) > 128:
+                    continue
+                tmp = cv.resize(im, (w, h), interpolation=cv.INTER_AREA)
+                corr = cv.matchTemplate(goal, tmp, cv.TM_CCORR_NORMED)
+                for d, n in enumerate((w, h)):
+                    offset = (np.arange(129 - n) + n / 2 - center[d]) / max(15, size[d])
+                    corr -= 0.95 * (offset if d == 0 else offset[:, None]) ** 2
+                _, score, _, pos = cv.minMaxLoc(corr)
+                score -= 0.24 * np.sum(np.log([w, h] / size) ** 2)
+                if score > best:
+                    best = score
+                    wh = np.array([w, h])
+                    loc = np.array(pos)
+    if best < 0:
+        return b
+    return np.array([loc + 0.25, loc + wh - 0.25]) * 8 - [0, 110]
+
+
+def layout(k, ls, ink, target, mode):
+    avoid = set()
+    if os.environ.get("RETRY_FROM"):
+        previous = Path(os.environ["RETRY_FROM"]) / "detail" / (k + ".json")
+        if previous.exists():
+            info = read(previous)
+            avoid = {
+                (m["char"], m["source"] - 1)
+                for m in info["matches"]
+                if m["count"] > 1
+                and (
+                    not os.environ.get("LOCAL_RETRY")
+                    or min(info["iou"][i - 1] for i in m["slots"]) < 0.50
+                )
+            }
+    atoms = structures[k]
+    sequence = seq(k)
+    plans = []
+    fixed = {}
+
+    def key(ids):
+        return tuple(sequence[i] for i in ids)
+
+    def emit(ids, b, mask, flex):
+        if len(ids) == 1 and not choices(key(ids)):
+            # Do not substitute a different stroke type for a rare turn.
+            plans.append((ids, b, 1.0, None, 0, None))
+            return
+        (err, c, i), first = pick(key(ids), b, mask, avoid)
+        if flex and mode != 2 and min(b[1] - b[0]) > 45:
+            b = search(donor(first[1], first[2], len(ids))[2], mask, b)
+            (err, c, i), first = pick(key(ids), b, mask, avoid)
+        plans.append((ids, b, err, c, i, first))
+
+    def visit(ids, b, depth, mask, flex=False):
+        if (
+            sources.get(key(ids))
+            and not (
+                mode == 3 and depth == 0 and len({a["path"][0] for a in atoms}) > 1
+            )
+        ) or len(ids) == 1:
+            emit(ids, b, mask, flex)
+            return
+        groups = defaultdict(list)
+        for i in ids:
+            path = atoms[i]["path"]
+            groups[path[depth] if depth < len(path) else ""].append(i)
+        if len(groups) > 1 and all("[" in name for name in groups):
+            labels = sorted(groups)
+            op = catalog["models"][labels[0].split("[")[0]]["glyph"]["operator"]
+            parts = [groups[t] for t in labels]
+            if atoms[parts[0][0]]["path"][depth + 1] == "冂":
+                op = "⿵"
+            if op in "⿰⿲⿱⿳":
+                axis = int(op in "⿱⿳")
+                if axis:
+                    parts.reverse()
+                start, end = b[:, axis]
+                span = end - start
+                weights = np.array([len(part) ** 0.52 for part in parts])
+                projection = mask.sum(axis=axis) / 255
+                grid = np.arange(len(projection)) / 0.375 - 110 * axis
+                edges = [start]
+                for t, r in enumerate(np.cumsum(weights)[:-1] / weights.sum()):
+                    center = start + span * (r if mode != 3 else 0.74 * r)
+                    valid = (abs(grid - center) < span * 0.16) & (
+                        grid > edges[-1] + 0.12 * span
+                    )
+                    if not valid.any():
+                        edges.append(center)
+                        continue
+                    cost = projection + ((grid - center) / span) ** 2 * 850
+                    edges.append(grid[np.where(valid, cost, np.inf).argmin()])
+                edges.append(end)
+                for t, part in enumerate(parts):
+                    sub = b.copy()
+                    sub[:, axis] = edges[t : t + 2]
+                    # Low-density valleys may still have crossing diagonals on either side.
+                    # Expand into a neighbouring operand only if the cut touches ink.
+                    cut = edges[t] if t else edges[t + 1]
+                    if (
+                        mode in (1, 2)
+                        and projection[int((cut + 110 * axis) * 0.375)] > 3
+                    ):
+                        sub[0, axis] = max(
+                            start, sub[0, axis] - span * (0.105 if mode == 1 else 0.17)
+                        )
+                        sub[1, axis] = min(
+                            end, sub[1, axis] + span * (0.105 if mode == 1 else 0.17)
+                        )
+                    sub = tight(mask, sub)
+                    visit(part, sub, depth + 1, mask, True)
+                return
+            # Surrounding components can be discontinuous in writing order.
+            for j, part in enumerate(parts):
+                if j == 0:
+                    sub = tight(mask, b)
+                else:
+                    rect = {
+                        "⿵": (0.17, 0.08, 0.83, 0.79),
+                        "⿸": (0.23, 0, 1, 0.78),
+                        "⿺": (0.22, 0.18, 1, 1),
+                        "⿹": (0, 0, 0.78, 0.77),
+                        "⿷": (0.27, 0.16, 0.94, 0.84),
+                        "⿻": (0, 0, 1, 1),
+                    }.get(op, (0.19, 0.16, 0.81, 0.84))
+                    sub = b[0] + np.array(rect).reshape(2, 2) * (b[1] - b[0])
+                visit(part, sub, depth + 1, mask, True)
+            return
+        # Unseen basic component. Map the longest known subsequences using
+        # skeleton extents, falling back to stroke name for unseen origins.
+        points = [np.array(atoms[i]["points"], float) for i in ids]
+        frame = box(np.vstack(points))
+        frame[0] -= 4
+        frame[1] += 4
+        pos = 0
+        while pos < len(ids):
+            stop = len(ids)
+            while stop > pos + 1 and not sources.get(key(ids[pos:stop])):
+                stop -= 1
+            sub = box(fit(np.vstack(points[pos:stop]), frame, b))
+            pad = np.maximum(12, (58 - (sub[1] - sub[0])) / 2)
+            sub = np.clip(sub + np.array([-pad, pad]), b[0], b[1])
+            emit(ids[pos:stop], sub, mask, True)
+            pos = stop
+
+    ids = list(range(len(atoms)))
+    frame = np.array(ink.bounds).reshape(2, 2)
+    # Detached marks in 氵 give exact native anchors even in nested layouts.
+    if len(ids) > 3 and all("氵" in atoms[i]["path"] for i in range(3)):
+        dots = sorted(
+            [
+                r
+                for r in ls
+                if r[1].bounds[0] < 170
+                and r[1].bounds[2] < 350
+                and r[1].bounds[1] > 390
+            ],
+            key=lambda r: -r[1].centroid.y,
+        )[:2]
+        other = [r for r in ls if all(r is not d for d in dots)]
+        if len(dots) == 2 and other:
+            ti = min(
+                other,
+                key=lambda r: r[1].bounds[0] + (500 if r[1].bounds[3] < 400 else 0),
+            )
+            water = dots + ([ti] if ti[1].bounds[2] < 470 else [])
+            rest = [r for r in ls if all(r is not d for d in water)]
+            if rest:
+                fixed = {i: r[0] for i, r in enumerate(water)}
+                wb = box(np.vstack(list(fixed.values())))
+                right = np.array(shape(rest).bounds).reshape(2, 2)
+                if len(water) == 2:
+                    wb[0, 1] = frame[0, 1]
+                    wb[1, 0] = max(wb[1, 0], frame[0, 0] + 0.29 * np.ptp(frame[:, 0]))
+                    right[0, 0] = wb[1, 0] - 0.09 * np.ptp(frame[:, 0])
+                emit(ids[:3], wb, target, False)
+                depth = 1 if atoms[0]["path"][0] != atoms[3]["path"][0] else 0
+                visit(ids[3:], right, depth, raster([p + [0, 110] for p, *_ in rest]))
+                return plans, fixed
+    visit(ids, frame, 0, target)
+    return plans, fixed
+
+
+def run(k, mode=0):
+    raw = read(data / "font-inputs" / ("%x.json" % ord(k)))["path"]
+    ls = parse(raw)
+    ink = shape(ls)
+    ns = np.vstack([n for *_, n in ls])
+    target = raster([p + [0, 110] for p, *_ in ls])
+    plans, fixed = layout(k, ls, ink, target, mode)
+    paths = [None] * len(seq(k))
+    guides = paths.copy()
+    matches = []
+    cuts = []
+    for ids, b, err, c, i, first in plans:
+        n = len(ids)
+        if c is None:
+            slot = ids[0]
+            points = np.array(structures[k][slot]["points"], float)
+            guides[slot] = fit(points, box(points) + [[-1, -1], [1, 1]], b)
+            stroke = LineString(guides[slot]).buffer(25, join_style="mitre")
+            paths[slot] = [np.array(stroke.exterior.coords[:-1])]
+            matches.append(
+                dict(
+                    char="骨架",
+                    source=1,
+                    target=slot + 1,
+                    slots=[slot + 1],
+                    count=1,
+                    score=1.0,
+                    classes=["缺少同型模板"],
+                    bounds=b.tolist(),
+                )
+            )
+            continue
+        src, a, _ = donor(c, i, n)
+        matches.append(
+            dict(
+                char=c,
+                source=i + 1,
+                target=ids[0] + 1,
+                slots=[j + 1 for j in ids],
+                count=n,
+                score=round(err, 3),
+                classes=signature(c, i, n),
+                risks=donor_risks(c, i, n),
+                alternative=dict(
+                    char=first[1],
+                    source=first[2] + 1,
+                    score=round(first[0], 3),
+                    risks=donor_risks(first[1], first[2], n),
+                )
+                if first[1:] != (c, i)
+                else None,
+                bounds=b.tolist(),
+            )
+        )
+        for h, stroke in enumerate(src):
+            paths[ids[h]] = [fit(p, a, b) for p, *_ in stroke]
+            guides[ids[h]] = fit(np.array(glyph(c)["medians"][i + h]), a, b)
+        polys = [shape(s) for s in src]
+        for h, s in enumerate(src):
+            for _, _, lines, _ in s:
+                for u, v in lines:
+                    if np.linalg.norm(v - u) < 6:
+                        continue
+                    if any(
+                        m != h and g.distance(Point((u + v) / 2)) < 1
+                        for m, g in enumerate(polys)
+                    ):
+                        cuts.append(fit(np.array([u, v]), a, b))
+    for i, p in fixed.items():
+        guides[i] = fit(guides[i], box(np.vstack(paths[i])), box(p))
+        paths[i] = [p]
+    assert all(paths)
+    return raw, ink, ns, target, paths, guides, matches, cuts

@@ -1,0 +1,48 @@
+"""Run with .venv/bin/python tests/test_ownership.py from the project root."""
+
+import sys
+import unittest
+from pathlib import Path
+
+from shapely.geometry import box
+from shapely.ops import unary_union
+
+sys.path.insert(0, str(Path("engine").resolve()))
+from audit import apply_verdict
+from ownership import inspect
+
+
+class Ownership(unittest.TestCase):
+    def test_cap(self):
+        bar = box(0, 200, 500, 230)
+        cap = box(200, 230, 260, 300)
+        stem = box(200, 0, 260, 200)
+        source = [bar.union(cap), stem]
+        names = ["横", "竖"]
+        unchanged, hits = inspect(names, source)
+        self.assertEqual(unchanged, source)
+        self.assertEqual(hits[0]["strokes"], [1, 2])
+        qa = {
+            "verdict": dict(
+                blocking=[],
+                reasons=[],
+                suspect_strokes=[],
+                stroke_checks=[],
+                verdict="machine_pass",
+            )
+        }
+        apply_verdict(qa, hits)
+        self.assertEqual(qa["verdict"]["blocking"], ["stroke_ownership"])
+        self.assertEqual(qa["verdict"]["verdict"], "needs_review")
+        repaired, fixes = inspect(names, source, apply=True)
+        self.assertEqual(fixes, hits)
+        self.assertTrue(unary_union(repaired).equals(unary_union(source)))
+        self.assertTrue(repaired[0].equals(bar))
+        self.assertTrue(repaired[1].equals(box(200, 0, 260, 300)))
+        self.assertFalse(inspect(names, repaired)[1])
+        self.assertFalse(inspect(names, [source[0], box(220, 0, 280, 200)])[1])
+        self.assertFalse(inspect(["横", "撇"], source)[1])
+
+
+if __name__ == "__main__":
+    unittest.main()
