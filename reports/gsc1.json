@@ -1,0 +1,340 @@
+{
+  "all": {
+    "n": 3500,
+    "passed": 2573,
+    "warn": 585,
+    "blocked": 342,
+    "failed": 0,
+    "compared": 781,
+    "strict": 693,
+    "passed_strict": 585,
+    "below": 15,
+    "node": 298
+  },
+  "fresh": {
+    "n": 3031,
+    "passed": 2222,
+    "warn": 508,
+    "blocked": 301,
+    "failed": 0,
+    "compared": 781,
+    "strict": 693,
+    "passed_strict": 585,
+    "below": 15,
+    "node": 263
+  },
+  "reuse": {
+    "n": 1745,
+    "passed": 1281,
+    "warn": 251,
+    "blocked": 213,
+    "failed": 0,
+    "compared": 338,
+    "strict": 292,
+    "passed_strict": 253,
+    "below": 10,
+    "node": 196
+  },
+  "multi": 1714,
+  "depth": {
+    "1": 1755,
+    "2": 819,
+    "3": 524,
+    "4": 272,
+    "5": 108,
+    "6": 22
+  },
+  "reasons": {
+    "region_bulge": 114,
+    "fragmented_strokes": 154,
+    "crossing_misassigned": 14,
+    "composite_difference": 219,
+    "shoulder_insufficient": 6,
+    "median_points_outside": 40,
+    "median_undercovered": 11
+  },
+  "rounds": {
+    "1": {
+      "n": 500,
+      "passed": 414,
+      "warn": 52,
+      "blocked": 34,
+      "failed": 0,
+      "compared": 107,
+      "strict": 99,
+      "passed_strict": 89,
+      "below": 1,
+      "node": 18,
+      "reuse": 0
+    },
+    "2": {
+      "n": 500,
+      "passed": 357,
+      "warn": 110,
+      "blocked": 33,
+      "failed": 0,
+      "compared": 137,
+      "strict": 124,
+      "passed_strict": 99,
+      "below": 2,
+      "node": 18,
+      "reuse": 137
+    },
+    "3": {
+      "n": 500,
+      "passed": 372,
+      "warn": 84,
+      "blocked": 44,
+      "failed": 0,
+      "compared": 123,
+      "strict": 110,
+      "passed_strict": 94,
+      "below": 1,
+      "node": 20,
+      "reuse": 219
+    },
+    "4": {
+      "n": 500,
+      "passed": 384,
+      "warn": 80,
+      "blocked": 36,
+      "failed": 0,
+      "compared": 114,
+      "strict": 106,
+      "passed_strict": 90,
+      "below": 1,
+      "node": 42,
+      "reuse": 296
+    },
+    "5": {
+      "n": 500,
+      "passed": 365,
+      "warn": 88,
+      "blocked": 47,
+      "failed": 0,
+      "compared": 104,
+      "strict": 90,
+      "passed_strict": 77,
+      "below": 5,
+      "node": 39,
+      "reuse": 321
+    },
+    "6": {
+      "n": 500,
+      "passed": 340,
+      "warn": 94,
+      "blocked": 66,
+      "failed": 0,
+      "compared": 108,
+      "strict": 86,
+      "passed_strict": 72,
+      "below": 4,
+      "node": 52,
+      "reuse": 361
+    },
+    "7": {
+      "n": 500,
+      "passed": 341,
+      "warn": 77,
+      "blocked": 82,
+      "failed": 0,
+      "compared": 88,
+      "strict": 78,
+      "passed_strict": 64,
+      "below": 1,
+      "node": 109,
+      "reuse": 411
+    }
+  },
+  "confirmed": {
+    "recursive": {
+      "n": 781,
+      "passed": 600,
+      "warn": 119,
+      "blocked": 62,
+      "failed": 0,
+      "compared": 781,
+      "strict": 693,
+      "passed_strict": 585,
+      "below": 15,
+      "node": 54
+    },
+    "control": {
+      "n": 781,
+      "passed": 584,
+      "warn": 118,
+      "blocked": 78,
+      "failed": 1,
+      "compared": 781,
+      "strict": 684,
+      "passed_strict": 571,
+      "below": 13,
+      "node": 55
+    },
+    "gains": "灶所拜便饵获递涧容躯硬然缎献照跪兢熔趟",
+    "pass_gains": "灶泛贬所宝练拜便饵涧容绳硬献照跪蜈兢熔蜜趟",
+    "losses": "我审俯拿凄逸逮惰愣敲",
+    "pass_losses": "审婪惰愣舅",
+    "missed": "手否即练铁凄离烧逸绳确渡寒锡敲"
+  },
+  "manual": {
+    "recursive": {
+      "n": 81,
+      "passed": 57,
+      "warn": 19,
+      "blocked": 5,
+      "failed": 0,
+      "compared": 81,
+      "strict": 69,
+      "passed_strict": 54,
+      "below": 3,
+      "node": 11
+    },
+    "control": {
+      "n": 81,
+      "passed": 54,
+      "warn": 18,
+      "blocked": 9,
+      "failed": 0,
+      "compared": 81,
+      "strict": 69,
+      "passed_strict": 53,
+      "below": 1,
+      "node": 11
+    },
+    "gains": "拜便饵",
+    "pass_gains": "练拜便饵蜈",
+    "losses": "惰愣敲",
+    "pass_losses": "惰愣",
+    "missed": "练锡敲"
+  },
+  "automatic": {
+    "recursive": {
+      "n": 700,
+      "passed": 543,
+      "warn": 100,
+      "blocked": 57,
+      "failed": 0,
+      "compared": 700,
+      "strict": 624,
+      "passed_strict": 531,
+      "below": 12,
+      "node": 43
+    },
+    "control": {
+      "n": 700,
+      "passed": 530,
+      "warn": 100,
+      "blocked": 69,
+      "failed": 1,
+      "compared": 700,
+      "strict": 615,
+      "passed_strict": 518,
+      "below": 12,
+      "node": 44
+    },
+    "gains": "灶所获递涧容躯硬然缎献照跪兢熔趟",
+    "pass_gains": "灶泛贬所宝涧容绳硬献照跪兢熔蜜趟",
+    "losses": "我审俯拿凄逸逮",
+    "pass_losses": "审婪舅",
+    "missed": "手否即铁凄离烧逸绳确渡寒"
+  },
+  "without_discussed": {
+    "recursive": {
+      "n": 778,
+      "passed": 597,
+      "warn": 119,
+      "blocked": 62,
+      "failed": 0,
+      "compared": 778,
+      "strict": 691,
+      "passed_strict": 583,
+      "below": 14,
+      "node": 54
+    },
+    "control": {
+      "n": 778,
+      "passed": 581,
+      "warn": 118,
+      "blocked": 78,
+      "failed": 1,
+      "compared": 778,
+      "strict": 682,
+      "passed_strict": 569,
+      "below": 12,
+      "node": 55
+    },
+    "gains": "灶所拜便饵获递涧容躯硬然缎献照跪兢熔趟",
+    "pass_gains": "灶泛贬所宝练拜便饵涧容绳硬献照跪蜈兢熔蜜趟",
+    "losses": "我审俯拿凄逸逮惰愣敲",
+    "pass_losses": "审婪惰愣舅",
+    "missed": "手否练铁凄离烧逸绳确渡寒锡敲"
+  },
+  "later": {
+    "recursive": {
+      "n": 674,
+      "passed": 510,
+      "warn": 110,
+      "blocked": 54,
+      "failed": 0,
+      "compared": 674,
+      "strict": 594,
+      "passed_strict": 496,
+      "below": 14,
+      "node": 50
+    },
+    "control": {
+      "n": 674,
+      "passed": 494,
+      "warn": 109,
+      "blocked": 70,
+      "failed": 1,
+      "compared": 674,
+      "strict": 585,
+      "passed_strict": 482,
+      "below": 12,
+      "node": 51
+    },
+    "gains": "灶所拜便饵获递涧容躯硬然缎献照跪兢熔趟",
+    "pass_gains": "灶泛贬所宝练拜便饵涧容绳硬献照跪蜈兢熔蜜趟",
+    "losses": "我审俯拿凄逸逮惰愣敲",
+    "pass_losses": "审婪惰愣舅",
+    "missed": "否即练铁凄离烧逸绳确渡寒锡敲"
+  },
+  "reused_confirmed": {
+    "recursive": {
+      "n": 338,
+      "passed": 263,
+      "warn": 47,
+      "blocked": 28,
+      "failed": 0,
+      "compared": 338,
+      "strict": 292,
+      "passed_strict": 253,
+      "below": 10,
+      "node": 31
+    },
+    "control": {
+      "n": 338,
+      "passed": 248,
+      "warn": 46,
+      "blocked": 43,
+      "failed": 1,
+      "compared": 338,
+      "strict": 284,
+      "passed_strict": 240,
+      "below": 8,
+      "node": 32
+    },
+    "gains": "灶拜便饵获递涧容躯硬然缎献照跪兢熔趟",
+    "pass_gains": "灶泛贬宝练拜便饵涧容绳硬献照跪蜈兢熔蜜趟",
+    "losses": "我审俯拿凄逸逮惰愣敲",
+    "pass_losses": "审婪惰愣舅",
+    "missed": "即练凄离烧逸绳确渡敲"
+  },
+  "exposed": 38,
+  "discrepant_exposed": [
+    "拿",
+    "禽"
+  ]
+}
