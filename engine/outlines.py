@@ -40,6 +40,9 @@ def parse(s):
             nodes.pop()
         else:
             lines.append((pts[-1], pts[0]))
+        # Closing a path can leave just a line with no filled area.
+        if len(pts) < 3:
+            continue
         p = np.array(pts)
         poly = Polygon(p).buffer(0)
         if poly.area < 2:

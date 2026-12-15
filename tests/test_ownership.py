@@ -9,10 +9,15 @@ from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path("engine").resolve()))
 from audit import apply_verdict
+from outlines import parse
 from ownership import inspect
 
 
 class Ownership(unittest.TestCase):
+    def test_zero_area_contour(self):
+        self.assertEqual(parse("M 0 0 L 1 2 L 0 0 Z"), [])
+        self.assertEqual(len(parse("M 0 0 L 1 2 L 0 0 Z M 0 0 L 10 0 L 10 10 Z")), 1)
+
     def test_cap(self):
         bar = box(0, 200, 500, 230)
         cap = box(200, 230, 260, 300)
