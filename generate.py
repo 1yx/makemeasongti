@@ -29,7 +29,7 @@ def effective_verdict(k, qa):
     )
 
 
-def package(chars, out):
+def package(chars, out, lineage=None):
     rows = []
     failures = []
     for k in chars:
@@ -44,7 +44,11 @@ def package(chars, out):
         g = load(out / "glyphs" / f"{k}.json")
         d = load(out / "detail" / f"{k}.json")
         q = load(file)
-        if any(m["char"] in chars for m in d["matches"]):
+        if any(
+            m["char"] in chars
+            and (not lineage or m["char"] not in lineage[k]["parents"])
+            for m in d["matches"]
+        ):
             raise ValueError("template leakage " + k)
         v = effective_verdict(k, q)
         m = q["metrics"]
@@ -96,12 +100,14 @@ def package(chars, out):
     return failures
 
 
-def generate(chars, out, workers, excluded, previous=None, local=False):
+def generate(chars, out, workers, excluded, previous=None, local=False, pool=None):
     for sub in ["detail", "glyphs"]:
         (out / sub).mkdir(parents=True)
     env = dict(
         os.environ,
         TARGETS=excluded,
+        ACTIVE_TARGETS=chars,
+        PROMOTED_POOL=str(pool or ""),
         OUTPUT=str(out),
         LOCAL_RETRY="1" if local else "",
         RETRY_FROM=str(previous or ""),
@@ -120,8 +126,8 @@ def generate(chars, out, workers, excluded, previous=None, local=False):
                     cmd + [batch], env=env, stdout=log, stderr=log, check=True
                 )
 
-    with concurrent.futures.ThreadPoolExecutor(workers) as pool:
-        list(pool.map(worker, range(min(len(chars), workers))))
+    with concurrent.futures.ThreadPoolExecutor(workers) as executor:
+        list(executor.map(worker, range(min(len(chars), workers))))
 
 
 def local_retry_needed(out, k):
@@ -137,7 +143,7 @@ def local_retry_needed(out, k):
     return bool(scores and min(scores) < 0.50 and max(scores) >= 0.80)
 
 
-def retry(chars, out, workers, local=False):
+def retry(chars, out, workers, local=False, excluded=None, pool=None):
     def load(directory, k):
         qa = directory / "detail" / f"{k}-qa.json"
         return json.loads(qa.read_text()) if qa.exists() else None
@@ -154,7 +160,7 @@ def retry(chars, out, workers, local=False):
         if not blocked:
             return
     other = out / ("local_retry" if local else "retry")
-    generate(blocked, other, workers, chars, out, local)
+    generate(blocked, other, workers, excluded or chars, out, local, pool)
     replaced = []
     for k in blocked:
         q = load(other, k)

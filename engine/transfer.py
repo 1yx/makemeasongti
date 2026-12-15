@@ -22,8 +22,16 @@ data = root / "data"
 out = Path(os.environ["OUTPUT"])
 read = lambda p: json.loads(p.read_text())
 chars = os.environ["TARGETS"]
+pool_file = os.environ.get("PROMOTED_POOL")
+promoted = read(Path(pool_file)) if pool_file else {}
+if not set(promoted).issubset(chars):
+    raise ValueError("generated donors must belong to the held-out set")
+if set(promoted).intersection(os.environ.get("ACTIVE_TARGETS", chars)):
+    raise ValueError("current batch cannot donate to itself")
 structures = json.loads(
-    subprocess.check_output(["node", "engine/structure.mjs", chars])
+    subprocess.check_output(
+        ["node", "engine/structure.mjs", os.environ.get("ACTIVE_TARGETS", chars)]
+    )
 )
 catalog = read(data / "catalog.json")
 cat = catalog["characters"]
@@ -46,6 +54,7 @@ def signature(k, i, n):
 
 sources = defaultdict(list)
 byname = defaultdict(list)
+base_donors = []
 for f in sorted((data / "reviewed").glob("*.json")):
     k = f.stem
     if k in chars or k not in cat:
@@ -56,6 +65,9 @@ for f in sorted((data / "reviewed").glob("*.json")):
         "reviewed_pass",
     ):
         continue
+    base_donors.append(k)
+
+for k in [*base_donors, *promoted]:
     s = seq(k)
     for i in range(len(s)):
         byname[s[i][0]].append((k, i))
@@ -85,6 +97,12 @@ def fit(p, a, b):
 # Work in (x,y+110), y up.
 @functools.lru_cache(500)
 def glyph(k):
+    if k in promoted:
+        record = promoted[k]
+        payload = (Path(pool_file).parent / "glyphs" / f"{k}.json").read_bytes()
+        if hashlib.sha256(payload).hexdigest() != record["sha256"]:
+            raise ValueError("generated donor changed: " + k)
+        return json.loads(payload)
     if k in chars:
         raise ValueError("target is not a template: " + k)
     if k in confirmed:

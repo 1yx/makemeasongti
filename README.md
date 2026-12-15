@@ -49,3 +49,23 @@ pnpm test:results
 比较程序在生成结束后才读取目标字的人工稿。在 512 栅格上按同笔号计算轮廓交并比，用中线两端正向和反向距离之和判断方向。笔数或中线数量不符的字全笔记零。严格达标要求所有笔交并比至少 90% 且方向全部一致。机器验收独立于这个标准，不能直接当作入库许可。只有数量完整、严格达标字数、平均交并比、达到 90% 的笔数和正确方向笔数五项均不低于旧版时，比较报告的 promote 才为真。
 
 打开 build/compare.html 可以并排查看旧引擎、人工审核稿和 V2，筛选退步、提升及机器漏报。报告保存在 reports。测试覆盖名单、模板隔离、笔序槽位、四处肩部、交点和横画校正、预览页交互。当前范围限于生成、候选预览与对照，未迁移旧审核后台，也不会改写正式审核记录。
+
+## GSC 一级字递归实验
+
+在 v2 根目录运行。用新的输出名开始一次实验，同名同计划重启会复用已完成的整轮。
+
+```sh
+.venv/bin/python recursive.py --out gsc1 -j 6 --width 500
+.venv/bin/python bench/gsc_control.py build/gsc1 -j 2
+.venv/bin/python bench/gsc_report.py build/gsc1
+.venv/bin/python bench/gsc_output.py build/gsc1 --export
+.venv/bin/python tests/test_recursive.py
+```
+
+字表取自 data/catalog.json，按原顺序选 tier 为 1 的 3500 字。每轮生成和重试都排除整个一级字表的历史稿与走势。同一轮的字无法互相引用。首轮只使用一级字表外的合格模板。每轮结束后用最终验收结果筛选，要求机器通过、无阻断且笔画归属复查无命中。新模板从下一轮起按相同的部件和笔画索引参与匹配，读取时验证内容哈希。仅 Node 像素差异超限仍沿用现有浏览器验收口径，结果单列。
+
+build/gsc1 的 poolNN.json 是各轮开始前的模板快照，pool.json 是最终可供复用的集合。lineage.json 记录选中的前轮来源和深度，首轮深度为 1。detail 内保留来源起笔号和目标笔号。compare.html 提供对照和来源跳转，index.html 包含全部候选。exposure.json 沿选中模板的笔号追踪与确认稿不一致的区域。被引用本身不能证明异常传播。
+
+对照组排除 fixtures/blind.txt 和 fixtures/water.txt 中的字，选择有 confirmed 记录和对应文件的字，关闭模板回流。两组完成后才将结果与历史稿比较。严格达标沿用 bench/compare.py 的逐笔轮廓和方向指标。人工审核稿与已确认的自动稿分别统计。首轮没有递归机会，报告另列第 2 轮起的配对结果。
+
+最后一个输出步骤去掉 --export 可只刷新页面。指定该参数时会新建 data/candidates/实验名 并保存 reports/实验名.json，已有目录不会被覆盖。候选包含复看和阻断项，保持与 data/confirmed、data/reviewed 隔离。

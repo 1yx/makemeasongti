@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GSC 一级 · 递归模板实验</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f5f1;color:#183235;margin:3vw auto;width:94%;max-width:1160px;font:15px/1.55 system-ui}h1{font-size:24px}main,header,nav,section,footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}header{justify-content:space-between}b{font-weight:600}small,p{color:#536867}button,select,input{font:inherit;border-radius:7px;background:white;border:1px solid #cdd7d3;padding:6px 12px;color:inherit}button,select{cursor:pointer}button:hover,a{color:#087066}button.active{background:#155d56;color:white}article{flex:1;min-width:0;text-align:center;padding:12px;background:white;border-radius:10px}svg{display:block;width:100%}article:nth-child(2){outline:2px solid #29877b}#chars{max-height:120px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px}#chars button{font-size:17px;padding:3px 9px}#chain{background:#e4ebe6;padding:12px;border-radius:10px}input[type=text]{width:100px}summary{cursor:pointer}table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:5px;border-bottom:1px solid #dce2df}th:first-child,td:first-child{text-align:left}#note{margin:0}h2{margin:0;font-size:18px}@media(max-width:700px){article{padding:5px;font-size:12px}main{gap:5px}body{font-size:13px}}
+</style>
+<header><h1>GSC 一级 · 递归模板实验</h1><a href="index.html">查看全部生成结果 ↗</a></header>
+<div id="summary"></div>
+<details><summary>每轮验收和模板复用</summary><table id="rounds"></table></details>
+<nav><select id="group"></select><input type="text" id="search" maxlength="1" placeholder="查字"><span id="count"></span><label><input type="checkbox" id="lines">中线</label></nav>
+<div id="chars"></div><section><h2 id="title"></h2><a id="link">逐笔播放 ↗</a></section>
+<div id="note"></div><main></main><footer></footer><div id="chain"></div>
+<p>严格达标要求每笔与确认稿的轮廓交并比至少 90%，笔数和中线方向一致。确认稿分人工审核和已确认的自动稿。可按左右方向键切换，点击笔号单独看一笔。来源链只列本轮实验生成的模板。</p>
+<script>
+const {summary:s,rows,glyphs}=DATA_HERE;
+const $=id=>document.getElementById(id),index=new Map(rows.map(r=>[r.char,r])),paired=rows.filter(r=>r.control);
+const labels={ok:'机器通过',warn:'复看',bad:'阻断',failed:'未生成'};
+const pct=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—';
+const filters={
+ '递归后新增达标':r=>r.control&&r.strict&&!r.control.strict,
+ '递归后退步':r=>r.control&&!r.strict&&r.control.strict,
+ '机器通过但与确认稿不符':r=>r.control&&r.state==='ok'&&!r.strict,
+ '人工审核对照':r=>r.review==='reviewed_pass',
+ '已确认自动稿对照':r=>r.review==='automatic_pass',
+ '递归对照全组':r=>!!r.control,
+ '多笔复用':r=>r.parts?.some(x=>x.slots.length>1),
+ '复看':r=>r.state==='warn','阻断':r=>r.state==='bad','未生成':r=>r.state==='failed','全字表':()=>true};
+$('summary').textContent='生成 '+(s.all.n-s.all.failed)+' / '+s.all.n+'　机器通过 '+s.all.passed+'　复用前轮模板 '+s.reuse.n+'　对照组达标 '+s.confirmed.control.strict+' → '+s.confirmed.recursive.strict+' / '+paired.length;
+$('rounds').innerHTML='<tr><th>轮次</th><th>通过</th><th>复看</th><th>阻断</th><th>未生成</th><th>复用</th></tr>'+Object.entries(s.rounds).map(([n,v])=>'<tr>'+[n,v.passed,v.warn,v.blocked,v.failed,v.reuse].map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('');
+let view=[],r,slot=0;
+function button(el,name,click,on=false){let b=document.createElement('button');b.textContent=name;b.onclick=click;if(on)b.className='active';el.append(b);return b}
+function change(){
+ view=rows.filter(filters[$('group').value]);$('count').textContent=view.length+' 字';$('chars').replaceChildren();
+ view.forEach(x=>button($('chars'),x.char,()=>select(x)));
+ if(view.length)select(view[0]);else{for(const id of ['title','note','chain'])$(id).textContent='';document.querySelector('main').replaceChildren();document.querySelector('footer').replaceChildren();$('link').hidden=true;r=null}
+}
+function jump(k){if(!index.has(k))return;if(!view.includes(index.get(k))){$('group').value='全字表';change()}select(index.get(k))}
+function select(x){
+ r=x;slot=0;location.hash=r.char;let b=$('chars').children[view.indexOf(x)];
+ $('chars').querySelector('.active')?.classList.remove('active');b.classList.add('active');$('chars').scrollTop=Math.max(0,b.offsetTop-$('chars').firstChild.offsetTop-30);
+ $('title').textContent=r.char+'　第 '+r.round+' 轮　'+labels[r.state];$('link').hidden=r.state==='failed';$('link').href='index.html#'+r.char;
+ $('note').textContent=r.control?('确认稿来自'+(r.review==='reviewed_pass'?'人工审核':'已确认自动稿')+'　差异笔号　关闭递归 '+(r.control.bad_slots?.join('、')||'—')+'　开启递归 '+(r.bad_slots?.join('、')||'—')):r.blocks.join(' / ');
+ let c=$('chain');c.textContent=r.parents.length?'前轮来源　':'未直接使用前轮模板';
+ for(const part of r.parts||[])button(c,'第 '+part.slots.join('、')+' 笔 ← '+part.char+' · 第 '+index.get(part.char).round+' 轮 / 起笔 '+part.start,()=>jump(part.char));
+ draw();
+}
+function draw(){
+ if(!r)return;
+ const a=document.querySelector('main'),f=document.querySelector('footer');a.replaceChildren();f.replaceChildren();
+ const g=glyphs[r.char];if(!g){a.textContent='可打开上方逐笔播放查看候选。';return}
+ const colors=['#2269a8','#00a483','#e27826','#964eb1','#cf3c60','#54781f'];
+ g.forEach((v,i)=>{
+ const d=document.createElement('article'),m=[r.control,r,null][i];
+ d.textContent=['关闭递归','开启递归','确认稿'][i]+(m?' · '+labels[m.state]:'');
+ if(v){const paths=v.strokes.map((p,j)=>'<path fill-rule="evenodd" fill="'+(slot&&slot!==j+1?'#e1e6e7':colors[j%6])+'" d="'+p+'"/>');
+ const lines=v.medians.map((points,j)=>slot&&slot!==j+1?'':'<polyline points="'+points.join(' ')+'" fill="none" stroke="#112931" stroke-width="4"/>');
+ d.innerHTML+='<svg viewBox="0 0 1024 1024"><g transform="translate(0 900) scale(1 -1)">'+paths.filter((_,j)=>j!==slot-1).join('')+(paths[slot-1]||'')+($('lines').checked?lines.join(''):'')+'</g></svg>'+(m?'最低 '+pct(m.min_iou,1):'基准')}
+ a.append(d)
+ });
+ for(let i=0;i<=g[2].strokes.length;i++)button(f,i?String(i):'整字',()=>{slot=i;draw()},i===slot)
+}
+for(const [name,filter] of Object.entries(filters))$('group').add(new Option(name+' · '+rows.filter(filter).length,name));
+$('group').onchange=change;$('search').oninput=e=>jump(e.target.value);$('lines').onchange=draw;
+document.onkeydown=e=>{if(view.length&&['ArrowLeft','ArrowRight'].includes(e.key)&&e.target.tagName!=='SELECT')select(view[(view.indexOf(r)+(e.key==='ArrowLeft'?-1:1)+view.length)%view.length])};
+const k=decodeURIComponent(location.hash.slice(1));change();if(k)jump(k);
+</script></html>
