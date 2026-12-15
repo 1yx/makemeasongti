@@ -1,0 +1,1871 @@
+{
+  "gsc1_recut": {
+    "source": "build/gsc1_recut",
+    "samples": {
+      "平撇": 80,
+      "点": 220,
+      "弯钩": 7,
+      "横": 697,
+      "撇": 349,
+      "捺": 134,
+      "竖折": 24,
+      "竖": 419,
+      "横折": 149,
+      "横撇": 71,
+      "竖钩": 25,
+      "平点": 54,
+      "提": 36,
+      "撇折": 81,
+      "竖弯钩": 27,
+      "竖提": 38,
+      "横折钩": 58,
+      "竖折折钩": 12,
+      "横折弯钩": 16,
+      "横钩": 22,
+      "平捺": 8,
+      "斜钩": 9,
+      "撇点": 6,
+      "竖弯": 1,
+      "横撇弯钩": 4,
+      "横折提": 2,
+      "横斜钩": 3,
+      "横折折折钩": 1
+    },
+    "counts": {
+      "total": 2368,
+      "supported": 2256,
+      "with_sample": 2359,
+      "graded": 893,
+      "below_threshold": 0,
+      "flagged": 16,
+      "unconfirmed": 15,
+      "within_threshold": 1
+    },
+    "findings": [
+      {
+        "char": "仅",
+        "checks": [
+          {
+            "name": "捺",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.423,
+            "donor": "赧",
+            "slot": 11,
+            "samples": 134,
+            "stroke": 4,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "失",
+        "checks": [
+          {
+            "name": "撇",
+            "parts": 1,
+            "spurs": [
+              {
+                "depth": 202.4,
+                "seam": [
+                  [
+                    269.312,
+                    643.072
+                  ],
+                  [
+                    253.952,
+                    612.352
+                  ]
+                ]
+              },
+              {
+                "depth": 200.0,
+                "seam": [
+                  [
+                    269.312,
+                    643.072
+                  ],
+                  [
+                    228.9031111111111,
+                    568.6364444444444
+                  ]
+                ]
+              }
+            ],
+            "distance": 0.3544,
+            "donor": "罅",
+            "slot": 15,
+            "samples": 349,
+            "stroke": 1,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": [
+          {
+            "rule": "笔身误连横画端部",
+            "strokes": [
+              1,
+              2,
+              4
+            ],
+            "area": 15603
+          }
+        ]
+      },
+      {
+        "char": "册",
+        "checks": [
+          {
+            "name": "横折钩",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.328,
+            "donor": "觚",
+            "slot": 4,
+            "samples": 58,
+            "stroke": 4,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "穴",
+        "checks": [
+          {
+            "name": "点",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.556,
+            "donor": "夤",
+            "slot": 4,
+            "samples": 220,
+            "stroke": 1,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "写",
+        "checks": [
+          {
+            "name": "点",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.4403,
+            "donor": "绶",
+            "slot": 8,
+            "samples": 220,
+            "stroke": 1,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "考",
+        "checks": [
+          {
+            "name": "横",
+            "parts": 3,
+            "spurs": [],
+            "distance": 0.0325,
+            "donor": "瓴",
+            "slot": 6,
+            "samples": 697,
+            "stroke": 3,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "老",
+        "checks": [],
+        "ownership": [
+          {
+            "rule": "笔身重复覆盖横画",
+            "strokes": [
+              2,
+              1
+            ],
+            "area": 1436
+          }
+        ]
+      },
+      {
+        "char": "芝",
+        "checks": [
+          {
+            "name": "点",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.5402,
+            "donor": "夤",
+            "slot": 4,
+            "samples": 220,
+            "stroke": 4,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "吐",
+        "checks": [
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.6119,
+            "donor": "麟",
+            "slot": 10,
+            "samples": 697,
+            "stroke": 6,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "团",
+        "checks": [
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [
+              {
+                "depth": 56.3,
+                "seam": [
+                  [
+                    543.1496624,
+                    537.6
+                  ],
+                  [
+                    495.616,
+                    537.6
+                  ]
+                ]
+              }
+            ],
+            "distance": 0.4834,
+            "donor": "甗",
+            "slot": 5,
+            "samples": 697,
+            "stroke": 3,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "岂",
+        "checks": [
+          {
+            "name": "竖折",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.498,
+            "donor": "牁",
+            "slot": 1,
+            "samples": 24,
+            "stroke": 2,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "竖",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.6974,
+            "donor": "甗",
+            "slot": 1,
+            "samples": 419,
+            "stroke": 3,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横折",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.5,
+            "donor": "涟",
+            "slot": 9,
+            "samples": 149,
+            "stroke": 4,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "网",
+        "checks": [
+          {
+            "name": "撇",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.7446,
+            "donor": "馘",
+            "slot": 4,
+            "samples": 349,
+            "stroke": 3,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "捺",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.592,
+            "donor": "昃",
+            "slot": 8,
+            "samples": 134,
+            "stroke": 4,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "捺",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.663,
+            "donor": "癜",
+            "slot": 14,
+            "samples": 134,
+            "stroke": 6,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "危",
+        "checks": [
+          {
+            "name": "横折钩",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.1742,
+            "donor": "鹱",
+            "slot": 2,
+            "samples": 58,
+            "stroke": 5,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      }
+    ]
+  },
+  "ownership500": {
+    "source": "build/ownership500",
+    "samples": {
+      "平撇": 206,
+      "点": 887,
+      "弯钩": 13,
+      "横": 2271,
+      "撇": 1137,
+      "捺": 426,
+      "竖折": 52,
+      "竖折撇": 1,
+      "平点": 294,
+      "竖": 1373,
+      "横折": 578,
+      "撇折": 284,
+      "竖钩": 134,
+      "横折钩": 261,
+      "横撇": 151,
+      "横折弯钩": 28,
+      "斜钩": 24,
+      "提": 280,
+      "竖提": 59,
+      "横钩": 80,
+      "竖弯钩": 103,
+      "撇点": 24,
+      "竖折折钩": 44,
+      "横折折": 1,
+      "横折折撇": 4,
+      "横折折折钩": 2,
+      "平捺": 59,
+      "横斜钩": 5,
+      "横折提": 8,
+      "竖弯": 7,
+      "横撇弯钩": 8
+    },
+    "counts": {
+      "total": 4952,
+      "supported": 4908,
+      "with_sample": 4951,
+      "graded": 4952,
+      "below_threshold": 175,
+      "flagged": 66,
+      "hit": 66
+    },
+    "findings": [
+      {
+        "char": "威",
+        "checks": [
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.7366,
+            "donor": "埵",
+            "slot": 3,
+            "samples": 2271,
+            "stroke": 6,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "鬷",
+        "checks": [
+          {
+            "name": "撇",
+            "parts": 2,
+            "spurs": [
+              {
+                "depth": 130.7,
+                "seam": [
+                  [
+                    665.6,
+                    291.84
+                  ],
+                  [
+                    645.12,
+                    262.144
+                  ]
+                ]
+              },
+              {
+                "depth": 129.8,
+                "seam": [
+                  [
+                    665.6,
+                    291.84
+                  ],
+                  [
+                    624.64,
+                    234.496
+                  ]
+                ]
+              }
+            ],
+            "distance": 0.2571,
+            "donor": "瑶",
+            "slot": 9,
+            "samples": 1137,
+            "stroke": 15,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "撇",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5867,
+            "donor": "馘",
+            "slot": 4,
+            "samples": 1137,
+            "stroke": 17,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "舛",
+        "checks": [
+          {
+            "name": "横",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.1535,
+            "donor": "她",
+            "slot": 3,
+            "samples": 2271,
+            "stroke": 4,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "癜",
+        "checks": [
+          {
+            "name": "撇",
+            "parts": 1,
+            "spurs": [
+              {
+                "depth": 61.3,
+                "seam": [
+                  [
+                    357.3706666666667,
+                    436.89422222222225
+                  ],
+                  [
+                    353.28,
+                    322.56
+                  ]
+                ]
+              },
+              {
+                "depth": 62.5,
+                "seam": [
+                  [
+                    354.304,
+                    327.68
+                  ],
+                  [
+                    345.1244444444445,
+                    247.25422222222227
+                  ]
+                ]
+              }
+            ],
+            "distance": 0.5539,
+            "donor": "豌",
+            "slot": 6,
+            "samples": 1137,
+            "stroke": 8,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [
+              {
+                "depth": 61.3,
+                "seam": [
+                  [
+                    357.3706666666667,
+                    436.89422222222225
+                  ],
+                  [
+                    353.28,
+                    322.56
+                  ]
+                ]
+              },
+              {
+                "depth": 62.5,
+                "seam": [
+                  [
+                    354.304,
+                    327.68
+                  ],
+                  [
+                    345.1244444444445,
+                    247.25422222222227
+                  ]
+                ]
+              }
+            ],
+            "distance": 0.7526,
+            "donor": "赋",
+            "slot": 8,
+            "samples": 2271,
+            "stroke": 12,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "喝",
+        "checks": [
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5204,
+            "donor": "蝌",
+            "slot": 14,
+            "samples": 2271,
+            "stroke": 3,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "毫",
+        "checks": [
+          {
+            "name": "点",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.6231,
+            "donor": "寥",
+            "slot": 2,
+            "samples": 887,
+            "stroke": 1,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "点",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5032,
+            "donor": "夤",
+            "slot": 5,
+            "samples": 887,
+            "stroke": 6,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横钩",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5006,
+            "donor": "寥",
+            "slot": 3,
+            "samples": 80,
+            "stroke": 7,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "平撇",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.3741,
+            "donor": "拿",
+            "slot": 7,
+            "samples": 206,
+            "stroke": 8,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.5935,
+            "donor": "默",
+            "slot": 8,
+            "samples": 2271,
+            "stroke": 10,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "竖弯钩",
+            "parts": 1,
+            "spurs": [
+              {
+                "depth": 117.2,
+                "seam": [
+                  [
+                    441.344,
+                    228.352
+                  ],
+                  [
+                    506.88,
+                    234.496
+                  ]
+                ]
+              }
+            ],
+            "distance": 0.6222,
+            "donor": "惫",
+            "slot": 10,
+            "samples": 103,
+            "stroke": 11,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "飕",
+        "checks": [
+          {
+            "name": "撇",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.615,
+            "donor": "页",
+            "slot": 2,
+            "samples": 1137,
+            "stroke": 1,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "撇",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.7708,
+            "donor": "齇",
+            "slot": 1,
+            "samples": 1137,
+            "stroke": 3,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "捺",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.7005,
+            "donor": "臀",
+            "slot": 9,
+            "samples": 426,
+            "stroke": 4,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "叼",
+        "checks": [
+          {
+            "name": "横折",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.6144,
+            "donor": "藻",
+            "slot": 11,
+            "samples": 578,
+            "stroke": 2,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [
+              {
+                "depth": 150.5,
+                "seam": [
+                  [
+                    291.84,
+                    184.32
+                  ],
+                  [
+                    291.84,
+                    215.04
+                  ]
+                ]
+              }
+            ],
+            "distance": 0.5989,
+            "donor": "押",
+            "slot": 1,
+            "samples": 2271,
+            "stroke": 3,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "脊",
+        "checks": [
+          {
+            "name": "横折钩",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.4348,
+            "donor": "她",
+            "slot": 4,
+            "samples": 261,
+            "stroke": 8,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "柳",
+        "checks": [
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5728,
+            "donor": "跪",
+            "slot": 5,
+            "samples": 2271,
+            "stroke": 1,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "捺",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.7584,
+            "donor": "贩",
+            "slot": 4,
+            "samples": 426,
+            "stroke": 4,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "贫",
+        "checks": [
+          {
+            "name": "横折",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.7646,
+            "donor": "即",
+            "slot": 1,
+            "samples": 578,
+            "stroke": 6,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "捺",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5312,
+            "donor": "赚",
+            "slot": 4,
+            "samples": 426,
+            "stroke": 8,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "雾",
+        "checks": [
+          {
+            "name": "点",
+            "parts": 3,
+            "spurs": [],
+            "distance": 0.6991,
+            "donor": "勇",
+            "slot": 2,
+            "samples": 887,
+            "stroke": 2,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横钩",
+            "parts": 4,
+            "spurs": [],
+            "distance": 0.0817,
+            "donor": "沉",
+            "slot": 5,
+            "samples": 80,
+            "stroke": 3,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "平点",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.9452,
+            "donor": "潇",
+            "slot": 2,
+            "samples": 294,
+            "stroke": 5,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "平点",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5859,
+            "donor": "蠕",
+            "slot": 13,
+            "samples": 294,
+            "stroke": 6,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "平点",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5464,
+            "donor": "犀",
+            "slot": 5,
+            "samples": 294,
+            "stroke": 7,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横撇",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5881,
+            "donor": "鳖",
+            "slot": 13,
+            "samples": 151,
+            "stroke": 10,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "捺",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5545,
+            "donor": "爱",
+            "slot": 10,
+            "samples": 426,
+            "stroke": 11,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "窗",
+        "checks": [
+          {
+            "name": "撇",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.0575,
+            "donor": "紊",
+            "slot": 9,
+            "samples": 1137,
+            "stroke": 4,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "艺",
+        "checks": [
+          {
+            "name": "竖",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.0038,
+            "donor": "勒",
+            "slot": 3,
+            "samples": 1373,
+            "stroke": 2,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": [
+          {
+            "rule": "折弯钩起横错归相邻竖",
+            "strokes": [
+              2,
+              4
+            ],
+            "area": 40713
+          }
+        ]
+      },
+      {
+        "char": "球",
+        "checks": [],
+        "ownership": [
+          {
+            "rule": "横画断段误归交叉笔",
+            "strokes": [
+              5,
+              6
+            ],
+            "area": 18811
+          }
+        ]
+      },
+      {
+        "char": "赢",
+        "checks": [
+          {
+            "name": "捺",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.6658,
+            "donor": "贩",
+            "slot": 4,
+            "samples": 426,
+            "stroke": 14,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "撇",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5519,
+            "donor": "鹰",
+            "slot": 14,
+            "samples": 1137,
+            "stroke": 15,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "麟",
+        "checks": [
+          {
+            "name": "横折",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.4315,
+            "donor": "即",
+            "slot": 1,
+            "samples": 578,
+            "stroke": 4,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "竖",
+            "parts": 1,
+            "spurs": [
+              {
+                "depth": 140.3,
+                "seam": [
+                  [
+                    443.392,
+                    565.248
+                  ],
+                  [
+                    331.776,
+                    565.248
+                  ]
+                ]
+              },
+              {
+                "depth": 140.3,
+                "seam": [
+                  [
+                    382.976,
+                    565.248
+                  ],
+                  [
+                    331.776,
+                    565.248
+                  ]
+                ]
+              },
+              {
+                "depth": 65.5,
+                "seam": [
+                  [
+                    331.776,
+                    565.248
+                  ],
+                  [
+                    331.776,
+                    594.944
+                  ]
+                ]
+              }
+            ],
+            "distance": 0.4306,
+            "donor": "置",
+            "slot": 7,
+            "samples": 1373,
+            "stroke": 6,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.4881,
+            "donor": "躁",
+            "slot": 5,
+            "samples": 2271,
+            "stroke": 7,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "竖折",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5708,
+            "donor": "慨",
+            "slot": 10,
+            "samples": 52,
+            "stroke": 22,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "辍",
+        "checks": [
+          {
+            "name": "横撇",
+            "parts": 1,
+            "spurs": [
+              {
+                "depth": 39.9,
+                "seam": [
+                  [
+                    567.296,
+                    787.456
+                  ],
+                  [
+                    668.672,
+                    787.456
+                  ]
+                ]
+              }
+            ],
+            "distance": 0.5237,
+            "donor": "肾",
+            "slot": 3,
+            "samples": 151,
+            "stroke": 5,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "址",
+        "checks": [
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5985,
+            "donor": "歧",
+            "slot": 2,
+            "samples": 2271,
+            "stroke": 7,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "焊",
+        "checks": [
+          {
+            "name": "竖",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.4239,
+            "donor": "纽",
+            "slot": 5,
+            "samples": 1373,
+            "stroke": 5,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横折",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.4257,
+            "donor": "即",
+            "slot": 1,
+            "samples": 578,
+            "stroke": 6,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.6797,
+            "donor": "虤",
+            "slot": 5,
+            "samples": 2271,
+            "stroke": 7,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.4455,
+            "donor": "跪",
+            "slot": 5,
+            "samples": 2271,
+            "stroke": 8,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.4701,
+            "donor": "鹏",
+            "slot": 4,
+            "samples": 2271,
+            "stroke": 9,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.0006,
+            "donor": "孺",
+            "slot": 4,
+            "samples": 2271,
+            "stroke": 10,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "哎",
+        "checks": [
+          {
+            "name": "横折",
+            "parts": 1,
+            "spurs": [
+              {
+                "depth": 126.0,
+                "seam": [
+                  [
+                    265.216,
+                    199.68
+                  ],
+                  [
+                    265.216,
+                    230.4
+                  ]
+                ]
+              }
+            ],
+            "distance": 0.3446,
+            "donor": "畴",
+            "slot": 2,
+            "samples": 578,
+            "stroke": 2,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "粼",
+        "checks": [
+          {
+            "name": "竖折",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.6044,
+            "donor": "罐",
+            "slot": 5,
+            "samples": 52,
+            "stroke": 11,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "燥",
+        "checks": [
+          {
+            "name": "捺",
+            "parts": 1,
+            "spurs": [
+              {
+                "depth": 188.9,
+                "seam": [
+                  [
+                    286.2391111111111,
+                    249.64000000000001
+                  ],
+                  [
+                    333.824,
+                    212.992
+                  ]
+                ]
+              },
+              {
+                "depth": 196.0,
+                "seam": [
+                  [
+                    308.9164444444445,
+                    233.66311111111114
+                  ],
+                  [
+                    333.824,
+                    212.992
+                  ]
+                ]
+              },
+              {
+                "depth": 207.1,
+                "seam": [
+                  [
+                    308.9164444444445,
+                    233.66311111111114
+                  ],
+                  [
+                    355.61244444444446,
+                    190.74844444444443
+                  ]
+                ]
+              },
+              {
+                "depth": 211.6,
+                "seam": [
+                  [
+                    329.728,
+                    216.064
+                  ],
+                  [
+                    355.61244444444446,
+                    190.74844444444443
+                  ]
+                ]
+              }
+            ],
+            "distance": 0.6497,
+            "donor": "资",
+            "slot": 6,
+            "samples": 426,
+            "stroke": 4,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "仙",
+        "checks": [
+          {
+            "name": "竖",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.0026,
+            "donor": "俊",
+            "slot": 2,
+            "samples": 1373,
+            "stroke": 2,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "竖折",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5538,
+            "donor": "峻",
+            "slot": 2,
+            "samples": 52,
+            "stroke": 4,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "惯",
+        "checks": [
+          {
+            "name": "竖折",
+            "parts": 1,
+            "spurs": [
+              {
+                "depth": 29.0,
+                "seam": [
+                  [
+                    671.744,
+                    648.192
+                  ],
+                  [
+                    668.672,
+                    617.472
+                  ]
+                ]
+              }
+            ],
+            "distance": 0.532,
+            "donor": "离",
+            "slot": 5,
+            "samples": 52,
+            "stroke": 4,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [
+              {
+                "depth": 178.2,
+                "seam": [
+                  [
+                    413.696,
+                    648.192
+                  ],
+                  [
+                    474.112,
+                    648.192
+                  ]
+                ]
+              },
+              {
+                "depth": 113.7,
+                "seam": [
+                  [
+                    471.04,
+                    617.472
+                  ],
+                  [
+                    410.624,
+                    617.472
+                  ]
+                ]
+              },
+              {
+                "depth": 74.4,
+                "seam": [
+                  [
+                    410.624,
+                    617.472
+                  ],
+                  [
+                    413.696,
+                    648.192
+                  ]
+                ]
+              }
+            ],
+            "distance": 0.6033,
+            "donor": "甗",
+            "slot": 5,
+            "samples": 2271,
+            "stroke": 7,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "麒",
+        "checks": [
+          {
+            "name": "横折",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.4309,
+            "donor": "即",
+            "slot": 1,
+            "samples": 578,
+            "stroke": 4,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "竖",
+            "parts": 1,
+            "spurs": [
+              {
+                "depth": 66.6,
+                "seam": [
+                  [
+                    332.8,
+                    550.912
+                  ],
+                  [
+                    332.8,
+                    581.632
+                  ]
+                ]
+              }
+            ],
+            "distance": 0.4084,
+            "donor": "蠢",
+            "slot": 6,
+            "samples": 1373,
+            "stroke": 6,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.479,
+            "donor": "躁",
+            "slot": 5,
+            "samples": 2271,
+            "stroke": 7,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "竖提",
+            "parts": 2,
+            "spurs": [],
+            "distance": 0.1773,
+            "donor": "锅",
+            "slot": 5,
+            "samples": 59,
+            "stroke": 11,
+            "detached": true,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "坋",
+        "checks": [
+          {
+            "name": "竖",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.4559,
+            "donor": "捂",
+            "slot": 5,
+            "samples": 1373,
+            "stroke": 2,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5032,
+            "donor": "跪",
+            "slot": 5,
+            "samples": 2271,
+            "stroke": 3,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "鳞",
+        "checks": [
+          {
+            "name": "竖折",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.657,
+            "donor": "淘",
+            "slot": 10,
+            "samples": 52,
+            "stroke": 19,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "咖",
+        "checks": [
+          {
+            "name": "横折",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5309,
+            "donor": "凹",
+            "slot": 4,
+            "samples": 578,
+            "stroke": 2,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [
+              {
+                "depth": 106.5,
+                "seam": [
+                  [
+                    245.76,
+                    197.632
+                  ],
+                  [
+                    245.76,
+                    227.328
+                  ]
+                ]
+              }
+            ],
+            "distance": 0.5721,
+            "donor": "浙",
+            "slot": 9,
+            "samples": 2271,
+            "stroke": 3,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "派",
+        "checks": [
+          {
+            "name": "平撇",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.8869,
+            "donor": "猴",
+            "slot": 3,
+            "samples": 206,
+            "stroke": 8,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "斶",
+        "checks": [
+          {
+            "name": "竖",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.5606,
+            "donor": "捂",
+            "slot": 5,
+            "samples": 1373,
+            "stroke": 8,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": []
+      },
+      {
+        "char": "竹",
+        "checks": [
+          {
+            "name": "撇",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.4129,
+            "donor": "鹰",
+            "slot": 14,
+            "samples": 1137,
+            "stroke": 4,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          },
+          {
+            "name": "横",
+            "parts": 1,
+            "spurs": [],
+            "distance": 0.6498,
+            "donor": "赋",
+            "slot": 8,
+            "samples": 2271,
+            "stroke": 5,
+            "detached": false,
+            "supported": true,
+            "suspect": true
+          }
+        ],
+        "ownership": [
+          {
+            "rule": "撇与相邻横画错位",
+            "strokes": [
+              2,
+              4,
+              5
+            ],
+            "area": 69549
+          }
+        ]
+      }
+    ]
+  },
+  "ownership52": {
+    "source": "build/ownership52",
+    "samples": {
+      "平撇": 335,
+      "点": 1354,
+      "弯钩": 20,
+      "横": 3581,
+      "撇": 1819,
+      "捺": 677,
+      "竖折": 99,
+      "竖折撇": 1,
+      "平点": 405,
+      "竖": 2156,
+      "横折": 917,
+      "撇折": 350,
+      "竖钩": 203,
+      "横折钩": 398,
+      "横撇": 276,
+      "竖弯钩": 167,
+      "横折弯钩": 49,
+      "斜钩": 49,
+      "竖提": 115,
+      "提": 392,
+      "横钩": 138,
+      "竖折折钩": 60,
+      "撇点": 34,
+      "横折折折": 1,
+      "横折折": 1,
+      "横折折撇": 6,
+      "横折折折钩": 10,
+      "平捺": 89,
+      "横撇弯钩": 19,
+      "竖弯": 10,
+      "横斜钩": 8,
+      "横折提": 17
+    },
+    "counts": {
+      "total": 633,
+      "supported": 633,
+      "with_sample": 633
+    },
+    "findings": []
+  }
+}
