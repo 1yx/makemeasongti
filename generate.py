@@ -29,7 +29,7 @@ def effective_verdict(k, qa):
     )
 
 
-def package(chars, out, lineage=None):
+def package(chars, out, lineage=None, *, self_only=False):
     rows = []
     failures = []
     for k in chars:
@@ -45,11 +45,17 @@ def package(chars, out, lineage=None):
         d = load(out / "detail" / f"{k}.json")
         q = load(file)
         if any(
-            m["char"] in chars
-            and (not lineage or m["char"] not in lineage[k]["parents"])
+            m["char"] == k
+            or (
+                m["char"] in chars
+                and not self_only
+                and (not lineage or m["char"] not in lineage[k]["parents"])
+            )
             for m in d["matches"]
         ):
             raise ValueError("template leakage " + k)
+        if any(row.get("donor") == k for row in q.get("shape_checks", [])):
+            raise ValueError("self shape comparison " + k)
         v = effective_verdict(k, q)
         m = q["metrics"]
         n = q["node"]
@@ -103,8 +109,14 @@ def package(chars, out, lineage=None):
 def generate(chars, out, workers, excluded, previous=None, local=False, pool=None):
     for sub in ["detail", "glyphs"]:
         (out / sub).mkdir(parents=True)
+    bank = (previous or out) / "stroke-bank.npz"
+    if previous is None or not bank.exists():
+        subprocess.run(
+            [sys.executable, "engine/shape_guard.py", str(bank), excluded], check=True
+        )
     env = dict(
         os.environ,
+        SHAPE_BANK=str(bank),
         TARGETS=excluded,
         ACTIVE_TARGETS=chars,
         PROMOTED_POOL=str(pool or ""),
@@ -160,7 +172,15 @@ def retry(chars, out, workers, local=False, excluded=None, pool=None):
         if not blocked:
             return
     other = out / ("local_retry" if local else "retry")
-    generate(blocked, other, workers, excluded or chars, out, local, pool)
+    generate(
+        blocked,
+        other,
+        workers,
+        chars if excluded is None else excluded,
+        out,
+        local,
+        pool,
+    )
     replaced = []
     for k in blocked:
         q = load(other, k)
@@ -196,6 +216,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("chars", help="Characters, @water or @blind")
     parser.add_argument("--out", default=None)
+    parser.add_argument(
+        "--blind",
+        action="store_true",
+        help="Withhold the whole input batch from historical templates",
+    )
     parser.add_argument("-j", type=int, default=3)
     args = parser.parse_args()
     chars = (
@@ -221,10 +246,19 @@ def main():
     out = Path("build") / args.out
     if out.exists():
         parser.error("output already exists, choose another --out name")
-    generate(chars, out, args.j, chars)
-    retry(chars, out, args.j)
-    retry(chars, out, args.j, local=True)
-    if package(chars, out):
+    excluded = chars if args.blind or args.chars in ("@water", "@blind") else ""
+    generate(chars, out, args.j, excluded)
+    retry(chars, out, args.j, excluded=excluded)
+    retry(chars, out, args.j, local=True, excluded=excluded)
+    (out / "plan.json").write_text(
+        json.dumps(
+            dict(
+                chars=chars, excluded=excluded, policy="batch" if excluded else "self"
+            ),
+            ensure_ascii=False,
+        )
+    )
+    if package(chars, out, self_only=not excluded):
         sys.exit(1)
 
 

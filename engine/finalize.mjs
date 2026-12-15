@@ -1,3 +1,4 @@
+import { shouldReverse } from "./direction.mjs";
 import fs from "node:fs";
 import {
   outlineMedianForStroke,
@@ -106,10 +107,7 @@ for (const char of process.argv[2])
       }
       const err = (a, b) => Math.max(...a.map((p) => distance(p, b)));
       delta.push(Math.round(Math.max(err(line, guide), err(guide, line))));
-      if (
-        dist(line[0], guide[0]) + dist(line.at(-1), guide.at(-1)) >
-        dist(line[0], guide.at(-1)) + dist(line.at(-1), guide[0])
-      ) {
+      if (shouldReverse(line, guide, name)) {
         reversed.push(i + 1);
         line = line.slice().reverse();
       }

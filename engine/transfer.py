@@ -11,6 +11,10 @@ from pathlib import Path
 
 import cv2 as cv
 import numpy as np
+from topology import adjacency, match_shoulder, shoulders
+from admission import templates, accepted
+from components import direct_slot, partitions
+from frame import detached_frame
 from outlines import parse, shape
 from ownership import inspect as ownership_checks
 from shapely.geometry import LineString, Point
@@ -24,6 +28,8 @@ read = lambda p: json.loads(p.read_text())
 chars = os.environ["TARGETS"]
 pool_file = os.environ.get("PROMOTED_POOL")
 promoted = read(Path(pool_file)) if pool_file else {}
+if any(not accepted(r) for r in promoted.values()):
+    raise ValueError("unapproved recursive template")
 if not set(promoted).issubset(chars):
     raise ValueError("generated donors must belong to the held-out set")
 if set(promoted).intersection(os.environ.get("ACTIVE_TARGETS", chars)):
@@ -38,13 +44,13 @@ cat = catalog["characters"]
 seq = lambda k: [tuple(s) for s in cat[k]["sequence"]]
 # Matching key: ordered stroke names + atomic component + local stroke index.
 # Within each exact component pattern, prefer the prevalent stroke-trend class.
-confirmed = read(data / "confirmed/index.json")
+approved = templates(data, chars)
 trends = {
     (c, n - 1): kind
     for name, entry in read(data / "stroke-trends/index.json")["names"].items()
     for kind, items in entry["sigs"].items()
     for c, n, *_ in items
-    if c not in chars and c not in confirmed
+    if c in approved and approved[c][0].parent == data / "reviewed"
 }
 
 
@@ -54,24 +60,16 @@ def signature(k, i, n):
 
 sources = defaultdict(list)
 byname = defaultdict(list)
-base_donors = []
-for f in sorted((data / "reviewed").glob("*.json")):
-    k = f.stem
-    if k in chars or k not in cat:
-        continue
-    r = data / "reviews" / ("%x.json" % ord(k))
-    if not r.exists() or read(r).get("decision") not in (
-        "automatic_pass",
-        "reviewed_pass",
-    ):
-        continue
-    base_donors.append(k)
-
-for k in [*base_donors, *promoted]:
+for k in [*sorted(approved), *promoted]:
     s = seq(k)
+    allowed = promoted.get(k, {}).get("allowed_slots")
     for i in range(len(s)):
+        if allowed is not None and i + 1 not in allowed:
+            continue
         byname[s[i][0]].append((k, i))
         for j in range(i + 1, len(s) + 1):
+            if allowed is not None and j not in allowed:
+                break
             sources[tuple(s[i:j])].append((k, i))
 
 
@@ -105,12 +103,11 @@ def glyph(k):
         return json.loads(payload)
     if k in chars:
         raise ValueError("target is not a template: " + k)
-    if k in confirmed:
-        content = (data / "confirmed" / (k + ".json")).read_bytes()
-        if hashlib.sha256(content).hexdigest() != confirmed[k]["glyph_sha256"]:
-            raise ValueError("confirmed glyph changed: " + k)
-        return json.loads(content)
-    return read(data / "reviewed" / (k + ".json"))
+    file, expected, _ = approved[k]
+    content = file.read_bytes()
+    if hashlib.sha256(content).hexdigest() != expected:
+        raise ValueError("approved glyph changed: " + k)
+    return json.loads(content)
 
 
 @functools.lru_cache(1900)
@@ -128,8 +125,15 @@ def donor(k, i, n):
     return ls, bounds, cv.GaussianBlur(im, (9, 9), 2)
 
 
-def choices(key):
-    pool = sources.get(key) or (byname[key[0][0]] if len(key) == 1 else [])
+def available(key, target):
+    return any(c != target for c, _ in sources.get(key, ()))
+
+
+def choices(key, target):
+    # Filter before sampling, including the fallback for rare single strokes.
+    pool = [x for x in sources.get(key, ()) if x[0] != target]
+    if not pool and len(key) == 1:
+        pool = [x for x in byname[key[0][0]] if x[0] != target]
     # A bounded, deterministic sample for common components.
     if len(pool) > 100:
         pool = [pool[i * len(pool) // 80] for i in range(80)]
@@ -144,7 +148,7 @@ def donor_risks(c, i, n):
     return ownership_checks([entry[0] for entry in seq(c)[i : i + n]], polygons)[1]
 
 
-def pick(key, b, mask, avoid):
+def pick(key, b, mask, avoid, target, context=None):
     (x, y), (X, Y) = np.clip(np.rint((b + [0, 110]) * 0.375).astype(int), 0, 384)
     goal = cv.GaussianBlur(
         cv.resize(
@@ -155,7 +159,27 @@ def pick(key, b, mask, avoid):
         (9, 9),
         2,
     )
-    pool = choices(key)
+    pool = choices(key, target)
+    preferred = set()
+    if context:
+        operator, slot, component = context
+        preferred = {
+            (c, i)
+            for c, i in sources[key]
+            if c != target
+            and direct_slot(
+                catalog["models"],
+                c,
+                i,
+                operator,
+                slot,
+                component,
+                len(key),
+                len(seq(c)),
+            )
+        }
+        # Keep direct IDS matches even if common components were sampled.
+        pool = sorted(set(pool) | preferred)
     classes = Counter(signature(k, i, len(key)) for k, i in pool)
     ranks = []
     for k, i in pool:
@@ -174,6 +198,13 @@ def pick(key, b, mask, avoid):
         raise ValueError("no template " + str(key))
     ordered = sorted(r for r in ranks if r[1:] not in avoid) or sorted(ranks)
     best = ordered[0]
+    if preferred:
+        # A direct operand wins near ties, never a poor silhouette.
+        for score, c, i in ordered:
+            if score > best[0] + 0.035:
+                break
+            if (c, i) in preferred and not donor_risks(c, i, len(key)):
+                return (score, c, i), best
     # A strong silhouette match cannot distinguish alternative interior cuts.
     # Only switch when a comparably close donor clears the ownership checks.
     for candidate in ordered:
@@ -249,19 +280,32 @@ def layout(k, ls, ink, target, mode):
         return tuple(sequence[i] for i in ids)
 
     def emit(ids, b, mask, flex):
-        if len(ids) == 1 and not choices(key(ids)):
+        if len(ids) == 1 and not choices(key(ids), k):
             # Do not substitute a different stroke type for a rare turn.
             plans.append((ids, b, 1.0, None, 0, None))
             return
-        (err, c, i), first = pick(key(ids), b, mask, avoid)
+        context = None
+        glyph_model = catalog["models"][k]["glyph"]
+        op = glyph_model.get("operator")
+        if not chars and op in ("⿰", "⿱"):
+            for slot, component in enumerate(glyph_model["operandList"]):
+                if ids == [
+                    j
+                    for j, atom in enumerate(atoms)
+                    if atom["path"][0] == f"{k}[{slot}]"
+                ]:
+                    context = op, slot, component
+                    break
+        (err, c, i), first = pick(key(ids), b, mask, avoid, k, context)
         if flex and mode != 2 and min(b[1] - b[0]) > 45:
             b = search(donor(first[1], first[2], len(ids))[2], mask, b)
-            (err, c, i), first = pick(key(ids), b, mask, avoid)
+            (err, c, i), first = pick(key(ids), b, mask, avoid, k, context)
         plans.append((ids, b, err, c, i, first))
 
     def visit(ids, b, depth, mask, flex=False):
         if (
-            sources.get(key(ids))
+            available(key(ids), k)
+            and not (mode == 6 and depth == 0)
             and not (
                 mode == 3 and depth == 0 and len({a["path"][0] for a in atoms}) > 1
             )
@@ -342,8 +386,11 @@ def layout(k, ls, ink, target, mode):
         frame[1] += 4
         pos = 0
         while pos < len(ids):
-            stop = len(ids)
-            while stop > pos + 1 and not sources.get(key(ids[pos:stop])):
+            # If a full template left a stroke empty, force a proper subspan.
+            stop = len(ids) - int(
+                mode == 6 and depth == 0 and pos == 0 and len(ids) > 1
+            )
+            while stop > pos + 1 and not available(key(ids[pos:stop]), k):
                 stop -= 1
             sub = box(fit(np.vstack(points[pos:stop]), frame, b))
             pad = np.maximum(12, (58 - (sub[1] - sub[0])) / 2)
@@ -353,6 +400,72 @@ def layout(k, ls, ink, target, mode):
 
     ids = list(range(len(atoms)))
     frame = np.array(ink.bounds).reshape(2, 2)
+    if mode == 5:
+        glyph = catalog["models"][k]["glyph"]
+        op = glyph.get("operator")
+        if op not in ("⿰", "⿱"):
+            raise ValueError("not a binary layout")
+        groups = [
+            [i for i in ids if atoms[i]["path"][0] == f"{k}[{slot}]"]
+            for slot in range(2)
+        ]
+        if sum(map(len, groups)) != len(ids) or not all(
+            g and available(key(g), k) for g in groups
+        ):
+            raise ValueError("no complete operand templates")
+        candidates = []
+        for pair in partitions(ink, op):
+            trial = []
+            for slot, (group, region) in enumerate(zip(groups, pair)):
+                b = np.array(region.bounds).reshape(2, 2)
+                mask = raster(
+                    [
+                        np.array(ring.coords) + [0, 110]
+                        for polygon in getattr(region, "geoms", [region])
+                        for ring in [polygon.exterior, *polygon.interiors]
+                    ]
+                )
+                context = op, slot, glyph["operandList"][slot]
+                (err, c, i), first = pick(key(group), b, mask, avoid, k, context)
+                if region.geom_type == "MultiPolygon":
+                    b = search(donor(c, i, len(group))[2], mask, b)
+                    (err, c, i), first = pick(key(group), b, mask, avoid, k, context)
+                if err > 0.24:
+                    break
+                trial.append((group, b, err, c, i, first))
+            if len(trial) == 2:
+                candidates.append(trial)
+        if len(candidates) != 1:
+            raise ValueError("no unique component partition")
+        return candidates[0], fixed
+    if mode == 4:
+        found = detached_frame(ink)
+        if not found:
+            raise ValueError("ambiguous detached frame")
+        parts, p, rest = found
+        emit(ids[:3], np.array(p.bounds).reshape(2, 2), target, False)
+        fixed = {i: np.array(g.exterior.coords[:-1]) for i, g in enumerate(parts)}
+        rest_mask = raster(
+            [points + [0, 110] for points, g, *_ in ls if rest.intersects(g.boundary)]
+        )
+        right = np.array(rest.bounds).reshape(2, 2)
+        if (
+            len(ids) == 5
+            and rest.geom_type == "MultiPolygon"
+            and len(rest.geoms) == 2
+            and not any(q.interiors for q in rest.geoms)
+            and sequence[3][0] in ("撇", "横折钩")
+        ):
+            pair = sorted(
+                rest.geoms,
+                key=lambda x: x.centroid.x if sequence[3][0] == "撇" else -x.area,
+            )
+            for slot, part in enumerate(pair, 3):
+                emit([slot], np.array(part.bounds).reshape(2, 2), rest_mask, False)
+                fixed[slot] = np.array(part.exterior.coords[:-1])
+        else:
+            visit(ids[3:], right, 1, rest_mask)
+        return plans, fixed
     # Detached marks in 氵 give exact native anchors even in nested layouts.
     if len(ids) > 3 and all("氵" in atoms[i]["path"] for i in range(3)):
         dots = sorted(
@@ -389,17 +502,49 @@ def layout(k, ls, ink, target, mode):
     return plans, fixed
 
 
-def run(k, mode=0):
+def run(k, mode=0, retry=None):
     raw = read(data / "font-inputs" / ("%x.json" % ord(k)))["path"]
     ls = parse(raw)
     ink = shape(ls)
     ns = np.vstack([n for *_, n in ls])
     target = raster([p + [0, 110] for p, *_ in ls])
     plans, fixed = layout(k, ls, ink, target, mode)
+    if retry:
+        original, slots, avoid = retry
+        # Keep unrelated donors, including their original affine boxes.
+        if fixed or any(m["char"] == "骨架" for m in original):
+            raise ValueError("fixed anchors")
+        replacement = [plan for plan in plans if set(plan[0]) <= slots]
+        if (
+            not replacement
+            or set().union(*(set(plan[0]) for plan in replacement)) != slots
+        ):
+            raise ValueError("unaligned retry")
+        plans = []
+        for m in original:
+            ids = [i - 1 for i in m["slots"]]
+            if slots.intersection(ids):
+                if not slots.issuperset(ids):
+                    raise ValueError("partial block")
+                continue
+            c, i = m["char"], m["source"] - 1
+            plans.append(
+                (ids, np.array(m["bounds"]), m["score"], c, i, (m["score"], c, i))
+            )
+        for ids, b, err, c, i, first in replacement:
+            if avoid:
+                key = tuple(seq(k)[j] for j in ids)
+                (err, c, i), first = pick(key, b, target, avoid, k)
+                if (c, i) in avoid:
+                    raise ValueError("no alternative")
+            plans.append((ids, b, err, c, i, first))
     paths = [None] * len(seq(k))
     guides = paths.copy()
     matches = []
     cuts = []
+    locks = {}
+    targets = None
+    names = [s[0] for s in seq(k)]
     for ids, b, err, c, i, first in plans:
         n = len(ids)
         if c is None:
@@ -421,10 +566,18 @@ def run(k, mode=0):
                 )
             )
             continue
+        if c == k:
+            raise ValueError("self template: " + k)
+        if c in promoted:
+            approval = dict(sha256=promoted[c]["sha256"], via="recursive-pi")
+        else:
+            _, h, kind = approved[c]
+            approval = dict(sha256=h, via=kind)
         src, a, _ = donor(c, i, n)
         matches.append(
             dict(
                 char=c,
+                approval=approval,
                 source=i + 1,
                 target=ids[0] + 1,
                 slots=[j + 1 for j in ids],
@@ -446,6 +599,26 @@ def run(k, mode=0):
         for h, stroke in enumerate(src):
             paths[ids[h]] = [fit(p, a, b) for p, *_ in stroke]
             guides[ids[h]] = fit(np.array(glyph(c)["medians"][i + h]), a, b)
+        for h, (left, top) in enumerate(zip(ids, ids[1:])):
+            if (
+                top != left + 1
+                or left in fixed
+                or top in fixed
+                or names[left] != "竖"
+                or not names[top].startswith("横折")
+            ):
+                continue
+            for seam in shoulders(
+                adjacency(src[h]), adjacency(src[h + 1]), shared=True
+            ):
+                if targets is None:
+                    outline = adjacency(ls)
+                    targets = list(shoulders(outline, outline))
+                projected = fit(seam, a, b)
+                pair = match_shoulder(projected, targets, ink)
+                if pair is not None:
+                    locks[tuple(map(tuple, projected))] = pair
+                    locks[tuple(map(tuple, projected[::-1]))] = pair[::-1]
         polys = [shape(s) for s in src]
         for h, s in enumerate(src):
             for _, _, lines, _ in s:
@@ -461,4 +634,4 @@ def run(k, mode=0):
         guides[i] = fit(guides[i], box(np.vstack(paths[i])), box(p))
         paths[i] = [p]
     assert all(paths)
-    return raw, ink, ns, target, paths, guides, matches, cuts
+    return raw, ink, ns, target, paths, guides, matches, cuts, locks

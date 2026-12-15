@@ -6,6 +6,15 @@ Compare the union before/after so local evidence cannot add or remove ink.
 
 from collections import defaultdict
 
+from bars import inspect_bars, inspect_joined_frames
+from crossings import (
+    inspect_splices,
+    inspect_crossing_caps,
+    inspect_crossings,
+    inspect_falling_seams,
+    inspect_tabs,
+)
+from overlap import inspect_overlap
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import polygonize, unary_union
 
@@ -60,12 +69,14 @@ def inspect(names, original, apply=False):
     ps = list(original)
     log = []
 
-    def change(rule, ids, after):
+    def change(rule, ids, after, max_growth=2.35, min_ratio=0.51):
         before = [ps[i] for i in ids]
         after = [p if good(p) else p.buffer(0) for p in after]
         if not all(good(p) for p in after):
             return False
-        if any(not 0.51 < a.area / b.area < 2.35 for a, b in zip(after, before)):
+        if any(
+            not min_ratio < a.area / b.area < max_growth for a, b in zip(after, before)
+        ):
             return False
         if unary_union(before).symmetric_difference(unary_union(after)).area > 0.01:
             return False
@@ -397,4 +408,12 @@ def inspect(names, original, apply=False):
                     [p.difference(cap), v.union(cover)],
                 ):
                     break
+    inspect_joined_frames(names, ps, change, good, band)
+    inspect_bars(names, ps, change, good, band, cut)
+    inspect_crossings(names, ps, change, good, band, cut)
+    inspect_falling_seams(names, ps, change, good, band, cut)
+    inspect_tabs(names, ps, change, good, band, cut)
+    inspect_crossing_caps(names, ps, change, good, cut)
+    inspect_splices(names, ps, change, good, cut)
+    inspect_overlap(names, ps, change, good, band, cut, None if apply else log)
     return ps, log

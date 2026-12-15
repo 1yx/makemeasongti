@@ -6,6 +6,7 @@ from pathlib import Path
 
 from outlines import parse, shape
 from ownership import inspect
+from shape_guard import apply_shape_verdict, inspect_shapes, load_bank
 
 
 def audit(glyph, names):
@@ -35,6 +36,7 @@ def apply_verdict(qa, hits):
 
 
 if __name__ == "__main__":
+    banks = load_bank()
     base = Path(sys.argv[1])
     for char in sys.argv[2]:
         file = base / "detail" / f"{char}-qa.json"
@@ -43,7 +45,9 @@ if __name__ == "__main__":
         qa = json.loads(file.read_text())
         names = json.loads((base / "detail" / f"{char}.json").read_text())["names"]
         glyph = json.loads((base / "glyphs" / f"{char}.json").read_text())
-        hits = audit(glyph, names)
+        polys = [shape(parse(s)) for s in glyph["strokes"]]
+        hits = inspect(names, polys)[1]
+        apply_shape_verdict(qa, inspect_shapes(names, polys, banks, char))
         apply_verdict(qa, hits)
         file.write_text(json.dumps(qa, ensure_ascii=False, separators=(",", ":")))
         if hits:

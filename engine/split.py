@@ -10,16 +10,20 @@ from collections import defaultdict
 import cv2 as cv
 import numpy as np
 import shapely as sh
+from components import partitions
+from contacts import stem_contact
+from edge_retry import edge_failures
 from junctions import adjust
 from ownership import inspect as ownership_checks
 from rails import straighten
+from shape_guard import inspect_shapes, load_bank
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import polygonize, unary_union
-from transfer import chars, out, parse, raster, run, seq, shape
+from transfer import catalog, chars, out, parse, raster, run, seq, shape
 
 
-def attempt(k, mode):
-    raw, ink, nodes, target, paths, guides, matches, cuts = run(k, mode)
+def attempt(k, mode, retry=None):
+    raw, ink, nodes, target, paths, guides, matches, cuts, locks = run(k, mode, retry)
     masks = [raster([p + [0, 110] for p in r]) for r in paths]
     comb = np.maximum.reduce(masks)
     blur = lambda im: cv.GaussianBlur(im, (9, 9), 1.8)
@@ -72,16 +76,40 @@ def attempt(k, mode):
     for cut in cuts:
         a, b = warp(cut)
         u, v = snap(a), snap(b)
+        pair = locks.get(tuple(map(tuple, cut)))
+        if pair is not None and not np.array_equal(pair, [u, v]):
+            add(*pair, "topology")
+            continue
         if np.linalg.norm(u - v) < np.linalg.norm(a - b) * 1.9:
             add(u, v, "transfer")
     # When template blocks touch, the new seam can be absent in both donors.
+    contacts = []
+    names = [s[0] for s in seq(k)]
     for i, p in enumerate(corners):
         for q in corners[:i]:
             if np.linalg.norm(p - q) > 106:
                 continue
+            # A short contact can lie within the usual boundary exclusion zone.
+            if np.linalg.norm(p - q) <= 30:
+                stem = stem_contact(ink, p, q, shapes, names)
+                if stem is not None:
+                    contacts.append((p, q, stem))
             if ink.boundary.distance(Point((p + q) / 2)) < 3:
                 continue
             add(p, q, "junction")
+    for a, b, stem in contacts:
+        if any(
+            stem.intersection(other).area > 0.01
+            for _, _, other in contacts
+            if other is not stem
+        ):
+            continue
+        # Keep the entire top of the lower stroke with its shaft.
+        for edge in list(edges):
+            if stem.contains(LineString(edge).centroid):
+                del edges[edge]
+        edges.pop(tuple(sorted((tuple(a), tuple(b)))), None)
+        add(a, b, "stem-contact")
     net = unary_union([ink.boundary] + [LineString(e) for e in edges])
     faces = [g for g in polygonize(net) if ink.contains(g.representative_point())]
     scores = (
@@ -178,7 +206,146 @@ def attempt(k, mode):
                     ] = True
     final = [merge(j) for j in range(len(shapes))]
     final = straighten(k, final, ink, guides)
+    if mode == 5:
+        # Each operand must account for exactly its own ink, including holes.
+        groups = [unary_union([final[i - 1] for i in m["slots"]]) for m in matches]
+        op = catalog["models"][k]["glyph"]["operator"]
+        if not any(
+            all(a.symmetric_difference(b).area < 0.01 for a, b in zip(groups, pair))
+            for pair in partitions(ink, op)
+        ):
+            raise ValueError("stroke escaped its component")
     return final, shapes, guides, matches, edges, faces, ink
+
+
+banks = load_bank()
+
+
+def refine(k, result):
+    final, shapes, guides, matches, edges, faces, ink = result
+    changes = adjust(k, final, ink, guides)
+    final, repairs = ownership_checks([s[0] for s in seq(k)], final, apply=True)
+    # A frame stem crossing a falling stroke has overlapping ink, not an
+    # exposed shoulder. Keep the seam test only for genuine shared edges.
+    crossings = [r["strokes"] for r in repairs if r["rule"] == "穿撇的竖笔缺少上端"]
+    changes = [
+        c for c in changes if c["kind"] != "shoulder" or c["strokes"] not in crossings
+    ]
+    changes.extend(dict(kind="ownership", **r) for r in repairs)
+    return (final, shapes, guides, matches, edges, faces, ink), changes
+
+
+def resolve_shape(k, names, original, changes, checks):
+    # A stronger donor overlap is not evidence of better stroke identity.
+    # Compare complete candidates only after all junction repairs.
+    before = [r.get("distance", 0) for r in checks]
+    best = None
+    modes = [0, 1, 2, 3]
+    if len(names) > 3 and [s[1] for s in seq(k)[:3]] == ["口"] * 3:
+        modes.append(4)
+    for mode in modes:
+        try:
+            alt, log = refine(k, attempt(k, mode))
+            if not all(
+                p.geom_type == "Polygon" and p.is_valid and not p.is_empty
+                for p in alt[0]
+            ):
+                continue
+            fit = min(
+                a.intersection(b).area / (a.union(b).area or 1)
+                for a, b in zip(alt[0], alt[1])
+            )
+            if fit < 0.50:
+                continue
+            rows = inspect_shapes(names, alt[0], banks, k)
+            after = [r.get("distance", 0) for r in rows]
+            if any(r["suspect"] for r in rows) or any(
+                y > x + 0.10 for x, y in zip(before, after)
+            ):
+                continue
+            gain = sum(before) - sum(after)
+            if gain < 0.20 or max(after) > 0.35 or any(r["detached"] for r in rows):
+                continue
+            if (
+                unary_union(alt[0]).symmetric_difference(unary_union(original[0])).area
+                > 0.01
+            ):
+                continue
+            score = gain + 0.2 * fit
+            if best is None or score > best[0]:
+                alt[3][0]["alignment"] = "shape-retry"
+                alt[3][0]["shape_retry"] = dict(mode=mode, before=before, after=after)
+                best = score, alt, log
+        except (ValueError, sh.errors.GEOSException):
+            continue
+    return best[1:] if best else (original, changes)
+
+
+def retry_edges(k, names, original, changes):
+    failed = edge_failures(original[0])
+    if not failed or any("approval" not in m for m in original[3]):
+        return original, changes
+    before = inspect_shapes(names, original[0], banks, k)
+    original_ink = unary_union(original[0])
+    trials = 0
+    for m in original[3]:
+        if not failed.intersection(m["slots"]):
+            continue
+        slots = {i - 1 for i in m["slots"]}
+        for mode in (2, 0, 3, 1):
+            if trials >= 12:
+                break
+            trials += 1
+            try:
+                retry = original[3], slots, {(m["char"], m["source"] - 1)}
+                alt, log = refine(k, attempt(k, mode, retry))
+                ps = alt[0]
+                if not all(
+                    p.geom_type == "Polygon" and p.is_valid and not p.is_empty
+                    for p in ps
+                ):
+                    continue
+                if edge_failures(ps) or ownership_checks(names, ps)[1]:
+                    continue
+                changed = {
+                    i
+                    for i, (a, b) in enumerate(zip(original[0], ps), 1)
+                    if a.symmetric_difference(b).area > 0.01
+                }
+                if not changed or not changed <= failed:
+                    continue
+                if original_ink.symmetric_difference(unary_union(ps)).area > 0.01:
+                    continue
+                after = inspect_shapes(names, ps, banks, k)
+                if any(r["suspect"] or r["detached"] for r in after):
+                    continue
+                if any(
+                    b.get("distance", 0) > a.get("distance", 0) + 0.05
+                    for a, b in zip(before, after)
+                ):
+                    continue
+                if any(
+                    ps[i - 1].intersection(alt[1][i - 1]).area
+                    / (ps[i - 1].union(alt[1][i - 1]).area or 1)
+                    < 0.45
+                    for i in changed
+                ):
+                    continue
+                alt[3][0]["edge_retry"] = dict(
+                    strokes=sorted(failed),
+                    changed=sorted(changed),
+                    source=m["char"],
+                    slots=m["slots"],
+                    mode=mode,
+                    trials=trials,
+                )
+                return alt, log
+            except (ValueError, sh.errors.GEOSException):
+                continue
+    original[3][0]["edge_retry"] = dict(
+        strokes=sorted(failed), changed=[], trials=trials
+    )
+    return original, changes
 
 
 def project(k):
@@ -204,20 +371,88 @@ def project(k):
         if min(overlaps) > 0.68 or len(matches) == 1:
             break
     _, result = max(candidates, key=lambda pair: pair[0])
+    if (
+        len(result[0]) > 3
+        and [item[1] for item in seq(k)[:3]] == ["口"] * 3
+        and min(
+            a.intersection(b).area / (a.union(b).area or 1)
+            for a, b in zip(result[0][:3], result[1][:3])
+        )
+        < 0.5
+    ):
+        try:
+            alt = attempt(k, 4)
+            if (
+                all(p.geom_type == "Polygon" and not p.is_empty for p in alt[0])
+                and min(
+                    a.intersection(b).area / (a.union(b).area or 1)
+                    for a, b in zip(alt[0][:3], alt[1][:3])
+                )
+                > 0.95
+            ):
+                result = alt
+                result[3][0]["alignment"] = "detached-frame"
+        except (ValueError, sh.errors.GEOSException):
+            pass
+    # A projection valley can split off a shoulder or swallow a detached dot.
+    # Retry with native connected regions, accepting only a strong fit on both sides.
+    if (
+        result[6].geom_type == "MultiPolygon"
+        and min(
+            a.intersection(b).area / (a.union(b).area or 1)
+            for a, b in zip(result[0], result[1])
+        )
+        < 0.68
+    ):
+        try:
+            alt = attempt(k, 5)
+            if all(
+                a.geom_type == "Polygon"
+                and not a.is_empty
+                and a.intersection(b).area / (a.union(b).area or 1) > 0.75
+                for a, b in zip(alt[0], alt[1])
+            ):
+                result = alt
+                result[3][0]["alignment"] = "connected-components"
+        except (ValueError, sh.errors.GEOSException):
+            pass
+    # Retry a poor whole-pattern fit as separate components. Only adopt
+    # it when every stroke has a strong and connected candidate.
+    if (
+        min(
+            a.intersection(b).area / (a.union(b).area or 1)
+            for a, b in zip(result[0], result[1])
+        )
+        < 0.5
+    ):
+        try:
+            alt = attempt(k, 3)
+            if (
+                all(p.geom_type == "Polygon" and not p.is_empty for p in alt[0])
+                and min(
+                    a.intersection(b).area / (a.union(b).area or 1)
+                    for a, b in zip(alt[0], alt[1])
+                )
+                > 0.68
+            ):
+                result = alt
+                result[3][0]["alignment"] = "separate-components"
+        except (ValueError, sh.errors.GEOSException):
+            pass
     if any(g.is_empty for g in result[0]):
         # An identical name sequence can span unrelated operands. Retry as
         # separate components with a narrower leading radical.
         result = attempt(k, 3)
+        if any(g.is_empty for g in result[0]) and len(result[3]) == 1:
+            result = attempt(k, 6)
+            result[3][0]["alignment"] = "subspan"
+    result, changes = refine(k, result)
+    names = [s[0] for s in seq(k)]
+    checks = inspect_shapes(names, result[0], banks, k)
+    if any(r["suspect"] or (r["supported"] and r["distance"] > 0.5) for r in checks):
+        result, changes = resolve_shape(k, names, result, changes, checks)
+    result, changes = retry_edges(k, names, result, changes)
     final, shapes, guides, matches, edges, faces, ink = result
-    changes = adjust(k, final, ink, guides)
-    final, repairs = ownership_checks([s[0] for s in seq(k)], final, apply=True)
-    # A frame stem crossing a falling stroke has overlapping ink, not an
-    # exposed shoulder. Keep the seam test only for genuine shared edges.
-    crossings = [r["strokes"] for r in repairs if r["rule"] == "穿撇的竖笔缺少上端"]
-    changes = [
-        c for c in changes if c["kind"] != "shoulder" or c["strokes"] not in crossings
-    ]
-    changes.extend(dict(kind="ownership", **r) for r in repairs)
     if any(g.is_empty for g in final):
         raise ValueError("unassigned stroke")
 

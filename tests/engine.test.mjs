@@ -76,3 +76,13 @@ test("frozen report includes failures in its denominator", () => {
     );
   }
 });
+
+import { shouldReverse } from "../engine/direction.mjs";
+test("a visible upper right turn overrides a reversed guide only for 横折", () => {
+  const line = [[130, 630], [745, 630], [735, 380]];
+  const backward = line.slice().reverse();
+  assert.equal(shouldReverse(line, backward, "横折"), false);
+  assert.equal(shouldReverse(backward, backward, "横折"), true);
+  assert.equal(shouldReverse(line, backward, "横折钩"), true);
+  assert.equal(shouldReverse([line[0], line[2]], backward, "横折"), true);
+});
