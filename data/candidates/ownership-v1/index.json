@@ -1,0 +1,199 @@
+{
+  "述": {
+    "status": "pending_review",
+    "sha256": "630be42b4b4f13de6369a515d94be24abe1110d96de1a0d40921a19bcc3967da",
+    "previous": "2a901215a9163dac76876236d4261f5433602b5749e253c8d2a96815bb94c3f5",
+    "rules": [
+      {
+        "rule": "捺笔头重复覆盖竖身",
+        "strokes": [
+          4,
+          2
+        ],
+        "area": 6962
+      }
+    ],
+    "min_iou": 1.0,
+    "verdict": "machine_pass"
+  },
+  "唐": {
+    "status": "pending_review",
+    "sha256": "eb018ea8208266f68488b0a51787dec2b0b1cca043314f13f50b19cea2d2dd2f",
+    "previous": "a9b75df7f73828586a13f714357abf58c566af41bc55f14f7b1133afde5e728c",
+    "rules": [
+      {
+        "rule": "竖笔端部误归横画",
+        "strokes": [
+          4,
+          7
+        ],
+        "area": 15433
+      }
+    ],
+    "min_iou": 0.99899,
+    "verdict": "machine_pass"
+  },
+  "甩": {
+    "status": "pending_review",
+    "sha256": "515fdaacf07de6adededd5eefd494c5aa1f6f741af00cf83a8ba33e49f42618a",
+    "previous": "0a23fb45e4f3f51d37246fc70060682f24acafa8d761c85b7d1a5f3368ddff23",
+    "rules": [
+      {
+        "rule": "内横末段误归横折钩",
+        "strokes": [
+          3,
+          2
+        ],
+        "area": 10004
+      },
+      {
+        "rule": "内横末段误归横折钩",
+        "strokes": [
+          4,
+          2
+        ],
+        "area": 9937
+      }
+    ],
+    "min_iou": 0.98844,
+    "verdict": "machine_pass"
+  },
+  "肆": {
+    "status": "pending_review",
+    "sha256": "ed6bc55a2f1e2263541f4e771cc60836d4002e1d44629029a5634acf239d77d0",
+    "previous": "f44ba7d7fa3fb157322a7038a1623a7878c6d132139d44cb24e3db0c15babb2c",
+    "rules": [
+      {
+        "rule": "撇折笔头误归横画",
+        "strokes": [
+          5,
+          6
+        ],
+        "area": 3751
+      }
+    ],
+    "min_iou": 1.0,
+    "verdict": "machine_pass"
+  },
+  "宪": {
+    "status": "pending_review",
+    "sha256": "b459d0d7be0cb0993d0c781e352f1d0fcabef881e6be8eef27e5101c2e0707f7",
+    "previous": "9ea1886cc2f640542d83c9f14381f0787be9efaeb8f9b6c30092f3d6aa29dac8",
+    "rules": [
+      {
+        "rule": "横画左段误归撇",
+        "strokes": [
+          4,
+          5,
+          6
+        ],
+        "area": 14535
+      }
+    ],
+    "min_iou": 0.99946,
+    "verdict": "machine_pass"
+  },
+  "赌": {
+    "status": "pending_review",
+    "sha256": "80a7a05210a539c6e8d5e96f6723b0f5af4266b15ebde770f5260a7cc6c1d47b",
+    "previous": "a623ed2243ce3e05cfe02512142165e44380d51be0add8ade2363c82ba8d9256",
+    "rules": [
+      {
+        "rule": "穿撇的竖笔缺少上端",
+        "strokes": [
+          8,
+          9
+        ],
+        "area": 7525
+      }
+    ],
+    "min_iou": 0.99519,
+    "verdict": "machine_pass"
+  },
+  "壮": {
+    "status": "pending_review",
+    "sha256": "22b544761bb5c21f269383e5854aa50d539ab03bf9fe6eeb3c515ed5def1b5e2",
+    "previous": "459dc5e4fb34f1d560820744c0b893b278f908c3bc589599ce2f5eb3273b3f8b",
+    "rules": [
+      {
+        "rule": "竖笔端部误归横画",
+        "strokes": [
+          6,
+          5
+        ],
+        "area": 19609
+      }
+    ],
+    "min_iou": 1.0,
+    "verdict": "machine_pass"
+  },
+  "跌": {
+    "status": "pending_review",
+    "sha256": "363bc87cc8d69f47dffe9da48fad2fbce91c9bcc2d6bdfea7196c72c8faecf9a",
+    "previous": "081a425c4a932a40d0a9d0e22b560dbbcee50cbb4a277c3b45d99b926653fa01",
+    "rules": [
+      {
+        "rule": "横画左段误归撇",
+        "strokes": [
+          8,
+          9,
+          11
+        ],
+        "area": 9406
+      }
+    ],
+    "min_iou": 0.9977,
+    "verdict": "machine_pass"
+  },
+  "低": {
+    "status": "pending_review",
+    "sha256": "5538f5d496d5ebaa3c6282649dabba49d1de6f90ee4c69885b458523c86137a9",
+    "previous": "88a72ec04ca28a2a1df6bc11bc194dd4ca5994174851a61dd2287ab96cc40fa4",
+    "rules": [
+      {
+        "rule": "平撇末段误归竖提",
+        "strokes": [
+          3,
+          4
+        ],
+        "area": 20874
+      }
+    ],
+    "min_iou": 1.0,
+    "verdict": "machine_pass"
+  },
+  "齉": {
+    "status": "pending_review",
+    "sha256": "c74870f2bc8db135ea221951c1369bfb695bd9b511ac27adc855f1a4e6d70875",
+    "previous": "bfab22321cb9d8989a34e278050a674992ce1c3d5e0ae12024c3d7a7378eb368",
+    "rules": [
+      {
+        "rule": "竖笔端部误归横画",
+        "strokes": [
+          15,
+          19
+        ],
+        "area": 10764
+      }
+    ],
+    "min_iou": 0.90589,
+    "verdict": "machine_pass"
+  },
+  "绪": {
+    "status": "pending_review",
+    "sha256": "275193949297f0b71cc75969da11eec295112461e4a3174500aa7255c14d9a7a",
+    "previous": "550b47a95eace5bbc5f4d109394806bedbe55329fb3edcdcc624d45391db7a01",
+    "rules": [
+      {
+        "rule": "穿撇的竖笔缺少上端",
+        "strokes": [
+          7,
+          8
+        ],
+        "area": 6738
+      }
+    ],
+    "min_iou": 0.9933,
+    "verdict": "machine_pass"
+  }
+}
