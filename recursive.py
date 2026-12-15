@@ -6,6 +6,7 @@ import json
 import shutil
 from pathlib import Path
 
+import pi_review
 from generate import effective_verdict, generate, package, retry
 
 
@@ -19,13 +20,64 @@ def save(p, obj):
     tmp.replace(p)
 
 
-def run(chars, out, workers, width):
+def screen(out, additions, mode, model, jobs, kaishu=False):
+    results = pi_review.review(
+        out, "".join(additions), model=model, jobs=jobs, kaishu=kaishu
+    )
+    if results.keys() != additions.keys():
+        raise RuntimeError(
+            "Pi review incomplete. Retry the same command to resume before promotion."
+        )
+    admitted = {}
+    for k, record in additions.items():
+        r = results[k]
+        allowed = [i for i, v in enumerate(r["verdicts"], 1) if v == "ok"]
+        if r["verdict"] != "pass":
+            allowed = []
+        record.update(pi_verdict=r["verdict"], allowed_slots=allowed)
+        if allowed and len(allowed) == len(r["verdicts"]):
+            admitted[k] = record
+    return admitted
+
+
+def run(
+    chars,
+    out,
+    workers,
+    width,
+    mode=None,
+    model=pi_review.MODEL,
+    jobs=1,
+    excluded=None,
+    kaishu=False,
+):
     out.mkdir(parents=True, exist_ok=True)
     for folder in ("glyphs", "detail"):
         (out / folder).mkdir(exist_ok=True)
-    config = dict(chars=chars, width=width)
+    config = dict(chars=chars, width=width, admission="machine+whole-pi-v1")
+    if excluded and excluded != chars:
+        config["excluded"] = excluded
+    excluded = excluded or chars
+    if mode:
+        if mode not in ("whole", "parts"):
+            raise ValueError("unknown review policy")
+        config.update(
+            pi_review=mode,
+            model=model,
+            skill=hashlib.sha256(pi_review.SKILL.read_bytes()).hexdigest(),
+            renderer=hashlib.sha256(pi_review.RENDER.read_bytes()).hexdigest(),
+        )
+    if kaishu:
+        if not mode:
+            raise ValueError("--kaishu requires --pi-review whole or parts")
+        config.update(
+            kaishu=hashlib.sha256(pi_review.GRAPHICS.read_bytes()).hexdigest(),
+            ref_prompt=hashlib.sha256(pi_review.REF_PROMPT.read_bytes()).hexdigest(),
+            ref_renderer=hashlib.sha256(pi_review.REF_RENDER.read_bytes()).hexdigest(),
+        )
     if (out / "plan.json").exists():
-        assert read(out / "plan.json") == config
+        if read(out / "plan.json") != config:
+            raise ValueError("Run plan changed, choose a new output directory")
     elif list((out / "glyphs").iterdir()):
         raise ValueError("choose a new output directory")
     save(out / "plan.json", config)
@@ -35,6 +87,8 @@ def run(chars, out, workers, width):
         batch = chars[start : start + width]
         dest = out / f"round{rnd:02d}"
         snapshot = out / f"pool{rnd:02d}.json"
+        if snapshot.exists() and read(snapshot) != pool:
+            raise ValueError("Prior pool changed, choose a new output directory")
         save(snapshot, pool)
         if not (dest / "done.json").exists():
             if dest.exists():
@@ -46,9 +100,9 @@ def run(chars, out, workers, width):
                     )
                 )
             print("round", rnd, len(batch), "pool", len(pool), flush=True)
-            generate(batch, dest, workers, chars, pool=snapshot)
+            generate(batch, dest, workers, excluded, pool=snapshot)
             for local in (False, True):
-                retry(batch, dest, workers, local, chars, snapshot)
+                retry(batch, dest, workers, local, excluded, snapshot)
             save(dest / "done.json", dict(batch=batch))
         additions = {}
         for k in batch:
@@ -59,9 +113,17 @@ def run(chars, out, workers, width):
             qa = read(q)
             v = effective_verdict(k, qa)
             d = read(dest / "detail" / f"{k}.json")
-            parents = sorted({m["char"] for m in d["matches"] if m["char"] in chars})
+            parents = sorted({m["char"] for m in d["matches"] if m["char"] in excluded})
             if not set(parents) <= pool.keys():
                 raise ValueError("invalid donor " + k)
+            for match in d["matches"]:
+                parent = pool.get(match["char"])
+                if parent and "allowed_slots" in parent:
+                    start = match["source"]
+                    if not set(range(start, start + match["count"])).issubset(
+                        parent["allowed_slots"]
+                    ):
+                        raise ValueError("unapproved template stroke for " + k)
             depth = 1 + max((pool[x]["depth"] for x in parents), default=0)
             for name in [
                 f"glyphs/{k}.json",
@@ -84,7 +146,10 @@ def run(chars, out, workers, width):
                 and not v["blocking"]
                 and not qa["ownership_checks"]
             ):
-                additions[k] = record
+                if mode:
+                    additions[k] = dict(record, machine="machine_pass")
+        if mode and additions:
+            additions = screen(out, additions, mode, model, jobs, kaishu)
         pool.update(additions)
         save(out / "lineage.json", lineage)
         save(out / "pool.json", pool)
@@ -97,6 +162,21 @@ if __name__ == "__main__":
     parser.add_argument("--out", required=True)
     parser.add_argument("-j", type=int, default=6)
     parser.add_argument("--width", type=int, default=500)
+    parser.add_argument(
+        "--pi-review",
+        choices=["whole", "parts"],
+        help="require whole-glyph Pi approval before promotion (parts is a compatibility alias)",
+    )
+    parser.add_argument("--pi-model", default=pi_review.MODEL)
+    parser.add_argument("--pi-jobs", type=int, choices=range(1, 5), default=1)
+    parser.add_argument(
+        "--chars", help="run a subset while withholding all Tier 1 references"
+    )
+    parser.add_argument(
+        "--kaishu",
+        action="store_true",
+        help="include Make Me a Hanzi reference sheets in Pi review",
+    )
     args = parser.parse_args()
     if not args.out.isidentifier() or not 1 <= args.j <= 8 or args.width < 1:
         parser.error("invalid arguments")
@@ -106,4 +186,17 @@ if __name__ == "__main__":
         if v["tier"] == 1
     )
     assert len(cs) == 3500
-    run(cs, Path("build") / args.out, args.j, args.width)
+    batch = "".join(dict.fromkeys(args.chars or cs))
+    if not set(batch) <= set(cs):
+        parser.error("expected Tier 1 characters")
+    run(
+        batch,
+        Path("build") / args.out,
+        args.j,
+        args.width,
+        args.pi_review,
+        args.pi_model,
+        args.pi_jobs,
+        cs,
+        args.kaishu,
+    )

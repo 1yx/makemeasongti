@@ -32,7 +32,11 @@ class Recursive(unittest.TestCase):
                     out / "detail" / f"{k}.json",
                     dict(
                         matches=[
-                            dict(char=snapshots[-1][-1] if snapshots[-1] else "外")
+                            dict(
+                                source=1,
+                                count=1,
+                                char=snapshots[-1][-1] if snapshots[-1] else "外",
+                            )
                         ]
                     ),
                 )
@@ -43,15 +47,27 @@ class Recursive(unittest.TestCase):
             patch.object(recursive, "generate", generate),
             patch.object(recursive, "retry"),
             patch.object(recursive, "package"),
+            patch.object(
+                recursive.pi_review,
+                "review",
+                side_effect=lambda base, cs, **kw: {
+                    k: dict(verdict="pass", verdicts=["ok"]) for k in cs
+                },
+            ),
         ):
             out = Path(tmp)
-            recursive.run("一二三四五六", out, 1, 2)
+            recursive.run("一二三四五六", out, 1, 2, mode="whole")
             self.assertEqual(snapshots, [[], ["一"], ["一", "三"]])
             self.assertEqual(
                 json.loads((out / "lineage.json").read_text())["五"]["depth"], 3
             )
-            recursive.run("一二三四五六", out, 1, 2)
+            recursive.run("一二三四五六", out, 1, 2, mode="whole")
             self.assertEqual(len(snapshots), 3)
+
+            snapshots.clear()
+            recursive.run("一二三四五六", out / "no_pi", 1, 2)
+            self.assertEqual(snapshots, [[], [], []])
+            self.assertEqual(recursive.read(out / "no_pi/pool.json"), {})
 
     def test_slot_inheritance(self):
         rows = [
