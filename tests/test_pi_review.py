@@ -10,6 +10,45 @@ import recursive
 
 
 class PiReview(unittest.TestCase):
+    def test_ti_hint_follows_endpoints_not_internal_turn(self):
+        names = ["平点", "平点", "提"]
+        points = [[64, 199], [182, 12], [352, 672]]
+        hint = lambda path: pi_review.ti_hint("汉", names, [[], [], path])
+        self.assertIn("净方向为右上", hint(points))
+        self.assertIn("净方向为左下", hint(points[::-1]))
+        self.assertNotIn("反向", hint(points))
+        self.assertNotIn("wrong", hint(points))
+        self.assertIn("颠倒", hint(points[::-1]))
+        self.assertEqual(hint([]), "")
+        self.assertEqual(
+            pi_review.ti_hint("水", ["竖钩", "横撇", "撇"], [[], [], points]), ""
+        )
+
+    def test_ti_kind_and_foreign_endpoints(self):
+        names = ["提", "横", "横", "提"]
+        line = [[10, 10], [90, 30]]
+        paths = ["M 0 0 L 100 0 L 100 40 L 0 40 Z"] * 4
+        kinds = [
+            dict(stroke=1, kind="常规提"),
+            dict(stroke=2, kind="类似提"),
+            dict(stroke=4, kind="竖身提"),
+        ]
+        hint = pi_review.ti_hint("测", names, [line] * 4, kinds, paths)
+        for expected in ["第1笔提（常规提）", "第2笔横（类似提）", "第4笔提（竖身提）"]:
+            self.assertIn(expected, hint)
+        self.assertNotIn("第3笔", hint)
+        self.assertNotIn("越界", hint)
+        for j in (0, 1, 3):
+            lines = [line] * 4
+            lines[j] = [[10, 10], [400, 300]]
+            self.assertIn(
+                "红点在本笔轮廓外", pi_review.ti_hint("测", names, lines, kinds, paths)
+            )
+            lines[j] = line[::-1]
+            self.assertIn(
+                "方向颠倒", pi_review.ti_hint("测", names, lines, kinds, paths)
+            )
+
     def test_read_evidence(self):
         start = dict(
             type="tool_execution_start",

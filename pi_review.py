@@ -12,6 +12,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from generate import effective_verdict
+from engine.ti_checks import endpoint_errors
+from engine.outlines import parse, shape
 
 SKILL = Path(".agents/skills/ai-review-glyph-candidates/SKILL.md")
 MODEL = "zai-coding-cn/glm-5.4"
@@ -51,6 +53,42 @@ def references(chars):
     return result
 
 
+def ti_hint(k, names, medians, strategies=(), strokes=()):
+    kinds = {s["stroke"]: s["kind"] for s in strategies}
+    notes = []
+    for i, (name, line) in enumerate(zip(names, medians), 1):
+        kind = kinds.get(i)
+        if name != "提" and not (name == "横" and kind == "类似提"):
+            continue
+        if not line or len(line) < 2:
+            continue
+        start, end = line[0], line[-1]
+        dx, dy = end[0] - start[0], end[1] - start[1]
+        horizontal = "右" if dx > 0 else "左" if dx < 0 else ""
+        vertical = "上" if dy > 0 else "下" if dy < 0 else ""
+        direction = horizontal + vertical or "起止重合"
+        region = shape(parse(strokes[i - 1])) if i <= len(strokes) else None
+        errors = endpoint_errors(line, region)
+        note = (
+            "、".join(errors) + "，应判 wrong。"
+            if errors
+            else "请核对两端和整条线的归属。"
+        )
+        label = f"（{kind}）" if kind else ""
+        notes.append(
+            f"\n{k} 第{i}笔{name}{label}，宋体实测（右、上为正）绿点{start} → 红点{end}，起止净方向为{direction}。{note}"
+        )
+    return "".join(notes)
+
+
+def review_hint(base, k):
+    d = read(base / "detail" / f"{k}.json")
+    g = read(base / "glyphs" / f"{k}.json")
+    return ti_hint(
+        k, d["names"], g["medians"], d.get("ti_strategies", []), g["strokes"]
+    )
+
+
 def binding(base, k, model, refs=None, *, evaluate_all=False):
     d = read(base / "detail" / f"{k}.json")
     glyph = (base / "glyphs" / f"{k}.json").read_bytes()
@@ -62,9 +100,8 @@ def binding(base, k, model, refs=None, *, evaluate_all=False):
         raise ValueError(f"{k} not machine-passed")
     if hashlib.sha256(glyph).hexdigest() != v["glyph_sha256"]:
         raise ValueError(f"{k} changed since machine review")
-    if json.loads(glyph)["char"] != k or len(d["names"]) != len(
-        json.loads(glyph)["strokes"]
-    ):
+    g = json.loads(glyph)
+    if g["char"] != k or len(d["names"]) != len(g["strokes"]):
         raise ValueError(f"{k} stroke count mismatch")
     sha = lambda x: hashlib.sha256(x).hexdigest()
     record = dict(
@@ -75,7 +112,18 @@ def binding(base, k, model, refs=None, *, evaluate_all=False):
         bridges=sha(json.dumps(d["bridges"]).encode()),
         skill=sha(SKILL.read_bytes()),
         renderer=sha(RENDER.read_bytes()),
-        prompt=sha(REQUEST.encode()),
+        prompt=sha(
+            (
+                REQUEST
+                + ti_hint(
+                    k,
+                    d["names"],
+                    g["medians"],
+                    d.get("ti_strategies", []),
+                    g["strokes"],
+                )
+            ).encode()
+        ),
     )
     if refs is not None:
         record.update(
@@ -168,7 +216,7 @@ def image_names(chars, refs):
     ]
 
 
-def invoke(images, chars, model, refs=None):
+def invoke(images, chars, model, refs=None, *, hints=""):
     files = image_names(chars, refs)
     cmd = [
         "pi",
@@ -195,7 +243,7 @@ def invoke(images, chars, model, refs=None):
         for k in files:
             shutil.copyfile(images / f"{k}.png", work / f"{k}.png")
         p = subprocess.run(
-            [*cmd, REQUEST + "、".join(k + ".png" for k in files)],
+            [*cmd, REQUEST + "、".join(k + ".png" for k in files) + hints],
             cwd=tmp,
             capture_output=True,
             text=True,
@@ -278,7 +326,8 @@ def review(
             for k in image_names(group, refs)
         }
         try:
-            data, evidence = invoke(images, group, model, refs)
+            hints = "".join(review_hint(base, k) for k in group)
+            data, evidence = invoke(images, group, model, refs, hints=hints)
             result = {k: validate(data[k], len(expected[k]["names"])) for k in group}
         except (ValueError, RuntimeError, subprocess.TimeoutExpired) as e:
             print(

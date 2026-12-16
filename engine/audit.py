@@ -6,6 +6,7 @@ from pathlib import Path
 
 from outlines import parse, shape
 from ownership import inspect
+from ti_checks import apply_ti_checks
 from shape_guard import apply_shape_verdict, inspect_shapes, load_bank
 
 
@@ -43,12 +44,14 @@ if __name__ == "__main__":
         if not file.exists():
             continue
         qa = json.loads(file.read_text())
-        names = json.loads((base / "detail" / f"{char}.json").read_text())["names"]
+        d = json.loads((base / "detail" / f"{char}.json").read_text())
+        names = d["names"]
         glyph = json.loads((base / "glyphs" / f"{char}.json").read_text())
         polys = [shape(parse(s)) for s in glyph["strokes"]]
         hits = inspect(names, polys)[1]
         apply_shape_verdict(qa, inspect_shapes(names, polys, banks, char))
         apply_verdict(qa, hits)
+        apply_ti_checks(qa, d.get("ti_strategies", []), glyph["medians"], polys)
         file.write_text(json.dumps(qa, ensure_ascii=False, separators=(",", ":")))
         if hits:
             print(char, hits)
