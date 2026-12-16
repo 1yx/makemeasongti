@@ -29,6 +29,10 @@ def effective_verdict(k, qa):
     )
 
 
+def load_detail(out, k):
+    return json.loads((out / "detail" / f"{k}.json").read_text())
+
+
 def package(chars, out, lineage=None, *, self_only=False):
     rows = []
     failures = []
@@ -89,10 +93,24 @@ def package(chars, out, lineage=None, *, self_only=False):
         targets=chars,
         blocked="".join(r["g"]["char"] for r in rows if r["state"] == "bad"),
         node_over_limit="".join(r["g"]["char"] for r in rows if r["mismatch"]),
+        outline_review="".join(
+            k
+            for k in failures
+            if (out / "detail" / f"{k}.json").exists()
+            and not load_detail(out, k).get("outline_gate", {}).get("passed", True)
+        ),
         failed=failures,
         counts={s: sum(r["state"] == s for r in rows) for s in ("ok", "warn", "bad")},
         strokes=sum(len(r["g"]["strokes"]) for r in rows),
     )
+    from engine.outline_report import report
+
+    plan = (
+        json.loads((out / "plan.json").read_text())
+        if (out / "plan.json").exists()
+        else {}
+    )
+    report(out, chars, "" if self_only else plan.get("excluded", chars))
     (out / "summary.json").write_text(dump(summary))
     (out / "graphics.txt").write_text("".join(dump(r["g"]) + "\n" for r in rows))
     if rows:
@@ -114,9 +132,23 @@ def generate(chars, out, workers, excluded, previous=None, local=False, pool=Non
         subprocess.run(
             [sys.executable, "engine/shape_guard.py", str(bank), excluded], check=True
         )
+    outlines = (previous or out) / "outline-bank.npz"
+    if previous is None or not outlines.exists():
+        subprocess.run(
+            [
+                sys.executable,
+                "engine/outline_bank.py",
+                str(outlines),
+                excluded,
+                chars,
+                str(pool or ""),
+            ],
+            check=True,
+        )
     env = dict(
         os.environ,
         SHAPE_BANK=str(bank),
+        OUTLINE_BANK=str(outlines),
         TARGETS=excluded,
         ACTIVE_TARGETS=chars,
         PROMOTED_POOL=str(pool or ""),
@@ -138,8 +170,27 @@ def generate(chars, out, workers, excluded, previous=None, local=False, pool=Non
                     cmd + [batch], env=env, stdout=log, stderr=log, check=True
                 )
 
+            if phase == "split":
+                batch = "".join(
+                    k
+                    for k in batch
+                    if (out / "glyphs" / f"{k}.json").exists()
+                    and json.loads((out / "detail" / f"{k}.json").read_text())[
+                        "outline_gate"
+                    ]["passed"]
+                )
+                if not batch:
+                    break
+
     with concurrent.futures.ThreadPoolExecutor(workers) as executor:
         list(executor.map(worker, range(min(len(chars), workers))))
+
+    # Audit final serialized medians after ownership and pixel checks, before retries or promotion.
+    from engine.quad_audit import audit_batch
+
+    ready = "".join(k for k in chars if (out / "detail" / f"{k}-qa.json").exists())
+    if ready:
+        audit_batch(out, ready)
 
 
 def local_retry_needed(out, k):

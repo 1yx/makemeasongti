@@ -164,7 +164,7 @@ export function measure(ring, chain, inside) {
 // ---------- 零件：第 2 步 异常区间 ----------
 // 返回 {allGaps, headSerif, tailSerif, gaps, rBody}。
 // allGaps：按斜率判的异常区间（站下标闭区间）；headSerif / tailSerif：端头衬线区（再按「半宽回到笔身」延长）；gaps：笔身中段的鼓包区。
-function gapsOf(raw) {
+export function gapsOf(raw) {
   const M = raw.length, dr = new Array(M).fill(0), r0 = raw.map(st => st.rayR || NaN);
   for (let i = 1; i < M - 1; i++) dr[i] = (r0[i + 1] - r0[i - 1]) / Math.max(1, raw[i + 1].s - raw[i - 1].s);
   dr[0] = M > 1 ? (r0[1] - r0[0]) / Math.max(1, raw[1].s - raw[0].s) : 0;

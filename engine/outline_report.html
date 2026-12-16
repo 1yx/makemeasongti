@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>逐笔轮廓 · 切分复查</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f5f6f3;
+      color: #233631;
+      font: 16px/1.6 system-ui;
+      margin: 0 auto;
+      padding: 22px;
+      max-width: 1180px;
+    }
+    h1 {
+      font-size: 26px;
+      margin: 0;
+    }
+    p {
+      margin: 8px 0;
+    }
+    button,
+    select {
+      font: inherit;
+      border: 1px solid #c3d0ca;
+      border-radius: 7px;
+      background: white;
+      color: inherit;
+      padding: 4px 12px;
+      margin: 3px;
+      cursor: pointer;
+    }
+    button.on {
+      color: white;
+      background: #146558;
+    }
+    button.bad {
+      box-shadow: inset 0 -3px #d76638;
+    }
+    section {
+      background: white;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    figure {
+      margin: 0;
+      text-align: center;
+      background: #fbfcfa;
+      padding: 10px;
+    }
+    svg {
+      width: 100%;
+      max-height: 40vh;
+      display: block;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    small {
+      color: #596d67;
+    }
+    strong {
+      color: #b44319;
+    }
+    summary {
+      cursor: pointer;
+    }
+    @media (max-width: 680px) {
+      body {
+        padding: 8px;
+      }
+      .grid {
+        gap: 2px;
+      }
+      figure {
+        padding: 3px;
+        font-size: 13px;
+      }
+    }
+    body.emphasis .selected {
+      stroke-width: 4px;
+    }
+  </style>
+  <h1>逐笔轮廓 · 切分复查</h1>
+  <p id="counts"></p>
+  <select id="filter">
+    <option value="all">全部字</option>
+    <option value="switched">换子类后通过</option>
+    <option value="held">停在切分</option>
+    <option value="once">首次通过且保留</option>
+  </select>
+  <small>下划线标出仍需复查的字和笔画。通过仅指本阶段。</small>
+  <nav id="chars"></nav>
+  <label><input type="checkbox" checked id="emphasis" />描边显示细小残片</label>
+  <section id="view"></section>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    $("emphasis").onchange = () =>
+      document.body.classList.toggle("emphasis", $("emphasis").checked);
+    $("emphasis").onchange();
+    const rows = OUTLINE_DATA;
+    const switched = (r) =>
+      r.passed &&
+      r.trials.some((t) => t.adopted && t.source_class !== t.candidate_class);
+    const held = (r) => !r.passed;
+    const filters = {
+      all: () => true,
+      switched,
+      held,
+      once: (r) => r.passed && !r.initial.length && !r.trials.length,
+    };
+    $("counts").textContent =
+      rows.length +
+      " 字　" +
+      rows.filter((r) => r.passed).length +
+      " 字通过　" +
+      rows.filter(held).length +
+      " 字待复查";
+    const image = (label, paths, i, color) =>
+      "<figure>" +
+      label +
+      (paths.length
+        ? '<svg viewBox="0 -900 1024 1024"><g transform="scale(1,-1)">' +
+          paths
+            .map((d, j) =>
+              j === i ? "" : '<path fill="#e0e7e4" d="' + d + '"/>',
+            )
+            .join("") +
+          '<path class="selected" fill="' +
+          color +
+          '" stroke="' +
+          color +
+          '" stroke-linejoin="round" stroke-width="0" d="' +
+          paths[i] +
+          '"/>' +
+          "</g></svg>"
+        : "<p>无独立样本</p>") +
+      "</figure>";
+    function show(row, i) {
+      const list = rows.filter(filters[$("filter").value]);
+      row = row || list[0];
+      $("chars").replaceChildren();
+      for (const r of list) {
+        const b = document.createElement("button");
+        b.textContent = r.k;
+        b.className = (r === row ? "on " : "") + (held(r) ? "bad" : "");
+        b.onclick = () => show(r);
+        $("chars").append(b);
+      }
+      if (!row) {
+        $("view").textContent = "当前筛选没有结果";
+        return;
+      }
+      const { k, checks, strokes, before, refs, trials, passed } = row;
+      i =
+        i ??
+        (checks.findIndex((c) => c.reason) >= 0
+          ? checks.findIndex((c) => c.reason)
+          : (row.initial[0] || 1) - 1);
+      const r = checks[i];
+      history.replaceState(null, "", "#" + k + "-" + (i + 1));
+      const trial = (t) =>
+        "第 " +
+        t.stroke +
+        " 笔　" +
+        t.previous +
+        " · " +
+        (t.source_class || "未分类") +
+        " → " +
+        (t.candidate || "无匹配") +
+        " · " +
+        t.candidate_class +
+        "　" +
+        (t.adopted ? "采用" : "未采用") +
+        (t.source_class === t.candidate_class ? "（同类换样本）" : "");
+      $("view").innerHTML =
+        "<b>" +
+        k +
+        "　" +
+        (passed ? "轮廓通过" : "停在切分") +
+        "</b>　" +
+        (row.initial.length
+          ? "初次存疑第 " + row.initial.join("、") + " 笔"
+          : "初次逐笔通过") +
+        '<p id="buttons"></p>' +
+        '<div class="grid">' +
+        image(
+          before.length ? "首次切分" : "首次切分（未重切）",
+          before.length ? before : strokes,
+          i,
+          "#526a95",
+        ) +
+        image("当前切分", strokes, i, r.reason ? "#c4592e" : "#098676") +
+        image(
+          r.reference
+            ? "同类参考 · " + r.reference + " 第 " + r.slot + " 笔"
+            : "同类参考",
+          refs[i] ? [refs[i]] : [],
+          0,
+          "#263f3b",
+        ) +
+        "</div>" +
+        "<b>第 " +
+        (i + 1) +
+        " 笔 · " +
+        r.name +
+        "　" +
+        (r.subclass || "未分类") +
+        "</b>　" +
+        (r.reason ? "<strong>" + r.reason + "</strong>" : "通过") +
+        (r.limits
+          ? "<p>整体差异 " +
+            r.whole +
+            " / " +
+            r.limits[0] +
+            "　最大分段差异 " +
+            r.local +
+            " / " +
+            r.limits[1] +
+            "</p><small>斜线后为上限。沿较长边均分八段，起笔和收笔都参与比较。</small>"
+          : "") +
+        trials
+          .filter((t) => t.adopted)
+          .map((t) => "<p>" + trial(t) + "</p>")
+          .join("") +
+        (trials.length
+          ? "<details><summary>全部重切尝试（" +
+            trials.length +
+            "）</summary>" +
+            trials.map((t) => "<p>" + trial(t) + "</p>").join("") +
+            "</details>"
+          : "");
+      checks.forEach((c, j) => {
+        const b = document.createElement("button");
+        b.textContent = j + 1 + " " + c.name;
+        b.className = (j === i ? "on " : "") + (c.reason ? "bad" : "");
+        b.onclick = () => show(row, j);
+        $("buttons").append(b);
+      });
+    }
+    $("filter").onchange = () => show();
+    const [k, n] = decodeURIComponent(location.hash.slice(1)).split("-");
+    const item = rows.find((r) => r.k === k);
+    show(item || rows.find(switched), item?.checks[n - 1] ? n - 1 : undefined);
+  </script>
+</html>

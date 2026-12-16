@@ -124,7 +124,7 @@ function upperEdge(ring) {
 
 // 竖身提的圆头比斜提末段粗，底部以上还有向左伸出的小臂。
 // 只用长宽比可能把竖钩误当成竖身提。
-function hasStem(ring, l, b, w, h) {
+export function hasStem(ring, l, b, w, h) {
   function width(f) {
     const y = b + f * h,
       xs = [];

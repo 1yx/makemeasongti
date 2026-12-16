@@ -2,15 +2,15 @@
 // 只读、可定位：每条命中给出一基笔号、规则名和度量值。参考楷体与目标宋体的合法差异不在这里判定。
 import {bounds,resample,fit,distance} from './shared.mjs';
 import {strokeShapeFlags} from './stroke-shape.mjs';
+import {medianLoopReview} from './edge-review.mjs';
 import {tool} from './svg.mjs';
 
 // 横折下行后允许向左回勾的宽度；宋体收笔的回勾约 20–40。文津的 马 字族横折整段竖笔向左斜 61–69（驭 驹 驳 驼 骗 驮 码 蚂 冯 妈 犸 吗 玛 等 19 个已验收字），
 // 丑 马 衄 互 也在 73–80；已验收产物里 93 以上的才有 冱 缘 迓 喝 峥 哩 獯 埋 匣 贯 曳 更 争 筻 龟 肃，上限放到 80。
 export const FOLD_TAIL_LIMIT=80;
 
-// 主体段（不短于最长段四分之一）的横纵行程之比上限。宋体短横可斜到接近 45°，竖的主体一般不超过 45°；
-// 横折、竖撇等折笔的中线并进相邻笔画后会明显超过这个比例。
-export const SLOPE_LIMIT={横:1,竖:2,竖钩:2};
+// Only for whole-stroke correspondence. Local inclination is not a QA rule.
+const ORIENTATION_LIMIT={横:1,竖:2,竖钩:2};
 
 // 折笔的拐点：横折取「离起点的横向距离 + 离终点的纵向距离」最大的点，竖折对调两轴。
 const turnIndex=(points,feature)=>{
@@ -22,31 +22,6 @@ const turnIndex=(points,feature)=>{
  }
  return best;
 };
-const ratio=(a,b,axis)=>Math.abs(b[1-axis]-a[1-axis])/Math.max(1,Math.abs(b[axis]-a[axis]));
-const seg=(a,b)=>({len:Math.hypot(b[0]-a[0],b[1]-a[1]),cross:Math.abs(feature=>0)});
-// 起笔衬线区域：宋体竖、横的入笔是一段约 60 单位的斜切，累计不超过此长度时不参与主体判定。
-export const ENTRY_LIMIT=70;
-// 主体段：起笔区域之后、长度不短于最长段四分之一的线段。收笔的短段也不参与判定。
-const bodySegments=(points,until=points.length-1)=>{
- const all=[];
- for(let k=0;k<until;k++)all.push({k,len:Math.hypot(points[k+1][0]-points[k][0],points[k+1][1]-points[k][1]),dx:points[k+1][0]-points[k][0],dy:points[k+1][1]-points[k][1]});
- const longest=Math.max(...all.map(s=>s.len),1);
- let start=0,cumulative=0;
- while(start<all.length&&cumulative+all[start].len<=ENTRY_LIMIT){cumulative+=all[start].len;start++;}
- return all.slice(start).filter(s=>s.len>=longest/4);
-};
-// 竖钩的钩从最低点开始，主体只取到最低点。
-const lowest=points=>points.reduce((best,p,k)=>p[1]<points[best][1]?k:best,0);
-// 笔名的形状规则：横、竖、竖钩的主体段横纵行程之比（与复核的「横画倾斜」「竖画倾斜」同一个尺度）。没有规则的笔名返回 0。
-export function slopeRatio(line,feature){
- if(!line||line.length<3||!(feature in SLOPE_LIMIT))return 0;
- const until=feature==='竖钩'?lowest(line):line.length-1;
- const cross=feature==='横'?'dy':'dx',along=feature==='横'?'dx':'dy';
- const worst=bodySegments(line,until).map(s=>({s,r:Math.abs(s[cross])/Math.max(1,Math.abs(s[along]))})).sort((a,b)=>b.r-a.r)[0];
- return worst?worst.r:0;
-}
-// 这一笔的中线与笔名不符（横画成了竖、竖画成了横）
-export function nameShapeMismatch(feature,line){return slopeRatio(line,feature)>SLOPE_LIMIT[feature];}
 const meanDistance=(line,points)=>{
  const a=resample(line),b=resample(fit(points,bounds(points),bounds(line)));
  return a.length===b.length?a.reduce((sum,p,k)=>sum+distance(p,b[k]),0)/a.length:Infinity;
@@ -57,10 +32,9 @@ export function medianShapeChecks(glyph,sequence){
  for(const [i,[feature]] of sequence.entries()){
   const m=glyph.medians?.[i];
   if(!m||m.length<3)continue;
-  if(feature==='横'||feature==='竖'||feature==='竖钩'){
-   const r=slopeRatio(m,feature);
-   if(r>SLOPE_LIMIT[feature])hits.push({stroke:i+1,rule:feature==='横'?'横画倾斜':'竖画倾斜',detail:`主体段横向与纵向行程之比 ${r.toFixed(2)}`});
-  }else if(feature==='横折'||feature==='竖折'){
+  const edge=medianLoopReview(feature,m);
+  if(edge)hits.push({stroke:i+1,...edge});
+  if(feature==='横折'||feature==='竖折'){
    const turn=turnIndex(m,feature),axis=feature==='竖折'?1:0,sign=feature==='竖折'?-1:1;
    let back=0;
    for(let k=turn+1;k<m.length;k++)back=Math.max(back,sign*(m[turn][axis]-m[k][axis]));
@@ -135,13 +109,13 @@ export function strokeGeometryReview(glyph,sequence,{atoms=null}={}){
 }
 
 // 对应时的名形矛盾罚分：横的槽位拿到竖向的中线、竖／竖钩的槽位拿到横向的中线，匈牙利分配应避开。
-// 只看足够长的纯直笔（横、竖、竖钩），整体行程比横 >1、竖 >2 即矛盾（与 SLOPE_LIMIT 同口径）。
+// 只看足够长的纯直笔（横、竖、竖钩），整体行程比横 >1、竖 >2 即矛盾。
 export function orientationPenalty(feature, median) {
   if (!['横', '竖', '竖钩'].includes(feature) || !median || median.length < 2) return 0;
   const [x0, y0, x1, y1] = bounds(median), dx = x1 - x0, dy = y1 - y0;
   if (Math.hypot(dx, dy) < 60) return 0;
   const ratio = feature === '横' ? dy / Math.max(1, dx) : dx / Math.max(1, dy);
-  return ratio > SLOPE_LIMIT[feature] ? 400 : 0;
+  return ratio > ORIENTATION_LIMIT[feature] ? 400 : 0;
 }
 
 // 中线覆盖不足（OpenSpec detect-undercovered-stroke-medians）。逐笔量三个数：

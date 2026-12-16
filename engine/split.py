@@ -21,6 +21,8 @@ from shape_guard import inspect_shapes, load_bank
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import polygonize, unary_union
 from transfer import (
+    outline,
+    alternatives,
     fit,
     donor,
     glyph,
@@ -394,6 +396,154 @@ def correct_assignment(k, names, result, changes, checks):
         )
 
 
+def recover_unassigned(k, names):
+    """Retry a missing region without accepting an empty stroke or bypassing QA."""
+    options = []
+    for mode in (0, 1, 2, 3):
+        try:
+            alt = attempt(k, mode)
+            avoid = set()
+            for trial in range(4):
+                empty = {i + 1 for i, g in enumerate(alt[0]) if g.is_empty}
+                if not empty:
+                    alt, log = refine(k, alt)
+                    checks = inspect_shapes(names, alt[0], banks, k)
+                    correct_assignment(k, names, alt, log, checks)
+                    if any(g.is_empty or not g.is_valid for g in alt[0]):
+                        break
+                    scores = [
+                        a.intersection(b).area / (a.union(b).area or 1)
+                        for a, b in zip(alt[0], alt[1])
+                    ]
+                    alt[3][0]["alignment"] = "unassigned-retry"
+                    options.append(
+                        (
+                            min(scores)
+                            + np.mean(scores)
+                            - 0.2 * sum(g.geom_type != "Polygon" for g in alt[0]),
+                            alt,
+                            log,
+                        )
+                    )
+                    break
+                match = next(m for m in alt[3] if empty.intersection(m["slots"]))
+                avoid.add((match["char"], match["source"] - 1))
+                slots = {i - 1 for i in match["slots"]}
+                alt = attempt(k, mode, (alt[3], slots, avoid))
+        except (ValueError, sh.errors.GEOSException):
+            continue
+    if not options:
+        raise ValueError("unassigned stroke")
+    return max(options, key=lambda x: x[0])[1:]
+
+
+def outline_path(g):
+    def ring(r):
+        return (
+            "M "
+            + " L ".join("%.10g %.10g" % (x, y) for x, y in list(r.coords)[:-1])
+            + " Z"
+        )
+
+    return " ".join(
+        ring(r)
+        for part in sh.get_parts(g)
+        for r in [part.exterior, *part.interiors]
+        if part.area > 0
+    )
+
+
+def failures(checks):
+    return {r["stroke"] for r in checks if r["reason"]}
+
+
+def recut(k, result, changes, prior=None):
+    names = [s[0] for s in seq(k)]
+    checks = outline.check(k, seq(k), result[0], result[3])
+    if prior and checks == prior["checks"]:
+        return result, changes, prior
+    initial = prior["initial"] if prior else sorted(failures(checks))
+    before = (
+        prior["before"]
+        if prior
+        else [outline_path(g) for g in result[0]]
+        if initial
+        else []
+    )
+    trials = prior["trials"] if prior else []
+    attempted = {(t["stroke"], t["candidate_class"]) for t in trials}
+    while failures(checks) and len(trials) < 10:
+        bad = failures(checks)
+        adopted = False
+        for slot in sorted(bad):
+            m = next(m for m in result[3] if slot in m["slots"])
+            for label, pool in alternatives(k, m, slot):
+                if (slot, label) in attempted or len(trials) >= 10:
+                    continue
+                attempted.add((slot, label))
+                trial = dict(
+                    stroke=slot,
+                    previous=m["char"],
+                    source_class=checks[slot - 1]["source_class"],
+                    candidate_class=label,
+                    adopted=False,
+                )
+                trials.append(trial)
+                try:
+                    raw = attempt(k, 0, dict(matches=result[3], slot=slot, pool=pool))
+                    new = next(n for n in raw[3] if slot in n["slots"])
+                    trial["candidate"] = new["char"]
+                    alt, repairs = refine(k, raw)
+                    correct_assignment(
+                        k, names, alt, repairs, inspect_shapes(names, alt[0], banks, k)
+                    )
+                    after = outline.check(k, seq(k), alt[0], alt[3])
+                    remaining = failures(after)
+                    trial["remaining"] = sorted(remaining)
+                    if not remaining < bad or slot in remaining:
+                        continue
+                    if (
+                        unary_union(alt[0])
+                        .symmetric_difference(unary_union(result[0]))
+                        .area
+                        > 0.01
+                    ):
+                        trial["reason"] = "墨迹变化"
+                        continue
+
+                    def risks(candidate):
+                        return {
+                            (r["rule"], tuple(r["strokes"]))
+                            for r in ownership_checks(names, candidate[0])[1]
+                        }
+
+                    if risks(alt) - risks(result):
+                        trial["reason"] = "新增归属风险"
+                        continue
+                except (ValueError, sh.errors.GEOSException) as e:
+                    trial["reason"] = str(e)
+                    continue
+                trial["adopted"] = True
+                result, changes, checks = alt, repairs, after
+                adopted = True
+                break
+            if adopted:
+                break
+        if not adopted:
+            break
+    return (
+        result,
+        changes,
+        dict(
+            passed=not failures(checks),
+            initial=initial,
+            before=before,
+            trials=trials,
+            checks=checks,
+        ),
+    )
+
+
 def project(k):
     candidates = []
     for mode in range(3):
@@ -494,6 +644,7 @@ def project(k):
             result[3][0]["alignment"] = "subspan"
     result, changes = refine(k, result)
     names = [s[0] for s in seq(k)]
+    result, changes, gate = recut(k, result, changes)
     checked = result
     checks = inspect_shapes(names, result[0], banks, k)
     if any(r["suspect"] or (r["supported"] and r["distance"] > 0.5) for r in checks):
@@ -504,24 +655,13 @@ def project(k):
     correct_assignment(k, names, result, changes, checks)
     final, shapes, guides, matches, edges, faces, ink = result
     if any(g.is_empty for g in final):
-        raise ValueError("unassigned stroke")
+        result, changes = recover_unassigned(k, names)
+        final, shapes, guides, matches, edges, faces, ink = result
 
-    def path(g):
-        def ring(r):
-            return (
-                "M "
-                + " L ".join("%.10g %.10g" % (x, y) for x, y in list(r.coords)[:-1])
-                + " Z"
-            )
+    result, changes, gate = recut(k, result, changes, gate)
+    final, shapes, guides, matches, edges, faces, ink = result
 
-        return " ".join(
-            ring(r)
-            for part in sh.get_parts(g)
-            for r in [part.exterior, *part.interiors]
-            if part.area > 0
-        )
-
-    outlines = [path(g) for g in final]
+    outlines = [outline_path(g) for g in final]
     bridges = [
         dict(points=e, source=v)
         for e, v in edges.items()
@@ -535,6 +675,7 @@ def project(k):
     ]
     detail = dict(
         changes=changes,
+        outline_gate=gate,
         matches=matches,
         bridges=bridges,
         iou=score,
@@ -543,7 +684,12 @@ def project(k):
         parts=[len(sh.get_parts(g)) for g in final],
         guides=[g.tolist() for g in guides],
     )
+    if not gate["passed"]:
+        detail["review_outlines"] = outlines
     (out / "detail" / (k + ".json")).write_text(json.dumps(detail, ensure_ascii=False))
+    if not gate["passed"]:
+        print(k, "OUTLINE_REVIEW", sorted(failures(gate["checks"])), flush=True)
+        return
     (out / "glyphs" / (k + ".json")).write_text(
         json.dumps(
             dict(char=k, strokes=outlines, medians=detail["guides"]), ensure_ascii=False

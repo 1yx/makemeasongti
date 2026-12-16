@@ -12,7 +12,7 @@ from pathlib import Path
 import cv2 as cv
 import numpy as np
 from topology import adjacency, match_shoulder, shoulders
-from admission import templates, accepted
+from admission import templates, accepted, audit_pass, production_seeds, vetoes
 from components import direct_slot, partitions
 from frame import detached_frame
 from outlines import parse, shape
@@ -28,9 +28,18 @@ read = lambda p: json.loads(p.read_text())
 chars = os.environ["TARGETS"]
 pool_file = os.environ.get("PROMOTED_POOL")
 promoted = read(Path(pool_file)) if pool_file else {}
-if any(not accepted(r) for r in promoted.values()):
+policy = Path(pool_file).parent / "quad-veto.json" if pool_file else None
+production = bool(policy and policy.exists() and not chars)
+veto = read(policy) if production else {}
+if (
+    any(
+        not audit_pass(r) or r["sha256"] in veto.get(k, {}) for k, r in promoted.items()
+    )
+    if production
+    else any(not accepted(r) for r in promoted.values())
+):
     raise ValueError("unapproved recursive template")
-if not set(promoted).issubset(chars):
+if not production and not set(promoted).issubset(chars):
     raise ValueError("generated donors must belong to the held-out set")
 if set(promoted).intersection(os.environ.get("ACTIVE_TARGETS", chars)):
     raise ValueError("current batch cannot donate to itself")
@@ -44,7 +53,20 @@ cat = catalog["characters"]
 seq = lambda k: [tuple(s) for s in cat[k]["sequence"]]
 # Matching key: ordered stroke names + atomic component + local stroke index.
 # Within each exact component pattern, prefer the prevalent stroke-trend class.
-approved = templates(data, chars)
+approved = (
+    production_seeds(data, veto if production else vetoes(data))
+    if not chars
+    else templates(data, chars)
+)
+if approved.keys() & promoted.keys():
+    raise ValueError("duplicate donor version")
+from outline_gate import OutlineGate
+
+outline = (
+    OutlineGate(os.environ["OUTLINE_BANK"], chars, [*approved, *promoted])
+    if os.environ.get("OUTLINE_BANK")
+    else None
+)
 trends = {
     (c, n - 1): kind
     for name, entry in read(data / "stroke-trends/index.json")["names"].items()
@@ -60,6 +82,7 @@ def signature(k, i, n):
 
 sources = defaultdict(list)
 byname = defaultdict(list)
+patterns = defaultdict(list)
 for k in [*sorted(approved), *promoted]:
     s = seq(k)
     allowed = promoted.get(k, {}).get("allowed_slots")
@@ -71,6 +94,8 @@ for k in [*sorted(approved), *promoted]:
             if allowed is not None and j not in allowed:
                 break
             sources[tuple(s[i:j])].append((k, i))
+            if outline:
+                patterns[tuple(a[0] for a in s[i:j])].append((k, i))
 
 
 def raster(loops, size=384):
@@ -148,7 +173,36 @@ def donor_risks(c, i, n):
     return ownership_checks([entry[0] for entry in seq(c)[i : i + n]], polygons)[1]
 
 
-def pick(key, b, mask, avoid, target, context=None):
+def alternatives(k, m, slot):
+    ids = [j - 1 for j in m["slots"]]
+    offset = m["slots"].index(slot)
+    key = tuple(seq(k)[j] for j in ids)
+    original = m["char"], m["source"] - 1
+    prior = m.get("outline_classes", [None] * len(ids))[offset]
+    groups = defaultdict(list)
+    exact = set(sources.get(key, ()))
+    for c, i in patterns[tuple(s[0] for s in key)]:
+        if c == k or (c, i) == original:
+            continue
+        label = outline.classes[c][i + offset]
+        groups[label].append((c, i))
+    role = outline.roles[k][slot - 1]
+
+    def rank(label):
+        return (
+            label == prior,
+            label != role,
+            not exact.intersection(groups[label]),
+            -len(groups[label]),
+            label,
+        )
+
+    for label in sorted(groups, key=rank):
+        pool = sorted(exact.intersection(groups[label])) or groups[label]
+        yield label, pool[:: max(1, len(pool) // 40)][:50]
+
+
+def pick(key, b, mask, avoid, target, context=None, slots=None, candidates=None):
     (x, y), (X, Y) = np.clip(np.rint((b + [0, 110]) * 0.375).astype(int), 0, 384)
     goal = cv.GaussianBlur(
         cv.resize(
@@ -159,7 +213,7 @@ def pick(key, b, mask, avoid, target, context=None):
         (9, 9),
         2,
     )
-    pool = choices(key, target)
+    pool = candidates if candidates is not None else choices(key, target)
     preferred = set()
     if context:
         operator, slot, component = context
@@ -180,6 +234,14 @@ def pick(key, b, mask, avoid, target, context=None):
         }
         # Keep direct IDS matches even if common components were sampled.
         pool = sorted(set(pool) | preferred)
+    if outline and slots is not None:
+        roles = [outline.roles[target][j] for j in slots]
+        compatible = [
+            (c, i)
+            for c, i in pool
+            if all(not r or outline.classes[c][i + t] == r for t, r in enumerate(roles))
+        ]
+        pool = compatible or pool
     classes = Counter(signature(k, i, len(key)) for k, i in pool)
     ranks = []
     for k, i in pool:
@@ -193,6 +255,10 @@ def pick(key, b, mask, avoid, target, context=None):
         ) + 0.04 * abs(math.log(ratio[0] / ratio[1]))
         sig = signature(k, i, len(key))
         err += 0.01 * (1 - classes[sig] / len(pool))
+        if (production and k in promoted) or (
+            k in approved and approved[k][2] == "quad"
+        ):
+            err += 0.01
         ranks.append((err, k, i))
     if not ranks:
         raise ValueError("no template " + str(key))
@@ -296,10 +362,10 @@ def layout(k, ls, ink, target, mode):
                 ]:
                     context = op, slot, component
                     break
-        (err, c, i), first = pick(key(ids), b, mask, avoid, k, context)
+        (err, c, i), first = pick(key(ids), b, mask, avoid, k, context, ids)
         if flex and mode != 2 and min(b[1] - b[0]) > 45:
             b = search(donor(first[1], first[2], len(ids))[2], mask, b)
-            (err, c, i), first = pick(key(ids), b, mask, avoid, k, context)
+            (err, c, i), first = pick(key(ids), b, mask, avoid, k, context, ids)
         plans.append((ids, b, err, c, i, first))
 
     def visit(ids, b, depth, mask, flex=False):
@@ -426,10 +492,12 @@ def layout(k, ls, ink, target, mode):
                     ]
                 )
                 context = op, slot, glyph["operandList"][slot]
-                (err, c, i), first = pick(key(group), b, mask, avoid, k, context)
+                (err, c, i), first = pick(key(group), b, mask, avoid, k, context, group)
                 if region.geom_type == "MultiPolygon":
                     b = search(donor(c, i, len(group))[2], mask, b)
-                    (err, c, i), first = pick(key(group), b, mask, avoid, k, context)
+                    (err, c, i), first = pick(
+                        key(group), b, mask, avoid, k, context, group
+                    )
                 if err > 0.24:
                     break
                 trial.append((group, b, err, c, i, first))
@@ -508,8 +576,27 @@ def run(k, mode=0, retry=None):
     ink = shape(ls)
     ns = np.vstack([n for *_, n in ls])
     target = raster([p + [0, 110] for p, *_ in ls])
-    plans, fixed = layout(k, ls, ink, target, mode)
-    if retry:
+    if isinstance(retry, dict):
+        plans, fixed = [], {}
+        for m in retry["matches"]:
+            ids = [j - 1 for j in m["slots"]]
+            b = np.array(m["bounds"])
+            if retry["slot"] in m["slots"]:
+                key = tuple(seq(k)[j] for j in ids)
+                (err, c, i), first = pick(
+                    key, b, target, set(), k, candidates=retry["pool"]
+                )
+            else:
+                err, c, i = m["score"], m["char"], m["source"] - 1
+                if c == "骨架":
+                    c = None
+                first = (err, c, i)
+            plans.append((ids, b, err, c, i, first))
+            for slot, points in m.get("anchors", {}).items():
+                fixed[int(slot)] = np.asarray(points)
+    else:
+        plans, fixed = layout(k, ls, ink, target, mode)
+    if retry and not isinstance(retry, dict):
         original, slots, avoid = retry
         # Keep unrelated donors, including their original affine boxes.
         if fixed or any(m["char"] == "骨架" for m in original):
@@ -534,7 +621,7 @@ def run(k, mode=0, retry=None):
         for ids, b, err, c, i, first in replacement:
             if avoid:
                 key = tuple(seq(k)[j] for j in ids)
-                (err, c, i), first = pick(key, b, target, avoid, k)
+                (err, c, i), first = pick(key, b, target, avoid, k, slots=ids)
                 if (c, i) in avoid:
                     raise ValueError("no alternative")
             plans.append((ids, b, err, c, i, first))
@@ -569,7 +656,10 @@ def run(k, mode=0, retry=None):
         if c == k:
             raise ValueError("self template: " + k)
         if c in promoted:
-            approval = dict(sha256=promoted[c]["sha256"], via="recursive-pi")
+            approval = dict(
+                sha256=promoted[c]["sha256"],
+                via="recursive-quad" if production else "recursive-pi",
+            )
         else:
             _, h, kind = approved[c]
             approval = dict(sha256=h, via=kind)
@@ -584,6 +674,8 @@ def run(k, mode=0, retry=None):
                 count=n,
                 score=round(err, 3),
                 classes=signature(c, i, n),
+                outline_classes=outline.classes[c][i : i + n] if outline else [],
+                anchors={j: fixed[j].tolist() for j in ids if j in fixed},
                 risks=donor_risks(c, i, n),
                 alternative=dict(
                     char=first[1],
@@ -612,8 +704,8 @@ def run(k, mode=0, retry=None):
                 adjacency(src[h]), adjacency(src[h + 1]), shared=True
             ):
                 if targets is None:
-                    outline = adjacency(ls)
-                    targets = list(shoulders(outline, outline))
+                    boundary = adjacency(ls)
+                    targets = list(shoulders(boundary, boundary))
                 projected = fit(seam, a, b)
                 pair = match_shoulder(projected, targets, ink)
                 if pair is not None:
