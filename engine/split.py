@@ -250,10 +250,14 @@ def refine(k, result):
     return (final, shapes, guides, matches, edges, faces, ink), changes
 
 
+def group_checks(k, result):
+    return outline.check(k, seq(k), result[0], result[3], result[2])
+
+
 def resolve_shape(k, names, original, changes, checks):
     # A stronger donor overlap is not evidence of better stroke identity.
     # Compare complete candidates only after all junction repairs.
-    before = [r.get("distance", 0) for r in checks]
+    before = [r.get("whole", 1) for r in checks]
     best = None
     modes = [0, 1, 2, 3]
     if len(names) > 3 and [s[1] for s in seq(k)[:3]] == ["口"] * 3:
@@ -272,14 +276,12 @@ def resolve_shape(k, names, original, changes, checks):
             )
             if fit < 0.50:
                 continue
-            rows = inspect_shapes(names, alt[0], banks, k)
-            after = [r.get("distance", 0) for r in rows]
-            if any(r["suspect"] for r in rows) or any(
-                y > x + 0.10 for x, y in zip(before, after)
-            ):
+            rows = group_checks(k, alt)
+            after = [r.get("whole", 1) for r in rows]
+            if failures(rows) or any(y > x + 0.10 for x, y in zip(before, after)):
                 continue
             gain = sum(before) - sum(after)
-            if gain < 0.20 or max(after) > 0.35 or any(r["detached"] for r in rows):
+            if gain < 0.20 or max(after) > 0.35:
                 continue
             if (
                 unary_union(alt[0]).symmetric_difference(unary_union(original[0])).area
@@ -300,7 +302,7 @@ def retry_edges(k, names, original, changes):
     failed = edge_failures(original[0])
     if not failed or any("approval" not in m for m in original[3]):
         return original, changes
-    before = inspect_shapes(names, original[0], banks, k)
+    before = group_checks(k, original)
     original_ink = unary_union(original[0])
     trials = 0
     for m in original[3]:
@@ -331,11 +333,11 @@ def retry_edges(k, names, original, changes):
                     continue
                 if original_ink.symmetric_difference(unary_union(ps)).area > 0.01:
                     continue
-                after = inspect_shapes(names, ps, banks, k)
-                if any(r["suspect"] or r["detached"] for r in after):
+                after = group_checks(k, alt)
+                if failures(after):
                     continue
                 if any(
-                    b.get("distance", 0) > a.get("distance", 0) + 0.05
+                    b.get("whole", 1) > a.get("whole", 1) + 0.05
                     for a, b in zip(before, after)
                 ):
                     continue
@@ -459,7 +461,7 @@ def failures(checks):
 
 def recut(k, result, changes, prior=None):
     names = [s[0] for s in seq(k)]
-    checks = outline.check(k, seq(k), result[0], result[3])
+    checks = group_checks(k, result)
     if prior and checks == prior["checks"]:
         return result, changes, prior
     initial = prior["initial"] if prior else sorted(failures(checks))
@@ -497,7 +499,7 @@ def recut(k, result, changes, prior=None):
                     correct_assignment(
                         k, names, alt, repairs, inspect_shapes(names, alt[0], banks, k)
                     )
-                    after = outline.check(k, seq(k), alt[0], alt[3])
+                    after = group_checks(k, alt)
                     remaining = failures(after)
                     trial["remaining"] = sorted(remaining)
                     if not remaining < bad or slot in remaining:
@@ -645,14 +647,15 @@ def project(k):
     result, changes = refine(k, result)
     names = [s[0] for s in seq(k)]
     result, changes, gate = recut(k, result, changes)
-    checked = result
-    checks = inspect_shapes(names, result[0], banks, k)
-    if any(r["suspect"] or (r["supported"] and r["distance"] > 0.5) for r in checks):
-        result, changes = resolve_shape(k, names, result, changes, checks)
+    if not gate["passed"]:
+        result, changes = resolve_shape(k, names, result, changes, gate["checks"])
     result, changes = retry_edges(k, names, result, changes)
-    if result is not checked:
-        checks = inspect_shapes(names, result[0], banks, k)
-    correct_assignment(k, names, result, changes, checks)
+    # Individual strokes supply guides only for proposed ownership swaps.
+    # Every proposal must still pass the aggregate gate.
+    if result[6].geom_type == "MultiPolygon" and failures(group_checks(k, result)):
+        correct_assignment(
+            k, names, result, changes, inspect_shapes(names, result[0], banks, k)
+        )
     final, shapes, guides, matches, edges, faces, ink = result
     if any(g.is_empty for g in final):
         result, changes = recover_unassigned(k, names)
@@ -673,6 +676,9 @@ def project(k):
         round(a.intersection(b).area / (a.union(b).area or 1), 2)
         for a, b in zip(final, shapes)
     ]
+    for r in gate["checks"]:
+        if r.get("samples", 0) >= 2:
+            r["heat"] = outline.preview(k, r["name"], r["features"])
     detail = dict(
         changes=changes,
         outline_gate=gate,

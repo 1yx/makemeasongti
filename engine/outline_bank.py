@@ -1,35 +1,18 @@
-"""Build a per-batch bank from actual admitted outlines. No medians or target guides."""
+"""Freeze atlas votes from admitted versions, excluding recursive additions."""
 
 import json
-import sys
 import subprocess
+import sys
 from pathlib import Path
 import numpy as np
-import cv2 as cv
 
-SIZE = 48
-
-
-def mask(rings):
-    pts = np.vstack(rings)
-    lo = pts.min(0)
-    dims = np.maximum(pts.max(0) - lo, 1.0)
-    canvas = np.zeros((SIZE, SIZE), np.uint8)
-    cv.fillPoly(
-        canvas,
-        [
-            np.rint((np.asarray(r) - lo) * ((SIZE - 1) * 16 / dims)).astype("int32")
-            for r in rings
-        ],
-        1,
-        shift=4,
-    )
-    return canvas, float(np.log(dims[0] / dims[1]))
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bench.stroke_summary import sample, raster
+from engine.admission import read, production_seeds, templates, vetoes, digest
 
 
 def build(dest, excluded, targets, pool):
-    from admission import read, production_seeds, templates, vetoes, digest
-
     data = Path("data")
     policy = pool.parent / "quad-veto.json" if pool else None
     veto = read(policy) if policy and policy.exists() else vetoes(data)
@@ -41,30 +24,44 @@ def build(dest, excluded, targets, pool):
             if digest(p.read_bytes()) != r["sha256"] or k in files:
                 raise ValueError("invalid donor " + k)
             files[k] = str(p)
-    payload = json.dumps(dict(files=files, targets=targets), ensure_ascii=False)
+    payload = json.dumps(
+        dict(files=files, targets=targets, judges=list(approved)), ensure_ascii=False
+    )
     index = json.loads(
         subprocess.check_output(
             ["node", "engine/outline_labels.mjs"], input=payload.encode()
         )
     )
-    classes = {}
     labels = []
     images = []
     aspects = []
     cat = read(data / "catalog.json")["characters"]
-    for k, items in index["labels"].items():
-        classes[k] = [name for name, _ in items]
-        if k not in approved:
-            continue  # identify recursive donors, never use them as judges
-        for j, (label, rings) in enumerate(items):
-            if len(rings) != 1:
+    for k, (file, expected, _) in approved.items():
+        raw = file.read_bytes()
+        if digest(raw) != expected:
+            raise ValueError("changed judge " + k)
+        g = json.loads(raw)
+        for j, (vec, path, line) in enumerate(
+            zip(index["vectors"][k], g["strokes"], g["medians"], strict=True)
+        ):
+            try:
+                rings, _ = sample(path, line, tuple(x == "有" for x in vec[3:]))
+                img, wh = raster(rings)
+            except ValueError:
                 continue
-            img, aspect = mask(rings)
-            labels.append([k, j, cat[k]["sequence"][j][0], label])
+            labels.append([k, cat[k]["sequence"][j][0], vec])
             images.append(np.packbits(img))
-            aspects.append(aspect)
-    meta = dict(classes=classes, roles=index["roles"], labels=labels, excluded=excluded)
-    np.savez(
+            aspects.append(np.log(wh[0] / wh[1]))
+    meta = dict(
+        version=2,
+        classes=index["labels"],
+        roles=index["roles"],
+        vectors=index["vectors"],
+        verticals=index["verticals"],
+        labels=labels,
+        excluded=excluded,
+    )
+    np.savez_compressed(
         dest,
         meta=json.dumps(meta, ensure_ascii=False),
         images=np.array(images),

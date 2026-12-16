@@ -19,7 +19,7 @@ export const vertical = [
 
 // Use the central shaft to set scale. Measure the upper and lower contours
 // independently so a long straight shaft cannot dilute a small end difference.
-function profile(path) {
+export function profile(path) {
   const rings = pathToRings(path);
   const pts = rings.flat();
   const ys = pts.map((p) => p[1]),
@@ -62,7 +62,7 @@ function profile(path) {
     overhang: Math.min(1, Math.max(0, (right - l) / w - 1)),
   };
 }
-function distance(a, b) {
+export function distance(a, b) {
   const diff = (x, y) =>
     x.reduce((sum, v, i) => sum + Math.abs(v - y[i]), 0) / x.length;
   return (

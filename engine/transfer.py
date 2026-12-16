@@ -184,14 +184,14 @@ def alternatives(k, m, slot):
     for c, i in patterns[tuple(s[0] for s in key)]:
         if c == k or (c, i) == original:
             continue
-        label = outline.classes[c][i + offset]
+        label = " · ".join(outline.vectors[c][i + offset])
         groups[label].append((c, i))
     role = outline.roles[k][slot - 1]
 
     def rank(label):
         return (
             label == prior,
-            label != role,
+            not any(outline.classes[c][i + offset] == role for c, i in groups[label]),
             not exact.intersection(groups[label]),
             -len(groups[label]),
             label,
@@ -674,7 +674,9 @@ def run(k, mode=0, retry=None):
                 count=n,
                 score=round(err, 3),
                 classes=signature(c, i, n),
-                outline_classes=outline.classes[c][i : i + n] if outline else [],
+                outline_classes=[" · ".join(v) for v in outline.vectors[c][i : i + n]]
+                if outline
+                else [],
                 anchors={j: fixed[j].tolist() for j in ids if j in fixed},
                 risks=donor_risks(c, i, n),
                 alternative=dict(

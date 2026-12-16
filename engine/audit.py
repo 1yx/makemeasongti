@@ -1,13 +1,15 @@
 """Recheck serialized output, independent of the template and repair logs."""
 
 import json
+import os
 import sys
 from pathlib import Path
 
 from outlines import parse, shape
 from ownership import inspect
 from ti_checks import apply_ti_checks
-from shape_guard import apply_shape_verdict, inspect_shapes, load_bank
+from shape_guard import apply_shape_verdict, main_parts
+from outline_gate import OutlineGate
 
 
 def audit(glyph, names):
@@ -37,7 +39,7 @@ def apply_verdict(qa, hits):
 
 
 if __name__ == "__main__":
-    banks = load_bank()
+    bank = OutlineGate(os.environ["OUTLINE_BANK"], os.environ["TARGETS"])
     base = Path(sys.argv[1])
     for char in sys.argv[2]:
         file = base / "detail" / f"{char}-qa.json"
@@ -49,7 +51,31 @@ if __name__ == "__main__":
         glyph = json.loads((base / "glyphs" / f"{char}.json").read_text())
         polys = [shape(parse(s)) for s in glyph["strokes"]]
         hits = inspect(names, polys)[1]
-        apply_shape_verdict(qa, inspect_shapes(names, polys, banks, char))
+        rows = []
+        for r, poly, line in zip(
+            d["outline_gate"]["checks"], polys, d["guides"], strict=True
+        ):
+            parts = main_parts(poly)
+            detached = not parts or (
+                len(parts) > 1 and parts[1].area > max(150, 0.04 * poly.area)
+            )
+            metrics = (
+                bank.compare(char, r["name"], r["features"], parts[0], line)
+                if parts
+                else dict(reason="空笔")
+            )
+            metrics.pop("visible_path", None)
+            rows.append(
+                dict(
+                    name=r["name"],
+                    stroke=r["stroke"],
+                    detached=detached,
+                    suspect=detached or bool(metrics["reason"]),
+                    distance=metrics.get("whole"),
+                    **metrics,
+                )
+            )
+        apply_shape_verdict(qa, rows)
         apply_verdict(qa, hits)
         apply_ti_checks(qa, d.get("ti_strategies", []), glyph["medians"], polys)
         file.write_text(json.dumps(qa, ensure_ascii=False, separators=(",", ":")))

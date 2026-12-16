@@ -57,7 +57,7 @@ def run(
     for folder in ("glyphs", "detail"):
         (out / folder).mkdir(exist_ok=True)
     config = dict(
-        chars=chars, width=width, outline_gate=1, admission="machine+whole-pi-v1"
+        chars=chars, width=width, outline_gate=2, admission="machine+whole-pi-v1"
     )
     if excluded and excluded != chars:
         config["excluded"] = excluded

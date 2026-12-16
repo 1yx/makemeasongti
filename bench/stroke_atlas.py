@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from bench.stroke_summary import build_summaries
 from engine.admission import production_seeds, read, vetoes, digest
 
 
@@ -74,6 +75,7 @@ def build():
         cwd=ROOT,
         check=True,
     )
+    build_summaries(out, glyphs)
     (out / "index.html").write_text((ROOT / "bench/stroke_atlas.html").read_text())
 
 
