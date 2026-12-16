@@ -1,0 +1,70 @@
+import { vertical } from "./vertical_atlas.mjs";
+import fs from "node:fs";
+import {
+  axes,
+  bends,
+  folds,
+  lifting,
+  describe,
+  makeAnalyzer,
+} from "./stroke_dimensions.mjs";
+import { outlineBounds } from "../geometry/stroke-classes.mjs";
+const { archive, paths } = JSON.parse(fs.readFileSync(0, "utf8")),
+  out = process.argv[2];
+const dims = [],
+  groups = [],
+  byKey = new Map();
+const stats = {};
+const analyze = makeAnalyzer(archive, paths, dims);
+for (const [k, g] of Object.entries(archive)) {
+  for (const field of ["paths", "old"]) {
+    if (!g[field]) continue;
+    for (const id of g[field]) dims[id] ??= outlineBounds(paths[id]);
+    const lines = g[field + "Lines"];
+    const features = analyze(k, g, field, lines);
+    g[field + "Ends"] = lines.map((line) =>
+      [line[0], line.at(-1)].map((p) => p.map(Math.round)),
+    );
+    delete g[field + "Lines"];
+    g[field + "Groups"] = g[field].map((id, i) => {
+      const n = g.seq[i][0],
+        vec = features[i],
+        name = describe(vec);
+      const key = n + "·" + name;
+      if (!byKey.has(key)) {
+        byKey.set(key, groups.length);
+        groups.push([
+          n,
+          name,
+          axes.map((a, j) => a + " " + vec[j]).join("　"),
+          vec,
+        ]);
+      }
+      if (field === "paths") stats[key] = (stats[key] ?? 0) + 1;
+      return byKey.get(key);
+    });
+  }
+}
+console.log(
+  Object.keys(archive).length,
+  paths.length,
+  groups.length,
+  Object.values(stats).reduce((a, b) => a + b, 0),
+);
+fs.writeFileSync(
+  out + "/atlas.js",
+  "const ATLAS=" +
+    JSON.stringify({
+      archive,
+      paths,
+      dims,
+      groups,
+      vertical,
+      axes,
+      bends,
+      folds,
+      lifting,
+    }) +
+    ";",
+);
+fs.writeFileSync(out + "/counts.json", JSON.stringify(stats, null, 2));
