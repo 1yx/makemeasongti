@@ -104,6 +104,7 @@
     null: "待复审",
   };
   const reasons = {
+    stroke_ownership: "笔画归属异常",
     stroke_shape: "笔型异常",
     fragmented_strokes: "笔画碎片",
     composite_difference: "合成轮廓偏差",
@@ -124,6 +125,7 @@
     对照未达标: (x) => x.score && !x.score.strict,
     全部列出: () => true,
   };
+  const cohorts = document.querySelector("main").hasAttribute("data-cohorts");
   const focus = new URLSearchParams(location.search).get("charList");
   if (focus) query.value = focus;
   const examples = document.querySelector("main").dataset.focus;
@@ -137,10 +139,22 @@
     options["新增阻断"] = (x) => x.previous !== "bad" && x.state === "bad";
     options["仅桥记录变化"] = (x) => x.bridges_changed && !x.changed;
     options["字形未改但 Pi 改判"] = (x) =>
-      !x.changed && x.pi && x.previous_pi !== x.pi;
+      !x.changed && x.pi && x.previous_pi && x.previous_pi !== x.pi;
     options["Pi 新疑问"] = (x) =>
       x.previous_pi === "pass" && x.pi && x.pi !== "pass";
     mode = "全部列出";
+  }
+  let group = 0,
+    limit = 40;
+  if (cohorts) {
+    delete options["仅桥记录变化"];
+    options["共同通过"] = (x) => x.state === "ok" && x.pi === "pass";
+    options["Pi 待审"] = (x) => !x.pi;
+    options["模板回退"] = (x) => x.edge?.changed.length > 0;
+    options["笔画归属校正"] = (x) => x.repairs.includes("独立笔画归属校正");
+    const selectGroup = document.createElement("div");
+    selectGroup.id = "groups";
+    filters.before(selectGroup);
   }
   if (document.querySelector("main").dataset.queue === "warn") {
     options["原复看名单"] = (x) => x.queued;
@@ -193,16 +207,50 @@
     }
     return "<defs>" + defs.join("") + "</defs>" + overlay.join("");
   }
-  function draw() {
+  function draw(more = false) {
+    const visible = rows.filter((x) => !group || x.group === group);
+    if (cohorts) {
+      if (more !== true) {
+        limit = 40;
+        window.scrollTo(0, 0);
+      }
+      const passed = visible.filter((x) => x.state === "ok").length;
+      const pi = visible.filter((x) => x.pi === "pass").length;
+      const both = visible.filter(options["共同通过"]).length;
+      const confirmed = visible.filter((x) => x.score).length;
+      const strict = visible.filter((x) => x.score?.strict).length;
+      document.getElementById("groups").replaceChildren(
+        ...["全部 1000 字", "前 500 字", "后 500 字"].map((label, i) =>
+          button(label, group === i, () => {
+            group = i;
+            draw();
+          }),
+        ),
+        "　机器通过 " +
+          passed +
+          "　Pi 通过 " +
+          pi +
+          "　共同通过 " +
+          both +
+          "　确认稿达标 " +
+          strict +
+          "/" +
+          confirmed,
+      );
+    }
     filters.replaceChildren(
       ...Object.keys(options).map((t) =>
-        button(t, t === mode, () => {
-          mode = t;
-          draw();
-        }),
+        button(
+          cohorts ? t + " " + visible.filter(options[t]).length : t,
+          t === mode,
+          () => {
+            mode = t;
+            draw();
+          },
+        ),
       ),
     );
-    const data = rows.filter(
+    const data = visible.filter(
       (x) => options[mode](x) && (!query.value || query.value.includes(x.char)),
     );
     if (mode === "对照示例")
@@ -210,21 +258,22 @@
     count.textContent = data.length + " 字";
     const main = document.querySelector("main");
     main.replaceChildren();
-    for (const x of data) {
+    for (const x of cohorts ? data.slice(0, limit) : data) {
       const card = document.createElement("article");
       main.append(card);
       const title = document.createElement("h2");
       title.textContent = x.char;
       card.append(title);
       const tag = document.createElement("small");
+      if (cohorts) tag.title = "一级字表第 " + x.position + " 字";
       tag.textContent =
+        (cohorts ? "第 " + x.position + " 字　" : "") +
         "机器 " +
         states[x.previous] +
         " → " +
         states[x.state] +
         "　Pi " +
-        states[x.previous_pi] +
-        " → " +
+        (x.previous_pi ? states[x.previous_pi] + " → " : "") +
         states[x.pi] +
         (x.score
           ? "　确认稿 " + (x.score.strict ? "达标" : "有差异")
@@ -239,10 +288,17 @@
         "separate-components": "分部件重新对位",
       }[x.alignment];
       notes.textContent = [
-        x.previous_donors && !x.changed && x.pi && x.previous_pi !== x.pi
+        x.previous_donors &&
+        !x.changed &&
+        x.pi &&
+        x.previous_pi &&
+        x.previous_pi !== x.pi
           ? "两版轮廓和中线一致，Pi 结论有变化"
           : "",
         method,
+        x.edge?.changed.length
+          ? "局部模板回退后修正第 " + x.edge.changed.join("、") + " 笔"
+          : "",
         ...x.repairs,
         ...x.reasons.map((t) => reasons[t] || t),
         x.suspect.length ? "关注第 " + x.suspect.join("、") + " 笔" : "",
@@ -252,8 +308,8 @@
       card.append(notes);
       if (x.previous_donors) {
         for (const [label, matches] of [
-          ["隔离模板", x.previous_donors],
-          ["生产模板", x.donors],
+          [cohorts ? "原模板" : "隔离模板", x.previous_donors],
+          [cohorts ? "本轮模板" : "生产模板", x.donors],
         ]) {
           const donors = document.createElement("p");
           donors.textContent =
@@ -271,7 +327,14 @@
                       (m.slots.length > 1
                         ? "–" + (m.source + m.slots.length - 1)
                         : "")
-                    : ""),
+                    : "") +
+                  (m.unavailable
+                    ? "（本轮未准入）"
+                    : m.approval?.via === "pi"
+                      ? "（Pi）"
+                      : m.approval?.via === "human"
+                        ? "（人工）"
+                        : ""),
               )
               .join("　");
           card.append(donors);
@@ -329,7 +392,15 @@
           .map(
             (g, a) =>
               "<figure>" +
-              (a ? "修改后" : "修改前") +
+              (cohorts
+                ? a
+                  ? "严格准入 · 本轮"
+                  : x.group === 1
+                    ? "上轮生产"
+                    : "早期递归实验"
+                : a
+                  ? "修改后"
+                  : "修改前") +
               '<svg viewBox="0 0 1024 1024"><g transform="translate(0 900) scale(1 -1)">' +
               g.strokes
                 .map((s, j) => ({ s, j }))
@@ -379,6 +450,18 @@
           p.textContent = label + " · 第 " + n + " 笔　" + t;
           card.append(p);
         }
+    }
+    if (cohorts && data.length > limit) {
+      main.append(
+        button(
+          "继续显示（剩余 " + (data.length - limit) + " 字）",
+          false,
+          () => {
+            limit += 40;
+            draw(true);
+          },
+        ),
+      );
     }
   }
   query.oninput = draw;
