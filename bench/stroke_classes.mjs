@@ -17,7 +17,8 @@ const dims = [],
 const stats = {};
 const analyze = makeAnalyzer(archive, paths, dims);
 for (const [k, g] of Object.entries(archive)) {
-  for (const field of ["paths", "old"]) {
+  // 历史稿（old）只保留路径下标供走势标记用，不再分类——页面不展示旧稿分组。
+  for (const field of ["paths"]) {
     if (!g[field]) continue;
     for (const id of g[field]) dims[id] ??= outlineBounds(paths[id]);
     const lines = g[field + "Lines"];

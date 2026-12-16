@@ -238,7 +238,7 @@
     }
     .row {
       display: grid;
-      grid-template-columns: 64px 168px 1fr;
+      grid-template-columns: 168px 1fr;
       align-items: center;
       gap: 10px;
       padding: 16px;
@@ -249,11 +249,6 @@
       padding-block: 10px;
       color: #51655e;
       font-size: 13px;
-    }
-    .label {
-      font:
-        600 21px "Songti SC",
-        serif;
     }
     .sub {
       padding-right: 5px;
@@ -466,7 +461,7 @@
         padding-inline: 2vw;
       }
       .row {
-        grid-template-columns: 60px 141px 1fr;
+        grid-template-columns: 141px 1fr;
         gap: 8px;
         padding-inline: 10px;
       }
@@ -804,20 +799,17 @@
           id="query"
           placeholder="搜索字、笔名或子类，如 扣、长头部衬线、头部被覆盖"
           aria-label="搜索"
-        /><select id="scope" aria-label="选择数据来源">
-          <option value="all">全部样本 · 每字一稿</option>
-          <option value="pool">仅生产模板</option>
-          <option value="old">原始走势库</option></select
-        ><button id="reset">重置</button><button id="how">分类说明</button>
+        /><button id="reset">重置</button><button id="how">分类说明</button>
       </div>
       <div id="info" hidden>
         <p>
           <b>基本形态</b>　同一笔名内按外形划分。竖画在笔身中间 60% 取 13
           个横截面，用截面中点间斜率的中位数估计相对垂直方向的倾角，左右倾斜达到
           2°
-          暂归斜竖。提分常规提和竖身提。横折弯钩按折后下行段分为乙、吃的折后斜下和丸、仇、轨的折后直下。取从顶端向下
+          暂归斜竖。提按轮廓长轴倾角分：不足 8°
+          为平提（虫部底提一类），其余为常规提；高宽比超过 1.35 且带竖身的为点水提。横折弯钩按折后下行段分为乙、吃的横折斜弯钩和丸、仇、轨的横折垂弯钩。取从顶端向下
           24% 到 60% 的截面，向左倾斜达到 18°
-          归入折后斜下。横折钩先看横段斜率，再看折后下行段相对直线的弯曲程度。其他笔画按外框比例、长度或渐细特征试分。
+          归入横折斜弯钩。横折钩先看横段斜率，再看折后下行段相对直线的弯曲程度。其他笔画按外框比例、长度或渐细特征试分。
         </p>
         <p>
           <b>头尾衬线</b
@@ -827,12 +819,12 @@
           <b>头尾覆盖</b
           >　根据相邻轮廓重叠与斜向接缝估计，平齐相接不直接算覆盖。虫第 4
           笔有尾部覆盖，上、山第 1
-          笔无尾部覆盖。中线仅用于定位笔端和取样方向。每个组合按上方五维顺序排列。分类仅供图谱复核。
+          笔无尾部覆盖。竖画头部另与对照样例取并集：相接、重叠或样例属头部被覆盖，任一成立即记为有（如循第 7
+          笔）。斜竖两端都只搭在横类笔画或竖折底横上的（五、丑、吾一族），两端既无衬线也无覆盖。中线仅用于定位笔端和取样方向。每个笔名先按基本形态分组，组内按上方五维顺序排列。分类仅供图谱复核。
         </p>
         <p>
-          <b>样本来源。</b> 每字优先展示生产模板。扣、你、打、于补充展示前次
-          3500
-          字候选，其他未入池的字补充历史稿。原始走势库可单独切换，走势记录只对应旧文件。
+          <b>样本来源。</b> 只列已入池的生产模板：审核库模板、人工确认模板、Pi
+          通过模板与机器验收模板。未入池的历史稿与候选稿不展示，走势记录只对应旧文件。
         </p>
         <p>
           <b>查看方法。</b>
@@ -843,8 +835,7 @@
       <div class="flex topline">
         <h2 id="heading"></h2>
         <div class="legend">
-          <span class="prod">生产</span><span class="example">候选</span
-          ><span class="archive">历史</span>
+          <span class="prod">生产</span>
         </div>
       </div>
       <div id="verticalNote">
@@ -852,12 +843,11 @@
       </div>
       <div class="box">
         <div class="row head">
-          <span>笔名</span><span>五维组合 · 试分</span
+          <span>五维组合 · 试分</span
           ><span>参考字与轮廓　点击查看全部同类样本</span>
         </div>
         <div id="rows">加载轮廓中…</div>
       </div>
-      <div id="pages" class="pager"></div>
       <footer>
         宋体原始路径 ·
         未使用中线绘制轮廓　／　搜索多个字可直接连写，例如「中申木十」。
@@ -977,15 +967,16 @@
     };
     const filters = axes.map(() => "");
     function tilt(r) {
-      const a = archive[r.k][old() ? "oldAngles" : "pathsAngles"]?.[r.i];
-      return a == null
-        ? ""
-        : a === 0
-          ? "垂直 0°"
-          : (a > 0 ? "左倾 " : "右倾 ") + Math.abs(a) + "°";
+      const a = archive[r.k].pathsAngles?.[r.i];
+      if (a == null) return "";
+      if (["提", "横"].includes(archive[r.k].seq[r.i][0]))
+        return "倾角 " + Math.abs(a) + "°";
+      return a === 0
+        ? "垂直 0°"
+        : (a > 0 ? "左倾 " : "右倾 ") + Math.abs(a) + "°";
     }
     function endpoints(r) {
-      return archive[r.k][old() ? "oldEnds" : "pathsEnds"][r.i];
+      return archive[r.k].pathsEnds[r.i];
     }
     function listHash() {
       return (
@@ -1035,9 +1026,6 @@
       confirmed: "人工确认模板",
       pi: "Pi 通过模板",
       quad: "机器验收模板",
-      archive: "历史稿 · 未入池",
-      example: "候选稿 · 未入池",
-      old: "原始走势库",
     };
     const num = (n) => n.toLocaleString("en-US");
     const color = "#007664";
@@ -1052,8 +1040,7 @@
       e.onclick = click;
       return e;
     }
-    let scope = "all",
-      selected = "竖",
+    let selected = "竖",
       page = 0,
       sets,
       keys,
@@ -1063,51 +1050,99 @@
       onlyLines = false,
       subPage = 0,
       offset = [0, 0];
-    const old = () => scope === "old",
-      isProd = (s) => !["old", "archive", "example"].includes(s);
-    const source = (r) => (old() ? "old" : archive[r.k].src);
-    const gs = (g) => (old() ? g.oldGroups : g.pathsGroups);
-    const ids = (g) => (old() ? g.old : g.paths);
-    function familyIndex(vec) {
-      return (vec[1] === "无" ? 2 : 0) + (vec[2] === "无" ? 1 : 0);
-    }
+    const isProd = (s) => ["reviewed", "confirmed", "pi", "quad"].includes(s);
+    const source = (r) => archive[r.k].src;
+    const gs = (g) => g.pathsGroups;
+    const ids = (g) => g.paths;
     function rebuild() {
-      scope = $("scope").value;
       sets = groups.map(() => []);
       counts = {};
       let chars = 0,
         total = 0;
       for (const [k, g] of Object.entries(archive)) {
-        if ((old() && !g.old) || (scope === "pool" && !isProd(g.src))) continue;
+        if (!isProd(g.src)) continue;
         chars++;
         gs(g).forEach((id, i) => {
           const n = groups[id][0],
             pref = featured[n]?.indexOf(k + (i + 1)) ?? -1;
-          const rank = pref >= 0 ? pref : 100 + (isProd(g.src) ? 0 : 10);
+          const rank = pref >= 0 ? pref : 100;
           sets[id].push({ k, i, id, p: ids(g)[i], rank });
           counts[n] = (counts[n] || 0) + 1;
           total++;
         });
       }
       for (const list of sets) list.sort((a, b) => a.rank - b.rank);
+      // 每个笔名先按基本形态分组。竖、提、横折钩、横折弯钩用固定表，通用的均衡／宽展／纵长型次之，
+      // 其余形态按带样例、再按样本数排。
+      const fixed = {
+          竖: ["垂竖", "斜竖"],
+          提: Object.keys(lifting),
+          横折钩: Object.keys(folds),
+          横折弯钩: Object.keys(bends),
+          竖钩: ["常规竖钩", "类似竖"],
+          横: ["平横", "斜横", "类似提"],
+          撇: ["短撇", "长撇", "左酉撇"],
+          竖弯: ["常规竖弯", "左酉竖弯"],
+          捺: ["常规捺", "类似点"],
+          竖弯钩: ["常规竖弯钩", "类似竖提"],
+          平捺: ["常规平捺", "走之平捺"],
+          平撇: ["常规平撇", "类似撇"],
+          平点: ["类似点", "类似捺"],
+          横折: ["横垂折", "横斜折"],
+          横撇: ["横直撇", "横弧撇", "类似横折"],
+          横折折折钩: ["乃折", "杨折"],
+          竖折: ["垂竖折", "斜竖折", "类似竖提"],
+          竖提: ["垂竖提", "斜竖提"],
+        },
+        generic = ["均衡型", "宽展型", "纵长型"],
+        best = {},
+        size = {};
+      sets.forEach((list, id) => {
+        if (!list.length) return;
+        const [n, , , vec] = groups[id],
+          f = vec[0];
+        best[n] ??= {};
+        size[n] ??= {};
+        best[n][f] = Math.min(best[n][f] ?? Infinity, list[0].rank);
+        size[n][f] = (size[n][f] ?? 0) + list.length;
+      });
+      const formOrder = {};
+      for (const [n, forms] of Object.entries(size)) {
+        const preset = fixed[n] ?? [],
+          pos = (f) => {
+            const i = preset.indexOf(f);
+            if (i >= 0) return i;
+            const j = generic.indexOf(f);
+            return j >= 0 ? preset.length + j : 99;
+          };
+        formOrder[n] = Object.keys(forms).sort(
+          (a, b) =>
+            pos(a) - pos(b) ||
+            (best[n][a] < 100 ? 0 : 1) - (best[n][b] < 100 ? 0 : 1) ||
+            forms[b] - forms[a] ||
+            (a < b ? -1 : 1),
+        );
+      }
+      // 严格按五维顺序遍历：基本形态 → 头部衬线（竖：长、短、无；其他：有、无）→ 尾部衬线（有、无）
+      // → 头部覆盖（无、有）→ 尾部覆盖（无、有）。样例与样本数不参与排序。
+      const serifs = (n) => (n.startsWith("竖") ? ["长", "短", "无"] : ["有", "无"]),
+        valueOrder = [
+          null,
+          null,
+          ["有", "无"],
+          ["无", "有"],
+          ["无", "有"],
+        ];
       const order = (id) => {
         const [n, , , vec] = groups[id],
-          base = vec[0];
-        const pos = Object.keys(
-          n === "提"
-            ? lifting
-            : n === "横折钩"
-              ? folds
-              : n === "横折弯钩"
-                ? bends
-                : {},
-        ).indexOf(base);
-        return (
-          names.indexOf(n) * 1000000 +
-          (n === "竖" ? familyIndex(vec) : pos < 0 ? 10 : pos) * 10000 +
-          sets[id][0].rank * 10 -
-          sets[id].length / 10000
-        );
+          form = formOrder[n].indexOf(vec[0]);
+        let key =
+          names.indexOf(n) * 1e10 + (form < 0 ? 99 : form) * 1e8;
+        for (let i = 1; i < 5; i++) {
+          const p = (i === 1 ? serifs(n) : valueOrder[i]).indexOf(vec[i]);
+          key += (p < 0 ? 9 : p) * 10 ** (7 - i);
+        }
+        return key;
       };
       keys = sets
         .map((_, i) => i)
@@ -1191,8 +1226,7 @@
       });
     }
     function card(r, inModal = false) {
-      const s = source(r),
-        cls = isProd(s) ? "prod" : s === "example" ? "example" : "archive";
+      const s = source(r);
       let b = button(
         null,
         () => pick(r, !inModal),
@@ -1205,24 +1239,21 @@
       foot.append(
         el("strong", r.k),
         document.createTextNode("第" + (r.i + 1) + "笔"),
-        el(
-          "span",
-          isProd(s) ? "生产" : cls === "example" ? "候选" : "历史",
-          cls,
-        ),
+        el("span", "生产", "prod"),
       );
       b.append(pair);
       {
         const ends = el("div", null, "ends");
         ends.append(...endViews(r));
         b.append(ends);
-        if (r.rank < 100 && (!old() || archive[r.k].paths[r.i] === r.p)) {
+        if (r.rank < 100) {
           b.classList.add("reference");
           pair.append(el("span", "样例", "tag"));
         }
       }
       b.append(foot);
-      if (groups[r.id][3][0] === "斜竖") b.append(el("small", tilt(r), "tilt"));
+      if (["斜竖", "平提"].includes(groups[r.id][3][0]))
+        b.append(el("small", tilt(r), "tilt"));
       return b;
     }
     function pager(place, now, pages, go) {
@@ -1234,7 +1265,6 @@
       next.disabled = now + 1 >= pages;
       place.append(back, el("span", now + 1 + " / " + pages), next);
     }
-    const per = 18;
     function render() {
       refreshAxes();
       const q = $("query").value.trim(),
@@ -1270,9 +1300,7 @@
       );
 
       let lastFamily = null;
-      const rows = found
-        .slice(page * per, (page + 1) * per)
-        .flatMap(({ id, n, label, rule, list }) => {
+      const rows = found.flatMap(({ id, n, label, rule, list }) => {
           const vec = groups[id][3];
           const row = el("div", null, "row vertical"),
             sub = el("div", null, "sub"),
@@ -1306,17 +1334,14 @@
               if (choices.length >= 5) break;
             }
           cards.append(...choices.map((r) => card(r)));
-          row.append(el("div", n, "label"), sub, cards);
-          if (n === "竖") {
-            const family =
-              (vec[1] === "无" ? "无" : "有") +
-              "头部衬线 · " +
-              vec[2] +
-              "尾部衬线";
-            if (family !== lastFamily) {
-              lastFamily = family;
-              return [el("div", family, "family"), row];
-            }
+          row.append(sub, cards);
+          const family = n + "·" + vec[0];
+          if (family !== lastFamily) {
+            lastFamily = family;
+            return [
+              el("div", selected ? vec[0] : n + " · " + vec[0], "family"),
+              row,
+            ];
           }
           return [row];
         });
@@ -1331,11 +1356,6 @@
               ),
             ]),
       );
-      pager($("pages"), page, Math.ceil(found.length / per), (p) => {
-        page = p;
-        render();
-        window.scrollTo(0, 0);
-      });
     }
     const desc = (r) => "「" + r.k + "」第 " + (r.i + 1) + " 笔";
     const batch = 18;
@@ -1428,12 +1448,12 @@
       $("original").innerHTML = whole(r);
       const [, , w, h] = dims[r.p],
         c = g.seq[r.i][1],
-        hasTrend = old() || g.old?.[r.i] === r.p;
+        hasTrend = g.old?.[r.i] === r.p;
       $("firstEnd").textContent = "看起笔";
       $("lastEnd").textContent = "看收笔";
       $("meta").textContent =
         sources[source(r)] +
-        (name === "竖" ? "　／　" + tilt(r) : "") +
+        (tilt(r) ? "　／　" + tilt(r) : "") +
         "　／　外框 " +
         w.toFixed(1) +
         " × " +
@@ -1470,7 +1490,7 @@
       history.replaceState(
         null,
         "",
-        "#" + encodeURIComponent(r.k) + "-" + (r.i + 1) + "-" + scope,
+        "#" + encodeURIComponent(r.k) + "-" + (r.i + 1),
       );
     }
     function move(d) {
@@ -1522,7 +1542,6 @@
       }
     };
     $("single").onlostpointercapture = () => (drag = null);
-    $("scope").onchange = rebuild;
     $("query").oninput = () => {
       page = 0;
       render();
@@ -1531,24 +1550,20 @@
       filters.fill("");
       history.replaceState(null, "", "#全部");
       selected = "";
-      $("scope").value = "all";
       $("query").value = "";
       rebuild();
     };
     $("how").onclick = () => {
       $("info").hidden = !$("info").hidden;
     };
-    const [k, number, mode] = decodeURIComponent(location.hash.slice(1)).split(
-      "-",
-    );
+    const [k, number] = decodeURIComponent(location.hash.slice(1)).split("-");
     if (!number && (names.includes(k) || k === "全部"))
       selected = k === "全部" ? "" : k;
-    if (k === "竖" && ["斜竖", "直竖"].includes(number)) {
+    if (k === "竖" && ["斜竖", "垂竖"].includes(number)) {
       selected = k;
       filters[0] = number;
     } else if (archive[k] && number)
       selected = archive[k].seq[number - 1]?.[0] || "";
-    if (["old", "all", "pool"].includes(mode)) $("scope").value = mode;
     rebuild();
     if (archive[k] && gs(archive[k])?.[number - 1] != null)
       pick(
