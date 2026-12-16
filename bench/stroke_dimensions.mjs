@@ -404,8 +404,8 @@ const marked = (key, dims) => {
     dims[axes.indexOf(axis)] = value;
   return dims;
 };
-export function makeAnalyzer(archive, paths, dims) {
-  const verticalMatch = verticalIndex(archive, paths);
+export function makeAnalyzer(glyphs, paths, dims) {
+  const verticalMatch = verticalIndex(glyphs, paths);
   const length = (id) => Math.hypot(dims[id][2], dims[id][3]);
   return function analyze(k, g, field, lines) {
     // 字内笔画长度的中位数，作为该字的尺度。

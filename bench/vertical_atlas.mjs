@@ -71,7 +71,7 @@ function distance(a, b) {
     Math.abs(a.overhang - b.overhang)
   );
 }
-export function verticalIndex(archive, paths) {
+export function verticalIndex(glyphs, paths) {
   const cache = new Map();
   function measure(id) {
     if (!cache.has(id)) cache.set(id, profile(paths[id]));
@@ -79,7 +79,7 @@ export function verticalIndex(archive, paths) {
   }
   const refs = vertical.flatMap((group, index) =>
     group.refs.map((key) => {
-      const g = archive[key[0]],
+      const g = glyphs[key[0]],
         i = Number(key.slice(1)) - 1;
       if (g?.seq[i]?.[0] !== "竖") throw Error("竖画样例笔号不符 " + key);
       const id = g.paths[i],

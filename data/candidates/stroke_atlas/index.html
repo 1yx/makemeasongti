@@ -905,7 +905,7 @@
   <script src="atlas.js"></script>
   <script>
     const {
-        archive,
+      glyphs,
         paths,
         dims,
         groups,
@@ -967,16 +967,16 @@
     };
     const filters = axes.map(() => "");
     function tilt(r) {
-      const a = archive[r.k].pathsAngles?.[r.i];
+      const a = glyphs[r.k].pathsAngles?.[r.i];
       if (a == null) return "";
-      if (["提", "横"].includes(archive[r.k].seq[r.i][0]))
+      if (["提", "横"].includes(glyphs[r.k].seq[r.i][0]))
         return "倾角 " + Math.abs(a) + "°";
       return a === 0
         ? "垂直 0°"
         : (a > 0 ? "左倾 " : "右倾 ") + Math.abs(a) + "°";
     }
     function endpoints(r) {
-      return archive[r.k].pathsEnds[r.i];
+      return glyphs[r.k].pathsEnds[r.i];
     }
     function listHash() {
       return (
@@ -1051,7 +1051,7 @@
       subPage = 0,
       offset = [0, 0];
     const isProd = (s) => ["reviewed", "confirmed", "pi", "quad"].includes(s);
-    const source = (r) => archive[r.k].src;
+    const source = (r) => glyphs[r.k].src;
     const gs = (g) => g.pathsGroups;
     const ids = (g) => g.paths;
     function rebuild() {
@@ -1059,7 +1059,7 @@
       counts = {};
       let chars = 0,
         total = 0;
-      for (const [k, g] of Object.entries(archive)) {
+      for (const [k, g] of Object.entries(glyphs)) {
         if (!isProd(g.src)) continue;
         chars++;
         gs(g).forEach((id, i) => {
@@ -1196,7 +1196,7 @@
     }
     function whole(r) {
       return svg(
-        ids(archive[r.k])
+        ids(glyphs[r.k])
           .map((id) => path(id, "#ccd5d1"))
           .join("") + path(r.p, color),
         [-20, -925, 1064, 1080],
@@ -1209,7 +1209,7 @@
     }
     function endViews(r) {
       const context =
-        ids(archive[r.k])
+        ids(glyphs[r.k])
           .map((id) => path(id, "#cbd8d3"))
           .join("") + path(r.p, color);
       return endpoints(r).map(([x, y], i) => {
@@ -1438,7 +1438,7 @@
       if (!r) return;
       if (first || focusRef?.id !== r.id) pinned = null;
       focusRef = r;
-      const g = archive[r.k],
+      const g = glyphs[r.k],
         [name, label, rule] = groups[r.id],
         list = sets[r.id],
         pos = list.indexOf(r);
@@ -1562,12 +1562,12 @@
     if (k === "竖" && ["斜竖", "垂竖"].includes(number)) {
       selected = k;
       filters[0] = number;
-    } else if (archive[k] && number)
-      selected = archive[k].seq[number - 1]?.[0] || "";
+    } else if (glyphs[k] && number)
+      selected = glyphs[k].seq[number - 1]?.[0] || "";
     rebuild();
-    if (archive[k] && gs(archive[k])?.[number - 1] != null)
+    if (glyphs[k] && gs(glyphs[k])?.[number - 1] != null)
       pick(
-        sets[gs(archive[k])[number - 1]].find(
+        sets[gs(glyphs[k])[number - 1]].find(
           (r) => r.k === k && r.i === number - 1,
         ),
         true,

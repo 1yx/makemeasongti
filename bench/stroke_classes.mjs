@@ -9,14 +9,14 @@ import {
   makeAnalyzer,
 } from "./stroke_dimensions.mjs";
 import { outlineBounds } from "../geometry/stroke-classes.mjs";
-const { archive, paths } = JSON.parse(fs.readFileSync(0, "utf8")),
+const { glyphs, paths } = JSON.parse(fs.readFileSync(0, "utf8")),
   out = process.argv[2];
 const dims = [],
   groups = [],
   byKey = new Map();
 const stats = {};
-const analyze = makeAnalyzer(archive, paths, dims);
-for (const [k, g] of Object.entries(archive)) {
+const analyze = makeAnalyzer(glyphs, paths, dims);
+for (const [k, g] of Object.entries(glyphs)) {
   // 历史稿（old）只保留路径下标供走势标记用，不再分类——页面不展示旧稿分组。
   for (const field of ["paths"]) {
     if (!g[field]) continue;
@@ -47,7 +47,7 @@ for (const [k, g] of Object.entries(archive)) {
   }
 }
 console.log(
-  Object.keys(archive).length,
+  Object.keys(glyphs).length,
   paths.length,
   groups.length,
   Object.values(stats).reduce((a, b) => a + b, 0),
@@ -56,7 +56,7 @@ fs.writeFileSync(
   out + "/atlas.js",
   "const ATLAS=" +
     JSON.stringify({
-      archive,
+      glyphs,
       paths,
       dims,
       groups,

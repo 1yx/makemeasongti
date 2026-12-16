@@ -27,7 +27,7 @@ def build():
     decisions = read(data / "confirmed/index.json")
     extra = data / "candidates/gsc1_quad3500/glyphs"
     examples = set("扣你打于")
-    archive = {}
+    glyphs = {}
     paths = []
     indices = {}
 
@@ -53,7 +53,7 @@ def build():
         assert g["char"] == k and len(g["strokes"]) == len(c["sequence"])
         if kind != "archive":
             assert digest(f.read_bytes()) not in veto.get(k, {})
-        archive[k] = dict(
+        glyphs[k] = dict(
             seq=c["sequence"],
             pathsLines=g["medians"],
             oldLines=old["medians"] if old else None,
@@ -63,9 +63,9 @@ def build():
             trend=[history.get(k, {}).get(i + 1) for i in range(len(c["sequence"]))],
         )
     assert len(history) == trends["chars"]
-    assert sum(len(v["old"] or []) for v in archive.values()) == trends["strokes"]
+    assert sum(len(v["old"] or []) for v in glyphs.values()) == trends["strokes"]
     payload = json.dumps(
-        dict(archive=archive, paths=paths), ensure_ascii=False, separators=(",", ":")
+        dict(glyphs=glyphs, paths=paths), ensure_ascii=False, separators=(",", ":")
     )
     subprocess.run(
         ["node", "bench/stroke_classes.mjs", str(out)],
