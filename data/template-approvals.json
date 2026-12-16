@@ -2846,12 +2846,10 @@
     "reference_image": "e9650cfdaa2acca0e48919ae8f3e553ef3ff565c50b730cf9ca0c45f2e0bf7ec"
   },
   "毕": {
-    "file": "candidates/gsc1_production/glyphs/毕.json",
+    "file": "confirmed/毕.json",
     "sha256": "3d8a435cb6388ced36aee74c69e2ff3d5ebeb7277836a13826dc6adf3314c75f",
     "machine": "machine_pass",
-    "pi_verdict": "pass",
-    "image": "e46f0786ac68c391e8c3715a3753c79a9e7d2981b522c1e8c538e3e5c47cf2d4",
-    "reference_image": "592cc804ecbd0cce2b571e092ca7240503b2521685fa51f94254e9eafb359185"
+    "human": true
   },
   "至": {
     "file": "candidates/gsc1_production/glyphs/至.json",
@@ -3134,12 +3132,10 @@
     "reference_image": "54206d2309b57b9212fa220c29480b73b244257d4b2381eda1fd2541545e9f33"
   },
   "乒": {
-    "file": "candidates/gsc1_production/glyphs/乒.json",
+    "file": "confirmed/乒.json",
     "sha256": "7886fd3ba69b274823d46a559fb02b02320df9934a8ae18e8c09c009dfb426d2",
     "machine": "machine_pass",
-    "pi_verdict": "pass",
-    "image": "6dd308f6a250bdda6f7921649ec94ae0138edd9c6365c9551d5b37446f075ec5",
-    "reference_image": "20c0b5eba213f4b52891ec00f8565eca2f25160b96f8b68781def05e8a1efc42"
+    "human": true
   },
   "乓": {
     "file": "candidates/gsc1_production/glyphs/乓.json",
@@ -3428,5 +3424,11 @@
     "pi_verdict": "pass",
     "image": "4a08c2673284d6c590fdddd2f2a92fa6cbc3b5f3a587d300469c2334162adad9",
     "reference_image": "a4f0b3028ed105c9ea4abc5facb9251a84a729d32575bcbad7d6ca4936c6e574"
+  },
+  "即": {
+    "file": "confirmed/即.json",
+    "sha256": "2f49463aef7d02043f48a51ecfcba6fbb38496cc3572dafa63278e734f061d26",
+    "machine": "machine_pass",
+    "human": true
   }
 }
