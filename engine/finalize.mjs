@@ -1,3 +1,4 @@
+import { tiMedian } from "../geometry/ti-median.mjs";
 import { shouldReverse } from "./direction.mjs";
 import fs from "node:fs";
 import {
@@ -92,6 +93,7 @@ for (const char of process.argv[2])
       witness = [];
     g.strokes = g.strokes.map((s) => (s.includes("Q") ? s : restore(raw, s)));
 
+    const tiStrategies = [];
     g.medians = g.strokes.map((s, i) => {
       const guide = d.guides[i],
         name = d.names[i];
@@ -100,19 +102,25 @@ for (const char of process.argv[2])
         result = outlineMedianForStroke(s, name, guide);
       } catch {}
       witness.push(result?.witness ?? { insufficient: true });
-      let line = result?.line;
+      // 原剖面保留给鼓包验收。参考缘方案独立由宋体轮廓定向。
+      const ti = tiMedian(s, name);
+      if (ti)
+        tiStrategies.push({ stroke: i + 1, kind: ti.kind, side: ti.side });
+      let line = ti?.line ?? result?.line;
       if (!line) {
         flags.push([i + 1, result?.reason || "measurement"]);
         line = outlineMedian(s, name).points ?? guide;
       }
       const err = (a, b) => Math.max(...a.map((p) => distance(p, b)));
       delta.push(Math.round(Math.max(err(line, guide), err(guide, line))));
-      if (shouldReverse(line, guide, name)) {
+      if (!ti && shouldReverse(line, guide, name)) {
         reversed.push(i + 1);
         line = line.slice().reverse();
       }
       return line;
     });
+    d.ti_strategies = tiStrategies;
+    fs.writeFileSync(out + "detail/" + char + ".json", JSON.stringify(d));
     const pull = pullOutsideMedianPoints(g.strokes, g.medians);
     if (pull.medians) g.medians = pull.medians;
     const m = measure(g.strokes, rasterize([raw], 1024), g.medians, 1024);

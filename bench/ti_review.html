@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>提画 · V2 参考缘复核</title>
+  <style>
+    body {
+      font: 16px/1.65 system-ui;
+      color: #19383e;
+      background: #f5f6f3;
+      margin: auto;
+      max-width: 1080px;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 25px;
+      margin: 0 0 10px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      padding: 4px 10px;
+      color: inherit;
+      border: 1px solid #bdcccb;
+      background: white;
+      border-radius: 7px;
+      cursor: pointer;
+      margin: 3px;
+    }
+    button.on {
+      background: #11685e;
+      color: white;
+    }
+    header,
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    #list {
+      margin: 10px 0;
+      max-height: 112px;
+      overflow: auto;
+    }
+    #list button {
+      margin: 2px;
+      padding: 1px 7px;
+    }
+    article {
+      background: white;
+      padding: 16px;
+      border-radius: 14px;
+    }
+    strong {
+      font-size: 22px;
+      margin-right: 12px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      text-align: center;
+      margin: 12px auto;
+    }
+    svg {
+      width: 100%;
+      height: clamp(300px, 46vh, 590px);
+      display: block;
+    }
+    small {
+      color: #51656a;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: #11685e;
+    }
+    aside {
+      color: #426262;
+      margin: 8px 0;
+    }
+    #pi {
+      background: #e6f2ef;
+      padding: 6px 10px;
+      border-radius: 7px;
+    }
+    label {
+      margin-right: 12px;
+    }
+    @media (max-width: 640px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      svg {
+        height: 250px;
+      }
+    }
+  </style>
+  <h1>提画 · V2 参考缘复核</h1>
+  <header></header>
+  <div id="list"></div>
+  <article>
+    <div id="title"></div>
+    <aside id="pi"></aside>
+    <label style="color: #873db4"
+      ><input type="checkbox" id="edge" checked />参考缘</label
+    ><label><input id="over" type="checkbox" />叠加旧中线</label>🟢 起笔　🔴
+    收笔
+    <main></main>
+    <footer>
+      <button id="play">同步播放</button
+      ><input
+        id="time"
+        aria-label="播放进度"
+        type="range"
+        min="0"
+        max="1000"
+        value="1000"
+      /><button id="prev">上一笔</button><button id="next">下一笔</button>
+    </footer>
+  </article>
+  <small
+    >机器状态按整字显示。Pi
+    对照只显示目标笔，反向和跨笔均为临时构造的错误样本。两栏共用本轮宋体轮廓，左栏叠加上轮中线，距、逊使用历史审核稿中线。</small
+  >
+  <script>
+    const rows = ROWS_JSON,
+      el = (id) => document.getElementById(id),
+      heads = ["全部", "常规提", "竖身提", "类似提", "Pi 对照"],
+      groups = heads.map((h, i) =>
+        rows.filter((r) => i === 0 || r.kind === h || (i === 4 && r.votes)),
+      );
+    let group = 0,
+      r =
+        rows.find(
+          (x) => x.k === new URLSearchParams(location.search).get("char"),
+        ) || rows[0],
+      anim;
+    function poly(p, c, w, a = "") {
+      return (
+        '<polyline stroke-linejoin="round" fill="none" stroke="' +
+        c +
+        '" stroke-width="' +
+        w +
+        '" points="' +
+        p.join(" ") +
+        '" ' +
+        a +
+        "/>"
+      );
+    }
+    function btn(t, active, fn) {
+      let b = document.createElement("button");
+      b.textContent = t;
+      b.className = active ? "on" : "";
+      b.onclick = fn;
+      return b;
+    }
+    function stop() {
+      cancelAnimationFrame(anim);
+      anim = null;
+      el("play").textContent = "同步播放";
+    }
+    function progress() {
+      for (const a of document.querySelectorAll(".trace"))
+        a.style.strokeDasharray = el("time").value / 1000 + " 2";
+    }
+    function show() {
+      stop();
+      el("time").value = 1000;
+      const list = groups[group];
+      document.querySelector("header").replaceChildren(
+        ...heads.map((h, i) =>
+          btn(h + " " + groups[i].length, i === group, () => {
+            group = i;
+            r = groups[i][0];
+            show();
+          }),
+        ),
+      );
+      el("list").replaceChildren(
+        ...list.map((x) =>
+          btn(x.k + " " + x.stroke, x === r, () => {
+            r = x;
+            show();
+          }),
+        ),
+      );
+      el("title").innerHTML =
+        "<strong>" +
+        r.k +
+        " · 第 " +
+        r.stroke +
+        " 笔 " +
+        r.name +
+        "</strong>" +
+        r.kind +
+        "　" +
+        r.side +
+        "　整字机器" +
+        r.state;
+      const v = r.votes,
+        verdict = { wrong: "判错", ok: "通过", unsure: "存疑" };
+      el("pi").hidden = !v;
+      if (v)
+        el("pi").textContent =
+          "Pi 逐笔复测　正常 " +
+          verdict[v.normal] +
+          "　反向 " +
+          verdict[v.reverse] +
+          "　跨笔 " +
+          verdict[v.foreign];
+      const [l, b, x, y] = r.box,
+        view = [l - 18, -y - 18, x - l + 36, y - b + 36],
+        w = Math.max(x - l, y - b) / 155;
+      document.querySelector("main").innerHTML = [r.before, r.line]
+        .map((m, i) => {
+          const dot = (p, c) =>
+            '<circle cx="' +
+            p[0] +
+            '" cy="' +
+            p[1] +
+            '" r="' +
+            w * 1.8 +
+            '" fill="' +
+            c +
+            '" stroke="white"/>';
+          return (
+            "<div>" +
+            (i ? "本轮 · " + r.side : r.baseline) +
+            '<svg viewBox="' +
+            view.join(" ") +
+            '"><g transform="scale(1,-1)"><path fill="#e1e6e9" d="' +
+            r.path +
+            '"/>' +
+            (i && el("edge").checked ? poly(r.edge, "#934adb", w) : "") +
+            (i && el("over").checked
+              ? poly(r.before, "#d17e44", w, 'stroke-dasharray="6 4"')
+              : "") +
+            poly(m, "#164662", w, 'class="trace" pathLength="1"') +
+            dot(m[0], "#1fab62") +
+            dot(m.at(-1), "#db4747") +
+            "</g></svg></div>"
+          );
+        })
+        .join("");
+      el("prev").onclick = () => {
+        r = list[(list.indexOf(r) + list.length - 1) % list.length];
+        show();
+      };
+      el("next").onclick = () => {
+        r = list[(list.indexOf(r) + 1) % list.length];
+        show();
+      };
+      el("list").querySelector(".on").scrollIntoView({ block: "nearest" });
+    }
+    el("edge").onchange = el("over").onchange = show;
+    el("time").oninput = () => {
+      stop();
+      progress();
+    };
+    el("play").onclick = () => {
+      if (anim) return stop();
+      el("play").textContent = "暂停";
+      let t =
+        performance.now() -
+        (el("time").value == 1000 ? 0 : el("time").value * 2.5);
+      function frame(now) {
+        el("time").value = Math.min(1000, (now - t) / 2.5);
+        progress();
+        if (el("time").value < 1000) anim = requestAnimationFrame(frame);
+        else stop();
+      }
+      anim = requestAnimationFrame(frame);
+    };
+    show();
+  </script>
+</html>

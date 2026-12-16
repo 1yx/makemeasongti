@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>提画实验 · 右侧参考缘</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1140px;
+      padding: 24px;
+      background: #f3f5f4;
+      color: #203738;
+      font: 15px/1.6 system-ui;
+    }
+    h1 {
+      font-size: 25px;
+      margin: 0;
+    }
+    p {
+      margin: 7px 0;
+      color: #536463;
+    }
+    button,
+    select {
+      font: inherit;
+      background: white;
+      color: inherit;
+      border: 1px solid #cad6d4;
+      border-radius: 7px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    button.on,
+    #play {
+      background: #11685f;
+      color: white;
+    }
+    nav,
+    .tools {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    label {
+      margin-right: 12px;
+    }
+    input {
+      accent-color: #11685f;
+    }
+    input[type="range"] {
+      flex: 1;
+      min-width: 100px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    article {
+      background: white;
+      text-align: center;
+      border-radius: 12px;
+      padding: 14px 4px;
+    }
+    article select {
+      font-weight: 600;
+      max-width: 98%;
+    }
+    svg {
+      height: clamp(310px, 53vh, 620px);
+      width: 100%;
+      display: block;
+      margin: 8px auto;
+    }
+    small {
+      display: block;
+      font-size: 14px;
+      color: #526769;
+    }
+    .legend {
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+      border-collapse: collapse;
+      background: white;
+      white-space: nowrap;
+    }
+    td,
+    th {
+      padding: 6px 12px;
+      text-align: right;
+      border-bottom: 1px solid #e0e7e7;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    tr.active {
+      background: #dbefe7;
+    }
+    .wrap {
+      overflow: auto;
+    }
+    a {
+      color: #14665a;
+    }
+    details {
+      margin-top: 14px;
+    }
+    @media (max-width: 730px) {
+      body {
+        padding: 12px;
+      }
+      main {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      article:last-child {
+        grid-column: span 2;
+      }
+      small,
+      select {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <h1 id="title"></h1>
+  <nav></nav>
+  <div class="tools">
+    <button id="play">同步播放</button
+    ><input id="time" type="range" min="0" max="1000" value="1000" /><select
+      id="speed"
+    >
+      <option value="2400">正常速度</option>
+      <option value="6400">慢放</option>
+    </select>
+  </div>
+  <div class="tools">
+    <label style="color: #98599b"
+      ><input id="truth" type="checkbox" checked />手画中线</label
+    ><label style="color: #168f84"
+      ><input id="edge" type="checkbox" checked />右侧参考缘</label
+    ><label><input id="rays" type="checkbox" />垂线与中点</label
+    ><label><input id="zoom" type="checkbox" />放大起笔</label
+    ><span class="legend">🟢 起笔　🔴 收笔</span>
+  </div>
+  <main></main>
+  <p id="note"></p>
+  <div class="wrap"><table></table></div>
+  <details open>
+    <summary>实验口径</summary>
+    <p>
+      「次」采用主仓中线画板保存的右缘与 11 点手稿。其余 23
+      字自动沿轮廓取右缘至底部以上约
+      5%。垂线图展示原始测站，延长右缘组单独测量。播放沿折线等速前进，只显示中线轨迹。
+    </p>
+    <p>
+      三组均按提画从左向右排列。右缘延伸到底组每 4
+      单位取一次垂线中点。筛选中点组按路径长度和跳过的测站数筛选中点，首尾两点取自画板参考缘算法。手稿只用于对照。
+    </p>
+    <p>
+      单位为 1024 字形坐标。平均偏差对两条中线分别等弧长采样 24
+      点，按顺序计算欧氏距离均值。最大转角也取这 24 点。越界按每约 1
+      单位采样点统计。其他字无本次手稿，省略偏差。
+    </p>
+  </details>
+  <script>
+    const data = DATA_JSON;
+    const el = (id) => document.getElementById(id),
+      names = {
+        long: "右缘延伸到底",
+        full: "现有画板参考缘算法",
+        noGuide: "筛选中点＋补端",
+      };
+    let current =
+        data.find(
+          (x) => x.k === new URLSearchParams(location.search).get("char"),
+        ) || data[0],
+      choices = Object.keys(names),
+      anim;
+    function line(p, c, w, attr = "") {
+      return (
+        '<polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="' +
+        c +
+        '" stroke-width="' +
+        w +
+        '" points="' +
+        p.join(" ") +
+        '" ' +
+        attr +
+        "/>"
+      );
+    }
+    function dot(p, c, r) {
+      return (
+        '<circle cx="' +
+        p[0] +
+        '" cy="' +
+        p[1] +
+        '" r="' +
+        r +
+        '" fill="' +
+        c +
+        '" stroke="white" stroke-width="1.4"/>'
+      );
+    }
+    function stop() {
+      cancelAnimationFrame(anim);
+      anim = null;
+      el("play").textContent = "同步播放";
+    }
+    function progress() {
+      const f = +el("time").value / 1000;
+      for (const p of document.querySelectorAll(".trace")) {
+        p.style.strokeDasharray = f + " 2";
+        const q = p.getPointAtLength(p.getTotalLength() * f),
+          a = p.nextElementSibling;
+        a.setAttribute("cx", q.x);
+        a.setAttribute("cy", q.y);
+        a.style.display = f === 1 ? "none" : "";
+      }
+    }
+    function draw() {
+      const x = current,
+        [l, b, r, t] = x.box,
+        fmt = (v) => (v == null ? "—" : v.toFixed(1));
+      el("title").textContent =
+        x.k + " · 第 " + (x.i + 1) + " 笔提　右侧参考缘实验";
+      el("truth").disabled = !x.hand;
+      document.querySelector("nav").innerHTML = data
+        .map(
+          (d) =>
+            '<button class="' +
+            (d === x ? "on" : "") +
+            '">' +
+            d.k +
+            "</button>",
+        )
+        .join("");
+      document.querySelectorAll("nav button").forEach(
+        (a, i) =>
+          (a.onclick = () => {
+            current = data[i];
+            draw();
+          }),
+      );
+      const box = el("zoom").checked
+        ? [l - 15, -b - (t - b) * 0.51, (r - l) * 0.78, (t - b) * 0.55]
+        : [l - 16, -t - 24, r - l + 32, t - b + 48];
+      document.querySelector("main").innerHTML = choices
+        .map((id) => {
+          const m = x.variants[id],
+            s = x.stats[id],
+            opts = Object.entries(names)
+              .map(
+                ([key, n]) =>
+                  '<option value="' +
+                  key +
+                  '" ' +
+                  (key === id ? "selected" : "") +
+                  ">" +
+                  n +
+                  "</option>",
+              )
+              .join("");
+          return (
+            "<article><select>" +
+            opts +
+            '</select><svg viewBox="' +
+            box.join(" ") +
+            '"><g transform="scale(1,-1)"><path d="' +
+            x.path +
+            '" fill="#dfe6e9"/>' +
+            (el("edge").checked
+              ? line(id === "long" ? x.long : x.edge, "#168f84", 3)
+              : "") +
+            (el("rays").checked
+              ? (id === "long" ? x.longLines : x.lines)
+                  .filter((a, i) => i % 3 === 0)
+                  .map(
+                    (a) =>
+                      line(a, "#94adbb", 1) +
+                      dot(
+                        a[0].map((v, j) => (v + a[1][j]) / 2),
+                        "#507f95",
+                        3,
+                      ),
+                  )
+                  .join("")
+              : "") +
+            (x.hand && el("truth").checked
+              ? line(x.hand, "#b54c99", 8, 'stroke-dasharray="9 7"')
+              : "") +
+            line(m, "#173c50", 4.3, 'class="trace" pathLength="1"') +
+            dot(m[0], "#f6ae29", 9) +
+            dot(m[0], "#12b26b", 7) +
+            dot(m.at(-1), "#df4247", 7) +
+            "</g></svg><small>长度 " +
+            fmt(s.length) +
+            "　最大转角 " +
+            fmt(s.turn) +
+            "°</small><small>" +
+            (x.hand ? "平均偏差 " + s.err.toFixed(2) + "　" : "") +
+            "越界 " +
+            s.outside +
+            "</small></article>"
+          );
+        })
+        .join("");
+      document.querySelectorAll("article select").forEach(
+        (a, i) =>
+          (a.onchange = () => {
+            choices[i] = a.value;
+            draw();
+          }),
+      );
+      el("note").textContent =
+        "各栏可切换方案。" +
+        (x.hand ? "紫色虚线是你保存的手稿。" : "此字使用自动提取的右缘。");
+      document.querySelector("table").innerHTML =
+        "<tr><th>方案</th><th>长度</th><th>起笔偏差</th><th>收笔偏差</th><th>平均偏差</th><th>最大转角</th><th>越界点</th></tr>" +
+        Object.entries(names)
+          .map(([id, n]) => {
+            const s = x.stats[id];
+            return (
+              '<tr class="' +
+              "" +
+              '"><td>' +
+              n +
+              "</td>" +
+              [s.length, s.start, s.end, s.err]
+                .map(
+                  (v, i) =>
+                    "<td>" +
+                    (i === 3 && v != null ? v.toFixed(2) : fmt(v)) +
+                    "</td>",
+                )
+                .join("") +
+              "<td>" +
+              fmt(s.turn) +
+              "°</td><td>" +
+              s.outside +
+              "</td></tr>"
+            );
+          })
+          .join("");
+      progress();
+    }
+    el("play").onclick = () => {
+      if (anim) return stop();
+      const start =
+        performance.now() -
+        (el("time").value == 1000 ? 0 : +el("time").value / 1000) *
+          el("speed").value;
+      el("play").textContent = "暂停";
+      function tick(t) {
+        const f = Math.min(1, (t - start) / el("speed").value);
+        el("time").value = f * 1000;
+        progress();
+        if (f < 1) anim = requestAnimationFrame(tick);
+        else stop();
+      }
+      anim = requestAnimationFrame(tick);
+    };
+    el("time").oninput = () => {
+      stop();
+      progress();
+    };
+    document
+      .querySelectorAll("input[type=checkbox]")
+      .forEach((a) => (a.onchange = draw));
+    draw();
+  </script>
+</html>
