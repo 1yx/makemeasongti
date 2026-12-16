@@ -2,13 +2,11 @@
 
 import json
 from pathlib import Path
-from engine.admission import read, production_seeds, templates, vetoes
+from engine.admission import read
 
 
 def report(out, chars, excluded):
     examples = []
-    data = Path("data")
-    seeds = None
     for k in chars:
         f = out / "detail" / f"{k}.json"
         if not f.exists():
@@ -17,20 +15,10 @@ def report(out, chars, excluded):
         gate = d.get("outline_gate")
         if not gate:
             continue
-        if seeds is None:
-            seeds = (
-                templates(data, excluded)
-                if excluded
-                else production_seeds(data, vetoes(data))
-            )
         strokes = (
             d.get("review_outlines") or read(out / "glyphs" / f"{k}.json")["strokes"]
         )
-        refs = []
-        for r in gate["checks"]:
-            seed = seeds.get(r.get("reference"))
-            refs.append(read(seed[0])["strokes"][r["slot"] - 1] if seed else None)
-        examples.append(dict(k=k, strokes=strokes, refs=refs, **gate))
+        examples.append(dict(k=k, strokes=strokes, **gate))
     if examples:
         payload = json.dumps(
             examples, ensure_ascii=False, separators=(",", ":")
@@ -38,5 +26,6 @@ def report(out, chars, excluded):
         (out / "outlines.html").write_text(
             Path("engine/outline_report.html")
             .read_text()
+            .replace("/* CONTOUR_SVG */", Path("engine/contour_svg.js").read_text())
             .replace("OUTLINE_DATA", payload)
         )

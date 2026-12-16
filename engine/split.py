@@ -17,6 +17,7 @@ from edge_retry import edge_failures
 from junctions import adjust
 from ownership import inspect as ownership_checks
 from rails import straighten
+from pie_rules import crossing_repairs
 from shape_guard import inspect_shapes, load_bank
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import polygonize, unary_union
@@ -472,6 +473,37 @@ def recut(k, result, changes, prior=None):
         if initial
         else []
     )
+    # Try a local repair only when a single falling edge prevents approval.
+    if not prior and len(initial) == 1:
+        i = initial[0] - 1
+        if names[i] == "撇" and checks[i]["reason"] in ("左缘转角异常", "右缘转角异常"):
+            for j, bar in enumerate(result[0]):
+                if names[j] != "横" or not bar.intersects(result[0][i]):
+                    continue
+                for new in crossing_repairs(result[0][i], bar):
+                    parts = list(result[0])
+                    parts[i] = new
+                    alt = (parts, *result[1:])
+                    if (
+                        unary_union(parts)
+                        .symmetric_difference(unary_union(result[0]))
+                        .area
+                        > 0.001
+                    ):
+                        continue
+                    after = group_checks(k, alt)
+                    if not failures(after) and not ownership_checks(names, parts)[1]:
+                        result, checks = alt, after
+                        changes.append(
+                            dict(
+                                kind="ownership",
+                                rule="撇缘交叉尖刺",
+                                strokes=[i + 1, j + 1],
+                            )
+                        )
+                        break
+                if not failures(checks):
+                    break
     trials = prior["trials"] if prior else []
     attempted = {(t["stroke"], t["candidate_class"]) for t in trials}
     while failures(checks) and len(trials) < 10:
@@ -677,8 +709,8 @@ def project(k):
         for a, b in zip(final, shapes)
     ]
     for r in gate["checks"]:
-        if r.get("samples", 0) >= 2:
-            r["heat"] = outline.preview(k, r["name"], r["features"])
+        if "limits" in r:
+            r["contour"] = outline.preview(k, r["name"], r["features"])
     detail = dict(
         changes=changes,
         outline_gate=gate,

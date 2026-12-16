@@ -17,7 +17,7 @@ const { glyphs, paths, groups } = JSON.parse(
     .readFileSync("data/candidates/stroke_atlas/atlas.js", "utf8")
     .slice("const ATLAS=".length, -1),
 );
-const approved = new Set(judges);
+
 const dims = [],
   analyze = makeAnalyzer(glyphs, paths, dims);
 for (const k of targets) {
@@ -43,9 +43,9 @@ for (const [k, file] of Object.entries(files)) {
     });
     vectors[k] = analyze(k, { seq, paths: ids }, "paths", medians);
   }
-  if (approved.has(k))
+  if (judges[k])
     seq.forEach(([n], i) => {
-      if (n !== "竖" || vectors[k][i][0] !== "垂竖") return;
+      if (!judges[k].includes(i + 1) || n !== "竖" || vectors[k][i][0] !== "垂竖") return;
       const p = profile(strokes[i]);
       if (p) verticals.push([k, vectors[k][i], p]);
     });

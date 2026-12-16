@@ -13,7 +13,8 @@ from shapely.geometry import box
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench.stroke_summary import SIZE, raster, visible, heatmap, svg_path
+from bench.stroke_summary import visible, svg_path
+from engine.contour_model import register, fit, score, diagram
 
 
 class OutlineGate:
@@ -25,98 +26,67 @@ class OutlineGate:
             self.vectors = meta["vectors"]
             self.verticals = meta["verticals"]
             if (
-                meta.get("version") != 2
+                meta.get("version") != 5
                 or meta["excluded"] != excluded
                 or (donors is not None and set(self.classes) != set(donors))
             ):
                 raise ValueError("outline bank mismatch")
-            self.images = bank["images"]
-            self.aspects = bank["aspects"]
+        self.records = [(np.asarray(p), w) for p, w in meta["records"]]
         self.labels = meta["labels"]
         self.members = defaultdict(list)
-        self.own = defaultdict(list)
-        for j, (k, name, vec) in enumerate(self.labels):
-            group = (name, tuple(vec))
-            self.members[group].append(j)
-            self.own[group, k].append(j)
-        self.totals = {}
+        for j, (_, name, vec, _) in enumerate(self.labels):
+            self.members[name, tuple(vec)].append(j)
+        self.models = {}
         self.worker = None
 
-    def votes(self, ids):
-        total = np.zeros(SIZE * SIZE, np.int32)
-        for i in range(0, len(ids), 128):
-            total += np.unpackbits(self.images[ids[i : i + 128]], axis=1).sum(
-                0, dtype=np.int32
-            )
-        return total.reshape(SIZE, SIZE)
+    def independent(self, k, name, vec):
+        return tuple(
+            j
+            for j in self.members.get((name, tuple(vec)), ())
+            if self.labels[j][0] != k
+        )
 
-    def distribution(self, k, name, vec):
-        group = name, tuple(vec)
-        ids = self.members.get(group, [])
-        own = self.own.get((group, k), [])
-        count = len(ids) - len(own)
-        if count < 2:
-            return count, None, None
-        if group not in self.totals:
-            self.totals[group] = self.votes(ids)
-        votes = self.totals[group]
-        if own:
-            votes = votes - self.votes(own)
-            ids = [j for j in ids if self.labels[j][0] != k]
-        return count, votes.astype(float) / count, float(np.median(self.aspects[ids]))
+    def model(self, ids, form):
+        if ids not in self.models:
+            self.models[ids] = fit([self.records[j] for j in ids], form)
+        return self.models[ids]
 
     def preview(self, k, name, vec):
-        _, freq, _ = self.distribution(k, name, vec)
-        return heatmap(freq)
+        return diagram(self.model(self.independent(k, name, vec), vec[0]))
 
     def compare(self, k, name, vec, g, line):
-        count, freq, log_ratio = self.distribution(k, name, vec)
-        row = dict(samples=count, features=vec, model="atlas-v2")
-        if count < 2:
-            return dict(row, reason="缺少同类样本" if not count else "仅有一笔独立样本")
+        ids = self.independent(k, name, vec)
+        refs = [[self.labels[j][0], self.labels[j][3]] for j in ids]
+        row = dict(samples=len(ids), features=vec, references=refs, model="atlas-v5")
+        if len(ids) < 2:
+            # Display the visible part even if this class has no independent
+            # references. The measurement alone cannot approve the stroke.
+            if name == "撇":
+                try:
+                    body, cuts = visible(
+                        g, line, tuple(v == "有" for v in vec[3:]), vec[0]
+                    )
+                    if cuts:
+                        row["visible_path"] = svg_path(
+                            [np.asarray(body.exterior.coords)]
+                        )
+                    row["unscored_pie"] = register(body, vec[0], vec)[1]
+                except (ValueError, GEOSException):
+                    return dict(row, reason="笔段或覆盖区无法可靠定位")
+            return dict(row, reason="缺少同类样本" if not ids else "仅有一笔独立样本")
+        try:
+            model = self.model(ids, vec[0])
+        except (ValueError, GEOSException):
+            return dict(row, reason="同类轮廓无法稳定对齐")
         flags = tuple(v == "有" for v in vec[3:])
         try:
-            poly, cuts = visible(g, line, flags)
-            rings = [np.asarray(r.coords) for r in [poly.exterior, *poly.interiors]]
-            img, wh = raster(rings)
+            poly, cuts = visible(g, line, flags, vec[0])
+            if cuts:
+                row["visible_path"] = svg_path([np.asarray(poly.exterior.coords)])
+            record = register(poly, vec[0], vec)
+            return dict(row, **score(model, record, vec[0]))
         except (ValueError, GEOSException):
-            return dict(row, reason="覆盖区无法可靠裁切")
-        # Excess absolute error over the majority contour. A 50/50 split
-        # carries no evidence; unanimous pixels carry full weight.
-        delta = np.abs(img - freq) - np.minimum(freq, 1 - freq)
-        area = img + freq
-        whole = delta.sum() / area.sum() + 0.055 * abs(
-            float(np.log(wh[0] / wh[1])) - log_ratio
-        )
-        axis = 1 if log_ratio > 0 else 0
-
-        def strips(a):
-            return a.sum(axis).reshape(8, -1).sum(1)
-
-        local = float(
-            (strips(delta) / np.maximum(SIZE * SIZE * 0.039, strips(area))).max()
-        )
-        frame = name == "竖" and vec[0] == "垂竖" and vec[1] == "短" and not flags[0]
-        # Allow for natural width variation, but still reject mismatches
-        # supported by a large majority of the group.
-        spread = float(np.minimum(freq, 1 - freq).sum() / freq.sum())
-        limits = (
-            (0.11, 0.37)
-            if frame
-            else (round(0.29 + 0.20 * spread, 4), round(0.48 + 0.24 * spread, 4))
-        )
-        if cuts:
-            row.update(visible_path=svg_path(rings))
-        row.update(
-            whole=round(float(whole), 4),
-            local=round(local, 4),
-            limits=list(limits),
-            aspect=round(float(np.exp(log_ratio)), 5),
-        )
-        row["reason"] = (
-            "整体差异" if whole > limits[0] else "局部差异" if local > limits[1] else ""
-        )
-        return row
+            return dict(row, reason="笔段或覆盖区无法可靠定位")
 
     def close(self):
         if self.worker:

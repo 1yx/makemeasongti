@@ -1,0 +1,252 @@
+"""Measure a falling stroke in its own frame. Coordinates are font units."""
+
+import numpy as np
+from shapely.geometry.polygon import orient
+
+FORMS = {"长撇", "短撇", "左酉撇"}
+STATIONS = np.linspace(0.05, 0.95, 11)
+
+
+def length(v):
+    return np.linalg.norm(v, axis=-1)
+
+
+def arc(p):
+    return np.r_[0, length(np.diff(p, axis=0)).cumsum()]
+
+
+def at(p, s, t):
+    return np.stack([np.interp(t, s, c) for c in p.T], axis=-1)
+
+
+def edges(poly):
+    # Clockwise: top face, serif, right edge, end face, left edge.
+    p = np.array(orient(poly.simplify(0.18), -1).exterior.coords)[:-1]
+    if len(p) < 4:
+        raise ValueError("no stroke body")
+    h = p[:, 1].max()
+    i = np.where(p[:, 1] >= h - 1)[0]
+    p = np.roll(p, -i[p[i, 0].argmin()], axis=0)
+    if p[-1, 0] < p[0, 0] - 20 and p[-1, 1] > h - 25:
+        p = np.roll(p, 1, axis=0)
+    v = np.roll(p, -1, axis=0) - p
+    x, y = v.T
+    near = p.sum(1) - p.sum(1).min()
+    # A cut end can be vertical, diagonal or nearly horizontal.
+    choices = np.where(
+        (np.arange(len(p)) >= 2)
+        & (np.arange(len(p)) < len(p) - 1)
+        & (near < 75)
+        & (y - x > 1)
+        & (x < 1)
+        & (length(v) > 4)
+    )[0]
+    if not len(choices):
+        raise ValueError("missing end face")
+    j = choices[np.argmax((y - x)[choices] - 1.3 * near[choices])]
+    face = p[1] - p[0]
+    end = j + 1
+    if j > 2 and y[j - 1] > 0 and x[j - 1] <= 0 and length(v[j - 1]) < 14:
+        j -= 1
+    if end < len(p) - 1 and y[end] > 0 and abs(x[end]) < 2 and length(v[end]) < 18:
+        end += 1
+    right = p[1 : j + 1]
+    left = np.vstack([p[0], p[: end - 1 : -1]])
+    if min(arc(left)[-1], arc(right)[-1]) < 18:
+        raise ValueError("short edge")
+    return left, right, face
+
+
+def roughness(p):
+    # Test the original vertices too, so a very narrow notch cannot fall
+    # between measuring stations. A smooth curve changes direction gradually.
+    s = arc(p)
+    span = min(18.0, s[-1] * 0.22)
+    t = np.unique(np.r_[s, np.arange(0, s[-1], 4)])
+    t = t[(t >= span * 0.45) & (t <= s[-1] - span * 0.45)]
+    a, b, c = [at(p, s, t + d) for d in (-span, 0, span)]
+    u = b - a
+    v = c - b
+    bend = np.arctan2(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0], (u * v).sum(1))
+    return np.degrees(np.abs(bend)).max()
+
+
+def reverse_turn(p):
+    # On a falling stroke the tangent turns clockwise. Detect a persistent
+    # reversal, while allowing short straight portions and local rounding.
+    s = arc(p)
+    v = np.diff(at(p, s, np.linspace(0, s[-1], 10)), axis=0)
+    angle = np.unwrap(np.arctan2(v[:, 1], v[:, 0]))
+    return np.degrees(angle - np.minimum.accumulate(angle)).max()
+
+
+def measure(poly, vec):
+    left, right, face = edges(poly)
+    s = arc(left)
+    root = 0
+    if vec[3] == "无" and (vec[1] == "有" or length(face) > 82):
+        # The serif terminates at the inward turn just below the top face.
+        a = arc(right)
+        candidates = np.where(
+            (a >= 12) & (a <= min(75, a[-1] * 0.52)) & (a < a[-1] - 12)
+        )[0]
+        if len(candidates):
+            t = a[candidates]
+            u = right[candidates] - at(right, a, t - 12)
+            v = at(right, a, t + 12) - right[candidates]
+            turn = np.arctan2(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0], (u * v).sum(1))
+            if vec[1] == "有" or turn.max() > 0.28:
+                root = int(candidates[turn.argmax()])
+    base = right[root]
+    right = right[root:]
+    # Locate the foot of the serif on the reference edge by projection.
+    vecs = np.diff(left, axis=0)
+    t = np.clip(((base - left[:-1]) * vecs).sum(1) / length(vecs) ** 2, 0, 1)
+    idx = length(left[:-1] + t[:, None] * vecs - base).argmin()
+    start = min(s[-1] * 0.48, s[idx] + t[idx] * length(vecs[idx]))
+    u = start + STATIONS * (s[-1] - start)
+    span = min(s[-1] * 0.08, 12)
+    stations = at(left, s, u)
+    tangent = at(left, s, u + span) - at(left, s, u - span)
+    normal = tangent[:, ::-1] * [-1, 1] / length(tangent)[:, None]
+    # Intersections with the real opposite edge only. No width repair.
+    rel = right[None, :, :] - stations[:, None, :]
+    side = (rel * tangent[:, None, :]).sum(2)
+    along = (rel * normal[:, None, :]).sum(2)
+    i, j = np.where((side[:, :-1] >= 0) != (side[:, 1:] >= 0))
+    f = side[i, j] / (side[i, j] - side[i, j + 1])
+    w = along[i, j] + f * (along[i, j + 1] - along[i, j])
+    widths = np.full(len(u), np.inf)
+    np.minimum.at(widths, i[w > 0], w[w > 0])
+    ok = np.isfinite(widths)
+    if ok.sum() < 7 or not ok[2:-2].all():
+        raise ValueError("insufficient sections")
+    props = {"左缘转角": roughness(left), "右缘转角": roughness(right)}
+    props["反向弯折"] = max(reverse_turn(left), reverse_turn(right))
+    if vec[3] == "无":
+        props["头部切面"] = (
+            length(face) if vec[1] == "有" else abs((base - left[0]) @ normal[0])
+        )
+        if vec[1] == "有":
+            props["衬线回收"] = length(face + left[0] - base)
+    if vec[4] == "无":
+        tail = right[-1] - left[-1]
+        props["收笔切面"] = abs(tail @ normal[-1])
+        props["收笔偏角"] = np.degrees(
+            np.arccos(np.clip((tail @ normal[-1]) / length(tail), -1, 1))
+        )
+    return dict(
+        width=[round(x, 2) if np.isfinite(x) else None for x in widths],
+        features={k: round(float(v), 2) for k, v in props.items()},
+        path=(np.asarray(poly.exterior.coords) * [1, -1]).round(2).tolist(),
+        lines=(
+            np.stack(
+                [stations[ok], stations[ok] + widths[ok, None] * normal[ok]], axis=1
+            )
+            * [1, -1]
+        )
+        .round(2)
+        .tolist(),
+    )
+
+
+def fit(records):
+    # Preserve absolute endpoint widths and learn how the stroke tapers
+    # between them. A nearly linear taper and delayed taper are both legal.
+    samples = [r for _, r in records]
+    widths = np.asarray([r["width"] for r in samples], float)
+    med = np.nanmedian(widths, axis=0)
+    spread = np.nanmedian(abs(widths - med), axis=0)
+    padding = np.maximum(7, 3 * spread)
+    low = np.minimum(med - padding, np.linspace(med[0], med[-1], len(med)) - padding)
+    high = med + padding
+    features = {}
+    floors = {
+        "反向弯折": 18,
+        "头部切面": 28,
+        "衬线回收": 15,
+        "收笔切面": 12,
+        "收笔偏角": 20,
+        "左缘转角": 15,
+        "右缘转角": 15,
+    }
+    for key in samples[0]["features"]:
+        values = np.array([r["features"][key] for r in samples])
+        mid = np.median(values)
+        tolerance = max(floors[key], 3.5 * np.median(abs(values - mid)))
+        features[key] = [round(float(mid), 2), round(float(tolerance), 2)]
+    return dict(
+        kind="pie",
+        stations=STATIONS.round(2).tolist(),
+        median=med.round(2).tolist(),
+        low=low.round(2).tolist(),
+        high=high.round(2).tolist(),
+        features=features,
+    )
+
+
+def score(model, record):
+    _, r = record
+    w = np.asarray(r["width"], float)
+    valid = w[np.isfinite(w)]
+    # Width of the same stroke can vary with the space available in a component.
+    # Only permit a bounded common scale, never independent point correction.
+    med = np.array(model["median"])
+    scale = np.clip(np.nanmedian(w[:3] / med[:3]), 0.76, 1.17)
+    low = np.array(model["low"]) * scale
+    high = np.array(model["high"]) * scale
+    excess = np.maximum(0, np.maximum(w - high, low - w))
+    reason = ""
+    for k, (mid, tolerance) in model["features"].items():
+        value = r["features"][k]
+        if k.endswith("转角") or k == "反向弯折":
+            if value > mid + tolerance:
+                reason = k + "异常"
+        elif k == "收笔偏角":
+            # A join can clip a sloping end to a vertical or horizontal face.
+            if value > max(65, mid + tolerance):
+                reason = "收笔切面过斜"
+        elif abs(value - mid) > tolerance:
+            reason = k + "异常"
+        if reason:
+            break
+    whole = float(np.nanmean(excess))
+    local = float(np.nanmax(excess))
+    if not reason:
+        if np.diff(valid).max() > 6:
+            reason = "笔身局部反向增粗"
+        elif whole > 3 or local > 9:
+            reason = "笔身宽度异常"
+        elif valid[-1] > 0.85 * valid[0] and med[-1] < med[0] * 0.68:
+            reason = "收笔未渐细"
+    return dict(
+        reason=reason,
+        whole=round(whole / 100, 4),
+        local=round(local / 100, 4),
+        limits=[0.03, 0.09],
+        measurement=dict(r, scale=round(float(scale), 4)),
+    )
+
+
+def crossing_repairs(poly, neighbour):
+    """Propose removal of one triangular excursion fully inside a crossing."""
+    from shapely.geometry import Polygon
+
+    p = np.asarray(poly.exterior.coords)[:-1]
+    a, b = np.roll(p, 1, axis=0), np.roll(p, -1, axis=0)
+    u, v = p - a, b - p
+    sharp = (u * v).sum(1) < -0.45 * length(u) * length(v)
+    for j in np.flatnonzero(sharp & (length(u) < 45) & (length(v) < 45)):
+        triangle = Polygon([a[j], p[j], b[j]])
+        if not 8 < triangle.area < 540 or not neighbour.buffer(0.001).covers(triangle):
+            continue
+        # Both flanking edges must continue the same tangent across the gap.
+        d = b[j] - a[j]
+        if any(
+            w @ d < 0.98 * length(w) * length(d)
+            for w in (u[j - 1], v[(j + 1) % len(p)])
+        ):
+            continue
+        new = Polygon(np.delete(p, j, axis=0))
+        if new.is_valid and abs(poly.area - new.area - triangle.area) < 0.001:
+            yield new

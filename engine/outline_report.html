@@ -107,6 +107,7 @@
     $("emphasis").onchange = () =>
       document.body.classList.toggle("emphasis", $("emphasis").checked);
     $("emphasis").onchange();
+    /* CONTOUR_SVG */
     const rows = OUTLINE_DATA;
     const switched = (r) =>
       r.passed &&
@@ -160,7 +161,7 @@
         $("view").textContent = "当前筛选没有结果";
         return;
       }
-      const { k, checks, strokes, before, refs, trials, passed } = row;
+      const { k, checks, strokes, before, trials, passed } = row;
       i =
         i ??
         (checks.findIndex((c) => c.reason) >= 0
@@ -199,15 +200,16 @@
           i,
           "#526a95",
         ) +
-        image("当前切分", strokes, i, r.reason ? "#c4592e" : "#098676") +
-        image(
-          r.reference
-            ? "同类参考 · " + r.reference + " 第 " + r.slot + " 笔"
-            : "同类参考",
-          refs[i] ? [refs[i]] : [],
-          0,
-          "#263f3b",
-        ) +
+        (r.measurement ? "<figure>当前撇画 · 垂线测宽"+pieSections(r.measurement)+"</figure>" :
+        image(r.visible_path ? "当前切分 · 灰色笔端不计" : "当前切分",
+          r.visible_path ? [...strokes, r.visible_path] : strokes,
+          r.visible_path ? strokes.length : i, r.reason ? "#c4592e" : "#098676")) +
+        "<figure>" + (r.measurement ? "笔身宽度" : "归纳轮廓") + " · " + (r.samples || 0) + " 笔" +
+        (r.measurement ? pieChart(r.contour,r.measurement) : r.contour
+          ? contourSVG(r.contour)
+          : r.unscored_pie ? "<p>仅显示本笔测量，未评分</p>"+pieSections(r.unscored_pie)
+          : "<p>无可用归纳轮廓</p>") +
+        "<small>" + (r.references || []).map(([k,n])=>k+"第"+n+"笔").join("、") + "</small></figure>" +
         "</div>" +
         "<b>第 " +
         (i + 1) +
@@ -217,16 +219,20 @@
         (r.subclass || "未分类") +
         "</b>　" +
         (r.reason ? "<strong>" + r.reason + "</strong>" : "通过") +
-        (r.limits
+        (r.measurement ? pieFacts(r.contour,r.measurement) : "") +
+        (r.widths?.length && r.contour
+          ? "<p>" + (r.widths.length === 2 ? "横粗、竖粗" : "笔身粗细") + "　当前 " + r.widths.join("、") + "　归纳 " + r.contour.widths.join("、") + "</p>"
+          : "") +
+        (r.limits && !r.measurement
           ? "<p>整体差异 " +
             r.whole +
             " / " +
             r.limits[0] +
-            "　最大分段差异 " +
+            "　最大局部差异 " +
             r.local +
             " / " +
             r.limits[1] +
-            "</p><small>斜线后为上限。沿较长边均分八段，起笔和收笔都参与比较。</small>"
+            "</p><small>斜线后为上限。沿笔缘双向比较，浅绿色为容差带。已覆盖的笔端不参与比较。</small>"
           : "") +
         trials
           .filter((t) => t.adopted)
@@ -248,8 +254,13 @@
       });
     }
     $("filter").onchange = () => show();
-    const [k, n] = decodeURIComponent(location.hash.slice(1)).split("-");
-    const item = rows.find((r) => r.k === k);
-    show(item || rows.find(switched), item?.checks[n - 1] ? n - 1 : undefined);
+    function openStroke() {
+      const [k, n] = decodeURIComponent(location.hash.slice(1)).split("-");
+      const item = rows.find((r) => r.k === k);
+      $("filter").value = "all";
+      show(item || rows.find(switched), item?.checks[n - 1] ? n - 1 : undefined);
+    }
+    window.addEventListener("hashchange", openStroke);
+    openStroke();
   </script>
 </html>

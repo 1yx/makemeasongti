@@ -9,7 +9,8 @@ import numpy as np
 from generate import generate
 
 sys.path.insert(0, str(Path("engine").resolve()))
-from outline_bank import mask
+from engine.contour_model import register, fit, score
+from shapely.geometry import Polygon, box
 from outline_gate import OutlineGate
 from outlines import parse, shape
 
@@ -30,43 +31,48 @@ class OutlineTests(unittest.TestCase):
             for folder in ("gsc1", "gsc1_quad3500")
         ]
         file = self.base / "bank.npz"
-        label = "口部左竖"
+        self.vec = ["垂竖", "短", "有", "无", "无"]
         meta = dict(
+            version=5,
             excluded="",
-            classes={"扣": [label], "甲": [label]},
-            roles={"扣": [label], "甲": [label]},
-            labels=[["扣", 0, "竖", label], ["甲", 0, "竖", label]],
+            classes={},
+            roles={},
+            vectors={},
+            verticals=[],
+            labels=[[k, "竖", self.vec, 1] for k in "扣甲乙丙丁"],
         )
-        imgs, aspects = zip(
-            *(mask([np.asarray(g.exterior.coords)]) for g in [self.old, self.good])
-        )
-        np.savez(
-            file,
-            meta=json.dumps(meta),
-            images=np.packbits(np.array(imgs).reshape(2, -1), axis=1),
-            aspects=aspects,
-        )
+        meta["records"] = [
+            [p.tolist(), w]
+            for p, w in (register(g, self.vec[0]) for g in [self.old] + [self.good] * 4)
+        ]
+        np.savez(file, meta=json.dumps(meta))
         self.gate = OutlineGate(file, "", meta["classes"])
         self.addCleanup(self.gate.close)
 
     def test_frame_head_is_local_and_self_cannot_vote(self):
         def inspect(g):
-            return self.gate.check("扣", [("竖", "口", 0)], [g], [])[0]
+            return self.gate.compare("扣", "竖", self.vec, g, [])
 
         bad = inspect(self.old)
-        self.assertEqual(bad["reference"], "甲")
-        self.assertLess(bad["whole"], bad["limits"][0])
+        self.assertEqual(bad["references"], [[k, 1] for k in "甲乙丙丁"])
         self.assertEqual(bad["reason"], "局部差异")
         self.assertFalse(inspect(self.good)["reason"])
 
+    def test_single_matching_reference_does_not_erase_majority_difference(self):
+        row = self.gate.compare("戊", "竖", self.vec, self.old, [])
+        self.assertEqual(row["samples"], 5)
+        self.assertGreater(row["local"], 0.1)
+
     def test_no_cross_class_or_self_fallback(self):
-        key = "竖", "口部左竖"
-        self.gate.groups[key] = np.array([0])
+        key = "竖", tuple(self.vec)
+        self.gate.members[key] = [0, 1]
         self.assertEqual(
-            self.gate.compare("扣", *key, self.old)["reason"], "缺少独立样本"
+            self.gate.compare("扣", *key, self.old, [])["reason"], "仅有一笔独立样本"
         )
         self.assertEqual(
-            self.gate.compare("扣", "竖", "单人旁竖", self.old)["reason"],
+            self.gate.compare("扣", "竖", ["倾竖", *self.vec[1:]], self.old, [])[
+                "reason"
+            ],
             "缺少同类样本",
         )
 
@@ -88,3 +94,62 @@ class OutlineTests(unittest.TestCase):
         with patch("generate.subprocess.run", side_effect=fake):
             generate("扣严", self.base, 1, "")
         self.assertEqual(calls, ["严"] * 3)
+
+
+class FoldTests(unittest.TestCase):
+    def fold(self, x, y, w=67, h=30):
+        return Polygon(
+            [
+                (-x, 0),
+                (0, 0),
+                (0, -y),
+                (w, -y),
+                (w, -12),
+                (w + 40, 8),
+                (24, 74),
+                (-11, h),
+                (-x, h),
+            ]
+        )
+
+    def setUp(self):
+        self.form = "横垂折"
+        self.model = fit(
+            [
+                register(self.fold(x, y), self.form)
+                for x, y in [(150, 780), (600, 280), (310, 460), (500, 720), (420, 550)]
+            ],
+            self.form,
+        )
+
+    def check(self, poly):
+        return score(self.model, register(poly, self.form), self.form)["reason"]
+
+    def test_independent_span_and_start_vertex(self):
+        p = self.fold(96, 800)
+        self.assertFalse(self.check(p))
+        self.assertFalse(
+            self.check(
+                Polygon(np.roll(np.asarray(p.exterior.coords)[:-1][::-1], 4, axis=0))
+            )
+        )
+        np.testing.assert_allclose(self.model[2], [30, 67])
+
+    def test_width_spike_and_lost_corner(self):
+        p = self.fold(350, 630)
+        self.assertEqual(self.check(self.fold(350, 630, h=50)), "笔身粗细异常")
+        self.assertTrue(self.check(p.union(box(65, -320, 112, -284))))
+        self.assertTrue(self.check(p.difference(box(-20, 31, 130, 88))))
+        self.assertTrue(self.check(p.difference(box(-10, -425, 34, -380))))
+
+
+class ShaftTests(unittest.TestCase):
+    def test_thin_excursion_cannot_hide_in_the_arc_average(self):
+        form = "齐横"
+        model = fit([register(box(0, 0, x, 30), form) for x in (430, 630, 830)], form)
+        plain = box(0, 0, 900, 30)
+        spike = plain.union(Polygon([(460, 0), (466, 0), (463, -18)]))
+        self.assertFalse(score(model, register(plain, form), form)["reason"])
+        self.assertEqual(
+            score(model, register(spike, form), form)["reason"], "局部差异"
+        )

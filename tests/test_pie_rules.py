@@ -1,0 +1,101 @@
+import unittest
+from pathlib import Path
+
+import numpy as np
+from shapely.geometry import Polygon, box
+from engine.outlines import parse, shape
+from engine.pie_rules import crossing_repairs, fit, measure, score
+from engine.admission import production_seeds, read, vetoes
+from bench.stroke_summary import references, visible
+
+
+class PieRules(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pool = production_seeds(Path("data"), vetoes())
+        cls.vec = ("长撇", "有", "无", "无", "无")
+        refs = references()["撇", cls.vec]
+        samples = [cls.load(k, i) for k, i in refs]
+        cls.model = fit([(None, measure(p, cls.vec)) for p in samples])
+        cls.original = samples[0]
+
+    @classmethod
+    def load(cls, k, i):
+        path = (
+            cls.pool[k][0]
+            if k in cls.pool
+            else Path(f"data/candidates/gsc1_quad3500/glyphs/{k}.json")
+        )
+        return shape(parse(read(path)["strokes"][i - 1]))
+
+    def check(self, p):
+        return score(self.model, (None, measure(p, self.vec)))
+
+    def test_covered_tail_of_falling_stroke(self):
+        glyph = read(Path("data/candidates/gsc1_quad3500/glyphs/严.json"))
+        p = shape(parse(glyph["strokes"][4]))
+        body, cuts = visible(p, glyph["medians"][4], (False, True), "长撇")
+        self.assertEqual(len(cuts), 1)
+        self.assertLess(body.area, p.area)
+        r = measure(body, (*self.vec[:4], "有"))
+        self.assertIn("衬线回收", r["features"])
+        self.assertNotIn("收笔切面", r["features"])
+        self.assertNotIn("收笔偏角", r["features"])
+
+    def test_short_span_with_serif(self):
+        p = self.load("你", 1)
+        result = self.check(p)
+        self.assertFalse(result["reason"])
+        self.assertNotIn("points", self.model)
+        r = result["measurement"]
+        self.assertEqual(len(r["lines"]), 11)
+        self.assertGreater(r["width"][0], r["width"][-1])
+        self.assertLess(
+            p.hausdorff_distance(Polygon(np.array(r["path"]) * [1, -1])), 0.02
+        )
+
+    def test_both_edges_and_head(self):
+        p = self.original
+        x, y, X, Y = p.bounds
+        mid = (y + Y) / 2
+        from shapely.geometry import LineString
+
+        a, _, b, _ = p.intersection(LineString([(x, mid), (X, mid)])).bounds
+        for bad in (
+            p.union(box(b - 10, mid - 6, b + 28, mid + 6)),
+            p.difference(box(a - 20, mid - 7, a + 20, mid + 7)),
+            p.difference(box(X - 32, Y - 56, X + 10, Y + 10)),
+        ):
+            self.assertTrue(self.check(bad)["reason"])
+
+    def test_covered_caps_not_scored(self):
+        for (name, v), refs in references().items():
+            if name != "撇":
+                continue
+            members = []
+            for k, i in refs:
+                g = read(self.pool[k][0])
+                body, _ = visible(
+                    self.load(k, i),
+                    g["medians"][i - 1],
+                    tuple(x == "有" for x in v[3:]),
+                    v[0],
+                )
+                r = measure(body, v)
+                self.assertEqual("头部切面" in r["features"], v[3] == "无")
+                self.assertEqual("收笔切面" in r["features"], v[4] == "无")
+                members.append((None, r))
+            for j, r in enumerate(members):
+                self.assertFalse(
+                    score(fit(members[:j] + members[j + 1 :]), r)["reason"], refs[j]
+                )
+
+    def test_overlap_required_to_trim_spike(self):
+        p = Polygon(
+            [(0, 0), (60, 0), (60, 80), (78, 87), (60, 94), (60, 180), (0, 180)]
+        )
+        self.assertFalse(list(crossing_repairs(p, box(20, 80, 68, 95))))
+        bar = box(0, 75, 150, 100)
+        (q,) = crossing_repairs(p, bar)
+        self.assertTrue(p.union(bar).equals(q.union(bar)))
+        self.assertTrue(q.equals(box(0, 0, 60, 180)))
