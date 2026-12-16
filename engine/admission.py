@@ -76,3 +76,45 @@ def templates(data, excluded):
         if read(file).get("char") == k:
             result[k] = (file, h, "human" if record.get("human") else "pi")
     return result
+
+
+def audit_pass(record):
+    return (
+        record.get("machine") == "machine_pass"
+        and record.get("quad") == "pass"
+        and bool(record.get("sha256"))
+        and record.get("qa_sha256") == record["sha256"]
+    )
+
+
+def vetoes(data=Path("data")):
+    """Only explicit human decisions can veto the exact file."""
+    return {
+        k: {r["glyph_sha256"]: "human"}
+        for k, r in read(data / "rejected/index.json").items()
+    }
+
+
+def production_seeds(data, veto):
+    result = {
+        k: r for k, r in templates(data, "").items() if r[1] not in veto.get(k, {})
+    }
+    index = data / "quad-templates.json"
+    if not index.exists():
+        return result
+    locked = read(data / "confirmed/index.json")
+    for k, row in read(index).items():
+        if k in locked or not audit_pass(row) or row["sha256"] in veto.get(k, {}):
+            continue
+        current = result.get(k)
+        # A challenger may only replace the exact incumbent that it beat.
+        if (current[1] if current else None) != row.get("replaces"):
+            continue
+        f = data / row["file"]
+        if (
+            f.exists()
+            and digest(f.read_bytes()) == row["sha256"]
+            and read(f).get("char") == k
+        ):
+            result[k] = (f, row["sha256"], "quad")
+    return result

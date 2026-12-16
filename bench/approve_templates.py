@@ -30,7 +30,11 @@ def export(base, caches):
             )
 
     for k, r in read(Path("data/confirmed/index.json")).items():
-        record = check(Path("build/blind"), k, Path("data/confirmed") / f"{k}.json")
+        record = check(
+            Path("build") / ("blind" if r["source"] == "v2-blind" else r["source"]),
+            k,
+            Path("data/confirmed") / f"{k}.json",
+        )
         if (
             record
             and record["sha256"] == r["glyph_sha256"]
