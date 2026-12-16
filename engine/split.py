@@ -10,6 +10,7 @@ from collections import defaultdict
 import cv2 as cv
 import numpy as np
 import shapely as sh
+from assignment import isolated_swaps
 from components import partitions
 from contacts import stem_contact
 from edge_retry import edge_failures
@@ -19,7 +20,19 @@ from rails import straighten
 from shape_guard import inspect_shapes, load_bank
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import polygonize, unary_union
-from transfer import catalog, chars, out, parse, raster, run, seq, shape
+from transfer import (
+    fit,
+    donor,
+    glyph,
+    catalog,
+    chars,
+    out,
+    parse,
+    raster,
+    run,
+    seq,
+    shape,
+)
 
 
 def attempt(k, mode, retry=None):
@@ -348,6 +361,39 @@ def retry_edges(k, names, original, changes):
     return original, changes
 
 
+def correct_assignment(k, names, result, changes, checks):
+    final, _, guides, _, _, _, ink = result
+    if ink.geom_type != "MultiPolygon":
+        return
+    for i, j, refs in isolated_swaps(names, final, ink, checks, banks, k):
+        # A guide from the misplaced block can reverse the new stroke.
+        # Project a validated same-name reference onto each corrected outline.
+        projected = []
+        for idx, r in zip((j, i), refs):
+            c, slot = r["donor"], r["slot"] - 1
+            line = np.asarray(glyph(c)["medians"][slot])
+            if len(line) < 2 or seq(c)[slot][0] != r["name"]:
+                break
+            bounds = donor(c, slot, 1)[1]
+            projected.append(
+                fit(line, bounds, np.array(final[idx].bounds).reshape(2, 2))
+            )
+        if len(projected) != 2:
+            continue
+        final[i], final[j] = final[j], final[i]
+        guides[i], guides[j] = projected
+        changes.append(
+            dict(
+                kind="ownership",
+                rule="独立笔画归属校正",
+                strokes=[i + 1, j + 1],
+                before=[checks[t]["distance"] for t in (i, j)],
+                after=[r["distance"] for r in refs],
+                references=[dict(char=r["donor"], stroke=r["slot"]) for r in refs],
+            )
+        )
+
+
 def project(k):
     candidates = []
     for mode in range(3):
@@ -448,10 +494,14 @@ def project(k):
             result[3][0]["alignment"] = "subspan"
     result, changes = refine(k, result)
     names = [s[0] for s in seq(k)]
+    checked = result
     checks = inspect_shapes(names, result[0], banks, k)
     if any(r["suspect"] or (r["supported"] and r["distance"] > 0.5) for r in checks):
         result, changes = resolve_shape(k, names, result, changes, checks)
     result, changes = retry_edges(k, names, result, changes)
+    if result is not checked:
+        checks = inspect_shapes(names, result[0], banks, k)
+    correct_assignment(k, names, result, changes, checks)
     final, shapes, guides, matches, edges, faces, ink = result
     if any(g.is_empty for g in final):
         raise ValueError("unassigned stroke")
