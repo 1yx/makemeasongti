@@ -1,0 +1,1561 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>笔画轮廓图谱 · 宋体</title>
+  <style>
+    :root {
+      --ink: #1b3231;
+      --teal: #00695c;
+      --line: #dedfd8;
+      --weak: #5f706e;
+      --paper: #f6f6f1;
+      --pale: #e1eee7;
+      --brick: #b04d28;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        15px/1.55 system-ui,
+        -apple-system,
+        "PingFang SC",
+        sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    h1,
+    h2,
+    p,
+    h3 {
+      margin: 0;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid #ced6cf;
+      border-radius: 7px;
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+    :focus-visible {
+      outline: 3px solid #e5905b;
+      outline-offset: 1px;
+    }
+    button:disabled {
+      opacity: 0.36;
+      cursor: default;
+    }
+    button.on {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: white;
+    }
+    small,
+    .muted {
+      color: var(--weak);
+      font-size: 13px;
+    }
+    header {
+      background: #123f3a;
+      color: #fff;
+    }
+    header > div,
+    main {
+      max-width: 1520px;
+      margin: auto;
+      padding: 22px 3vw;
+    }
+    .flex,
+    header > div,
+    .toolbar,
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header > div {
+      padding-block: 21px;
+    }
+    h1 {
+      font:
+        600 28px/1.35 "Songti SC",
+        serif;
+      letter-spacing: 2px;
+    }
+    header p {
+      font-size: 13px;
+      color: #c4dcd1;
+      margin-top: 4px;
+    }
+    #counts {
+      display: flex;
+      gap: 32px;
+      color: #c4dcd1;
+      font-size: 13px;
+    }
+    #counts b {
+      font-size: 23px;
+      color: white;
+      display: block;
+      font-weight: 500;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 205px minmax(0, 1fr);
+      gap: 20px;
+    }
+    aside,
+    .box {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    aside {
+      align-self: start;
+      position: sticky;
+      top: 12px;
+      max-height: calc(100vh - 24px);
+      overflow: auto;
+      padding: 11px;
+    }
+    aside h3 {
+      font-size: 13px;
+      letter-spacing: 2px;
+      margin: 5px 6px 12px;
+      color: var(--weak);
+    }
+    #names {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    #names button {
+      padding: 7px 2px;
+      text-align: center;
+      border-color: transparent;
+      font-size: 16px;
+    }
+    #names button span {
+      display: block;
+      font-size: 12px;
+      opacity: 0.73;
+    }
+    #names button:hover:not(.on) {
+      background: var(--pale);
+    }
+    #names button:first-child {
+      grid-column: 1/-1;
+      text-align: left;
+      padding-inline: 12px;
+    }
+    #names button:first-child span {
+      float: right;
+      line-height: 24px;
+    }
+    .toolbar {
+      margin-bottom: 13px;
+      justify-content: flex-start;
+    }
+    .toolbar input {
+      width: min(38%, 340px);
+      cursor: text;
+    }
+    .toolbar select {
+      max-width: 100%;
+    }
+    .toolbar button:last-child {
+      margin-left: auto;
+    }
+    #info {
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      border-left: 3px solid var(--teal);
+      border-radius: 4px;
+      background: #ebefea;
+      color: #385853;
+      font-size: 14px;
+    }
+    #info p + p {
+      margin-top: 6px;
+    }
+    #info[hidden] {
+      display: none;
+    }
+    .topline {
+      margin: 0 0 12px;
+      min-height: 30px;
+    }
+    h2 {
+      font-size: 19px;
+      font-weight: 600;
+    }
+    .topline small {
+      margin-left: 7px;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+    .legend {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--weak);
+    }
+    .legend span:before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: currentColor;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+    .prod {
+      color: var(--teal);
+    }
+    .archive {
+      color: #776495;
+    }
+    .example {
+      color: var(--brick);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 64px 168px 1fr;
+      align-items: center;
+      gap: 10px;
+      padding: 16px;
+      border-bottom: 1px solid #e5e7e0;
+    }
+    .head {
+      background: #f0f2ed;
+      padding-block: 10px;
+      color: #51655e;
+      font-size: 13px;
+    }
+    .label {
+      font:
+        600 21px "Songti SC",
+        serif;
+    }
+    .sub {
+      padding-right: 5px;
+    }
+    .sub b {
+      font-size: 16px;
+      display: block;
+    }
+    .sub button {
+      border: none;
+      padding: 5px 0 0;
+      font-size: 13px;
+      color: var(--teal);
+      text-align: left;
+    }
+    .sub p {
+      font-size: 12px;
+      color: var(--weak);
+      max-width: 162px;
+      line-height: 1.5;
+      margin-top: 5px;
+    }
+    .samples {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .card {
+      min-width: 0;
+      padding: 5px;
+      background: #fafbf8;
+      border: 1px solid #e8ebe5;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: stretch;
+    }
+    .card.on,
+    .card:hover {
+      background: #e9f4ee;
+      color: var(--ink);
+      border-color: #369485;
+    }
+    .pair {
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 3px 0 6px;
+    }
+    .pair svg {
+      width: 49%;
+      height: 78px;
+      display: block;
+    }
+    .caption {
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .caption strong {
+      font-size: 15px;
+      font-weight: 550;
+    }
+    .caption span:before {
+      content: "•";
+      font-size: 16px;
+      vertical-align: -1px;
+      margin-right: 2px;
+    }
+    .pager {
+      margin: 14px 0;
+      justify-content: center;
+    }
+    .pager span {
+      font-size: 14px;
+      color: var(--weak);
+      min-width: 85px;
+      text-align: center;
+    }
+    .pager button {
+      padding: 5px 14px;
+    }
+    .empty {
+      padding: 52px;
+      text-align: center;
+    }
+    #close {
+      font-size: 20px;
+      line-height: 1;
+    }
+    dialog {
+      width: min(1120px, 95vw);
+      max-height: 94vh;
+      color: var(--ink);
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 15px 80px #163e3633;
+    }
+    dialog::backdrop {
+      background: #102d2d80;
+    }
+    dialog > header {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      padding: 12px 22px;
+      background: #fff;
+      color: inherit;
+      border-bottom: 1px solid var(--line);
+    }
+    .inner {
+      padding: 15px 22px;
+    }
+    .figures {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 10px 0;
+    }
+    .figure {
+      background: #fbfbf8;
+      border: 1px solid #e4e8e3;
+      padding: 8px;
+      min-width: 0;
+      border-radius: 9px;
+      text-align: center;
+      font-size: 14px;
+    }
+    .figure svg {
+      width: 100%;
+      display: block;
+      height: min(35vh, 340px);
+      margin: 7px 0;
+      touch-action: none;
+    }
+    .figure svg.zoom {
+      cursor: grab;
+    }
+    .figure svg.zoom:active {
+      cursor: grabbing;
+    }
+    .controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .controls button {
+      font-size: 14px;
+      padding: 5px 10px;
+    }
+    .controls label {
+      font-size: 13px;
+    }
+    input[type="range"] {
+      padding: 0;
+      vertical-align: middle;
+      width: 115px;
+      accent-color: var(--teal);
+    }
+    .sep {
+      margin: 16px 0;
+      border-top: 1px solid var(--line);
+    }
+    #grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      margin-top: 10px;
+    }
+    #grid .pair svg {
+      height: 66px;
+    }
+    #rule {
+      font-size: 13px;
+      color: var(--weak);
+      margin-bottom: 10px;
+    }
+    #meta {
+      font-size: 14px;
+      color: var(--weak);
+    }
+    #navPens {
+      margin: 10px 0;
+    }
+    #navPens button {
+      padding: 3px 8px;
+      font-size: 13px;
+    }
+    #compare {
+      color: var(--brick);
+    }
+    #compare.on {
+      background: var(--brick);
+      border-color: var(--brick);
+      color: #fff;
+    }
+    footer {
+      margin: 10px 0;
+      color: var(--weak);
+      font-size: 13px;
+    }
+    @media (max-width: 1220px) {
+      main {
+        grid-template-columns: 174px minmax(0, 1fr);
+        gap: 12px;
+        padding-inline: 2vw;
+      }
+      .row {
+        grid-template-columns: 60px 141px 1fr;
+        gap: 8px;
+        padding-inline: 10px;
+      }
+      .samples {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .row .card:nth-child(n + 5) {
+        display: none;
+      }
+      #names button {
+        font-size: 14px;
+      }
+    }
+    @media (max-width: 980px) {
+      main {
+        display: block;
+      }
+      aside {
+        position: static;
+        margin-bottom: 15px;
+        padding: 5px;
+      }
+      aside h3 {
+        display: none;
+      }
+      #names {
+        display: flex;
+        overflow-x: auto;
+      }
+      #names button {
+        min-width: 68px;
+        white-space: nowrap;
+        padding: 5px 8px;
+      }
+      #names button:first-child span {
+        float: none;
+        line-height: inherit;
+      }
+      #grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 760px) {
+      header > div {
+        padding: 16px;
+      }
+      h1 {
+        font-size: 23px;
+      }
+      #counts {
+        gap: 22px;
+      }
+      #counts b {
+        font-size: 18px;
+        display: inline;
+        margin-right: 4px;
+      }
+      .toolbar input {
+        width: 100%;
+      }
+      .toolbar {
+        gap: 6px;
+      }
+      .toolbar button,
+      .toolbar select {
+        font-size: 13px;
+        padding: 7px;
+      }
+      .head {
+        display: none !important;
+      }
+      .row {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        padding: 11px;
+      }
+      .sub {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex: 1;
+      }
+      .sub p {
+        display: none;
+      }
+      .samples {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+      }
+      .row .card:nth-child(n + 4) {
+        display: none;
+      }
+      .pair svg {
+        height: 62px;
+      }
+      .caption {
+        gap: 3px;
+        font-size: 10px;
+        gap: 2px;
+      }
+      .caption strong {
+        font-size: 13px;
+      }
+      .inner,
+      dialog > header {
+        padding: 10px;
+      }
+      .figures {
+        gap: 5px;
+      }
+      .figure {
+        padding: 4px;
+      }
+      .figure svg {
+        height: 39vw;
+      }
+      #grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .legend {
+        font-size: 12px;
+      }
+      dialog {
+        max-width: 98vw;
+        width: 98vw;
+      }
+      .topline small {
+        display: block;
+        margin: 0;
+      }
+      #detailTitle {
+        font-size: 16px;
+      }
+    }
+    #verticalNote {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--weak);
+      margin: 0 0 15px;
+    }
+    #verticalNote b {
+      color: var(--teal);
+    }
+    .family {
+      padding: 11px 18px;
+      background: #e1eee7;
+      color: #12544c;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      border-bottom: 1px solid #cadfd3;
+    }
+    .family small {
+      font-weight: 650;
+      letter-spacing: 0.08em;
+    }
+    .vertical .sub p {
+      font-size: 13px;
+    }
+    .vertical .sub .covered {
+      color: var(--brick);
+      font-weight: 600;
+      display: block;
+    }
+    .vertical .pair,
+    .reference .pair {
+      position: relative;
+    }
+    .tag {
+      position: absolute;
+      left: 0;
+      top: 0;
+      background: #e2f0e9;
+      color: #126655;
+      padding: 0 4px;
+      font-size: 10px;
+      border-radius: 3px;
+    }
+    .ends {
+      display: flex;
+      gap: 4px;
+      margin: 0 0 4px;
+    }
+    .cap {
+      flex: 1;
+      position: relative;
+      background: #edf3ef;
+      overflow: hidden;
+      border-radius: 4px;
+      min-width: 0;
+    }
+    .cap svg {
+      display: block;
+      width: 100%;
+      height: 46px;
+      overflow: hidden;
+    }
+    .cap span {
+      position: absolute;
+      left: 1px;
+      bottom: 0;
+      font-size: 10px;
+      color: #566d65;
+      background: #edf3efdd;
+      padding: 0 1px;
+    }
+    .row.vertical .samples .card {
+      display: flex;
+    }
+    @media (min-width: 901px) {
+      .row.vertical .samples {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 1050px) {
+      .vertical .caption {
+        font-size: 11px;
+        gap: 2px;
+      }
+      .vertical .caption span:before {
+        display: none;
+      }
+    }
+    @media (max-width: 900px) {
+      .row.vertical .samples {
+        grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+      }
+      .vertical .sub {
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+    }
+    #axes {
+      display: grid;
+      grid-template-columns: 1.35fr repeat(4, 1fr);
+      gap: 9px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    #axes label {
+      min-width: 0;
+      font-size: 13px;
+      color: var(--weak);
+    }
+    #axes select {
+      display: block;
+      margin-top: 5px;
+      width: 100%;
+      min-width: 0;
+      font-size: 14px;
+      padding: 6px;
+    }
+    .traits {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 10px;
+      font-size: 12px;
+      margin: 6px 0;
+      color: var(--weak);
+    }
+    .traits span {
+      display: flex;
+      gap: 4px;
+      white-space: nowrap;
+      align-items: center;
+    }
+    .traits strong {
+      font-weight: 500;
+      color: #748481;
+    }
+    .traits .yes {
+      color: var(--teal);
+      font-weight: bold;
+    }
+    .traits .covered {
+      color: var(--brick);
+      font-weight: bold;
+    }
+    .pair {
+      position: relative;
+    }
+    @media (max-width: 1220px) {
+      .traits {
+        gap: 4px;
+      }
+      .traits span {
+        gap: 2px;
+      }
+    }
+    @media (max-width: 760px) {
+      #axes {
+        grid-template-columns: 1fr 1fr;
+      }
+      #axes label:first-child {
+        grid-column: 1/-1;
+      }
+      .traits {
+        order: 3;
+        grid-template-columns: repeat(4, 1fr);
+        width: 100%;
+      }
+      .traits span {
+        font-size: 11px;
+      }
+      .row.vertical .sub {
+        min-width: 220px;
+      }
+    }
+    .tilt {
+      color: var(--teal);
+      font-size: 12px;
+    }
+  </style>
+  <header>
+    <div>
+      <section>
+        <h1>宋体笔画轮廓图谱</h1>
+        <p>五维分类 · 对照基本形态、头尾衬线与覆盖关系</p>
+      </section>
+      <section id="counts"></section>
+    </div>
+  </header>
+  <main>
+    <aside>
+      <h3>笔名索引</h3>
+      <div id="names"></div>
+    </aside>
+    <section>
+      <div class="toolbar">
+        <input
+          type="search"
+          id="query"
+          placeholder="搜索字、笔名或子类，如 扣、长头部衬线、头部被覆盖"
+          aria-label="搜索"
+        /><select id="scope" aria-label="选择数据来源">
+          <option value="all">全部样本 · 每字一稿</option>
+          <option value="pool">仅生产模板</option>
+          <option value="old">原始走势库</option></select
+        ><button id="reset">重置</button><button id="how">分类说明</button>
+      </div>
+      <div id="info" hidden>
+        <p>
+          <b>基本形态</b>　同一笔名内按外形划分。竖画在笔身中间 60% 取 13
+          个横截面，用截面中点间斜率的中位数估计相对垂直方向的倾角，左右倾斜达到
+          2°
+          暂归斜竖。提分常规提和竖身提。横折弯钩按折后下行段分为乙、吃的折后斜下和丸、仇、轨的折后直下。取从顶端向下
+          24% 到 60% 的截面，向左倾斜达到 18°
+          归入折后斜下。横折钩先看横段斜率，再看折后下行段相对直线的弯曲程度。其他笔画按外框比例、长度或渐细特征试分。
+        </p>
+        <p>
+          <b>头尾衬线</b
+          >　竖画对照指定样例。其他笔画沿笔端方向比较笔身与端部宽度。钩尖、撇尖、提尖和点的自然收笔不单独记为尾部衬线。
+        </p>
+        <p>
+          <b>头尾覆盖</b
+          >　根据相邻轮廓重叠与斜向接缝估计，平齐相接不直接算覆盖。虫第 4
+          笔有尾部覆盖，上、山第 1
+          笔无尾部覆盖。中线仅用于定位笔端和取样方向。每个组合按上方五维顺序排列。分类仅供图谱复核。
+        </p>
+        <p>
+          <b>样本来源。</b> 每字优先展示生产模板。扣、你、打、于补充展示前次
+          3500
+          字候选，其他未入池的字补充历史稿。原始走势库可单独切换，走势记录只对应旧文件。
+        </p>
+        <p>
+          <b>查看方法。</b>
+          左边灰色是原字，绿色是所选笔画；右边是按比例放大的真实轮廓。点任意卡片展开，再点“锁定对照”选择同类样本进行重叠比较。生产来源仅说明该文件已入池，并不保证所有切分都正确。
+        </p>
+      </div>
+      <div id="axes"></div>
+      <div class="flex topline">
+        <h2 id="heading"></h2>
+        <div class="legend">
+          <span class="prod">生产</span><span class="example">候选</span
+          ><span class="archive">历史</span>
+        </div>
+      </div>
+      <div id="verticalNote">
+        带「样例」标记的笔画优先展示。卡片下方放大起笔与收笔，灰色为邻笔。其他样本为自动试分。
+      </div>
+      <div class="box">
+        <div class="row head">
+          <span>笔名</span><span>五维组合 · 试分</span
+          ><span>参考字与轮廓　点击查看全部同类样本</span>
+        </div>
+        <div id="rows">加载轮廓中…</div>
+      </div>
+      <div id="pages" class="pager"></div>
+      <footer>
+        宋体原始路径 ·
+        未使用中线绘制轮廓　／　搜索多个字可直接连写，例如「中申木十」。
+      </footer>
+    </section>
+  </main>
+  <dialog id="detail">
+    <header class="flex">
+      <h2 id="detailTitle"></h2>
+      <button id="close" aria-label="关闭">×</button>
+    </header>
+    <div class="inner">
+      <div id="rule"></div>
+      <div class="flex">
+        <div class="controls">
+          <button id="prev">← 上一笔</button><button id="next">下一笔 →</button
+          ><button id="compare">锁定对照</button
+          ><button id="outline">仅描边</button>
+        </div>
+        <div class="controls">
+          <label
+            >缩放
+            <input
+              type="range"
+              id="zoom"
+              min="1"
+              max="7"
+              step=".25"
+              value="1" /></label
+          ><button id="firstEnd">看上端</button
+          ><button id="lastEnd">看下端</button><button id="fit">复位</button>
+        </div>
+      </div>
+      <div class="figures">
+        <div class="figure">
+          原字位置
+          <div id="original"></div>
+        </div>
+        <div class="figure">
+          <span id="singleTitle"></span>
+          <div id="single"></div>
+        </div>
+      </div>
+      <div id="meta"></div>
+      <div class="controls" id="navPens"></div>
+      <div class="sep"></div>
+      <div class="flex">
+        <h3 id="groupTitle"></h3>
+        <small>点击切换同类参考 · 放大后可拖动右图</small>
+      </div>
+      <div id="grid" class="samples"></div>
+      <div class="pager" id="more"></div>
+    </div>
+  </dialog>
+  <script src="atlas.js"></script>
+  <script>
+    const {
+        archive,
+        paths,
+        dims,
+        groups,
+        vertical,
+        axes,
+        bends,
+        folds,
+        lifting,
+      } = ATLAS,
+      $ = (s) => document.getElementById(s);
+    const names = [
+      "竖",
+      "提",
+      "横折钩",
+      "横折弯钩",
+      "竖钩",
+      "横",
+      "撇",
+      "捺",
+      "点",
+      "平撇",
+      "平捺",
+      "平点",
+      ...new Set(
+        groups
+          .map((g) => g[0])
+          .filter(
+            (n) =>
+              ![
+                "竖",
+                "横折钩",
+                "横折弯钩",
+                "竖钩",
+                "提",
+                "横",
+                "撇",
+                "捺",
+                "点",
+                "平撇",
+                "平捺",
+                "平点",
+              ].includes(n),
+          ),
+      ),
+    ];
+    const featured = {
+      竖: [
+        ...vertical.flatMap((v) => v.refs),
+        "丑2",
+        "五2",
+        "吾2",
+        "纽5",
+        "钮7",
+        "语4",
+      ],
+      提: Object.values(lifting).flat(),
+      横折钩: Object.values(folds).flat(),
+      横折弯钩: Object.values(bends).flat(),
+    };
+    const filters = axes.map(() => "");
+    function tilt(r) {
+      const a = archive[r.k][old() ? "oldAngles" : "pathsAngles"]?.[r.i];
+      return a == null
+        ? ""
+        : a === 0
+          ? "垂直 0°"
+          : (a > 0 ? "左倾 " : "右倾 ") + Math.abs(a) + "°";
+    }
+    function endpoints(r) {
+      return archive[r.k][old() ? "oldEnds" : "pathsEnds"][r.i];
+    }
+    function listHash() {
+      return (
+        "#" +
+        encodeURIComponent(selected || "全部") +
+        (selected === "竖" && filters[0]
+          ? "-" + encodeURIComponent(filters[0])
+          : "")
+      );
+    }
+    function refreshAxes() {
+      const available = keys.filter(
+        (id) => !selected || groups[id][0] === selected,
+      );
+      $("axes").replaceChildren(
+        ...axes.map((name, i) => {
+          const label = el("label", name),
+            menu = el("select");
+          menu.setAttribute("aria-label", name);
+          menu.add(new Option("全部", ""));
+          const options = new Set(available.map((id) => groups[id][3][i]));
+          for (const value of options) menu.add(new Option(value, value));
+          if (!options.has(filters[i])) filters[i] = "";
+          menu.value = filters[i];
+          menu.onchange = () => {
+            filters[i] = menu.value;
+            history.replaceState(null, "", listHash());
+            page = 0;
+            render();
+          };
+          label.append(menu);
+          return label;
+        }),
+      );
+    }
+    function choose(n) {
+      selected = n;
+      filters.fill("");
+      $("query").value = "";
+      page = 0;
+      history.replaceState(null, "", "#" + encodeURIComponent(n || "全部"));
+      render();
+      window.scrollTo(0, 0);
+    }
+    const sources = {
+      reviewed: "审核库模板",
+      confirmed: "人工确认模板",
+      pi: "Pi 通过模板",
+      quad: "机器验收模板",
+      archive: "历史稿 · 未入池",
+      example: "候选稿 · 未入池",
+      old: "原始走势库",
+    };
+    const num = (n) => n.toLocaleString("en-US");
+    const color = "#007664";
+    const el = (tag, t, cls = "") => {
+      const e = document.createElement(tag);
+      e.className = cls;
+      if (t != null) e.textContent = t;
+      return e;
+    };
+    function button(text, click, cls = "") {
+      const e = el("button", text, cls);
+      e.onclick = click;
+      return e;
+    }
+    let scope = "all",
+      selected = "竖",
+      page = 0,
+      sets,
+      keys,
+      counts,
+      focusRef,
+      pinned = null,
+      onlyLines = false,
+      subPage = 0,
+      offset = [0, 0];
+    const old = () => scope === "old",
+      isProd = (s) => !["old", "archive", "example"].includes(s);
+    const source = (r) => (old() ? "old" : archive[r.k].src);
+    const gs = (g) => (old() ? g.oldGroups : g.pathsGroups);
+    const ids = (g) => (old() ? g.old : g.paths);
+    function familyIndex(vec) {
+      return (vec[1] === "无" ? 2 : 0) + (vec[2] === "无" ? 1 : 0);
+    }
+    function rebuild() {
+      scope = $("scope").value;
+      sets = groups.map(() => []);
+      counts = {};
+      let chars = 0,
+        total = 0;
+      for (const [k, g] of Object.entries(archive)) {
+        if ((old() && !g.old) || (scope === "pool" && !isProd(g.src))) continue;
+        chars++;
+        gs(g).forEach((id, i) => {
+          const n = groups[id][0],
+            pref = featured[n]?.indexOf(k + (i + 1)) ?? -1;
+          const rank = pref >= 0 ? pref : 100 + (isProd(g.src) ? 0 : 10);
+          sets[id].push({ k, i, id, p: ids(g)[i], rank });
+          counts[n] = (counts[n] || 0) + 1;
+          total++;
+        });
+      }
+      for (const list of sets) list.sort((a, b) => a.rank - b.rank);
+      const order = (id) => {
+        const [n, , , vec] = groups[id],
+          base = vec[0];
+        const pos = Object.keys(
+          n === "提"
+            ? lifting
+            : n === "横折钩"
+              ? folds
+              : n === "横折弯钩"
+                ? bends
+                : {},
+        ).indexOf(base);
+        return (
+          names.indexOf(n) * 1000000 +
+          (n === "竖" ? familyIndex(vec) : pos < 0 ? 10 : pos) * 10000 +
+          sets[id][0].rank * 10 -
+          sets[id].length / 10000
+        );
+      };
+      keys = sets
+        .map((_, i) => i)
+        .filter((i) => sets[i].length)
+        .sort((a, b) => order(a) - order(b));
+      if (!counts[selected]) selected = "";
+      $("counts").replaceChildren(
+        ...[
+          [Object.keys(counts).length, "笔名"],
+          [keys.length, "五维组合"],
+          [chars, "字"],
+          [total, "笔"],
+        ].map(([n, t]) => {
+          let e = el("div", t);
+          e.prepend(el("b", num(n)));
+          return e;
+        }),
+      );
+      $("names").replaceChildren(
+        ...["", ...names.filter((n) => counts[n])].map((n) => {
+          let b = button(n || "全部笔名", () => choose(n));
+          b.dataset.name = n;
+          b.append(el("span", num(n ? counts[n] : total)));
+          return b;
+        }),
+      );
+      page = 0;
+      render();
+    }
+    function path(id, c, stroke = false) {
+      return (
+        '<path fill-rule="evenodd" d="' +
+        paths[id] +
+        '" ' +
+        (stroke
+          ? 'fill="none" stroke="' +
+            c +
+            '" stroke-width="1.5" vector-effect="non-scaling-stroke"'
+          : 'fill="' + c + '"') +
+        "/>"
+      );
+    }
+    function svg(body, box) {
+      return (
+        '<svg aria-hidden="true" viewBox="' +
+        box.join(" ") +
+        '"><g transform="scale(1,-1)">' +
+        body +
+        "</g></svg>"
+      );
+    }
+    function whole(r) {
+      return svg(
+        ids(archive[r.k])
+          .map((id) => path(id, "#ccd5d1"))
+          .join("") + path(r.p, color),
+        [-20, -925, 1064, 1080],
+      );
+    }
+    function box(id) {
+      const [x, y, w, h] = dims[id],
+        pad = Math.max(w, h) * 0.075;
+      return [x - pad, -y - h - pad, w + 2 * pad, h + 2 * pad];
+    }
+    function endViews(r) {
+      const context =
+        ids(archive[r.k])
+          .map((id) => path(id, "#cbd8d3"))
+          .join("") + path(r.p, color);
+      return endpoints(r).map(([x, y], i) => {
+        const part = el("div", null, "cap");
+        const side = groups[r.id][0] === "竖" ? 144 : 190;
+        part.innerHTML = svg(context, [
+          x - side / 2,
+          -y - side / 2,
+          side,
+          side,
+        ]);
+        part.append(el("span", i ? "尾" : "头"));
+        return part;
+      });
+    }
+    function card(r, inModal = false) {
+      const s = source(r),
+        cls = isProd(s) ? "prod" : s === "example" ? "example" : "archive";
+      let b = button(
+        null,
+        () => pick(r, !inModal),
+        "card" + (inModal && r === focusRef ? " on" : ""),
+      );
+      b.title = r.k + " · 第 " + (r.i + 1) + " 笔 · " + sources[s];
+      const pair = el("div", null, "pair");
+      pair.innerHTML = whole(r) + svg(path(r.p, "#173f3b"), box(r.p));
+      const foot = el("div", null, "caption");
+      foot.append(
+        el("strong", r.k),
+        document.createTextNode("第" + (r.i + 1) + "笔"),
+        el(
+          "span",
+          isProd(s) ? "生产" : cls === "example" ? "候选" : "历史",
+          cls,
+        ),
+      );
+      b.append(pair);
+      {
+        const ends = el("div", null, "ends");
+        ends.append(...endViews(r));
+        b.append(ends);
+        if (r.rank < 100 && (!old() || archive[r.k].paths[r.i] === r.p)) {
+          b.classList.add("reference");
+          pair.append(el("span", "样例", "tag"));
+        }
+      }
+      b.append(foot);
+      if (groups[r.id][3][0] === "斜竖") b.append(el("small", tilt(r), "tilt"));
+      return b;
+    }
+    function pager(place, now, pages, go) {
+      place.replaceChildren();
+      if (pages < 2) return;
+      let back = button("上一页", () => go(now - 1)),
+        next = button("下一页", () => go(now + 1));
+      back.disabled = !now;
+      next.disabled = now + 1 >= pages;
+      place.append(back, el("span", now + 1 + " / " + pages), next);
+    }
+    const per = 18;
+    function render() {
+      refreshAxes();
+      const q = $("query").value.trim(),
+        found = [];
+      for (const b of $("names").children)
+        b.classList.toggle("on", b.dataset.name === selected);
+      for (const id of keys) {
+        const [n, label, rule] = groups[id];
+        if (selected && n !== selected) continue;
+        if (filters.some((v, i) => v && groups[id][3][i] !== v)) continue;
+        let list = sets[id];
+        if (
+          q &&
+          !n.includes(q) &&
+          !label.includes(q) &&
+          !(n + label).includes(q)
+        ) {
+          list = list
+            .filter((r) => q.includes(r.k))
+            .sort((a, b) => q.indexOf(a.k) - q.indexOf(b.k));
+        }
+        if (list.length) found.push({ id, n, label, rule, list });
+      }
+      $("heading").replaceChildren(
+        document.createTextNode(selected || "全部笔画"),
+        el(
+          "small",
+          found.length +
+            " 个组合 · " +
+            num(found.reduce((a, b) => a + b.list.length, 0)) +
+            " 笔",
+        ),
+      );
+
+      let lastFamily = null;
+      const rows = found
+        .slice(page * per, (page + 1) * per)
+        .flatMap(({ id, n, label, rule, list }) => {
+          const vec = groups[id][3];
+          const row = el("div", null, "row vertical"),
+            sub = el("div", null, "sub"),
+            cards = el("div", null, "samples");
+          const traits = el("div", null, "traits");
+          vec.slice(1).forEach((v, i) => {
+            const entry = el("span", axes[i + 1]);
+            entry.append(
+              el("strong", v, v === "无" ? "" : i >= 2 ? "covered" : "yes"),
+            );
+            traits.append(entry);
+          });
+          sub.append(
+            el("b", vec[0]),
+            traits,
+            button("看全部 " + num(sets[id].length) + " 笔 ›", () =>
+              pick(list[0], true),
+            ),
+          );
+          const choices = [],
+            seen = new Set();
+          for (const r of list) {
+            if (seen.has(r.k)) continue;
+            seen.add(r.k);
+            choices.push(r);
+            if (choices.length === 5) break;
+          }
+          if (choices.length < 5)
+            for (const r of list) {
+              if (!choices.includes(r)) choices.push(r);
+              if (choices.length >= 5) break;
+            }
+          cards.append(...choices.map((r) => card(r)));
+          row.append(el("div", n, "label"), sub, cards);
+          if (n === "竖") {
+            const family =
+              (vec[1] === "无" ? "无" : "有") +
+              "头部衬线 · " +
+              vec[2] +
+              "尾部衬线";
+            if (family !== lastFamily) {
+              lastFamily = family;
+              return [el("div", family, "family"), row];
+            }
+          }
+          return [row];
+        });
+      $("rows").replaceChildren(
+        ...(rows.length
+          ? rows
+          : [
+              el(
+                "div",
+                "当前范围没有匹配项，试试其他笔名或切换样本来源。",
+                "empty",
+              ),
+            ]),
+      );
+      pager($("pages"), page, Math.ceil(found.length / per), (p) => {
+        page = p;
+        render();
+        window.scrollTo(0, 0);
+      });
+    }
+    const desc = (r) => "「" + r.k + "」第 " + (r.i + 1) + " 笔";
+    const batch = 18;
+    function drawSingle() {
+      const r = focusRef,
+        id = r.p,
+        [x, y, w, h] = dims[id],
+        z = +$("zoom").value;
+      let [l, t, W, H] = box(id),
+        body = path(id, color, onlyLines || !!pinned);
+      if (pinned) {
+        const [a, b, c, d] = dims[pinned.p];
+        body +=
+          '<g transform="translate(' +
+          x +
+          " " +
+          y +
+          ") scale(" +
+          w / c +
+          " " +
+          h / d +
+          ") translate(" +
+          -a +
+          " " +
+          -b +
+          ')">' +
+          path(pinned.p, "#c05a26", true).replace(
+            "stroke-width=",
+            'stroke-dasharray="5 4" stroke-width=',
+          ) +
+          "</g>";
+      }
+      $("singleTitle").textContent = pinned
+        ? "绿 " + desc(r) + "　橙色虚线 " + desc(pinned) + " · 外框对齐"
+        : "独立轮廓 · 等比显示";
+      $("single").innerHTML = svg(body, [
+        l + (W * (1 - 1 / z)) / 2 + offset[0],
+        t + (H * (1 - 1 / z)) / 2 + offset[1],
+        W / z,
+        H / z,
+      ]);
+      $("single").firstChild.classList.toggle("zoom", z > 1);
+      $("compare").textContent = pinned ? "解除对照" : "锁定对照";
+      $("compare").classList.toggle("on", !!pinned);
+      $("outline").classList.toggle("on", onlyLines);
+      $("outline").disabled = !!pinned;
+    }
+    function zoomEnd(dir) {
+      const [, , w, h] = dims[focusRef.p],
+        z = Math.min(
+          7,
+          Math.max(2.5, Math.round(Math.max(w, h) / Math.min(w, h) / 2)),
+        );
+      $("zoom").value = z;
+      const [x, y] = endpoints(focusRef)[dir < 0 ? 0 : 1],
+        [l, b] = dims[focusRef.p];
+      offset = [x - l - w / 2, b + h / 2 - y];
+      drawSingle();
+    }
+    $("firstEnd").onclick = () => zoomEnd(-1);
+    $("lastEnd").onclick = () => zoomEnd(1);
+    function fit() {
+      offset = [0, 0];
+      $("zoom").value = 1;
+      drawSingle();
+    }
+    function showBatch() {
+      const list = sets[focusRef.id];
+      $("grid").replaceChildren(
+        ...list
+          .slice(batch * subPage, batch * (subPage + 1))
+          .map((r) => card(r, true)),
+      );
+      pager($("more"), subPage, Math.ceil(list.length / batch), (n) => {
+        subPage = n;
+        showBatch();
+      });
+    }
+    function pick(r, first = false) {
+      if (!r) return;
+      if (first || focusRef?.id !== r.id) pinned = null;
+      focusRef = r;
+      const g = archive[r.k],
+        [name, label, rule] = groups[r.id],
+        list = sets[r.id],
+        pos = list.indexOf(r);
+      subPage = Math.floor(pos / batch);
+      $("detailTitle").textContent = desc(r) + " · " + name + "　" + label;
+      $("rule").textContent = rule + "　[" + groups[r.id][3].join(", ") + "]";
+      $("original").innerHTML = whole(r);
+      const [, , w, h] = dims[r.p],
+        c = g.seq[r.i][1],
+        hasTrend = old() || g.old?.[r.i] === r.p;
+      $("firstEnd").textContent = "看起笔";
+      $("lastEnd").textContent = "看收笔";
+      $("meta").textContent =
+        sources[source(r)] +
+        (name === "竖" ? "　／　" + tilt(r) : "") +
+        "　／　外框 " +
+        w.toFixed(1) +
+        " × " +
+        h.toFixed(1) +
+        "　／　" +
+        (/[-]/u.test(c)
+          ? "内部部件 U+" + c.codePointAt(0).toString(16).toUpperCase()
+          : "部件 " + c) +
+        "　／　" +
+        (hasTrend && g.trend[r.i]
+          ? "原库走势 " + g.trend[r.i]
+          : "当前版本无对应走势记录");
+      $("navPens").replaceChildren(
+        ...gs(g).map((id, i) =>
+          button(
+            i + 1 + " " + g.seq[i][0],
+            () =>
+              pick(
+                sets[id].find((x) => x.k === r.k && x.i === i),
+                true,
+              ),
+            i === r.i ? "on" : "",
+          ),
+        ),
+      );
+      $("groupTitle").textContent =
+        label + " · " + (pos + 1) + " / " + list.length;
+      $("prev").disabled = $("next").disabled = list.length === 1;
+      if (first) fit();
+      else drawSingle();
+      showBatch();
+      if (!$("detail").open) $("detail").showModal();
+      if (first) $("detail").scrollTop = 0;
+      history.replaceState(
+        null,
+        "",
+        "#" + encodeURIComponent(r.k) + "-" + (r.i + 1) + "-" + scope,
+      );
+    }
+    function move(d) {
+      const list = sets[focusRef.id];
+      pick(list[(list.indexOf(focusRef) + d + list.length) % list.length]);
+    }
+    $("prev").onclick = () => move(-1);
+    $("next").onclick = () => move(1);
+    $("detail").onkeydown = (e) => {
+      if (
+        e.target.tagName !== "INPUT" &&
+        ["ArrowLeft", "ArrowRight"].includes(e.key)
+      ) {
+        e.preventDefault();
+        move(e.key === "ArrowLeft" ? -1 : 1);
+      }
+    };
+    $("close").onclick = () => $("detail").close();
+    $("detail").onclose = () => {
+      history.replaceState(null, "", listHash());
+    };
+    $("compare").onclick = () => {
+      pinned = pinned ? null : focusRef;
+      drawSingle();
+    };
+    $("outline").onclick = () => {
+      onlyLines = !onlyLines;
+      drawSingle();
+    };
+    $("fit").onclick = fit;
+    $("zoom").oninput = () => {
+      offset = [0, 0];
+      drawSingle();
+    };
+    let drag;
+    $("single").onpointerdown = (e) => {
+      if (+$("zoom").value <= 1) return;
+      let svg = $("single").firstChild;
+      drag = [e.clientX, e.clientY, ...offset, svg.getScreenCTM().a];
+      $("single").setPointerCapture(e.pointerId);
+    };
+    $("single").onpointermove = (e) => {
+      if (drag) {
+        offset = [
+          drag[2] - (e.clientX - drag[0]) / drag[4],
+          drag[3] - (e.clientY - drag[1]) / drag[4],
+        ];
+        drawSingle();
+      }
+    };
+    $("single").onlostpointercapture = () => (drag = null);
+    $("scope").onchange = rebuild;
+    $("query").oninput = () => {
+      page = 0;
+      render();
+    };
+    $("reset").onclick = () => {
+      filters.fill("");
+      history.replaceState(null, "", "#全部");
+      selected = "";
+      $("scope").value = "all";
+      $("query").value = "";
+      rebuild();
+    };
+    $("how").onclick = () => {
+      $("info").hidden = !$("info").hidden;
+    };
+    const [k, number, mode] = decodeURIComponent(location.hash.slice(1)).split(
+      "-",
+    );
+    if (!number && (names.includes(k) || k === "全部"))
+      selected = k === "全部" ? "" : k;
+    if (k === "竖" && ["斜竖", "直竖"].includes(number)) {
+      selected = k;
+      filters[0] = number;
+    } else if (archive[k] && number)
+      selected = archive[k].seq[number - 1]?.[0] || "";
+    if (["old", "all", "pool"].includes(mode)) $("scope").value = mode;
+    rebuild();
+    if (archive[k] && gs(archive[k])?.[number - 1] != null)
+      pick(
+        sets[gs(archive[k])[number - 1]].find(
+          (r) => r.k === k && r.i === number - 1,
+        ),
+        true,
+      );
+  </script>
+</html>
