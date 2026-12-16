@@ -12,7 +12,7 @@ export const axes = [
 ];
 export const lifting = {
   常规提: ["距7", "打3"],
-  平提: ["蟹18", "蜇12", "蚕9"],
+  齐提: ["蟹18", "蜇12", "蚕9"],
   点水提: ["冲2", "次2", "汉3", "江3", "冯2"],
 };
 export const flatLimit = 8;
@@ -33,8 +33,18 @@ export const youLeft = new Set(
     .filter(([, m]) => m.glyph?.operator === "⿰" && m.glyph.operandList?.[0] === "酉")
     .map(([k]) => k),
 );
-export const slantFoldLimit = 4, curvedFoldLimit = 0.1, arcFoldLimit = 0.045;
+export const slantFoldLimit = 4, curvedFoldLimit = 0.1, arcFoldLimit = 0.009;
 export const slantVerticalLimit = 2.5, riseLimit = 10, obliqueVerticalLimit = 40;
+export const slantHookLimit = 25;
+// 竖折折钩起始竖段的倾角（带符号，向左倒为正）：从起点沿中线一直走到不再下行。
+export function leadingSlant(line) {
+  const pts = line.filter(Boolean);
+  if (pts.length < 2) return 0;
+  let j = 0;
+  while (j + 1 < pts.length && pts[j + 1][1] < pts[j][1] + 1) j++;
+  const [[x0, y0], [x1, y1]] = [pts[0], pts[j]];
+  return Math.abs(y0 - y1) > 5 ? (Math.atan2(x0 - x1, Math.abs(y0 - y1)) * 180) / Math.PI : 0;
+}
 // 竖折两段的几何：竖段相对竖直的倾角（带符号），横段相对水平的上扬度数。
 export function verticalFold(line) {
   const pts = line.filter(Boolean);
@@ -227,10 +237,10 @@ function end(line, rings, neighbors) {
 }
 
 export const bends = {
-  横折斜弯钩: ["乙1", "吃6"],
+  横折倾弯钩: ["乙1", "吃6"],
   横折垂弯钩: ["丸2", "仇4", "轨6"],
 };
-export const folds = { 平横直折: ["巾2"], 平横弧折: ["勺2"], 斜横折: ["也1"] };
+export const folds = { 齐横直折: ["巾2"], 齐横弧折: ["勺2"], 倾横折: ["也1"] };
 // Follow the upper and right outer edges away from the corner and the hook.
 export function foldForm(rings, [x, y, w, h]) {
   function edge(axis, u) {
@@ -247,21 +257,31 @@ export function foldForm(rings, [x, y, w, h]) {
     }
     return max;
   }
-  const a = edge(0, x + 0.16 * w),
-    b = edge(0, x + 0.56 * w);
-  if (Number.isFinite(a + b) && Math.abs(b - a) > 0.4 * w * 0.14)
-    return "斜横折";
+  // 横段不一定从外框左缘开始（方 作左偏旁时钩伸得更靠左），角点处还有上翘的顿笔：
+  // 按 2% 宽度取上缘剖面，只取落在顶部 15% 高带内的那一段，用相邻落差的中位数判斜（见下）。
+  const prof = [];
+  for (let f = 0; f <= 1.0001; f += 0.02) {
+    const v = edge(0, x + f * w);
+    if (Number.isFinite(v) && v >= y + 0.85 * h) prof.push(v);
+  }
+  // 只看上缘上升到角点顿笔之前的那一段，相邻落差的中位数超过 0.8% 高即斜。
+  const peak = prof.indexOf(Math.max(...prof));
+  const rise = prof.slice(1, peak + 1).map((v, i) => v - prof[i]);
+  if (rise.length >= 3) {
+    rise.sort((u, v) => u - v);
+    if (rise[Math.floor(rise.length / 2)] > 0.008 * h) return "倾横折";
+  }
+  // 右缘从 70% 高取到 35% 高，避开底部的钩；偏离直线超过 1.2 个单位即弧折。
   const xs = Array.from({ length: 9 }, (_, j) =>
-    edge(1, y + h * (0.74 - 0.061 * j)),
+    edge(1, y + h * (0.7 - 0.044 * j)),
   );
-  if (!xs.every(Number.isFinite)) return "折段待辨";
+  if (!xs.every(Number.isFinite)) return "齐横直折";
   const sag = xs
     .map((v, i) => v - xs[0] - ((xs.at(-1) - xs[0]) * i) / 8)
-    .sort((a, b) => a - b);
-  return Math.max(Math.abs(sag[1]), Math.abs(sag[7])) >
-    Math.max(1.25, h * 0.003)
-    ? "平横弧折"
-    : "平横直折";
+    .sort((u, v) => u - v);
+  return Math.max(Math.abs(sag[1]), Math.abs(sag[7])) > 1.2
+    ? "齐横弧折"
+    : "齐横直折";
 }
 
 // Fit the middle of the shaft, away from both serifs and component seams.
@@ -339,17 +359,22 @@ export function longAxisAngle(rings) {
 
 export const slantLimit = 2;
 // 人工标记：按「字＋笔号」覆盖自动分类，值为 { 维度名: 值 }。
-const flatFold = { 基本形态: "平横直折", 头部衬线: "无", 尾部衬线: "有", 头部覆盖: "有", 尾部覆盖: "无" };
-const bentFold = { 基本形态: "平横弧折", 头部衬线: "无", 尾部衬线: "有", 头部覆盖: "有", 尾部覆盖: "无" };
+const flatFold = { 基本形态: "齐横直折", 头部衬线: "无", 尾部衬线: "有", 头部覆盖: "有", 尾部覆盖: "无" };
+const bentFold = { 基本形态: "齐横弧折", 头部衬线: "无", 尾部衬线: "有", 头部覆盖: "有", 尾部覆盖: "无" };
 const likeTilt = { 基本形态: "类似竖提" };
 const walking = { 基本形态: "走之平捺" };
 const yangFold = { 基本形态: "杨折" };
 const likeNa = { 基本形态: "类似捺" };
 export const manual = {
+  熟10: { 基本形态: "类似横斜钩" },
+  纨5: { 基本形态: "类似横斜钩" },
+  热5: { 基本形态: "类似横斜钩" },
+  酉5: { 尾部覆盖: "无" },
+  酌5: { 尾部覆盖: "无" },
   互2: { 头部覆盖: "无" },
-  鸯9: { 基本形态: "常规竖折弯钩", 头部衬线: "短", 尾部衬线: "有", 头部覆盖: "有", 尾部覆盖: "无" },
+  鸯9: { 基本形态: "倾竖折弯钩", 头部衬线: "短", 尾部衬线: "有", 头部覆盖: "有", 尾部覆盖: "无" },
   葛12: { 基本形态: "垂竖折", 头部衬线: "长", 尾部衬线: "有", 头部覆盖: "有", 尾部覆盖: "无" },
-  发1: { 基本形态: "斜竖折" },
+  发1: { 基本形态: "倾竖折" },
   晕8: { 尾部衬线: "有" },
   车2: { 尾部衬线: "有" },
   巴4: { 头部衬线: "短" },
@@ -404,8 +429,7 @@ const marked = (key, dims) => {
     dims[axes.indexOf(axis)] = value;
   return dims;
 };
-export function makeAnalyzer(glyphs, paths, dims) {
-  const verticalMatch = verticalIndex(glyphs, paths);
+export function makeAnalyzer(glyphs, paths, dims, verticalMatch = verticalIndex(glyphs, paths)) {
   const length = (id) => Math.hypot(dims[id][2], dims[id][3]);
   return function analyze(k, g, field, lines) {
     // 字内笔画长度的中位数，作为该字的尺度。
@@ -431,13 +455,13 @@ export function makeAnalyzer(glyphs, paths, dims) {
         const angle = shaftAngle(rings, size);
         (g[field + "Angles"] ??= {})[i] = Number(angle.toFixed(2));
         // 头部覆盖：相邻轮廓相接或重叠，或对照样例本身属于头部被覆盖，任一成立即记为有。
-        // 斜竖两端都只搭在横向笔画（横类，或竖折的底横）上：没有露出的衬线，也就没有覆盖可言。
+        // 倾竖两端都只搭在横向笔画（横类，或竖折的底横）上：没有露出的衬线，也就没有覆盖可言。
         const bars = (n) => n.startsWith("横") || n === "竖折",
-          form = Math.abs(angle) >= slantLimit ? "斜竖" : "垂竖",
+          form = Math.abs(angle) >= slantLimit ? "倾竖" : "垂竖",
           flushWithBars = (e) =>
             e.covered && e.names.length > 0 && e.names.every(bars),
           dims =
-            form === "斜竖" && flushWithBars(head) && flushWithBars(tail)
+            form === "倾竖" && flushWithBars(head) && flushWithBars(tail)
               ? [form, "无", "无", "无", "无"]
               : [
                   form,
@@ -458,26 +482,29 @@ export function makeAnalyzer(glyphs, paths, dims) {
       const [base] = classify("", { seq: [[n, "", 0]] }, 0, path, size);
       // Between 24% and 60% below the top, excluding the turn and the bottom hook.
       let form;
+      // 横折弯钩分横折倾弯钩（下行段倾斜 18° 以上）与横折垂弯钩；类似横斜钩（热、纨、熟 的丸、埶）靠人工标记。
       if (n === "横折弯钩")
         form =
-          shaftAngle(rings, size, 0.4, 0.36) >= 18 ? "横折斜弯钩" : "横折垂弯钩";
+          shaftAngle(rings, size, 0.4, 0.36) >= 18
+            ? "横折倾弯钩"
+            : "横折垂弯钩";
       else if (n === "横折钩") form = foldForm(rings, size);
       else if (n === "竖钩") form = "常规竖钩";
       else if (n === "提" && base === "常规提") {
         // 虫部底提一类：长轴几乎水平。角度记入 pathsAngles，卡片显示倾角。
         const angle = longAxisAngle(rings);
         (g[field + "Angles"] ??= {})[i] = Number(angle.toFixed(2));
-        form = Math.abs(angle) < flatLimit ? "平提" : "常规提";
+        form = Math.abs(angle) < flatLimit ? "齐提" : "常规提";
       } else if (n === "横") {
-        // 横分平横、斜横、类似提：长轴向右上倾不足 8° 的都算平横（不按长短分；向右下倾的也是平横），起粗收细的仍为类似提。
+        // 横分齐横、倾横、类似提：长轴向右上倾不足 8° 的都算齐横（不按长短分；向右下倾的也是齐横），起粗收细的仍为类似提。
         const angle = longAxisAngle(rings);
         (g[field + "Angles"] ??= {})[i] = Number(angle.toFixed(2));
         form =
           base === "类似提"
             ? "类似提"
             : angle >= obliqueLimit
-              ? "斜横"
-              : "平横";
+              ? "倾横"
+              : "齐横";
       } else if (n === "撇") {
         // 撇先按中线离首尾连线的偏离分成短撇与长撇，再由后面的衬线、覆盖规则收口。
         form =
@@ -494,12 +521,12 @@ export function makeAnalyzer(glyphs, paths, dims) {
         const r = peakRatio(rings, size);
         form = r >= 2 && r <= 3.55 ? "走之平捺" : "常规平捺";
       } else if (n === "横折") {
-        // 横折分横垂折与横斜折：折后下行段是直线且相对竖直倾斜 3° 以上的是斜折（马、丑、书、互 一类），
+        // 横折分横垂折与横倾折：折后下行段是直线且相对竖直倾斜 3° 以上的是倾折（马、丑、书、互 一类），
         // 垂直向下的和带弧度的（贝、弓 一类）都算垂折。
         const d = descendingFold(line);
-        form = d.sag < curvedFoldLimit && Math.abs(d.angle) >= 3 ? "横斜折" : "横垂折";
+        form = d.sag < curvedFoldLimit && Math.abs(d.angle) >= 3 ? "横倾折" : "横垂折";
       } else if (n === "横撇") {
-        // 横撇分横直撇、横弧撇、类似横折：只有 今、天、令 及 ⿰ 右侧的 今 写成横折形；其余按折后下行段弧度分弧、直（弧度达到 0.06 为弧撇）。
+        // 横撇分横直撇、横弧撇、类似横折：只有 今、天、令 及 ⿰ 右侧的 今 写成横折形；其余按折后下行段弧度分弧、直（偏离超过弦长的 0.9% 即弧：衤、礻、子、角、之 一类都算弧，饣、又、欠 一类的直线才算直）。
         form = foldLikeHengPie(k)
           ? "类似横折"
           : descendingFold(line).sag >= arcFoldLimit
@@ -507,16 +534,19 @@ export function makeAnalyzer(glyphs, paths, dims) {
             : "横直撇";
       } else if (n === "横折折折钩") form = "乃折";
       else if (n === "竖折") {
-        // 竖折分垂竖折、斜竖折、类似竖提：横段上扬 10° 以上的是山一类的竖提形；竖段向左倒（撇势）2.5° 以上算斜，向右倒的仍算垂。
+        // 竖折分垂竖折、倾竖折、类似竖提：横段上扬 10° 以上的是山一类的竖提形；竖段向左倒（撇势）2.5° 以上算斜，向右倒的仍算垂。
         const d = verticalFold(line);
         // 竖段向左倒（撇势）2.5° 以上，或像 发、米 的竖折那样向右倒过 40°，都算斜；略向右倒的（屯、击、出）仍算垂。
         form =
           d.rise >= riseLimit
             ? "类似竖提"
             : d.slant >= slantVerticalLimit || d.slant <= -obliqueVerticalLimit
-              ? "斜竖折"
+              ? "倾竖折"
               : "垂竖折";
-      } else if (n === "竖折折钩") form = "常规竖折弯钩";
+      } else if (n === "竖折折钩") {
+        // 竖折折弯钩分垂、斜：起始竖段倾斜 25° 以上的是斜（弓、马、号、鸟、弗 一类），其余为垂（与、亏、写、考 一类）。
+        form = Math.abs(leadingSlant(line)) >= slantHookLimit ? "倾竖折弯钩" : "垂竖折弯钩";
+      }
       else if (n === "横折提") form = "常规横折提";
       // 平撇只有宽展型算常规平撇，其余（均衡、纵长）合并为类似撇。
       else if (n === "平撇") form = base === "宽展型" ? "常规平撇" : "类似撇";
@@ -532,15 +562,15 @@ export function makeAnalyzer(glyphs, paths, dims) {
       else if (n === "横折折撇") form = "常规横折折撇";
       else if (n === "撇折") form = "常规撇折";
       else if (n === "竖提") {
-        // 竖提分垂竖提与斜竖提：竖段偏离竖直 2.5° 以上的是斜（瓦一类）。
-        form = verticalFold(line).slant >= slantVerticalLimit ? "斜竖提" : "垂竖提";
+        // 竖提分垂竖提与倾竖提：竖段偏离竖直 2.5° 以上的是斜（瓦一类）。
+        form = verticalFold(line).slant >= slantVerticalLimit ? "倾竖提" : "垂竖提";
       }
       else if (n === "平点") {
         // 平点默认都是类似点；写成捺形的只靠人工标记（求6、绿11）。
         form = "类似点";
       } else if (n === "竖弯钩") form = "常规竖弯钩";
       else if (n === "提" && base === "竖身提") form = "点水提"; // geometry 里的结构类名沿用，图谱改名
-      else if (n === "提" && base === "横向提") form = "平提";
+      else if (n === "提" && base === "横向提") form = "齐提";
       else if (n === "竖弯") form = youLeft.has(k) && i === 4 ? "左酉竖弯" : "常规竖弯";
       else form = base;
       // 匚 一类竖折的顿头很小（加宽 1.15 倍左右），门槛单独放低。
@@ -578,10 +608,10 @@ export function makeAnalyzer(glyphs, paths, dims) {
       if (dims[0] === "类似横折提") dims[2] = "无";
       // 常规捺的捺脚就是尾部衬线，一律记有；类似点收成尖，仍记无。
       if (n === "捺") dims[2] = dims[0] === "常规捺" ? "有" : "无";
-      // 月、册一类右侧的横折钩：头部搭在横下、无衬线，折后是直的，不是斜横折。
-      if (n === "横折钩" && dims[0] === "斜横折" && dims[1] === "无" && dims[3] === "有") dims[0] = "平横直折";
-      // 虫部底提（平提）的尖端一律搭在右侧的撇或捺上，几何探测常因尖端太细而漏掉。
-      if (n === "提" && dims[0] === "平提") dims[4] = "有";
+      // 月、册一类右侧的横折钩：头部搭在横下、无衬线，折后是直的，不是倾横折。
+      if (n === "横折钩" && dims[0] === "倾横折" && dims[1] === "无" && dims[3] === "有") dims[0] = "齐横直折";
+      // 虫部底提（齐提）的尖端一律搭在右侧的撇或捺上，几何探测常因尖端太细而漏掉。
+      if (n === "提" && dims[0] === "齐提") dims[4] = "有";
       // 点水提底部是圆头顿笔，头部衬线一律记有（自动判定会因左伸小臂而漏掉）。
       if (n === "提" && dims[0] === "点水提") dims[1] = "有";
       return dims;

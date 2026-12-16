@@ -777,6 +777,36 @@
       color: var(--teal);
       font-size: 12px;
     }
+    .summaryCard{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;padding:8px 5px;color:var(--teal);background:#eff6f2;border:1px solid #c4ddd4;border-radius:8px;min-width:0;font-size:13px}
+    .summaryCard:hover{border-color:var(--teal)}
+    .summaryCard small{font-size:12px}
+    .summaryCard .trimmed{color:#a1441c}
+    .summaryPlot{display:flex;gap:3px;min-height:94px}
+    .summaryPlot svg{width:0;flex:1;height:94px}
+    #summaryPane{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:18px 0}
+    #summaryPane .figure svg{height:min(32vh,300px)}
+    #summaryNote,#summaryRule{font-size:14px;color:var(--weak);line-height:1.8}
+    #bands{font-size:13px;margin:12px 0}
+    #bands i{display:inline-block;width:13px;height:13px;margin:0 5px 0 12px;vertical-align:middle}
+    #seeSample{margin-top:12px;color:var(--teal)}
+    @media(min-width:761px){
+      .row{grid-template-columns:155px minmax(116px,15%) minmax(0,1fr)}
+      .row .samples{min-width:0}
+    }
+    @media(min-width:761px) and (max-width:1210px){
+      .row{grid-template-columns:141px 115px minmax(0,1fr)}
+      .row.vertical .samples{grid-template-columns:repeat(auto-fit,minmax(94px,1fr))}
+      .row.vertical .sub{display:block}
+      .row.vertical .caption{font-size:10px;gap:2px}
+    }
+    @media(max-width:760px){
+      .row.vertical .sub{min-width:140px}
+      .row.vertical .traits{grid-template-columns:1fr 1fr}
+      .summaryCard{width:108px}
+      .summaryPlot,.summaryPlot svg{min-height:70px;height:70px}
+      #summaryPane{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #summaryPane .figure svg{height:19vh}
+    }
   </style>
   <header>
     <div>
@@ -806,10 +836,10 @@
           <b>基本形态</b>　同一笔名内按外形划分。竖画在笔身中间 60% 取 13
           个横截面，用截面中点间斜率的中位数估计相对垂直方向的倾角，左右倾斜达到
           2°
-          暂归斜竖。提按轮廓长轴倾角分：不足 8°
-          为平提（虫部底提一类），其余为常规提；高宽比超过 1.35 且带竖身的为点水提。横折弯钩按折后下行段分为乙、吃的横折斜弯钩和丸、仇、轨的横折垂弯钩。取从顶端向下
+          暂归倾竖。提按轮廓长轴倾角分：不足 8°
+          为齐提（虫部底提一类），其余为常规提；高宽比超过 1.35 且带竖身的为点水提。横折弯钩按折后下行段分为乙、吃的横折倾弯钩和丸、仇、轨的横折垂弯钩。取从顶端向下
           24% 到 60% 的截面，向左倾斜达到 18°
-          归入横折斜弯钩。横折钩先看横段斜率，再看折后下行段相对直线的弯曲程度。其他笔画按外框比例、长度或渐细特征试分。
+          归入横折倾弯钩。横折钩先看横段斜率，再看折后下行段相对直线的弯曲程度。其他笔画按外框比例、长度或渐细特征试分。
         </p>
         <p>
           <b>头尾衬线</b
@@ -820,7 +850,7 @@
           >　根据相邻轮廓重叠与斜向接缝估计，平齐相接不直接算覆盖。虫第 4
           笔有尾部覆盖，上、山第 1
           笔无尾部覆盖。竖画头部另与对照样例取并集：相接、重叠或样例属头部被覆盖，任一成立即记为有（如循第 7
-          笔）。斜竖两端都只搭在横类笔画或竖折底横上的（五、丑、吾一族），两端既无衬线也无覆盖。中线仅用于定位笔端和取样方向。每个笔名先按基本形态分组，组内按上方五维顺序排列。分类仅供图谱复核。
+          笔）。倾竖两端都只搭在横类笔画或竖折底横上的（五、丑、吾一族），两端既无衬线也无覆盖。中线仅用于定位笔端和取样方向。每个笔名先按基本形态分组，组内按上方五维顺序排列。分类仅供图谱复核。
         </p>
         <p>
           <b>样本来源。</b> 只列已入池的生产模板：审核库模板、人工确认模板、Pi
@@ -839,12 +869,12 @@
         </div>
       </div>
       <div id="verticalNote">
-        带「样例」标记的笔画优先展示。卡片下方放大起笔与收笔，灰色为邻笔。其他样本为自动试分。
+        点击绿色卡片查看代表轮廓与叠合分布。橙色虚线标出被忽略的笔端。归纳始终使用该组合的全部生产样本。
       </div>
       <div class="box">
         <div class="row head">
           <span>五维组合 · 试分</span
-          ><span>参考字与轮廓　点击查看全部同类样本</span>
+          ><span>形状归纳</span><span>参考字与轮廓　点击查看全部同类样本</span>
         </div>
         <div id="rows">加载轮廓中…</div>
       </div>
@@ -902,7 +932,17 @@
       <div class="pager" id="more"></div>
     </div>
   </dialog>
+  <dialog id="summaryDetail">
+    <header class="flex"><h2 id="summaryTitle"></h2><button id="closeSummary" aria-label="关闭归纳">×</button></header>
+    <div class="inner">
+      <div id="summaryRule"></div>
+      <div id="summaryPane"></div>
+      <div id="bands">同一位置有墨迹的样本占比<i style="background:#d8ebe3"></i>20% 至 50%<i style="background:#78bda7"></i>50% 至 80%<i style="background:#096c5e"></i>80% 及以上</div>
+      <p id="summaryNote"></p><button id="seeSample">查看代表笔画与同类样本 ›</button>
+    </div>
+  </dialog>
   <script src="atlas.js"></script>
+  <script src="summaries.js"></script>
   <script>
     const {
       glyphs,
@@ -1075,12 +1115,12 @@
       // 每个笔名先按基本形态分组。竖、提、横折钩、横折弯钩用固定表，通用的均衡／宽展／纵长型次之，
       // 其余形态按带样例、再按样本数排。
       const fixed = {
-          竖: ["垂竖", "斜竖"],
+          竖: ["垂竖", "倾竖"],
           提: Object.keys(lifting),
           横折钩: Object.keys(folds),
           横折弯钩: Object.keys(bends),
           竖钩: ["常规竖钩", "类似竖"],
-          横: ["平横", "斜横", "类似提"],
+          横: ["齐横", "倾横", "类似提"],
           撇: ["短撇", "长撇", "左酉撇"],
           竖弯: ["常规竖弯", "左酉竖弯"],
           捺: ["常规捺", "类似点"],
@@ -1088,11 +1128,11 @@
           平捺: ["常规平捺", "走之平捺"],
           平撇: ["常规平撇", "类似撇"],
           平点: ["类似点", "类似捺"],
-          横折: ["横垂折", "横斜折"],
+          横折: ["横垂折", "横倾折"],
           横撇: ["横直撇", "横弧撇", "类似横折"],
           横折折折钩: ["乃折", "杨折"],
-          竖折: ["垂竖折", "斜竖折", "类似竖提"],
-          竖提: ["垂竖提", "斜竖提"],
+          竖折: ["垂竖折", "倾竖折", "类似竖提"],
+          竖提: ["垂竖提", "倾竖提"],
         },
         generic = ["均衡型", "宽展型", "纵长型"],
         best = {},
@@ -1225,6 +1265,52 @@
         return part;
       });
     }
+    function excluded(vec){
+      return vec[3]==="有" ? (vec[4]==="有"?"忽略头尾":"忽略头部") : vec[4]==="有"?"忽略尾部":"完整轮廓";
+    }
+    function summaryImage(s,mode){
+      const p=glyphs[s.key].paths[s.stroke-1];
+      const [x,y,w,h]=s.bounds,pad=Math.max(w,h)*.08;
+      if(mode==="heat"){
+        const a=s.aspect,t=Math.max(a,1)*.08;
+        return '<svg viewBox="'+[-t,-t,a+2*t,1+2*t].join(" ")+'"><image preserveAspectRatio="none" width="'+a+'" height="1" href="data:image/png;base64,'+s.heat+'"/></svg>';
+      }
+      const marks=s.cuts.map(([[x1,y1],[x2,y2]])=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#c85925" stroke-width="2" stroke-dasharray="4 2" vector-effect="non-scaling-stroke"/>').join("");
+      const d=s.path||paths[p];
+      return svg((mode==="cut"?path(p,"#dadeda"):"")+'<path fill-rule="evenodd" fill="#075f56" d="'+d+'"/>'+marks,mode==="cut"?box(p):[x-pad,-y-h-pad,w+2*pad,h+2*pad]);
+    }
+    function summaryCard(id){
+      const s=SUMMARIES[id];
+      if(!s?.count)return el("small","无可用笔身");
+      const b=button(null,()=>showSummary(id),"summaryCard");
+      b.title="查看 "+groups[id][0]+" · "+groups[id][1]+" 的归纳依据";
+      const plot=el("div",null,"summaryPlot");
+      plot.innerHTML=summaryImage(s,"rep")+(s.count>1?summaryImage(s,"heat"):"");
+      b.append(el("b",s.count===1?"单笔参考":num(s.count)+" 笔归纳"),plot,el("small",excluded(s.features)+" ›",s.cuts.length?"trimmed":""));
+      return b;
+    }
+    function showSummary(id){
+      const s=SUMMARIES[id],pane=$("summaryPane");
+      if(!s?.count)return;
+      $("summaryTitle").textContent=s.name+" · "+s.features[0]+"　"+(s.count===1?"单笔参考":num(s.count)+" 笔归纳");
+      $("summaryRule").textContent=groups[id][2];
+      pane.replaceChildren();
+      const add=(label,html)=>{
+        const fig=el("div",null,"figure");fig.innerHTML=html;fig.prepend(el("b",label));pane.append(fig);
+      };
+      const sample=sets[id].find(r=>r.k===s.key&&r.i===s.stroke-1);
+      add(desc(sample)+" · 原字",whole(sample));
+      add(s.cuts.length?"灰色部分已排除":"代表样本",summaryImage(s,"cut"));
+      if(s.cuts.length)add("保留的轮廓",summaryImage(s,"rep"));
+      if(s.count>1)add("组内叠合分布",summaryImage(s,"heat"));
+      $("summaryNote").textContent=(s.cuts.length?excluded(s.features)+"。橙色虚线标出裁切位置。灰色部分不参与对齐、叠合或代表样本选择。":"使用完整轮廓。")+(s.count===1?"本组仅有一笔，无法判断组内共性。":"每笔等权，按保留部分的外框对齐。代表样本兼顾与整组的轮廓差异和宽高比。叠合图按组内宽高比中位数显示。")+(s.skipped.length?"另有 "+s.skipped.length+" 笔无法可靠裁切，未统计。":"");
+      $("bands").hidden=s.count===1;
+      $("seeSample").onclick=()=>{$("summaryDetail").close();pick(sample,true)};
+      $("summaryDetail").showModal();
+      history.replaceState(null,"","#归纳-"+s.key+"-"+s.stroke);
+    }
+    $("closeSummary").onclick=()=>$("summaryDetail").close();
+    $("summaryDetail").onclose=()=>{if(!$("detail").open)history.replaceState(null,"",listHash())};
     function card(r, inModal = false) {
       const s = source(r);
       let b = button(
@@ -1252,7 +1338,7 @@
         }
       }
       b.append(foot);
-      if (["斜竖", "平提"].includes(groups[r.id][3][0]))
+      if (["倾竖", "齐提"].includes(groups[r.id][3][0]))
         b.append(el("small", tilt(r), "tilt"));
       return b;
     }
@@ -1334,7 +1420,7 @@
               if (choices.length >= 5) break;
             }
           cards.append(...choices.map((r) => card(r)));
-          row.append(sub, cards);
+          row.append(sub, summaryCard(id), cards);
           const family = n + "·" + vec[0];
           if (family !== lastFamily) {
             lastFamily = family;
@@ -1556,15 +1642,18 @@
     $("how").onclick = () => {
       $("info").hidden = !$("info").hidden;
     };
-    const [k, number] = decodeURIComponent(location.hash.slice(1)).split("-");
+    const [k, number, summaryStroke] = decodeURIComponent(location.hash.slice(1)).split("-");
     if (!number && (names.includes(k) || k === "全部"))
       selected = k === "全部" ? "" : k;
-    if (k === "竖" && ["斜竖", "垂竖"].includes(number)) {
+    if (k === "竖" && ["倾竖", "垂竖"].includes(number)) {
       selected = k;
       filters[0] = number;
     } else if (glyphs[k] && number)
       selected = glyphs[k].seq[number - 1]?.[0] || "";
+    const requested=k==="归纳"?glyphs[number]?.pathsGroups?.[summaryStroke-1]:null;
+    if(SUMMARIES[requested])selected=groups[requested][0];
     rebuild();
+    if(SUMMARIES[requested])showSummary(requested);
     if (glyphs[k] && gs(glyphs[k])?.[number - 1] != null)
       pick(
         sets[gs(glyphs[k])[number - 1]].find(
