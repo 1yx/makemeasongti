@@ -5,7 +5,7 @@ from pathlib import Path
 
 from shapely.geometry import Polygon
 
-from bench.stroke_summary import PRODUCTION, summarize, visible
+from bench.stroke_summary import PRODUCTION, summarize, visible, references
 
 
 class GroupSummaries(unittest.TestCase):
@@ -67,10 +67,32 @@ class GroupSummaries(unittest.TestCase):
             for i in g["pathsGroups"]
         )
         self.assertEqual(set(rows), set(counts))
+        pins = references()
         for id, r in rows.items():
             name, _, _, vec = atlas["groups"][int(id)]
             self.assertEqual((r["name"], r["features"]), (name, vec))
-            self.assertEqual(r["count"], counts[id])
+            refs = r["references"]
+            self.assertEqual(refs, pins[name, tuple(vec)])
+            self.assertEqual(r["count"], len(refs))
+            if len(refs) > 1:
+                model = r["contour"]
+                if name == "撇":
+                    self.assertEqual(model["kind"], "pie")
+                    self.assertEqual(len(model["median"]), 11)
+                    self.assertNotIn("points", model)
+                else:
+                    self.assertTrue(Polygon(model["points"]).is_valid)
+                    self.assertEqual(len(model["points"]), len(model["band"]))
+                    self.assertGreater(min(model["band"]), 0)
+            else:
+                self.assertIsNone(r["contour"])
+            self.assertLessEqual(len(refs), min(5, counts[id]))
+            self.assertEqual(len({k for k, _ in refs}), len(refs))
+            self.assertIn([r["key"], r["stroke"]], refs)
+            for k, i in refs:
+                g = atlas["glyphs"][k]
+                self.assertIn(g["src"], PRODUCTION)
+                self.assertEqual(g["pathsGroups"][i - 1], int(id))
             self.assertFalse(r["skipped"])
             self.assertEqual(len(r["cuts"]), vec[3:].count("有"))
             g = atlas["glyphs"][r["key"]]

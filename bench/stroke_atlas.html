@@ -869,7 +869,7 @@
         </div>
       </div>
       <div id="verticalNote">
-        点击绿色卡片查看代表轮廓与叠合分布。橙色虚线标出被忽略的笔端。归纳始终使用该组合的全部生产样本。
+        点击绿色卡片查看标准轮廓与容差带。橙色虚线标出被忽略的笔端。每组只用已确认的前五个字归纳，每字一笔。不足五字时按实际数量计算。搜索和查看全部不会改变名单。
       </div>
       <div class="box">
         <div class="row head">
@@ -937,7 +937,7 @@
     <div class="inner">
       <div id="summaryRule"></div>
       <div id="summaryPane"></div>
-      <div id="bands">同一位置有墨迹的样本占比<i style="background:#d8ebe3"></i>20% 至 50%<i style="background:#78bda7"></i>50% 至 80%<i style="background:#096c5e"></i>80% 及以上</div>
+      <div id="bands">右侧叠合图的墨迹占比<i style="background:#d8ebe3"></i>20% 至 50%<i style="background:#78bda7"></i>50% 至 80%<i style="background:#096c5e"></i>80% 及以上</div>
       <p id="summaryNote"></p><button id="seeSample">查看代表笔画与同类样本 ›</button>
     </div>
   </dialog>
@@ -1105,7 +1105,8 @@
         gs(g).forEach((id, i) => {
           const n = groups[id][0],
             pref = featured[n]?.indexOf(k + (i + 1)) ?? -1;
-          const rank = pref >= 0 ? pref : 100;
+          const pin = SUMMARIES[id]?.references.findIndex(([key, slot]) => key === k && slot === i + 1) ?? -1;
+          const rank = pin >= 0 ? pin - 5 : pref >= 0 ? pref : 100;
           sets[id].push({ k, i, id, p: ids(g)[i], rank });
           counts[n] = (counts[n] || 0) + 1;
           total++;
@@ -1268,6 +1269,7 @@
     function excluded(vec){
       return vec[3]==="有" ? (vec[4]==="有"?"忽略头尾":"忽略头部") : vec[4]==="有"?"忽略尾部":"完整轮廓";
     }
+    /* CONTOUR_SVG */
     function summaryImage(s,mode){
       const p=glyphs[s.key].paths[s.stroke-1];
       const [x,y,w,h]=s.bounds,pad=Math.max(w,h)*.08;
@@ -1285,7 +1287,7 @@
       const b=button(null,()=>showSummary(id),"summaryCard");
       b.title="查看 "+groups[id][0]+" · "+groups[id][1]+" 的归纳依据";
       const plot=el("div",null,"summaryPlot");
-      plot.innerHTML=summaryImage(s,"rep")+(s.count>1?summaryImage(s,"heat"):"");
+      plot.innerHTML=s.measurement?pieSections(s.measurement):s.contour?contourSVG(s.contour,false):summaryImage(s,"rep");
       b.append(el("b",s.count===1?"单笔参考":num(s.count)+" 笔归纳"),plot,el("small",excluded(s.features)+" ›",s.cuts.length?"trimmed":""));
       return b;
     }
@@ -1301,10 +1303,26 @@
       const sample=sets[id].find(r=>r.k===s.key&&r.i===s.stroke-1);
       add(desc(sample)+" · 原字",whole(sample));
       add(s.cuts.length?"灰色部分已排除":"代表样本",summaryImage(s,"cut"));
-      if(s.cuts.length)add("保留的轮廓",summaryImage(s,"rep"));
-      if(s.count>1)add("组内叠合分布",summaryImage(s,"heat"));
-      $("summaryNote").textContent=(s.cuts.length?excluded(s.features)+"。橙色虚线标出裁切位置。灰色部分不参与对齐、叠合或代表样本选择。":"使用完整轮廓。")+(s.count===1?"本组仅有一笔，无法判断组内共性。":"每笔等权，按保留部分的外框对齐。代表样本兼顾与整组的轮廓差异和宽高比。叠合图按组内宽高比中位数显示。")+(s.skipped.length?"另有 "+s.skipped.length+" 笔无法可靠裁切，未统计。":"");
+      if(s.contour?.kind==="pie"){
+        add("沿自身笔缘测量",pieSections(s.measurement));
+        add("代表笔画与同类宽度",pieChart(s.contour,s.measurement));
+        $("summaryNote").innerHTML="参与归纳的笔画为 "+s.references.map(([k,i])=>k+"第"+i+"笔").join("、")+"。"+excluded(s.features)+"。保留每个撇自身的长度、方向和弯度。"+pieFacts(s.contour,s.measurement);
+        $("bands").hidden=true;
+      }else{
+      if(s.contour){
+        add("标准轮廓",contourSVG(s.contour,false));
+        add("笔缘容差带",contourSVG(s.contour));
+      }
+      if(s.count>1)add("外框叠合 · 仅供对照",summaryImage(s,"heat"));
+      $("summaryNote").textContent="参与归纳的笔画为 "+s.references.map(([k,i])=>k+"第"+i+"笔").join("、")+"。"+(s.cuts.length?excluded(s.features)+"。橙色虚线标出裁切位置。灰色部分不参与对齐、叠合或代表样本选择。":"使用完整轮廓。")+(s.count===1?"本组仅有一笔，无法判断组内共性。":"深色线是标准笔缘，浅绿色带表示允许的局部变化。外框叠合图不参与判定。")+(s.skipped.length?"另有 "+s.skipped.length+" 笔无法可靠裁切，未统计。":"");
+      if(s.contour){
+        const w=s.contour.widths;
+        $("summaryNote").textContent+=w.length===2
+          ? "以内折角对齐，横身与竖身独立伸缩。横粗 "+w[0]+"，竖粗 "+w[1]+"（字体单位）。"
+          : w.length?"沿笔身伸缩，笔身粗细中位数 "+w[0]+"（字体单位）。":"按轮廓弧长采样，沿笔缘寻找局部对应点。";
+      }
       $("bands").hidden=s.count===1;
+      }
       $("seeSample").onclick=()=>{$("summaryDetail").close();pick(sample,true)};
       $("summaryDetail").showModal();
       history.replaceState(null,"","#归纳-"+s.key+"-"+s.stroke);
@@ -1414,11 +1432,6 @@
             choices.push(r);
             if (choices.length === 5) break;
           }
-          if (choices.length < 5)
-            for (const r of list) {
-              if (!choices.includes(r)) choices.push(r);
-              if (choices.length >= 5) break;
-            }
           cards.append(...choices.map((r) => card(r)));
           row.append(sub, summaryCard(id), cards);
           const family = n + "·" + vec[0];

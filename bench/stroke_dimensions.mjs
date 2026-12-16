@@ -133,6 +133,30 @@ function inside([x, y], rings) {
   }
   return hit;
 }
+// A rectangular stem seated between two bars has two exposed flat cuts.
+// Check the actual end faces, independent of transferred guide endpoints.
+function flushStem(rings, neighbors) {
+  if (rings.length !== 1) return false;
+  // outlineBounds rounds dimensions for display. Use unrounded vertices here.
+  const ring = rings[0],
+    xs = ring.map(p => p[0]), ys = ring.map(p => p[1]),
+    x = Math.min(...xs), y = Math.min(...ys),
+    w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+  if (w <= 0 || h <= w) return false;
+  let area = 0, prev = ring.at(-1);
+  for (const point of ring) {
+    area += prev[0] * point[1] - point[0] * prev[1];
+    prev = point;
+  }
+  if (Math.abs(Math.abs(area) / 2 - w * h) > 0.01) return false;
+  return [[y, -1], [y + h, 1]].every(([edge, outward]) => {
+    const probes = [0.03, 0.25, 0.5, 0.75, 0.97].map(t => x + w * t);
+    const touches = (n, u, d) => inside([u, edge + outward * d], n.rings);
+    return neighbors.some(n => n.name === "横" && probes.every(u => touches(n, u, 0.1))) &&
+      !neighbors.some(n => probes.some(u => touches(n, u, -0.1)));
+  });
+}
+
 // The median supplies only an endpoint and an inward direction. Measure the
 // local width and contact on the original outlines in this coordinate system.
 function end(line, rings, neighbors) {
@@ -366,6 +390,8 @@ const walking = { 基本形态: "走之平捺" };
 const yangFold = { 基本形态: "杨折" };
 const likeNa = { 基本形态: "类似捺" };
 export const manual = {
+  严5: { 基本形态: "长撇", 头部衬线: "有", 尾部衬线: "无", 头部覆盖: "无", 尾部覆盖: "有" },
+  严7: { 基本形态: "长撇", 头部衬线: "有", 尾部衬线: "无", 头部覆盖: "无", 尾部覆盖: "无" },
   八2: { 头部衬线: "有" },
   分2: { 头部衬线: "有" },
   公2: { 头部衬线: "有" },
@@ -456,6 +482,10 @@ export function makeAnalyzer(glyphs, paths, dims, verticalMatch = verticalIndex(
       const head = end(line, rings, neighbors),
         tail = end([...line].reverse(), rings, neighbors);
       if (n === "竖") {
+        if (flushStem(rings, neighbors)) {
+          (g[field + "Angles"] ??= {})[i] = 0;
+          return marked(key, ["垂竖", "无", "无", "无", "无"]);
+        }
         const label = verticalMatch(k, i, id)[0],
           v = vertical.find((v) => v.label === label);
         if (!v) throw Error(key + " 缺少竖画轮廓");

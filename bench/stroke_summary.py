@@ -2,24 +2,26 @@
 
 import base64
 import json
-from collections import defaultdict
+from pathlib import Path
+from hashlib import sha256
 
 import cv2 as cv
 import numpy as np
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Polygon
 from shapely.ops import split
 from engine.outlines import parse, shape
+from engine.contour_model import register, fit, diagram, clip_budget, sections
 
 SIZE = 160
 PRODUCTION = {"confirmed", "reviewed", "pi", "quad"}
 
 
-def cut_end(poly, line):
+def cut_end(poly, line, budget=None):
     # Only span the local cross-section, never another arm of a folded stroke.
     length = line.length
     depth = min(112, max(68, length * 0.14), length * 0.24)
     for factor in (1.0, 1.15, 0.85, 1.3):
-        d = depth * factor
+        d = min(depth, budget) * factor if budget else depth * factor
         anchor = line.interpolate(d)
         delta = min(d * 0.36, 26)
         vec = (
@@ -59,13 +61,29 @@ def cut_end(poly, line):
     raise ValueError("cannot isolate covered end")
 
 
-def visible(poly, median, flags):
+def visible(poly, median, flags, form=None):
     marks = []
     if any(flags):
+        if form in ("垂竖", "齐横"):
+            x, y, X, Y = poly.bounds
+            # Transferred guides can double back near a covered end.
+            # For axis-aligned stems measure the axis on the actual cut.
+            vertical = form == "垂竖"
+            lo, hi = (y, Y) if vertical else (x, X)
+            center = sections(
+                np.asarray(poly.exterior.coords),
+                int(vertical),
+                np.linspace(lo + 0.35 * (hi - lo), lo + 0.6 * (hi - lo), 15),
+            ).mean()
+            median = (
+                [(center, Y), (center, y)] if vertical else [(x, center), (X, center)]
+            )
         line = LineString(median)
-        for covered, direction in zip(flags, (line, line.reverse()), strict=True):
+        for covered, direction, budget in zip(
+            flags, (line, line.reverse()), clip_budget(poly, form), strict=True
+        ):
             if covered:
-                poly, ends = cut_end(poly, direction)
+                poly, ends = cut_end(poly, direction, budget)
                 marks.append(ends)
     return poly, marks
 
@@ -92,10 +110,10 @@ def svg_path(rings):
     )
 
 
-def sample(path, median, flags):
+def sample(path, median, flags, form=None):
     loops = parse(path)
     if any(flags):
-        poly, marks = visible(shape(loops), median, flags)
+        poly, marks = visible(shape(loops), median, flags, form)
         rings = [np.asarray(r.coords) for r in [poly.exterior, *poly.interiors]]
     else:
         rings = [a for a, *_ in loops]
@@ -113,7 +131,8 @@ def heatmap(freq):
     return base64.b64encode(png).decode("ascii")
 
 
-def summarize(items, flags, paths):
+def summarize(items, flags, paths, features=None):
+    form = features[0] if features else None
     # Each stroke votes once on the same grid. Minimize summed pairwise
     # symmetric difference in O(n) using the per-pixel frequency.
     votes = np.zeros((SIZE, SIZE), np.int32)
@@ -121,10 +140,18 @@ def summarize(items, flags, paths):
     sizes = []
     skipped = []
     valid = []
+    records = []
     for k, i, p, median in items:
         try:
-            rings, marks = sample(paths[p], median, flags)
+            rings, marks = sample(paths[p], median, flags, form)
             img, wh = raster(rings)
+            if form:
+                poly = (
+                    Polygon(rings[0], rings[1:])
+                    if any(flags)
+                    else shape(parse(paths[p]))
+                )
+                records.append(register(poly, form, features))
         except ValueError:
             skipped.append([k, i + 1])
             continue
@@ -160,27 +187,73 @@ def summarize(items, flags, paths):
         bounds=np.round([*pts.min(0), *sizes[j]], 2).tolist(),
         aspect=round(float(np.exp(typical)), 5),
         heat=heatmap(freq),
+        measurement=records[j][1]
+        if records and isinstance(records[j][1], dict)
+        else None,
+        contour=diagram(fit(records, form)) if len(records) > 1 else None,
     )
+
+
+def references():
+    result = {}
+    for name, vec, refs in json.loads(
+        Path(__file__).with_name("atlas_references.json").read_text()
+    ):
+        key = name, tuple(vec)
+        if (
+            key in result
+            or not 1 <= len(refs) <= 5
+            or len({k for k, _ in refs}) != len(refs)
+            or any(i < 1 for _, i in refs)
+        ):
+            raise ValueError(f"invalid atlas references: {key}")
+        result[key] = refs
+    return result
+
+
+def fingerprint(path, line):
+    return sha256(json.dumps([path, line], separators=(",", ":")).encode()).hexdigest()
 
 
 def build_summaries(out, source):
     atlas = json.loads(
         (out / "atlas.js").read_text().removeprefix("const ATLAS=").removesuffix(";")
     )
-    buckets = defaultdict(list)
-    for k, g in atlas["glyphs"].items():
-        if g["src"] not in PRODUCTION:
-            continue
-        for i, (p, group, line) in enumerate(
-            zip(g["paths"], g["pathsGroups"], source[k]["pathsLines"], strict=True)
-        ):
-            buckets[group].append((k, i, p, line))
+    pins = references()
     rows = {}
-    for group, items in buckets.items():
+    active = {
+        group
+        for g in atlas["glyphs"].values()
+        if g["src"] in PRODUCTION
+        for group in g["pathsGroups"]
+    }
+    for group in sorted(active):
         name, _, _, vec = atlas["groups"][group]
         flags = tuple(x == "有" for x in vec[3:])
+        items = []
+        for k, slot in pins.get((name, tuple(vec)), []):
+            g = atlas["glyphs"].get(k)
+            i = slot - 1
+            if (
+                not g
+                or g["src"] not in PRODUCTION
+                or i >= len(g["paths"])
+                or g["pathsGroups"][i] != group
+            ):
+                continue
+            items.append((k, i, g["paths"][i], source[k]["pathsLines"][i]))
+        summary = summarize(items, flags, atlas["paths"], vec)
+        used = [
+            (k, i + 1, fingerprint(atlas["paths"][p], line))
+            for k, i, p, line in items
+            if [k, i + 1] not in summary["skipped"]
+        ]
         rows[group] = dict(
-            name=name, features=vec, **summarize(items, flags, atlas["paths"])
+            name=name,
+            features=vec,
+            references=[[k, i] for k, i, _ in used],
+            fingerprints=[h for _, _, h in used],
+            **summary,
         )
     print(
         "summaries",

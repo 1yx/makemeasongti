@@ -76,7 +76,11 @@ def build():
         check=True,
     )
     build_summaries(out, glyphs)
-    (out / "index.html").write_text((ROOT / "bench/stroke_atlas.html").read_text())
+    (out / "index.html").write_text(
+        (ROOT / "bench/stroke_atlas.html")
+        .read_text()
+        .replace("/* CONTOUR_SVG */", (ROOT / "engine/contour_svg.js").read_text())
+    )
 
 
 if __name__ == "__main__":

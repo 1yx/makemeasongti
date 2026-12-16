@@ -86,6 +86,8 @@ test("五维索引覆盖每一笔，提、横折钩与横折弯钩按基本形�
   function of(k, i) {
     return groups[glyphs[k].pathsGroups[i - 1]][3];
   }
+  assert.deepEqual(of("严", 5), ["长撇", "有", "无", "无", "有"]);
+  assert.deepEqual(of("严", 7), ["长撇", "有", "无", "无", "无"]);
   for (const k of ["丑2", "五2", "吾2", "纽5", "钮7", "语4"]) {
     assert.equal(of(...k)[0], "倾竖", k);
     assert.ok(glyphs[k[0]].pathsAngles[k[1] - 1] > 2);
@@ -114,4 +116,23 @@ test("五维索引覆盖每一笔，提、横折钩与横折弯钩按基本形�
   }))
     assert.equal(of(...k)[0], base, k);
   assert.equal(of("一", 1)[2], "有");
+});
+
+test("垂竖上下平接横画时不算覆盖，实际重叠保留覆盖", async () => {
+  const { makeAnalyzer } = await import("../bench/stroke_dimensions.mjs");
+  const { outlineBounds } = await import("../geometry/stroke-classes.mjs");
+  function classifyStem(top, path = "M 100 100 L 165.536 100 L 165.536 200 L 165.536 400 L 100 400 Z") {
+    const paths = [
+      `M 0 ${top} L 300 ${top} L 300 430 L 0 430 Z`,
+      path,
+      "M 0 70 L 300 70 L 300 100 L 0 100 Z",
+    ];
+    const analyze = makeAnalyzer(null, paths, paths.map(p => outlineBounds(p)), () => [vertical[6].label]);
+    return analyze("测", {seq: [["横"], ["竖"], ["横"]], paths: [0,1,2]}, "paths", [
+      [[0,415],[300,415]], [[132,410],[132,90]], [[0,85],[300,85]],
+    ])[1];
+  }
+  assert.deepEqual(classifyStem(400), ["垂竖", "无", "无", "无", "无"]);
+  assert.equal(classifyStem(385)[3], "有");
+  assert.equal(classifyStem(400, "M 100 100 L 165 100 L 165 400 L 100 400 L 100 250 L 75 210 L 100 200 Z")[3], "有");
 });
