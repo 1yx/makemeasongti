@@ -7,6 +7,7 @@ import shutil
 from pathlib import Path
 
 import pi_review
+from engine.admission import production_seeds, vetoes
 from generate import effective_verdict, generate, package, retry
 
 
@@ -50,14 +51,30 @@ def run(
     jobs=1,
     excluded=None,
     kaishu=False,
+    quad=False,
 ):
     out.mkdir(parents=True, exist_ok=True)
     for folder in ("glyphs", "detail"):
         (out / folder).mkdir(exist_ok=True)
-    config = dict(chars=chars, width=width, admission="machine+whole-pi-v1")
+    config = dict(
+        chars=chars, width=width, outline_gate=1, admission="machine+whole-pi-v1"
+    )
     if excluded and excluded != chars:
         config["excluded"] = excluded
     excluded = excluded or chars
+    if quad:
+        if mode:
+            raise ValueError("select one promotion policy")
+        excluded = ""
+        veto = vetoes()
+        seeds = production_seeds(Path("data"), veto)
+        config.update(
+            admission="production-quad-v2",
+            seeds={k: r[1] for k, r in seeds.items()},
+            veto_hash=hashlib.sha256(
+                json.dumps(veto, sort_keys=True).encode()
+            ).hexdigest(),
+        )
     if mode:
         if mode not in ("whole", "parts"):
             raise ValueError("unknown review policy")
@@ -81,6 +98,8 @@ def run(
     elif list((out / "glyphs").iterdir()):
         raise ValueError("choose a new output directory")
     save(out / "plan.json", config)
+    if quad:
+        save(out / "quad-veto.json", veto)
     pool = {}
     lineage = {}
     for rnd, start in enumerate(range(0, len(chars), width), 1):
@@ -108,16 +127,31 @@ def run(
         for k in batch:
             q = dest / "detail" / f"{k}-qa.json"
             if not q.exists():
+                diagnostic = dest / "detail" / f"{k}.json"
+                if diagnostic.exists():
+                    shutil.copyfile(diagnostic, out / "detail" / diagnostic.name)
                 lineage[k] = dict(round=rnd, parents=[], failed=True)
                 continue
             qa = read(q)
             v = effective_verdict(k, qa)
             d = read(dest / "detail" / f"{k}.json")
-            parents = sorted({m["char"] for m in d["matches"] if m["char"] in excluded})
+            parents = sorted(
+                {
+                    m["char"]
+                    for m in d["matches"]
+                    if m["char"] in (pool if quad else excluded)
+                }
+            )
             if not set(parents) <= pool.keys():
                 raise ValueError("invalid donor " + k)
             for match in d["matches"]:
                 parent = pool.get(match["char"])
+                if quad and match["char"] != "骨架":
+                    expected = (
+                        parent["sha256"] if parent else config["seeds"][match["char"]]
+                    )
+                    if match["char"] == k or match["approval"]["sha256"] != expected:
+                        raise ValueError("invalid production template " + k)
                 if parent and "allowed_slots" in parent:
                     start = match["source"]
                     if not set(range(start, start + match["count"])).issubset(
@@ -146,6 +180,16 @@ def run(
                 and not v["blocking"]
                 and not qa["ownership_checks"]
             ):
+                if quad:
+                    h = record["sha256"]
+                    if h != v["glyph_sha256"] or qa["quad_checks"]["issues"]:
+                        raise ValueError("inconsistent QA " + k)
+                    if h in veto.get(k, {}):
+                        record["veto"] = veto[k][h]
+                    elif k not in seeds:
+                        additions[k] = dict(
+                            record, machine="machine_pass", quad="pass", qa_sha256=h
+                        )
                 if mode:
                     additions[k] = dict(record, machine="machine_pass")
         if mode and additions:
@@ -154,7 +198,7 @@ def run(
         save(out / "lineage.json", lineage)
         save(out / "pool.json", pool)
         print("added", len(additions), "cumulative", len(pool), flush=True)
-    package(chars, out, lineage)
+    package(chars, out, lineage, self_only=quad)
 
 
 if __name__ == "__main__":
@@ -176,6 +220,11 @@ if __name__ == "__main__":
         "--kaishu",
         action="store_true",
         help="include Make Me a Hanzi reference sheets in Pi review",
+    )
+    parser.add_argument(
+        "--quad",
+        action="store_true",
+        help="production seed pool and machine + quad promotion",
     )
     args = parser.parse_args()
     if not args.out.isidentifier() or not 1 <= args.j <= 8 or args.width < 1:
@@ -199,4 +248,5 @@ if __name__ == "__main__":
         args.pi_jobs,
         cs,
         args.kaishu,
+        args.quad,
     )
