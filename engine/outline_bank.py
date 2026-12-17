@@ -59,12 +59,12 @@ def build(dest, excluded, targets, pool):
             poly, _ = visible(
                 shape(parse(path)), line, tuple(x == "有" for x in vec[3:]), vec[0]
             )
-            points, width = register(poly, vec[0], vec)
+            points, width = register(poly, vec[0], vec, name)
             labels.append([k, name, vec, slot])
             records.append([points.tolist(), width])
             judges[k].append(slot)
     payload = json.dumps(
-        dict(files=files, targets=targets, judges=judges), ensure_ascii=False
+        dict(files=files, targets=targets), ensure_ascii=False
     )
     index = json.loads(
         subprocess.check_output(
@@ -75,12 +75,11 @@ def build(dest, excluded, targets, pool):
         if index["vectors"][k][slot - 1] != vec:
             raise ValueError("stale atlas classification " + k)
     meta = dict(
-        version=5,
+        version=7,
         records=records,
         classes=index["labels"],
         roles=index["roles"],
         vectors=index["vectors"],
-        verticals=index["verticals"],
         labels=labels,
         excluded=excluded,
     )

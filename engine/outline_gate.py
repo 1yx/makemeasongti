@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 from shapely.errors import GEOSException
-from shapely.geometry import box
+from shapely.geometry import LineString
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -24,9 +24,8 @@ class OutlineGate:
             self.classes = meta["classes"]
             self.roles = meta["roles"]
             self.vectors = meta["vectors"]
-            self.verticals = meta["verticals"]
             if (
-                meta.get("version") != 5
+                meta.get("version") != 7
                 or meta["excluded"] != excluded
                 or (donors is not None and set(self.classes) != set(donors))
             ):
@@ -54,10 +53,59 @@ class OutlineGate:
     def preview(self, k, name, vec):
         return diagram(self.model(self.independent(k, name, vec), vec[0]))
 
+    def compare_candidates(self, k, name, vec, g, line):
+        # Only the serif behind a covered face is unobservable. Keep all
+        # other axes fixed. Each candidate needs its own independent model.
+        hidden = [i for i in (1, 2) if vec[i + 2] == "有"]
+        choices = [vec]
+        if hidden:
+            for n, v in self.members:
+                if (
+                    n == name
+                    and list(v) != list(vec)
+                    and all(v[i] == vec[i] for i in range(5) if i not in hidden)
+                ):
+                    choices.append(list(v))
+        rows = [self.compare(k, name, v, g, line) for v in choices]
+        best = min(
+            rows,
+            key=lambda r: (
+                bool(r["reason"]),
+                r["samples"] < 2,
+                r.get("local", float("inf")),
+                r.get("whole", float("inf")),
+            ),
+        )
+        if hidden:
+            best["unobservable"] = [
+                "头部衬线" if i == 1 else "尾部衬线" for i in hidden
+            ]
+            best["inferred"] = vec
+            best["candidates"] = [
+                dict(features=r["features"], samples=r["samples"], reason=r["reason"])
+                for r in rows
+            ]
+        return best
+
     def compare(self, k, name, vec, g, line):
         ids = self.independent(k, name, vec)
         refs = [[self.labels[j][0], self.labels[j][3]] for j in ids]
-        row = dict(samples=len(ids), features=vec, references=refs, model="atlas-v5")
+        row = dict(samples=len(ids), features=vec, references=refs, model="atlas-v7")
+        # A foreign horizontal bar must not disappear into a trimmed tail.
+        # Compare the full terminal span with the descending arm before cutting.
+        if name == "横折" and vec[4] == "有":
+            x, y, X, Y = g.bounds
+            h = Y - y
+
+            def width(t):
+                section = g.intersection(
+                    LineString([(x - 1, y + t * h), (X + 1, y + t * h)])
+                )
+                return section.length
+
+            shaft = np.median([width(f) for f in (0.28, 0.35, 0.42)])
+            if shaft > 0 and max(width(f) for f in (0.015, 0.04, 0.07)) > shaft * 1.8:
+                return dict(row, reason="横折末端异常展宽")
         if len(ids) < 2:
             # Display the visible part even if this class has no independent
             # references. The measurement alone cannot approve the stroke.
@@ -83,7 +131,7 @@ class OutlineGate:
             poly, cuts = visible(g, line, flags, vec[0])
             if cuts:
                 row["visible_path"] = svg_path([np.asarray(poly.exterior.coords)])
-            record = register(poly, vec[0], vec)
+            record = register(poly, vec[0], vec, name)
             return dict(row, **score(model, record, vec[0]))
         except (ValueError, GEOSException):
             return dict(row, reason="笔段或覆盖区无法可靠定位")
@@ -106,7 +154,6 @@ class OutlineGate:
                 stdout=subprocess.PIPE,
                 text=True,
             )
-            print(json.dumps(dict(verticals=self.verticals)), file=self.worker.stdin)
             atexit.register(self.close)
         valid = [
             g.geom_type == "Polygon"
@@ -130,7 +177,7 @@ class OutlineGate:
         ]
         lines = [np.asarray(l).tolist() for l in guides]
         print(
-            json.dumps(dict(k=k, seq=seq, paths=paths, lines=lines)),
+            json.dumps(dict(k=k, seq=seq, paths=paths)),
             file=self.worker.stdin,
             flush=True,
         )
@@ -149,25 +196,8 @@ class OutlineGate:
             elif not vec:
                 metrics = dict(reason="轮廓分类证据不足")
             else:
-                # The paired horizontal fold meeting a frame at its corner
-                # cannot on its own mask an incorrectly cut stem head.
-                if (
-                    name == "竖"
-                    and self.roles[k][i - 1]
-                    in ("口部左竖", "日部左竖", "田部左竖", "目部左竖", "冂部左竖")
-                    and vec[3] == "有"
-                    and i < len(seq)
-                    and seq[i][0].startswith("横折")
-                ):
-                    x, y, X, Y = g.bounds
-                    cap = g.intersection(box(x, y + 0.75 * (Y - y), X, Y))
-                    if not any(
-                        p.distance(cap) < 2
-                        for j, p in enumerate(final)
-                        if j not in (i - 1, i) and not p.is_empty
-                    ):
-                        vec[3] = "无"
-                metrics = self.compare(k, name, vec, g, line)
+                metrics = self.compare_candidates(k, name, vec, g, line)
+                vec = metrics["features"]
             result.append(
                 dict(
                     stroke=i,

@@ -200,12 +200,12 @@
           i,
           "#526a95",
         ) +
-        (r.measurement ? "<figure>当前撇画 · 垂线测宽"+pieSections(r.measurement)+"</figure>" :
+        (r.measurement?.kind==="fold" ? "<figure>内折角与笔身截面"+pieSections(r.measurement)+"</figure>" : r.measurement ? "<figure>当前撇画 · 垂线测宽"+pieSections(r.measurement)+"</figure>" :
         image(r.visible_path ? "当前切分 · 灰色笔端不计" : "当前切分",
           r.visible_path ? [...strokes, r.visible_path] : strokes,
           r.visible_path ? strokes.length : i, r.reason ? "#c4592e" : "#098676")) +
-        "<figure>" + (r.measurement ? "笔身宽度" : "归纳轮廓") + " · " + (r.samples || 0) + " 笔" +
-        (r.measurement ? pieChart(r.contour,r.measurement) : r.contour
+        "<figure>" + (r.measurement?.kind==="fold" ? "同组几何规律" : r.measurement ? "笔身宽度" : "归纳轮廓") + " · " + (r.samples || 0) + " 笔" +
+        (r.measurement?.kind==="fold" ? foldChart(r.contour,r.measurement) : r.measurement ? pieChart(r.contour,r.measurement) : r.contour
           ? contourSVG(r.contour)
           : r.unscored_pie ? "<p>仅显示本笔测量，未评分</p>"+pieSections(r.unscored_pie)
           : "<p>无可用归纳轮廓</p>") +
@@ -219,7 +219,9 @@
         (r.subclass || "未分类") +
         "</b>　" +
         (r.reason ? "<strong>" + r.reason + "</strong>" : "通过") +
-        (r.measurement ? pieFacts(r.contour,r.measurement) : "") +
+        (r.unobservable ? "<p>"+r.unobservable.join("、")+"不可观测，已忽略覆盖区域。</p>"+
+          "<details><summary>同类候选 "+r.candidates.length+" 组</summary>"+r.candidates.map(c=>"<p>"+c.features.join(" · ")+"　"+c.samples+" 笔　"+(c.reason||"通过")+"</p>").join("")+"</details>":"") +
+        (r.measurement && r.measurement.kind!=="fold" ? pieFacts(r.contour,r.measurement) : "") +
         (r.widths?.length && r.contour
           ? "<p>" + (r.widths.length === 2 ? "横粗、竖粗" : "笔身粗细") + "　当前 " + r.widths.join("、") + "　归纳 " + r.contour.widths.join("、") + "</p>"
           : "") +

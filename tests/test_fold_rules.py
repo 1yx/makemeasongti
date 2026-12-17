@@ -1,0 +1,78 @@
+import unittest
+from pathlib import Path
+
+from shapely.geometry import box, Polygon
+from bench.stroke_summary import references, visible
+from engine.admission import production_seeds, read, vetoes
+from engine.contour_model import register, fit, score
+from engine.outlines import parse, shape
+
+
+class FoldRules(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        pool = production_seeds(Path("data"), vetoes())
+        cls.items = {}
+        for (name, vec), refs in references().items():
+            if name not in {"横折钩", "竖折", "横撇"}:
+                continue
+            records = []
+            for k, i in refs:
+                g = read(pool[k][0])
+                poly = shape(parse(g["strokes"][i - 1]))
+                body, _ = visible(
+                    poly, g["medians"][i - 1], [v == "有" for v in vec[3:]], vec[0]
+                )
+                records.append(register(body, vec[0], vec, name))
+                cls.items[k, i] = (name, vec, body, records)
+
+    def check(self, key, mutate):
+        name, vec, body, records = self.items[key]
+        model = fit(records[1:], vec[0])
+
+        def run(poly):
+            return score(model, register(poly, vec[0], vec, name), vec[0])
+
+        self.assertFalse(run(body)["reason"])
+        changed = mutate(body, records[0][1])
+        self.assertTrue(changed.is_valid)
+        self.assertTrue(run(changed)["reason"])
+
+    def test_hook_cut_off(self):
+        def remove_hook(p, r):
+            x, y, X, Y = p.bounds
+            return p.difference(box(x - 1, y - 1, r["corner"][0] - 10, y + 120))
+
+        self.check(("门", 3), remove_hook)
+
+    def test_spike_between_sections(self):
+        def spike(p, r):
+            a, b = r["lines"][15:17]
+            x = (a[1][0] + b[1][0]) / 2
+            y = -(a[1][1] + b[1][1]) / 2
+            return p.union(Polygon([(x - 5, y - 4), (x + 24, y), (x - 5, y + 4)]))
+
+        self.check(("门", 3), spike)
+        self.check(("又", 1), spike)
+        self.check(("世", 5), spike)
+
+    def test_visible_features_only(self):
+        for name, vec, _, records in self.items.values():
+            r = records[0][1]
+            self.assertEqual(r["kind"], "fold")
+            f = r["features"]
+            if vec[3] == "有":
+                self.assertNotIn("横头错位", f)
+                self.assertNotIn("竖头展宽", f)
+            if vec[4] == "有":
+                self.assertFalse({"撇端粗细", "横尾高度", "钩尖高度"} & f.keys())
+                if name == "横撇":
+                    self.assertNotIn("折后转角", f)
+                    self.assertEqual(len(r["lines"]), 9)
+            self.assertIn("折峰高度", f)
+
+    def test_straight_and_curved_hooks(self):
+        _, vec, _, straight = self.items["巾", 2]
+        _, curve, _, bent = self.items["勺", 2]
+        self.assertTrue(score(fit(straight, vec[0]), bent[0], vec[0])["reason"])
+        self.assertTrue(score(fit(bent, curve[0]), straight[0], curve[0])["reason"])

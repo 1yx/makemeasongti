@@ -3,7 +3,7 @@
 import numpy as np
 from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
-from engine import pie_rules
+from engine import pie_rules, fold_rules
 
 N = 384
 FOLDS = {"横垂折", "垂竖折"}
@@ -60,7 +60,10 @@ def stretch(d, length, target, start, end):
     return d + (target - length) * np.clip((d - start) / (length - start - end), 0, 1)
 
 
-def register(poly, form, features=None):
+def register(poly, form, features=None, name=None):
+    # 类似竖提 is shared with 竖弯钩, whose bend has no inside corner.
+    if form in fold_rules.FORMS and name in ("横撇", "横折钩", "竖折"):
+        return np.asarray(poly.exterior.coords), fold_rules.measure(poly, features)
     if form in pie_rules.FORMS:
         return np.asarray(poly.exterior.coords), pie_rules.measure(poly, features)
     p = np.asarray(orient(poly, sign=1).exterior.coords)[:-1].copy()
@@ -191,6 +194,12 @@ def nearest(a, b):
 
 
 def fit(samples, form):
+    if (
+        samples
+        and isinstance(samples[0][1], dict)
+        and samples[0][1].get("kind") == "fold"
+    ):
+        return fold_rules.fit(samples, form)
     if form in pie_rules.FORMS:
         return pie_rules.fit(samples)
     points, widths = zip(*samples)
@@ -232,6 +241,8 @@ def fit(samples, form):
 
 
 def score(model, record, form):
+    if isinstance(model, dict) and model.get("kind") == "fold":
+        return fold_rules.score(model, record)
     if form in pie_rules.FORMS:
         return pie_rules.score(model, record)
     center, band, w, margin = model

@@ -76,6 +76,13 @@ def report(out):
     <script>{(ROOT / "engine/contour_svg.js").read_text()}
     function draw(row,model,points){{
       const [a,b]=row.querySelectorAll('figure div');
+      if(model.kind==="fold"){{
+        a.parentElement.firstChild.textContent="内折角与笔身截面";
+        b.parentElement.firstChild.textContent="剔除自身后的范围";
+        if(points.features){{a.innerHTML=pieSections(points);b.innerHTML=foldChart(model,points)}}
+        else a.textContent="未能定位折角";
+        return;
+      }}
       if(model.kind==="pie"){{
         a.parentElement.firstChild.textContent="自身笔缘测量";
         b.parentElement.firstChild.textContent="剔除自身后的宽度对照";

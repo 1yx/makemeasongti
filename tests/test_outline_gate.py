@@ -33,12 +33,11 @@ class OutlineTests(unittest.TestCase):
         file = self.base / "bank.npz"
         self.vec = ["垂竖", "短", "有", "无", "无"]
         meta = dict(
-            version=5,
+            version=7,
             excluded="",
             classes={},
             roles={},
             vectors={},
-            verticals=[],
             labels=[[k, "竖", self.vec, 1] for k in "扣甲乙丙丁"],
         )
         meta["records"] = [
@@ -75,6 +74,40 @@ class OutlineTests(unittest.TestCase):
             ],
             "缺少同类样本",
         )
+
+    def test_invisible_serif_keeps_independent_models(self):
+        vec = ["垂竖", "短", "无", "有", "无"]
+        candidates = [
+            ["垂竖", "长", "无", "有", "无"],
+            ["倾竖", "短", "无", "有", "无"],
+            ["垂竖", "短", "有", "有", "无"],
+            ["垂竖", "短", "无", "无", "无"],
+        ]
+        for v in candidates:
+            self.gate.members["竖", tuple(v)] = [0, 1, 2]
+
+        def check(k, n, v, g, l):
+            return dict(
+                features=v,
+                samples=len(self.gate.independent(k, n, v)),
+                reason="" if v == candidates[0] else "缺少同类样本",
+            )
+
+        with patch.object(self.gate, "compare", side_effect=check):
+            r = self.gate.compare_candidates("扣", "竖", vec, self.good, [])
+        self.assertEqual(r["unobservable"], ["头部衬线"])
+        self.assertEqual(r["features"], candidates[0])
+        self.assertEqual([x["samples"] for x in r["candidates"]], [0, 2])
+        self.assertEqual(r["inferred"], vec)
+
+    def test_attached_bar_cannot_hide_behind_covered_fold_tail(self):
+        p = (
+            box(0, 400, 500, 430)
+            .union(box(430, 0, 500, 430))
+            .union(box(230, 0, 580, 30))
+        )
+        r = self.gate.compare("测", "横折", ["横倾折", "无", "无", "无", "有"], p, [])
+        self.assertEqual(r["reason"], "横折末端异常展宽")
 
     def test_rejected_stroke_stops_the_entire_character(self):
         calls = []

@@ -68,15 +68,28 @@ class GroupSummaries(unittest.TestCase):
         )
         self.assertEqual(set(rows), set(counts))
         pins = references()
+        self.assertEqual(
+            set(pins),
+            {(r["name"], tuple(r["features"])) for r in rows.values() if r["count"]},
+        )
         for id, r in rows.items():
             name, _, _, vec = atlas["groups"][int(id)]
             self.assertEqual((r["name"], r["features"]), (name, vec))
             refs = r["references"]
+            if (name, tuple(vec)) not in pins:
+                self.assertEqual((r["count"], refs, r["skipped"]), (0, [], []))
+                continue
             self.assertEqual(refs, pins[name, tuple(vec)])
             self.assertEqual(r["count"], len(refs))
             if len(refs) > 1:
                 model = r["contour"]
-                if name == "撇":
+                if name in {"横撇", "横折钩", "竖折"}:
+                    self.assertEqual(model["kind"], "fold")
+                    self.assertIn("折峰高度", model["features"])
+                    self.assertEqual(
+                        set(model["features"]), set(r["measurement"]["features"])
+                    )
+                elif name == "撇":
                     self.assertEqual(model["kind"], "pie")
                     self.assertEqual(len(model["median"]), 11)
                     self.assertNotIn("points", model)

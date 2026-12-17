@@ -78,6 +78,35 @@ def visible(poly, median, flags, form=None):
             median = (
                 [(center, Y), (center, y)] if vertical else [(x, center), (X, center)]
             )
+        if form in ("横直撇", "横弧撇", "类似横折", "横倾折", "横垂折") and flags[0]:
+            # Anchor the cut in the actual horizontal arm. A transferred
+            # guide may turn towards a different component before this cut.
+            p = np.asarray(poly.simplify(1).exterior.coords)
+            delta = np.diff(p, axis=0)
+            low = poly.bounds[1]
+            high = poly.bounds[3]
+            ok = (abs(delta[:, 1]) < 1) & (p[:-1, 1] > high - (high - low) * 0.5)
+            spans = sorted(np.flatnonzero(ok), key=lambda i: -abs(delta[i, 0]))
+            if len(spans) >= 2:
+                a, b = spans[:2]
+                level = (p[a, 1] + p[b, 1]) / 2
+                x, X = poly.bounds[::2]
+                cross = poly.intersection(LineString([(x - 1, level), (X + 1, level)]))
+                parts = [
+                    part for part in getattr(cross, "geoms", [cross]) if part.length > 0
+                ]
+                if parts:
+                    seg = max(parts, key=lambda part: part.length)
+                    start, _, stop, _ = seg.bounds
+                    if stop - start > 45:
+                        # A local line ensures the body, not the cap, is retained.
+                        poly, ends = cut_end(
+                            poly,
+                            LineString([(start, level), (stop, level)]),
+                            0.22 * (stop - start),
+                        )
+                        marks.append(ends)
+                        flags = (False, flags[1])
         line = LineString(median)
         for covered, direction, budget in zip(
             flags, (line, line.reverse()), clip_budget(poly, form), strict=True
@@ -131,7 +160,7 @@ def heatmap(freq):
     return base64.b64encode(png).decode("ascii")
 
 
-def summarize(items, flags, paths, features=None):
+def summarize(items, flags, paths, features=None, name=None):
     form = features[0] if features else None
     # Each stroke votes once on the same grid. Minimize summed pairwise
     # symmetric difference in O(n) using the per-pixel frequency.
@@ -151,7 +180,7 @@ def summarize(items, flags, paths, features=None):
                     if any(flags)
                     else shape(parse(paths[p]))
                 )
-                records.append(register(poly, form, features))
+                records.append(register(poly, form, features, name))
         except ValueError:
             skipped.append([k, i + 1])
             continue
@@ -242,7 +271,7 @@ def build_summaries(out, source):
             ):
                 continue
             items.append((k, i, g["paths"][i], source[k]["pathsLines"][i]))
-        summary = summarize(items, flags, atlas["paths"], vec)
+        summary = summarize(items, flags, atlas["paths"], vec, name)
         used = [
             (k, i + 1, fingerprint(atlas["paths"][p], line))
             for k, i, p, line in items

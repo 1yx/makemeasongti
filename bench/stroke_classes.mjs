@@ -22,7 +22,12 @@ for (const [k, g] of Object.entries(glyphs)) {
     if (!g[field]) continue;
     for (const id of g[field]) dims[id] ??= outlineBounds(paths[id]);
     const lines = g[field + "Lines"];
-    const features = analyze(k, g, field, lines);
+    const features = analyze(k, g, field);
+    for (const [i, confirmed] of Object.entries(g.confirmedLabels ?? {})) {
+      if (String(confirmed) !== String(features[i])) (g.inferred ??= {})[i] = features[i];
+      features[i] = confirmed;
+    }
+    delete g.confirmedLabels;
     g[field + "Ends"] = lines.map((line) =>
       [line[0], line.at(-1)].map((p) => p.map(Math.round)),
     );

@@ -18,12 +18,13 @@ function contourSVG({ points, band, box }, showBand = true) {
 }
 
 // The orange segments are raw normal measurements in the glyph's own frame.
-function pieSections({path, lines}) {
+function pieSections({path, lines, corner}) {
   const x=path.map(p=>p[0]),y=path.map(p=>p[1]);
   const left=Math.min(...x),top=Math.min(...y);
   const width=Math.max(...x)-left,height=Math.max(...y)-top;
   const pad=.06*Math.max(width,height);
   return '<svg viewBox="'+[left-pad,top-pad,width+2*pad,height+2*pad].join(" ")+'"><polygon points="'+path.join(" ")+'" fill="#dcece6" stroke="#075f56" stroke-width="1.4" vector-effect="non-scaling-stroke"/>'+
+    (corner?'<circle cx="'+corner[0]+'" cy="'+corner[1]+'" r="'+pad*.21+'" fill="#7841a5"/>':'')+
     lines.map(([a,b])=>'<polyline points="'+[a,b].join(" ")+'" stroke="#bb5322" fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke"/><circle cx="'+a[0]+'" cy="'+a[1]+'" r="'+pad*.095+'" fill="#075f56"/>').join("")+'</svg>';
 }
 
@@ -49,4 +50,14 @@ function pieFacts(model, actual) {
   return '<p style="font-size:14px">绿点沿左缘排列，橙线为实测宽度。图中绿线为同类中位数，浅绿为容差范围'+
     (actual.scale && actual.scale!==1?"，按笔身粗细整体调整至 "+Math.round(actual.scale*100)+"%":"")+
     '。<br>'+rows.join("　")+'</p>';
+}
+
+function foldChart(model, actual) {
+  const rows=Object.entries(model.features).map(([key,[median,lo,hi]])=>{
+    const value=actual.features[key];
+    const label=model.vertical?key.replace("折后","竖段").replace("末段","竖段上部"):key;
+    const unit=/角/.test(key)?"°":key.endsWith("弯度")?"%":"";
+    return '<tr style="color:'+(value<lo||value>hi?'#b23810;font-weight:bold':'#174e46')+'"><td>'+label+unit+'</td><td>'+value+'</td><td>'+median+'</td><td>'+lo+'–'+hi+'</td></tr>';
+  });
+  return '<div class="foldChart" style="overflow:auto;width:100%"><table style="border-collapse:collapse;width:100%;font:12px/1.4 system-ui;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums"><thead><tr><th>特征</th><th>实测</th><th>中位</th><th>允许范围</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';
 }

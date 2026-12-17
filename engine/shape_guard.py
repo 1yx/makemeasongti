@@ -188,7 +188,7 @@ def apply_shape_verdict(qa, rows):
             "存在分离的笔画区域"
             if row["detached"]
             else f"五维归纳轮廓（{row['samples']} 笔）{row['reason']}"
-            if row.get("model") == "atlas-v5"
+            if row.get("model") == "atlas-v7"
             else f"最接近的同名笔画「{row['donor']}」第 {row['slot']} 笔，轮廓距离 {row['distance']:.3f}"
         )
         v["stroke_checks"].append(

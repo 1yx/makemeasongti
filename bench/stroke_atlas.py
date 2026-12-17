@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from bench.stroke_summary import build_summaries
+from bench.stroke_summary import build_summaries, references, fingerprint
 from engine.admission import production_seeds, read, vetoes, digest
 
 
@@ -65,6 +65,19 @@ def build():
         )
     assert len(history) == trends["chars"]
     assert sum(len(v["old"] or []) for v in glyphs.values()) == trends["strokes"]
+    # Preserve approved labels only on the exact reviewed reference version.
+    # Cut classification never reads these labels or their hashes.
+    hashes = read(ROOT / "bench/atlas_reference_hashes.json")
+    for (name, vec), refs in references().items():
+        for k, slot in refs:
+            g = glyphs.get(k)
+            if not g or k not in pool:
+                continue
+            i = slot - 1
+            if g["seq"][i][0] == name and fingerprint(
+                paths[g["paths"][i]], g["pathsLines"][i]
+            ) == hashes.get(k + str(slot)):
+                g.setdefault("confirmedLabels", {})[i] = vec
     payload = json.dumps(
         dict(glyphs=glyphs, paths=paths), ensure_ascii=False, separators=(",", ":")
     )

@@ -785,6 +785,9 @@
     .summaryPlot svg{width:0;flex:1;height:94px}
     #summaryPane{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:18px 0}
     #summaryPane .figure svg{height:min(32vh,300px)}
+    @media(min-width:1000px){
+      #summaryPane:has(.foldChart){grid-template-columns:repeat(3,minmax(0,1fr)) minmax(300px,1.3fr)}
+    }
     #summaryNote,#summaryRule{font-size:14px;color:var(--weak);line-height:1.8}
     #bands{font-size:13px;margin:12px 0}
     #bands i{display:inline-block;width:13px;height:13px;margin:0 5px 0 12px;vertical-align:middle}
@@ -842,15 +845,13 @@
           归入横折倾弯钩。横折钩先看横段斜率，再看折后下行段相对直线的弯曲程度。其他笔画按外框比例、长度或渐细特征试分。
         </p>
         <p>
-          <b>头尾衬线</b
-          >　竖画对照指定样例。其他笔画沿笔端方向比较笔身与端部宽度。钩尖、撇尖、提尖和点的自然收笔不单独记为尾部衬线。
+          <b>头尾衬线</b>　竖画按竖身两侧的位置测量头部伸出量、尾部收窄程度。捺脚按右下缘回收程度判断。带钩笔名默认钩为尾部衬线，另用轮廓检查钩形。
         </p>
         <p>
-          <b>头尾覆盖</b
-          >　根据相邻轮廓重叠与斜向接缝估计，平齐相接不直接算覆盖。虫第 4
-          笔有尾部覆盖，上、山第 1
-          笔无尾部覆盖。竖画头部另与对照样例取并集：相接、重叠或样例属头部被覆盖，任一成立即记为有（如循第 7
-          笔）。倾竖两端都只搭在横类笔画或竖折底横上的（五、丑、吾一族），两端既无衬线也无覆盖。中线仅用于定位笔端和取样方向。每个笔名先按基本形态分组，组内按上方五维顺序排列。分类仅供图谱复核。
+          <b>头尾覆盖</b>　按本笔端面与邻笔的重叠和接缝判断。覆盖状态不改变基本形态。验收时，覆盖端的衬线视为不可观测，分别检查其他维度相同的候选组。只有独立参考充足的组才可通过。
+        </p>
+        <p>
+          <b>自动推断</b>　分类从轮廓取样，不使用迁移中线。已确认参考按原标签展示。若自动推断不同，卡片标为「已标注」，悬停可查看推断值。
         </p>
         <p>
           <b>样本来源。</b> 只列已入池的生产模板：审核库模板、人工确认模板、Pi
@@ -1019,6 +1020,8 @@
       return glyphs[r.k].pathsEnds[r.i];
     }
     function listHash() {
+      if (selected && filters.every(Boolean))
+        return "#" + ["分类", selected, ...filters].map(encodeURIComponent).join("-");
       return (
         "#" +
         encodeURIComponent(selected || "全部") +
@@ -1283,7 +1286,7 @@
     }
     function summaryCard(id){
       const s=SUMMARIES[id];
-      if(!s?.count)return el("small","无可用笔身");
+      if(!s?.count)return el("small","暂无已确认参考");
       const b=button(null,()=>showSummary(id),"summaryCard");
       b.title="查看 "+groups[id][0]+" · "+groups[id][1]+" 的归纳依据";
       const plot=el("div",null,"summaryPlot");
@@ -1303,7 +1306,12 @@
       const sample=sets[id].find(r=>r.k===s.key&&r.i===s.stroke-1);
       add(desc(sample)+" · 原字",whole(sample));
       add(s.cuts.length?"灰色部分已排除":"代表样本",summaryImage(s,"cut"));
-      if(s.contour?.kind==="pie"){
+      if(s.measurement?.kind==="fold"){
+        add("内折角与笔身截面",pieSections(s.measurement));
+        if(s.contour)add("本组几何规律",foldChart(s.contour,s.measurement));
+        $("summaryNote").textContent="参与归纳的笔画为 "+s.references.map(([k,i])=>k+"第"+i+"笔").join("、")+"。"+excluded(s.features)+"。紫点是内折角，橙线是测量截面。角度以度计，弯度为最大偏移占弦长的百分比，其余为字体单位。"+(s.name==="横撇"&&s.features[4]==="有"?"撇尾被覆盖，仅比较横段和折肩。":"")+(s.contour?"":"仅一笔，无法归纳范围。");
+        $("bands").hidden=true;
+      }else if(s.contour?.kind==="pie"){
         add("沿自身笔缘测量",pieSections(s.measurement));
         add("代表笔画与同类宽度",pieChart(s.contour,s.measurement));
         $("summaryNote").innerHTML="参与归纳的笔画为 "+s.references.map(([k,i])=>k+"第"+i+"笔").join("、")+"。"+excluded(s.features)+"。保留每个撇自身的长度、方向和弯度。"+pieFacts(s.contour,s.measurement);
@@ -1337,13 +1345,15 @@
         "card" + (inModal && r === focusRef ? " on" : ""),
       );
       b.title = r.k + " · 第 " + (r.i + 1) + " 笔 · " + sources[s];
+      const inferred=glyphs[r.k].inferred?.[r.i];
+      if(inferred)b.title+=" · 按已确认标签展示，自动推断为 "+inferred.join(" · ");
       const pair = el("div", null, "pair");
       pair.innerHTML = whole(r) + svg(path(r.p, "#173f3b"), box(r.p));
       const foot = el("div", null, "caption");
       foot.append(
         el("strong", r.k),
         document.createTextNode("第" + (r.i + 1) + "笔"),
-        el("span", "生产", "prod"),
+        el("span", inferred ? "已标注" : "生产", "prod"),
       );
       b.append(pair);
       {
@@ -1656,6 +1666,13 @@
       $("info").hidden = !$("info").hidden;
     };
     const [k, number, summaryStroke] = decodeURIComponent(location.hash.slice(1)).split("-");
+    if(k==="分类" && names.includes(number)){
+      const values=decodeURIComponent(location.hash.slice(1)).split("-").slice(2);
+      if(values.length===axes.length){
+        selected=number;
+        filters.splice(0,axes.length,...values);
+      }
+    }
     if (!number && (names.includes(k) || k === "全部"))
       selected = k === "全部" ? "" : k;
     if (k === "竖" && ["倾竖", "垂竖"].includes(number)) {
