@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五维分类审核</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f5f7f5;color:#1a3333;font:15px/1.55 system-ui;margin:0 auto;max-width:1310px;padding:26px 24px 60px}
+h1{font-size:27px;margin:0}h1 small{font:500 15px system-ui;color:#53726c}
+p{margin:5px 0;color:#526c67}
+a{color:#076b5d;text-decoration:none}
+header{position:sticky;top:0;z-index:1;background:#f5f7f5f7;padding:14px 0;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+select,button{font:inherit;color:inherit;background:white;border:1px solid #b8cbc6;border-radius:6px;padding:6px;cursor:pointer}
+button:hover,select:hover{border-color:#007663}
+:focus-visible{outline:2px solid #008e78;outline-offset:2px}
+output{color:#44635f}#status{margin-left:auto;color:#006c59}#status.err,strong,.error{color:#ad401b}
+#file{padding:15px;background:#fff3da;border-radius:10px}#file a{text-decoration:underline;font-weight:600}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px}
+article{min-width:0;display:grid;grid-template-columns:minmax(120px,36%) 1fr;align-items:center;padding:18px;background:white;border:1px solid #dce5e1;border-radius:12px;gap:14px;scroll-margin-top:110px}
+article[hidden]{display:none}article.rejected{border-color:#df8e6f;background:#fffaf6}
+article.rejected label{color:#a03714}
+article a{text-align:center;font-size:13px}svg{display:block;width:100%;max-height:230px;margin:0 auto 5px}
+h2{font-size:18px;margin:0 0 7px}h2 small{float:right;font-size:12px;color:#007663;font-weight:500}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+th{font-weight:500;color:#617872;font-size:13px}
+td,th{padding:4px 2px;white-space:nowrap}
+td select{width:100%;padding:4px;min-height:32px;background:#f8fbfa}
+td select.changed{color:#075d52;background:#e5f5ee;border-color:#469687;font-weight:600}
+tr.diff td:first-child{color:#ad401b}
+label{display:flex;align-items:center;gap:7px;cursor:pointer;border-top:1px solid #e5edea;padding-top:11px;margin-top:9px;font-size:14px}
+input{accent-color:#b54016;width:17px;height:17px;margin:0}
+@media(max-width:610px){body{padding:14px 10px}article{display:block;padding:12px}article a{display:block}svg{height:147px}header{font-size:13px;gap:4px}#status{margin:0}h1{font-size:22px}}
+</style>
+<h1>五维分类审核　<small id="summary"></small></h1>
+<p>橙色表示原确认与自动推断不同。下拉菜单默认采用原确认，修改后自动保存。勾选切分错误会标记整字。</p>
+<p id="location"></p>
+<p hidden id="file"></p>
+<header>
+<select aria-label="笔名" id="names"><option value="">全部笔名</option></select>
+<select aria-label="差异维度" id="axis"><option value="">全部差异维度</option></select>
+<select aria-label="审核状态" id="filter"><option value="">全部状态</option><option value="edit">已修改</option><option value="reject">切分错误</option><option value="keep">未标错</option></select>
+<output></output><span role="status" id="status">读取中…</span><button hidden id="retry">重试保存</button><button hidden id="export">导出审核结果</button><button hidden id="clear">清空本地改动</button>
+</header>
+<main></main>
+<script id="dataset" type="application/json">DATA_HERE</script>
+<script>
+const $=id=>document.getElementById(id);
+const {batch,items,glyphs,axes,total,strokes}=JSON.parse($("dataset").textContent);
+const entries=Object.entries(items),cards=new Map(),byName=new Map();
+const online=location.protocol==="http:";
+const storageKey="dimensions-pending-"+batch;
+let ready=false,writing=false,version="",queue=[],data={strokes:{},rejected:{}};
+$("summary").textContent=batch+" · "+entries.length+" 笔差异";
+$("location").textContent="保存到 data/dimension-reviews/"+batch+".json　·　生产集 "+total+" 笔　·　本批 "+strokes+" 笔中线对照";
+for(const [,r] of entries)byName.set(r.name,(byName.get(r.name)||0)+1);
+for(const [n,c] of [...byName].sort((a,b)=>b[1]-a[1]))$("names").add(new Option(n+" · "+c,n));
+axes.forEach((name,i)=>$("axis").add(new Option(name,i)));
+function status(text,error=false){
+ $("status").textContent=text;
+ $("status").className=error?"err":"";
+ $("retry").hidden=!error||!ready;
+}
+function filter(){
+ let count=0,reject=new Set();
+ for(const [key,r] of entries){
+   const {article,check,fields}=cards.get(key);
+   const changed=fields.some((s,i)=>s.value!==r.confirmed[i]);
+   if(check.checked)reject.add(r.char);
+   article.hidden=!!(($("names").value&&$("names").value!==r.name)||
+      ($("axis").value!=="" && r.confirmed[$("axis").value]===r.inferred[$("axis").value])||
+      ($("filter").value==="edit"&&!changed)||($("filter").value==="reject"&&!check.checked)||($("filter").value==="keep"&&check.checked));
+   if(!article.hidden)count++;
+ }
+ document.querySelector("output").textContent=count+" 笔 · "+reject.size+" 字切分错误";
+}
+function show(){
+ const pending=new Map(),rejected={...data.rejected};
+ for(const q of queue){
+   const r=items[q.key];
+   if("rejected" in q)rejected[r.char]=q.rejected;
+   else pending.set(q.key+"-"+q.axis,q.value);
+ }
+ for(const [key,r] of entries){
+   const {article,check,fields}=cards.get(key);
+   check.checked=!!rejected[r.char];check.disabled=!ready;
+   article.classList.toggle("rejected",check.checked);
+   fields.forEach((s,i)=>{
+     s.value=pending.get(key+"-"+i)??data.strokes[key]?.features[i]??r.confirmed[i];
+     s.disabled=!ready;
+     s.classList.toggle("changed",s.value!==r.confirmed[i]);
+   });
+   article.querySelector("small").textContent=fields.some((s,i)=>s.value!==r.confirmed[i])?"已修改":"";
+ }
+ filter();
+}
+async function request(options){
+ const response=await fetch("/api/review",options);
+ const result=await response.json();
+ if(!response.ok)throw Error(result.error||"本地文件读写失败");
+ return result;
+}
+function remember(){
+ try{if(queue.length)storage().setItem(storageKey,JSON.stringify(queue));else storage().removeItem(storageKey)}catch{}
+}
+const storage=()=>online?sessionStorage:localStorage;
+async function save(){
+ if(writing||!ready)return;
+ if(!online){status(queue.length?`改动已暂存在浏览器（${queue.length} 条），完成后请导出`:"本地修改模式 · 改动不会自动写入文件");return}
+ writing=true;
+ try{
+   while(queue.length){
+     status("保存中…");
+     const reply=await request({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(queue[0])});
+     data=reply.data;queue.shift();remember();show();
+   }
+   status("已保存到本地文件");
+ }catch(e){status("未保存 · "+e.message,true)}
+ finally{writing=false}
+}
+function change(patch){
+ queue.push({...patch,version});remember();show();save();
+}
+for(const [key,r] of entries){
+ const article=document.createElement("article");
+ article.id=key;
+ article.innerHTML='<a target="_blank" rel="noopener">'+r.picture+'查看图谱 ↗</a><div><h2></h2><table><thead><tr><th>维度</th><th>原确认</th><th>推断</th><th>本次审核</th></tr></thead><tbody></tbody></table><label><input type="checkbox" disabled>人工审核不通过（切分错误）</label></div>';
+ article.querySelector("a").href=(online?"/":"../../")+"data/candidates/stroke_atlas/index.html#"+encodeURIComponent(key);
+ const title=r.char+" · 第 "+r.stroke+" 笔 · "+r.name;
+ article.querySelector("h2").append(title,document.createElement("small"));
+ const check=article.querySelector("input");
+ check.setAttribute("aria-label",r.char+" 整字人工审核不通过（切分错误）");
+ check.onchange=()=>change({key,rejected:check.checked});
+ const fields=axes.map((a,i)=>{
+   const tr=article.querySelector("tbody").insertRow(),diff=r.confirmed[i]!==r.inferred[i];
+   tr.classList.toggle("diff",diff);
+   tr.insertCell().textContent=a;
+   tr.insertCell().textContent=r.confirmed[i];
+   const v=document.createElement(diff?"strong":"span");v.textContent=r.inferred[i];tr.insertCell().append(v);
+   const s=document.createElement("select");
+   s.setAttribute("aria-label",title+" "+a);
+   for(const val of r.options[i])s.add(new Option(val,val));
+   s.disabled=true;s.value=r.confirmed[i];
+   s.onchange=()=>change({key,axis:i,value:s.value});
+   tr.insertCell().append(s);
+   return s;
+ });
+ cards.set(key,{article,fields,check});
+ document.querySelector("main").append(article);
+}
+for(const id of ["names","axis","filter"])$(id).onchange=filter;
+$("retry").onclick=save;
+// 导出：按服务端同样的格式，把本地暂存的改动从空文件起逐条应用。
+$("export").onclick=()=>{
+ const out={batch,strokes:{},rejected:{}};
+ for(const q of queue){
+  const r=items[q.key];
+  if("rejected" in q){if(q.rejected)out.rejected[r.char]=glyphs[r.char];else delete out.rejected[r.char]}
+  else{const row=out.strokes[q.key]??={char:r.char,stroke:r.stroke,name:r.name,fingerprint:r.fingerprint,features:r.confirmed.slice()};row.features[q.axis]=q.value}
+ }
+ const url=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)+"\n"],{type:"application/json"}));
+ const a=document.createElement("a");a.href=url;a.download=batch+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ status(`已导出 ${queue.length} 条改动 → ${batch}.json`);
+};
+$("clear").onclick=()=>{if(queue.length&&!confirm("丢弃本页暂存的 "+queue.length+" 条改动？"))return;queue=[];remember();show();status("已清空本地改动")};
+window.addEventListener("beforeunload",e=>{if(queue.length){e.preventDefault();e.returnValue=""}});
+async function init(){
+ show();
+ if(!online){
+   const a=document.createElement("a");
+   a.href="http://localhost:4412/build/"+encodeURIComponent(batch)+"/dimensions.html"+location.hash;
+   a.textContent="打开可自动保存的审核页";
+   $("file").append(a,"，或直接在本页修改：改动暂存在这个浏览器里，不会写入文件；改完点右上角「导出审核结果」，把下载的 "+batch+".json 放到 data/dimension-reviews/。");
+   $("file").hidden=false;
+   try{queue=JSON.parse(localStorage.getItem(storageKey)||"[]")}catch{queue=[]}
+   ready=true;show();
+   $("export").hidden=$("clear").hidden=false;
+   status("本地修改模式 · 改动不会自动写入文件");return;
+ }
+ try{
+   const reply=await request({cache:"no-store"});
+   data=reply.data;version=reply.version;
+   let previous=[];
+   try{previous=JSON.parse(sessionStorage.getItem(storageKey)||"[]")}catch{}
+   if(previous.some(p=>p.version!==version))throw Error("存在旧版未保存操作，请检查后再编辑");
+   ready=true;queue=previous;show();
+   if(queue.length)save();else status("已连接本地文件");
+ }catch(e){status("只读 · "+e.message,true)}
+}
+init();
+</script>
+</html>
