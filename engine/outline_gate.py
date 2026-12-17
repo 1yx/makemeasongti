@@ -15,6 +15,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.stroke_summary import visible, svg_path
 from engine.contour_model import register, fit, score, diagram
+from engine import exposed_edges
 
 
 class OutlineGate:
@@ -25,13 +26,14 @@ class OutlineGate:
             self.roles = meta["roles"]
             self.vectors = meta["vectors"]
             if (
-                meta.get("version") != 7
+                meta.get("version") != 9
                 or meta["excluded"] != excluded
                 or (donors is not None and set(self.classes) != set(donors))
             ):
                 raise ValueError("outline bank mismatch")
         self.records = [(np.asarray(p), w) for p, w in meta["records"]]
         self.labels = meta["labels"]
+        self.edges = meta["edges"]
         self.members = defaultdict(list)
         for j, (_, name, vec, _) in enumerate(self.labels):
             self.members[name, tuple(vec)].append(j)
@@ -53,10 +55,13 @@ class OutlineGate:
     def preview(self, k, name, vec):
         return diagram(self.model(self.independent(k, name, vec), vec[0]))
 
-    def compare_candidates(self, k, name, vec, g, line):
-        # Only the serif behind a covered face is unobservable. Keep all
-        # other axes fixed. Each candidate needs its own independent model.
+    def compare_candidates(self, k, name, vec, g, line, neighbors=None):
+        # A seam is not evidence that the entire serif disappeared.
         hidden = [i for i in (1, 2) if vec[i + 2] == "有"]
+        opts = {} if neighbors is None else {"neighbors": neighbors}
+        initial = self.compare(k, name, vec, g, line, **opts)
+        if "头部右伸" in initial.get("ends", {}):
+            hidden = [i for i in hidden if i != 1]
         choices = [vec]
         if hidden:
             for n, v in self.members:
@@ -66,12 +71,14 @@ class OutlineGate:
                     and all(v[i] == vec[i] for i in range(5) if i not in hidden)
                 ):
                     choices.append(list(v))
-        rows = [self.compare(k, name, v, g, line) for v in choices]
+        rows = [initial] + [self.compare(k, name, v, g, line, **opts) for v in choices[1:]]
         best = min(
             rows,
             key=lambda r: (
                 bool(r["reason"]),
                 r["samples"] < 2,
+                # A better shaft score cannot identify a fully hidden serif.
+                r is not initial and not r["reason"],
                 r.get("local", float("inf")),
                 r.get("whole", float("inf")),
             ),
@@ -87,10 +94,10 @@ class OutlineGate:
             ]
         return best
 
-    def compare(self, k, name, vec, g, line):
+    def compare(self, k, name, vec, g, line, neighbors=None):
         ids = self.independent(k, name, vec)
         refs = [[self.labels[j][0], self.labels[j][3]] for j in ids]
-        row = dict(samples=len(ids), features=vec, references=refs, model="atlas-v7")
+        row = dict(samples=len(ids), features=vec, references=refs, model="atlas-v9")
         # A foreign horizontal bar must not disappear into a trimmed tail.
         # Compare the full terminal span with the descending arm before cutting.
         if name == "横折" and vec[4] == "有":
@@ -106,19 +113,26 @@ class OutlineGate:
             shaft = np.median([width(f) for f in (0.28, 0.35, 0.42)])
             if shaft > 0 and max(width(f) for f in (0.015, 0.04, 0.07)) > shaft * 1.8:
                 return dict(row, reason="横折末端异常展宽")
+        flags = tuple(v == "有" for v in vec[3:])
+        try:
+            poly, cuts = visible(g, line, flags, vec[0])
+            if cuts:
+                row["visible_path"] = svg_path([np.asarray(poly.exterior.coords)])
+                values, _ = exposed_edges.measure(g, poly, cuts, vec, neighbors)
+                row["ends"] = values
+                edges = getattr(self, "edges", None)
+                limits = exposed_edges.fit([edges[j] for j in ids]) if edges else {}
+                reason = exposed_edges.check(values, limits, vec)
+                if reason:
+                    return dict(row, reason=reason)
+        except (ValueError, GEOSException):
+            return dict(row, reason="笔段或覆盖区无法可靠定位")
         if len(ids) < 2:
             # Display the visible part even if this class has no independent
             # references. The measurement alone cannot approve the stroke.
             if name == "撇":
                 try:
-                    body, cuts = visible(
-                        g, line, tuple(v == "有" for v in vec[3:]), vec[0]
-                    )
-                    if cuts:
-                        row["visible_path"] = svg_path(
-                            [np.asarray(body.exterior.coords)]
-                        )
-                    row["unscored_pie"] = register(body, vec[0], vec)[1]
+                    row["unscored_pie"] = register(poly, vec[0], vec)[1]
                 except (ValueError, GEOSException):
                     return dict(row, reason="笔段或覆盖区无法可靠定位")
             return dict(row, reason="缺少同类样本" if not ids else "仅有一笔独立样本")
@@ -126,11 +140,7 @@ class OutlineGate:
             model = self.model(ids, vec[0])
         except (ValueError, GEOSException):
             return dict(row, reason="同类轮廓无法稳定对齐")
-        flags = tuple(v == "有" for v in vec[3:])
         try:
-            poly, cuts = visible(g, line, flags, vec[0])
-            if cuts:
-                row["visible_path"] = svg_path([np.asarray(poly.exterior.coords)])
             record = register(poly, vec[0], vec, name)
             return dict(row, **score(model, record, vec[0]))
         except (ValueError, GEOSException):
@@ -196,7 +206,10 @@ class OutlineGate:
             elif not vec:
                 metrics = dict(reason="轮廓分类证据不足")
             else:
-                metrics = self.compare_candidates(k, name, vec, g, line)
+                metrics = self.compare_candidates(
+                    k, name, vec, g, line,
+                    [p for j, p in enumerate(final, 1) if j != i and valid[j-1]],
+                )
                 vec = metrics["features"]
             result.append(
                 dict(

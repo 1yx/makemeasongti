@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path("engine").resolve()))
-from admission import accepted, templates, digest
+from admission import accepted, templates, digest, production_seeds
 
 
 class Admission(unittest.TestCase):
@@ -52,6 +52,21 @@ class Admission(unittest.TestCase):
             )
             self.assertEqual(set(templates(root, "")), set("甲乙"))
             self.assertEqual(set(templates(root, "乙")), set("甲"))
+            # Neither an older review nor a different passing version may donate.
+            write("rejected/index.json", {
+                k: dict(decision="needs_repair", glyph_sha256="other")
+                for k in "甲乙丙"
+            })
+            new = write("丙.json", dict(char="丙"))
+            sha = digest(new.read_bytes())
+            write("quad-templates.json", {"丙": dict(
+                machine="machine_pass", quad="pass", file=new.name,
+                sha256=sha, qa_sha256=sha,
+            )})
+            self.assertFalse(templates(root, ""))
+            self.assertFalse(production_seeds(root, {}))
+            write("rejected/index.json", {})
+            self.assertEqual(set(production_seeds(root, {})), set("甲乙丙"))
             write("reviews/7532.json", dict(r, confirmed=False))
             self.assertEqual(set(templates(root, "")), set("乙"))
             write("reviews/7532.json", r)

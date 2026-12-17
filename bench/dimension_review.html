@@ -187,5 +187,21 @@ async function init(){
  }catch(e){status("只读 · "+e.message,true)}
 }
 init();
+if(online){
+ let refreshing=false;
+ const sync=async()=>{
+   if(refreshing||document.hidden||!ready||writing||queue.length)return;
+   refreshing=true;
+   try{
+     const reply=await request({cache:"no-store"});
+     if(!writing&&!queue.length&&version===reply.version&&JSON.stringify(data)!==JSON.stringify(reply.data)){
+       data=reply.data;show();status("已同步本地审核");
+     }
+   }catch(e){status("同步失败 · "+e.message,true)}
+   finally{refreshing=false}
+ };
+ setInterval(sync,1500);
+ document.addEventListener("visibilitychange",sync);
+}
 </script>
 </html>

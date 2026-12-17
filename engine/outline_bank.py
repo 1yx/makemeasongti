@@ -12,7 +12,8 @@ if __package__ in (None, ""):
 from bench.stroke_summary import visible, references, fingerprint
 from engine.outlines import parse, shape
 from engine.contour_model import register
-from engine.admission import read, production_seeds, templates, vetoes, digest
+from engine import exposed_edges
+from engine.admission import read, production_seeds, templates, vetoes, digest, donor_holds
 
 
 def build(dest, excluded, targets, pool):
@@ -22,12 +23,15 @@ def build(dest, excluded, targets, pool):
     approved = templates(data, excluded) if excluded else production_seeds(data, veto)
     files = {k: str(v[0]) for k, v in approved.items()}
     if pool:
-        for k, r in read(pool).items():
+        promoted = read(pool)
+        if promoted.keys() & donor_holds(data):
+            raise ValueError("recursive template awaiting human repair")
+        for k, r in promoted.items():
             p = pool.parent / "glyphs" / f"{k}.json"
             if digest(p.read_bytes()) != r["sha256"] or k in files:
                 raise ValueError("invalid donor " + k)
             files[k] = str(p)
-    labels, records = [], []
+    labels, records, edges = [], [], []
     judges = defaultdict(list)
     pins = references()
     rows = json.loads(
@@ -56,9 +60,11 @@ def build(dest, excluded, targets, pool):
             path, line = g["strokes"][slot - 1], g["medians"][slot - 1]
             if fingerprint(path, line) != expected_hash:
                 continue
-            poly, _ = visible(
-                shape(parse(path)), line, tuple(x == "有" for x in vec[3:]), vec[0]
-            )
+            original = shape(parse(path))
+            poly, cuts = visible(original, line, tuple(x == "有" for x in vec[3:]), vec[0])
+            neighbors = [shape(parse(s)) for i, s in enumerate(g["strokes"])
+                         if i != slot - 1] if cuts else []
+            edges.append(exposed_edges.measure(original, poly, cuts, vec, neighbors)[0])
             points, width = register(poly, vec[0], vec, name)
             labels.append([k, name, vec, slot])
             records.append([points.tolist(), width])
@@ -75,7 +81,8 @@ def build(dest, excluded, targets, pool):
         if index["vectors"][k][slot - 1] != vec:
             raise ValueError("stale atlas classification " + k)
     meta = dict(
-        version=7,
+        version=9,
+        edges=edges,
         records=records,
         classes=index["labels"],
         roles=index["roles"],

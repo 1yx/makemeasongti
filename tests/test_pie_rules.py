@@ -31,6 +31,19 @@ class PieRules(unittest.TestCase):
     def check(self, p):
         return score(self.model, (None, measure(p, self.vec)))
 
+    def test_unobserved_terminal_station_is_not_a_zero_width(self):
+        import json
+
+        vec = ("短撇", "有", "无", "无", "无")
+        rows = [(None, measure(self.load(k, 1), vec)) for k in "向鸟"]
+        model = fit(rows)
+        self.assertIsNone(model["median"][-1])
+        self.assertIsNone(model["low"][-1])
+        self.assertTrue(all(v is not None for v in model["low"][:-1]))
+        json.dumps(model, allow_nan=False)
+        for row in rows:
+            self.assertFalse(score(model, row)["reason"])
+
     def test_covered_tail_of_falling_stroke(self):
         glyph = read(Path("data/candidates/gsc1_quad3500/glyphs/严.json"))
         p = shape(parse(glyph["strokes"][4]))
@@ -85,6 +98,9 @@ class PieRules(unittest.TestCase):
                 self.assertEqual("头部切面" in r["features"], v[3] == "无")
                 self.assertEqual("收笔切面" in r["features"], v[4] == "无")
                 members.append((None, r))
+            # A singleton has no independent model after excluding itself.
+            if len(members) == 1:
+                continue
             for j, r in enumerate(members):
                 self.assertFalse(
                     score(fit(members[:j] + members[j + 1 :]), r)["reason"], refs[j]

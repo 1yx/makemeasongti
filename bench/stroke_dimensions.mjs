@@ -7,6 +7,9 @@ import {
   strokeEnds,
   hasFoot,
   capContact,
+  roundedVerticalTail,
+  outgoingBar,
+  horizontalFace,
   flatSeat,
   terminalSeam,
 } from "../geometry/stroke-landmarks.mjs";
@@ -405,6 +408,9 @@ const walking = { 基本形态: "走之平捺" };
 const yangFold = { 基本形态: "杨折" };
 const likeNa = { 基本形态: "类似捺" };
 export const manual = {
+  痪7: { 尾部覆盖: "无" },
+  嘴11: { 尾部覆盖: "无" },
+  峥5: { 尾部覆盖: "无" },
   严5: {
     基本形态: "长撇",
     头部衬线: "有",
@@ -425,7 +431,7 @@ export const manual = {
   区3: { 基本形态: "类似点" },
   贝4: { 基本形态: "类似点" },
   冈4: { 基本形态: "类似点" },
-  入2: { 基本形态: "入捺", 尾部衬线: "无" },
+  入2: { 基本形态: "入捺" },
   熟10: { 基本形态: "类似横斜钩" },
   纨5: { 基本形态: "类似横斜钩" },
   热5: { 基本形态: "类似横斜钩" },
@@ -447,8 +453,6 @@ export const manual = {
     尾部覆盖: "无",
   },
   发1: { 基本形态: "倾竖折" },
-  晕8: { 尾部衬线: "有" },
-  车2: { 尾部衬线: "有" },
   巴4: { 头部衬线: "短" },
   己3: { 头部衬线: "长" },
   求6: likeNa,
@@ -510,7 +514,7 @@ const marked = (key, dims) => {
 // Measure the two end faces against the central shaft, independently of
 // neighbouring strokes and of the reference pool. A rising straight cut
 // and a rounded return have distinct lower edges.
-function stemTraits(rings, size, angle, headNeighbors, head) {
+function stemTraits(rings, size, angle, headNeighbors, head, tail) {
   const [, y, , h] = size,
     axis = arm(rings, size, 1, true, 0.35, 0.65);
   const mid = axis[Math.floor(axis.length / 2)];
@@ -537,10 +541,15 @@ function stemTraits(rings, size, angle, headNeighbors, head) {
   const over =
     Math.max(...ends.filter(([, v]) => v > h * 0.65).map(([u]) => u)) - w / 2;
 
+  const headSerif = over > 19 ? "长" : over > 2 ? "短" : "无";
+  // Independent stems also have a full shaft for comparing end widths.
+  // At a covered seam, narrowing alone cannot distinguish a diagonal cut.
+  const checkFoot = Math.abs(angle) < slantLimit && tail.covered;
   const rounded =
     widthAt(y + 2) < w * 0.83 &&
     widthAt(y + Math.min(27, h * 0.22)) > w * 0.9 &&
-    widthAt(y + 8) < w * 0.96;
+    widthAt(y + 8) < w * 0.96 &&
+    (!checkFoot || roundedVerticalTail(central, size));
   const covered =
     head.covered ||
     capContact(
@@ -550,7 +559,23 @@ function stemTraits(rings, size, angle, headNeighbors, head) {
       w,
       inside,
     );
-  return [over > 19 ? "长" : over > 2 ? "短" : "无", yn(rounded), yn(covered)];
+  return [headSerif, yn(rounded), yn(covered)];
+}
+
+// Classify only the terminal arm. Contact still uses the original end
+// and neighbors, so identifying a serif cannot change either coverage flag.
+function tailHasSerif(name, form, rings, size, tail) {
+  if (name === "横折") return roundedVerticalTail(rings, size);
+  let kind = name;
+  if (["竖折", "撇折", "横折折"].includes(name)) {
+    const bar = outgoingBar(name, rings, size);
+    if (!bar) return false;
+    kind = bar.rise >= riseLimit ? "提" : "横";
+    if (kind === "横") tail = end(bar.line, rings, []);
+  }
+  if (kind === "横") return form !== "类似提" && tail.flared;
+  if (kind === "提") return false;
+  return !/[钩撇提点]$/.test(name) && tail.ratio > 1.3 && tail.extra > 10;
 }
 
 export function makeAnalyzer(_glyphs, paths, dims) {
@@ -595,7 +620,7 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         (g[field + "Angles"] ??= {})[i] = Number(angle.toFixed(2));
         return marked(key, [
           Math.abs(angle) >= slantLimit ? "倾竖" : "垂竖",
-          ...stemTraits(rings, size, angle, headNeighbors, head),
+          ...stemTraits(rings, size, angle, headNeighbors, head, tail),
           yn(tail.covered),
         ]);
       }
@@ -607,7 +632,8 @@ export function makeAnalyzer(_glyphs, paths, dims) {
       const [, bottom, width, height] = size;
       // A Song-style foot terminates in a long shelf to the right of
       // the low point. A rounded dot has no such extension.
-      const foot = n === "捺" && hasFoot(rings, size);
+      const isNa = n === "捺" || n === "平捺";
+      const foot = isNa && hasFoot(rings, size);
       let form;
       // 横折弯钩分横折倾弯钩（下行段倾斜 18° 以上）与横折垂弯钩；类似横斜钩（热、纨、熟 的丸、埶）靠人工标记。
       if (n === "横折弯钩")
@@ -707,13 +733,7 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         (n === "竖折"
           ? head.ratio > 1.1 && head.extra > 5
           : head.ratio > 1.16 && head.extra > 7);
-      const tailSerif =
-        n === "横" || n === "竖折"
-          ? form !== "类似提" && tail.flared
-          : !/[钩撇提点]$/.test(n) &&
-            form !== "类似提" &&
-            tail.ratio > 1.3 &&
-            tail.extra > 10;
+      const tailSerif = tailHasSerif(n, form, rings, size, tail);
       if (
         n === "提" &&
         height <= width * 1.35 &&
@@ -738,26 +758,28 @@ export function makeAnalyzer(_glyphs, paths, dims) {
       ];
       // Hook is a tail decoration by definition. Final acceptance still
       // checks the hook contour. Explicit annotations always take precedence.
-      if (n.endsWith("钩")) dims[2] = "有";
-      if (n === "捺") dims[2] = yn(foot);
-      if (n === "竖折") {
-        const bar = arm(rings, size, 0, true, 0.43, 0.64);
-        if (bar.length > 1) {
-          const [x, y] = bar[0],
-            [u, v] = bar.at(-1);
-          const endX = size[0] + width;
-          dims[2] = yn(
-            end(
-              [
-                [endX, y + ((endX - x) * (v - y)) / (u - x)],
-                [x, y],
-              ],
-              rings,
-              [],
-            ).flared,
-          );
+      // 页、首的短撇两端平接，鸟的短撇仅尾部平接。水平截面不随撇身倾角旋转。
+      if (n === "撇") {
+        const top = horizontalFace(rings, bottom + height, 16);
+        const baseFlat = horizontalFace(rings, bottom, 16);
+        if (top && baseFlat) {
+          dims[1] = dims[3] = "无";
         }
+        // 水平收笔同样适用于长撇。斜切和竖切仍需检查邻笔。
+        if (baseFlat) dims[4] = "无";
+        // 舟、鸟的右上角有一小段近水平的回收边，即使整笔很短也保留顿头。
+        if (!top && form === "短撇" && rings.some(ring =>
+          ring.some(([x, y], j) => {
+            const [u, v] = ring[(j + 1) % ring.length];
+            return Math.min(y, v) >= bottom + height * 0.60 &&
+              Math.min(x, u) > size[0] + width * 0.48 &&
+              Math.abs(u - x) >= 2 && Math.abs(v - y) < Math.abs(u - x) * 0.25;
+          })
+        )) dims[1] = "有";
       }
+      if (n.endsWith("钩")) dims[2] = "有";
+      // 平捺下缘向右上回收的捺脚也是衬线，即使收笔不比笔身宽。
+      if (isNa) dims[2] = yn(foot);
       if (n === "提" && height > width * 1.35) {
         const base = rings.flat().filter(([, y]) => y < bottom + 0.23 * height);
         dims[1] = yn(

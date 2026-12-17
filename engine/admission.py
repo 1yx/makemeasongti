@@ -19,6 +19,18 @@ def accepted(record):
     )
 
 
+def donor_holds(data=Path("data"), *, include_pending=True):
+    """A pending human repair suspends all donor versions, not generation."""
+    result = {
+        k for k, row in read(data / "rejected/index.json").items()
+        if row["decision"] == "needs_repair"
+    }
+    pending = data / "dimension-reviews/dim3.json"
+    if include_pending and pending.exists():
+        result.update(read(pending)["rejected"])
+    return result
+
+
 def historical(data, excluded):
     status = read(data / "auto-status.json")["rows"]
     rejected = read(data / "rejected/index.json")
@@ -55,8 +67,8 @@ def historical(data, excluded):
             yield k, file, digest(file.read_bytes()), "human"
 
 
-def templates(data, excluded):
-    excluded = set(excluded)
+def templates(data, excluded, *, include_pending=True):
+    excluded = set(excluded) | donor_holds(data, include_pending=include_pending)
     result = {k: (path, h, kind) for k, path, h, kind in historical(data, excluded)}
     index = data / "template-approvals.json"
     if not index.exists():
@@ -95,14 +107,15 @@ def vetoes(data=Path("data")):
     }
 
 
-def production_seeds(data, veto):
+def production_seeds(data, veto, *, include_pending=True):
     result = {
-        k: r for k, r in templates(data, "").items() if r[1] not in veto.get(k, {})
+        k: r for k, r in templates(data, "", include_pending=include_pending).items()
+        if r[1] not in veto.get(k, {})
     }
     index = data / "quad-templates.json"
     if not index.exists():
         return result
-    locked = read(data / "confirmed/index.json")
+    locked = set(read(data / "confirmed/index.json")) | donor_holds(data, include_pending=include_pending)
     for k, row in read(index).items():
         if k in locked or not audit_pass(row) or row["sha256"] in veto.get(k, {}):
             continue

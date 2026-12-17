@@ -7,13 +7,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from bench.stroke_summary import build_summaries, references, fingerprint
+from bench.stroke_summary import fixed_references, fingerprint
+from bench.atlas_sync import AtlasSync
 from engine.admission import production_seeds, read, vetoes, digest
 
 
-def build():
+def build(out=None):
     data = ROOT / "data"
-    out = data / "candidates/stroke_atlas"
+    out = out or data / "candidates/stroke_atlas"
     out.mkdir(exist_ok=True, parents=True)
     cat = read(data / "catalog.json")["characters"]
     trends = read(data / "stroke-trends/index.json")
@@ -24,7 +25,8 @@ def build():
                 assert cat[k]["sequence"][i - 1][0] == name
                 history.setdefault(k, {})[i] = trend
     veto = vetoes(data)
-    pool = production_seeds(data, veto)
+    # Keep pending rejections editable. They cannot vote or donate.
+    pool = production_seeds(data, veto, include_pending=False)
     decisions = read(data / "confirmed/index.json")
     extra = data / "candidates/gsc1_quad3500/glyphs"
     examples = set("扣你打于")
@@ -68,7 +70,7 @@ def build():
     # Preserve approved labels only on the exact reviewed reference version.
     # Cut classification never reads these labels or their hashes.
     hashes = read(ROOT / "bench/atlas_reference_hashes.json")
-    for (name, vec), refs in references().items():
+    for (name, vec), refs in fixed_references().items():
         for k, slot in refs:
             g = glyphs.get(k)
             if not g or k not in pool:
@@ -78,6 +80,7 @@ def build():
                 paths[g["paths"][i]], g["pathsLines"][i]
             ) == hashes.get(k + str(slot)):
                 g.setdefault("confirmedLabels", {})[i] = vec
+                g.setdefault("referenceLines", {})[i] = g["pathsLines"][i]
     payload = json.dumps(
         dict(glyphs=glyphs, paths=paths), ensure_ascii=False, separators=(",", ":")
     )
@@ -88,7 +91,8 @@ def build():
         cwd=ROOT,
         check=True,
     )
-    build_summaries(out, glyphs)
+    review = data / "dimension-reviews/dim3.json"
+    AtlasSync(out, fresh=True).publish(read(review) if review.exists() else {})
     (out / "index.html").write_text(
         (ROOT / "bench/stroke_atlas.html")
         .read_text()

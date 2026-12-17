@@ -10,6 +10,7 @@ import numpy as np
 from shapely.geometry import LineString, Polygon
 from shapely.ops import split
 from engine.outlines import parse, shape
+from engine import exposed_edges
 from engine.contour_model import register, fit, diagram, clip_budget, sections
 
 SIZE = 160
@@ -160,7 +161,7 @@ def heatmap(freq):
     return base64.b64encode(png).decode("ascii")
 
 
-def summarize(items, flags, paths, features=None, name=None):
+def summarize(items, flags, paths, features=None, name=None, glyphs=None):
     form = features[0] if features else None
     # Each stroke votes once on the same grid. Minimize summed pairwise
     # symmetric difference in O(n) using the per-pixel frequency.
@@ -170,6 +171,7 @@ def summarize(items, flags, paths, features=None, name=None):
     skipped = []
     valid = []
     records = []
+    edges = []
     for k, i, p, median in items:
         try:
             rings, marks = sample(paths[p], median, flags, form)
@@ -180,7 +182,14 @@ def summarize(items, flags, paths, features=None, name=None):
                     if any(flags)
                     else shape(parse(paths[p]))
                 )
-                records.append(register(poly, form, features, name))
+                record = register(poly, form, features, name)
+                if glyphs is not None and marks:
+                    neighbors = [shape(parse(paths[index]))
+                                 for j, index in enumerate(glyphs[k]["paths"]) if j != i]
+                    edges.append(exposed_edges.measure(
+                        shape(parse(paths[p])), poly, marks, features, neighbors
+                    ))
+                records.append(record)
         except ValueError:
             skipped.append([k, i + 1])
             continue
@@ -208,6 +217,11 @@ def summarize(items, flags, paths, features=None, name=None):
     pts = np.vstack(rings)
     return dict(
         count=n,
+        exposed=dict(
+            values=edges[j][0],
+            segments=edges[j][1],
+            limits=exposed_edges.fit([e[0] for e in edges]),
+        ) if edges else None,
         skipped=skipped,
         key=k,
         stroke=i + 1,
@@ -223,7 +237,7 @@ def summarize(items, flags, paths, features=None, name=None):
     )
 
 
-def references():
+def fixed_references():
     result = {}
     for name, vec, refs in json.loads(
         Path(__file__).with_name("atlas_references.json").read_text()
@@ -244,11 +258,32 @@ def fingerprint(path, line):
     return sha256(json.dumps([path, line], separators=(",", ":")).encode()).hexdigest()
 
 
-def build_summaries(out, source):
-    atlas = json.loads(
-        (out / "atlas.js").read_text().removeprefix("const ATLAS=").removesuffix(";")
-    )
-    pins = references()
+def references(atlas=None):
+    """Move verified pins with their reviewed strokes. Preserve incumbents first."""
+    if atlas is None:
+        path = Path(__file__).resolve().parents[1] / "data/candidates/stroke_atlas/atlas.js"
+        atlas = json.loads(path.read_text().split("=", 1)[1][:-1])
+    pins = {}
+    moved = []
+    for (name, original), refs in fixed_references().items():
+        for k, slot in refs:
+            g = atlas["glyphs"].get(k)
+            if not g or g.get("rejected") or str(slot - 1) not in g.get("referenceLines", {}):
+                continue
+            vec = tuple(atlas["groups"][g["pathsGroups"][slot - 1]][3])
+            if vec == original:
+                pins.setdefault((name, vec), []).append([k, slot])
+            else:
+                moved.append(((name, vec), k, slot))
+    for key, k, slot in moved:
+        group = pins.setdefault(key, [])
+        if len(group) < 5 and all(ref[0] != k for ref in group):
+            group.append([k, slot])
+    return pins
+
+
+def build_summaries(atlas, previous=None):
+    pins = references(atlas)
     rows = {}
     active = {
         group
@@ -259,8 +294,14 @@ def build_summaries(out, source):
     for group in sorted(active):
         name, _, _, vec = atlas["groups"][group]
         flags = tuple(x == "有" for x in vec[3:])
+        refs = pins.get((name, tuple(vec)), [])
+        old = (previous or {}).get(str(group))
+        if (old and old["references"] == refs and old["features"] == vec
+                and (not refs or "exposed" in old)):
+            rows[str(group)] = old
+            continue
         items = []
-        for k, slot in pins.get((name, tuple(vec)), []):
+        for k, slot in refs:
             g = atlas["glyphs"].get(k)
             i = slot - 1
             if (
@@ -270,32 +311,18 @@ def build_summaries(out, source):
                 or g["pathsGroups"][i] != group
             ):
                 continue
-            items.append((k, i, g["paths"][i], source[k]["pathsLines"][i]))
-        summary = summarize(items, flags, atlas["paths"], vec, name)
+            items.append((k, i, g["paths"][i], g["referenceLines"][str(i)]))
+        summary = summarize(items, flags, atlas["paths"], vec, name, atlas["glyphs"])
         used = [
             (k, i + 1, fingerprint(atlas["paths"][p], line))
             for k, i, p, line in items
             if [k, i + 1] not in summary["skipped"]
         ]
-        rows[group] = dict(
+        rows[str(group)] = dict(
             name=name,
             features=vec,
             references=[[k, i] for k, i, _ in used],
             fingerprints=[h for _, _, h in used],
             **summary,
         )
-    print(
-        "summaries",
-        len(rows),
-        "used",
-        sum(r["count"] for r in rows.values()),
-        "skipped",
-        sum(len(r["skipped"]) for r in rows.values()),
-        "empty",
-        sum(not r["count"] for r in rows.values()),
-    )
-    (out / "summaries.js").write_text(
-        "const SUMMARIES="
-        + json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
-        + ";"
-    )
+    return rows

@@ -38,8 +38,7 @@ def edge_error(p, levels, pairs):
     return abs(scan(p, knots) - expected).max()
 
 
-def measure(poly, vec):
-    form = vec[0]
+def landmarks(poly, form):
     flip = -1 if form in VERT else 1
     # Read a vertical turn backwards after a half-turn. The inner corner
     # then anchors the horizontal span for all three types.
@@ -65,6 +64,12 @@ def measure(poly, vec):
     arm = min(-q[top, 0], -dx[j])
     if arm < 15:
         raise ValueError("short horizontal")
+    return flip, p, j, top, origin, unit, basis, arm
+
+
+def measure(poly, vec):
+    form = vec[0]
+    flip, p, j, top, origin, unit, basis, arm = landmarks(poly, form)
     # The simplified polygon only locates landmarks. Intersect the original edges.
     q = (np.asarray(poly.exterior.coords)[:-1] * flip - origin) @ basis
     lines = []
@@ -94,11 +99,12 @@ def measure(poly, vec):
         raise ValueError("short descending arm")
     # Keep the hook, head serif and end face out of body stations.
     last = 0.64 if form in HOOK | VERT else 0.82
-    # A diagonal cut can consume the whole inner edge. Only the shoulder
-    # and horizontal arm are comparable across such a group.
-    covered_pie = form in PIE and vec[4] == "有"
-    if covered_pie:
-        return result(poly, lines, origin, flip, f)
+    if form in PIE and vec[4] == "有":
+        # The oblique terminal cut may cross one edge before the other.
+        # Sample only where both edges of the descending arm are visible.
+        last = 0.62
+        if depth < 1.55 * np.median(w):
+            raise ValueError("missing visible descending arm")
     t = np.linspace(0.17, last, 13)
     y = -t * depth
     pairs = scan(q, y)

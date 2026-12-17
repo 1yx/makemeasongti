@@ -4,11 +4,12 @@ import argparse
 import json
 import os
 import tempfile
+import sys
 from threading import Lock
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 ATLAS = "data/candidates/stroke_atlas/"
@@ -26,7 +27,38 @@ class Review:
         self.dest.parent.mkdir(exist_ok=True, parents=True)
         if not dest.exists():
             self.write(dict(batch=self.meta["batch"], strokes={}, rejected={}))
+        self.sync = None
         self.read()
+
+    def connect_atlas(self, out):
+        sys.path.insert(0, str(ROOT))
+        from bench.atlas_sync import AtlasSync
+
+        self.sync = AtlasSync(out)
+        self.sync.publish(self.read())
+        self.review_stamp = self.dest.stat().st_mtime_ns
+
+    def state(self, revision):
+        with self.lock:
+            sync = self.sync
+            if not sync:
+                return {}
+            if (sync.out / "atlas.js").stat().st_mtime_ns != sync.stamp:
+                self.connect_atlas(sync.out)
+                sync = self.sync
+            if self.dest.stat().st_mtime_ns != self.review_stamp:
+                sync.publish(self.read())
+                self.review_stamp = self.dest.stat().st_mtime_ns
+            if sync.revision == revision:
+                return {}
+            return dict(
+                revision=sync.revision, groups=sync.groups, summaries=sync.rows,
+                reviewed={
+                    k: [g["pathsGroups"], g.get("baseGroups", {}), bool(g.get("rejected"))]
+                    for k, g in sync.doc["glyphs"].items()
+                    if "baseGroups" in g or g.get("rejected")
+                },
+            )
 
     def read(self):
         data = json.loads(self.dest.read_text())
@@ -66,18 +98,84 @@ class Review:
         with self.lock:
             return self._update(change)
 
+    def atlas_review(self, key, change=None):
+        with self.lock:
+            atlas = (self.sync.out if self.sync else ROOT / ATLAS) / "atlas.js"
+            stamp = atlas.stat().st_mtime_ns
+            if self.sync and self.sync.stamp != stamp:
+                self.connect_atlas(self.sync.out)
+            if getattr(self, "atlas_stamp", None) != stamp:
+                if self.sync:
+                    doc = self.sync.doc
+                else:
+                    doc = json.loads(atlas.read_text().split("=", 1)[1][:-1])
+                forms = {}
+                active = {
+                    group for g in doc["glyphs"].values()
+                    if g["src"] in ("reviewed", "confirmed", "pi", "quad")
+                    for group in g["pathsGroups"]
+                }
+                for group in active:
+                    name, _, _, vec = doc["groups"][group]
+                    forms.setdefault(name, set()).add(vec[0])
+                self.atlas = doc
+                self.forms = forms
+                self.atlas_stamp = stamp
+            k, slot = key.split("-")
+            i = int(slot) - 1
+            g = self.atlas["glyphs"][k]
+            if (g["src"] not in ("reviewed", "confirmed", "pi", "quad")
+                    or not 0 <= i < len(g["paths"]) or key != f"{k}-{i + 1}"):
+                raise ValueError("无效的生产笔画")
+            original = g.get("baseGroups", {}).get(str(i), g["pathsGroups"][i])
+            name, _, _, vec = self.atlas["groups"][original]
+            paths = [self.atlas["paths"][j] for j in g["paths"]]
+            fp = sha256(json.dumps(paths).encode()).hexdigest()
+            version = sha256((self.version + fp + json.dumps(vec)).encode()).hexdigest()
+            inferred = g.get("inferred", {}).get(str(i), vec)
+            item = dict(
+                char=k, stroke=i + 1, name=name, fingerprint=fp, confirmed=vec,
+                options=[
+                    sorted(self.forms[name] | {inferred[0]}),
+                    ["无", "短", "长"] if name.startswith("竖") else ["无", "有"],
+                    *[["无", "有"] for _ in range(3)],
+                ],
+            )
+            # A shared row must remain valid in the original differences report.
+            if key in self.meta["items"]:
+                item["options"] = self.meta["items"][key]["options"]
+            data = self.read()
+            if (self.meta["glyphs"].get(k, fp) != fp
+                    or data["rejected"].get(k, fp) != fp
+                    or any(row["fingerprint"] != fp for row in data["strokes"].values()
+                           if row["char"] == k)):
+                raise ValueError("原字轮廓已变化，请先核对审核记录")
+            if change is not None:
+                if change.get("version") != version:
+                    raise ValueError("图谱已更新，请刷新")
+                data = self._apply(data, change, item)
+            return dict(
+                version=version, batch=data["batch"], key=key,
+                confirmed=vec, inferred=inferred, options=item["options"],
+                features=data["strokes"].get(key, {}).get("features", vec),
+                rejected=k in data["rejected"],
+            )
+
     def _update(self, change):
         if not isinstance(change, dict) or change.get("version") != self.version:
             raise ValueError("页面版本已变化，请刷新")
         key = change["key"]
         item = self.meta["items"][key]
-        data = self.read()
+        return self._apply(self.read(), change, item)
+
+    def _apply(self, data, change, item):
+        key = change["key"]
         k = item["char"]
         if "rejected" in change:
             if type(change["rejected"]) is not bool:
                 raise ValueError("无效勾选")
             if change["rejected"]:
-                data["rejected"][k] = self.meta["glyphs"][k]
+                data["rejected"][k] = item["fingerprint"]
             else:
                 data["rejected"].pop(k, None)
         else:
@@ -100,6 +198,9 @@ class Review:
             )
             row["features"][i] = change["value"]
         self.write(data)
+        if self.sync:
+            self.sync.publish(data)
+            self.review_stamp = self.dest.stat().st_mtime_ns
         return data
 
 
@@ -109,6 +210,8 @@ def serve(batch, port):
         raise ValueError("无效批次")
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     server.review = Review(page, ROOT / "data/dimension-reviews" / f"{batch}.json")
+    if batch == "dim3":
+        server.review.connect_atlas(ROOT / ATLAS)
     server.route = f"/build/{batch}/dimensions.html"
     print(f"http://localhost:{port}{server.route}", flush=True)
     server.serve_forever()
@@ -141,6 +244,18 @@ class Handler(BaseHTTPRequestHandler):
         review = self.server.review
         if path in ("/", self.server.route):
             return self.send_body(review.page, "text/html")
+        if path == "/api/atlas-state":
+            try:
+                revision = parse_qs(urlsplit(self.path).query).get("revision", [""])[0]
+                return self.reply(review.state(revision))
+            except (ValueError, KeyError, OSError, TypeError) as e:
+                return self.reply(dict(error=str(e)), 409)
+        if path == "/api/atlas-review":
+            try:
+                key = parse_qs(urlsplit(self.path).query)["key"][0]
+                return self.reply(review.atlas_review(key))
+            except (ValueError, KeyError, OSError, TypeError, IndexError) as e:
+                return self.reply(dict(error=str(e)), 409)
         if path == "/api/review":
             try:
                 return self.reply(dict(version=review.version, data=review.read()))
@@ -157,7 +272,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if (
             not self.allowed()
-            or self.path != "/api/review"
+            or self.path not in ("/api/review", "/api/atlas-review")
             or self.headers.get("Origin") != "http://" + self.headers["Host"]
             or self.headers.get_content_type() != "application/json"
         ):
@@ -166,7 +281,12 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", 0))
             if not 0 < size <= 2048:
                 raise ValueError("无效请求")
-            data = self.server.review.update(json.loads(self.rfile.read(size)))
+            change = json.loads(self.rfile.read(size))
+            if self.path == "/api/atlas-review":
+                if not isinstance(change, dict) or not isinstance(change.get("key"), str):
+                    raise ValueError("无效笔画")
+                return self.reply(self.server.review.atlas_review(change["key"], change))
+            data = self.server.review.update(change)
             self.reply(dict(data=data))
         except (ValueError, KeyError, TypeError, OSError) as e:
             self.reply(dict(error=str(e)), 400)

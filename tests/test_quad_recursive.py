@@ -69,6 +69,7 @@ class QuadProduction(unittest.TestCase):
                     "丙": {"old": "human"},
                 },
             ),
+            patch.object(recursive, "donor_holds", return_value={"戊"}),
             patch.object(recursive, "generate", simulate),
             patch.object(recursive, "retry"),
             patch.object(recursive, "package"),
@@ -77,9 +78,10 @@ class QuadProduction(unittest.TestCase):
             for _ in range(2):
                 recursive.run("甲乙丙丁戊己", p, 1, 2, quad=True)
             self.assertEqual(snapshots, [[], [], ["丙"]])
-            self.assertEqual(list(recursive.read(p / "pool.json")), list("丙戊己"))
+            self.assertEqual(list(recursive.read(p / "pool.json")), list("丙己"))
             line = recursive.read(p / "lineage.json")
             self.assertEqual(line["乙"]["veto"], "human")
+            self.assertEqual(line["戊"]["veto"], "needs_repair")
             self.assertEqual(line["己"]["parents"], ["丙"])
 
     def test_exact_swap_requires_order_and_stable_geometry(self):
@@ -125,6 +127,8 @@ class QuadProduction(unittest.TestCase):
             patch("engine.admission.templates") as initial,
         ):
             p = Path(d)
+            (p / "rejected").mkdir()
+            recursive.save(p / "rejected/index.json", {})
             (p / "confirmed").mkdir()
             recursive.save(p / "confirmed/index.json", {})
             prior = (p / "old.json", "old", "human")

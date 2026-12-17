@@ -6,7 +6,7 @@ from pathlib import Path
 from collections import Counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from engine.admission import read, digest, templates, production_seeds, vetoes
+from engine.admission import read, digest, templates, production_seeds, vetoes, donor_holds
 from engine.quad_audit import references, measure_quad, decide, sample
 from engine.outlines import parse, shape
 
@@ -55,11 +55,14 @@ def promote(base, commit=False):
     source = data / "candidates" / base.name / "glyphs"
     seq = read(data / "catalog.json")["characters"]
     veto = vetoes(data)
+    held = donor_holds(data)
     locked = read(data / "confirmed/index.json")
     seeds = templates(data, "")
     active = production_seeds(data, veto)
     file = data / "quad-templates.json"
     pool = read(file) if file.exists() else {}
+    for k in held:
+        pool.pop(k, None)
     report = {}
     for start in range(0, len(chars), 500):
         group = chars[start : start + 500]
@@ -87,7 +90,7 @@ def promote(base, commit=False):
             entry = report[k] = dict(
                 sha256=h, issues=new, prior=current[1] if current else None
             )
-            if h in veto.get(k, {}):
+            if k in held or h in veto.get(k, {}):
                 entry["result"] = "human-veto"
                 continue
             if (

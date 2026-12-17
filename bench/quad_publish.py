@@ -43,7 +43,9 @@ def publish(base):
     plan = read(base / "plan.json")
     assert plan["admission"] in ("production-quad-v1", "production-quad-v2")
     veto = read(base / "quad-veto.json")
+    held = set(plan.get("donor_holds", []))
     seeds = plan["seeds"]
+    assert not held.intersection(seeds)
     assert not any(h in veto.get(k, {}) for k, h in seeds.items())
     pool = read(base / "pool.json")
     line = read(base / "lineage.json")
@@ -102,7 +104,7 @@ def publish(base):
                 state == "ok" and not quad["issues"] and not q["ownership_checks"]
             )
             assert (k in pool) == (
-                candidate and k not in seeds and h not in veto.get(k, {})
+                candidate and k not in seeds and k not in held and h not in veto.get(k, {})
             ), k
             if k in pool:
                 assert audit_pass(pool[k]) and pool[k]["sha256"] == h

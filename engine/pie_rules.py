@@ -155,8 +155,17 @@ def fit(records):
     # between them. A nearly linear taper and delayed taper are both legal.
     samples = [r for _, r in records]
     widths = np.asarray([r["width"] for r in samples], float)
+    # A short stroke's final normal can miss the opposite edge in every
+    # sample. Keep the station empty, including in the chart and scoring.
+    observed = np.isfinite(widths).any(axis=0)
+    widths = widths[:, observed]
     med = np.nanmedian(widths, axis=0)
     spread = np.nanmedian(abs(widths - med), axis=0)
+    def series(values):
+        result = np.full(len(observed), None, dtype=object)
+        result[observed] = values.round(2)
+        return result.tolist()
+
     padding = np.maximum(7, 3 * spread)
     low = np.minimum(med - padding, np.linspace(med[0], med[-1], len(med)) - padding)
     high = med + padding
@@ -178,9 +187,9 @@ def fit(records):
     return dict(
         kind="pie",
         stations=STATIONS.round(2).tolist(),
-        median=med.round(2).tolist(),
-        low=low.round(2).tolist(),
-        high=high.round(2).tolist(),
+        median=series(med),
+        low=series(low),
+        high=series(high),
         features=features,
     )
 
@@ -191,10 +200,11 @@ def score(model, record):
     valid = w[np.isfinite(w)]
     # Width of the same stroke can vary with the space available in a component.
     # Only permit a bounded common scale, never independent point correction.
-    med = np.array(model["median"])
+    med = np.array(model["median"], float)
+    common = np.isfinite(w) & np.isfinite(med)
     scale = np.clip(np.nanmedian(w[:3] / med[:3]), 0.76, 1.17)
-    low = np.array(model["low"]) * scale
-    high = np.array(model["high"]) * scale
+    low = np.array(model["low"], float) * scale
+    high = np.array(model["high"], float) * scale
     excess = np.maximum(0, np.maximum(w - high, low - w))
     reason = ""
     for k, (mid, tolerance) in model["features"].items():
@@ -217,7 +227,7 @@ def score(model, record):
             reason = "笔身局部反向增粗"
         elif whole > 3 or local > 9:
             reason = "笔身宽度异常"
-        elif valid[-1] > 0.85 * valid[0] and med[-1] < med[0] * 0.68:
+        elif w[common][-1] > 0.85 * w[common][0] and med[common][-1] < med[common][0] * 0.68:
             reason = "收笔未渐细"
     return dict(
         reason=reason,

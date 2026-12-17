@@ -32,12 +32,12 @@ function pieChart(model, actual) {
   const scale=actual?.scale??1;
   const x=i=>35+24*i,y=v=>171-1.4*v;
   const series=a=>a.map((v,i)=>v===null?null:[x(i),y(v)]).filter(Boolean);
-  const band=[...series(model.low.map(v=>v*scale)),...series(model.high.map(v=>v*scale)).reverse()];
+  const band=[...series(model.low.map(v=>v===null?null:v*scale)),...series(model.high.map(v=>v===null?null:v*scale)).reverse()];
   const line=(a,c)=>'<polyline points="'+series(a).join(" ")+'" stroke="'+c+'" stroke-width="2.4" fill="none"/>';
   return '<svg viewBox="0 0 300 210" font-size="12" fill="#506460">'+
     [0,25,50,75,100].map(v=>'<text x="28" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text><path d="M35 '+y(v)+'h240" stroke="#d8e2de"/>').join("")+
     '<text x="35" y="15">宽度 · 字体单位</text><polygon fill="#98d5be" fill-opacity=".5" points="'+band.join(" ")+'"/>'+
-    line(model.median.map(v=>v*scale),"#087362")+
+    line(model.median.map(v=>v===null?null:v*scale),"#087362")+
     (actual?line(actual.width,"#c85721")+series(actual.width).map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r="2.7" fill="#c85721"/>').join(""):"")+
     '<text x="35" y="191">5%</text><text x="155" text-anchor="middle" y="191">笔身进度</text><text x="275" text-anchor="end" y="191">95%</text></svg>';
 }

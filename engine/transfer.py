@@ -12,7 +12,7 @@ from pathlib import Path
 import cv2 as cv
 import numpy as np
 from topology import adjacency, match_shoulder, shoulders
-from admission import templates, accepted, audit_pass, production_seeds, vetoes
+from admission import templates, accepted, audit_pass, production_seeds, vetoes, donor_holds
 from components import direct_slot, partitions
 from frame import detached_frame
 from outlines import parse, shape
@@ -39,6 +39,8 @@ if (
     else any(not accepted(r) for r in promoted.values())
 ):
     raise ValueError("unapproved recursive template")
+if promoted.keys() & donor_holds(data):
+    raise ValueError("recursive template awaiting human repair")
 if not production and not set(promoted).issubset(chars):
     raise ValueError("generated donors must belong to the held-out set")
 if set(promoted).intersection(os.environ.get("ACTIVE_TARGETS", chars)):

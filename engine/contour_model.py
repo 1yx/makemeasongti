@@ -44,6 +44,11 @@ def fold_anchor(p):
 
 
 def clip_budget(poly, form):
+    if form in fold_rules.PIE:
+        # Use the descending arm, not the entire stroke, to budget the cap.
+        _, _, _, _, corner, _, basis, _ = fold_rules.landmarks(poly, form)
+        depth = -((np.asarray(poly.exterior.coords) - corner) @ basis)[:, 1].min()
+        return None, max(1, depth * 0.12)
     if form not in FOLDS:
         return (None, None)
     p = np.asarray(poly.exterior.coords)

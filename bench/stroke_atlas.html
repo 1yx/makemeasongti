@@ -597,6 +597,35 @@
         font-size: 16px;
       }
     }
+    #reviewPanel {
+      grid-column: 1 / -1;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 12px;
+      font-size: 14px;
+    }
+    #dimensions {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr minmax(112px, 1.5fr);
+      align-items: center;
+      gap: 7px;
+    }
+    #dimensions select { width: 100%; min-width: 0; padding: 5px; }
+    #dimensions .changed { color: var(--teal); background: var(--pale); border-color: var(--teal); }
+    .caption .diff, #dimensions .diff, #reviewPanel:has(#rejectGlyph:checked) label { color: var(--brick); }
+    #reviewPanel label { display:flex; gap:6px; align-items:center; border-top:1px solid var(--line); margin:10px 0; padding-top:10px; cursor:pointer; }
+    #rejectGlyph { width:18px; height:18px; accent-color:var(--brick); }
+    #reviewPath { display:block; font-size:12px; }
+    #retrySave { padding:2px 6px; }
+    @media(min-width: 1000px) {
+      #detail { width:min(1280px,96vw); }
+      #detail .figures { grid-template-columns: 1fr 1fr minmax(410px, 1.1fr); }
+      #reviewPanel { grid-column: auto; }
+    }
+    @media(max-width: 480px) {
+      #reviewPanel { font-size:13px; padding:6px; }
+      #dimensions { gap:5px; grid-template-columns:auto 1fr 1fr minmax(102px,1.6fr); }
+    }
     #verticalNote {
       font-size: 13px;
       line-height: 1.65;
@@ -784,6 +813,9 @@
     .summaryPlot{display:flex;gap:3px;min-height:94px}
     .summaryPlot svg{width:0;flex:1;height:94px}
     #summaryPane{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:18px 0}
+    @media(min-width: 1000px) {
+      #summaryPane:has(> :nth-child(6)) { grid-template-columns: repeat(6,minmax(0,1fr)); }
+    }
     #summaryPane .figure svg{height:min(32vh,300px)}
     @media(min-width:1000px){
       #summaryPane:has(.foldChart){grid-template-columns:repeat(3,minmax(0,1fr)) minmax(300px,1.3fr)}
@@ -810,6 +842,12 @@
       #summaryPane{grid-template-columns:repeat(2,minmax(0,1fr))}
       #summaryPane .figure svg{height:19vh}
     }
+    .turnStrip{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+    .turnStrip:empty{display:none}
+    .turnStrip section{display:flex;align-items:center;gap:12px;border:1px solid #d6e4de;border-radius:10px;background:#fafbf8;padding:10px 14px;flex:1;min-width:min(310px,100%)}
+    .turnStrip svg{width:86px;height:80px;flex-shrink:0}
+    .turnStrip b{font-size:15px;color:#13594f}
+    .turnStrip small{display:block;line-height:1.65;color:#49625e}
   </style>
   <header>
     <div>
@@ -832,7 +870,7 @@
           id="query"
           placeholder="搜索字、笔名或子类，如 扣、长头部衬线、头部被覆盖"
           aria-label="搜索"
-        /><button id="reset">重置</button><button id="how">分类说明</button>
+        /><button id="missing">无参考</button><button id="singleRef">单笔参考</button><button id="reset">重置</button><button id="how">分类说明</button>
       </div>
       <div id="info" hidden>
         <p>
@@ -848,7 +886,10 @@
           <b>头尾衬线</b>　竖画按竖身两侧的位置测量头部伸出量、尾部收窄程度。捺脚按右下缘回收程度判断。带钩笔名默认钩为尾部衬线，另用轮廓检查钩形。
         </p>
         <p>
-          <b>头尾覆盖</b>　按本笔端面与邻笔的重叠和接缝判断。覆盖状态不改变基本形态。验收时，覆盖端的衬线视为不可观测，分别检查其他维度相同的候选组。只有独立参考充足的组才可通过。
+          <b>折角衬线</b>　橙线标出原始外缘，局部图中的虚线连接两侧接点。按笔顺逐折比较，使用字体单位，不计入头尾衬线。<br>
+          <b>折笔收尾</b>　横折按竖段检查圆弧回收，平切、斜直切面均无衬线。竖折、撇折和横折折只看末段，横尾按横画检查笔锋是否展宽，提尾算无衬线。<br>
+          <b>捺与平捺</b>　下缘在收笔处向右上回收、形成外伸的捺脚，算有尾部衬线。类似点的圆钝收笔算无尾部衬线。<br>
+          <b>头尾覆盖</b>　按本笔端面与邻笔的重叠和接缝判断。覆盖状态不改变基本形态。验收时排除与邻笔贴合的边缘。长撇和短撇的水平收笔视为无尾部覆盖。垂竖头部露出的衬线按外伸量区分长短，下缘可见时再核对回收曲线。只有独立参考充足的组才可通过。
         </p>
         <p>
           <b>自动推断</b>　分类从轮廓取样，不使用迁移中线。已确认参考按原标签展示。若自动推断不同，卡片标为「已标注」，悬停可查看推断值。
@@ -870,7 +911,7 @@
         </div>
       </div>
       <div id="verticalNote">
-        点击绿色卡片查看标准轮廓与容差带。橙色虚线标出被忽略的笔端。每组只用已确认的前五个字归纳，每字一笔。不足五字时按实际数量计算。搜索和查看全部不会改变名单。
+        点击绿色卡片查看标准轮廓与容差带。橙色线标出端部可见的轮廓，笔身单独对齐。每组只用已确认的前五个字归纳，每字一笔。不足五字时按实际数量计算。搜索和查看全部不会改变名单。
       </div>
       <div class="box">
         <div class="row head">
@@ -921,7 +962,15 @@
           <span id="singleTitle"></span>
           <div id="single"></div>
         </div>
+        <section id="reviewPanel" aria-label="笔画审核">
+          <div id="dimensions"></div>
+          <label><input id="rejectGlyph" type="checkbox" disabled />人工审核不通过（整字切分错误）</label>
+          <small id="saveState" role="status"></small>
+          <button id="retrySave" hidden>重试</button>
+          <small id="reviewPath"></small>
+        </section>
       </div>
+      <div class="turnStrip" id="turnStrip"></div>
       <div id="meta"></div>
       <div class="controls" id="navPens"></div>
       <div class="sep"></div>
@@ -938,6 +987,7 @@
     <div class="inner">
       <div id="summaryRule"></div>
       <div id="summaryPane"></div>
+      <div class="turnStrip" id="summaryTurns"></div>
       <div id="bands">右侧叠合图的墨迹占比<i style="background:#d8ebe3"></i>20% 至 50%<i style="background:#78bda7"></i>50% 至 80%<i style="background:#096c5e"></i>80% 及以上</div>
       <p id="summaryNote"></p><button id="seeSample">查看代表笔画与同类样本 ›</button>
     </div>
@@ -1019,7 +1069,10 @@
     function endpoints(r) {
       return glyphs[r.k].pathsEnds[r.i];
     }
+    let referenceFilter = null;
+    const referenceLabels = ["无参考", "单笔参考"];
     function listHash() {
+      if (referenceFilter !== null) return "#" + referenceLabels[referenceFilter];
       if (selected && filters.every(Boolean))
         return "#" + ["分类", selected, ...filters].map(encodeURIComponent).join("-");
       return (
@@ -1055,12 +1108,13 @@
         }),
       );
     }
-    function choose(n) {
+    function choose(n, count = null) {
+      referenceFilter = count;
       selected = n;
       filters.fill("");
       $("query").value = "";
       page = 0;
-      history.replaceState(null, "", "#" + encodeURIComponent(n || "全部"));
+      history.replaceState(null, "", listHash());
       render();
       window.scrollTo(0, 0);
     }
@@ -1270,7 +1324,7 @@
       });
     }
     function excluded(vec){
-      return vec[3]==="有" ? (vec[4]==="有"?"忽略头尾":"忽略头部") : vec[4]==="有"?"忽略尾部":"完整轮廓";
+      return vec[3]==="有" ? (vec[4]==="有"?"头尾局部覆盖":"头部局部覆盖") : vec[4]==="有"?"尾部局部覆盖":"完整轮廓";
     }
     /* CONTOUR_SVG */
     function summaryImage(s,mode){
@@ -1284,17 +1338,73 @@
       const d=s.path||paths[p];
       return svg((mode==="cut"?path(p,"#dadeda"):"")+'<path fill-rule="evenodd" fill="#075f56" d="'+d+'"/>'+marks,mode==="cut"?box(p):[x-pad,-y-h-pad,w+2*pad,h+2*pad]);
     }
+    function exposedView(s, zoom) {
+      const g = glyphs[s.key], id = g.paths[s.stroke - 1];
+      const [x, y, width, height] = dims[id];
+      const frame = zoom ? [x - 28, -y - height - 22, width + 56, 174] : box(id);
+      const context = zoom ? g.paths.map(p => path(p, "#d4deda")).join("") : "";
+      const lines = s.exposed.segments.map(edge =>
+        '<polyline points="' + edge.join(" ") + '" fill="none" stroke="#cc551b" stroke-width="2" vector-effect="non-scaling-stroke"/>'
+      ).join("");
+      return svg(context + path(id, "#a4c7bb") +
+        '<path fill-rule="evenodd" fill="#075f56" d="' + s.path + '"/>' + lines, frame);
+    }
+    // Measure each ordinal independently. Only the active group's fixed
+    // references contribute, including after an edit moves a reference.
+    function turnStrip(target, r) {
+      const list = glyphs[r.k].turns?.[r.i] ?? [];
+      const refs = SUMMARIES[r.id]?.references ?? [];
+      $(target).replaceChildren(...list.map((turn, i) => {
+        const card = el("section"), info = el("div");
+        const title = "第 " + (i + 1) + " 折";
+        card.append(info);
+        if (!turn) {
+          info.append(el("b", title + " · 待复核"),
+            el("small","未能分离完整折角，未计入统计。"));
+          return card;
+        }
+        const pts = turn.points, xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
+        const left = Math.min(...xs), top = Math.max(...ys);
+        const box = [left-12,-top-12,Math.max(...xs)-left+24,top-Math.min(...ys)+24];
+        const image = el("div");
+        image.innerHTML = svg('<path fill="#d1ebe3" stroke="#007664" stroke-width="2" d="M'+
+          pts.join(" L")+'"/><line stroke="#bd562c" stroke-width="1.8" stroke-dasharray="4 3" x1="'+
+          pts[0][0]+'" y1="'+pts[0][1]+'" x2="'+pts.at(-1)[0]+'" y2="'+pts.at(-1)[1]+'"/>', box);
+        card.prepend(image);
+        info.append(el("b",title+" · "+turn.side+"折角衬线"),
+          el("small","纵伸 "+turn.height+"　横伸 "+turn.reach+"　弦长 "+turn.length));
+        const samples = refs.map(([k,n])=>glyphs[k].turns?.[n-1]?.[i])
+          .filter(t=>t && t.side===turn.side);
+        const median = key => {
+          const v = samples.map(t=>t[key]).sort((a,b)=>a-b), m = (v.length-1)/2;
+          return ((v[Math.floor(m)]+v[Math.ceil(m)])/2).toFixed(1);
+        };
+        info.append(el("small",samples.length>1
+          ? samples.length+" 笔参考中位数　"+["height","reach","length"].map(median).join(" / ")
+          : "同类可测参考 "+samples.length+" 笔，暂不归纳"));
+        card.title="橙色虚线连接衬线与笔身的两个接点。外伸量从各自接点量到折峰或折肩，单位为字体单位。";
+        return card;
+      }));
+    }
     function summaryCard(id){
       const s=SUMMARIES[id];
-      if(!s?.count)return el("small","暂无已确认参考");
+      if(!s?.count) {
+        const available = new Set(sets[id].filter(r=>!glyphs[r.k].rejected).map(r=>r.k)).size;
+        return el("small", available === 0 ? "无可用样本" :
+          "待确认参考 · " + available + " 字" + (available === 1 ? "，缺少第二字" : ""));
+      }
       const b=button(null,()=>showSummary(id),"summaryCard");
       b.title="查看 "+groups[id][0]+" · "+groups[id][1]+" 的归纳依据";
       const plot=el("div",null,"summaryPlot");
       plot.innerHTML=s.measurement?pieSections(s.measurement):s.contour?contourSVG(s.contour,false):summaryImage(s,"rep");
+      if (s.exposed?.values["头部右伸"] > 0)
+        plot.innerHTML = exposedView(s, false) + exposedView(s, true);
       b.append(el("b",s.count===1?"单笔参考":num(s.count)+" 笔归纳"),plot,el("small",excluded(s.features)+" ›",s.cuts.length?"trimmed":""));
       return b;
     }
+    let summaryGroup;
     function showSummary(id){
+      summaryGroup=id;
       const s=SUMMARIES[id],pane=$("summaryPane");
       if(!s?.count)return;
       $("summaryTitle").textContent=s.name+" · "+s.features[0]+"　"+(s.count===1?"单笔参考":num(s.count)+" 笔归纳");
@@ -1304,12 +1414,17 @@
         const fig=el("div",null,"figure");fig.innerHTML=html;fig.prepend(el("b",label));pane.append(fig);
       };
       const sample=sets[id].find(r=>r.k===s.key&&r.i===s.stroke-1);
+      turnStrip("summaryTurns",sample);
       add(desc(sample)+" · 原字",whole(sample));
-      add(s.cuts.length?"灰色部分已排除":"代表样本",summaryImage(s,"cut"));
+      if (s.exposed) {
+        add("笔身与可见端缘", exposedView(s, false));
+        if (s.features[0] === "垂竖" && s.features[3] === "有")
+          add("起笔局部 · 橙线为可见边缘", exposedView(s, true));
+      } else add("代表样本",summaryImage(s,"cut"));
       if(s.measurement?.kind==="fold"){
         add("内折角与笔身截面",pieSections(s.measurement));
         if(s.contour)add("本组几何规律",foldChart(s.contour,s.measurement));
-        $("summaryNote").textContent="参与归纳的笔画为 "+s.references.map(([k,i])=>k+"第"+i+"笔").join("、")+"。"+excluded(s.features)+"。紫点是内折角，橙线是测量截面。角度以度计，弯度为最大偏移占弦长的百分比，其余为字体单位。"+(s.name==="横撇"&&s.features[4]==="有"?"撇尾被覆盖，仅比较横段和折肩。":"")+(s.contour?"":"仅一笔，无法归纳范围。");
+        $("summaryNote").textContent="参与归纳的笔画为 "+s.references.map(([k,i])=>k+"第"+i+"笔").join("、")+"。"+excluded(s.features)+"。紫点是内折角，橙线是测量截面。角度以度计，弯度为最大偏移占弦长的百分比，其余为字体单位。"+(s.name==="横撇"&&s.features[4]==="有"?"仅排除撇尾切口，比较横段、折肩和可见撇身。":"")+(s.contour?"":"仅一笔，无法归纳范围。");
         $("bands").hidden=true;
       }else if(s.contour?.kind==="pie"){
         add("沿自身笔缘测量",pieSections(s.measurement));
@@ -1318,11 +1433,11 @@
         $("bands").hidden=true;
       }else{
       if(s.contour){
-        add("标准轮廓",contourSVG(s.contour,false));
+        add(s.exposed?"笔身标准轮廓":"标准轮廓",contourSVG(s.contour,false));
         add("笔缘容差带",contourSVG(s.contour));
       }
       if(s.count>1)add("外框叠合 · 仅供对照",summaryImage(s,"heat"));
-      $("summaryNote").textContent="参与归纳的笔画为 "+s.references.map(([k,i])=>k+"第"+i+"笔").join("、")+"。"+(s.cuts.length?excluded(s.features)+"。橙色虚线标出裁切位置。灰色部分不参与对齐、叠合或代表样本选择。":"使用完整轮廓。")+(s.count===1?"本组仅有一笔，无法判断组内共性。":"深色线是标准笔缘，浅绿色带表示允许的局部变化。外框叠合图不参与判定。")+(s.skipped.length?"另有 "+s.skipped.length+" 笔无法可靠裁切，未统计。":"");
+      $("summaryNote").textContent="参与归纳的笔画为 "+s.references.map(([k,i])=>k+"第"+i+"笔").join("、")+"。"+(s.cuts.length?excluded(s.features)+"。深绿色笔身参与对齐和叠合，端部可见轮廓单独测量。":"使用完整轮廓。")+(s.count===1?"本组仅有一笔，无法判断组内共性。":"深色线是标准笔缘，浅绿色带表示允许的局部变化。外框叠合图不参与判定。")+(s.skipped.length?"另有 "+s.skipped.length+" 笔无法可靠裁切，未统计。":"");
       if(s.contour){
         const w=s.contour.widths;
         $("summaryNote").textContent+=w.length===2
@@ -1330,6 +1445,14 @@
           : w.length?"沿笔身伸缩，笔身粗细中位数 "+w[0]+"（字体单位）。":"按轮廓弧长采样，沿笔缘寻找局部对应点。";
       }
       $("bands").hidden=s.count===1;
+      }
+      if (s.exposed) {
+        const facts = Object.entries(s.exposed.values).map(([name, value]) => {
+          const range = s.exposed.limits[name];
+          return name + " " + value + (range ? "（组内中位数 " + range[0] + "）" : "");
+        });
+        $("summaryNote").append(el("p", "端部接缝不计入测量。"
+          + (facts.length ? facts.join("　") + "，单位为字体单位。" : "可见部分不足以判断外伸。")));
       }
       $("seeSample").onclick=()=>{$("summaryDetail").close();pick(sample,true)};
       $("summaryDetail").showModal();
@@ -1345,7 +1468,8 @@
         "card" + (inModal && r === focusRef ? " on" : ""),
       );
       b.title = r.k + " · 第 " + (r.i + 1) + " 笔 · " + sources[s];
-      const inferred=glyphs[r.k].inferred?.[r.i];
+      const g = glyphs[r.k], base = g.baseGroups?.[r.i];
+      const inferred = g.inferred?.[r.i] ?? (base != null && base !== r.id ? groups[base][3] : null);
       if(inferred)b.title+=" · 按已确认标签展示，自动推断为 "+inferred.join(" · ");
       const pair = el("div", null, "pair");
       pair.innerHTML = whole(r) + svg(path(r.p, "#173f3b"), box(r.p));
@@ -1353,14 +1477,14 @@
       foot.append(
         el("strong", r.k),
         document.createTextNode("第" + (r.i + 1) + "笔"),
-        el("span", inferred ? "已标注" : "生产", "prod"),
+        el("span", g.rejected ? "已驳回" : inferred ? "已标注" : "生产", g.rejected ? "diff" : "prod"),
       );
       b.append(pair);
       {
         const ends = el("div", null, "ends");
         ends.append(...endViews(r));
         b.append(ends);
-        if (r.rank < 100) {
+        if (r.rank < 0 && !g.rejected) {
           b.classList.add("reference");
           pair.append(el("span", "样例", "tag"));
         }
@@ -1385,11 +1509,21 @@
         found = [];
       for (const b of $("names").children)
         b.classList.toggle("on", b.dataset.name === selected);
+      ["missing", "singleRef"].forEach((id, count) => {
+        const total = keys.filter(i => SUMMARIES[i]?.count === count &&
+          sets[i].some(r => !glyphs[r.k].rejected)).length;
+        $(id).textContent = referenceLabels[count] + " " + total + " 类";
+        $(id).classList.toggle("on", referenceFilter === count);
+      });
       for (const id of keys) {
         const [n, label, rule] = groups[id];
         if (selected && n !== selected) continue;
         if (filters.some((v, i) => v && groups[id][3][i] !== v)) continue;
         let list = sets[id];
+        if (referenceFilter !== null) {
+          if (SUMMARIES[id]?.count !== referenceFilter) continue;
+          list = list.filter(r => !glyphs[r.k].rejected);
+        }
         if (
           q &&
           !n.includes(q) &&
@@ -1403,7 +1537,7 @@
         if (list.length) found.push({ id, n, label, rule, list });
       }
       $("heading").replaceChildren(
-        document.createTextNode(selected || "全部笔画"),
+        document.createTextNode(referenceLabels[referenceFilter] || selected || "全部笔画"),
         el(
           "small",
           found.length +
@@ -1430,7 +1564,7 @@
           sub.append(
             el("b", vec[0]),
             traits,
-            button("看全部 " + num(sets[id].length) + " 笔 ›", () =>
+            button("看全部 " + num(referenceFilter === null ? sets[id].length : list.length) + " 笔 ›", () =>
               pick(list[0], true),
             ),
           );
@@ -1497,6 +1631,10 @@
           ) +
           "</g>";
       }
+      if (!pinned && !onlyLines) {
+        for (const turn of glyphs[r.k].turns?.[r.i] ?? [])
+          if (turn) body += '<polyline points="'+turn.points.join(" ")+'" fill="none" stroke="#d35a25" stroke-width="3" vector-effect="non-scaling-stroke"/>';
+      }
       $("singleTitle").textContent = pinned
         ? "绿 " + desc(r) + "　橙色虚线 " + desc(pinned) + " · 外框对齐"
         : "独立轮廓 · 等比显示";
@@ -1543,10 +1681,140 @@
         showBatch();
       });
     }
+    let refreshing;
+    async function syncAtlas() {
+      if (refreshing) return refreshing;
+      refreshing = (async () => {
+        const res = await fetch("/api/atlas-state?revision=" + (ATLAS.revision || ""), {cache:"no-store"});
+        const state = await res.json();
+        if (!res.ok) throw Error(state.error || "图谱同步失败");
+        if (!state.revision || edits.length) return;
+        for (const [k, g] of Object.entries(glyphs)) {
+          if (g.baseGroups) {
+            for (const [i, id] of Object.entries(g.baseGroups)) g.pathsGroups[i] = id;
+            delete g.baseGroups;
+          }
+          delete g.rejected;
+          if (state.reviewed[k])
+            [g.pathsGroups, g.baseGroups, g.rejected] = state.reviewed[k];
+        }
+        groups.splice(0, groups.length, ...state.groups);
+        for (const id of Object.keys(SUMMARIES)) delete SUMMARIES[id];
+        Object.assign(SUMMARIES, state.summaries);
+        ATLAS.revision = state.revision;
+        rebuild();
+        if ($("summaryDetail").open) {
+          if (SUMMARIES[summaryGroup]?.count) showSummary(summaryGroup);
+          else $("summaryDetail").close();
+        }
+        if ($("detail").open) {
+          const {k, i} = focusRef;
+          const id = glyphs[k].pathsGroups[i];
+          pick(sets[id].find(r => r.k === k && r.i === i));
+        }
+      })();
+      try { await refreshing; } finally { refreshing = null; }
+    }
+    if (/^https?:$/.test(location.protocol)) {
+      const refresh = () => {
+        if (!document.hidden && !saving && !edits.length)
+          syncAtlas().catch(() => reviewStatus("同步失败，请检查本地服务", true));
+      };
+      setInterval(refresh, 1500);
+      document.addEventListener("visibilitychange", refresh);
+    }
+    let reviewTurn = 0, saving = false;
+    const edits = [];
+    const reviewKey = (r) => r.k + "-" + (r.i + 1);
+    function reviewStatus(message, failed = false) {
+      $("saveState").textContent = message;
+      $("saveState").style.color = failed ? "var(--brick)" : "var(--teal)";
+      $("retrySave").hidden = !failed;
+    }
+    async function requestReview(change, key) {
+      const response = await fetch("/api/atlas-review" + (change ? "" : "?key=" + encodeURIComponent(key)),
+        change ? {method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify(change), keepalive:true} : {cache:"no-store"});
+      if (!response.headers.get("content-type")?.includes("application/json"))
+        throw Error("请使用 4412 本地审核服务");
+      const result = await response.json();
+      if (!response.ok) throw Error(result.error || "无法读取审核数据");
+      return result;
+    }
+    async function flushEdits() {
+      if (saving) return;
+      saving = true;
+      try {
+        while (edits.length) {
+          const edit = edits[0];
+          reviewStatus(edit.key + " 正在保存…");
+          await requestReview(edit);
+          edits.shift();
+        }
+        if (refreshing) await refreshing;
+        await syncAtlas();
+        reviewStatus("已保存并同步图谱");
+      } catch (e) {
+        reviewStatus((edits.length ? edits[0].key + " 未保存 · " : "同步失败 · ") + e.message, true);
+      } finally {
+        saving = false;
+        if (edits.length && $("retrySave").hidden) flushEdits();
+      }
+    }
+    $("retrySave").onclick = () => edits.length ? flushEdits() : loadReview(focusRef);
+    window.addEventListener("beforeunload", e => {
+      if (edits.length) { e.preventDefault(); e.returnValue = ""; }
+    });
+    async function loadReview(r) {
+      const turn = ++reviewTurn, key = reviewKey(r);
+      const table = $("dimensions"), reject = $("rejectGlyph");
+      table.replaceChildren();
+      reject.disabled = true;
+      reject.checked = false;
+      $("reviewPath").textContent = "";
+      if (!edits.length) reviewStatus("读取中…");
+      try {
+        const info = await requestReview(null, key);
+        if (turn !== reviewTurn) return;
+        const {version, confirmed, inferred, features, options} = info;
+
+        const change = patch => {
+          edits.push({key, version, ...patch});
+          flushEdits();
+        };
+        reject.checked = info.rejected;
+        for (const edit of edits) {
+          if ("rejected" in edit && edit.key.split("-")[0] === r.k) reject.checked = edit.rejected;
+          if (edit.key === key && "axis" in edit) features[edit.axis] = edit.value;
+        }
+        for (const title of ["维度","原分类","推断","本次审核"]) table.append(el("small", title));
+        axes.forEach((axis, i) => {
+          const field = el("select");
+          field.setAttribute("aria-label", axis);
+          options[i].forEach(value => field.add(new Option(value, value)));
+          field.value = features[i];
+          const highlight = () => field.classList.toggle("changed", field.value !== confirmed[i]);
+          highlight();
+          field.onchange = () => {
+            highlight();
+            change({axis:i, value:field.value});
+          };
+          const diff = inferred[i] !== confirmed[i] ? "diff" : "";
+          table.append(el("span", axis, diff), el("span", confirmed[i]), el("span", inferred[i], diff), field);
+        });
+        reject.disabled = false;
+        reject.onchange = () => change({rejected:reject.checked});
+        $("reviewPath").textContent = "data/dimension-reviews/" + info.batch + ".json";
+        if (!edits.length) reviewStatus(info.rejected ? "已驳回 · 不参与归纳" : "已同步本地文件");
+      } catch (e) {
+        if (turn === reviewTurn) reviewStatus(e.message, true);
+      }
+    }
     function pick(r, first = false) {
       if (!r) return;
       if (first || focusRef?.id !== r.id) pinned = null;
       focusRef = r;
+      loadReview(r);
       const g = glyphs[r.k],
         [name, label, rule] = groups[r.id],
         list = sets[r.id],
@@ -1555,6 +1823,7 @@
       $("detailTitle").textContent = desc(r) + " · " + name + "　" + label;
       $("rule").textContent = rule + "　[" + groups[r.id][3].join(", ") + "]";
       $("original").innerHTML = whole(r);
+      turnStrip("turnStrip",r);
       const [, , w, h] = dims[r.p],
         c = g.seq[r.i][1],
         hasTrend = g.old?.[r.i] === r.p;
@@ -1610,7 +1879,7 @@
     $("next").onclick = () => move(1);
     $("detail").onkeydown = (e) => {
       if (
-        e.target.tagName !== "INPUT" &&
+        !e.target.matches("input,select") &&
         ["ArrowLeft", "ArrowRight"].includes(e.key)
       ) {
         e.preventDefault();
@@ -1655,7 +1924,10 @@
       page = 0;
       render();
     };
+    $("missing").onclick = () => choose("", 0);
+    $("singleRef").onclick = () => choose("", 1);
     $("reset").onclick = () => {
+      referenceFilter = null;
       filters.fill("");
       history.replaceState(null, "", "#全部");
       selected = "";
@@ -1666,6 +1938,10 @@
       $("info").hidden = !$("info").hidden;
     };
     const [k, number, summaryStroke] = decodeURIComponent(location.hash.slice(1)).split("-");
+    if (referenceLabels.includes(k)) {
+      referenceFilter = referenceLabels.indexOf(k);
+      selected = "";
+    }
     if(k==="分类" && names.includes(number)){
       const values=decodeURIComponent(location.hash.slice(1)).split("-").slice(2);
       if(values.length===axes.length){

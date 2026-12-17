@@ -76,6 +76,23 @@ export function foldGeometry(rings, size, name) {
   return { slant: angles[Math.floor(angles.length / 2)], sag, rise };
 }
 
+// The lower run is the outgoing arm. For 横折折 it only starts at the
+// second turn, so sample the right side instead of the entire first bar.
+export function outgoingBar(name, rings, size) {
+  const [left, , width] = size;
+  const double = name === "横折折";
+  const bar = arm(rings, size, 0, true, double ? 0.69 : 0.43, double ? 0.84 : 0.64);
+  if (bar.length < 2) return null;
+  const [x, y] = bar[0], [u, v] = bar.at(-1);
+  if (u <= x) return null;
+  const endX = left + width;
+  const slope = (v - y) / (u - x);
+  return {
+    line: [[endX, y + (endX - x) * slope], [x, y]],
+    rise: degrees(v - y, u - x),
+  };
+}
+
 // End faces for a single arm. Working in the arm's own coordinates lets us
 // locate the terminal face even when the outermost vertex is a serif.
 function face(rings, ux, uy, first, lowSide) {
@@ -202,6 +219,64 @@ export function hasFoot(rings, [x, y, w, h]) {
   const reach = (f) =>
     x + w - (intervals(rings, 1, y + rise * f).at(-1)?.[1] ?? x + w);
   return reach(0.35) > 24 && reach(0.55) > 16;
+}
+
+// A diagonal seam narrows the same way as a round foot. A true foot
+// turns progressively upward along the right side of the lower edge.
+// Use shaft-relative stations so subdivision of a straight cut has no effect.
+function roundStemFoot(rings, width) {
+  const xs = [0.28, 0.37, 0.44, 0.49].map(f => f * width);
+  const ys = xs.map(x => intervals(rings, 0, x)[0]?.[0]);
+  const angles = xs.slice(1).map((x, i) =>
+    degrees(ys[i+1] - ys[i], x - xs[i]));
+  return angles[1] > angles[0] + 1 && angles[2] > angles[1] + 1;
+}
+
+// Require a continuous horizontal face on one ring. Tiny extra rings from
+// boolean cuts can extend slightly below the actual face (鳢).
+export function horizontalFace(rings, level, minWidth) {
+  return rings.some(ring => {
+    const near = ([, y]) => Math.abs(y - level) <= 0.6;
+    const start = ring.findIndex(p => !near(p));
+    if (start < 0) return false;
+    let lo = Infinity, hi = -Infinity;
+    for (let j = 1; j < ring.length; j++) {
+      const p = ring[(start + j) % ring.length];
+      if (!near(p)) {
+        lo = Infinity;
+        hi = -Infinity;
+        continue;
+      }
+      lo = Math.min(lo, p[0]);
+      hi = Math.max(hi, p[0]);
+      if (hi - lo >= minWidth) return true;
+    }
+    return false;
+  });
+}
+
+// Inspect the bottom of the descending arm, away from the shoulder.
+// A straight seam (including a slanted one) has zero sag relative to its
+// chord. A rounded foot bends progressively up towards the right.
+export function roundedVerticalTail(rings, [, y, , h]) {
+  if (horizontalFace(rings, y, 30)) return false;
+  const band = intervals(rings, 1, y + Math.min(30, h * 0.35)).at(-1);
+  if (!band) return false;
+  const [left, right] = band;
+  const w = right - left;
+  if (w < 20 || w > 110) return false;
+  const ys = [0.09, 0.29, 0.49, 0.69, 0.89].map(f =>
+    intervals(rings, 0, left + f * w)[0]?.[0]);
+  if (!ys.every(v => Number.isFinite(v) && v - y < 32)) return false;
+  const rise = ys[4] - ys[0];
+  // A partial cut may leave only a small arc at the right corner (萎).
+  const centered = rings.map(r => r.map(([x, v]) => [x - mean(band), v]));
+  return (
+    roundStemFoot(centered, w) ||
+    (rise > 1 &&
+      (ys[0] + ys[4]) / 2 - ys[2] > w * 0.025 &&
+      ys[4] - ys[3] > ys[1] - ys[0] + 1)
+  );
 }
 
 // A sloping upper cut can be made from many short Bézier chords. Probe

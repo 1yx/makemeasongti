@@ -39,7 +39,8 @@ def report(out):
         if pins[k, i] != (n, v, fingerprint(path, line)):
             raise ValueError("Reference changed: " + k)
         poly = shape(parse(path))
-        r = bank.compare(k, n, v, poly, line)
+        neighbors = [shape(parse(s)) for j, s in enumerate(glyph["strokes"], 1) if j != i]
+        r = bank.compare(k, n, v, poly, line, neighbors)
         counts[r["reason"] or "通过"] += 1
         if not r["reason"] or r["samples"] < 2:
             continue

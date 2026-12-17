@@ -57,7 +57,8 @@ def build(out):
             for i, (group, v) in enumerate(zip(g["pathsGroups"], labels, strict=True)):
                 total += 1
                 name, _, _, u = data["groups"][group]
-                if v != g.get("inferred", {}).get(str(i), u):
+                base = g.get("baseGroups", {}).get(str(i), group)
+                if v != g.get("inferred", {}).get(str(i), data["groups"][base][3]):
                     raise ValueError(
                         f"stale atlas or inconsistent classifier {k}{i + 1}"
                     )

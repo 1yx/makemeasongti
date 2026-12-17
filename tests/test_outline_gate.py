@@ -33,7 +33,8 @@ class OutlineTests(unittest.TestCase):
         file = self.base / "bank.npz"
         self.vec = ["垂竖", "短", "有", "无", "无"]
         meta = dict(
-            version=7,
+            version=9,
+            edges=[{} for _ in range(5)],
             excluded="",
             classes={},
             roles={},

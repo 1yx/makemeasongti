@@ -7,7 +7,7 @@ import shutil
 from pathlib import Path
 
 import pi_review
-from engine.admission import production_seeds, vetoes
+from engine.admission import production_seeds, vetoes, donor_holds
 from generate import effective_verdict, generate, package, retry
 
 
@@ -57,8 +57,11 @@ def run(
     for folder in ("glyphs", "detail"):
         (out / folder).mkdir(exist_ok=True)
     config = dict(
-        chars=chars, width=width, outline_gate=7, admission="machine+whole-pi-v1"
+        chars=chars, width=width, outline_gate=9, admission="machine+whole-pi-v1"
     )
+    held = donor_holds()
+    if quad or mode:
+        config["donor_holds"] = sorted(held)
     if excluded and excluded != chars:
         config["excluded"] = excluded
     excluded = excluded or chars
@@ -186,11 +189,13 @@ def run(
                         raise ValueError("inconsistent QA " + k)
                     if h in veto.get(k, {}):
                         record["veto"] = veto[k][h]
+                    elif k in held:
+                        record["veto"] = "needs_repair"
                     elif k not in seeds:
                         additions[k] = dict(
                             record, machine="machine_pass", quad="pass", qa_sha256=h
                         )
-                if mode:
+                if mode and k not in held:
                     additions[k] = dict(record, machine="machine_pass")
         if mode and additions:
             additions = screen(out, additions, mode, model, jobs, kaishu)

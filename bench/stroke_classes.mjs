@@ -8,6 +8,8 @@ import {
   describe,
   makeAnalyzer,
 } from "./stroke_dimensions.mjs";
+import { turnSerifs } from "../geometry/turn-serifs.mjs";
+import { pathToRings } from "../geometry/outline-median.mjs";
 import { outlineBounds } from "../geometry/stroke-classes.mjs";
 const { glyphs, paths } = JSON.parse(fs.readFileSync(0, "utf8")),
   out = process.argv[2];
@@ -33,6 +35,8 @@ for (const [k, g] of Object.entries(glyphs)) {
     );
     delete g[field + "Lines"];
     g[field + "Groups"] = g[field].map((id, i) => {
+      const turns = turnSerifs(g.seq[i][0], pathToRings(paths[id]));
+      if (turns.length) (g.turns ??= {})[i] = turns;
       const n = g.seq[i][0],
         vec = features[i],
         name = describe(vec);

@@ -67,9 +67,32 @@ class FoldRules(unittest.TestCase):
             if vec[4] == "有":
                 self.assertFalse({"撇端粗细", "横尾高度", "钩尖高度"} & f.keys())
                 if name == "横撇":
-                    self.assertNotIn("折后转角", f)
-                    self.assertEqual(len(r["lines"]), 9)
+                    self.assertIn("折后转角", f)
+                    self.assertEqual(len(r["lines"]), 22)
             self.assertIn("折峰高度", f)
+
+    def test_covered_pie_requires_a_visible_descending_arm(self):
+        from engine.outline_gate import OutlineGate
+        pool = production_seeds(Path("data"), vetoes())
+        vec = ("横直撇", "无", "无", "无", "有")
+        gate = OutlineGate.__new__(OutlineGate)
+        ids = references()["横撇", vec]
+        gate.models = {}
+        gate.labels = [[k, "横撇", vec, i] for k, i in ids]
+        gate.members = {("横撇", vec): list(range(len(ids)))}
+        gate.records = self.items[tuple(ids[0])][3]
+        for k, i in [("吼", 4), ("痛", 6), ("踊", 8), ("学", 6)]:
+            g = read(pool[k][0])
+            poly = shape(parse(g["strokes"][i-1]))
+            line = g["medians"][i-1]
+            row = gate.compare(k, "横撇", vec, poly, line)
+            self.assertFalse(row["reason"], k)
+        corner = -row["measurement"]["corner"][1]
+        for bad, guide in [
+            (box(100, 500, 700, 530), [(100, 515), (700, 515)]),
+            (poly.intersection(box(0, corner-65, 1024, 1024)), line),
+        ]:
+            self.assertTrue(gate.compare("学", "横撇", vec, bad, guide)["reason"])
 
     def test_straight_and_curved_hooks(self):
         _, vec, _, straight = self.items["巾", 2]
