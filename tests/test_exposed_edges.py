@@ -22,8 +22,8 @@ class VisibleEnds(unittest.TestCase):
         gate.labels, gate.records, gate.edges = [], [], []
         cls.items = {}
         for kind, chars, slots in [
-            ("长", "他们休位亿", [2] * 5),
-            ("短", "石岩硬码矾", [3, 6, 3, 3, 3]),
+            ("弧", "他们休位亿", [2] * 5),
+            ("直", "石岩硬码矾", [3, 6, 3, 3, 3]),
             ("无", "千爪禾秃秀", [3] * 5),
         ]:
             vec = ("垂竖", kind, "有", "有", "无")
@@ -38,7 +38,7 @@ class VisibleEnds(unittest.TestCase):
                 cls.items[k] = (vec, poly, guide, paths)
                 ids.append(len(gate.records))
                 gate.labels.append([k, "竖", vec, i])
-                gate.records.append(register(body, vec[0], vec, "竖"))
+                gate.records.append(register(body, vec[0], vec, "竖", cuts))
                 gate.edges.append(values)
 
     def test_exposed_serif_cannot_borrow_another_model(self):
@@ -48,12 +48,12 @@ class VisibleEnds(unittest.TestCase):
             self.assertEqual(result["samples"], 4)
             self.assertFalse(result["reason"], k)
             self.assertNotIn("unobservable", result)
-            self.assertEqual("头部回收弧深" in result["ends"], vec[1] == "长")
-            for kind in {"长", "短", "无"} - {vec[1]}:
+            self.assertEqual("头部回收弧深" in result["ends"], vec[1] == "弧")
+            for kind in {"弧", "直", "无"} - {vec[1]}:
                 wrong = [vec[0], kind, *vec[2:]]
                 self.assertEqual(
                     self.gate.compare(k, "竖", wrong, p, line, others)["reason"],
-                    "头部衬线长度不符", k,
+                    "头部衬线形态不符", k,
                 )
 
     def test_flattening_exposed_return_is_detected(self):
@@ -62,7 +62,7 @@ class VisibleEnds(unittest.TestCase):
         # Preserve the tip, junction and shaft; replace just the curve by a line.
         bad = Polygon(pts[~((pts[:, 0] > 239.62) & (pts[:, 0] < 269.31))])
         r = self.gate.compare_candidates("他", "竖", vec, bad, line, others)
-        self.assertEqual(r["reason"], "头部回收弧深异常")
+        self.assertEqual(r["reason"], "头部衬线形态不符")
 
     def test_hidden_seam_does_not_contribute_to_terminal_extent(self):
         shaft = box(0, 0, 50, 500)

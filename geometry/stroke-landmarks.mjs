@@ -137,6 +137,15 @@ function face(rings, ux, uy, first, lowSide) {
   return [point(start, t + slope * (start - edge)), point(c, d)];
 }
 
+// Infer the direction from the cut, independent of a transferred median.
+export function isLeftDot(rings, size) {
+  const center = t => {
+    const spans = intervals(rings, 1, size[1] + t * size[3]);
+    return spans.length === 1 ? mean(spans[0]) : NaN;
+  };
+  return center(.8) - center(.2) > .15 * size[2];
+}
+
 export function strokeEnds(name, rings, size) {
   const [x, y, w, h] = size;
   const horizontal = () => {
@@ -179,6 +188,7 @@ export function strokeEnds(name, rings, size) {
   if (name === "提" && h <= w * 1.35) return [horizontal(), right()];
   if (name === "竖") return [vertical(), bottom()];
   if (name === "撇" || name === "平撇") return simple(-w, -h);
+  if (name === "点" && isLeftDot(rings, size)) return simple(-w, -h);
   if (["点", "平点", "捺", "平捺", "斜钩"].includes(name)) return simple(w, -h);
   if (name === "提") {
     const top = face(rings, 0, 1, false, true);
@@ -339,6 +349,75 @@ export function terminalSeam(rings, neighbors, inside) {
         if (hit) return true;
       }
       a = b;
+    }
+  }
+  return false;
+}
+
+// Measure the right-hand projection relative to the first descending edge.
+// The hook, return stroke, and any following folds must stay out of the fit.
+export function verticalHead(rings, [, bottom, , h], shaft) {
+  const top = bottom + h;
+  const simple = !!shaft;
+  if (!shaft || Math.abs(shaft.slope) > 0.02) {
+    // The leftmost interval follows the initial downstroke even when
+    // a second vertical or a hook spans the same height.
+    const samples = [];
+    for (let depth = 42; depth <= Math.min(h * 0.78, 145); depth += 4) {
+      const band = intervals(rings, 1, top - depth)[0];
+      if (!band || band[1] - band[0] < 25 || band[1] - band[0] > 100) continue;
+      samples.push([band[1], top - depth]);
+    }
+    const slopes = [];
+    for (let j = 1; j < samples.length; j++) {
+      const [x, v] = samples[j], [u, t] = samples[j - 1];
+      const slope = (x - u) / (v - t);
+      if (Math.abs(slope) < 0.6 && t - v <= 5) slopes.push(slope);
+    }
+    if (slopes.length < 3 && !shaft) return null;
+    const median = values => values.sort((a,b) => a-b)[Math.floor(values.length / 2)];
+    const slope = median(slopes);
+    const x = median(samples.map(([u,v]) => u + (top - v) * slope));
+    if (slopes.length >= 3) shaft = {x, level: top, slope};
+  }
+  const {x, level, slope} = shaft;
+  const depth = simple ? h * 0.35 : Math.min(90, h * 0.35);
+  let over = 0;
+  for (const ring of rings) for (const [u, v] of ring) {
+    if (v <= top - depth) continue;
+    const offset = u - x - (v - level) * slope;
+    // Exclude the distant tip of a return stroke, e.g. 竖弯钩.
+    if (simple || offset <= 65) over = Math.max(over, offset);
+  }
+  // Remove the shaft tilt before sampling the underside of the projection.
+  // A long straight return and a small curved one must stay distinct.
+  const head = {over, serif: "无", right: x + (top - level) * slope, top, slope};
+  if (over <= 2) return head;
+  const local = rings.map(ring => ring.map(([u,v]) => [u-x-(v-level)*slope, v-top]));
+  const lower = [0.1, 0.5, 0.9].map(t => intervals(local, 0, over*t).at(-1)?.[0]);
+  if (!lower.every(Number.isFinite)) return null;
+  const sag = (lower[0] + lower[2]) / 2 - lower[1];
+  return {...head, sag, serif: sag > 0.6 ? "弧" : "直"};
+}
+
+// A short oblique cut on the left shoulder may miss all central cap probes.
+// Check that one neighbor occupies the outside of the whole cut. A flat
+// seat, the descending cap and the right-hand return are not such cuts.
+export function verticalHeadSeam(rings, head, neighbors, inside) {
+  if (!head) return false;
+  const {right, top, slope} = head;
+  for (const ring of rings) {
+    for (let i=0; i<ring.length; i++) {
+      let a = ring[i], b = ring[(i+1)%ring.length];
+      if (a[0] > b[0]) [a,b] = [b,a];
+      const dx = b[0]-a[0], dy = b[1]-a[1];
+      if (dx < 5 || dy < 2 || a[1] < top-100 || b[1] < top-30 ||
+          b[0] > right + (b[1]-top)*slope + 1) continue;
+      const len = Math.hypot(dx,dy);
+      const point = (t,d) => [a[0]+t*dx-d*dy/len, a[1]+t*dy+d*dx/len];
+      if (inside(point(.5,1), rings) || !inside(point(.5,-1), rings)) continue;
+      if (neighbors.some(n => [.2,.5,.8].every(t => inside(point(t,1), n.rings))))
+        return true;
     }
   }
   return false;

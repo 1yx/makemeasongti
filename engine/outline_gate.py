@@ -15,7 +15,9 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.stroke_summary import visible, svg_path
 from engine.contour_model import register, fit, score, diagram
-from engine import exposed_edges
+from engine import exposed_edges, covered_spurs
+from engine.topology import shoulder_anchor
+from engine.subclass_match import native_stem, frame_heads
 
 
 class OutlineGate:
@@ -26,12 +28,12 @@ class OutlineGate:
             self.roles = meta["roles"]
             self.vectors = meta["vectors"]
             if (
-                meta.get("version") != 9
+                meta.get("version") != 12
                 or meta["excluded"] != excluded
                 or (donors is not None and set(self.classes) != set(donors))
             ):
                 raise ValueError("outline bank mismatch")
-        self.records = [(np.asarray(p), w) for p, w in meta["records"]]
+        self.records = [(np.asarray(p), *data) for p, *data in meta["records"]]
         self.labels = meta["labels"]
         self.edges = meta["edges"]
         self.members = defaultdict(list)
@@ -55,10 +57,12 @@ class OutlineGate:
     def preview(self, k, name, vec):
         return diagram(self.model(self.independent(k, name, vec), vec[0]))
 
-    def compare_candidates(self, k, name, vec, g, line, neighbors=None):
+    def compare_candidates(self, k, name, vec, g, line, neighbors=None, ink=None):
         # A seam is not evidence that the entire serif disappeared.
         hidden = [i for i in (1, 2) if vec[i + 2] == "有"]
         opts = {} if neighbors is None else {"neighbors": neighbors}
+        if ink is not None:
+            opts["ink"] = ink
         initial = self.compare(k, name, vec, g, line, **opts)
         if "头部右伸" in initial.get("ends", {}):
             hidden = [i for i in hidden if i != 1]
@@ -94,10 +98,10 @@ class OutlineGate:
             ]
         return best
 
-    def compare(self, k, name, vec, g, line, neighbors=None):
+    def compare(self, k, name, vec, g, line, neighbors=None, ink=None, contacts=None):
         ids = self.independent(k, name, vec)
         refs = [[self.labels[j][0], self.labels[j][3]] for j in ids]
-        row = dict(samples=len(ids), features=vec, references=refs, model="atlas-v9")
+        row = dict(samples=len(ids), features=vec, references=refs, model="atlas-v12")
         # A foreign horizontal bar must not disappear into a trimmed tail.
         # Compare the full terminal span with the descending arm before cutting.
         if name == "横折" and vec[4] == "有":
@@ -117,6 +121,9 @@ class OutlineGate:
         try:
             poly, cuts = visible(g, line, flags, vec[0])
             if cuts:
+                adjacent = neighbors if contacts is None else contacts
+                if adjacent and next(covered_spurs.repairs(g, poly, adjacent), None):
+                    return dict(row, reason="覆盖接缝毛刺")
                 row["visible_path"] = svg_path([np.asarray(poly.exterior.coords)])
                 values, _ = exposed_edges.measure(g, poly, cuts, vec, neighbors)
                 row["ends"] = values
@@ -141,8 +148,19 @@ class OutlineGate:
         except (ValueError, GEOSException):
             return dict(row, reason="同类轮廓无法稳定对齐")
         try:
-            record = register(poly, vec[0], vec, name)
-            return dict(row, **score(model, record, vec[0]))
+            record = register(poly, vec[0], vec, name, cuts)
+            metrics = score(model, record, vec[0])
+            if metrics["reason"] == "笔身粗细异常":
+                proof = native_stem(poly, ink, vec[0], model, record)
+                if proof:
+                    # Only normalize the width measurement. Score the complete
+                    # unmodified contour again, including spikes and notches.
+                    widths = list(record[1])
+                    widths[-1] = model[2][-1]
+                    metrics = score(model, (record[0], widths, *record[2:]), vec[0])
+                    metrics["widths"] = np.round(record[1], 2).tolist()
+                    metrics["native_stem"] = proof
+            return dict(row, **metrics)
         except (ValueError, GEOSException):
             return dict(row, reason="笔段或覆盖区无法可靠定位")
 
@@ -154,7 +172,7 @@ class OutlineGate:
             self.worker = None
             atexit.unregister(self.close)
 
-    def check(self, k, seq, final, matches, guides):
+    def check(self, k, seq, final, matches, guides, ink=None):
         if not len(seq) == len(final) == len(guides) > 0:
             raise ValueError("incomplete cut")
         if self.worker is None:
@@ -197,18 +215,36 @@ class OutlineGate:
             for m in matches
             for s, label in zip(m["slots"], m.get("outline_classes", []))
         }
+        names = [s[0] for s in seq]
+        protected = set(frame_heads(names, matches))
         result = []
         for i, ((name, *_), vec, g, line) in enumerate(
             zip(seq, vectors, final, lines, strict=True), 1
         ):
+            source = sources.get(i)
+            if source and vec:
+                expected = source.split(" · ")
+                drift = [j for j,(a,b) in enumerate(zip(expected,vec)) if a != b]
+            else:
+                drift = []
+            cap = shoulder_anchor(names, final, i-1) if valid[i-1] and (
+                (i > 1 and names[i-2] == "撇") or name == "竖弯钩"
+            ) else None
             if not valid[i - 1]:
                 metrics = dict(reason="空笔、断裂或孔洞")
+            elif (i > 1 and names[i-2:i+1] == ["撇", "竖", "横折"] and valid[i-2]
+                  and covered_spurs.inset_seam(final[i-2], g)):
+                metrics = dict(reason="覆盖接缝毛刺", features=vec)
+            elif cap is not None and g.bounds[3] > cap[1] + .1:
+                metrics = dict(reason="竖头越过衬线顶端", features=vec)
+            elif i in protected and vec and any(j in drift for j in (0, 1, 3)):
+                metrics = dict(reason="穿撇竖头与迁移源不符", features=vec)
             elif not vec:
                 metrics = dict(reason="轮廓分类证据不足")
             else:
                 metrics = self.compare_candidates(
                     k, name, vec, g, line,
-                    [p for j, p in enumerate(final, 1) if j != i and valid[j-1]],
+                    [p for j, p in enumerate(final, 1) if j != i and valid[j-1]], ink=ink,
                 )
                 vec = metrics["features"]
             result.append(
@@ -216,7 +252,8 @@ class OutlineGate:
                     stroke=i,
                     name=name,
                     subclass=" · ".join(vec) if vec else None,
-                    source_class=sources.get(i),
+                    source_class=source,
+                    **(dict(class_drift=drift, measured=vectors[i-1]) if drift else {}),
                     **metrics,
                 )
             )

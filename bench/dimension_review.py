@@ -137,7 +137,7 @@ class Review:
                 char=k, stroke=i + 1, name=name, fingerprint=fp, confirmed=vec,
                 options=[
                     sorted(self.forms[name] | {inferred[0]}),
-                    ["无", "短", "长"] if name.startswith("竖") else ["无", "有"],
+                    ["无", "直", "弧"] if name.startswith("竖") else ["无", "有"],
                     *[["无", "有"] for _ in range(3)],
                 ],
             )
@@ -261,6 +261,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(dict(version=review.version, data=review.read()))
             except (ValueError, KeyError, OSError, TypeError) as e:
                 return self.reply(dict(error=str(e)), 409)
+        report = "data/candidates/rejected_recut/index.html"
+        if path == "/" + report and (ROOT / report).is_file():
+            return self.send_body((ROOT / report).read_bytes(), "text/html")
         for file in ("index.html", "atlas.js", "summaries.js"):
             if path == "/" + ATLAS + file:
                 return self.send_body(

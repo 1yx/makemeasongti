@@ -11,7 +11,9 @@ sys.path.insert(0, str(ROOT))
 from engine.admission import production_seeds, read, vetoes
 from engine.outlines import parse, shape
 from engine.outline_gate import OutlineGate
-from engine.contour_model import register, resample
+from engine.contour_model import register, resample, N
+from engine.visible_arcs import sample, vertices
+import numpy as np
 from bench.stroke_summary import visible, fingerprint
 
 
@@ -55,8 +57,14 @@ def report(out):
         if "measurement" in r:
             points = r["measurement"]
         elif "limits" in r:
-            body = visible(poly, line, [x == "有" for x in v[3:]], v[0])[0]
-            points = (resample(register(body, v[0])[0]) * [1, -1]).round(1).tolist()
+            body, cuts = visible(poly, line, [x == "有" for x in v[3:]], v[0])
+            record = register(body, v[0], v, n, cuts)
+            if cuts:
+                arcs = record[2]
+                curve = np.vstack([sample(vertices(record[0], run), N//len(arcs)) for run in arcs])
+            else:
+                curve = resample(record[0])
+            points = (curve * [1, -1]).round(1).tolist()
         sources = "、".join(a + str(j) for a, j in r["references"])
         cards.append(f"""<article id="{k}-{i}"><a href="#{k}-{i}">{k} · 第 {i} 笔 · {n}</a>　{r["reason"]}
         <p>{" · ".join(v)}　　参考 {sources}</p>
@@ -94,7 +102,12 @@ def report(out):
       a.innerHTML=contourSVG(model);
       if(!points.length){{b.textContent='未能对齐';return}}
       const [x,y,w,h]=model.box,xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),X=Math.min(x,...xs)-5,Y=Math.min(y,...ys)-5;
-      b.innerHTML=contourSVG({{...model,box:[X,Y,Math.max(x+w,...xs)-X+5,Math.max(y+h,...ys)-Y+5]}}).replace('</svg>','<polygon points="'+points.join(' ')+'" stroke="#eb7027" vector-effect="non-scaling-stroke" stroke-width="1.8" fill="none"/></svg>');
+      const count=model.arcs||1,size=points.length/count,tag=model.arcs?'polyline':'polygon';
+      let lines='';
+      for(let i=0;i<count;i++){{
+        lines+='<'+tag+' points="'+points.slice(i*size,(i+1)*size).join(' ')+'" stroke="#eb7027" vector-effect="non-scaling-stroke" stroke-width="1.8" fill="none"/>';
+      }}
+      b.innerHTML=contourSVG({{...model,box:[X,Y,Math.max(x+w,...xs)-X+5,Math.max(y+h,...ys)-Y+5]}}).replace('</svg>',lines+'</svg>');
     }}</script>{"".join(cards)}</html>""")
     (out / "reference-check.json").write_text(
         json.dumps(

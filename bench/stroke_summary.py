@@ -79,7 +79,7 @@ def visible(poly, median, flags, form=None):
             median = (
                 [(center, Y), (center, y)] if vertical else [(x, center), (X, center)]
             )
-        if form in ("横直撇", "横弧撇", "类似横折", "横倾折", "横垂折") and flags[0]:
+        if form in ("横直撇", "横弧撇", "类似横折", "横倾折", "横垂折", "齐横直折", "齐横弧折") and flags[0]:
             # Anchor the cut in the actual horizontal arm. A transferred
             # guide may turn towards a different component before this cut.
             p = np.asarray(poly.simplify(1).exterior.coords)
@@ -182,7 +182,7 @@ def summarize(items, flags, paths, features=None, name=None, glyphs=None):
                     if any(flags)
                     else shape(parse(paths[p]))
                 )
-                record = register(poly, form, features, name)
+                record = register(poly, form, features, name, marks)
                 if glyphs is not None and marks:
                     neighbors = [shape(parse(paths[index]))
                                  for j, index in enumerate(glyphs[k]["paths"]) if j != i]
@@ -297,7 +297,7 @@ def build_summaries(atlas, previous=None):
         refs = pins.get((name, tuple(vec)), [])
         old = (previous or {}).get(str(group))
         if (old and old["references"] == refs and old["features"] == vec
-                and (not refs or "exposed" in old)):
+                and (not refs or "exposed" in old) and old.get("version")==12):
             rows[str(group)] = old
             continue
         items = []
@@ -320,7 +320,7 @@ def build_summaries(atlas, previous=None):
         ]
         rows[str(group)] = dict(
             name=name,
-            features=vec,
+            version=12, features=vec,
             references=[[k, i] for k, i, _ in used],
             fingerprints=[h for _, _, h in used],
             **summary,

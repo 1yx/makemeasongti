@@ -125,6 +125,7 @@ def trim_spurs(ps, change, good, cut, uncertain):
 def inspect_overlap(names, ps, change, good, band, cut, uncertain=None):
     trim_spurs(ps, change, good, cut, uncertain)
     recover_tip(names, ps, change, good, band)
+    trim_bar_contacts(names, ps, change, good, band)
     for i, p in enumerate(ps):
         for j in range(i + 1, len(ps)):
             p, q = ps[i], ps[j]
@@ -275,3 +276,42 @@ def recover_tip(names, ps, change, good, band):
                     [bar.difference(Polygon([l, tip, r])), restored],
                 ):
                     break
+
+
+def trim_bar_contacts(names, ps, change, good, band):
+    """A complete horizontal rail terminates a T joint, never a crossing."""
+    for i, name in enumerate(names):
+        if name != "横" or not good(ps[i]):
+            continue
+        bar = ps[i]
+        levels = band(bar, 0)
+        if not levels:
+            continue
+        lo, hi = levels
+        for j, other in enumerate(names):
+            branch = ps[j]
+            if other not in ("撇", "竖", "点") or not good(branch):
+                continue
+            x, y, X, Y = branch.bounds
+            if not (lo <= y < hi < Y-25 or y+25 < lo < Y <= hi):
+                continue
+            cell = branch.intersection(bar)
+            if not .01 < cell.area < .24 * branch.area:
+                continue
+            left, bottom, right, top = cell.bounds
+            level = hi if y >= lo else lo
+            if bottom < lo-.001 or top > hi+.001:
+                continue
+            # Both sides of the joint must extend along the same straight
+            # edge. Do not trim against a serif or the end of a short bar.
+            rail = LineString([(left-4, level), (right+4, level)])
+            if not bar.boundary.buffer(.001).covers(rail):
+                continue
+            fixed = branch.difference(bar)
+            if not good(fixed) or len(fixed.interiors) != len(branch.interiors):
+                continue
+            if abs(fixed.bounds[1 if y >= lo else 3]-level) > .001:
+                continue
+            if fixed.boundary.intersection(rail).length < 8:
+                continue
+            change("横画接触端去重", [j, i], [fixed, bar], min_delta=.01)

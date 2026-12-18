@@ -3,7 +3,7 @@
 import numpy as np
 from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
-from engine import pie_rules, fold_rules
+from engine import pie_rules, fold_rules, visible_arcs
 
 N = 384
 FOLDS = {"横垂折", "垂竖折"}
@@ -65,7 +65,15 @@ def stretch(d, length, target, start, end):
     return d + (target - length) * np.clip((d - start) / (length - start - end), 0, 1)
 
 
-def register(poly, form, features=None, name=None):
+def register(poly, form, features=None, name=None, cuts=None):
+    record = _register(poly, form, features, name)
+    # Landmark-based measurements already skip covered terminal features.
+    if cuts and not isinstance(record[1], dict):
+        return (*record, visible_arcs.runs(poly, cuts))
+    return record
+
+
+def _register(poly, form, features, name):
     # 类似竖提 is shared with 竖弯钩, whose bend has no inside corner.
     if form in fold_rules.FORMS and name in ("横撇", "横折钩", "竖折"):
         return np.asarray(poly.exterior.coords), fold_rules.measure(poly, features)
@@ -124,6 +132,7 @@ def register(poly, form, features=None, name=None):
         "类似提",
         "常规捺",
         "类似捺",
+        "左点",
         "常规点",
         "类似点",
         "常规斜钩",
@@ -135,6 +144,7 @@ def register(poly, form, features=None, name=None):
             "倾横": (1, 0),
             "常规捺": (1, -1),
             "类似捺": (1, -1),
+            "左点": (-1, -1),
             "常规点": (1, -1),
             "类似点": (1, -1),
             "常规斜钩": (1, -1),
@@ -159,6 +169,20 @@ def register(poly, form, features=None, name=None):
             p += (v - u)[:, None] * axis
             p -= (p.min(0) + p.max(0)) / 2
             return p, []
+        if form in ("常规点", "左点") and features and list(features[3:]) == ["无", "无"]:
+            # The production ratios form a continuum. Match broad and
+            # slender dots in the same frame, retaining all local defects.
+            # Outside the observed range, keep the excess deformation.
+            axis = np.asarray(expected, float) / np.sqrt(2)
+            normal = axis[::-1] * [-1, 1]
+            length = np.ptp(p @ axis)
+            ratio = np.ptp(p @ normal) / length
+            bounds = (.18, .60) if form == "常规点" else (.24, .49)
+            factor = .38 / np.clip(ratio, *bounds)
+            p += (p @ normal)[:, None] * (factor - 1) * normal
+            p -= (p.min(0) + p.max(0)) / 2
+            perimeter = np.linalg.norm(np.roll(p, -1, axis=0) - p, axis=1).sum()
+            return p * (1000 / perimeter), []
         return p * (1000 / poly.length), []
     # Multi-turn strokes have independent overall spans on both axes.
     extent = np.ptp(p, axis=0)
@@ -207,6 +231,13 @@ def fit(samples, form):
         return fold_rules.fit(samples, form)
     if form in pie_rules.FORMS:
         return pie_rules.fit(samples)
+    if any(len(r) == 3 for r in samples):
+        straight = form in FOLDS | STEMS
+        center, band, arcs = visible_arcs.fit(
+            samples, N, 7 if straight else 16, 2 if straight else 6)
+        widths = np.asarray([r[1] for r in samples])
+        w = np.median(widths, axis=0)
+        return center, band, w, np.maximum(9, 4*np.median(abs(widths-w),axis=0)), arcs
     points, widths = zip(*samples)
     curves = [resample(p) for p in points]
     # Choose only the starting phase from the most central ring.
@@ -250,22 +281,25 @@ def score(model, record, form):
         return fold_rules.score(model, record)
     if form in pie_rules.FORMS:
         return pie_rules.score(model, record)
-    center, band, w, margin = model
-    points, width = record
-    c = phase(center, resample(points))
-    j, d = nearest(c, center)
-    _, back = nearest(center, c)
-    # Express residuals relative to local uncertainty. An outlier against
-    # a stable straight edge is more informative than one at a varying tip.
+    center, band, w, margin = model[:4]
+    points, width = record[:2]
     floor = 7 if form in FOLDS | STEMS else 16
-    scale = np.sqrt(np.maximum(1, band / floor))
-    excess = np.maximum(0, np.maximum((d - band[j]) / scale[j], (back - band) / scale))
-    # Compare uninterrupted local arcs, including intervals across the seam.
     n = 5 if form in FOLDS | STEMS else 10
-    local = float(
-        np.convolve(np.r_[excess, excess[: n - 1]], np.ones(n) / n, mode="valid").max()
-    )
-    whole = float(excess.mean())
+    if len(model) == 5:
+        whole, local = visible_arcs.residual(center, band, record, model[4], floor, n)
+        points = np.vstack([visible_arcs.vertices(points, run) for run in record[2]])
+    else:
+        if len(record) != 2:
+            raise ValueError("missing visible reference arcs")
+        c = phase(center, resample(points))
+        j, d = nearest(c, center)
+        _, back = nearest(center, c)
+        scale = np.sqrt(np.maximum(1, band / floor))
+        excess = np.maximum(0, np.maximum((d - band[j]) / scale[j], (back - band) / scale))
+        local = float(
+            np.convolve(np.r_[excess, excess[: n - 1]], np.ones(n) / n, mode="valid").max()
+        )
+        whole = float(excess.mean())
     # A narrow spike on a straight shaft may disappear in arc averaging.
     # Inspect unsmoothed vertices between the two terminal zones as well.
     if form in STEMS:
@@ -301,11 +335,12 @@ def score(model, record, form):
 def diagram(model):
     if isinstance(model, dict):
         return model
-    center, band, widths, _ = model
+    center, band, widths, _ = model[:4]
     p = center * [1, -1]
     lo = p.min(0) - band.max() - 8
     wh = np.ptp(p, axis=0) + 2 * band.max() + 16
     return dict(
+        arcs=model[4] if len(model)==5 else 0,
         points=np.round(p, 1).tolist(),
         band=np.round(band, 1).tolist(),
         box=np.round([*lo, *wh], 1).tolist(),

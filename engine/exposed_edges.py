@@ -33,10 +33,11 @@ def stem_head(poly, edges, mask, values):
             values["头部右伸"] = 0
         return
     values["头部右伸"] = reach
-    # A short serif may share its entire underside with a horizontal.
-    # Do not mistake that shared segment for the exposed return curve.
+    # A horizontal may share the whole return. Its cut still defines
+    # the class, but shared edges must not train exposed-edge tolerances.
+    shared = False
     lower = []
-    for u in (0.03, 0.5, 0.97):
+    for u in (0.1, 0.5, 0.9):
         pos = right + u * reach
         cut = poly.intersection(LineString([(pos, y - 1), (pos, Y + 1)]))
         top = max(parts(cut), key=lambda line: line.bounds[3], default=None)
@@ -44,12 +45,16 @@ def stem_head(poly, edges, mask, values):
             return
         point = Point(pos, top.bounds[1])
         if mask is not None and mask.intersects(point):
-            return
-        if min(edge.distance(point) for edge in edges) > 0.1:
+            shared = True
+        elif min(edge.distance(point) for edge in edges) > 0.1:
             return
         lower.append(point.y)
-    values["头部回收高度"] = lower[2] - lower[0]
-    values["头部回收弧深"] = (lower[0] + lower[2]) / 2 - lower[1]
+    sag = (lower[0] + lower[2]) / 2 - lower[1]
+    if shared:
+        values["头部接缝弧深"] = sag
+    else:
+        values["头部回收高度"] = lower[2] - lower[0]
+        values["头部回收弧深"] = sag
 
 
 def measure(poly, body, cuts, vec, neighbors=None):
@@ -90,6 +95,8 @@ def measure(poly, body, cuts, vec, neighbors=None):
 def fit(records):
     result = {}
     for key in sorted({k for row in records for k in row}):
+        if key == "头部接缝弧深":
+            continue
         samples = [row[key] for row in records if key in row]
         if len(samples) < 2:
             continue
@@ -104,12 +111,16 @@ def fit(records):
 
 def check(values, model, vec):
     if "头部右伸" in values:
-        # Same visible extension boundary as stemTraits. The candidate's
-        # predicted class alone never supplies evidence of a matching serif.
-        reach = values["头部右伸"]
-        observed = "长" if reach > 19 else "短" if reach > 2 else "无"
+        # Same chord and tolerance as verticalHead in stroke-landmarks.mjs.
+        sag = values.get("头部回收弧深", values.get("头部接缝弧深"))
+        if values["头部右伸"] <= 2:
+            observed = "无"
+        elif sag is None:
+            return "头部回收边无法定位"
+        else:
+            observed = "弧" if sag > 0.6 else "直"
         if observed != vec[1]:
-            return "头部衬线长度不符"
+            return "头部衬线形态不符"
     for key, value in values.items():
         if key in model:
             _, low, high = model[key]

@@ -46,6 +46,10 @@ def landmarks(poly, form):
     d = np.roll(p, -1, axis=0) - p
     dx, dy = d.T
     ok = (dx > 12) & (abs(dy) < dx * 0.65)
+    if form in HOOK:
+        # A short upper arm may be shorter than the return of the hook.
+        # Never set the frame origin on that lower edge.
+        ok &= np.maximum(p[:, 1], np.roll(p[:, 1], -1)) >= p[:, 1].max() - .45 * np.ptp(p[:, 1])
     if not ok.any():
         raise ValueError("no horizontal")
     top = np.argmax(np.where(ok, dx, -1))
@@ -177,9 +181,23 @@ def fit(samples, form):
         "横尾高度": 18,
         "撇端粗细": 24,
     }
+    # Use the descending shaft independently of the decoration being
+    # tested. Edge defects, angles and absolute shaft checks stay raw.
+    scaled = []
+    if form in HOOK | VERT:
+        scaled = ["折峰高度", "折肩外伸"]
+    if form in HOOK:
+        scaled.extend(["钩部回伸", "钩尖高度", "钩部展宽"])
+    scaled = [k for k in scaled if k in samples[0][1]["features"]]
+    shafts = np.array([r["features"]["折后粗细"] for _, r in samples])
+    shaft = float(np.median(shafts))
+    if shaft <= 0:
+        raise ValueError("missing descending shaft")
     features = {}
     for k in samples[0][1]["features"]:
         vals = np.array([r["features"][k] for _, r in samples])
+        if k in scaled:
+            vals = vals / np.clip(shafts / shaft, .76, 1.17)
         mid = float(np.median(vals))
         tol = max(floors[k], min(2 * floors[k], 3 * float(np.median(abs(vals - mid)))))
         if k in ("钩部回伸", "钩部展宽"):
@@ -194,14 +212,16 @@ def fit(samples, form):
         if form == "齐横弧折" and k == "折后弯度":
             low = max(0.2, low)
         features[k] = [round(v, 2) for v in (mid, low, mid + tol)]
-    return dict(kind="fold", features=features, vertical=form in VERT)
+    return dict(kind="fold", features=features, vertical=form in VERT, shaft=shaft, scaled=scaled)
 
 
 def score(model, record):
     r = record[1]
+    scale = float(np.clip(r["features"]["折后粗细"] / model["shaft"], .76, 1.17))
+    normalized = {k: r["features"][k] / scale for k in model["scaled"]}
     excess = {}
     for k, (mid, lo, hi) in model["features"].items():
-        v = r["features"][k]
+        v = normalized.get(k, r["features"][k])
         excess[k] = max(0, (lo - v) / max(0.1, mid - lo), (v - hi) / max(0.1, hi - mid))
     worst = max(excess, key=excess.get)
     reason = worst + "异常" if excess[worst] else ""
@@ -212,5 +232,6 @@ def score(model, record):
         whole=round(sum(excess.values()) / len(excess), 4),
         local=round(excess[worst], 4),
         limits=[0, 0],
-        measurement=r,
+        measurement=dict(r, scale=round(scale, 4),
+                         normalized={k: round(v, 2) for k, v in normalized.items()}),
     )

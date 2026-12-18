@@ -3,6 +3,7 @@
 import numpy as np
 import shapely as sh
 from rails import lineBand
+from topology import shoulder_anchor
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import polygonize, unary_union
 from transfer import data, parse, read, seq
@@ -69,6 +70,9 @@ def adjust(k, polys, ink, guides):
             union = p.union(q)
             if not acceptable(union):
                 continue
+            # Prefer the actual frame corner even when the visible shoulder
+            # is shorter than the generic tangent-search window.
+            cap = shoulder_anchor(names, polys, j)
             solutions = []
             for end, low in lines:
                 if (
@@ -85,11 +89,12 @@ def adjust(k, polys, ink, guides):
                 # An interior join between two smooth curves cannot terminate a shoulder.
                 for top, _ in lines:
                     dx, dy = top - low
-                    if (
-                        not 18 < dx < 120
-                        or not 25 < dy < 180
-                        or p.boundary.distance(Point(top)) > 5
-                    ):
+                    if cap is not None:
+                        if np.linalg.norm(top-cap) > .1 or dx <= 0 or dy <= 0:
+                            continue
+                    elif not (18 < dx < 120 and 25 < dy < 180):
+                        continue
+                    if p.boundary.distance(Point(top)) > 5:
                         continue
                     if union.boundary.distance(Point(top)) > 0.001:
                         continue
@@ -97,6 +102,10 @@ def adjust(k, polys, ink, guides):
                     if len(parts) != 2:
                         continue
                     pie, shu = sorted(parts, key=lambda g: -p.intersection(g).area)
+                    # A covered frame head can lose ink, never acquire a
+                    # sliver of the falling stroke beyond its existing cap.
+                    if cap is not None and shu.difference(q).area > .001:
+                        continue
                     pts = np.array(pie.exterior.coords[:-1])
                     a, b = [
                         np.linalg.norm(pts - x, axis=1).argmin() for x in (low, top)

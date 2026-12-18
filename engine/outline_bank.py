@@ -65,9 +65,9 @@ def build(dest, excluded, targets, pool):
             neighbors = [shape(parse(s)) for i, s in enumerate(g["strokes"])
                          if i != slot - 1] if cuts else []
             edges.append(exposed_edges.measure(original, poly, cuts, vec, neighbors)[0])
-            points, width = register(poly, vec[0], vec, name)
+            points, *metadata = register(poly, vec[0], vec, name, cuts)
             labels.append([k, name, vec, slot])
-            records.append([points.tolist(), width])
+            records.append([points.tolist(), *metadata])
             judges[k].append(slot)
     payload = json.dumps(
         dict(files=files, targets=targets), ensure_ascii=False
@@ -81,7 +81,7 @@ def build(dest, excluded, targets, pool):
         if index["vectors"][k][slot - 1] != vec:
             raise ValueError("stale atlas classification " + k)
     meta = dict(
-        version=9,
+        version=12,
         edges=edges,
         records=records,
         classes=index["labels"],

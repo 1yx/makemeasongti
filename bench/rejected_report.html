@@ -1,0 +1,154 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人工驳回字 · 轮廓子类复测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#1c3336;font:15px/1.55 system-ui,sans-serif}
+main{margin:auto;max-width:1480px;padding:24px 3vw}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:1px}
+small,.muted{color:#607674}header,.line,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between}
+section,article{background:white;border:1px solid #dce4df;border-radius:15px;padding:18px;margin-top:16px}
+button,input{font:inherit;border:1px solid #cedbd6;background:white;border-radius:8px;padding:6px 11px;color:inherit}
+button{cursor:pointer}button:hover{background:#e8f4ef}button:disabled{opacity:.35;cursor:default}
+button.on{background:#116958;color:white;border-color:#116958}input{width:146px;margin-left:auto}
+nav{margin-top:14px;gap:6px}nav button{padding:4px 0;width:37px;font-size:18px}
+.good{color:#08735f}.bad{color:#b34623}.tag{background:#eef5f1;padding:3px 9px;border-radius:6px}
+h2{font-size:31px}.line .right{margin-left:auto}.boards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+figure{margin:0;text-align:center;background:#fafbf9;border-radius:10px;overflow:hidden;border:1px solid #e3e9e6}
+figcaption{padding:10px 3px 0;font-size:14px}svg{display:block;width:100%;max-height:44vh;aspect-ratio:1}
+#slots button{font-size:14px;padding:5px 9px}#slots{gap:6px}#slots .diff{box-shadow:inset 0 -3px #db922b}
+#reason{margin:5px 0 12px}#notes{background:#f5f8f6;padding:10px 14px;margin-top:14px;border-radius:9px}
+#notes p{margin:4px 0}#notes button{font-size:13px;padding:1px 7px;margin:2px}
+details{margin:12px 0}summary{cursor:pointer;color:#41665f}
+@media(max-width:760px){main{padding:10px}section,article{padding:10px}.boards{gap:3px}figcaption{font-size:12px}input{margin:0}h1{font-size:21px}}
+</style>
+<main>
+<header><h1>人工驳回字 · 轮廓子类复测</h1><span id="metric"></span></header>
+<section><div class="line" id="filters"></div><nav id="chars"></nav></section>
+<article>
+<div class="line"><h2 id="glyph"></h2><span id="state"></span>
+<button class="right" id="prev">← 上一字</button><button id="next">下一字 →</button></div>
+<p id="reason"></p>
+<div class="line"><span id="diff"></span><button class="right" hidden id="region">放大变化处</button><label style="margin-left:auto"><input style="width:auto" type="checkbox" id="zoom"> 放大所选笔</label>
+<label><input style="width:auto" type="checkbox" id="overlay"> 新稿叠加修改前虚线</label></div>
+<div class="boards" id="boards"></div><div id="slots" class="line"></div>
+<p class="muted" style="margin-top:8px">★ 人工指出的笔号　橙色底线为本轮轮廓变化　红字为新稿切分待复核</p>
+<div id="notes"></div>
+</article>
+<details><summary>如何读这组结果</summary>
+<p>左栏为按指纹核对的人工驳回版本。中、右两栏均排除全部驳回字，参考样本随分类更新。逐笔比较轮廓，对称差面积大于 1 平方字体单位算作变化。中线调整不计入轮廓变化。</p>
+<p>“接触重叠待查”列出扣除重叠区后双方仍连通的笔画对，面积阈值为 0.01 平方字体单位，供人工排查。“待复核笔数减少”只统计切分阶段。整字轮廓过关后还要验收中线、笔顺与归属。机器通过不会解除人工驳回。可用左右键切字，点击笔号查看五维、模板来源及归纳参考。</p></details>
+</main>
+<script>
+const data=REJECTED_DATA;
+const $=id=>document.getElementById(id), count=(f)=>data.filter(f).length;
+const pass=r=>r.b.state==='机器通过',added=r=>pass(r)&&r.a.state!=='机器通过';
+const order=r=>added(r)?0:r.delta.length?1:r.new.length<r.old.length?2:pass(r)?3:4;
+data.sort((a,b)=>order(a)-order(b));
+const focused=r=>r.focus.filter(i=>r.new.includes(i));
+const filters=[['全部',()=>true],['人工指出仍存疑',r=>focused(r).length],['接触重叠待查',r=>r.b.suspect.length],['专项未过',r=>r.b.errors.length],['新增通过',added],['轮廓变化',r=>r.delta.length],['待复核笔数减少',r=>r.old.length>r.new.length],['机器通过',pass],['机器存疑',r=>r.b.state==='机器存疑'],['切分待复核',r=>r.new.length]];
+let list=data, current=0, row, slot=0;
+const total=k=>data.reduce((n,r)=>n+r[k].length,0);
+$('metric').innerHTML='机器通过 <b class="good">'+count(r=>r.a.state==='机器通过')+' → '+count(pass)+' 字</b>　切分待复核 <b>'+total('old')+' → '+total('new')+' 笔</b>';
+$('metric').insertAdjacentHTML('beforeend','　人工指出 '+total('focus')+' 笔中仍待复核 <b>'+data.reduce((n,r)=>n+focused(r).length,0)+' 笔</b>');
+function button(parent,label,fn,cls=''){
+ const el=document.createElement('button');el.textContent=label;el.onclick=fn;el.className=cls;$(parent).append(el);return el;
+}
+function updateFilter(i){
+ current=i;
+ list=data.filter(r=>filters[i][1](r)&&(!$('query').value||$('query').value.includes(r.k)));
+ [...$('filters').querySelectorAll('button')].forEach((b,n)=>b.classList.toggle('on',i===n));
+ if(!list.length){$('chars').textContent='没有匹配的字';document.querySelector('article').hidden=true;return}
+ select(list[0],0);
+}
+filters.forEach(([title,f],i)=>button('filters',title+' '+count(f),()=>updateFilter(i),i?'':'on'));
+$('filters').insertAdjacentHTML('beforeend','<input id="query" placeholder="输入一个或多个字">');
+$('query').oninput=()=>updateFilter(current);
+function step(d){const r=list[list.indexOf(row)+d];if(r)select(r,0)}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+document.onkeydown=e=>{if(e.target.tagName!=='INPUT'&&list.length){if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}};
+function select(r,i){
+ row=r;slot=i;
+ $('region').hidden=!r.windows[i];$('region').classList.remove('on');document.querySelector('article').hidden=false;
+ history.replaceState(null,'','#'+r.k+(i?'-'+i:''));
+ $('chars').replaceChildren();
+ list.forEach(v=>button('chars',v.k,()=>select(v,0),v===r?'on':pass(v)?'good':''));
+ $('prev').disabled=list[0]===r;$('next').disabled=list.at(-1)===r;
+ $('glyph').textContent=r.k;
+ $('state').innerHTML='<b class="tag '+(pass(r)?'good':'bad')+'">'+r.a.state+' → '+r.b.state+'</b>　切分待复核 '+r.old.length+' → '+r.new.length+' 笔';
+ $('reason').textContent=r.reason+'　｜　'+(r.focus.length?'人工指出第 '+r.focus.join('、')+' 笔':'仅整字驳回')+(r.b.errors.length?'　｜　'+r.b.errors.join('，'):'');
+ const explain=ids=>ids.length?'第 '+ids.join('、')+' 笔变化':'轮廓未变';
+ $('diff').textContent='本轮'+explain(r.delta)+'　·　对比驳回稿'+explain(r.since);
+ $('slots').replaceChildren();
+ button('slots','整字',()=>select(r,0),i?'':'on');
+ r.b.checks.forEach((c,j)=>button('slots',(r.focus.includes(j+1)?'★ ':'')+(j+1)+' '+c.name,()=>select(r,j+1),
+ (j+1===i?'on':c.reason?'bad':'')+(r.delta.includes(j+1)?' diff':'')));
+ draw();
+ const notes=$('notes');notes.replaceChildren();
+ for(const [j,t,area,box] of r.b.suspect){
+   if(i&&i!==j&&i!==t)continue;
+   const p=document.createElement('p');notes.append(p);
+   p.append('接触重叠待查　');
+   for(const n of [j,t]){
+     const b=button('notes',n+r.b.checks[n-1].name,()=>{
+       select(r,n);
+       const [x,y,X,Y]=box,L=Math.max(80,Math.max(X-x,Y-y)*1.8);
+       document.querySelectorAll('#boards svg').forEach(svg=>svg.setAttribute('viewBox',[(x+X-L)/2,(-y-Y-L)/2,L,L].join(' ')));
+     });p.append(b);
+   }
+   p.append('　'+area+' 平方字体单位，点笔号放大');
+ }
+ if(i){
+   for(const [label,c] of [['修改前',r.a.checks[i-1]],['新稿',r.b.checks[i-1]]]){
+    const p=document.createElement('p');p.className=c.reason?'bad':'good';
+    p.textContent=label+'　'+(c.reason||'轮廓通过')+'　｜　'+c.group+'　｜　迁移自 '+(c.donor||'—')+
+       (c.whole!=null?'　｜　整体 '+c.whole+'　局部 '+c.local:'');notes.append(p);
+    if(c.normalized && Object.keys(c.normalized).length){
+      const values=document.createElement('p');values.textContent='实测 → 归一　'+Object.entries(c.normalized).map(([k,v])=>k+' '+c.raw[k]+' → '+v).join('　');notes.append(values);
+    }
+   }
+   for(const [j,t,area] of r.b.contacts){
+     if(i!==j&&i!==t)continue;
+     const p=document.createElement('p');p.className=area>.01?'bad':'good';
+     p.textContent='第 '+j+'、'+t+' 笔重叠面积　'+r.a.contacts.find(x=>x[0]===j)[2]+' → '+area+' 平方字体单位';notes.append(p);
+   }
+   const c=r.b.checks[i-1];
+   if(c.source){
+     const p=document.createElement('p');
+     p.textContent='迁移源 '+c.donor+'　'+c.source+'　｜　'+(c.source===c.group?'与新稿五维一致':'与新稿五维有差异');
+     notes.append(p);
+   }
+   notes.append('新稿归纳参考　'+(c.refs.join('、')||'暂无独立样本'));
+   if(c.proof)notes.append('　·　原字双侧可见 '+c.proof.exposed+'，竖身宽 '+c.proof.width+'，参考宽 '+c.proof.reference);
+ }else{
+   for(const [name,v] of [['修改前',r.a],['新稿',r.b]]){
+    const p=document.createElement('p');p.textContent=name+' · '+v.trials+' 次子类重试　';notes.append(p);
+    v.checks.forEach((c,j)=>{if(c.reason){const b=button('notes',(j+1)+c.name+' · '+c.reason,()=>select(r,j+1),'bad');p.append(b)}});
+    if(!v.checks.some(c=>c.reason))p.append(v.state+' '+v.qa.join('、'));
+   }
+ }
+}
+function draw(){
+ const i=slot-1,r=row;
+ $('boards').innerHTML=[['人工驳回稿',r.original],['修改前重跑',r.a.paths],['新算法',r.b.paths]].map(([title,paths],col)=>{
+ const color=j=>i<0?'hsl('+(j*36%360)+' 66% 39%)':j===i?'#007865':'#e1e7e4';
+ const stroke=j=>'<path d="'+paths[j]+'" fill="'+color(j)+'" fill-rule="evenodd"/>';
+ return '<figure><figcaption>'+title+'</figcaption><svg viewBox="0 -900 1024 1024"><g transform="scale(1,-1)">'+paths.map((_,j)=>j===i?'':stroke(j)).join('')+
+ (i>=0?'<g class="focus">'+stroke(i)+'</g>':'')+(col===2&&$('overlay').checked?r.a.paths.map((p,j)=>i===j||i<0&&r.delta.includes(j)?'<path d="'+p+'" fill="none" stroke="#d14b23" stroke-width="1.6" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>':'').join(''):'')+'</g></svg></figure>';
+ }).join('');
+ if(r.windows[slot] && $('region').classList.contains('on')){
+ const [x,y,X,Y]=r.windows[slot], length=Math.max(56,Math.max(X-x,Y-y)*1.65);
+ document.querySelectorAll('#boards svg').forEach(s=>s.setAttribute('viewBox',[(x+X-length)/2,(-y-Y-length)/2,length,length].join(' ')));
+ }else if(i>=0&&$('zoom').checked){
+ const boxes=[...document.querySelectorAll('.focus')].map(g=>g.getBBox());
+ const x=Math.min(...boxes.map(b=>b.x)),y=Math.min(...boxes.map(b=>b.y)),w=Math.max(...boxes.map(b=>b.x+b.width))-x,h=Math.max(...boxes.map(b=>b.y+b.height))-y,L=Math.max(w,h)+64;
+ document.querySelectorAll('#boards svg').forEach(s=>s.setAttribute('viewBox',[x+(w-L)/2,-y-(h+L)/2,L,L].join(' ')));
+ }
+}
+$('region').onclick=()=>{$('region').classList.toggle('on');$('zoom').checked=false;draw()};
+$('zoom').onchange=()=>{$('region').classList.remove('on');draw()};
+$('overlay').onchange=draw;
+function jump(){if(location.hash==='#geometry' && $('geometry')){
+ $('geometry').open=true;
+ select(data[0],0);history.replaceState(null,'','#geometry');return;
+}const [k,i]=decodeURIComponent(location.hash.slice(1)).split('-'),r=data.find(x=>x.k===k)||data[0];select(r,+i>0&&+i<=r.b.checks.length?+i:0)}
+window.onhashchange=jump;jump();
+</script></html>

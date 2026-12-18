@@ -175,7 +175,7 @@ def donor_risks(c, i, n):
     return ownership_checks([entry[0] for entry in seq(c)[i : i + n]], polygons)[1]
 
 
-def alternatives(k, m, slot):
+def alternatives(k, m, slot, checks):
     ids = [j - 1 for j in m["slots"]]
     offset = m["slots"].index(slot)
     key = tuple(seq(k)[j] for j in ids)
@@ -190,9 +190,23 @@ def alternatives(k, m, slot):
         groups[label].append((c, i))
     role = outline.roles[k][slot - 1]
 
+    observed = checks[slot-1].get("features")
+
     def rank(label):
+        vec = label.split(" · ")
+        # Prefer a supported model that preserves the measured body.
+        # Do not penalize a hidden decoration as if it were observable.
+        distance = 0
+        if observed:
+            distance = 4 * (observed[0] != vec[0])
+            for t in (1, 2):
+                distance += observed[t+2] != vec[t+2]
+                if observed[t+2] == "无":
+                    distance += observed[t] != vec[t]
         return (
+            len(outline.independent(k, key[offset][0], vec)) < 2,
             label == prior,
+            distance,
             not any(outline.classes[c][i + offset] == role for c, i in groups[label]),
             not exact.intersection(groups[label]),
             -len(groups[label]),

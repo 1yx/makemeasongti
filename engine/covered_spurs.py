@@ -1,0 +1,93 @@
+"""Detect narrow backtracking edges before masking an overlapped stroke end."""
+from math import hypot
+
+import numpy as np
+from shapely.geometry import LineString, Point, Polygon
+
+
+def tips(poly, body):
+    """Find acute outward reversals outside the registered body, on original vertices."""
+    pts = np.asarray(poly.exterior.coords)[:-1]
+    before = np.roll(pts, 1, axis=0) - pts
+    after = np.roll(pts, -1, axis=0) - pts
+    a, b = (np.linalg.norm(v, axis=1) for v in (before, after))
+    cross = after[:, 0]*before[:, 1] - after[:, 1]*before[:, 0]
+    convex = cross > 0 if poly.exterior.is_ccw else cross < 0
+    # Both rays point back along almost the same edge (opening under 15°).
+    sharp = (before * after).sum(axis=1) > .966 * a * b
+    for i in np.flatnonzero(convex & sharp & (np.minimum(a,b) >= 2)
+                            & (np.minimum(a,b) <= 32)):
+        if not body.covers(Point(pts[i])):
+            yield pts, i
+
+
+def repairs(poly, body, neighbors):
+    """Reconnect a folded-back cap only along a corroborated seam.
+
+    Remove ink already supplied by a single neighbor. Never smooth a legal
+    free tip or extend the stroke to make the edges meet.
+    """
+    for pts, i in tips(poly, body):
+        # A tiny loop can have several corners. Prefer the complete shared
+        # seam over shaving the tip one vertex at a time.
+        for count in range(min(5, len(pts)-3), 0, -1):
+            for offset in range(count):
+                chain = np.roll(pts, offset+1-i, axis=0)
+                a, b = chain[0], chain[count+1]
+                span = hypot(*(a-b))
+                if not 0.1 < span < 85:
+                    continue
+                chord = LineString([a,b])
+                if body.intersects(chord):
+                    continue
+                proposed = Polygon(np.vstack([a, chain[count+1:]]))
+                if not proposed.is_valid or not 0 < poly.area-proposed.area < 160:
+                    continue
+                if proposed.difference(poly).area > 1e-5:
+                    continue
+                excess = poly.difference(proposed)
+                if excess.intersects(body):
+                    continue
+                for j, other in enumerate(neighbors):
+                    if other is poly or other.is_empty or not other.is_valid:
+                        continue
+                    if excess.difference(other).area > 1e-5:
+                        continue
+                    # Anchor to the adjacent edge or restore a straight rail.
+                    if not other.boundary.buffer(.1).covers(chord):
+                        if count > 1 or span > .25 * hypot(*(pts[i]-a)):
+                            continue
+                    yield proposed, j
+
+
+def inset_seam(pie, stem):
+    """Return a right-rail spur to the diagonal sharing its upper edge.
+
+    The spike itself can hide the inset from the head classifier. Work on
+    the unmasked pair and split the diagonal at the original rail endpoint.
+    """
+    for pts, i in tips(stem, Polygon()):
+        tip = pts[i]
+        if stem.bounds[3] - tip[1] > 125:
+            continue
+        for step in (1, -1):
+            rail, foot, inset, cap = (pts[(i+s*step) % len(pts)] for s in (1, 2, -1, -2))
+            if not (abs(rail[0]-foot[0]) < .01 and rail[1]-foot[1] > 55
+                    and 1 < tip[0]-rail[0] < 32 and 0 < tip[1]-rail[1] < 32
+                    and hypot(*(inset-rail)) < 4 and cap[1]-rail[1] > 15
+                    and LineString([cap, rail]).distance(Point(inset)) < .01):
+                continue
+            coords = list(pie.exterior.coords)
+            for j, (a, b) in enumerate(zip(coords, coords[1:])):
+                left, right = sorted([a, b])
+                if (hypot(*(tip-right)) > .001 or left[0] > rail[0]-25
+                        or left[1] >= rail[1] or LineString([a,b]).distance(Point(inset)) > .001):
+                    continue
+                fixed = Polygon(np.delete(pts, i, axis=0), stem.interiors)
+                restored = Polygon(coords[:j+1]+[rail]+coords[j+1:], pie.interiors)
+                if (fixed.is_valid and restored.is_valid
+                        and 0 < stem.area-fixed.area < 100
+                        and fixed.difference(stem).area < .001
+                        and pie.difference(restored).area < .001
+                        and pie.union(stem).symmetric_difference(restored.union(fixed)).area < .001):
+                    return restored, fixed

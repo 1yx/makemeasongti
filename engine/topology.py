@@ -52,3 +52,38 @@ def match_shoulder(projected, targets, ink):
         if ink.covers(bridge) and ink.boundary.distance(bridge.centroid) > 3:
             nearby.append(pair)
     return nearby[0] if len(nearby) == 1 else None
+
+
+def frame_head(stem, fold):
+    """Return the exposed top of the sloping cap at a shared frame joint.
+
+    The diagonal may truncate the cap on the left. The return on the right
+    still joins the two horizontal edges of 横折 and identifies the cap.
+    """
+    if any(g.geom_type != "Polygon" or g.is_empty for g in (stem, fold)):
+        return None
+    pts = list(stem.simplify(.01).exterior.coords)[:-1]
+    hits = set()
+    for i, outer in enumerate(pts):
+        prev, after = pts[i-1], pts[(i+1) % len(pts)]
+        cap, inner = sorted((prev, after), key=lambda point: -point[1])
+        if not (32 <= outer[0]-cap[0] <= 110 and 10 <= cap[1]-outer[1] <= 80
+                and -5 <= outer[0]-inner[0] <= 20 and 18 <= outer[1]-inner[1] <= 48):
+            continue
+        seam = LineString([outer, inner])
+        edge = fold.boundary.buffer(.1)
+        if not edge.covers(seam):
+            continue
+        if all(edge.covers(LineString([p, (p[0]+20, p[1])]))
+               for p in (inner, outer)):
+            hits.add(cap)
+    return next(iter(hits)) if len(hits) == 1 else None
+
+
+def shoulder_anchor(names, polys, j):
+    """The adjoining horizontal can follow a stem or precede a folded hook."""
+    if names[j:j+2] == ["竖", "横折"]:
+        return frame_head(polys[j], polys[j+1])
+    if j and names[j-1:j+1] == ["横折钩", "竖弯钩"]:
+        return frame_head(polys[j], polys[j-1])
+    return None

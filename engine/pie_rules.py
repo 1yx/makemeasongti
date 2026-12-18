@@ -150,6 +150,15 @@ def measure(poly, vec):
     )
 
 
+def shaft_scale(width, median):
+    w = np.asarray(width[:3], float)
+    ref = np.asarray(median[:3], float)
+    ok = np.isfinite(w) & np.isfinite(ref) & (ref > 0)
+    if not ok.any():
+        return 1.0
+    return float(np.clip(np.median(w[ok] / ref[ok]), .76, 1.17))
+
+
 def fit(records):
     # Preserve absolute endpoint widths and learn how the stroke tapers
     # between them. A nearly linear taper and delayed taper are both legal.
@@ -179,13 +188,19 @@ def fit(records):
         "左缘转角": 15,
         "右缘转角": 15,
     }
+    # Only the exposed head face tracks the shaft reliably. A serif's
+    # return and the terminal face vary independently of the shaft.
+    scaled = ["头部切面"] if "头部切面" in samples[0]["features"] else []
+    baseline = series(med)
     for key in samples[0]["features"]:
         values = np.array([r["features"][key] for r in samples])
+        if key in scaled:
+            values = values / [shaft_scale(r["width"], baseline) for r in samples]
         mid = np.median(values)
         tolerance = max(floors[key], 3.5 * np.median(abs(values - mid)))
         features[key] = [round(float(mid), 2), round(float(tolerance), 2)]
     return dict(
-        kind="pie",
+        kind="pie", scaled=scaled,
         stations=STATIONS.round(2).tolist(),
         median=series(med),
         low=series(low),
@@ -202,13 +217,14 @@ def score(model, record):
     # Only permit a bounded common scale, never independent point correction.
     med = np.array(model["median"], float)
     common = np.isfinite(w) & np.isfinite(med)
-    scale = np.clip(np.nanmedian(w[:3] / med[:3]), 0.76, 1.17)
+    scale = shaft_scale(w, med)
     low = np.array(model["low"], float) * scale
     high = np.array(model["high"], float) * scale
     excess = np.maximum(0, np.maximum(w - high, low - w))
     reason = ""
+    normalized = {k: r["features"][k] / scale for k in model["scaled"]}
     for k, (mid, tolerance) in model["features"].items():
-        value = r["features"][k]
+        value = normalized.get(k, r["features"][k])
         if k.endswith("转角") or k == "反向弯折":
             if value > mid + tolerance:
                 reason = k + "异常"
@@ -234,7 +250,8 @@ def score(model, record):
         whole=round(whole / 100, 4),
         local=round(local / 100, 4),
         limits=[0.03, 0.09],
-        measurement=dict(r, scale=round(float(scale), 4)),
+        measurement=dict(r, scale=round(float(scale), 4),
+                         normalized={k: round(v, 2) for k, v in normalized.items()}),
     )
 
 
@@ -260,3 +277,29 @@ def crossing_repairs(poly, neighbour):
         new = Polygon(np.delete(p, j, axis=0))
         if new.is_valid and abs(poly.area - new.area - triangle.area) < 0.001:
             yield new
+
+
+def falling_candidates(parts, names, i):
+    """Repair only duplicated ink at an actual crossing, never a white hole."""
+    from shapely.geometry import Polygon
+
+    body = parts[i]
+    if body.geom_type != "Polygon" or body.is_empty or not body.is_valid:
+        return
+    log = []
+    for ring in body.interiors:
+        hole = Polygon(ring)
+        if hole.area >= 20:
+            return
+        other = next((j for j, p in enumerate(parts) if j != i and p.covers(hole)), None)
+        if other is None:
+            return
+        log.append(dict(kind="ownership", rule="撇缘交叉微孔", strokes=[i+1, other+1]))
+    if log:
+        body = Polygon(body.exterior)
+        yield body, log
+    for j, bar in enumerate(parts):
+        if names[j] != "横" or not bar.intersects(body):
+            continue
+        for smooth in crossing_repairs(body, bar):
+            yield smooth, [*log, dict(kind="ownership", rule="撇缘交叉尖刺", strokes=[i+1,j+1])]

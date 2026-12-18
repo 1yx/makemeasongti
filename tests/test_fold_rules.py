@@ -99,3 +99,20 @@ class FoldRules(unittest.TestCase):
         _, curve, _, bent = self.items["勺", 2]
         self.assertTrue(score(fit(straight, vec[0]), bent[0], vec[0])["reason"])
         self.assertTrue(score(fit(bent, curve[0]), straight[0], curve[0])["reason"])
+
+    def test_hook_uses_shaft_as_independent_scale(self):
+        _, vec, _, samples = self.items["巾", 2]
+        model = fit(samples, vec[0])
+        r = score(model, samples[0], vec[0])["measurement"]
+        self.assertIn("折肩外伸", r["normalized"])
+        self.assertNotIn("折后粗细", r["normalized"])
+        self.assertNotIn("折后转角", r["normalized"])
+        self.assertNotIn("横缘突变", r["normalized"])
+        self.assertEqual(r["features"], samples[0][1]["features"])
+
+    def test_hook_return_cannot_anchor_the_top_arm(self):
+        from engine.fold_rules import landmarks
+        p = Polygon([(100, 600), (240, 600), (240, 0), (20, 0),
+                     (20, 25), (180, 40), (180, 570), (100, 570)])
+        _, pts, _, top, *_ = landmarks(p, "齐横直折")
+        self.assertEqual(pts[top, 1], 600)

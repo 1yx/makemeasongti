@@ -868,7 +868,7 @@
         <input
           type="search"
           id="query"
-          placeholder="搜索字、笔名或子类，如 扣、长头部衬线、头部被覆盖"
+          placeholder="搜索字、笔名或子类，如 扣、弧头部衬线、头部被覆盖"
           aria-label="搜索"
         /><button id="missing">无参考</button><button id="singleRef">单笔参考</button><button id="reset">重置</button><button id="how">分类说明</button>
       </div>
@@ -883,13 +883,13 @@
           归入横折倾弯钩。横折钩先看横段斜率，再看折后下行段相对直线的弯曲程度。其他笔画按外框比例、长度或渐细特征试分。
         </p>
         <p>
-          <b>头尾衬线</b>　竖画按竖身两侧的位置测量头部伸出量、尾部收窄程度。捺脚按右下缘回收程度判断。带钩笔名默认钩为尾部衬线，另用轮廓检查钩形。
+          <b>头尾衬线</b>　竖及竖开头的复合笔画按首段竖身右缘向上延伸，测量起笔向右伸出的距离。右伸不超过 2 个字体单位视为无衬线。其余按下缘回收形状分直、弧，伸出长短不参与区分。左肩斜切且邻笔沿切口贴合时判头部覆盖。捺脚按右下缘回收程度判断。带钩笔名默认钩为尾部衬线，另用轮廓检查钩形。
         </p>
         <p>
           <b>折角衬线</b>　橙线标出原始外缘，局部图中的虚线连接两侧接点。按笔顺逐折比较，使用字体单位，不计入头尾衬线。<br>
           <b>折笔收尾</b>　横折按竖段检查圆弧回收，平切、斜直切面均无衬线。竖折、撇折和横折折只看末段，横尾按横画检查笔锋是否展宽，提尾算无衬线。<br>
           <b>捺与平捺</b>　下缘在收笔处向右上回收、形成外伸的捺脚，算有尾部衬线。类似点的圆钝收笔算无尾部衬线。<br>
-          <b>头尾覆盖</b>　按本笔端面与邻笔的重叠和接缝判断。覆盖状态不改变基本形态。验收时排除与邻笔贴合的边缘。长撇和短撇的水平收笔视为无尾部覆盖。垂竖头部露出的衬线按外伸量区分长短，下缘可见时再核对回收曲线。只有独立参考充足的组才可通过。
+          <b>头尾覆盖</b>　按本笔端面与邻笔的重叠和接缝判断。覆盖状态不改变基本形态。验收时排除与邻笔贴合的边缘。长撇和短撇的水平收笔视为无尾部覆盖。竖头的直弧由回收下缘判断，平接且未侵入笔身时视为无覆盖。只有独立参考充足的组才可通过。
         </p>
         <p>
           <b>自动推断</b>　分类从轮廓取样，不使用迁移中线。已确认参考按原标签展示。若自动推断不同，卡片标为「已标注」，悬停可查看推断值。
@@ -1069,9 +1069,17 @@
     function endpoints(r) {
       return glyphs[r.k].pathsEnds[r.i];
     }
+    let strokeList = null;
+    function headMeasurement(r) {
+      const over = glyphs[r.k].pathsHeadOver?.[r.i];
+      if (over === undefined) return "";
+      if (over === null) return "竖头未能定位，待复核";
+      return "竖头右伸 " + over + " · 推断" + glyphs[r.k].pathsHeadKind[r.i];
+    }
     let referenceFilter = null;
     const referenceLabels = ["无参考", "单笔参考"];
     function listHash() {
+      if (strokeList) return "#笔画-" + [...strokeList].join(",");
       if (referenceFilter !== null) return "#" + referenceLabels[referenceFilter];
       if (selected && filters.every(Boolean))
         return "#" + ["分类", selected, ...filters].map(encodeURIComponent).join("-");
@@ -1109,6 +1117,7 @@
       );
     }
     function choose(n, count = null) {
+      strokeList = null;
       referenceFilter = count;
       selected = n;
       filters.fill("");
@@ -1221,9 +1230,9 @@
             (a < b ? -1 : 1),
         );
       }
-      // 严格按五维顺序遍历：基本形态 → 头部衬线（竖：长、短、无；其他：有、无）→ 尾部衬线（有、无）
+      // 严格按五维顺序遍历：基本形态 → 头部衬线（竖：弧、直、无；其他：有、无）→ 尾部衬线（有、无）
       // → 头部覆盖（无、有）→ 尾部覆盖（无、有）。样例与样本数不参与排序。
-      const serifs = (n) => (n.startsWith("竖") ? ["长", "短", "无"] : ["有", "无"]),
+      const serifs = (n) => (n.startsWith("竖") ? ["弧", "直", "无"] : ["有", "无"]),
         valueOrder = [
           null,
           null,
@@ -1327,7 +1336,21 @@
       return vec[3]==="有" ? (vec[4]==="有"?"头尾局部覆盖":"头部局部覆盖") : vec[4]==="有"?"尾部局部覆盖":"完整轮廓";
     }
     // Display exactly the registered vector boundary used by the checker.
-function contourSVG({ points, band, box }, showBand = true) {
+function contourSVG({ points, band, box, arcs = 0 }, showBand = true) {
+  if (arcs) {
+    const n = points.length / arcs;
+    let zone = "", edges = "";
+    for (let start = 0; start < points.length; start += n) {
+      const run = points.slice(start, start+n);
+      edges += '<polyline points="'+run.join(" ")+'"/>';
+      for (let i=0; i<n-1; i+=4) {
+        zone += '<polyline stroke-width="'+2*band[start+i]+'" points="'+run.slice(i,i+5).join(" ")+'"/>';
+      }
+    }
+    return '<svg viewBox="'+box.join(" ")+'"><polygon fill="#106e62" points="'+points.join(" ")+'"/>'+
+      (showBand ? '<g fill="none" opacity=".52" stroke="#8cdec7">'+zone+'</g>'+
+       '<g fill="none" stroke="#07493f">'+edges+'</g>' : '')+'</svg>';
+  }
   const line = points.join(" ");
   let ink = '<polygon fill="#106e62" points="' + line + '"/>';
   if (showBand) {
@@ -1373,7 +1396,7 @@ function pieChart(model, actual) {
 function pieFacts(model, actual) {
   const rows=Object.entries(model.features).map(([k,[m]])=>{
     const unit=/角|弯折/.test(k)?"°":"";
-    return k+" "+actual.features[k]+unit+"（同类中位数 "+m+unit+"）";
+    return k+" "+actual.features[k]+unit+(actual.normalized?.[k]!=null?" → "+actual.normalized[k]:"")+"（同类中位数 "+m+unit+"）";
   });
   return '<p style="font-size:14px">绿点沿左缘排列，橙线为实测宽度。图中绿线为同类中位数，浅绿为容差范围'+
     (actual.scale && actual.scale!==1?"，按笔身粗细整体调整至 "+Math.round(actual.scale*100)+"%":"")+
@@ -1382,12 +1405,12 @@ function pieFacts(model, actual) {
 
 function foldChart(model, actual) {
   const rows=Object.entries(model.features).map(([key,[median,lo,hi]])=>{
-    const value=actual.features[key];
+    const value=actual.normalized?.[key]??actual.features[key];
     const label=model.vertical?key.replace("折后","竖段").replace("末段","竖段上部"):key;
     const unit=/角/.test(key)?"°":key.endsWith("弯度")?"%":"";
-    return '<tr style="color:'+(value<lo||value>hi?'#b23810;font-weight:bold':'#174e46')+'"><td>'+label+unit+'</td><td>'+value+'</td><td>'+median+'</td><td>'+lo+'–'+hi+'</td></tr>';
+    return '<tr style="color:'+(value<lo||value>hi?'#b23810;font-weight:bold':'#174e46')+'"><td>'+label+unit+'</td><td>'+(actual.normalized?.[key]!=null?actual.features[key]+' → ':'')+value+'</td><td>'+median+'</td><td>'+lo+'–'+hi+'</td></tr>';
   });
-  return '<div class="foldChart" style="overflow:auto;width:100%"><table style="border-collapse:collapse;width:100%;font:12px/1.4 system-ui;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums"><thead><tr><th>特征</th><th>实测</th><th>中位</th><th>允许范围</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';
+  return '<div class="foldChart" style="overflow:auto;width:100%"><table style="border-collapse:collapse;width:100%;font:12px/1.4 system-ui;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums"><thead><tr><th>特征</th><th>实测 → 归一</th><th>中位</th><th>允许范围</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';
 }
 
     function summaryImage(s,mode){
@@ -1500,7 +1523,7 @@ function foldChart(model, actual) {
         add("笔缘容差带",contourSVG(s.contour));
       }
       if(s.count>1)add("外框叠合 · 仅供对照",summaryImage(s,"heat"));
-      $("summaryNote").textContent="参与归纳的笔画为 "+s.references.map(([k,i])=>k+"第"+i+"笔").join("、")+"。"+(s.cuts.length?excluded(s.features)+"。深绿色笔身参与对齐和叠合，端部可见轮廓单独测量。":"使用完整轮廓。")+(s.count===1?"本组仅有一笔，无法判断组内共性。":"深色线是标准笔缘，浅绿色带表示允许的局部变化。外框叠合图不参与判定。")+(s.skipped.length?"另有 "+s.skipped.length+" 笔无法可靠裁切，未统计。":"");
+      $("summaryNote").textContent="参与归纳的笔画为 "+s.references.map(([k,i])=>k+"第"+i+"笔").join("、")+"。"+(s.cuts.length?excluded(s.features)+"。深绿色笔身参与对齐，端部可见轮廓单独测量。裁切虚线只标示边界，不计入笔缘差异。":"使用完整轮廓。")+(s.count===1?"本组仅有一笔，无法判断组内共性。":"深色线是标准笔缘，浅绿色带表示允许的局部变化。外框叠合图不参与判定。")+(s.skipped.length?"另有 "+s.skipped.length+" 笔无法可靠裁切，未统计。":"");
       if(s.contour){
         const w=s.contour.widths;
         $("summaryNote").textContent+=w.length===2
@@ -1583,6 +1606,7 @@ function foldChart(model, actual) {
         if (selected && n !== selected) continue;
         if (filters.some((v, i) => v && groups[id][3][i] !== v)) continue;
         let list = sets[id];
+        if (strokeList) list = list.filter(r => strokeList.has(r.k + (r.i+1)));
         if (referenceFilter !== null) {
           if (SUMMARIES[id]?.count !== referenceFilter) continue;
           list = list.filter(r => !glyphs[r.k].rejected);
@@ -1600,7 +1624,7 @@ function foldChart(model, actual) {
         if (list.length) found.push({ id, n, label, rule, list });
       }
       $("heading").replaceChildren(
-        document.createTextNode(referenceLabels[referenceFilter] || selected || "全部笔画"),
+        document.createTextNode(strokeList ? "指定笔画" : referenceLabels[referenceFilter] || selected || "全部笔画"),
         el(
           "small",
           found.length +
@@ -1610,6 +1634,20 @@ function foldChart(model, actual) {
         ),
       );
 
+      if (strokeList) {
+        const grid = el("div");
+        grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,235px));gap:12px;padding:12px";
+        for (const {id, list} of found) for (const r of list) {
+          const box = el("div");
+          const tile = card(r);
+          tile.style.width = "100%";
+          box.append(tile, el("small", groups[id][3][0]+" · 头部衬线"+groups[id][3][1]),
+            el("div",headMeasurement(r),"tilt"));
+          grid.append(box);
+        }
+        $("rows").replaceChildren(grid);
+        return;
+      }
       let lastFamily = null;
       const rows = found.flatMap(({ id, n, label, rule, list }) => {
           const vec = groups[id][3];
@@ -1894,6 +1932,7 @@ function foldChart(model, actual) {
       $("lastEnd").textContent = "看收笔";
       $("meta").textContent =
         sources[source(r)] +
+        (headMeasurement(r) ? "　／　" + headMeasurement(r) : "") +
         (tilt(r) ? "　／　" + tilt(r) : "") +
         "　／　外框 " +
         w.toFixed(1) +
@@ -1990,6 +2029,7 @@ function foldChart(model, actual) {
     $("missing").onclick = () => choose("", 0);
     $("singleRef").onclick = () => choose("", 1);
     $("reset").onclick = () => {
+      strokeList = null;
       referenceFilter = null;
       filters.fill("");
       history.replaceState(null, "", "#全部");
@@ -2001,6 +2041,10 @@ function foldChart(model, actual) {
       $("info").hidden = !$("info").hidden;
     };
     const [k, number, summaryStroke] = decodeURIComponent(location.hash.slice(1)).split("-");
+    if (k === "笔画" && number) {
+      strokeList = new Set(number.split(","));
+      selected = "";
+    }
     if (referenceLabels.includes(k)) {
       referenceFilter = referenceLabels.indexOf(k);
       selected = "";

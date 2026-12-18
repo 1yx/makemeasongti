@@ -1,5 +1,19 @@
 // Display exactly the registered vector boundary used by the checker.
-function contourSVG({ points, band, box }, showBand = true) {
+function contourSVG({ points, band, box, arcs = 0 }, showBand = true) {
+  if (arcs) {
+    const n = points.length / arcs;
+    let zone = "", edges = "";
+    for (let start = 0; start < points.length; start += n) {
+      const run = points.slice(start, start+n);
+      edges += '<polyline points="'+run.join(" ")+'"/>';
+      for (let i=0; i<n-1; i+=4) {
+        zone += '<polyline stroke-width="'+2*band[start+i]+'" points="'+run.slice(i,i+5).join(" ")+'"/>';
+      }
+    }
+    return '<svg viewBox="'+box.join(" ")+'"><polygon fill="#106e62" points="'+points.join(" ")+'"/>'+
+      (showBand ? '<g fill="none" opacity=".52" stroke="#8cdec7">'+zone+'</g>'+
+       '<g fill="none" stroke="#07493f">'+edges+'</g>' : '')+'</svg>';
+  }
   const line = points.join(" ");
   let ink = '<polygon fill="#106e62" points="' + line + '"/>';
   if (showBand) {
@@ -45,7 +59,7 @@ function pieChart(model, actual) {
 function pieFacts(model, actual) {
   const rows=Object.entries(model.features).map(([k,[m]])=>{
     const unit=/角|弯折/.test(k)?"°":"";
-    return k+" "+actual.features[k]+unit+"（同类中位数 "+m+unit+"）";
+    return k+" "+actual.features[k]+unit+(actual.normalized?.[k]!=null?" → "+actual.normalized[k]:"")+"（同类中位数 "+m+unit+"）";
   });
   return '<p style="font-size:14px">绿点沿左缘排列，橙线为实测宽度。图中绿线为同类中位数，浅绿为容差范围'+
     (actual.scale && actual.scale!==1?"，按笔身粗细整体调整至 "+Math.round(actual.scale*100)+"%":"")+
@@ -54,10 +68,10 @@ function pieFacts(model, actual) {
 
 function foldChart(model, actual) {
   const rows=Object.entries(model.features).map(([key,[median,lo,hi]])=>{
-    const value=actual.features[key];
+    const value=actual.normalized?.[key]??actual.features[key];
     const label=model.vertical?key.replace("折后","竖段").replace("末段","竖段上部"):key;
     const unit=/角/.test(key)?"°":key.endsWith("弯度")?"%":"";
-    return '<tr style="color:'+(value<lo||value>hi?'#b23810;font-weight:bold':'#174e46')+'"><td>'+label+unit+'</td><td>'+value+'</td><td>'+median+'</td><td>'+lo+'–'+hi+'</td></tr>';
+    return '<tr style="color:'+(value<lo||value>hi?'#b23810;font-weight:bold':'#174e46')+'"><td>'+label+unit+'</td><td>'+(actual.normalized?.[key]!=null?actual.features[key]+' → ':'')+value+'</td><td>'+median+'</td><td>'+lo+'–'+hi+'</td></tr>';
   });
-  return '<div class="foldChart" style="overflow:auto;width:100%"><table style="border-collapse:collapse;width:100%;font:12px/1.4 system-ui;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums"><thead><tr><th>特征</th><th>实测</th><th>中位</th><th>允许范围</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';
+  return '<div class="foldChart" style="overflow:auto;width:100%"><table style="border-collapse:collapse;width:100%;font:12px/1.4 system-ui;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums"><thead><tr><th>特征</th><th>实测 → 归一</th><th>中位</th><th>允许范围</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';
 }

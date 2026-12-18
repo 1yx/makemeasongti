@@ -25,11 +25,11 @@ test("竖画图谱的 26 个指定笔号与八类轮廓一致", () => {
   const lookup = verticalIndex(glyphs, paths);
   assert.equal(new Set(vertical.map((v) => v.family)).size, 4);
   const examples = [
-    ["短", "有", "无"],
-    ["短", "有", "有"],
-    ["长", "有", "无"],
-    ["长", "有", "有"],
-    ["长", "无", "无"],
+    ["直", "有", "无"],
+    ["直", "有", "有"],
+    ["弧", "有", "无"],
+    ["弧", "有", "有"],
+    ["弧", "无", "无"],
     ["无", "有", "无"],
     ["无", "无", "无"],
     ["无", "无", "有"],
@@ -69,9 +69,9 @@ test("五维索引覆盖每一笔，提、横折钩与横折弯钩按基本形�
   for (const [name, label, rule, vec] of groups) {
     assert.equal(vec.length, 5);
     assert.ok(vec[0]);
-    // 竖类笔名的头部衬线分长、短、无，其他笔名只分有、无。
+    // 竖类笔名的头部衬线分弧、直、无，其他笔名只分有、无。
     assert.ok(
-      (name.startsWith("竖") ? ["短", "长", "无"] : ["有", "无"]).includes(
+      (name.startsWith("竖") ? ["直", "弧", "无"] : ["有", "无"]).includes(
         vec[1],
       ),
       name,
@@ -289,7 +289,7 @@ test("平捺厚度与坐标原点无关，横轴角度与轮廓节点密度无�
   );
 });
 
-test("长头垂竖的斜切不算圆尾，保留萎、萁的真实弧度", async () => {
+test("弧头垂竖的斜切不算圆尾，保留萎、萁的真实弧度", async () => {
   const { makeAnalyzer } = await import("../bench/stroke_dimensions.mjs");
   const { glyphs, paths, dims } = JSON.parse(
     fs.readFileSync("data/candidates/stroke_atlas/atlas.js", "utf8").slice(12, -1),
@@ -300,11 +300,11 @@ test("长头垂竖的斜切不算圆尾，保留萎、萁的真实弧度", async
     ["萎", 3, "有"], ["萁", 2, "有"],
   ]) {
     const row = analyze("测", glyphs[k], "paths")[slot - 1];
-    assert.deepEqual(row, ["垂竖", "长", foot, "无", "有"], k);
+    assert.deepEqual(row, ["垂竖", "弧", foot, "无", "有"], k);
   }
 });
 
-test("平接和斜切分开判断，保留短竖头部及短撇顿头", async () => {
+test("平接和斜切分开判断，保留直头衬线及短撇顿头", async () => {
   const { makeAnalyzer } = await import("../bench/stroke_dimensions.mjs");
   const { glyphs, paths, dims } = JSON.parse(
     fs.readFileSync("data/candidates/stroke_atlas/atlas.js", "utf8").slice(12, -1),
@@ -312,7 +312,7 @@ test("平接和斜切分开判断，保留短竖头部及短撇顿头", async ()
   const analyze = makeAnalyzer(null, paths, dims);
   for (const [keys, vec] of [
     ["玛3 足4 劲4 玩3 现3", ["垂竖", "无", "无", "无", "有"]],
-    ["换6 涣6 焕7 痪8", ["垂竖", "短", "无", "有", "无"]],
+    ["换6 涣6 焕7 痪8", ["垂竖", "直", "无", "有", "无"]],
     ["项5 陌4 面2 首4", ["短撇", "无", "无", "无", "无"]],
     ["舟1 鸟1 向1", ["短撇", "有", "无", "无", "无"]],
   ]) {
@@ -374,5 +374,84 @@ test("以折结尾时按末段识别衬线，不依赖字名或固定样例", as
       const row = analyze("测", glyphs[k], "paths")[slot - 1];
       assert.equal(row[2], expected, k);
     }
+  }
+});
+
+test("竖头按首段右缘的回收形态分类，后续折、钩和提不参与", async () => {
+  const { makeAnalyzer } = await import("../bench/stroke_dimensions.mjs");
+  const { verticalHead } = await import("../geometry/stroke-landmarks.mjs");
+  const { glyphs, paths, dims } = JSON.parse(
+    fs.readFileSync("data/candidates/stroke_atlas/atlas.js", "utf8").slice(12, -1),
+  );
+  const analyze = makeAnalyzer(null, paths, dims);
+  for (const [keys, expected] of [
+    ["中4 扎2 山2 写4 专3 比2 儿2 浓7", "弧"],
+    ["口1 区4 鸟4 民3 巴4 包5 退4", "直"],
+    ["丁2 四4 巧5 瓦2", "无"],
+  ]) {
+    for (const [k, slot] of keys.split(" "))
+      assert.equal(analyze("测", glyphs[k], "paths")[slot-1][1], expected, k);
+  }
+  for (const [over, expected] of [[2,"无"],[3,"直"],[19,"直"],[20,"直"],[38,"直"]]) {
+    for (const slope of [0, 0.25]) {
+      const ring = [[0,300],[60+over,280],[60,250],[60,50],[400,50],
+        [400,0],[0,0]].map(([x,y]) => [x+slope*y,y]);
+      assert.equal(verticalHead([ring],[0,0,400,300]).serif,expected);
+      if (over > 2) {
+        ring.splice(2, 0, [60+over/2+slope*257,257]);
+        assert.equal(verticalHead([ring],[0,0,400,300]).serif,"弧");
+      }
+    }
+  }
+});
+
+test("竖头左肩斜切看接缝，平接和完整衬线不因邻笔接触误判", async () => {
+  const { makeAnalyzer } = await import("../bench/stroke_dimensions.mjs");
+  const { glyphs, paths, dims } = JSON.parse(
+    fs.readFileSync("data/candidates/stroke_atlas/atlas.js", "utf8").slice(12, -1),
+  );
+  const analyze = makeAnalyzer(null, paths, dims);
+  for (const [keys, kind, covered] of [
+    ["创4 鲍13 包5 胞9 炮9 悔6 色6 石3", "直", "有"],
+    ["浓7 脓8 稽11 盾4 他2", "弧", "有"],
+    ["口1 区4 贸2 派7 印2 氏2 卯2 卵2 底5 烁6", "直", "无"],
+    ["直2 中4", "弧", "无"],
+    ["巧5 亏3 污6 四4", "无", "无"],
+  ]) {
+    for (const key of keys.split(" ")) {
+      const row = analyze("测", glyphs[key[0]], "paths")[Number(key.slice(1))-1];
+      assert.deepEqual([row[1], row[3]], [kind, covered], key);
+    }
+  }
+});
+
+test("撇穿过竖头内收直边时保留直衬线，邻笔未覆盖时不补衬线", async () => {
+  const { makeAnalyzer } = await import("../bench/stroke_dimensions.mjs");
+  const { outlineBounds } = await import("../geometry/stroke-classes.mjs");
+  const paths = [
+    "M 300 490 L 355 460 L 40 160 L 30 185 Z",
+    "M 100 350 L 156 326 L 162 275 L 162 0 L 100 0 Z",
+    "M 300 620 L 355 590 L 40 290 L 30 315 Z",
+  ];
+  const analyze = makeAnalyzer(null, paths, paths.map(p => outlineBounds(p)));
+  const head = index => {
+    const g = { seq: [["撇", "", 0], ["竖", "", 1]], paths: [index,1] };
+    const row = analyze("测",g,"paths")[1];
+    return [row[1],row[3]];
+  };
+  assert.deepEqual(head(0), ["直","有"]);
+  assert.deepEqual(head(2), ["无","无"]);
+});
+
+test("左点从轮廓向左下取端，镜像后仍为常规点", async () => {
+  const { isLeftDot, strokeEnds } = await import("../geometry/stroke-landmarks.mjs");
+  const size = [0, 0, 100, 150];
+  for (const left of [true, false]) {
+    const rings = [[[0, 20], [15, 0], [50, 10], [100, 135], [85, 150]]
+      .map(([x,y]) => [left ? x : 100-x, y])];
+    assert.equal(isLeftDot(rings, size), left);
+    const [a,b] = strokeEnds("点", rings, size);
+    assert.equal(a[0][0] > b[0][0], left);
+    assert.ok(a[0][1] > b[0][1]);
   }
 });

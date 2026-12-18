@@ -31,9 +31,9 @@ class OutlineTests(unittest.TestCase):
             for folder in ("gsc1", "gsc1_quad3500")
         ]
         file = self.base / "bank.npz"
-        self.vec = ["垂竖", "短", "有", "无", "无"]
+        self.vec = ["垂竖", "直", "有", "无", "无"]
         meta = dict(
-            version=9,
+            version=12,
             edges=[{} for _ in range(5)],
             excluded="",
             classes={},
@@ -77,12 +77,12 @@ class OutlineTests(unittest.TestCase):
         )
 
     def test_invisible_serif_keeps_independent_models(self):
-        vec = ["垂竖", "短", "无", "有", "无"]
+        vec = ["垂竖", "直", "无", "有", "无"]
         candidates = [
-            ["垂竖", "长", "无", "有", "无"],
-            ["倾竖", "短", "无", "有", "无"],
-            ["垂竖", "短", "有", "有", "无"],
-            ["垂竖", "短", "无", "无", "无"],
+            ["垂竖", "弧", "无", "有", "无"],
+            ["倾竖", "直", "无", "有", "无"],
+            ["垂竖", "直", "有", "有", "无"],
+            ["垂竖", "直", "无", "无", "无"],
         ]
         for v in candidates:
             self.gate.members["竖", tuple(v)] = [0, 1, 2]

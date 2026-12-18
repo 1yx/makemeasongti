@@ -50,6 +50,8 @@ if __name__ == "__main__":
         names = d["names"]
         glyph = json.loads((base / "glyphs" / f"{char}.json").read_text())
         polys = [shape(parse(s)) for s in glyph["strokes"]]
+        source = Path("data/font-inputs") / f"{ord(char):x}.json"
+        ink = shape(parse(json.loads(source.read_text())["path"]))
         hits = inspect(names, polys)[1]
         rows = []
         for r, poly, line in zip(
@@ -59,8 +61,18 @@ if __name__ == "__main__":
             detached = not parts or (
                 len(parts) > 1 and parts[1].area > max(150, 0.04 * poly.area)
             )
+            # Only the upright stem test distinguishes a hidden projection
+            # from a missing one. Keep the full terminal span check on hooks.
+            contacts = [p for p in polys if p is not poly and p.is_valid]
+            neighbors = None
+            if r["features"][0] == "垂竖" and r["features"][3] == "有":
+                neighbors = contacts
             metrics = (
-                bank.compare(char, r["name"], r["features"], parts[0], line)
+                bank.compare(
+                    char, r["name"], r["features"], parts[0], line,
+                    neighbors=neighbors, contacts=contacts,
+                    ink=ink,
+                )
                 if parts
                 else dict(reason="空笔")
             )

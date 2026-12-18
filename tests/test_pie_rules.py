@@ -115,3 +115,37 @@ class PieRules(unittest.TestCase):
         (q,) = crossing_repairs(p, bar)
         self.assertTrue(p.union(bar).equals(q.union(bar)))
         self.assertTrue(q.equals(box(0, 0, 60, 180)))
+
+    def test_fill_only_shared_hole_then_remove_bar_spur(self):
+        from engine.pie_rules import falling_candidates
+
+        p = Polygon([(0, 0), (60, 0), (60, 80), (78, 87), (60, 94),
+                     (60, 180), (0, 180)])
+        gap = box(25, 25, 28, 28)
+        cut = p.difference(gap)
+        bar = box(0, 75, 150, 100)
+        names = ["横", "撇", "横折"]
+        for other in (box(30, 24, 50, 32), box(26, 24, 50, 32)):
+            self.assertFalse(list(falling_candidates([bar, cut, other], names, 1)))
+        other = box(20, 24, 50, 32)
+        trial = list(falling_candidates([bar, cut, other], names, 1))
+        fixed, log = trial[-1]
+        self.assertTrue(fixed.equals(box(0, 0, 60, 180)))
+        self.assertEqual([r["strokes"] for r in log], [[2, 3], [2, 1]])
+        self.assertTrue(cut.union(other).union(bar).equals(fixed.union(other).union(bar)))
+        self.assertFalse(list(falling_candidates([bar, fixed, other], names, 1)))
+
+    def test_head_scales_with_shaft_but_not_with_damaged_tip(self):
+        from copy import deepcopy
+        sample = measure(self.original, self.vec)
+        narrow = deepcopy(sample)
+        narrow["width"] = [w * .8 if w else None for w in sample["width"]]
+        narrow["features"]["头部切面"] *= .8
+        result = score(self.model, (None, narrow))
+        self.assertFalse(result["reason"])
+        actual = result["measurement"]
+        self.assertEqual(set(actual["normalized"]), {"头部切面"})
+        self.assertAlmostEqual(actual["normalized"]["头部切面"],
+                               narrow["features"]["头部切面"]/actual["scale"], delta=.02)
+        narrow["features"]["头部切面"] *= .4
+        self.assertEqual(score(self.model, (None, narrow))["reason"], "头部切面异常")

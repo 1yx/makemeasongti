@@ -39,7 +39,7 @@ class AtlasReview(unittest.TestCase):
             self.assertEqual(review.read()["strokes"]["二-1"]["features"][4], "有")
             before = dest.read_bytes()
             with self.assertRaises(ValueError):
-                edit(axis=4, value="长")
+                edit(axis=4, value="弧")
             with self.assertRaises(ValueError):
                 review.atlas_review("二-1", dict(key="二-1", version="old", rejected=True))
             self.assertEqual(before, dest.read_bytes())

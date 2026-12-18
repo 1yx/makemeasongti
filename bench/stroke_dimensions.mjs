@@ -5,9 +5,12 @@ import {
   arm,
   foldGeometry,
   strokeEnds,
+  isLeftDot,
   hasFoot,
   capContact,
   roundedVerticalTail,
+  verticalHead,
+  verticalHeadSeam,
   outgoingBar,
   horizontalFace,
   flatSeat,
@@ -440,21 +443,17 @@ export const manual = {
   互2: { 头部覆盖: "无" },
   鸯9: {
     基本形态: "倾竖折弯钩",
-    头部衬线: "短",
     尾部衬线: "有",
     头部覆盖: "有",
     尾部覆盖: "无",
   },
   葛12: {
     基本形态: "垂竖折",
-    头部衬线: "长",
     尾部衬线: "有",
     头部覆盖: "有",
     尾部覆盖: "无",
   },
   发1: { 基本形态: "倾竖折" },
-  巴4: { 头部衬线: "短" },
-  己3: { 头部衬线: "长" },
   求6: likeNa,
   绿11: likeNa,
   蟹9: { 基本形态: "长撇", 头部衬线: "无" },
@@ -518,13 +517,12 @@ function stemTraits(rings, size, angle, headNeighbors, head, tail) {
   const [, y, , h] = size,
     axis = arm(rings, size, 1, true, 0.35, 0.65);
   const mid = axis[Math.floor(axis.length / 2)];
-  if (!mid) return ["无", "无", yn(head.covered)];
+  if (!mid) return [null, "无", yn(head.covered)];
   const slope = Math.tan((angle * Math.PI) / 180);
   // Straight shafts often have no intermediate vertices.
   const central = rings.map((r) =>
     r.map(([x, v]) => [x - mid[0] - (v - mid[1]) * slope, v]),
   );
-  const ends = central.flat().map(([x, v]) => [x, v - y]);
   const widthAt = (t) => {
     const hits = [];
     for (const r of central) {
@@ -538,10 +536,9 @@ function stemTraits(rings, size, angle, headNeighbors, head, tail) {
     return Math.max(...hits) - Math.min(...hits);
   };
   const w = widthAt(mid[1]);
-  const over =
-    Math.max(...ends.filter(([, v]) => v > h * 0.65).map(([u]) => u)) - w / 2;
-
-  const headSerif = over > 19 ? "长" : over > 2 ? "短" : "无";
+  const headSerif = verticalHead(rings, size, {
+    x: mid[0] + w / 2, level: mid[1], slope,
+  });
   // Independent stems also have a full shaft for comparing end widths.
   // At a covered seam, narrowing alone cannot distinguish a diagonal cut.
   const checkFoot = Math.abs(angle) < slantLimit && tail.covered;
@@ -550,8 +547,23 @@ function stemTraits(rings, size, angle, headNeighbors, head, tail) {
     widthAt(y + Math.min(27, h * 0.22)) > w * 0.9 &&
     widthAt(y + 8) < w * 0.96 &&
     (!checkFoot || roundedVerticalTail(central, size));
+  // A falling stroke can hide the projection completely. Look for a
+  // straight inset seam returning to the right edge inside the diagonal.
+  const inset = headSerif?.serif === "无" && headNeighbors.some(n =>
+    n.name === "撇" && rings.some(ring => ring.some((a, i) => {
+      let b = ring[(i+1) % ring.length];
+      if (b[1] > a[1]) [a,b] = [b,a];
+      const offset = ([u,v]) => u - headSerif.right - (v-headSerif.top)*headSerif.slope;
+      const drop = a[1]-b[1], depth = headSerif.top-a[1];
+      return depth > 8 && depth < 50 && drop > 15 && drop < 90 &&
+        offset(a) < -2 && offset(a) > -w*.4 && Math.abs(offset(b)) < 1 &&
+        [.25,.5,.75].every(t => [-1,1].every(d =>
+          inside([a[0]+(b[0]-a[0])*t+d, a[1]-drop*t], n.rings)));
+    })));
+  if (inset) headSerif.serif = "直";
   const covered =
-    head.covered ||
+    inset || head.covered ||
+    verticalHeadSeam(rings, headSerif, headNeighbors, inside) ||
     capContact(
       rings,
       headNeighbors,
@@ -605,9 +617,16 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         : neighbors;
       const head = end(a, rings, headNeighbors),
         tail = end(b, rings, neighbors);
+      const recordHead = measurement => {
+        (g[field + "HeadKind"] ??= {})[i] = measurement?.serif ?? null;
+        (g[field + "HeadOver"] ??= {})[i] = measurement
+          ? Number(measurement.over.toFixed(3)) : null;
+        return measurement?.serif ?? "无";
+      };
       if (n === "竖") {
         if (flushStem(rings, neighbors)) {
           (g[field + "Angles"] ??= {})[i] = 0;
+          recordHead({over: 0, serif: "无"});
           return marked(key, ["垂竖", "无", "无", "无", "无"]);
         }
         const angle = shaftAngle(rings, size);
@@ -618,9 +637,10 @@ export function makeAnalyzer(_glyphs, paths, dims) {
             flatSeat(rings, neighbors, false, inside) ?? tail.covered;
         }
         (g[field + "Angles"] ??= {})[i] = Number(angle.toFixed(2));
+        const [cap, foot, covered] = stemTraits(rings, size, angle, headNeighbors, head, tail);
         return marked(key, [
           Math.abs(angle) >= slantLimit ? "倾竖" : "垂竖",
-          ...stemTraits(rings, size, angle, headNeighbors, head, tail),
+          recordHead(cap), foot, covered,
           yn(tail.covered),
         ]);
       }
@@ -702,7 +722,7 @@ export function makeAnalyzer(_glyphs, paths, dims) {
       else if (n === "横撇弯钩") form = "常规横撇弯钩";
       else if (n === "竖折撇") form = "常规竖折撇";
       else if (n === "横折折") form = "常规横折折";
-      else if (n === "点") form = "常规点";
+      else if (n === "点") form = isLeftDot(rings, size) ? "左点" : "常规点";
       else if (n === "弯钩") form = "常规弯钩";
       else if (n === "横钩") form = "常规横钩";
       else if (n === "斜钩") form = "常规斜钩";
@@ -727,12 +747,15 @@ export function makeAnalyzer(_glyphs, paths, dims) {
       else if (n === "竖弯")
         form = youLeft.has(k) && i === 4 ? "左酉竖弯" : "常规竖弯";
       else form = base;
-      // 匚 一类竖折的顿头很小（加宽 1.15 倍左右），门槛单独放低。
-      const headSerif =
-        !["点", "平点", "捺", "平捺"].includes(n) &&
-        (n === "竖折"
-          ? head.ratio > 1.1 && head.extra > 5
-          : head.ratio > 1.16 && head.extra > 7);
+      const cap = n.startsWith("竖") ? verticalHead(rings, size) : null;
+      if (cap) {
+        const flat = flatSeat(rings, headNeighbors, true, inside);
+        head.covered = flat ?? (head.covered || verticalHeadSeam(rings, cap, headNeighbors, inside));
+      }
+      const headSerif = n.startsWith("竖")
+        ? recordHead(cap)
+        : yn(!["点", "平点", "捺", "平捺"].includes(n) &&
+            head.ratio > 1.16 && head.extra > 7);
       const tailSerif = tailHasSerif(n, form, rings, size, tail);
       if (
         n === "提" &&
@@ -744,14 +767,7 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         tail.covered = true;
       const dims = [
         form,
-        // 笔名以竖开头的，头部衬线分长、短、无（按端部相对笔身的加宽程度）；其他笔画只分有、无。
-        headSerif
-          ? n.startsWith("竖")
-            ? head.ratio >= 1.38
-              ? "长"
-              : "短"
-            : "有"
-          : "无",
+        headSerif,
         yn(tailSerif),
         yn(head.covered),
         yn(tail.covered),

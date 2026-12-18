@@ -6,6 +6,7 @@ Compare the union before/after so local evidence cannot add or remove ink.
 
 from collections import defaultdict
 
+from covered_spurs import inset_seam
 from bars import inspect_bars, inspect_joined_frames
 from crossings import (
     inspect_splices,
@@ -69,7 +70,7 @@ def inspect(names, original, apply=False):
     ps = list(original)
     log = []
 
-    def change(rule, ids, after, max_growth=2.35, min_ratio=0.51):
+    def change(rule, ids, after, max_growth=2.35, min_ratio=0.51, min_delta=180):
         before = [ps[i] for i in ids]
         after = [p if good(p) else p.buffer(0) for p in after]
         if not all(good(p) for p in after):
@@ -81,7 +82,7 @@ def inspect(names, original, apply=False):
         if unary_union(before).symmetric_difference(unary_union(after)).area > 0.01:
             return False
         delta = sum(a.symmetric_difference(b).area for a, b in zip(after, before))
-        if delta < 180:
+        if delta < min_delta:
             return False
         log.append(dict(rule=rule, strokes=[i + 1 for i in ids], area=round(delta)))
         if apply:
@@ -408,6 +409,11 @@ def inspect(names, original, apply=False):
                     [p.difference(cap), v.union(cover)],
                 ):
                     break
+    for i in range(len(names)-2):
+        if group(i, ["撇", "竖", "横折"]):
+            pair = inset_seam(ps[i], ps[i+1])
+            if pair:
+                change("覆盖接缝毛刺归还撇", [i, i+1], pair, min_delta=.001)
     inspect_joined_frames(names, ps, change, good, band)
     inspect_bars(names, ps, change, good, band, cut)
     inspect_crossings(names, ps, change, good, band, cut)

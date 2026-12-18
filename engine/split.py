@@ -17,7 +17,7 @@ from edge_retry import edge_failures
 from junctions import adjust
 from ownership import inspect as ownership_checks
 from rails import straighten
-from pie_rules import crossing_repairs
+from pie_rules import falling_candidates
 from shape_guard import inspect_shapes, load_bank
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import polygonize, unary_union
@@ -36,6 +36,9 @@ from transfer import (
     seq,
     shape,
 )
+from engine.subclass_match import retry_order
+from engine import covered_spurs
+from bench.stroke_summary import visible
 
 
 def attempt(k, mode, retry=None):
@@ -240,7 +243,8 @@ banks = load_bank()
 def refine(k, result):
     final, shapes, guides, matches, edges, faces, ink = result
     changes = adjust(k, final, ink, guides)
-    final, repairs = ownership_checks([s[0] for s in seq(k)], final, apply=True)
+    names = [s[0] for s in seq(k)]
+    final, repairs = ownership_checks(names, final, apply=True)
     # A frame stem crossing a falling stroke has overlapping ink, not an
     # exposed shoulder. Keep the seam test only for genuine shared edges.
     crossings = [r["strokes"] for r in repairs if r["rule"] == "穿撇的竖笔缺少上端"]
@@ -252,7 +256,7 @@ def refine(k, result):
 
 
 def group_checks(k, result):
-    return outline.check(k, seq(k), result[0], result[3], result[2])
+    return outline.check(k, seq(k), result[0], result[3], result[2], result[6])
 
 
 def resolve_shape(k, names, original, changes, checks):
@@ -282,7 +286,18 @@ def resolve_shape(k, names, original, changes, checks):
             if failures(rows) or any(y > x + 0.10 for x, y in zip(before, after)):
                 continue
             gain = sum(before) - sum(after)
-            if gain < 0.20 or max(after) > 0.35:
+            # A localized defect can disappear with very little change to
+            # the mean. Require improvement on every failing arc, all checks
+            # passing, no new seam risks and no loss in overall fit.
+            failed = [(a,b) for a,b in zip(checks,rows) if a.get("reason")]
+            local_fix = bool(failed) and gain > 0 and all(
+                a["reason"] == "局部差异" and a["local"] - b.get("local", 1) >= .20
+                and b.get("whole", 1) <= a["whole"] for a,b in failed
+            )
+            if gain < .20 and local_fix and (ownership_checks(names, alt[0])[1]
+                                              or edge_failures(alt[0])):
+                continue
+            if (gain < .20 and not local_fix) or max(after) > .35:
                 continue
             if (
                 unary_union(alt[0]).symmetric_difference(unary_union(original[0])).area
@@ -460,6 +475,34 @@ def failures(checks):
     return {r["stroke"] for r in checks if r["reason"]}
 
 
+def trim_covered_spurs(k, result, checks):
+    """Recheck every stroke; accept only a strict reduction of failed slots."""
+    log = []
+    for i, row in enumerate(checks):
+        if row["reason"] != "覆盖接缝毛刺":
+            continue
+        parts = result[0]
+        vec = row["features"]
+        flags = tuple(x == "有" for x in vec[3:])
+        body, _ = visible(parts[i], result[2][i], flags, vec[0])
+        for fixed, j in covered_spurs.repairs(parts[i], body, parts):
+            proposal = list(parts)
+            proposal[i] = fixed
+            if unary_union(proposal).symmetric_difference(unary_union(parts)).area > .001:
+                continue
+            alt = (proposal, *result[1:])
+            after = group_checks(k, alt)
+            if after[i]["reason"] or not failures(after) < failures(checks):
+                continue
+            if ownership_checks([s[0] for s in seq(k)], proposal)[1]:
+                continue
+            result, checks = alt, after
+            log.append(dict(kind="ownership", rule="覆盖接缝毛刺",
+                            strokes=[i+1,j+1], area=round(parts[i].area-fixed.area, 3)))
+            break
+    return result, checks, log
+
+
 def recut(k, result, changes, prior=None):
     names = [s[0] for s in seq(k)]
     checks = group_checks(k, result)
@@ -473,96 +516,101 @@ def recut(k, result, changes, prior=None):
         if initial
         else []
     )
-    # Try a local repair only when a single falling edge prevents approval.
-    if not prior and len(initial) == 1:
-        i = initial[0] - 1
-        if names[i] == "撇" and checks[i]["reason"] in ("左缘转角异常", "右缘转角异常"):
-            for j, bar in enumerate(result[0]):
-                if names[j] != "横" or not bar.intersects(result[0][i]):
-                    continue
-                for new in crossing_repairs(result[0][i], bar):
-                    parts = list(result[0])
-                    parts[i] = new
-                    alt = (parts, *result[1:])
-                    if (
-                        unary_union(parts)
-                        .symmetric_difference(unary_union(result[0]))
-                        .area
-                        > 0.001
-                    ):
-                        continue
-                    after = group_checks(k, alt)
-                    if not failures(after) and not ownership_checks(names, parts)[1]:
-                        result, checks = alt, after
-                        changes.append(
-                            dict(
-                                kind="ownership",
-                                rule="撇缘交叉尖刺",
-                                strokes=[i + 1, j + 1],
-                            )
-                        )
-                        break
-                if not failures(checks):
-                    break
+    # A tiny hole and a spur can occur at different crossings of the same
+    # stroke. Test them together, before spending retries on other slots.
+    for slot in sorted(failures(checks)):
+        i = slot - 1
+        if names[i] != "撇" or checks[i]["reason"] not in (
+            "左缘转角异常", "右缘转角异常", "空笔、断裂或孔洞"
+        ):
+            continue
+        parts = result[0]
+        for new, log in falling_candidates(parts, names, i):
+            proposal = list(parts)
+            proposal[i] = new
+            if unary_union(proposal).symmetric_difference(unary_union(parts)).area > .001:
+                continue
+            alt = (proposal, *result[1:])
+            after = group_checks(k, alt)
+            # Closing a shared pinhole can reveal the adjacent cap's spur.
+            alt, after, trims = trim_covered_spurs(k, alt, after)
+            if slot in failures(after) or not failures(after) < failures(checks):
+                continue
+            if ownership_checks(names, alt[0])[1]:
+                continue
+            result, checks = alt, after
+            changes.extend(log + trims)
+            break
+    result, checks, trims = trim_covered_spurs(k, result, checks)
+    changes.extend(trims)
     trials = prior["trials"] if prior else []
     attempted = {(t["stroke"], t["candidate_class"]) for t in trials}
-    while failures(checks) and len(trials) < 10:
+    # Multiple failed slots on one component can propose the same donor.
+    # Bound search per glyph while giving later slots a chance to repair it.
+    budget = min(20, 10 + 2 * max(0, len(initial) - 1))
+    while failures(checks) and len(trials) < budget:
         bad = failures(checks)
         adopted = False
-        for slot in sorted(bad):
+        def options(match, slot):
+            return alternatives(k, match, slot, checks)
+
+        # The diagonal and inset are a joint repair. A different stem
+        # template can restore the diagonal even when the stem now passes.
+        retry_slots = set(bad)
+        for change in changes:
+            if change.get("rule") == "覆盖接缝毛刺归还撇" and bad.intersection(change["strokes"]):
+                retry_slots.update(change["strokes"])
+        for slot, label, pool in retry_order(retry_slots, result[3], options):
             m = next(m for m in result[3] if slot in m["slots"])
-            for label, pool in alternatives(k, m, slot):
-                if (slot, label) in attempted or len(trials) >= 10:
-                    continue
-                attempted.add((slot, label))
-                trial = dict(
-                    stroke=slot,
-                    previous=m["char"],
-                    source_class=checks[slot - 1]["source_class"],
-                    candidate_class=label,
-                    adopted=False,
+            if len(trials) >= budget:
+                break
+            if (slot, label) in attempted:
+                continue
+            attempted.add((slot, label))
+            trial = dict(
+                stroke=slot,
+                previous=m["char"],
+                source_class=checks[slot - 1]["source_class"],
+                candidate_class=label,
+                adopted=False,
+            )
+            trials.append(trial)
+            try:
+                raw = attempt(k, 0, dict(matches=result[3], slot=slot, pool=pool))
+                new = next(n for n in raw[3] if slot in n["slots"])
+                trial["candidate"] = new["char"]
+                alt, repairs = refine(k, raw)
+                correct_assignment(
+                    k, names, alt, repairs, inspect_shapes(names, alt[0], banks, k)
                 )
-                trials.append(trial)
-                try:
-                    raw = attempt(k, 0, dict(matches=result[3], slot=slot, pool=pool))
-                    new = next(n for n in raw[3] if slot in n["slots"])
-                    trial["candidate"] = new["char"]
-                    alt, repairs = refine(k, raw)
-                    correct_assignment(
-                        k, names, alt, repairs, inspect_shapes(names, alt[0], banks, k)
-                    )
-                    after = group_checks(k, alt)
-                    remaining = failures(after)
-                    trial["remaining"] = sorted(remaining)
-                    if not remaining < bad or slot in remaining:
-                        continue
-                    if (
-                        unary_union(alt[0])
-                        .symmetric_difference(unary_union(result[0]))
-                        .area
-                        > 0.01
-                    ):
-                        trial["reason"] = "墨迹变化"
-                        continue
-
-                    def risks(candidate):
-                        return {
-                            (r["rule"], tuple(r["strokes"]))
-                            for r in ownership_checks(names, candidate[0])[1]
-                        }
-
-                    if risks(alt) - risks(result):
-                        trial["reason"] = "新增归属风险"
-                        continue
-                except (ValueError, sh.errors.GEOSException) as e:
-                    trial["reason"] = str(e)
+                after = group_checks(k, alt)
+                remaining = failures(after)
+                trial["remaining"] = sorted(remaining)
+                if not remaining < bad or slot in remaining:
                     continue
-                trial["adopted"] = True
-                result, changes, checks = alt, repairs, after
-                adopted = True
-                break
-            if adopted:
-                break
+                if (
+                    unary_union(alt[0])
+                    .symmetric_difference(unary_union(result[0]))
+                    .area
+                    > 0.01
+                ):
+                    trial["reason"] = "墨迹变化"
+                    continue
+                def risks(candidate):
+                    return {
+                        (r["rule"], tuple(r["strokes"]))
+                        for r in ownership_checks(names, candidate[0])[1]
+                    }
+                if risks(alt) - risks(result):
+                    trial["reason"] = "新增归属风险"
+                    continue
+            except (ValueError, sh.errors.GEOSException) as e:
+                trial["reason"] = str(e)
+                continue
+            trial["adopted"] = True
+            result, changes, checks = alt, repairs, after
+            adopted = True
+            break
         if not adopted:
             break
     return (
