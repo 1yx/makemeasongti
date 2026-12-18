@@ -22,7 +22,7 @@ def validate(folder):
         shapes = [shape(parse(s)) for s in g["strokes"]]
         for i,(p,line,vec) in enumerate(zip(shapes,g["medians"],gate.vectors[k],strict=True)):
             name = seq[i][0]
-            neighbors = shapes[:i]+shapes[i+1:] if "有" in vec[3:] else None
+            neighbors = shapes[:i]+shapes[i+1:] if name == "撇" or "有" in vec[3:] else None
             r = gate.compare(k,name,vec,p,line,neighbors)
             rows[name][r["reason"] or "通过"] += 1
     return rows

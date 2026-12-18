@@ -103,6 +103,13 @@ def measure(poly, vec):
         raise ValueError("short descending arm")
     # Keep the hook, head serif and end face out of body stations.
     last = 0.64 if form in HOOK | VERT else 0.82
+    if form in HOOK and vec[4] == "无":
+        # Locate the hook by its leftmost return, not by the left edge
+        # of a sloping shaft. Leave half a hook height for the transition.
+        end = q[q[:, 1] < -depth * .35]
+        tip = end[end[:, 0].argmin()]
+        top = end[end[:, 0] <= tip[0]+6, 1].max()
+        last = min(last, max(.38, 1-1.5*(depth+top)/depth))
     if form in PIE and vec[4] == "有":
         # The oblique terminal cut may cross one edge before the other.
         # Sample only where both edges of the descending arm are visible.
@@ -119,6 +126,9 @@ def measure(poly, vec):
     draw(np.stack([np.column_stack((x, y)) for x in pairs.T], axis=1))
     deviation = mid - np.linspace(mid[0], mid[-1], len(mid))
     f["折后弯度"] = 100 * np.max(abs(deviation)) / np.hypot(np.ptp(y), np.ptp(mid))
+    if form == "齐横直折" and np.max(abs(deviation)) <= 1.2:
+        # Same absolute straightness resolution as stroke_dimensions.mjs.
+        f["折后弯度"] = 0
     f["折后转角"] = abs(
         np.diff(
             np.degrees(np.arctan(np.diff(pairs, axis=0) / np.diff(y)[:, None])), axis=0
@@ -128,11 +138,12 @@ def measure(poly, vec):
     f["末段粗细"] = np.median(widths[-4:])
     f["折后倾角"] = np.degrees(np.arctan2(mid[0] - mid[-1], np.ptp(y)))
     if form in HOOK and vec[4] == "无":
-        end = q[q[:, 1] < -depth * 0.66]
-        tip = end[end[:, 0].argmin()]
-        f["钩部回伸"] = mid[-1] - tip[0]
-        f["钩尖高度"] = depth + tip[1]
-        f["钩部展宽"] = np.ptp(end[:, 0])
+        # Keep return length comparable across different shaft scan spans.
+        level = max(-.64*depth, top+2)
+        anchor = scan(q, np.array([level]))[0].mean()
+        f["钩部回伸"] = anchor - tip[0]
+        f["钩尖高度"] = depth + top
+        f["钩部展宽"] = np.ptp(q[q[:, 1] < -depth*.66, 0])
     if form in VERT:
         if vec[3] == "无":
             end = q[q[:, 1] < -depth * 0.72]

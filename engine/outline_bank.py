@@ -32,6 +32,7 @@ def build(dest, excluded, targets, pool):
                 raise ValueError("invalid donor " + k)
             files[k] = str(p)
     labels, records, edges = [], [], []
+    originals = {}
     judges = defaultdict(list)
     pins = references()
     rows = json.loads(
@@ -60,6 +61,8 @@ def build(dest, excluded, targets, pool):
             path, line = g["strokes"][slot - 1], g["medians"][slot - 1]
             if fingerprint(path, line) != expected_hash:
                 continue
+            if vec[3:] == ["无", "无"]:
+                originals[len(labels)] = [path, line]
             original = shape(parse(path))
             poly, cuts = visible(original, line, tuple(x == "有" for x in vec[3:]), vec[0])
             neighbors = [shape(parse(s)) for i, s in enumerate(g["strokes"])
@@ -81,9 +84,9 @@ def build(dest, excluded, targets, pool):
         if index["vectors"][k][slot - 1] != vec:
             raise ValueError("stale atlas classification " + k)
     meta = dict(
-        version=12,
+        version=14,
         edges=edges,
-        records=records,
+        records=records, originals=originals,
         classes=index["labels"],
         roles=index["roles"],
         vectors=index["vectors"],

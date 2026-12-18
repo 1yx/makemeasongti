@@ -15,8 +15,10 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.stroke_summary import visible, svg_path
 from engine.contour_model import register, fit, score, diagram
-from engine import exposed_edges, covered_spurs
+from engine import exposed_edges, covered_spurs, pie_rules
 from engine.topology import shoulder_anchor
+from engine.joint_seam import frame_bridge
+from engine.outlines import parse, shape
 from engine.subclass_match import native_stem, frame_heads
 
 
@@ -28,7 +30,7 @@ class OutlineGate:
             self.roles = meta["roles"]
             self.vectors = meta["vectors"]
             if (
-                meta.get("version") != 12
+                meta.get("version") != 14
                 or meta["excluded"] != excluded
                 or (donors is not None and set(self.classes) != set(donors))
             ):
@@ -36,6 +38,8 @@ class OutlineGate:
         self.records = [(np.asarray(p), *data) for p, *data in meta["records"]]
         self.labels = meta["labels"]
         self.edges = meta["edges"]
+        self.originals = meta.get("originals", {})
+        self.projections = {}
         self.members = defaultdict(list)
         for j, (_, name, vec, _) in enumerate(self.labels):
             self.members[name, tuple(vec)].append(j)
@@ -49,13 +53,47 @@ class OutlineGate:
             if self.labels[j][0] != k
         )
 
+    def masked_references(self, k, name, vec):
+        """Re-cut only complete, pinned examples of this exact form and serifs.
+
+        Never impute an invisible end, mix subtypes or let projected records
+        become donors. Keep their indices separate from the real atlas votes.
+        """
+        key = name, tuple(vec)
+        if key not in self.projections:
+            complete = (*vec[:3], "无", "无")
+            ids = []
+            for j in self.members.get((name, complete), ()):
+                src = self.originals.get(str(j))
+                if not src:
+                    continue
+                try:
+                    full = shape(parse(src[0]))
+                    poly, cuts = visible(full, src[1], [x=="有" for x in vec[3:]], vec[0])
+                    record = register(poly, vec[0], vec, name, cuts)
+                    edge = exposed_edges.measure(full, poly, cuts, vec)[0]
+                except (ValueError, GEOSException):
+                    continue
+                ids.append(len(self.records))
+                self.records.append(record)
+                self.labels.append(self.labels[j])
+                self.edges.append(edge)
+            self.projections[key] = tuple(ids)
+        return tuple(j for j in self.projections[key] if self.labels[j][0] != k)
+
     def model(self, ids, form):
         if ids not in self.models:
             self.models[ids] = fit([self.records[j] for j in ids], form)
         return self.models[ids]
 
+    def reference_ids(self, k, name, vec):
+        if ("有" in vec[3:] and getattr(self, "originals", None)
+                and (name, tuple(vec)) not in self.members):
+            return self.masked_references(k, name, vec)
+        return self.independent(k, name, vec)
+
     def preview(self, k, name, vec):
-        return diagram(self.model(self.independent(k, name, vec), vec[0]))
+        return diagram(self.model(self.reference_ids(k, name, vec), vec[0]))
 
     def compare_candidates(self, k, name, vec, g, line, neighbors=None, ink=None):
         # A seam is not evidence that the entire serif disappeared.
@@ -99,9 +137,12 @@ class OutlineGate:
         return best
 
     def compare(self, k, name, vec, g, line, neighbors=None, ink=None, contacts=None):
-        ids = self.independent(k, name, vec)
+        ids = self.reference_ids(k, name, vec)
+        masked = bool(ids) and (name, tuple(vec)) not in self.members
         refs = [[self.labels[j][0], self.labels[j][3]] for j in ids]
-        row = dict(samples=len(ids), features=vec, references=refs, model="atlas-v12")
+        row = dict(samples=len(ids), features=vec, references=refs, model="atlas-v14")
+        if masked:
+            row["projected_from"] = list(vec[:3]) + ["无", "无"]
         # A foreign horizontal bar must not disappear into a trimmed tail.
         # Compare the full terminal span with the descending arm before cutting.
         if name == "横折" and vec[4] == "有":
@@ -120,8 +161,8 @@ class OutlineGate:
         flags = tuple(v == "有" for v in vec[3:])
         try:
             poly, cuts = visible(g, line, flags, vec[0])
+            adjacent = neighbors if contacts is None else contacts
             if cuts:
-                adjacent = neighbors if contacts is None else contacts
                 if adjacent and next(covered_spurs.repairs(g, poly, adjacent), None):
                     return dict(row, reason="覆盖接缝毛刺")
                 row["visible_path"] = svg_path([np.asarray(poly.exterior.coords)])
@@ -130,10 +171,17 @@ class OutlineGate:
                 edges = getattr(self, "edges", None)
                 limits = exposed_edges.fit([edges[j] for j in ids]) if edges else {}
                 reason = exposed_edges.check(values, limits, vec)
+                if masked and name == "撇" and flags[1]:
+                    width = LineString(cuts[-1]).length
+                    if values.get("尾部两侧外伸", 0) > max(2, .15 * width):
+                        reason = "尾部两侧外伸异常"
+                if masked and any(g.intersection(q).area > .9 * max(g.area, q.area)
+                                  for q in adjacent or ()):
+                    reason = "笔画区域重复"
                 if reason:
                     return dict(row, reason=reason)
-        except (ValueError, GEOSException):
-            return dict(row, reason="笔段或覆盖区无法可靠定位")
+        except (ValueError, GEOSException) as error:
+            return dict(row, reason="笔段或覆盖区无法可靠定位", location_error=str(error))
         if len(ids) < 2:
             # Display the visible part even if this class has no independent
             # references. The measurement alone cannot approve the stroke.
@@ -148,8 +196,29 @@ class OutlineGate:
         except (ValueError, GEOSException):
             return dict(row, reason="同类轮廓无法稳定对齐")
         try:
-            record = register(poly, vec[0], vec, name, cuts)
+            try:
+                record = register(poly, vec[0], vec, name, cuts)
+            except ValueError as missing:
+                if name != "撇" or str(missing) != "missing end face" or not adjacent:
+                    raise
+                record = np.asarray(poly.exterior.coords), pie_rules.measure(poly, vec, adjacent)
             metrics = score(model, record, vec[0])
+            if (name == "撇" and vec[0] in pie_rules.FORMS and adjacent
+                    and metrics["reason"] in ("左缘转角异常", "右缘转角异常")):
+                measured = pie_rules.measure(poly, vec, adjacent)
+                metrics = pie_rules.score(model, (record[0], measured))
+            if masked and name in ("横", "竖") and all(flags):
+                # With both caps hidden only the two rails remain. Catch
+                # notches even when arc averaging would smooth them out.
+                axis = int(name == "竖")
+                if vec[0] in ("齐横", "垂竖"):
+                    offset = abs(record[0][:, 1-axis])
+                    if np.max(abs(offset-record[1][0]/2)) > 3:
+                        metrics["reason"] = "双端覆盖笔身偏离"
+            if (name == "撇" and metrics["reason"] == "收笔切面异常"
+                    and pie_rules.seated_tail(poly, neighbors)):
+                metrics = pie_rules.score(model, record, seated=True)
+                metrics["seated_tail"] = True
             if metrics["reason"] == "笔身粗细异常":
                 proof = native_stem(poly, ink, vec[0], model, record)
                 if proof:
@@ -157,12 +226,25 @@ class OutlineGate:
                     # unmodified contour again, including spikes and notches.
                     widths = list(record[1])
                     widths[-1] = model[2][-1]
-                    metrics = score(model, (record[0], widths, *record[2:]), vec[0])
+                    points = record[0]
+                    if vec[0] == "垂竖":
+                        # Match a verified native width in the contour too.
+                        # Never enlarge a dented shaft into the tolerance band.
+                        shaft = points[(points[:,1] > 24) & (points[:,1] < 505)]
+                        if np.all(abs(abs(shaft[:,0])-record[1][-1]/2) <= .04*record[1][-1]):
+                            points = points * [widths[-1]/record[1][-1], 1]
+                    elif vec[0] == "横垂折":
+                        # Inner corner is the origin. Preserve the horizontal
+                        # arm and scale only the verified right-hand stem.
+                        points = points.copy()
+                        points[:,0] = np.where(points[:,0] > 0,
+                            points[:,0]*widths[-1]/record[1][-1], points[:,0])
+                    metrics = score(model, (points, widths, *record[2:]), vec[0])
                     metrics["widths"] = np.round(record[1], 2).tolist()
                     metrics["native_stem"] = proof
             return dict(row, **metrics)
-        except (ValueError, GEOSException):
-            return dict(row, reason="笔段或覆盖区无法可靠定位")
+        except (ValueError, GEOSException) as error:
+            return dict(row, reason="笔段或覆盖区无法可靠定位", location_error=str(error))
 
     def close(self):
         if self.worker:
@@ -232,6 +314,9 @@ class OutlineGate:
             ) else None
             if not valid[i - 1]:
                 metrics = dict(reason="空笔、断裂或孔洞")
+            elif (names[i-1:i+1] == ["竖", "横折"]
+                  and frame_bridge(g, final[i]) is not None):
+                metrics = dict(reason="框部接缝侵入竖头", features=vec)
             elif (i > 1 and names[i-2:i+1] == ["撇", "竖", "横折"] and valid[i-2]
                   and covered_spurs.inset_seam(final[i-2], g)):
                 metrics = dict(reason="覆盖接缝毛刺", features=vec)

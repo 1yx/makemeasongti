@@ -22,6 +22,9 @@ details{margin:12px 0}summary{cursor:pointer;color:#41665f}
 </style>
 <main>
 <header><h1>人工驳回字 · 轮廓子类复测</h1><span id="metric"></span></header>
+<details id="approvals"><summary id="reviewCounts">人工通过笔画复测</summary>
+<p class="muted">按修改前稿的笔画指纹核对勾选记录。轮廓更新后需重新确认，原记录不自动转移。点击笔号查看对比。</p>
+<div id="reviewLinks"></div></details>
 <section><div class="line" id="filters"></div><nav id="chars"></nav></section>
 <article>
 <div class="line"><h2 id="glyph"></h2><span id="state"></span>
@@ -30,24 +33,29 @@ details{margin:12px 0}summary{cursor:pointer;color:#41665f}
 <div class="line"><span id="diff"></span><button class="right" hidden id="region">放大变化处</button><label style="margin-left:auto"><input style="width:auto" type="checkbox" id="zoom"> 放大所选笔</label>
 <label><input style="width:auto" type="checkbox" id="overlay"> 新稿叠加修改前虚线</label></div>
 <div class="boards" id="boards"></div><div id="slots" class="line"></div>
-<p class="muted" style="margin-top:8px">★ 人工指出的笔号　橙色底线为本轮轮廓变化　红字为新稿切分待复核</p>
+<p class="muted" style="margin-top:8px">★ 人工指出的笔号　橙色底线为本轮轮廓变化　红字为机器待复核　✓ 人工已通过该笔（不解除整字驳回）</p>
+<div id="reviewBar" hidden style="margin-top:12px">
+<label class="tag good"><input type="checkbox" id="approve" style="width:17px;height:17px;vertical-align:middle" disabled> <b id="approveLabel"></b></label>
+<small id="saveState" role="status"></small>
+</div>
 <div id="notes"></div>
 </article>
 <details><summary>如何读这组结果</summary>
-<p>左栏为按指纹核对的人工驳回版本。中、右两栏均排除全部驳回字，参考样本随分类更新。逐笔比较轮廓，对称差面积大于 1 平方字体单位算作变化。中线调整不计入轮廓变化。</p>
+<p>左栏为按指纹核对的人工驳回版本。中、右两栏均排除全部驳回字，参考样本随分类更新。逐笔比较轮廓，对称差面积大于 1 平方字体单位或边界最大偏移超过 1 字体单位算作变化。复核勾选只容许曲线还原的浮点舍入误差。中线调整不计入轮廓变化。</p>
 <p>“接触重叠待查”列出扣除重叠区后双方仍连通的笔画对，面积阈值为 0.01 平方字体单位，供人工排查。“待复核笔数减少”只统计切分阶段。整字轮廓过关后还要验收中线、笔顺与归属。机器通过不会解除人工驳回。可用左右键切字，点击笔号查看五维、模板来源及归纳参考。</p></details>
 </main>
+<script type="application/json" id="recutData">REJECTED_DATA</script>
 <script>
-const data=REJECTED_DATA;
+const data=JSON.parse(document.getElementById('recutData').textContent);
 const $=id=>document.getElementById(id), count=(f)=>data.filter(f).length;
-const pass=r=>r.b.state==='机器通过',added=r=>pass(r)&&r.a.state!=='机器通过';
+const pass=r=>r.b.state==='机器通过'&&!r.b.errors.length,added=r=>!!r.a&&pass(r)&&(r.a.state!=='机器通过'||r.a.errors.length>0);
 const order=r=>added(r)?0:r.delta.length?1:r.new.length<r.old.length?2:pass(r)?3:4;
 data.sort((a,b)=>order(a)-order(b));
 const focused=r=>r.focus.filter(i=>r.new.includes(i));
-const filters=[['全部',()=>true],['人工指出仍存疑',r=>focused(r).length],['接触重叠待查',r=>r.b.suspect.length],['专项未过',r=>r.b.errors.length],['新增通过',added],['轮廓变化',r=>r.delta.length],['待复核笔数减少',r=>r.old.length>r.new.length],['机器通过',pass],['机器存疑',r=>r.b.state==='机器存疑'],['切分待复核',r=>r.new.length]];
+const filters=[['全部',()=>true],['接缝重切',r=>r.b.joints.length],['人工指出仍存疑',r=>focused(r).length],['接触重叠待查',r=>r.b.suspect.length],['专项未过',r=>r.b.errors.length],['新增通过',added],['轮廓变化',r=>r.delta.length],['待复核笔数减少',r=>r.old.length>r.new.length],['机器通过',pass],['机器存疑',r=>r.b.state==='机器存疑'],['切分待复核',r=>r.new.length]];
 let list=data, current=0, row, slot=0;
 const total=k=>data.reduce((n,r)=>n+r[k].length,0);
-$('metric').innerHTML='机器通过 <b class="good">'+count(r=>r.a.state==='机器通过')+' → '+count(pass)+' 字</b>　切分待复核 <b>'+total('old')+' → '+total('new')+' 笔</b>';
+$('metric').innerHTML='回归集 '+count(r=>!!r.a)+' → '+data.length+' 字　整字通过 <b class="good">'+count(r=>r.a?.state==='机器通过'&&!r.a.errors.length)+' → '+count(pass)+' 字</b>　切分待复核 <b>'+total('old')+' → '+total('new')+' 笔</b>';
 $('metric').insertAdjacentHTML('beforeend','　人工指出 '+total('focus')+' 笔中仍待复核 <b>'+data.reduce((n,r)=>n+focused(r).length,0)+' 笔</b>');
 function button(parent,label,fn,cls=''){
  const el=document.createElement('button');el.textContent=label;el.onclick=fn;el.className=cls;$(parent).append(el);return el;
@@ -65,6 +73,62 @@ $('query').oninput=()=>updateFilter(current);
 function step(d){const r=list[list.indexOf(row)+d];if(r)select(r,0)}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 document.onkeydown=e=>{if(e.target.tagName!=='INPUT'&&list.length){if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}};
+let saved={},busy=false,loaded=false,message='';
+const approved=(r,i)=>saved[r.k+'-'+i]?.approved && saved[r.k+'-'+i].fingerprint===r.b.checks[i-1].fingerprint;
+function reviewSummary(){
+ const groups=[[],[],[],[]];
+ for(const r of data)r.a?.checks.forEach((c,j)=>{
+   const mark=saved[r.k+'-'+(j+1)], next=r.b.checks[j];
+   if(!mark?.approved)return;
+   const bucket=mark.fingerprint!==next.fingerprint||next.fingerprint!==c.fingerprint?2:next.reason?0:c.reason?1:3;
+   groups[bucket].push([r,j+1,c.reason,next.reason]);
+ });
+ const [pending,fixed,changed,stable]=groups.map(g=>g.length);
+ $('reviewCounts').textContent='人工通过笔画复测 · 同稿仍拦截 '+pending+' 笔　同稿解除拦截 '+fixed+' 笔　轮廓更新 '+changed+' 笔　持续通过 '+stable+' 笔';
+ $('reviewLinks').replaceChildren();
+ groups.forEach((items,j)=>{
+   if(!items.length)return;
+   const p=document.createElement('p');p.className='line';p.style.marginTop='8px';
+   p.append(['仍拦截','解除拦截','轮廓更新','持续通过'][j]);
+   for(const [r,i,old,reason] of items){
+     const b=button('reviewLinks',r.k+'-'+i,()=>{
+       if(!list.includes(r)){$('query').value='';updateFilter(0)}
+       select(r,i);$('glyph').scrollIntoView({block:'start'});
+     },reason?'bad':'good');
+     b.title=(old||'通过')+' → '+(reason||'通过');p.append(b);
+   }
+   $('reviewLinks').append(p);
+ });
+}
+function showReview(){
+ $('reviewBar').hidden=!slot;
+ $('approve').disabled=busy||!loaded||!slot;
+ if(slot){
+   $('approveLabel').textContent='人工复核通过 · 新稿 '+row.k+' 第 '+slot+' 笔';
+   $('approve').checked=!!approved(row,slot);
+   $('saveState').textContent=message||(saved[row.k+'-'+slot]&&!approved(row,slot)?'轮廓已变化，请重新复核':'同步至 data/rejected/stroke-reviews.json');
+   $('saveState').className=message&&!busy?'bad':'';
+ }
+ row.b.checks.forEach((c,j)=>{
+   const b=$('slots').children[j+1], ok=approved(row,j+1);
+   b.textContent=(ok?'✓ ':'')+(row.focus.includes(j+1)?'★ ':'')+(j+1)+' '+c.name;
+   b.classList.toggle('bad',!ok&&!!c.reason&&slot!==j+1);
+   b.classList.toggle('good',!!ok&&slot!==j+1);
+ });
+}
+async function syncReviews(change){
+ if(busy)return;
+ busy=true;message=change?'正在保存…':'正在读取…';
+ $('approve').disabled=true;$('saveState').textContent=message;
+ try{
+   const res=await fetch('/api/recut-review',change?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(change)}:{cache:'no-store'});
+   const state=await res.json();
+   if(!res.ok)throw Error(state.error||'本地服务异常');
+   saved=state;loaded=true;message='';reviewSummary();
+ }catch(e){message=(change?'保存失败，未确认写入':'读取失败')+' · '+e.message+'，请刷新重试'}
+ finally{busy=false;showReview()}
+}
+$('approve').onchange=()=>syncReviews({key:row.k+'-'+slot,approved:$('approve').checked,fingerprint:row.b.checks[slot-1].fingerprint});
 function select(r,i){
  row=r;slot=i;
  $('region').hidden=!r.windows[i];$('region').classList.remove('on');document.querySelector('article').hidden=false;
@@ -73,16 +137,27 @@ function select(r,i){
  list.forEach(v=>button('chars',v.k,()=>select(v,0),v===r?'on':pass(v)?'good':''));
  $('prev').disabled=list[0]===r;$('next').disabled=list.at(-1)===r;
  $('glyph').textContent=r.k;
- $('state').innerHTML='<b class="tag '+(pass(r)?'good':'bad')+'">'+r.a.state+' → '+r.b.state+'</b>　切分待复核 '+r.old.length+' → '+r.new.length+' 笔';
+ $('state').innerHTML='<b class="tag '+(pass(r)?'good':'bad')+'">'+(r.a?r.a.state+' → ':'本轮新增　')+r.b.state+'</b>　切分待复核 '+(r.a?r.old.length+' → ':'')+r.new.length+' 笔';
  $('reason').textContent=r.reason+'　｜　'+(r.focus.length?'人工指出第 '+r.focus.join('、')+' 笔':'仅整字驳回')+(r.b.errors.length?'　｜　'+r.b.errors.join('，'):'');
  const explain=ids=>ids.length?'第 '+ids.join('、')+' 笔变化':'轮廓未变';
- $('diff').textContent='本轮'+explain(r.delta)+'　·　对比驳回稿'+explain(r.since);
+ $('diff').textContent=(r.a?'本轮'+explain(r.delta)+'　·　':'')+'对比驳回稿'+explain(r.since);
  $('slots').replaceChildren();
  button('slots','整字',()=>select(r,0),i?'':'on');
- r.b.checks.forEach((c,j)=>button('slots',(r.focus.includes(j+1)?'★ ':'')+(j+1)+' '+c.name,()=>select(r,j+1),
+ r.b.checks.forEach((c,j)=>button('slots','',()=>select(r,j+1),
  (j+1===i?'on':c.reason?'bad':'')+(r.delta.includes(j+1)?' diff':'')));
+ showReview();
  draw();
  const notes=$('notes');notes.replaceChildren();
+ for(const {rule,strokes} of r.b.joints){
+   if(i&&!strokes.includes(i))continue;
+   const p=document.createElement('p');
+   p.textContent=rule+'　';notes.append(p);
+   for(const j of strokes){
+     const b=document.createElement('button');
+     b.textContent=j+' '+r.b.checks[j-1].name;
+     b.onclick=()=>select(r,j);p.append(b);
+   }
+ }
  for(const [j,t,area,box] of r.b.suspect){
    if(i&&i!==j&&i!==t)continue;
    const p=document.createElement('p');notes.append(p);
@@ -97,7 +172,14 @@ function select(r,i){
    p.append('　'+area+' 平方字体单位，点笔号放大');
  }
  if(i){
-   for(const [label,c] of [['修改前',r.a.checks[i-1]],['新稿',r.b.checks[i-1]]]){
+   for(const [label,run] of [['修改前',r.a],['新稿',r.b]]){
+     for(const error of run?.errors||[]){
+       if(!error.startsWith('第'+i+'笔'))continue;
+       const p=document.createElement('p');p.className='bad';p.textContent=label+'　'+error;notes.append(p);
+     }
+   }
+   for(const [label,c] of [['修改前',r.a?.checks[i-1]],['新稿',r.b.checks[i-1]]]){
+     if(!c)continue;
     const p=document.createElement('p');p.className=c.reason?'bad':'good';
     p.textContent=label+'　'+(c.reason||'轮廓通过')+'　｜　'+c.group+'　｜　迁移自 '+(c.donor||'—')+
        (c.whole!=null?'　｜　整体 '+c.whole+'　局部 '+c.local:'');notes.append(p);
@@ -108,7 +190,7 @@ function select(r,i){
    for(const [j,t,area] of r.b.contacts){
      if(i!==j&&i!==t)continue;
      const p=document.createElement('p');p.className=area>.01?'bad':'good';
-     p.textContent='第 '+j+'、'+t+' 笔重叠面积　'+r.a.contacts.find(x=>x[0]===j)[2]+' → '+area+' 平方字体单位';notes.append(p);
+     p.textContent='第 '+j+'、'+t+' 笔重叠面积　'+(r.a?r.a.contacts.find(x=>x[0]===j)[2]+' → ':'')+area+' 平方字体单位';notes.append(p);
    }
    const c=r.b.checks[i-1];
    if(c.source){
@@ -116,10 +198,24 @@ function select(r,i){
      p.textContent='迁移源 '+c.donor+'　'+c.source+'　｜　'+(c.source===c.group?'与新稿五维一致':'与新稿五维有差异');
      notes.append(p);
    }
+   if(c.seam){
+     const p=document.createElement('p');
+     p.textContent='部件接缝重定位　参考 '+c.seam+'　保留原部件总轮廓';notes.append(p);
+   }
+   if(c.location){
+     const why={'cannot isolate covered end':'无法单独分离被覆盖的端部','insufficient sections':'可测量的笔身截面不足','missing end face':'找不到端部切面','invalid fold spans':'折点两侧的有效笔段长度异常'};
+     const p=document.createElement('p');p.className='bad';
+     p.textContent='定位详情　'+(why[c.location]||c.location);notes.append(p);
+   }
+   if(c.projected&&c.refs.length){
+     const p=document.createElement('p');
+     p.textContent='同形完整样本　'+c.projected.join(' · ')+'　按新稿覆盖端裁切后比较';notes.append(p);
+   }
    notes.append('新稿归纳参考　'+(c.refs.join('、')||'暂无独立样本'));
    if(c.proof)notes.append('　·　原字双侧可见 '+c.proof.exposed+'，竖身宽 '+c.proof.width+'，参考宽 '+c.proof.reference);
  }else{
    for(const [name,v] of [['修改前',r.a],['新稿',r.b]]){
+     if(!v)continue;
     const p=document.createElement('p');p.textContent=name+' · '+v.trials+' 次子类重试　';notes.append(p);
     v.checks.forEach((c,j)=>{if(c.reason){const b=button('notes',(j+1)+c.name+' · '+c.reason,()=>select(r,j+1),'bad');p.append(b)}});
     if(!v.checks.some(c=>c.reason))p.append(v.state+' '+v.qa.join('、'));
@@ -128,7 +224,9 @@ function select(r,i){
 }
 function draw(){
  const i=slot-1,r=row;
- $('boards').innerHTML=[['人工驳回稿',r.original],['修改前重跑',r.a.paths],['新算法',r.b.paths]].map(([title,paths],col)=>{
+ $('boards').style.gridTemplateColumns=r.a?'':'repeat(2,minmax(0,1fr))';
+ $('overlay').disabled=!r.a;
+ $('boards').innerHTML=[['人工驳回稿',r.original],['修改前重跑',r.a?.paths],['新算法',r.b.paths]].filter(([,paths])=>paths).map(([title,paths],col)=>{
  const color=j=>i<0?'hsl('+(j*36%360)+' 66% 39%)':j===i?'#007865':'#e1e7e4';
  const stroke=j=>'<path d="'+paths[j]+'" fill="'+color(j)+'" fill-rule="evenodd"/>';
  return '<figure><figcaption>'+title+'</figcaption><svg viewBox="0 -900 1024 1024"><g transform="scale(1,-1)">'+paths.map((_,j)=>j===i?'':stroke(j)).join('')+
@@ -146,9 +244,13 @@ function draw(){
 $('region').onclick=()=>{$('region').classList.toggle('on');$('zoom').checked=false;draw()};
 $('zoom').onchange=()=>{$('region').classList.remove('on');draw()};
 $('overlay').onchange=draw;
-function jump(){if(location.hash==='#geometry' && $('geometry')){
- $('geometry').open=true;
- select(data[0],0);history.replaceState(null,'','#geometry');return;
+function jump(){
+ const id=location.hash.slice(1);
+ if(['geometry','approvals'].includes(id)&&$(id)){
+   $(id).open=true;
+   select(data[0],0);history.replaceState(null,'','#'+id);
+   $(id).scrollIntoView({block:'start'});return;
 }const [k,i]=decodeURIComponent(location.hash.slice(1)).split('-'),r=data.find(x=>x.k===k)||data[0];select(r,+i>0&&+i<=r.b.checks.length?+i:0)}
-window.onhashchange=jump;jump();
+window.onhashchange=jump;jump();syncReviews();
+window.addEventListener("focus",()=>syncReviews());
 </script></html>

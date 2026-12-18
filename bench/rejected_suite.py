@@ -8,6 +8,8 @@ from pathlib import Path
 from engine.outlines import parse, shape
 
 CASES = json.loads(Path(__file__).with_name("rejected_cases.json").read_text())
+REJECTED_OUTLINES = json.loads(Path(__file__).with_name("rejected_outlines.json").read_text())
+FRAME_STARTS = {"翻": 8, "潘": 11}
 LEFT_DOTS = {"髓": 4, "羹": 7}
 # In 辛 the upper horizontal separates the falling tip and the upright.
 SEATS = {k: (10, 11, 13) for k in "劈壁臂璧譬"}
@@ -36,6 +38,49 @@ def assertions(k, run):
         i = LEFT_DOTS[k]
         if (checks[i-1]["group"] or "").split(" · ")[0] != "左点":
             failures.append(f"第{i}笔应为左点")
+    for slot, path in REJECTED_OUTLINES.get(k, {}).items():
+        # A different SVG encoding of the very same rejected shape still fails.
+        old, new = [shape(parse(s)).buffer(0) for s in (path, run["paths"][int(slot)-1])]
+        if old.symmetric_difference(new).area < .001:
+            failures.append(f"第{slot}笔仍与人工驳回轮廓相同")
+    if k == "鬓":
+        bars = [shape(parse(run["paths"][i])) for i in (0, 2, 3, 4)]
+        if any(a.bounds[1] <= b.bounds[3] for a,b in zip(bars,bars[1:])):
+            failures.append("第1、3、4、5笔横画应自上而下分层")
+    if k == "滩":
+        ti, na = [shape(parse(run["paths"][i])) for i in (2,4)]
+        seam = ti.intersection(na)
+        if seam.area > .01 or not 0 < seam.length < 4 or ti.bounds[2] >= na.centroid.x:
+            failures.append("第3、5笔应只在提尖短接")
+    if k == "魅":
+        from shapely.ops import unary_union
+        ps = [shape(parse(path)) for path in run["paths"]]
+        grid = unary_union(ps[:6])
+        if (grid.geom_type != "Polygon" or len(grid.interiors) != 4
+                or not grid.disjoint(unary_union(ps[9:]))
+                or not unary_union(ps[7:9]).disjoint(unary_union(ps[:7]+ps[9:]))):
+            failures.append("左上田格、右侧部件和下部撇折点应各自独立")
+    if k in FRAME_STARTS:
+        first = FRAME_STARTS[k]
+        # The two corners of the shared cut must be on the horizontal
+        # rails. A diagonal across the serif can pass the masked model.
+        from engine.topology import frame_head
+        stem, fold = [shape(parse(run["paths"][j-1])) for j in (first, first+1)]
+        if frame_head(stem, fold) is None or stem.intersection(fold).area > .01:
+            failures.append(f"第{first}、{first+1}笔框部接缝未对齐")
+    if k in ("练", "炼", "镰", "霸"):
+        i, j = {"练": (5, 6), "炼": (6, 7), "镰": (12, 13), "霸": (12, 17)}[k]
+        a, b = [shape(parse(run["paths"][n-1])).buffer(0) for n in (i, j)]
+        overlap = a.intersection(b)
+        cells = [p for p in getattr(overlap, "geoms", [overlap]) if p.area > 1]
+        if k == "霸":
+            seam = a.boundary.intersection(b.boundary)
+            if overlap.area > .01 or seam.length < 35 or seam.bounds[3]-seam.bounds[1] > .01:
+                failures.append("第12、17笔应平接")
+        elif (len(cells) != (1 if k == "镰" else 2) or any(
+                p.minimum_rotated_rectangle.area > p.area*1.25 or p.area < 1000
+                for p in cells)):
+            failures.append(f"第{i}、{j}笔交叉区不完整")
     contacts = []
     if k in SEATS:
         pie, bar, stem = SEATS[k]

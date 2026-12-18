@@ -611,7 +611,7 @@ def run(k, mode=0, retry=None):
             for slot, points in m.get("anchors", {}).items():
                 fixed[int(slot)] = np.asarray(points)
     else:
-        plans, fixed = layout(k, ls, ink, target, mode)
+        plans, fixed = layout(k, ls, ink, target, 0 if mode == 7 else mode)
     if retry and not isinstance(retry, dict):
         original, slots, avoid = retry
         # Keep unrelated donors, including their original affine boxes.
@@ -706,6 +706,9 @@ def run(k, mode=0, retry=None):
                 bounds=b.tolist(),
             )
         )
+        # Discard seams in the old outer frame, retain the inner operand intact.
+        if mode == 7 and ids[0] == 9:
+            cuts, locks = [], {}
         for h, stroke in enumerate(src):
             paths[ids[h]] = [fit(p, a, b) for p, *_ in stroke]
             guides[ids[h]] = fit(np.array(glyph(c)["medians"][i + h]), a, b)
@@ -743,5 +746,20 @@ def run(k, mode=0, retry=None):
     for i, p in fixed.items():
         guides[i] = fit(guides[i], box(np.vstack(paths[i])), box(p))
         paths[i] = [p]
+    if mode == 7:
+        from operand_edges import lower_enclosure
+        groups = lower_enclosure(ink, names)
+        if not groups or matches[0]["slots"] != list(range(1,10)):
+            raise ValueError("no compatible enclosure")
+        for start,stop,bounds in groups:
+            a = box(np.vstack([p for stroke in paths[start:stop] for p in stroke]))
+            if start == 0:
+                a = box(np.vstack([p for stroke in paths[1:5] for p in stroke]))
+                a[0,1] = box(np.vstack(paths[4]))[0,1]
+            b = np.array(bounds).reshape(2,2)
+            for h in range(start,stop):
+                paths[h] = [fit(p,a,b) for p in paths[h]]
+                guides[h] = fit(guides[h],a,b)
+        matches[0]["alignment"] = "enclosure"
     assert all(paths)
     return raw, ink, ns, target, paths, guides, matches, cuts, locks

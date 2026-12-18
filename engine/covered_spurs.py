@@ -91,3 +91,29 @@ def inset_seam(pie, stem):
                         and pie.difference(restored).area < .001
                         and pie.union(stem).symmetric_difference(restored.union(fixed)).area < .001):
                     return restored, fixed
+
+
+def seam_slivers(parts, i):
+    """Transfer a needle along a shared edge, never delete original ink."""
+    poly = parts[i]
+    for pts, j in tips(poly, Polygon()):
+        a, tip, b = pts[j-1], pts[j], pts[(j+1) % len(pts)]
+        base = hypot(*(a-b))
+        if base > 2 or base * 12 > min(hypot(*(tip-a)), hypot(*(tip-b))):
+            continue
+        wedge = Polygon([a, tip, b])
+        if not poly.covers(wedge):
+            continue
+        fixed = Polygon(np.delete(pts, j, axis=0))
+        if not fixed.is_valid or fixed.area >= poly.area:
+            continue
+        for h, other in enumerate(parts):
+            if h == i or not other.is_valid or not other.intersects(wedge):
+                continue
+            if other.boundary.intersection(wedge.boundary).length < .8*max(
+                hypot(*(tip-a)), hypot(*(tip-b))
+            ):
+                continue
+            joined = other.union(wedge)
+            if joined.geom_type == "Polygon" and joined.is_valid and not joined.interiors:
+                yield fixed, joined, h

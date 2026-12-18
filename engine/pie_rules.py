@@ -19,7 +19,13 @@ def at(p, s, t):
     return np.stack([np.interp(t, s, c) for c in p.T], axis=-1)
 
 
-def edges(poly):
+def shared_edge(a, b, neighbors):
+    from shapely.geometry import LineString
+    line = LineString([a, b])
+    return any(g.boundary.buffer(.01).covers(line) for g in neighbors)
+
+
+def edges(poly, neighbors=None):
     # Clockwise: top face, serif, right edge, end face, left edge.
     p = np.array(orient(poly.simplify(0.18), -1).exterior.coords)[:-1]
     if len(p) < 4:
@@ -27,7 +33,9 @@ def edges(poly):
     h = p[:, 1].max()
     i = np.where(p[:, 1] >= h - 1)[0]
     p = np.roll(p, -i[p[i, 0].argmin()], axis=0)
-    if p[-1, 0] < p[0, 0] - 20 and p[-1, 1] > h - 25:
+    # A steep left edge can end just below the highest corner. Only
+    # rotate onto a clipped top when the following edge continues right.
+    if p[-1, 0] < p[0, 0] - 20 and p[-1, 1] > h - 25 and p[1, 0] <= p[0, 0]:
         p = np.roll(p, 1, axis=0)
     v = np.roll(p, -1, axis=0) - p
     x, y = v.T
@@ -41,6 +49,12 @@ def edges(poly):
         & (x < 1)
         & (length(v) > 4)
     )[0]
+    if not len(choices) and neighbors:
+        # A slightly inclined terminal seam must be supported along its
+        # full length by another stroke, not merely end near it.
+        choices = [j for j in range(2, len(p)-1)
+                   if near[j] < 75 and 16 < y[j] < 80 and 1 <= x[j] < .05*y[j]
+                   and shared_edge(p[j], p[j+1], neighbors)]
     if not len(choices):
         raise ValueError("missing end face")
     j = choices[np.argmax((y - x)[choices] - 1.3 * near[choices])]
@@ -80,11 +94,44 @@ def reverse_turn(p):
     return np.degrees(angle - np.minimum.accumulate(angle)).max()
 
 
-def measure(poly, vec):
-    left, right, face = edges(poly)
+def measure(poly, vec, neighbors=None):
+    left, right, face = edges(poly, neighbors)
+    if neighbors and vec[1] == "有" and vec[3] == "无":
+        # A neighbouring stroke can split the top face into nearly
+        # collinear segments, or bevel its upper left corner.
+        from shapely.geometry import LineString
+        if (length(face) > 55 and length(left[1]-left[0]) < .1*length(face)
+                and left[1,0] < left[0,0] and shared_edge(left[0], left[1], neighbors)):
+            left = left[1:]
+        elif (len(right) > 3 and length(face) < 35 and right[2,0]-left[0,0] > 60
+              and shared_edge(right[0], right[1], neighbors)):
+            chord = LineString([left[0], right[2]])
+            if chord.buffer(1.5).covers(LineString(right[:3])):
+                right = right[2:]
+        face = right[0]-left[0]
     s = arc(left)
     root = 0
-    if vec[3] == "无" and (vec[1] == "有" or length(face) > 82):
+    # A narrow flat start can abut a horizontal and then a vertical.
+    # Measure the exposed right edge from where it leaves that vertical.
+    if (neighbors and vec[1] == vec[3] == "无" and len(right) > 2
+            and abs(face[1]) < .1 and length(face) < 20
+            and abs(right[0,0]-right[1,0]) < .1
+            and 45 < right[0,1]-right[1,1] < .45*s[-1]
+            and shared_edge(left[0], right[0], neighbors)
+            and shared_edge(right[0], right[1], neighbors)):
+        root = 1
+    # A horizontal cut can leave a second, sloping part of the top face.
+    if (abs(face[1]) < 1 and right[1, 0]-right[0, 0] > 30
+            and -45 < right[1, 1]-right[0, 1] < 0):
+        right = right[1:]
+        face = right[0]-left[0]
+    first = right[1]-right[0]
+    if (len(right) >= 3 and -17 <= first[0] <= 0 and -40 <= first[1] <= -20
+            and (abs(right[2, 0]-right[1, 0]) < 1 or vec[3] == "有")
+            and right[2, 1] < right[1, 1]-12):
+        # The short return of a straight serif is not a shaft tangent.
+        root = 1
+    elif vec[3] == "无" and (vec[1] == "有" or length(face) > 82):
         # The serif terminates at the inward turn just below the top face.
         a = arc(right)
         candidates = np.where(
@@ -209,7 +256,22 @@ def fit(records):
     )
 
 
-def score(model, record):
+def seated_tail(poly, neighbors):
+    """A short taper may terminate on a flat bar before it reaches a free tip."""
+    if not neighbors:
+        return False
+    from shapely.geometry import LineString
+    left, right, _ = edges(poly)
+    a, b = left[-1], right[-1]
+    if abs(a[1]-b[1]) > .25 or not 12 < b[0]-a[0] < 55:
+        return False
+    seat = LineString([a, b])
+    return any(g.bounds[1] < a[1]-8 and g.bounds[3] >= a[1]-.25
+               and g.boundary.buffer(.2).covers(seat)
+               and g.intersection(poly).area < .1 for g in neighbors)
+
+
+def score(model, record, seated=False):
     _, r = record
     w = np.asarray(r["width"], float)
     valid = w[np.isfinite(w)]
@@ -232,6 +294,9 @@ def score(model, record):
             # A join can clip a sloping end to a vertical or horizontal face.
             if value > max(65, mid + tolerance):
                 reason = "收笔切面过斜"
+        elif (k == "收笔切面" and seated and value <= valid[-1]+2
+              and valid[-1] < .78*valid[0]):
+            continue
         elif abs(value - mid) > tolerance:
             reason = k + "异常"
         if reason:

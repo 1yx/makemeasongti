@@ -27,6 +27,25 @@ def sections(p, axis, levels):
     return np.median([lo[ok], hi[ok]], axis=1)
 
 
+def horizontal_shaft(p):
+    """Locate parallel flat edges before the triangular terminal, in font units."""
+    d = np.roll(p, -1, axis=0) - p
+    flat = (abs(d[:, 1]) < .5) & (abs(d[:, 0]) > 12)
+    # The lower edge runs rightward on a positively oriented ring.
+    if not flat.any():
+        return None
+    i = np.argmax(np.where(flat, abs(d[:, 0]), 0))
+    lo, hi = sorted((p[i, 0], p[i, 0]+d[i, 0]))
+    for j in np.argsort(-abs(d[:, 0])):
+        if not flat[j] or d[j, 0]*d[i, 0] >= 0:
+            continue
+        a, b = sorted((p[j, 0], p[j, 0]+d[j, 0]))
+        start, end = max(lo, a), min(hi, b)
+        if end-start >= 16 and start < p[:, 0].min()+.45*np.ptp(p[:, 0]):
+            return start, end, sections(p, 0, np.linspace(start+2, end-2, 17))
+    return None
+
+
 def fold_anchor(p):
     x, y = p.min(0)
     X, Y = p.max(0)
@@ -73,6 +92,38 @@ def register(poly, form, features=None, name=None, cuts=None):
     return record
 
 
+def pie_fold_frame(p):
+    """Anchor on the reentrant corner of a plain-ended 撇折.
+
+    The rising arm and the return have independent spans. A bounding box
+    scales the head with the length of the return, even when it ends early.
+    """
+    x, y = p.T
+    a = p - np.roll(p, 1, axis=0)
+    b = np.roll(a, -1, axis=0)
+    angles = np.arctan2(a[:,0]*b[:,1] - a[:,1]*b[:,0], (a*b).sum(1))
+    inside = ((y < y.min()+.5*np.ptp(y)) & (x < x.min()+.58*np.ptp(x))
+              & (a[:,0] < 0) & (b[:,1] > 0))
+    i = np.argmin(np.where(inside, angles, 0))
+    if angles[i] > -.7:
+        raise ValueError("missing inner fold")
+    q = p - p[i]
+    u, v = q.T.copy()
+    # On a level head, always anchor on the left end irrespective of SVG phase.
+    height = v.max()
+    dx = u[v >= height-.25].min()
+    span, rise = q[np.argmax(np.where(v < .43*height, u, -np.inf))]
+    if span < 45 or height < 80 or not -.35 < rise/span < .4 or not 0 < dx/height < 2:
+        raise ValueError("invalid fold spans")
+    # The empty wedge above the return separates the two branches.
+    arm = v > .38*u
+    q[arm,0] += v[arm]/height * (145-dx)
+    q[arm,1] = stretch(v[arm], height, 300, 25, 35)
+    q[~arm,1] -= np.maximum(u[~arm], 0)*rise/span
+    q[~arm,0] = stretch(u[~arm], span, 270, 25, 20)
+    return q
+
+
 def _register(poly, form, features, name):
     # 类似竖提 is shared with 竖弯钩, whose bend has no inside corner.
     if form in fold_rules.FORMS and name in ("横撇", "横折钩", "竖折"):
@@ -80,6 +131,8 @@ def _register(poly, form, features, name):
     if form in pie_rules.FORMS:
         return np.asarray(poly.exterior.coords), pie_rules.measure(poly, features)
     p = np.asarray(orient(poly, sign=1).exterior.coords)[:-1].copy()
+    if form == "常规撇折" and features and tuple(features[2:]) == ("无", "无", "无"):
+        return pie_fold_frame(p), []
     if form in FOLDS:
         if form == "垂竖折":
             p = -p
@@ -103,15 +156,20 @@ def _register(poly, form, features, name):
         u = p[:, axis]
         u -= u.min()
         L = u.max()
-        a, b = sections(p, axis, np.linspace(0.35 * L, 0.62 * L, 21))
+        flat = horizontal_shaft(p) if not axis and features and features[3] == "有" else None
+        a, b = flat[2] if flat else sections(p, axis, np.linspace(0.35 * L, 0.62 * L, 21))
         p[:, 1 - axis] -= (a + b) / 2
         # The triangular foot of a horizontal scales with its height.
         # Pin its apex and preserve shaft thickness, limiting the deformation.
         peak = p[:, 1].argmax()
         height = p[peak, 1] - (b - a) / 2
-        if not axis and u[peak] > 0.55 * L and 32 < height < 105:
+        if not axis and u[peak] > (.4 if flat else .55) * L and 32 < height < 105:
             factor = np.clip(68 / height, 0.76, 1.4)
+            # Align the actual foot of the peak. Fixed terminal budgets can
+            # consume the whole shaft of a compact horizontal.
             edge = max(0, L - 2.3 * height)
+            if flat and flat[1] < u[peak] and edge < flat[1]:
+                edge = flat[1]
             u[:] = np.interp(u, [0, edge, L], [0, 540 - (L - edge) * factor, 540])
             zone = (u >= 540 - (L - edge) * factor) & (p[:, 1] > (b - a) / 2)
             p[zone, 1] = (b - a) / 2 + (p[zone, 1] - (b - a) / 2) * factor

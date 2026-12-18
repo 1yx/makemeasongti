@@ -7,6 +7,9 @@ Compare the union before/after so local evidence cannot add or remove ink.
 from collections import defaultdict
 
 from covered_spurs import inset_seam
+from topology import frame_head
+from operand_edges import stacked_bars, water_contact
+from fold_contacts import double_crossing, notch_repairs
 from bars import inspect_bars, inspect_joined_frames
 from crossings import (
     inspect_splices,
@@ -94,6 +97,68 @@ def inspect(names, original, apply=False):
         return names[i : i + len(labels)] == labels and all(
             good(p) for p in ps[i : i + len(labels)]
         )
+
+    for i, name in enumerate(names):
+        if group(i, ["撇折", "横折钩"]):
+            fixed = double_crossing(ps[i], ps[i+1])
+            if fixed:
+                change("撇折与横折钩双交叉", [i, i+1], fixed, min_delta=.01)
+        if name not in ("横折", "横折钩", "横") or not good(ps[i]):
+            continue
+        vertical = name != "横"
+        for j, other in enumerate(names):
+            if other not in (("横", "撇折") if vertical else ("竖",)):
+                continue
+            if not good(ps[j]) or not ps[i].intersects(ps[j]):
+                continue
+            for pair in notch_repairs(ps[i], ps[j], vertical):
+                rule = "贯穿交点笔身补齐" if vertical else "横竖接触端平接"
+                if change(rule, [i,j], pair, min_delta=.01):
+                    break
+
+    # The first arm of a frame can contain a second copy of the cap.
+    # Require a single terminal triangle and both horizontal rails at
+    # the recovered joint. Never trim an interior crossing.
+    for i in range(len(names)-1):
+        if not group(i, ["竖", "横折"]):
+            continue
+        stem, fold = ps[i:i+2]
+        overlap = stem.intersection(fold)
+        if not good(overlap) or len(overlap.simplify(.01).exterior.coords) != 4:
+            continue
+        x, y, X, Y = overlap.bounds
+        if abs(x-fold.bounds[0]) > .01 or abs(Y-stem.bounds[3]) > .01:
+            continue
+        clean = fold.difference(stem)
+        if good(clean) and frame_head(stem, clean) is not None:
+            change("框部竖头去重", [i, i+1], [stem, clean])
+
+    # A flat falling stroke may include a second copy of a neighbouring
+    # horizontal entry. Only split a terminal run with two parallel rails.
+    # A through-crossing has ink continuing beyond the shared band.
+    for i, name in enumerate(names):
+        if name != "平撇" or not good(ps[i]):
+            continue
+        for j, other in enumerate(names):
+            if not other.startswith("横") or not good(ps[j]):
+                continue
+            p, q = ps[i], ps[j]
+            cell = p.intersection(q)
+            if not good(cell) or not .05 < cell.area / p.area < .4:
+                continue
+            x, y, X, Y = cell.bounds
+            left, low, right, high = p.bounds
+            if right-X > .01 or not 18 < Y-y < 46 or X-x < 3*(Y-y):
+                continue
+            rails = [(min(a[0], b[0]), a[1]) for a, b in sides(cell)
+                     if abs(a[1]-b[1]) < .01 and abs(a[0]-b[0]) > (X-x)/2]
+            if len(rails) != 2 or abs(rails[0][1]-rails[1][1]) < Y-y-.02:
+                continue
+            seam = max(rails, key=lambda r: r[1])[0]
+            a = p.intersection(box(left-1, low-1, seam, high+1))
+            if a.intersection(q).area < .05*cell.area:
+                if change("flat-pie-shared-entry", [i, j], [a, q.difference(a)]):
+                    break
 
     # When a hook has swallowed the inner grid, both counters identify
     # the right edge of the stem and the left edge of the outer upright.
@@ -414,6 +479,16 @@ def inspect(names, original, apply=False):
             pair = inset_seam(ps[i], ps[i+1])
             if pair:
                 change("覆盖接缝毛刺归还撇", [i, i+1], pair, min_delta=.001)
+    for i in range(len(names)):
+        if group(i, ["横", "竖", "横", "横", "横", "撇折"]):
+            if ps[i].intersection(ps[i+2]).area > .8*ps[i].area:
+                fixed = stacked_bars(ps[i:i+6])
+                if fixed:
+                    change("重复横画按原字分层", list(range(i, i+6)), fixed, min_ratio=.1)
+        if group(i, ["提", "横撇", "捺"]):
+            for fixed in water_contact(ps[i],ps[i+2]):
+                if change("提捺短接缝", [i,i+2], fixed, max_growth=3):
+                    break
     inspect_joined_frames(names, ps, change, good, band)
     inspect_bars(names, ps, change, good, band, cut)
     inspect_crossings(names, ps, change, good, band, cut)

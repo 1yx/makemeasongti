@@ -16,6 +16,56 @@ ATLAS = "data/candidates/stroke_atlas/"
 MARKER = '<script id="dataset" type="application/json">'
 
 
+def write_json(dest, data):
+    with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as f:
+        tmp = Path(f.name)
+        try:
+            f.write(
+                (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode()
+            )
+            f.flush()
+            os.fsync(f.fileno())
+            f.close()
+            os.replace(tmp, dest)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+RECUT = "data/candidates/rejected_recut/index.html"
+
+
+class StrokeReviews:
+    def __init__(self, page, dest):
+        self.page, self.dest = page, dest
+        self.lock = Lock()
+
+    def sync(self, change=None):
+        with self.lock:
+            saved = json.loads(self.dest.read_text()) if self.dest.exists() else {}
+            if change is None:
+                return saved
+            if not isinstance(change, dict) or type(change.get("approved")) is not bool:
+                raise ValueError("无效审核状态")
+            key = change["key"]
+            if not isinstance(key, str):
+                raise ValueError("无效笔号")
+            # Validate against the published new outline, even for an old browser tab.
+            payload = self.page.read_text().partition('<script type="application/json" id="recutData">')[2].partition("</script>")[0]
+            for row in json.loads(payload):
+                for i, check in enumerate(row["b"]["checks"], 1):
+                    if key != f"{row['k']}-{i}":
+                        continue
+                    fp = check["fingerprint"]
+                    if fp != change["fingerprint"]:
+                        raise ValueError("轮廓已更新，请刷新后复核")
+                    if change["approved"]:
+                        saved[key] = dict(name=check["name"], fingerprint=fp, approved=True)
+                    elif saved.get(key, {}).get("fingerprint") == fp:
+                        del saved[key]
+                    write_json(self.dest, saved)
+                    return saved
+            raise ValueError("回归集中没有这笔")
+
+
 class Review:
     def __init__(self, page, dest):
         self.lock = Lock()
@@ -81,18 +131,7 @@ class Review:
         return data
 
     def write(self, data):
-        with tempfile.NamedTemporaryFile(dir=self.dest.parent, delete=False) as f:
-            tmp = Path(f.name)
-            try:
-                f.write(
-                    (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode()
-                )
-                f.flush()
-                os.fsync(f.fileno())
-                f.close()
-                os.replace(tmp, self.dest)
-            finally:
-                tmp.unlink(missing_ok=True)
+        write_json(self.dest, data)
 
     def update(self, change):
         with self.lock:
@@ -209,6 +248,7 @@ def serve(batch, port):
     if page.parent.resolve().parent != ROOT / "build":
         raise ValueError("无效批次")
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server.strokes = StrokeReviews(ROOT / RECUT, ROOT / "data/rejected/stroke-reviews.json")
     server.review = Review(page, ROOT / "data/dimension-reviews" / f"{batch}.json")
     if batch == "dim3":
         server.review.connect_atlas(ROOT / ATLAS)
@@ -261,7 +301,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(dict(version=review.version, data=review.read()))
             except (ValueError, KeyError, OSError, TypeError) as e:
                 return self.reply(dict(error=str(e)), 409)
-        report = "data/candidates/rejected_recut/index.html"
+        if path == "/api/recut-review":
+            try:
+                return self.reply(self.server.strokes.sync())
+            except (ValueError, OSError) as e:
+                return self.reply(dict(error=str(e)), 409)
+        report = RECUT
         if path == "/" + report and (ROOT / report).is_file():
             return self.send_body((ROOT / report).read_bytes(), "text/html")
         for file in ("index.html", "atlas.js", "summaries.js"):
@@ -275,7 +320,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if (
             not self.allowed()
-            or self.path not in ("/api/review", "/api/atlas-review")
+            or self.path not in ("/api/review", "/api/atlas-review", "/api/recut-review")
             or self.headers.get("Origin") != "http://" + self.headers["Host"]
             or self.headers.get_content_type() != "application/json"
         ):
@@ -285,6 +330,8 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= 2048:
                 raise ValueError("无效请求")
             change = json.loads(self.rfile.read(size))
+            if self.path == "/api/recut-review":
+                return self.reply(self.server.strokes.sync(change))
             if self.path == "/api/atlas-review":
                 if not isinstance(change, dict) or not isinstance(change.get("key"), str):
                     raise ValueError("无效笔画")

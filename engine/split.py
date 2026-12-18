@@ -12,6 +12,7 @@ import numpy as np
 import shapely as sh
 from assignment import isolated_swaps
 from components import partitions
+from frame import detached_frame
 from contacts import stem_contact
 from edge_retry import edge_failures
 from junctions import adjust
@@ -37,6 +38,7 @@ from transfer import (
     shape,
 )
 from engine.subclass_match import retry_order
+from engine.joint_seam import candidates as joint_candidates, frame_bridge
 from engine import covered_spurs
 from bench.stroke_summary import visible
 
@@ -503,6 +505,132 @@ def trim_covered_spurs(k, result, checks):
     return result, checks, log
 
 
+def repair_seam_slivers(k, names, result, checks, changes):
+    # A backtracking seam can occur in the middle of an exposed edge too.
+    for slot in sorted(failures(checks)):
+        i = slot - 1
+        if checks[i]["reason"] not in ("右缘转角异常", "局部差异", "笔段或覆盖区无法可靠定位"):
+            continue
+        parts = result[0]
+        for fixed, joined, h in covered_spurs.seam_slivers(parts, i):
+            proposal = list(parts)
+            proposal[i], proposal[h] = fixed, joined
+            proposal, shared = ownership_checks(names, proposal, apply=True)
+            if any(set(log["strokes"]) != {slot, h+1} or
+                   log["rule"] != "贯穿两笔共享完整交叉区" for log in shared):
+                continue
+            if unary_union(proposal).symmetric_difference(unary_union(parts)).area > .001:
+                continue
+            alt = (proposal, *result[1:])
+            after = group_checks(k, alt)
+            if after[i]["reason"] or not failures(after) < failures(checks):
+                continue
+            if after[h]["reason"] and (after[h]["reason"] != checks[h]["reason"]
+                    or after[h].get("local", 0) > checks[h].get("local", 0)):
+                continue
+            if ownership_checks(names, proposal)[1]:
+                continue
+            result, checks = alt, after
+            changes.extend(dict(kind="ownership", **entry) for entry in shared)
+            changes.append(dict(kind="ownership", rule="接缝细刺归还邻笔",
+                                strokes=[slot,h+1], area=round(parts[i].area-fixed.area, 3)))
+            break
+    return result, checks
+
+
+def retry_covered_seam(k, names, result, changes, checks):
+    """Use an independent component fit to propose a local seam, not a new glyph."""
+    targets = {r["stroke"] for r in checks if r.get("location_error") == "cannot isolate covered end"}
+    if not targets or len(result[3]) != 1:
+        return result, checks
+    try:
+        alt, _ = refine(k, attempt(k, 3))
+        if len(alt[3]) < 2:
+            return result, checks
+        for source in alt[3]:
+            slots = set(source["slots"])
+            if not slots & targets:
+                continue
+            ids = [i-1 for i in sorted(slots)]
+            old, new = [[r[0][i] for i in ids] for r in (result, alt)]
+            if any(p.geom_type != "Polygon" or not p.is_valid or p.is_empty
+                   for p in old+new):
+                continue
+            # Only move small amounts of ink between strokes of one component.
+            if (unary_union(old).symmetric_difference(unary_union(new)).area > .01
+                    or any(a.symmetric_difference(b).area > .05*a.area for a,b in zip(old,new))):
+                continue
+            parts = list(result[0])
+            for i in ids:
+                parts[i] = alt[0][i]
+            if ownership_checks(names, parts)[1]:
+                continue
+            proposal = (parts, *result[1:])
+            after = group_checks(k, proposal)
+            if failures(after) & slots or not failures(after) < failures(checks):
+                continue
+            changes.append(dict(kind="ownership", rule="部件接缝重定位",
+                                strokes=sorted(slots), seam_source=source))
+            result, checks = proposal, after
+    except (ValueError, sh.errors.GEOSException):
+        pass
+    return result, checks
+
+
+def repair_joint(k, names, result, checks, changes):
+    """Only adopt moves that resolve both strokes and preserve other checks."""
+    seen = set()
+    for slot in sorted(failures(checks)):
+        i = slot - 1
+        reason = checks[i]["reason"]
+        frame = reason == "框部接缝侵入竖头"
+        if not frame and reason not in (
+            "左缘转角异常", "右缘转角异常", "尾部两侧外伸异常", "局部差异"
+        ):
+            continue
+        best = None
+        for j, other in enumerate(names):
+            if frame:
+                if j != i+1:
+                    continue
+            elif i == j or "撇" not in (names[i], other):
+                continue
+            pair = tuple(sorted((i,j)))
+            if pair in seen:
+                continue
+            seen.add(pair)
+            parts = result[0]
+            a, b = parts[i], parts[j]
+            bridge = frame_bridge(a,b) if frame else None
+            for left, right, line in joint_candidates(a, b, bridge):
+                # Preserve the exact intersection with any third stroke.
+                moved = a.symmetric_difference(left).union(b.symmetric_difference(right))
+                if any(moved.intersection(p).area > .001 for n,p in enumerate(parts)
+                       if n not in pair and p.is_valid):
+                    continue
+                proposal = list(parts)
+                proposal[i], proposal[j] = left, right
+                alt = (proposal, *result[1:])
+                after = group_checks(k, alt)
+                if failures(after) & {slot,j+1} or not failures(after) < failures(checks):
+                    continue
+                if ownership_checks(names, proposal)[1]:
+                    continue
+                # Both models passed. Prefer the narrow contact between the
+                # two caps over a long cut across the lower stroke's serif.
+                rank = (len(failures(after)), line.length,
+                        sum(after[t].get("local", 0) for t in pair),
+                        left.symmetric_difference(a).area+right.symmetric_difference(b).area)
+                if best is None or rank < best[0]:
+                    change = dict(kind="ownership", rule="框部竖头接缝" if frame else "相邻笔画联合切分",
+                                  strokes=[n+1 for n in pair], seam=list(line.coords))
+                    best = rank, alt, after, change
+        if best:
+            _, result, checks, change = best
+            changes.append(change)
+    return result, checks
+
+
 def recut(k, result, changes, prior=None):
     names = [s[0] for s in seq(k)]
     checks = group_checks(k, result)
@@ -516,6 +644,9 @@ def recut(k, result, changes, prior=None):
         if initial
         else []
     )
+    result, checks = retry_covered_seam(k, names, result, changes, checks)
+    result, checks = repair_joint(k, names, result, checks, changes)
+    result, checks = repair_seam_slivers(k, names, result, checks, changes)
     # A tiny hole and a spur can occur at different crossings of the same
     # stroke. Test them together, before spending retries on other slots.
     for slot in sorted(failures(checks)):
@@ -584,6 +715,7 @@ def recut(k, result, changes, prior=None):
                     k, names, alt, repairs, inspect_shapes(names, alt[0], banks, k)
                 )
                 after = group_checks(k, alt)
+                alt, after = repair_seam_slivers(k, names, alt, after, repairs)
                 remaining = failures(after)
                 trial["remaining"] = sorted(remaining)
                 if not remaining < bad or slot in remaining:
@@ -660,13 +792,17 @@ def project(k):
     ):
         try:
             alt = attempt(k, 4)
+            frame, _, rest = detached_frame(alt[6])
+            # When the donor has a different aspect ratio, prefer exact
+            # reconstruction of all three strokes over donor IoU alone.
+            exact = (all(a.equals(b) for a,b in zip(alt[0][:3], frame, strict=True))
+                     and unary_union(alt[0][3:]).symmetric_difference(rest).area < .01)
             if (
                 all(p.geom_type == "Polygon" and not p.is_empty for p in alt[0])
-                and min(
+                and (exact or min(
                     a.intersection(b).area / (a.union(b).area or 1)
                     for a, b in zip(alt[0][:3], alt[1][:3])
-                )
-                > 0.95
+                ) > 0.95)
             ):
                 result = alt
                 result[3][0]["alignment"] = "detached-frame"
@@ -726,6 +862,19 @@ def project(k):
             result[3][0]["alignment"] = "subspan"
     result, changes = refine(k, result)
     names = [s[0] for s in seq(k)]
+    from operand_edges import lower_enclosure
+    if lower_enclosure(result[6], names):
+        before = failures(group_checks(k, result))
+        if before.intersection(range(1,10)):
+            try:
+                alt, log = refine(k, attempt(k, 7))
+            except ValueError:
+                alt = None
+            if (alt and all(p.geom_type == "Polygon" and p.is_valid and not p.is_empty
+                            for p in alt[0]) and failures(group_checks(k, alt)) < before):
+                result, changes = alt, log
+                changes.append(dict(kind="alignment", rule="包围部件分区对位",
+                                    strokes=list(range(1,10))))
     result, changes, gate = recut(k, result, changes)
     if not gate["passed"]:
         result, changes = resolve_shape(k, names, result, changes, gate["checks"])

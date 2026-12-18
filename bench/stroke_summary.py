@@ -11,7 +11,7 @@ from shapely.geometry import LineString, Polygon
 from shapely.ops import split
 from engine.outlines import parse, shape
 from engine import exposed_edges
-from engine.contour_model import register, fit, diagram, clip_budget, sections
+from engine.contour_model import register, fit, diagram, clip_budget, sections, horizontal_shaft
 
 SIZE = 160
 PRODUCTION = {"confirmed", "reviewed", "pi", "quad"}
@@ -76,6 +76,12 @@ def visible(poly, median, flags, form=None):
                 int(vertical),
                 np.linspace(lo + 0.35 * (hi - lo), lo + 0.6 * (hi - lo), 15),
             ).mean()
+            flat = horizontal_shaft(np.asarray(poly.exterior.coords)[:-1]) if not vertical else None
+            if flat:
+                center = flat[2].mean()
+                if flags[0] and not flags[1]:
+                    # Stop the head cut before the triangular serif begins.
+                    X = flat[1]
             median = (
                 [(center, Y), (center, y)] if vertical else [(x, center), (X, center)]
             )
@@ -297,7 +303,7 @@ def build_summaries(atlas, previous=None):
         refs = pins.get((name, tuple(vec)), [])
         old = (previous or {}).get(str(group))
         if (old and old["references"] == refs and old["features"] == vec
-                and (not refs or "exposed" in old) and old.get("version")==12):
+                and (not refs or "exposed" in old) and old.get("version")==13):
             rows[str(group)] = old
             continue
         items = []
@@ -320,7 +326,7 @@ def build_summaries(atlas, previous=None):
         ]
         rows[str(group)] = dict(
             name=name,
-            version=12, features=vec,
+            version=13, features=vec,
             references=[[k, i] for k, i, _ in used],
             fingerprints=[h for _, _, h in used],
             **summary,

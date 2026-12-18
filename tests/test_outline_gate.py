@@ -33,7 +33,7 @@ class OutlineTests(unittest.TestCase):
         file = self.base / "bank.npz"
         self.vec = ["垂竖", "直", "有", "无", "无"]
         meta = dict(
-            version=12,
+            version=14,
             edges=[{} for _ in range(5)],
             excluded="",
             classes={},
@@ -48,6 +48,19 @@ class OutlineTests(unittest.TestCase):
         np.savez(file, meta=json.dumps(meta))
         self.gate = OutlineGate(file, "", meta["classes"])
         self.addCleanup(self.gate.close)
+
+    def test_reclip_complete_references_without_polluting_exact_votes(self):
+        self.gate.originals = {
+            str(j): ["M 0 0 L 64 0 L 64 500 L 0 500 Z", [[32, 500], [32, 0]]]
+            for j in range(5)
+        }
+        v = [*self.vec[:3], "有", "有"]
+        ids = self.gate.reference_ids("扣", "竖", v)
+        self.assertEqual([self.gate.labels[j][0] for j in ids], list("甲乙丙丁"))
+        self.assertFalse(self.gate.independent("扣", "竖", v))
+        self.assertFalse(self.gate.reference_ids("扣", "竖", ["斜竖", *v[1:]]))
+        self.assertFalse(self.gate.reference_ids("扣", "竖", ["垂竖", "弧", *v[2:]]))
+        self.assertEqual(ids, self.gate.reference_ids("扣", "竖", v))
 
     def test_frame_head_is_local_and_self_cannot_vote(self):
         def inspect(g):

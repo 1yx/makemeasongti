@@ -752,9 +752,17 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         const flat = flatSeat(rings, headNeighbors, true, inside);
         head.covered = flat ?? (head.covered || verticalHeadSeam(rings, cap, headNeighbors, inside));
       }
+      // A short horizontal arm can end before the width probe reaches
+      // the shaft. Its straight vertical entry is not the fold peak.
+      const plainFold = n === "横折" && rings.some(ring =>
+        ring.some(([x, y], j) => {
+          const [u, v] = ring[(j + 1) % ring.length];
+          return Math.max(x, u) <= size[0]+.5 && Math.abs(y-v) >= 16 &&
+            Math.abs(y-v) <= 45 && Math.min(y,v) > bottom + height*.5;
+        }));
       const headSerif = n.startsWith("竖")
         ? recordHead(cap)
-        : yn(!["点", "平点", "捺", "平捺"].includes(n) &&
+        : yn(!plainFold && !["点", "平点", "捺", "平捺"].includes(n) &&
             head.ratio > 1.16 && head.extra > 7);
       const tailSerif = tailHasSerif(n, form, rings, size, tail);
       if (

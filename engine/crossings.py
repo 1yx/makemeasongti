@@ -59,10 +59,42 @@ def reconnect(bar, stem, cut):
                 yield unary_union([bar, bridge, wing]), body
 
 
+def folded_crossing(bar, stem):
+    """Restore a V cut from the flat arm only inside a through-going stem."""
+    from shapely.geometry import LineString
+    pts = list(bar.simplify(.01).exterior.coords)[:-1]
+    for i, tip in enumerate(pts):
+        a, b = pts[i-1], pts[(i+1) % len(pts)]
+        left, right = sorted((a,b))
+        y = left[1]
+        if not (abs(y-right[1]) < .01 and 35 < right[0]-left[0] < 100
+                and left[0] < tip[0] < right[0] and 3 < y-tip[1] < 24):
+            continue
+        if not all(abs(p[1]-y) < .01 for p in (pts[i-2],pts[(i+2)%len(pts)])):
+            continue
+        wedge = Polygon([left,tip,right])
+        if wedge.intersection(bar).area > .001 or wedge.difference(stem).area > .001:
+            continue
+        # The other edge of the horizontal must continue past both sides.
+        if not any(abs(u[1]-v[1]) < .01 and 18 < y-u[1] < 46
+                   and min(u[0],v[0]) < left[0]-10 and max(u[0],v[0]) > right[0]+10
+                   for u,v in edges(bar)):
+            continue
+        if stem.covers(LineString([(tip[0], y-60), (tip[0], y+30)])):
+            return bar.union(wedge)
+
+
 def inspect_crossings(names, ps, change, good, band, cut):
     for i, label in enumerate(names):
         if not good(ps[i]):
             continue
+        if label == "竖折":
+            for j, other in enumerate(names):
+                if other != "横折钩" or not good(ps[j]):
+                    continue
+                fixed = folded_crossing(ps[i], ps[j])
+                if fixed is not None:
+                    change("竖折横段交叉补齐", [i, j], [fixed, ps[j]], min_delta=.01)
         if label == "横":
             for j in range(max(0, i - 4), min(len(ps), i + 5)):
                 if names[j] not in ("竖", "斜钩", "竖钩", "横折钩") or not good(ps[j]):
