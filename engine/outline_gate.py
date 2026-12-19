@@ -32,7 +32,26 @@ def exposed_frame_head(stem, pie, fold, ink):
     # must still be pinned to the upper and lower rails of the fold.
     levels = width_transition.band(fold, 0)
     pts = list(stem.simplify(.05).exterior.coords)
-    if not levels or not any(
+    # Where the sweep hides the entire gap to the fold, the visible
+    # shoulder can start slightly above it and continue below both rails.
+    if not levels:
+        return False
+    lo, hi = levels
+    start = min((x for x,y in fold.exterior.coords if y == hi), default=None)
+    hidden = (
+        start is not None and start > stem.bounds[2]
+        and fold.disjoint(stem) and fold.touches(pie)
+        and pie.buffer(.01).covers(LineString([(stem.bounds[2],hi), (start,hi)]))
+        and any(
+            hi <= max(a[1], b[1]) <= hi + 5
+            and min(a[1], b[1]) <= lo
+            and abs(a[0] - b[0]) < 12
+            and max(a[0], b[0]) == stem.bounds[2]
+            and pie.covers(LineString([a, b]))
+            for a,b in zip(pts,pts[1:])
+        )
+    )
+    if not hidden and not any(
         abs(max(a[1], b[1])-levels[1])<.1 and abs(min(a[1],b[1])-levels[0])<.1
         and abs(a[0]-b[0])<20 and (
             fold.boundary.intersection(LineString([a,b])).length>1
@@ -423,7 +442,7 @@ class OutlineGate:
             elif cap is not None and g.bounds[3] > cap[1] + .1:
                 metrics = dict(reason="竖头越过衬线顶端", features=vec)
             elif (i in protected and vec and any(j in drift for j in (0, 1, 3))
-                  and not (joint and drift == [3] and valid[i] and valid[i-2]
+                  and not (joint and drift in ([3], [1, 3]) and valid[i] and valid[i-2]
                            and exposed_frame_head(g, final[i-2], final[i], ink))):
                 metrics = dict(reason="穿撇竖头与迁移源不符", features=vec)
             elif i-1 in errors:

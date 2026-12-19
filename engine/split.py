@@ -44,6 +44,7 @@ from transfer import (
     seq,
     shape,
 )
+from engine.assignment_quality import assign_faces, audit_axes, review_rank
 from engine.subclass_match import retry_order
 from engine.joint_seam import candidates as joint_candidates, frame_bridge
 from engine import covered_spurs, seam_review, rejected_layout, segment_checks
@@ -162,19 +163,7 @@ def attempt(k, mode, retry=None, *, reach=106, native_only=False, window=31, dir
         for ids, region in regions:
             allowed[:, ids] = sh.contains(region, sh.point_on_surface(faces))[:, None]
         scores[~allowed] = -1
-    # Assign a face to both strokes when donor ink crosses.
-    # Buffered guides can cover less than half a crossing cell. Try both
-    # owners when the guides agree, then require the normal ownership audit.
-    minimum, gap = (0.42, 0.42) if mode == 11 else (0.53, 0.23)
-    owner = (scores > minimum) & (scores >= scores.max(1)[:, None] - gap)
-    for i, f in enumerate(faces):
-        if not owner[i].any():
-            m = (
-                scores[i].argmax()
-                if scores[i].max() > 0.02
-                else np.argmin(np.where(scores[i] >= 0, sh.distance(shapes, f.representative_point()), np.inf))
-            )
-            owner[i, m] = True
+    owner = assign_faces(faces, shapes, scores, mode)
 
     def merge(j):
         return unary_union([f for f, v in zip(faces, owner[:, j]) if v])
@@ -189,11 +178,11 @@ def attempt(k, mode, retry=None, *, reach=106, native_only=False, window=31, dir
         if faces[i].intersection(faces[j]).length > 1:
             neighbors[i].append(j)
             neighbors[j].append(i)
-    for j, g in enumerate(shapes):
+    # Missing strokes must retry placement. A cell already claimed by a
+    # neighbor is not a substitute, even when a projected edge grazes it.
+    for j in range(len(shapes)):
         if not owner[:, j].any():
-            h = (scores[:, j] * np.minimum(sh.area(faces), g.area)).argmax()
-            if scores[h, j] > 0:
-                owner[h, j] = True
+            continue
         for _ in range(6):
             parts = sorted(sh.get_parts(merge(j)), key=lambda p: -p.area)
             if len(parts) < 2:
@@ -293,7 +282,8 @@ def refine(k, result):
 
 
 def group_checks(k, result, *, joint=False):
-    return outline.check(k, seq(k), result[0], result[3], result[2], result[6], joint=joint)
+    rows = outline.check(k, seq(k), result[0], result[3], result[2], result[6], joint=joint)
+    return audit_axes(rows, result[0], result[1])
 
 
 def resolve_shape(k, names, original, changes, checks):
@@ -488,7 +478,7 @@ def recover_unassigned(k, names):
         except (ValueError, sh.errors.GEOSException):
             continue
     if not options:
-        raise ValueError("unassigned stroke")
+        return None
     return max(options, key=lambda x: x[0])[1:]
 
 
@@ -1095,7 +1085,17 @@ def solve(k):
         )
     final, shapes, guides, matches, edges, faces, ink = result
     if any(g.is_empty for g in final):
-        result, changes = recover_unassigned(k, names)
+        recovered = recover_unassigned(k, names)
+        if recovered is None:
+            # Keep the missing slot explicit so joint recuts can reconstruct it
+            # from the other regions, without duplicating a neighbour.
+            rows = group_checks(k, result)
+            seam_review.audit(rows, seam_review.contact_risks(final))
+            seam_review.audit(rows, ownership_checks(names, final)[1])
+            gate.update(checks=rows, passed=False,
+                        rejected_layout=rejected_layout.rejected(k, final))
+            return result, changes, gate
+        result, changes = recovered
         final, shapes, guides, matches, edges, faces, ink = result
 
     result, changes, gate = recut(k, result, changes, gate)
@@ -1120,13 +1120,14 @@ def solve(k):
             k, names, result, gate["checks"], changes, final_review=True
         )
     seam_review.audit(gate["checks"], ownership_checks(names, result[0])[1])
+    audit_axes(gate["checks"], result[0], result[1])
     gate["rejected_layout"] = rejected_layout.rejected(k, result[0])
     gate["passed"] = not gate["rejected_layout"] and not failures(gate["checks"])
     return result, changes, gate
 
 
 def final_recovery(k, result, changes, gate, *, peers=None):
-    """Retry only failed selections. Commit the entire verified assignment or none."""
+    """Retry failed drafts and keep verified crossings for review only."""
     from engine import region_retry
 
     if gate["passed"] or gate.get("rejected_layout"):
@@ -1145,12 +1146,19 @@ def final_recovery(k, result, changes, gate, *, peers=None):
             alt, rows = region_retry.recover(
                 k, result, log, candidate, outline, group_checks, ownership_checks, joint=True, peers=peers
             )
-        if (failures(rows) or not all(map(region_retry.solid, alt[0]))
+        audit_axes(rows, alt[0], alt[1])
+        if (not all(map(region_retry.solid, alt[0]))
                 or rejected_layout.rejected(k, alt[0])
                 or unary_union(alt[0]).symmetric_difference(result[-1]).area > .001):
             return result, changes, gate
     except sh.errors.GEOSException:
         return result, changes, gate
+    if failures(rows):
+        from engine.partition_search import verified_crossing
+        if not verified_crossing(log[len(changes):], gate["checks"], rows):
+            return result, changes, gate
+        candidate.update(checks=rows, passed=False, partial_crossing=True)
+        return alt, log, candidate
     candidate.update(checks=rows, passed=True, local_recovery=True)
     return alt, log, candidate
 
@@ -1298,12 +1306,93 @@ def overlap_retry(k, retries):
             continue
 
 
+def search_regions(k, gate):
+    """Retry order projections together, retaining partial improvements as proposals."""
+    from shapely.errors import GEOSException
+
+    from engine import region_retry
+    from engine.draft_regions import merge
+    from engine.joint_seam import solid
+
+    def check(result, log, *, islands=True):
+        rows = group_checks(k, result, joint=True)
+        draft = dict(gate, checks=rows, retrieval="order", passed=False)
+        if rejected_layout.rejected(k, result[0]):
+            return
+        draft["rejected_layout"] = False
+        alt, checks = region_retry.recover(
+            k,
+            result,
+            log,
+            draft,
+            outline,
+            group_checks,
+            ownership_checks,
+            joint=True,
+            peers=banks,
+            allow_islands=islands,
+        )
+        audit_axes(checks, alt[0], alt[1])
+        if (
+            rejected_layout.rejected(k, alt[0])
+            or unary_union(alt[0]).symmetric_difference(result[-1]).area > 0.001
+        ):
+            return
+        ok = not failures(checks) and all(map(solid, alt[0]))
+        return alt, log, dict(draft, checks=checks, passed=ok, local_recovery=True)
+
+    pool = []
+    seen = set()
+    # Vary the flow window only on the last order-only search. Small
+    # windows keep neighbouring edges separate, larger ones follow long rails.
+    projections = [(m, 31) for m in (0, 1, 2, 3, 6, 8, 9, 10, 11)]
+    projections.extend([
+        (10, 17), (0, 17), (2, 47), (9, 47), (0, 63),
+        (10, 47), (1, 17), (11, 63), (1, 47),
+    ])
+    for mode, window in projections:
+        try:
+            r, l = refine(k, attempt(k, mode, window=window))
+            key = tuple(p.wkb for p in r[0])
+            if key in seen:
+                continue
+            seen.add(key)
+            rows = group_checks(k, r, joint=True)
+            pool.append((r, l, {"checks": rows}))
+        except (ValueError, GEOSException):
+            continue
+    partial = []
+    for r, l, g in sorted(pool, key=lambda t: len(failures(t[2]["checks"]))):
+        if len(failures(g["checks"])) > 9:
+            break
+        try:
+            trial = check(r, list(l))
+            if trial and trial[-1]["passed"]:
+                return trial
+            if trial:
+                partial.append(trial)
+                if any(item.get("rule") == "分离墨区按笔形重排" for item in trial[1]):
+                    other = check(r, list(l), islands=False)
+                    if other and other[-1]["passed"]:
+                        return other
+        except (ValueError, GEOSException):
+            continue
+    partial.sort(key=lambda t: len(failures(t[2]["checks"])))
+    for r, l in merge(partial[:3] + pool):
+        try:
+            trial = check(r, l)
+            if trial and trial[-1]["passed"]:
+                return trial
+        except (ValueError, GEOSException):
+            continue
+
+
 def project(k, order_only=False, *, strict=False):
-    # Retrieval retries run independently. Keep the original cut unless every
-    # stroke passes on the replacement. No partially successful patchwork.
+    # Preserve the first full pass. Rank whole failed drafts for review only.
     history = []
     selected = None
     retries = []
+    drafts = []
     modes = (() if order_only else ("component",)) + ("order", "trace", "spatial")
     if strict:
         from bench.strict_ids import prepare, confirmed
@@ -1348,9 +1437,11 @@ def project(k, order_only=False, *, strict=False):
             if not confirmed(operands, candidate[0], check) or seam_review.weak_span(candidate[0]):
                 history[-1]["unconfirmed"] = True
                 continue
-        if not check["passed"] and mode in ("order", "trace", "spatial"):
+        if not check["passed"]:
             check["retrieval"] = mode
-            retries.append(candidate)
+            drafts.append(candidate)
+            if mode in ("order", "trace", "spatial"):
+                retries.append(candidate)
         if selected is None or check["passed"]:
             selected = candidate
             check["retrieval"] = mode
@@ -1368,6 +1459,8 @@ def project(k, order_only=False, *, strict=False):
                 continue
             seen.add(key)
             alt, log, proof = final_recovery(k, *trial, peers=banks)
+            if proof.get("partial_crossing"):
+                drafts.append((alt, log, proof))
             if proof["passed"]:
                 result, changes, gate = alt, log, proof
                 break
@@ -1375,6 +1468,16 @@ def project(k, order_only=False, *, strict=False):
         alternative = projection_retry(k, gate, retries) or face_retry(k, retries) or overlap_retry(k, retries) or bridge_retry(k, gate)
         if alternative:
             result, changes, gate = alternative
+    if not gate["passed"] and outline and banks:
+        token = lookup.set("order")
+        try:
+            alternative = search_regions(k, gate)
+            if alternative:
+                result, changes, gate = alternative
+        finally:
+            lookup.reset(token)
+    if not gate["passed"] and drafts:
+        result, changes, gate = min(drafts, key=review_rank)
     gate["retrieval_trials"] = history
     final, shapes, guides, matches, edges, faces, ink = result
     outlines = [outline_path(g) for g in final]

@@ -244,7 +244,7 @@ def proposals(parts, bad, names):
                 yield "凹角间重接", {i: x, j: y}
 
 
-def local_candidates(parts, bad, names, *, joint=False, extended=False):
+def local_candidates(parts, bad, names, *, joint=False, extended=False, islands=()):
     from engine.joint_regions import alternatives
 
     seen = set()
@@ -252,21 +252,86 @@ def local_candidates(parts, bad, names, *, joint=False, extended=False):
     if extended:
         from itertools import chain
 
+        from engine.frame_repair import (
+            absorbed,
+            abutting_bars,
+            crossed_frames,
+            crossing_groups,
+            displaced_hook,
+            displaced_slots,
+            displaced_sweep,
+            divided_stems,
+            dot_contacts,
+            double_cross,
+            frame_fragments,
+            frame_roof,
+            hidden_joins,
+            isolate_cap,
+            lost_return,
+            orphan_axes,
+            paired_stems,
+            parallel_runs,
+            rejoin,
+            reset_rail,
+            restore_sweeps,
+            shifted_arms,
+            split_neighbors,
+            stacked_contacts,
+            staggered_bars,
+            sweep_above_frame,
+        )
         from engine.grid_recut import adjacent_frames, parallel_stems, stacked_frames
         from engine.grid_recut import proposals as grid_proposals
         from engine.partition_search import alternatives as partitions
         from engine.partition_search import (
+            broken_axes,
             cap_across_rail,
             crossed_serifs,
             detached_arms,
+            interrupted_banks,
             nested_slots,
+            restore_bars,
             seated_crossings,
             stacked_bars,
+            stacked_folds,
+            sweep_over_stem,
             touching_pairs,
         )
 
         options = chain(
+            islands,
+            rejoin(parts, bad, names),
+            restore_sweeps(parts, bad, names),
+            abutting_bars(parts, bad, names),
+            parallel_runs(parts, bad, names),
+            absorbed(parts, bad, names),
+            crossing_groups(parts, bad, names),
+            shifted_arms(parts, bad, names),
+            split_neighbors(parts, bad, names),
+            dot_contacts(parts, bad, names),
+            frame_fragments(parts, bad, names),
+            crossed_frames(parts, bad, names),
+            frame_roof(parts, bad, names),
+            orphan_axes(parts, bad, names),
+            divided_stems(parts, bad, names),
+            hidden_joins(parts, bad, names),
+            double_cross(parts, bad, names),
+            sweep_above_frame(parts, bad, names),
+            displaced_hook(parts, bad, names),
+            paired_stems(parts, bad, names),
+            stacked_contacts(parts, bad, names),
+            staggered_bars(parts, bad, names),
+            displaced_slots(parts, bad, names),
+            displaced_sweep(parts, bad, names),
+            reset_rail(parts, bad, names),
+            lost_return(parts, bad, names),
+            isolate_cap(parts, bad, names),
             seated_crossings(parts, bad, names),
+            restore_bars(parts, bad, names),
+            sweep_over_stem(parts, bad, names),
+            broken_axes(parts, bad, names),
+            interrupted_banks(parts, bad, names),
+            stacked_folds(parts, bad, names),
             grid_proposals(parts, bad, names),
             stacked_frames(parts, bad, names),
             adjacent_frames(parts, bad, names),
@@ -348,7 +413,17 @@ def seated_check(gate, k, row, part, others):
 
 
 def recover(
-    k, result, changes, gate, outline, check, ownership, *, joint=False, peers=None
+    k,
+    result,
+    changes,
+    gate,
+    outline,
+    check,
+    ownership,
+    *,
+    joint=False,
+    peers=None,
+    allow_islands=True,
 ):
     from engine.joint_regions import aligned_guides
 
@@ -396,17 +471,24 @@ def recover(
         if peers:
             from engine.peer_review import branches, excursions
 
-            seam_review.audit(checks, excursions(ps))
+            seam_review.audit(checks, excursions(ps, names))
             seam_review.audit(checks, branches(ps, checks))
 
     review(parts, rows)
-    for _ in range(3):
+    for _ in range(len(failed(rows)) if peers and joint else 3):
         bad = failed(rows)
         if not bad:
             break
         best = None
+        from engine.island_search import candidates as islands
+
         for rule, trial, ids in local_candidates(
-            parts, bad, names, joint=joint, extended=joint and peers is not None
+            parts,
+            bad,
+            names,
+            joint=joint,
+            extended=joint and peers is not None,
+            islands=islands(k, parts, bad, names, peers) if allow_islands else (),
         ):
             repairs = []
             if joint:
@@ -423,6 +505,10 @@ def recover(
                     ids = sorted(touched)
                 if any(t - 1 not in ids for r in repairs for t in r["strokes"]):
                     continue
+            if joint and rule == "独立横竖复原交叉":
+                from engine.island_search import order_crossing
+
+                ids = order_crossing(trial, names, ids)
             candidate = list(rest)
             if joint:
                 candidate[1] = aligned_guides(trial, names, ids, rest[1])
@@ -524,6 +610,29 @@ def second_measure(gate, k, row, part, others, ink):
     name = row["name"]
     from engine import native_evidence
 
+    proof = (
+        native_evidence.joined_rails(name, reason, part, ink, others)
+        or native_evidence.crossing_profile(row, part, ink, others)
+        or native_evidence.native_terminal(row, part, ink, others)
+        or native_evidence.crossed_terminal(row, part, ink, others)
+        or native_evidence.two_seats(row, part, ink, others)
+        or native_evidence.folded_contact(row, part, ink, others)
+        or native_evidence.seated_hook(row, part, ink, others)
+        or native_evidence.rising_bar(row, part, ink, others)
+    )
+    if proof:
+        row.update(reason="", native_check={"previous": reason, **proof})
+        return
+
+    if (
+        form == "横倾折"
+        and row.get("location_error") == "cannot isolate covered end"
+        and reason == "笔段或覆盖区无法可靠定位"
+    ):
+        proof = native_evidence.slanted_frame(part, ink, others)
+        if proof:
+            row.update(reason="", native_check={"previous": reason, **proof})
+            return
     if reason in ("缺少同类样本", "仅有一笔独立样本"):
         proof = native_evidence.rare(name, form, part, ink)
         if proof:
@@ -598,10 +707,17 @@ def second_measure(gate, k, row, part, others, ink):
                     analog_check=reason,
                 )
         return
+    if form == "齐横" and vec[2] == "有" and reason in ("局部差异", "尾部两侧外伸异常"):
+        proof = native_evidence.seated_serif(part, ink, others)
+        if proof:
+            row.update(reason="", native_check={"previous": reason, **proof})
+            return
     if reason == "笔身粗细异常" and form == "齐横" and vec[2:] == ["有", "有", "无"]:
         # On a short arm the cap budget consumes the shaft; compare the full
         # parallel run and the exposed terminal before accepting a clipped start.
-        proof = native_evidence.horizontal(part, ink, others)
+        proof = native_evidence.horizontal(
+            part, ink, others
+        ) or native_evidence.clipped_cap(part, ink, others)
         if not proof:
             return
         width, span = proof
@@ -623,15 +739,34 @@ def second_measure(gate, k, row, part, others, ink):
         )
         return
     if reason == "笔身粗细异常" and form == "常规竖钩" and row.get("widths"):
-        # The uncut, detached outline supplies both stem rails. Only the
+        # Both rails must be native except for complete rectangular crossings.
+        # Only the
         # absolute width failed. Keep the normal local and global limits.
         w = row["widths"][0]
         levels = band(part, 1)
+        contacts = [p for p in others if part.intersects(p)]
+        if contacts:
+            from engine.seam_review import intervals, through
+
+            cuts = intervals(part, ink)
+            if (
+                len(cuts) != 2 * len(contacts)
+                or corner_profile.exposed(part, ink) < 0.90
+            ):
+                return
+            for q in contacts:
+                h = band(q, 0)
+                if not h or not levels or not through(part, q):
+                    return
+                cell = box(levels[0], h[0], levels[1], h[1])
+                if cell.symmetric_difference(part.intersection(q)).area > 0.001:
+                    return
+                if sum(q.buffer(0.2).covers(c) for c in cuts) != 2:
+                    return
         if (
             not levels
             or abs(levels[1] - levels[0] - w) > 0.2
-            or any(part.intersects(p) for p in others)
-            or corner_profile.exposed(part, ink) < 0.999
+            or (not contacts and corner_profile.exposed(part, ink) < 0.999)
             or row["whole"] > row["limits"][0]
             or row["local"] > row["limits"][1]
         ):

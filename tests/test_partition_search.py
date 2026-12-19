@@ -268,6 +268,54 @@ class PartitionSearchTests(unittest.TestCase):
             self.assertTrue(change[1].covers(cap))
             self.assertAlmostEqual(change[1].intersection(bar).area, 70 * 30)
 
+    def test_crossing_needs_continuation_not_a_fold_or_contact(self):
+        from engine.partition_search import cap_across_rail
+
+        rail = box(0, 200, 400, 230)
+        lower = Polygon([(165, 200), (235, 200), (35, 10), (20, 20)])
+        for cap in (
+            box(180, 230, 250, 238),
+            box(155, 230, 258, 290),
+            Polygon([(180, 230), (250, 230), (100, 285), (45, 285)]),
+        ):
+            self.assertFalse(
+                list(cap_across_rail([rail.union(cap), lower], {0}, ["横折钩", "撇"]))
+            )
+        self.assertFalse(list(cap_across_rail([rail, lower], {0}, ["横", "撇"])))
+        end = rail.union(box(330, 230, 400, 280))
+        near_end = Polygon([(315, 200), (385, 200), (185, 10), (170, 20)])
+        self.assertFalse(list(cap_across_rail([end, near_end], {0}, ["横折", "撇"])))
+
+    def test_folded_vertical_uses_its_horizontal_rail(self):
+        from engine.partition_search import cap_across_rail
+
+        bar = box(0, 200, 400, 230).union(box(0, 230, 60, 460))
+        cap = Polygon([(180, 230), (250, 230), (280, 288), (200, 310)])
+        lower = Polygon([(165, 200), (235, 200), (35, 10), (20, 20)])
+        _, fixed = next(cap_across_rail([bar.union(cap), lower], {1}, ["竖折", "撇"]))
+        self.assertTrue(fixed[0].equals(bar))
+        self.assertTrue(fixed[1].covers(cap))
+        self.assertTrue(fixed[0].union(fixed[1]).equals(bar.union(lower).union(cap)))
+
+    def test_partial_crossing_requires_both_strokes_and_no_regression(self):
+        from engine.partition_search import RAIL_CROSSING, verified_crossing
+
+        def checks(*reasons):
+            return [{"reason": reason} for reason in reasons]
+
+        changes = [{"rule": RAIL_CROSSING, "strokes": [2, 3]}]
+        before = checks("待定位", "横缘突变", "", "")
+        self.assertTrue(
+            verified_crossing(changes, before, checks("待定位", "", "", ""))
+        )
+        self.assertFalse(
+            verified_crossing(changes, before, checks("", "", "接缝异常", ""))
+        )
+        self.assertFalse(verified_crossing(changes, before, checks("", "", "", "缺笔")))
+        self.assertFalse(
+            verified_crossing(changes, before, checks("", "折后倾角异常", "", ""))
+        )
+
     def test_aligned_counters_reconstruct_each_rail(self):
         from shapely.ops import unary_union
 

@@ -285,6 +285,46 @@ def shared_edges(a, b):
     return list(getattr(merged, "geoms", [merged]))
 
 
+def crossing_tip(bar, sweep, cell):
+    """Reproduce the tip repair from the exposed triangle and both lower banks."""
+    from engine.joint_seam import solid
+    from engine.overlap import recover_tip
+    from engine.width_transition import band
+
+    if not solid(cell) or not solid(bar) or not solid(sweep):
+        return False
+    lo, hi = cell.bounds[1::2]
+    if (
+        not 20 < hi - lo < 40
+        or not 2 < sweep.bounds[3] - hi < 18
+        or bar.bounds[2] - bar.bounds[0] < 4 * (hi - lo)
+    ):
+        return False
+    rest = sweep.difference(bar)
+    if rest.geom_type != "MultiPolygon" or len(rest.geoms) != 2:
+        return False
+    tip, body = sorted(rest.geoms, key=lambda g: g.area)
+    if (
+        tip.area > 100
+        or tip.bounds[1] != hi
+        or body.bounds[3] != lo
+        or body.area < 10 * cell.area
+    ):
+        return False
+    original = bar.union(tip)
+    if not solid(original):
+        return False
+    verified = []
+
+    def confirm(rule, ids, pair):
+        if pair[0].equals(bar) and pair[1].equals(sweep):
+            verified.append(True)
+            return True
+
+    recover_tip(["横", "捺"], [original, body], confirm, solid, band)
+    return bool(verified)
+
+
 def contact_risks(parts):
     from itertools import combinations
 
@@ -293,7 +333,9 @@ def contact_risks(parts):
             continue
         cell = a.intersection(b)
         limit = 0.05 * (2 * a.area / a.length) * (2 * b.area / b.length)
-        if cell.area > max(1, limit) and not through(a, b):
+        if cell.area > max(1, limit) and not (
+            through(a, b) or crossing_tip(a, b, cell) or crossing_tip(b, a, cell)
+        ):
             yield {"strokes": [i, j], "rule": "非贯穿接触端重叠"}
         elif any(
             l.length > 5 and len(l.simplify(0.5).coords) > 2 for l in shared_edges(a, b)
