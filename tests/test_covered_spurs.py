@@ -60,3 +60,17 @@ class CoveredSpurs(unittest.TestCase):
             self.assertEqual(fixed.bounds[2], 553.984)
             self.assertIsNone(inset_seam(restored, fixed))
             self.assertIsNone(inset_seam(box(400, 200, 600, 400), stem))
+
+    def test_spike_requires_two_continuous_edges(self):
+        from engine.covered_spurs import shared_spike
+        p = Polygon([(-200,-60),(-25,25),(0,0),(0,34),(10,-10),(40,-40),(30,-60)])
+        q = Polygon([(0,34),(0,120),(60,120),(60,-10),(10,-10)])
+        for source in (p, Polygon(list(p.exterior.coords)[::-1])):
+            fixed, joined, j = shared_spike([source,q], 0)
+            self.assertEqual(j, 1)
+            self.assertTrue(fixed.union(joined).equals(p.union(q)))
+            self.assertEqual(fixed.intersection(joined).area, 0)
+            self.assertAlmostEqual(p.area-fixed.area, 170)
+            self.assertIsNone(shared_spike([fixed,joined], 0))
+            self.assertIsNone(shared_spike([source], 0))
+            self.assertIsNone(shared_spike([source,q.intersection(box(-5,-20,70,34))], 0))

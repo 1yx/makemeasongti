@@ -44,3 +44,20 @@ class FoldContactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing end face"):
             edges(pie, [box(-30, 0, 0, 36)])
         edges(pie, [Polygon([(0, 0), (1.1, 36), (-30, 36), (-30, 0)])])
+
+    def test_hook_spur_and_fold_notch_restore_both_arms(self):
+        from engine.fold_contacts import folded_crossing
+        hook = Polygon([(110, 0), (170, 0), (190, 200), (130, 200)])
+        bar = box(20, 80, 260, 110)
+        notch = Polygon([(121,110), (151,95), (181,110)])
+        spur = Polygon([(181,110), (195,110), (180,100)])
+        cut = bar.difference(notch).difference(spur)
+        spiked = hook.union(spur)
+        a,b = folded_crossing(cut, spiked, (80,110))
+        self.assertTrue(a.equals(bar))
+        self.assertTrue(b.equals(hook))
+        self.assertTrue(a.union(b).equals(cut.union(spiked)))
+        self.assertAlmostEqual(a.intersection(b).area, 1800)
+        self.assertIsNone(folded_crossing(a,b,(80,110)))
+        self.assertIsNone(folded_crossing(cut,hook,(80,110)))
+        self.assertIsNone(folded_crossing(bar,box(118,80,178,200),(80,110)))

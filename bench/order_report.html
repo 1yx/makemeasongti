@@ -4,8 +4,9 @@
 *{box-sizing:border-box}body{margin:28px auto;max-width:1200px;padding:0 20px;background:#f6f8f5;color:#203837;font:16px/1.6 system-ui}h1{font-size:26px}section{background:white;border:1px solid #dce6e1;border-radius:12px;padding:18px;margin:16px 0}table{width:100%;text-align:right;border-collapse:collapse;white-space:nowrap}td,th{padding:6px;border-bottom:1px solid #dde7e2}td:first-child,th:first-child{text-align:left}button,input,select{color:inherit;background:white;border:1px solid #bccfc9;border-radius:6px;font:inherit;padding:4px 10px;margin:3px;cursor:pointer}.active{background:#006e61;color:white}button:hover{border-color:#006e61}small{color:#546f69}b{color:#006e61}.warn{color:#b24c20}.active.warn{color:white;background:#a54221}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px}.cols div{background:#f7f9f7;padding:12px;border-radius:10px}svg{display:block;width:100%;max-height:355px}#picker{max-height:126px;overflow:auto;margin:8px 0}h2{margin:0 0 9px}p{margin:8px 0}.proof{box-shadow:inset 0 -3px #e5aa39}
 </style>
 <h1>GSC 一级 · 3500 字切分对照</h1>
+<div id="compare"></div>
 <section><div style="overflow:auto"><table><thead><tr><th>检索方式</th><th>首次检查通过</th><th>重切后通过</th><th>复核后通过</th><th>复核新增</th><th>仍待复核</th><th>执行失败</th></tr></thead><tbody id="metrics"></tbody></table></div>
-<p><small>两组共用生产模板池，每个字排除自身。笔顺组按连续笔名检索，保留 IDS 分区与笔型约束。部件组额外使用部件名、部件内笔号和位置优先级。首次检查已包含基础几何修整。两组均允许按笔顺骨架和位置重试，并在接缝重切后复核。</small></p>
+<p id="protocol"><small>两组共用生产模板池，每个字排除自身。笔顺组按连续笔名检索，保留 IDS 分区与笔型约束。部件组额外使用部件名、部件内笔号和位置优先级。首次检查已包含基础几何修整。两组均允许按笔顺骨架和位置重试，并在接缝重切后复核。</small></p>
 <div id="stats"></div>
 <details><summary>人工对照与历史反例</summary><div id="human"></div><p><span id="recheck"></span> <a href="positive.json">查看人工通过稿回放</a></p>
 <p><span id="replay"></span><a href="negative.json">查看原始回放记录</a></p></details></section>
@@ -13,7 +14,32 @@
 <section id="detail">载入中…</section>
 <script type="module">
 const $=id=>document.getElementById(id),rows=await fetch('results.json',{cache:'no-store'}).then(r=>r.json()),pass=r=>r.status==='通过',both=r=>pass(r.order)&&pass(r.component),extra=r=>pass(r)&&!r.old,proof=r=>Object.keys(r.proof).length
-const modes=[['order','笔顺'],['component','部件']]
+const experiment=!!rows[0]?.baseline
+const ab=experiment&&new URLSearchParams(location.search).has('compare')
+const left=ab?'原引擎':'笔顺',right=experiment?'P0 策略':'部件'
+const modes=[['order',left],['component',right]]
+function useBaseline(r){
+ if(ab){r.order=r.baseline;r.delta=r.abDelta}
+}
+function route(a,i){
+ if(!experiment)return ''
+ const slots=a.direct
+ if(!slots)return ' · 笔顺'
+ if(!slots.length)return ' · P0 未通过后回退笔顺'
+ return i?(slots.includes(i)?' · P0 部件':' · 笔顺'):' · P0 第 '+slots.join('、')+' 笔'
+}
+if(experiment){
+ const count=f=>rows.filter(f).length,used=r=>r.component.direct?.length
+ const gain=count(r=>!pass(r.baseline)&&pass(r.component)),loss=count(r=>pass(r.baseline)&&!pass(r.component))
+ const seconds=i=>rows.reduce((n,r)=>n+r.seconds[i],0).toFixed(1)
+ $('compare').innerHTML='<a href="p0_review.html">P0 待复核 ↗</a>　<a href="priority.html">固定回归队列 ↗</a>　'+
+ '<a id="switch" href="'+(ab?'index.html':'index.html?compare=1')+'">'+(ab?'查看第二轮与纯笔顺':'对比原引擎与第二轮')+' ↗</a>'+
+ '<p>原引擎 → P0 策略　<b>'+count(r=>pass(r.baseline))+' → '+count(r=>pass(r.component))+' 字通过</b>　新增 '+gain+' 字　<span class="warn">转待复核 '+loss+' 字</span></p>'+
+ '<small>第二轮实际使用 P0 部件 '+count(used)+' 字，尝试后回退 '+count(r=>r.component.direct?.length===0)+' 字，其余 '+count(r=>r.component.direct===null)+' 字直接走笔顺。各字耗时合计 '+seconds(0)+' → '+seconds(1)+' 秒，含并行任务重叠时间。</small>'
+ $('compare').insertAdjacentHTML('beforeend','<p><a href="index.html?compare=1">浏览全部两轮差异 ↗</a>　<a href="index.html">浏览第二轮与笔顺差异 ↗</a></p>')
+ $('protocol').innerHTML='<small>两轮共用冻结模板池，排除目标字自身。原引擎优先部件。第二轮要求直接部件、IDS 结构与位置一致，并匹配五维。单处粘连时仅按可见特征匹配，切分后按目标复核覆盖。其余走笔顺。位置规则复测中，同名直接部件跨位置时禁止整段迁移，允许拆分检索。两轮均保留切分和接缝验证。未采用 P0 的字复用本轮笔顺结果，采用 P0 的字另跑纯笔顺对照。'+(ab?'本表对照第一轮与第二轮。':'本表对照纯笔顺与第二轮。')+'</small>'
+ rows.forEach(useBaseline)
+}
 for(const [key,label] of modes){
  const a=rows.map(r=>r[key]),n=f=>a.filter(f).length
  $('metrics').innerHTML+='<tr>'+[label,n(x=>x.first),n(x=>x.old),n(pass),'+'+n(extra),n(x=>x.status==='待复核'),n(x=>x.status==='执行失败')].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
@@ -29,11 +55,25 @@ const hits=key=>neg.reduce((n,r)=>n+r.focus.filter(i=>r[key][i-1]).length,0)
 $('replay').textContent='原样回放 '+neg.length+' 份驳回稿，检查轮廓与相邻接缝，未提供迁移源。人工指定 '+neg.reduce((n,r)=>n+r.focus.length,0)+' 笔，复核前后分别拦截 '+hits('before')+'、'+hits('after')+' 笔。'
 const filters={
  '双方通过但有笔差异超过 5%':r=>both(r)&&r.delta<.95,
- '笔顺通过 · 部件未过':r=>pass(r.order)&&!pass(r.component),
- '部件通过 · 笔顺未过':r=>!pass(r.order)&&pass(r.component),
+ [left+'通过 · '+right+'未过']:r=>pass(r.order)&&!pass(r.component),
+ [right+'通过 · '+left+'未过']:r=>!pass(r.order)&&pass(r.component),
+ ...(experiment?{
+ '实际使用 P0 部件':r=>r.component.direct?.length,
+ 'P0 尝试后转笔顺':r=>r.component.direct?.length===0,
+ '直接走笔顺':r=>r.component.direct===null,
+ ...(rows.some(r=>r.positionBefore)?{
+ '位置规则复测 · 通过转待复核':r=>r.positionBefore==='通过'&&!pass(r.component),
+ '位置规则复测 · 待复核转通过':r=>r.positionBefore==='待复核'&&pass(r.component),
+ '位置规则复测 · 全部':r=>r.positionBefore,
+ }:{}),
+ '原引擎通过 → 第二轮待复核':r=>pass(r.baseline)&&!pass(r.component),
+ '原引擎待复核 → 第二轮通过':r=>!pass(r.baseline)&&pass(r.component),
+ '两组均通过 · 轮廓有变化':r=>both(r)&&r.delta<1,
+ '两组均待复核 · 轮廓有变化':r=>!pass(r.order)&&!pass(r.component)&&r.delta<1,
+ }:{}),
  '两组均未通过':r=>!pass(r.order)&&!pass(r.component),
- '笔顺复核新增整字':r=>extra(r.order),
- '部件复核新增整字':r=>extra(r.component),
+ [left+'复核新增整字']:r=>extra(r.order),
+ [right+'复核新增整字']:r=>extra(r.component),
  '有笔经复核放行':r=>proof(r.order)||proof(r.component),
  '复核笔与存档差异超过 5%':r=>modes.some(([k])=>Object.values(r[k].revived).some(x=>x<.95)),
  '人工对照 · 已过但有差异超过 5%':r=>r.ref==='人工'&&modes.some(([k])=>pass(r[k])&&r[k].score<.95),
@@ -41,8 +81,8 @@ const filters={
  '人工稿回放 · 误拦已解除':r=>positive[r.k]?.before.some((v,i)=>v&&!positive[r.k].after[i]),
  '人工稿回放 · 仍被拦截':r=>positive[r.k]?.after.some(Boolean),
  '历史驳回 · 整字漏检':r=>negative[r.k]&&!negative[r.k].after.some(Boolean),
- '笔顺组 · 撇缘转角异常':r=>Object.values(r.order.bad).some(v=>v.endsWith('缘转角异常')),
- '笔顺待复核 · 每笔与人工稿重合 ≥ 95%':r=>r.ref==='人工'&&!pass(r.order)&&r.order.score>=.95,
+ [left+'组 · 撇缘转角异常']:r=>Object.values(r.order.bad).some(v=>v.endsWith('缘转角异常')),
+ [left+'待复核 · 每笔与人工稿重合 ≥ 95%']:r=>r.ref==='人工'&&!pass(r.order)&&r.order.score>=.95,
  '执行失败':r=>modes.some(([k])=>r[k].status==='执行失败'),'全部':()=>true}
 $('stats').innerHTML='两组均通过 <b>'+rows.filter(both).length+'</b> 字，其中 <b>'+rows.filter(Object.values(filters)[0]).length+'</b> 字至少一笔的交并比低于 95%。'
 for(const [i,[t,f]] of Object.entries(Object.entries(filters)))$('filter').add(new Option(t+' · '+rows.filter(f).length,i))
@@ -50,6 +90,7 @@ let selection=[]
 function list(){
  const q=$('search').value.trim(),f=Object.values(filters)[$('filter').selectedIndex]
  selection=rows.filter(r=>q?q.includes(r.k):f(r))
+ if(experiment&&!q)selection.sort((a,b)=>a.delta-b.delta)
  $('count').textContent=selection.length+' 字'
  $('picker').replaceChildren(...selection.map(r=>button(r.k,()=>choose(r.k))))
  if(selection.length)choose(selection[0].k,Number(q.split('-')[1])||0)
@@ -60,13 +101,15 @@ let current=''
 async function choose(k,i=0){
  current=k
  for(const b of $('picker').children)b.classList.toggle('active',b.textContent===k)
- const d=await fetch('cases/'+k+'.json').then(r=>r.json()),r=rows.find(r=>r.k===k)
+ const d=await fetch('cases/'+k+'.json',{cache:'no-store'}).then(r=>r.json()),r=rows.find(r=>r.k===k)
  if(current!==k)return
+ useBaseline(d)
  const checks=d.order.checks.length?d.order.checks:d.component.checks
  let highlight=true
  function draw(i){
  if(!Number.isInteger(i)||i<0||i>checks.length)i=0
  history.replaceState(null,'','#'+k+'-'+i)
+ if(experiment)$('switch').hash=k+'-'+i
  const idx=i-1,box=$('detail')
  box.innerHTML='<h2>'+k+'　<small>'+'切分阶段'+'</small></h2><div class="cols"></div><p></p><small>橙色底线表示复核放行，红字表示至少一组仍拦截。选中单笔后查看迁移源与判定。</small>'
  const score=x=>x==null?'':(100*x).toFixed(2)+'%'
@@ -80,7 +123,7 @@ async function choose(k,i=0){
  const diff=highlight&&i&&key!=='ref'&&other[idx]&&d.delta[idx]<1?
  '<clipPath id="clip-'+key+'"><path d="'+paths[idx]+'"/></clipPath><path clip-path="url(#clip-'+key+')" fill-rule="evenodd" fill="#f06325" d="'+paths[idx]+' '+other[idx]+'"/>':''
  const svg='<svg viewBox="0 0 1024 1024"><g transform="translate(0 914) scale(1 -1)">'+paths.map((p,j)=>'<path fill="'+(i?(idx===j?'#007967':'#dce5e2'):'hsl('+j*36%360+' 62% 42%)')+'" d="'+p+'"/>').join('')+(i?'<path fill="#007967" d="'+paths[idx]+'"/>':'')+diff+'</g></svg>'
- box.querySelector('.cols').innerHTML+='<div><b>'+label+'</b>　'+(a.status||'')+(a.rejected_layout?' · 命中整字驳回稿':'')+({trace:' · 笔顺骨架',spatial:' · 骨架与位置'}[a.retrieval]||'')+svg+cap+replay+(r[key]?.errors||[]).join(' ')+'</div>'
+ box.querySelector('.cols').innerHTML+='<div><b>'+label+'</b>　'+(a.status||'')+(key==='component'?route(a,i):'')+(a.rejected_layout?' · 命中整字驳回稿':'')+({trace:' · 笔顺骨架',spatial:' · 骨架与位置'}[a.retrieval]||'')+svg+cap+replay+(r[key]?.errors||[]).join(' ')+'</div>'
  }
  const p=box.querySelector(':scope>p')
  p.append(button('整字',()=>draw(0),i?'':'active'))
@@ -94,8 +137,22 @@ async function choose(k,i=0){
   box.append(text)
  }
  }
- draw(i)
+ draw(experiment&&!i&&!$('search').value&&r.delta<1 ? d.delta.indexOf(Math.min(...d.delta))+1 : i)
 }
 $('search').oninput=list;$('filter').onchange=()=>{$('search').value='';list()}
+document.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select')||!selection.length)return
+ e.preventDefault()
+ const pos=selection.findIndex(r=>r.k===current)
+ choose(selection[(pos+(e.key==='ArrowLeft'?-1:1)+selection.length)%selection.length].k)
+})
+if(experiment){
+ const changed='两组均通过 · 轮廓有变化'
+ const label=rows.some(filters[changed])?changed:'实际使用 P0 部件'
+ const pending='位置规则复测 · 通过转待复核'
+ const review=new URLSearchParams(location.search).has('position')&&filters[pending]
+ $('filter').selectedIndex=Object.keys(filters).indexOf(review?pending:label)
+ $('stats').innerHTML+=' 交并比按六位小数统计，'+rows.filter(filters[changed]).length+' 字低于 100%。'
+}
 $('search').value=decodeURIComponent(location.hash.slice(1));list()
 </script></html>

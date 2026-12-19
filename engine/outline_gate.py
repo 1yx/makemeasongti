@@ -22,6 +22,37 @@ from engine.outlines import parse, shape
 from engine.subclass_match import native_stem, frame_heads
 
 
+def exposed_frame_head(stem, pie, fold, ink):
+    """Only a true crossing and a visible native serif can disprove donor coverage."""
+    from engine.seam_review import through
+    if ink is None or not through(stem, pie):
+        return False
+    top = max(stem.exterior.coords, key=lambda p: p[1])
+    # A diagonal can cover part of the slanted seam. The two endpoints
+    # must still be pinned to the upper and lower rails of the fold.
+    levels = width_transition.band(fold, 0)
+    pts = list(stem.simplify(.05).exterior.coords)
+    if not levels or not any(
+        abs(max(a[1], b[1])-levels[1])<.1 and abs(min(a[1],b[1])-levels[0])<.1
+        and abs(a[0]-b[0])<20 and (
+            fold.boundary.intersection(LineString([a,b])).length>1
+            or (pie.covers(LineString([a,b])) and fold.touches(pie)
+                and not fold.intersects(stem) and max(a[1],b[1]) == max(pts, key=lambda p:p[0])[1])
+        )
+        for a,b in zip(pts,pts[1:])
+    ):
+        return False
+    for a, b in zip(stem.exterior.coords, list(stem.exterior.coords)[1:]):
+        if b == top:
+            a, b = b, a
+        if a != top or b[0] <= a[0] or b[1] >= a[1]:
+            continue
+        edge = LineString([a,b])
+        if edge.length >= 25 and ink.boundary.buffer(.1).covers(edge):
+            return True
+    return False
+
+
 class OutlineGate:
     def __init__(self, path, excluded, donors=None):
         with np.load(path) as bank:
@@ -101,7 +132,7 @@ class OutlineGate:
         vec = row.get("features")
         if row.get("segment_error") or not self.profiles or not row.get("reason") or not vec or vec[0] not in {
             "齐横", "垂竖", "常规横钩", "垂竖提", "常规撇折", "横弧撇",
-            "常规弯钩", "常规横斜钩", "常规竖弯钩", "齐横直折", "垂竖折弯钩",
+            "常规弯钩", "常规横斜钩", "常规竖弯钩", "横折垂弯钩", "齐横直折", "齐横弧折", "垂竖折弯钩",
         }:
             return
         ids = self.independent(k, name, vec)
@@ -197,7 +228,14 @@ class OutlineGate:
                 return dict(row, reason="横折末端异常展宽")
         flags = tuple(v == "有" for v in vec[3:])
         try:
-            poly, cuts = visible(g, line, flags, vec[0])
+            try:
+                poly, cuts = visible(g, line, flags, vec[0])
+            except ValueError as error:
+                if str(error) != "cannot isolate covered end" or vec[0] not in ("长撇", "常规提"):
+                    raise
+                from engine.native_regions import diagonal_axis
+                poly, cuts = visible(g, diagonal_axis(g, name), flags, vec[0])
+                row["axis"] = "native"
             adjacent = neighbors if contacts is None else contacts
             if cuts:
                 if adjacent and next(covered_spurs.repairs(g, poly, adjacent), None):
@@ -219,6 +257,10 @@ class OutlineGate:
                     return dict(row, reason=reason)
         except (ValueError, GEOSException) as error:
             return dict(row, reason="笔段或覆盖区无法可靠定位", location_error=str(error))
+        if (not ids and name == "平点" and vec == ["类似捺","无","有","无","无"]):
+            alt = self.compare(k, "捺", ["常规捺", *vec[1:]], g, line, neighbors, ink, contacts)
+            if not alt["reason"]:
+                return dict(alt, features=vec, body_name="捺", body_class=alt["features"])
         if len(ids) < 2:
             # Display the visible part even if this class has no independent
             # references. The measurement alone cannot approve the stroke.
@@ -256,6 +298,20 @@ class OutlineGate:
                     and pie_rules.seated_tail(poly, neighbors)):
                 metrics = pie_rules.score(model, record, seated=True)
                 metrics["seated_tail"] = True
+            if (name == "横折钩" and metrics["reason"] == "横头错位异常"
+                    and metrics["measurement"]["outliers"] == ["横头错位"]):
+                # A head seated flush against a native shaft has zero offset,
+                # unlike the slanted entry of the unattached exemplars.
+                f = metrics["measurement"]["features"]
+                if f["横头错位"] == 0 and f["横段倾角"] == 0:
+                    for other in adjacent or ():
+                        seam = other.boundary.intersection(g.boundary)
+                        if (seam.geom_type == "LineString" and not seam.is_empty
+                                and seam.bounds[0] == seam.bounds[2] == g.bounds[0]
+                                and abs(seam.length - f["横身粗细"]) < .01
+                                and other.intersection(g).area < .001):
+                            metrics.update(reason="", seated_head=True)
+                            break
             if metrics["reason"] == "笔身粗细异常":
                 proof = native_stem(poly, ink, vec[0], model, record)
                 if proof:
@@ -291,9 +347,7 @@ class OutlineGate:
             self.worker = None
             atexit.unregister(self.close)
 
-    def check(self, k, seq, final, matches, guides, ink=None):
-        if not len(seq) == len(final) == len(guides) > 0:
-            raise ValueError("incomplete cut")
+    def classify(self, seq, final):
         if self.worker is None:
             self.worker = subprocess.Popen(
                 ["node", str(Path(__file__).with_name("classify_cut.mjs"))],
@@ -302,13 +356,6 @@ class OutlineGate:
                 text=True,
             )
             atexit.register(self.close)
-        valid = [
-            g.geom_type == "Polygon"
-            and not g.is_empty
-            and not g.interiors
-            and g.is_valid
-            for g in final
-        ]
         # Invalid strokes remain blocked. Their remaining ink can still
         # supply contact context for neighbours.
         paths = [
@@ -322,14 +369,26 @@ class OutlineGate:
             or "M -10 -10 L -9 -10 L -9 -9 Z"
             for g in final
         ]
-        lines = [np.asarray(l).tolist() for l in guides]
         print(
-            json.dumps(dict(k=k, seq=seq, paths=paths, withEnds=True)),
+            json.dumps(dict(seq=[[s[0]] for s in seq], paths=paths, withEnds=True)),
             file=self.worker.stdin,
             flush=True,
         )
         response = json.loads(self.worker.stdout.readline())
-        vectors, flat = response["vectors"], response["flatEnds"]
+        return response["vectors"], response["flatEnds"]
+
+    def check(self, k, seq, final, matches, guides, ink=None, *, joint=False):
+        if not len(seq) == len(final) == len(guides) > 0:
+            raise ValueError("incomplete cut")
+        valid = [
+            g.geom_type == "Polygon"
+            and not g.is_empty
+            and not g.interiors
+            and g.is_valid
+            for g in final
+        ]
+        lines = [np.asarray(l).tolist() for l in guides]
+        vectors, flat = self.classify(seq, final)
         sources = {
             s: label
             for m in matches
@@ -353,6 +412,8 @@ class OutlineGate:
             ) else None
             if not valid[i - 1]:
                 metrics = dict(reason="空笔、断裂或孔洞")
+            elif not vec:
+                metrics = dict(reason="轮廓分类证据不足")
             elif (names[i-1:i+1] == ["竖", "横折"]
                   and frame_bridge(g, final[i]) is not None):
                 metrics = dict(reason="框部接缝侵入竖头", features=vec)
@@ -361,10 +422,10 @@ class OutlineGate:
                 metrics = dict(reason="覆盖接缝毛刺", features=vec)
             elif cap is not None and g.bounds[3] > cap[1] + .1:
                 metrics = dict(reason="竖头越过衬线顶端", features=vec)
-            elif i in protected and vec and any(j in drift for j in (0, 1, 3)):
+            elif (i in protected and vec and any(j in drift for j in (0, 1, 3))
+                  and not (joint and drift == [3] and valid[i] and valid[i-2]
+                           and exposed_frame_head(g, final[i-2], final[i], ink))):
                 metrics = dict(reason="穿撇竖头与迁移源不符", features=vec)
-            elif not vec:
-                metrics = dict(reason="轮廓分类证据不足")
             elif i-1 in errors:
                 metrics = dict(reason=errors[i-1], features=vec, segment_error=True)
             else:
@@ -372,6 +433,26 @@ class OutlineGate:
                     k, name, vec, g, line,
                     [p for j, p in enumerate(final, 1) if j != i and valid[j-1]], ink=ink, flat=flat[i-1],
                 )
+                if (joint and ink is not None and name.startswith("横") and vec[3]=="无"
+                        and metrics["reason"]=="横头错位异常"
+                        and metrics.get("measurement",{}).get("outliers")==["横头错位"]):
+                    from engine.seam_review import intervals
+                    levels = width_transition.band(g,0)
+                    for edge in intervals(g,ink):
+                        x,y,X,Y=edge.bounds
+                        if (not levels or len(edge.coords)!=2 or abs(x-g.bounds[0])>1
+                                or abs(Y-levels[1])>1 or not levels[0]<y<Y-3 or X-x<3
+                                or X-x>levels[1]-levels[0]
+                                or not any(p.boundary.buffer(.3).covers(edge) for j,p in enumerate(final,1)
+                                           if j!=i and valid[j-1])):
+                            continue
+                        covered = [*vec[:3],"有",vec[4]]
+                        alt = self.compare(k,name,covered,g,line,
+                            [p for j,p in enumerate(final,1) if j!=i and valid[j-1]],ink)
+                        if not alt["reason"] and alt["samples"]>=2:
+                            metrics=dict(alt, clipped_head=True)
+                            drift=[j for j,(a,b) in enumerate(zip(source.split(" · "),covered)) if a!=b] if source else []
+                        break
                 vec = metrics["features"]
                 if (name.startswith("竖") and metrics["reason"] and metrics["samples"] < 2
                         and not flat[i-1][0] and vec[3] == "无"):

@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P0 · 412 字切分回归</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.6 system-ui;color:#1c3231;max-width:1280px;margin:20px auto;padding:0 18px}h1{font-size:24px}h2{font-size:21px;margin:14px 0}small{color:#5b726d}button,select,input{font:inherit;color:#166858;background:white;border:1px solid #bbd2ca;border-radius:8px;padding:5px 10px;cursor:pointer;margin:3px 2px}input{width:92px}button.active{background:#096955;color:white}#grid{max-height:136px;overflow:auto;margin:10px 0;background:#f6f9f7;padding:6px}#grid button{font-size:19px;padding:2px 9px}section{display:grid;grid-template-columns:1fr 1fr;gap:12px}article{background:#f5f8f6;padding:12px 18px;border-radius:14px}svg{display:block;width:100%;height:clamp(210px,40vh,500px)}b{color:#126956}.bad{color:#bc411c}.changed{box-shadow:inset 0 -3px #e89532}#strokes{margin:9px 0}p{margin:6px 0}#message{color:#b43415}
+</style>
+<h1>P0 复核对照　<small>原 412 字 · 另列新增待复核</small></h1>
+<div id="groups"></div>
+<select id="issue" aria-label="按首要问题筛选"></select>
+<select id="reason" aria-label="按未通过原因筛选"></select>
+<input id="find" placeholder="找字" maxlength="1" aria-label="定位汉字">
+<small>J / K 上一字、下一字　H / L 上一笔、下一笔　只读对照，保留原审核记录</small>
+<div id="grid"></div><div id="message"></div>
+<h2 id="title"></h2>
+<section id="views"></section>
+<div id="strokes"></div>
+<small>橙线表示轮廓变化，红字表示本次仍拦截。首要问题按缺笔、接缝、定位、轮廓、其他的顺序归类，每字只计一次。具体原因逐项计数。</small>
+<p id="rules"></p>
+<script type="module">
+const el=id=>document.getElementById(id)
+async function read(path){const r=await fetch('repair412/'+path+'.json',{cache:'no-store'});if(!r.ok)throw Error(path);return r.json()}
+const items=await read('index'),groups=['切分变化后通过','轮廓不变复核通过','仍待复核','新增待复核']
+const subset=new URLSearchParams(location.search).get('chars')
+if(subset&&items.some(a=>subset.includes(a.k)))groups.unshift('指定字')
+const matches=(a,g)=>g==='指定字'?subset.includes(a.k):a.group===g
+let current,visible,seq=0,data,stroke,group
+function filter(g,why='',k,issue=''){
+ group=g
+ const all=items.filter(a=>matches(a,group))
+ const issues=[...new Set(all.map(a=>a.issue).filter(Boolean))]
+ el('issue').hidden=!issues.length
+ el('issue').innerHTML='<option value="">全部首要问题</option>'+issues.map(label=>`<option value="${label}">${label} · ${all.filter(a=>a.issue===label).length} 字</option>`).join('')
+ el('issue').value=issue
+ const pool=all.filter(a=>!issue||a.issue===issue)
+ el('groups').innerHTML=groups.map(x=>`<button class="${group===x?'active':''}">${x} · ${items.filter(a=>matches(a,x)).length}</button>`).join('')
+ el('groups').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>filter(groups[i]))
+ const counts={}
+ for(const a of pool)for(const r of a.reasons)counts[r]=(counts[r]||0)+1
+ el('reason').hidden=!Object.keys(counts).length
+ el('reason').innerHTML='<option value="">全部原因</option>'+Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<option value="${r}">${r} · ${n}</option>`).join('')
+ el('reason').value=why
+ visible=pool.filter(a=>!why||a.reasons.includes(why))
+ el('grid').innerHTML=visible.map(a=>`<button>${a.k}</button>`).join('')
+ el('grid').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>pick(i))
+ pick(Math.max(0,visible.findIndex(a=>a.k===k)))
+}
+async function pick(i){
+ if(!visible[i])return
+ current=i
+ const a=visible[i],token=++seq
+ data=null;el('message').textContent=''
+ const grid=el('grid')
+ Array.from(grid.children).forEach((b,j)=>b.classList.toggle('active',i===j))
+ const btn=grid.children[i]
+ grid.scrollTop+=btn.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2+20
+ history.replaceState(null,'','#'+a.k)
+ try{
+ const d=await read(a.k)
+ if(seq!==token)return
+ data=d
+ const j=d.new.checks.findIndex(x=>x.reason&&x.reason===el('reason').value)
+ show(j<0?a.start:j+1)
+ }catch(e){if(seq===token)el('message').textContent='无法读取 '+a.k}
+}
+function show(t){
+ if(!data||t<0||t>data.new.paths.length)return
+ stroke=t
+ const a=visible[current]
+ el('title').textContent=a.k+' · '+(t?'第 '+t+' 笔 '+data.new.checks[t-1].name:'整字')+'　'+a.group+'　'+(current+1)+' / '+visible.length
+ el('views').innerHTML=[data.old,data.new].map((d,i)=>{
+ const r=d.checks[t-1]
+ const paths=d.paths.map((p,j)=>`<path d="${p}" fill="${t?'#dce5e1':'hsl('+j*36%360+',58%,38%)'}"/>`).join('')
+ return `<article><b>${i?'本轮切分':'原复核稿'}</b>　整字${d.status}
+ <svg viewBox="-25 -915 1074 1074"><g transform="scale(1 -1)">${paths}${t?'<path fill="#00755f" d="'+d.paths[t-1]+'"/>':''}</g></svg>
+ ${r?`<div>${r.group||''}　${r.source?'迁移自 '+r.source:''}</div><span class="${r.reason?'bad':''}">${r.reason||'单笔通过'}</span>　${i?(data.notes[t-1]?'复测前为 '+data.notes[t-1]:''):data.labels[t-1]}`:d.checks.map(x=>x.reason).filter(Boolean).join('、')}</article>`
+ }).join('')
+ el('strokes').innerHTML=['整字',...data.new.checks.map((r,j)=>(j+1)+' '+r.name)].map((s,j)=>`<button class="${j===t?'active':data.failed.includes(j)?'bad':''} ${data.changes.includes(j)?'changed':''}">${s}</button>`).join('')
+ el('strokes').querySelectorAll('button').forEach((b,j)=>b.onclick=()=>show(j))
+ el('rules').textContent=data.rules.join(' · ')
+}
+el('issue').onchange=e=>filter(group,'',null,e.target.value)
+el('reason').onchange=e=>filter(group,e.target.value,null,el('issue').value)
+el('find').oninput=e=>{const a=items.find(x=>x.k===e.target.value);if(a){filter(a.group,'',a.k);e.target.blur()}}
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select')||e.ctrlKey||e.altKey||e.metaKey)return
+ const f={j:()=>pick(current-1),k:()=>pick(current+1),h:()=>show(stroke-1),l:()=>show(stroke+1)}[e.key.toLowerCase()]
+ if(f){e.preventDefault();f()}
+})
+const first=items.find(a=>a.k===decodeURIComponent(location.hash.slice(1)))
+const initial=new URLSearchParams(location.search).has('pending')?'仍待复核':groups[0]
+filter(first&&!(subset?.includes(first.k))?first.group:initial,'',first?.k)
+</script></html>

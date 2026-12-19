@@ -10,7 +10,7 @@ import traceback
 from pathlib import Path
 
 
-def worker(batch, order):
+def worker(batch, order, strict=False):
     sys.path.insert(0, str(Path("engine").resolve()))
     import split
 
@@ -18,7 +18,7 @@ def worker(batch, order):
         start = time.perf_counter()
         cpu = time.process_time()
         try:
-            split.project(k, order_only=order)
+            split.project(k, order_only=order, strict=strict)
         except Exception:  # noqa: BLE001 - keep the full denominator, like split.project CLI
             traceback.print_exc()
             print(k, "FAILED", flush=True)
@@ -36,12 +36,14 @@ if __name__ == "__main__":
     p.add_argument("bank", type=Path)
     p.add_argument("out", type=Path)
     p.add_argument("-j", type=int, default=5)
-    p.add_argument("--component", action="store_true")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--component", action="store_true")
+    mode.add_argument("--strict", action="store_true", help="direct IDS and five-axis match only, then stroke order")
     p.add_argument("--batch")
     p.add_argument("--subset", default="")
     args = p.parse_args()
     if args.batch:
-        worker(args.batch, not args.component)
+        worker(args.batch, not args.component, args.strict)
     else:
         cs = "".join(
             k

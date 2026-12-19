@@ -7,16 +7,22 @@ from pathlib import Path
 
 from outlines import parse, shape
 from ownership import inspect
+from seam_review import contact_risks
 from ti_checks import apply_ti_checks
 from shape_guard import apply_shape_verdict, main_parts
 from outline_gate import OutlineGate
 from engine import segment_checks
 
 
+def ownership_risks(names, polys):
+    # Restoration can change a bridge even when neither stroke overlaps.
+    return inspect(names, polys)[1] + list(contact_risks(polys))
+
+
 def audit(glyph, names):
     # Ignore subpixel restoration patches, not disjoint stroke regions.
     polys = [shape(parse(s)) for s in glyph["strokes"]]
-    return inspect(names, polys)[1]
+    return ownership_risks(names, polys)
 
 
 def apply_verdict(qa, hits):
@@ -53,12 +59,12 @@ if __name__ == "__main__":
         polys = [shape(parse(s)) for s in glyph["strokes"]]
         source = Path("data/font-inputs") / f"{ord(char):x}.json"
         ink = shape(parse(json.loads(source.read_text())["path"]))
-        hits = inspect(names, polys)[1]
+        hits = ownership_risks(names, polys)
         rows = []
         # Verify the actual serialized paths with the same pre-median guides.
         # A later contour or corner waiver cannot erase a local defect.
         geometry, errors = segment_checks.check(
-            names, [r["features"] for r in d["outline_gate"]["checks"]],
+            names, [r.get("features") for r in d["outline_gate"]["checks"]],
             polys, d["guides"],
             [p.geom_type == "Polygon" and not p.is_empty and p.is_valid and not p.interiors
              for p in polys],
@@ -70,6 +76,10 @@ if __name__ == "__main__":
             detached = not parts or (
                 len(parts) > 1 and parts[1].area > max(150, 0.04 * poly.area)
             )
+            if not r.get("features"):
+                rows.append(dict(name=r["name"], stroke=r["stroke"], detached=detached,
+                                 suspect=True, distance=None, reason=r.get("reason") or "轮廓分类证据不足"))
+                continue
             # Stems and falling strokes need neighbors to locate a hidden projection
             # from a missing one. Keep the full terminal span check on hooks.
             contacts = [p for p in polys if p is not poly and p.is_valid]

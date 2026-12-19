@@ -45,12 +45,24 @@ from transfer import *
 key=(("竖","测试",0),)
 sources[key]=[("甲",0)]
 byname["竖"]=[("甲",0),("乙",0)]
-assert not available(key,"甲")
-assert choices(key,"甲")==[("乙",0)]
-assert choices(key,"乙")==[("甲",0)]
+assert not available(key,"甲",[0])
+assert choices(key,"甲",[0])==[("乙",0)]
+assert choices(key,"乙",[0])==[("甲",0)]
 sources[key]=[("甲",i) for i in range(110)]+[("乙",0)]
-assert choices(key,"甲")==[("乙",0)]
-assert all(c!="乙" for c,_ in choices(key,"乙"))
+assert choices(key,"甲",[0])==[("乙",0)]
+assert all(c!="乙" for c,_ in choices(key,"乙",[0]))
+
+# The only opposite-slot match must not prevent subdivision. If the
+# same-slot donor exists, filter before we sample the large pool.
+key=tuple(seq("乳")[:7])
+names=tuple(t[0] for t in key)
+lookup.set("order")
+patterns[names]=[("浮",3)]
+assert not available(key,"乳",range(7))
+assert choices(key,"乳",range(7))==[]
+patterns[names]=[("乳",0)]*110+[("俘",2)]
+assert choices(key,"浮",range(3,10))==[("俘",2)]
+assert list(eligible([("浮",3)],"乳",range(4)))==[("浮",3)]
 """,
                 ],
                 env=dict(

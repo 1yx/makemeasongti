@@ -49,6 +49,15 @@ class OutlineTests(unittest.TestCase):
         self.gate = OutlineGate(file, "", meta["classes"])
         self.addCleanup(self.gate.close)
 
+    def test_missing_evidence_is_not_a_subclass(self):
+        for name in ("提", "横折", "横撇", "竖折", "竖折折钩", "竖提"):
+            with self.subTest(name=name):
+                p = box(10, 10, 30, 200) if name == "提" else box(10, 10, 200, 13)
+                row, = self.gate.check("测", [[name]], [p], [], [[[10, 10], [30, 13]]])
+                self.assertIsNone(row["subclass"])
+                self.assertEqual(row["reason"], "轮廓分类证据不足")
+                self.assertIsNone(row.get("features"))
+
     def test_variable_stem_requires_a_complete_width_transition(self):
         vec = ["变宽垂竖", *self.vec[1:]]
         stem = box(200, 0, 260, 230).union(box(198, 230, 262, 500))

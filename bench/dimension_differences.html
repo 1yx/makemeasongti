@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五维差异复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f5;color:#193532;font:16px/1.55 system-ui}main{max-width:1450px;margin:auto;padding:24px 3vw}
+header,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font-size:24px}h2{font-size:22px}h3{font-size:16px}p,small,footer{color:#586e6b}p,footer{font-size:14px;margin:8px 0}
+a{color:#006d60;text-decoration:none}header a{margin-left:auto}
+button,nav a{font:inherit;cursor:pointer;background:white;color:#25433f;border:1px solid #cedbd6;border-radius:8px;padding:6px 12px;text-align:center}button:hover,nav a:hover{border-color:#007464}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}nav a{flex:auto;padding:7px 9px;font-weight:600}nav a[aria-current=true]{background:#006e60;color:white;border-color:#006e60}
+article{background:white;padding:20px;border:1px solid #dde5e1;border-radius:16px}
+.line{margin-bottom:16px}#pos{margin-right:auto;color:#647a75;font-variant-numeric:tabular-nums}
+section{display:grid;grid-template-columns:1fr 1fr minmax(340px,1.04fr);gap:16px}
+figure{margin:0;background:#f7f9f7;border-radius:12px;padding:12px;text-align:center}svg{width:100%;display:block;aspect-ratio:1;touch-action:pan-y;cursor:zoom-in}
+svg.zoom{cursor:zoom-out}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:14px 8px;border-bottom:1px solid #e6edea}th{font-size:14px;color:#607670}td:first-child{white-space:nowrap}
+tr.diff{background:#fff3e8;color:#993d12;font-weight:600}tr.diff td:first-child{box-shadow:inset 3px 0 #d26831}.empty{color:#99aaa6}#detail a{display:inline-block;margin-top:18px}
+@media(max-width:980px){section{grid-template-columns:1fr 1fr}aside{grid-column:1/-1}td,th{padding:9px}article{padding:12px}}
+@media(max-width:570px){main{padding:12px}section{gap:6px}figure{padding:4px}h2{font-size:18px}.line{gap:6px}button{font-size:14px;padding:6px}td{font-size:14px}nav a{padding:4px 6px}header a{margin-left:0}}
+</style>
+<main>
+<header><h1>五维差异复核</h1><span id="stats"></span><a id="atlas" target="_blank">在图谱中查看全部 ↗</a></header>
+<p>同一份切分轮廓，对照历史人工标注与当前几何推断。橙色行标出差异，横杠表示该维度没有单独标注。</p>
+<nav></nav>
+<article id="detail"></article>
+<footer>用 ← → 键切换笔画。点击图中任意位置放大，再点一次还原。此页为只读快照。</footer>
+</main>
+<script>
+const {rows, axes, total} = /*DATA*/;
+const atlas = "http://localhost:4412/data/candidates/stroke_atlas/index.html#";
+const $ = id => document.getElementById(id);
+$("stats").textContent = total+" 笔中有 "+rows.length+" 笔不同，共 "+rows.flatMap(r=>r.diff).length+" 处差异";
+$("atlas").href = atlas+"笔画-"+rows.map(r=>r.id).join(",");
+const nav = document.querySelector("nav");
+nav.innerHTML = rows.map(r=>'<a href="#'+r.id+'">'+r.id+'</a>').join("");
+let index = 0;
+function move(step) {
+  if (rows.length) location.hash = rows[(index+step+rows.length)%rows.length].id;
+}
+function show(){
+  if (!rows.length) {
+    $("atlas").hidden = true;
+    document.querySelector("footer").hidden = true;
+    return $("detail").textContent = "全部 " + total + " 笔的已标注维度与几何推断一致。";
+  }
+  index = Math.max(0,rows.findIndex(r=>r.id===decodeURIComponent(location.hash.slice(1))));
+  const {k,i,name,strokes,size,actual,manual,diff} = rows[index];
+  Array.from(nav.children).forEach((link,j)=>link.setAttribute("aria-current",j===index));
+  const [x,y,w,h]=size, s=Math.max(w,h)*1.13;
+  function figure(title,view,context) {
+    return '<figure><h3>'+title+'</h3><svg viewBox="'+view.join(" ")+'"><g transform="scale(1 -1)">'+
+      (context?strokes.map((p,j)=>i===j?'':'<path fill="#d8e2de" d="'+p+'"/>').join(""):'')+
+      '<path fill="#007462" d="'+strokes[i]+'"/></g></svg></figure>';
+  }
+  $("detail").innerHTML='<div class="line"><h2>'+k+' · 第 '+(i+1)+' 笔 · '+name+'</h2><span id="pos">'+(index+1)+' / '+rows.length+'</span>'+
+    '<button id="prev">← 上一笔</button><button id="next">下一笔 →</button></div><section>'+
+    figure("原字位置",[-25,-935,1074,1074],true)+figure("独立轮廓 · 等比",[x+w/2-s/2,-y-h/2-s/2,s,s],false)+
+    '<aside><table><tr><th>维度</th><th>人工标注</th><th>几何推断</th></tr>'+
+    axes.map((axis,j)=>'<tr class="'+(diff.includes(axis)?'diff':'')+'"><td>'+axis+'</td><td>'+(manual[j]??'<span class="empty">—</span>')+'</td><td>'+(actual[j]??'证据不足')+'</td></tr>').join("")+
+    '</table><a target="_blank" href="'+atlas+k+'-'+(i+1)+'">打开此笔图谱 ↗</a></aside></section>';
+  $("prev").onclick=()=>move(-1);$("next").onclick=()=>move(1);
+  document.querySelectorAll("svg").forEach(svg=>{
+    const initial=svg.getAttribute("viewBox");
+    svg.onclick=e=>{
+      const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+      const side=svg.viewBox.baseVal.width/3;
+      svg.setAttribute("viewBox",svg.classList.toggle("zoom")?[pt.x-side/2,pt.y-side/2,side,side].join(" "):initial);
+    };
+  });
+}
+onhashchange=show;
+onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||!["ArrowLeft","ArrowRight"].includes(e.key))return;
+  e.preventDefault();move(e.key==="ArrowLeft"?-1:1);
+};
+show();
+</script></html>

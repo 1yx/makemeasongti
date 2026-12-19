@@ -152,7 +152,7 @@ node tests/pi-round.mjs build/gsc1/round01/pi-kaishu
 
 ### 五维分类和参考标签
 
-图谱、模板分类和新切分共用 `bench/stroke_dimensions.mjs` 与 `geometry/stroke-landmarks.mjs`。先从笔画轮廓提取端面和笔段截面，再用邻笔探测接缝。横折、横撇、竖折、竖提和竖折折钩用截面中心的方向与弯度分类。平捺的厚度按本笔左边界定位。竖头、竖尾分别测量。覆盖状态不改写基本形态。部件特例与人工标记保留。
+图谱、模板分类和新切分共用 `bench/stroke_dimensions.mjs` 与 `geometry/stroke-landmarks.mjs`。先从笔画轮廓提取端面和笔段截面，再用邻笔探测接缝。横折、横撇、竖折、竖提和竖折折钩用截面中心的方向与弯度分类。平捺的厚度按本笔左边界定位。竖头、竖尾分别测量。覆盖状态不改写基本形态。生产分类不按目标字覆盖推断结果。人工标注用于参考和回归对照，详见 [PRD](PRD.md)。
 
 图谱中已确认的参考按 `bench/atlas_references.json` 和 `bench/atlas_reference_hashes.json` 同时核对笔号和版本。指纹由 `bench.stroke_summary.fingerprint(path, line)` 计算。确认标签与推断值不同的卡片标为「已标注」。新切分分类器不读取这两份文件。端部被覆盖时，两侧外伸按可见轮廓测量。垂竖的头部按右侧外伸量区分长、短、无衬线，下缘露出时另验回收高度和弧深。看不清衬线时才允许该端换组复核。裁切仍可用引导线定位，横折末端裁切前另查异常展宽。
 

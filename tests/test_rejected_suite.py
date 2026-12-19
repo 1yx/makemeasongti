@@ -24,7 +24,10 @@ class RejectedSuite(unittest.TestCase):
     def test_focus_slots(self):
         catalog = read(Path("data/catalog.json"))["characters"]
         self.assertEqual(len(CASES), 60)
-        self.assertEqual(sum(map(len, CASES.values())), 94)
+        self.assertEqual(sum(map(len, CASES.values())), 88)
+        for k, i in zip("齉鬓敬嘱窘壁", [31, 1, 10, 7, 6, 13]):
+            self.assertNotIn(i, CASES[k])
+            self.assertTrue(CASES[k])
         self.assertIn(8, CASES["翻"])
         self.assertIn(11, CASES["潘"])
         for k, slots in CASES.items():

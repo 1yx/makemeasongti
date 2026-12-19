@@ -69,6 +69,19 @@ class WholeCrossings(unittest.TestCase):
         self.assertIsNone(stacked_seam(top,bottom))
         self.assertIsNone(stacked_seam(self.stem,self.bar))
 
+    def test_straight_seam_can_steal_lower_serif_without_overlap(self):
+        # 菠 3/9. Both cuts preserve the union, only one follows the cap.
+        a, b, c = (100, 205), (125, 202), (150, 170)
+        top = Polygon([a, (100, 440), (165, 440), (165, 219), (157, 211), b])
+        lower = Polygon([(85, 207), a, c, (150, 0), (85, 0)])
+        serif = Polygon([a, b, (185, 195), (180, 184), (168, 175), c])
+        wrong = top.union(serif)
+        self.assertEqual(wrong.intersection(lower).area, 0)
+        self.verify(["竖", "竖"], [wrong, lower], [top, lower.union(serif)])
+        # A corner that does not continue the lower cap is insufficient.
+        uneven = Polygon([(85, 230), a, c, (150, 0), (85, 0)])
+        self.assertFalse(inspect(["竖", "竖"], [wrong, uneven])[1])
+
     def test_inward_notch(self):
         self.verify(
             ["横", "竖钩"],

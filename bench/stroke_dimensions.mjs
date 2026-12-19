@@ -1,8 +1,8 @@
 import { pathToRings } from "../geometry/outline-median.mjs";
-import fs from "node:fs";
 import { classify } from "../geometry/stroke-classes.mjs";
 import {
   arm,
+  intervals,
   foldGeometry,
   strokeEnds,
   isLeftDot,
@@ -18,6 +18,8 @@ import {
   flushBodyEnd,
   variableStem,
   terminalSeam,
+  hookedBarContact,
+  fallingTailCoverage,
 } from "../geometry/stroke-landmarks.mjs";
 
 export const axes = [
@@ -27,42 +29,14 @@ export const axes = [
   "头部覆盖",
   "尾部覆盖",
 ];
-export const lifting = {
-  常规提: ["距7", "打3"],
-  齐提: ["蟹18", "蜇12", "蚕9"],
-  点水提: ["冲2", "次2", "汉3", "江3", "冯2"],
-};
 export const flatLimit = 8;
 export const obliqueLimit = 8;
 
-// ⿰ 结构里居左的 酉：第 4 笔撇、第 5 笔竖弯被右半挤窄，单独成形态。
-// 横撇写成横折形的只有 今、天、令，以及 ⿰ 结构里居右的 今（吟、黔一类）。
-const jinRight = new Set(
-  Object.entries(
-    JSON.parse(fs.readFileSync("data/catalog.json", "utf8")).models,
-  )
-    .filter(
-      ([, m]) =>
-        m.glyph?.operator === "⿰" && m.glyph.operandList?.[1] === "今",
-    )
-    .map(([k]) => k),
-);
-export const foldLikeHengPie = (k) =>
-  k === "今" || k === "天" || k === "令" || jinRight.has(k);
-export const youLeft = new Set(
-  Object.entries(
-    JSON.parse(fs.readFileSync("data/catalog.json", "utf8")).models,
-  )
-    .filter(
-      ([, m]) =>
-        m.glyph?.operator === "⿰" && m.glyph.operandList?.[0] === "酉",
-    )
-    .map(([k]) => k),
-);
 const slantVerticalLimit = 2.5,
   riseLimit = 10,
   obliqueVerticalLimit = 40;
-const slantHookLimit = 25;
+// Flat entries have an exposed leading leg without a shoulder in the samples.
+const slantHookLimit = 25, flatHookLimit = 15;
 // 外框高度除以右半段笔身厚度：走之底捺起笔处有一个高耸的 ∧ 头，比值集中在 2.5–3.5。
 export function peakRatio(rings, [left, , w, h]) {
   const th = [];
@@ -286,11 +260,6 @@ function end(line, rings, neighbors) {
   };
 }
 
-export const bends = {
-  横折倾弯钩: ["乙1", "吃6"],
-  横折垂弯钩: ["丸2", "仇4", "轨6"],
-};
-export const folds = { 齐横直折: ["巾2"], 齐横弧折: ["勺2"], 倾横折: ["也1"] };
 // Follow the upper and right outer edges away from the corner and the hook.
 export function foldForm(rings, [x, y, w, h]) {
   function edge(axis, u) {
@@ -321,7 +290,7 @@ export function foldForm(rings, [x, y, w, h]) {
     rise.sort((u, v) => u - v);
     if (rise[Math.floor(rise.length / 2)] > 0.008 * h) return "倾横折";
   }
-  // 右缘从 70% 高取到 35% 高，避开底部的钩；偏离直线超过 1.2 个单位即弧折。
+  // 取右缘中段，避开钩尖。用笔身宽度归一化弧度。
   const xs = Array.from({ length: 9 }, (_, j) =>
     edge(1, y + h * (0.7 - 0.044 * j)),
   );
@@ -329,7 +298,9 @@ export function foldForm(rings, [x, y, w, h]) {
   const sag = xs
     .map((v, i) => v - xs[0] - ((xs.at(-1) - xs[0]) * i) / 8)
     .sort((u, v) => u - v);
-  return Math.max(Math.abs(sag[1]), Math.abs(sag[7])) > 1.2
+  const band = intervals(rings, 1, y + h * .5).at(-1);
+  const tolerance = band ? .01 * (band[1] - band[0]) : 1.2;
+  return Math.max(Math.abs(sag[1]), Math.abs(sag[7])) > tolerance
     ? "齐横弧折"
     : "齐横直折";
 }
@@ -414,124 +385,6 @@ export function longAxisAngle(rings) {
 
 export const slantLimit = 2;
 // 人工标记：按「字＋笔号」覆盖自动分类，值为 { 维度名: 值 }。
-const flatFold = {
-  基本形态: "齐横直折",
-  头部衬线: "无",
-  尾部衬线: "有",
-  头部覆盖: "有",
-  尾部覆盖: "无",
-};
-const bentFold = {
-  基本形态: "齐横弧折",
-  头部衬线: "无",
-  尾部衬线: "有",
-  头部覆盖: "有",
-  尾部覆盖: "无",
-};
-const likeTilt = { 基本形态: "类似竖提" };
-const walking = { 基本形态: "走之平捺" };
-const yangFold = { 基本形态: "杨折" };
-const likeNa = { 基本形态: "类似捺" };
-export const manual = {
-  痪7: { 尾部覆盖: "无" },
-  嘴11: { 尾部覆盖: "无" },
-  峥5: { 尾部覆盖: "无" },
-  严5: {
-    基本形态: "长撇",
-    头部衬线: "有",
-    尾部衬线: "无",
-    头部覆盖: "无",
-    尾部覆盖: "有",
-  },
-  严7: {
-    基本形态: "长撇",
-    头部衬线: "有",
-    尾部衬线: "无",
-    头部覆盖: "无",
-    尾部覆盖: "无",
-  },
-  八2: { 头部衬线: "有" },
-  分2: { 头部衬线: "有" },
-  公2: { 头部衬线: "有" },
-  区3: { 基本形态: "类似点" },
-  贝4: { 基本形态: "类似点" },
-  冈4: { 基本形态: "类似点" },
-  入2: { 基本形态: "入捺" },
-  熟10: { 基本形态: "类似横斜钩" },
-  纨5: { 基本形态: "类似横斜钩" },
-  热5: { 基本形态: "类似横斜钩" },
-  酉5: { 尾部覆盖: "无" },
-  酌5: { 尾部覆盖: "无" },
-  互2: { 头部覆盖: "无" },
-  鸯9: {
-    基本形态: "倾竖折弯钩",
-    尾部衬线: "有",
-    头部覆盖: "有",
-    尾部覆盖: "无",
-  },
-  葛12: {
-    基本形态: "垂竖折",
-    尾部衬线: "有",
-    头部覆盖: "有",
-    尾部覆盖: "无",
-  },
-  发1: { 基本形态: "倾竖折" },
-  求6: likeNa,
-  绿11: likeNa,
-  蟹9: { 基本形态: "长撇", 头部衬线: "无" },
-  鼻13: { 基本形态: "长撇", 头部衬线: "无" },
-  器8: { 基本形态: "长撇" },
-  荡7: yangFold,
-  场4: yangFold,
-  汤4: yangFold,
-  杨5: yangFold,
-  畅6: yangFold,
-  疲9: { 基本形态: "横直撇" },
-  令4: { 基本形态: "类似横折", 尾部覆盖: "有" },
-  矜1: { 基本形态: "横直撇" },
-  矜9: { 基本形态: "类似横折" },
-  贬8: walking,
-  眨9: walking,
-  切2: likeTilt,
-  改3: likeTilt,
-  窃7: likeTilt,
-  砌7: likeTilt,
-  顾4: likeTilt,
-  顿4: likeTilt,
-  四4: { 尾部衬线: "无" },
-  哟8: bentFold,
-  施3: bentFold,
-  邀8: bentFold,
-  簇9: bentFold,
-  毓4: bentFold,
-  珊6: flatFold,
-  栅6: flatFold,
-  柳8: flatFold,
-  脉2: flatFold,
-  壮2: { 尾部覆盖: "有" },
-  资2: { 基本形态: "点水提" },
-  虓2: { 基本形态: "类似横折提", 尾部衬线: "无" },
-  尘1: { 基本形态: "类似竖" },
-  尖1: { 基本形态: "类似竖" },
-  鹉4: { 头部衬线: "无" },
-  飕7: { 头部衬线: "无" },
-  整6: { 基本形态: "长撇", 头部衬线: "无" },
-  飘14: { 基本形态: "长撇", 头部衬线: "无" },
-  欤3: { 基本形态: "长撇", 头部衬线: "有" },
-  癣5: {
-    基本形态: "常规提",
-    头部衬线: "有",
-    尾部衬线: "无",
-    头部覆盖: "无",
-    尾部覆盖: "有",
-  },
-  嘱13: { 尾部衬线: "无" },
-};
-const marked = (key, dims) => {
-  for (const [axis, value] of Object.entries(manual[key] ?? {}))
-    dims[axes.indexOf(axis)] = value;
-  return dims;
-};
 // Measure the two end faces against the central shaft, independently of
 // neighbouring strokes and of the reference pool. A rising straight cut
 // and a rounded return have distinct lower edges.
@@ -616,8 +469,47 @@ function tailHasSerif(name, form, rings, size, tail) {
   return !/[钩撇提点]$/.test(name) && tail.ratio > 1.3 && tail.extra > 10;
 }
 
+// Horizontal sections are taken on the descending leg, away from the turn.
+function section(rings, [x, y, , h], f) {
+  const [l, r] = intervals(rings, 1, y + h * f)[0] ?? [x, x];
+  return { left: l - x, right: r - x, width: r - l };
+}
+
+function similarFold(rings, size, fold) {
+  if (!fold || fold.sag > .02) return false;
+  const stem = section(rings, size, .45);
+  const end = section(rings, size, .16);
+  return stem.width > 0 && Math.abs(end.width / stem.width - 1) < .1;
+}
+
+function fallingEntry(rings, size) {
+  const shoulder = section(rings, size, .95);
+  const stem = section(rings, size, .85);
+  if (stem.width && shoulder.width > 2 * stem.width) {
+    if (stem.left > shoulder.right && stem.left > size[2] * .2) return "bent";
+    if (shoulder.left < stem.left && shoulder.right > stem.right) return "serif";
+  }
+}
+
+function raisedExit(rings, size) {
+  // A rising terminal departs from a pointed lower corner, while the
+  // rounded bend still spans the base at the lowest section.
+  const base = section(rings, size, .06);
+  return base.width > 0 && base.right < size[2] * .45;
+}
+
+// Two parallel entries with a shared top and a compressed bend.
+function narrowPair(pie, bend) {
+  if (pie?.name !== "撇" || bend?.name !== "竖弯") return false;
+  const [x, y, w, h] = pie.size, [u, v, width, height] = bend.size;
+  return width < height / 3 && w < h * .3 &&
+    width < 2.6 * section(bend.rings, bend.size, .85).width &&
+    Math.abs(y + h - v - height) < height * .03 &&
+    x + w <= u && u - x - w < width;
+}
+
 export function makeAnalyzer(_glyphs, paths, dims) {
-  return function analyze(k, g, field) {
+  return function analyze(_k, g, field) {
     const shapes = g[field].map((id, i) => ({
       rings: pathToRings(paths[id]),
       size: dims[id],
@@ -626,18 +518,20 @@ export function makeAnalyzer(_glyphs, paths, dims) {
     return shapes.map(({ rings, size }, i) => {
       const n = g.seq[i][0],
         id = g[field][i],
-        path = paths[id],
-        key = k + (i + 1);
+        path = paths[id];
       const neighbors = shapes.filter((_, j) => i !== j);
-      const [a, b] = strokeEnds(n, rings, size);
+      const [base] = classify("", { seq: [[n, "", 0]] }, 0, path, size);
+      const stem = base === "竖身提";
+      // An unresolved stroke keeps its slot, but supplies no class or donor.
+      if (g.flatEnds) g.flatEnds[i] = [false, false];
+      if (n === "提" && !base) return null;
+      const [a, b] = strokeEnds(n, rings, size, stem);
       // The left stem of a frame and its following turn share an exposed
       // corner. Only a third stroke can obscure the head at that joint.
-      const [, part, slot] = g.seq[i];
-      const paired =
-        n === "竖" &&
-        slot === 0 &&
-        ["口", "日", "田", "目", "冂"].includes(part) &&
-        shapes[i + 1]?.name.startsWith("横折");
+      const turn = shapes[i + 1];
+      const paired = n === "竖" && turn?.name.startsWith("横折") &&
+        Math.abs(turn.size[0] - size[0] - size[2]) < size[2] * .6 &&
+        Math.abs(turn.size[1] + turn.size[3] - size[1] - size[3]) < size[2];
       const headNeighbors = paired
         ? neighbors.filter((o) => o !== shapes[i + 1])
         : neighbors;
@@ -657,7 +551,7 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         if (flatStart) dims[1] = "无";
         if (flatEnd) dims[2] = "无";
         if (g.flatEnds) g.flatEnds[i] = [!!flatStart, !!flatEnd];
-        return marked(key, dims);
+        return dims;
       };
       const recordHead = measurement => {
         // A horizontal contact can leave the curved underside of a cap
@@ -692,25 +586,30 @@ export function makeAnalyzer(_glyphs, paths, dims) {
           yn(tail.covered),
         ]);
       }
-      // Query only the intrinsic taper and aspect tests here.
-      const [base] = classify("", { seq: [[n, "", 0]] }, 0, path, size);
-      const fold = ["竖折", "横折", "横撇", "竖提", "竖折折钩"].includes(n)
-        ? foldGeometry(rings, size, n)
-        : null;
+      let fold;
+      if (["竖折", "横折", "横撇", "竖提", "竖折折钩"].includes(n)) {
+        fold = foldGeometry(rings, size, n);
+        if (!fold) return null;
+      }
       const [, bottom, width, height] = size;
       // A Song-style foot terminates in a long shelf to the right of
       // the low point. A rounded dot has no such extension.
-      const isNa = n === "捺" || n === "平捺";
+      const isNa = n === "捺" || n === "平捺" || n === "平点";
+      const entry = n === "捺" && fallingEntry(rings, size);
       const foot = isNa && hasFoot(rings, size);
       let form;
-      // 横折弯钩分横折倾弯钩（下行段倾斜 18° 以上）与横折垂弯钩；类似横斜钩（热、纨、熟 的丸、埶）靠人工标记。
-      if (n === "横折弯钩")
-        form =
-          shaftAngle(rings, size, 0.4, 0.36) >= 18
-            ? "横折倾弯钩"
-            : "横折垂弯钩";
-      else if (n === "横折钩") form = foldForm(rings, size);
-      else if (n === "竖钩") form = "常规竖钩";
+      // 横折弯钩分横折倾弯钩（下行段倾斜 18° 以上）与横折垂弯钩。
+      if (n === "横折弯钩") {
+        const stem = section(rings, size, .6);
+        const knee = section(rings, size, .3);
+        const base = section(rings, size, .06);
+        if (shaftAngle(rings, size, .4, .36) >= 18) form = "横折倾弯钩";
+        else if (stem.width && knee.width && knee.left - stem.left > stem.width * .2)
+          form = "类似横斜钩";
+        else if (base.width && base.right < stem.right) form = "类似横折提";
+        else form = "横折垂弯钩";
+      } else if (n === "横折钩") form = foldForm(rings, size);
+      else if (n === "竖钩") form = section(rings, size, .5).left < width * .1 ? "类似竖" : "常规竖钩";
       else if (n === "提" && base === "常规提") {
         // 虫部底提一类：长轴几乎水平。角度记入 pathsAngles，卡片显示倾角。
         const angle = longAxisAngle(rings);
@@ -727,41 +626,36 @@ export function makeAnalyzer(_glyphs, paths, dims) {
               ? "倾横"
               : "齐横";
       } else if (n === "撇") {
-        form = youLeft.has(k) && i === 3 ? "左酉撇" : pieForm(rings, size);
+        form = narrowPair(shapes[i], shapes[i + 1]) ? "左酉撇" : pieForm(rings, size);
       } else if (n === "捺") {
-        form = foot ? "常规捺" : "类似点";
+        form = !foot ? "类似点" : entry === "bent" ? "入捺" : "常规捺";
       } else if (n === "平捺") {
         // 平捺分走之平捺与常规平捺：辶、之一类带 ∧ 头的，外框高约为笔身厚的 2–3.5 倍。
         const r = peakRatio(rings, size);
         form = r >= 2 && r <= 3.55 ? "走之平捺" : "常规平捺";
       } else if (n === "横折") {
-        form = !fold
-          ? "横折待辨"
-          : fold.sag < 0.06 && Math.abs(fold.slant) >= 2.5
+        form = fold.sag < 0.06 && Math.abs(fold.slant) >= 2.5
             ? "横倾折"
             : "横垂折";
       } else if (n === "横撇") {
-        form = foldLikeHengPie(k)
+        form = similarFold(rings, size, fold)
           ? "类似横折"
-          : !fold
-            ? "横撇待辨"
-            : fold.sag >= 0.025
-              ? "横弧撇"
-              : "横直撇";
-      } else if (n === "横折折折钩") form = "乃折";
-      else if (n === "竖折") {
-        form = !fold
-          ? "竖折待辨"
-          : fold.rise >= riseLimit
+          : fold.sag >= 0.025
+            ? "横弧撇"
+            : "横直撇";
+      } else if (n === "横折折折钩") {
+        // The first descending leg sweeps back to the left edge in 杨折.
+        form = section(rings, size, .73).left < width * .4 ? "杨折" : "乃折";
+      } else if (n === "竖折") {
+        form = fold.rise >= riseLimit
             ? "类似竖提"
             : fold.slant >= slantVerticalLimit ||
                 fold.slant <= -obliqueVerticalLimit
               ? "倾竖折"
               : "垂竖折";
       } else if (n === "竖折折钩")
-        form = !fold
-          ? "竖折折钩待辨"
-          : Math.abs(fold.slant) >= slantHookLimit
+        form = Math.abs(fold.slant) >= (horizontalFace(rings, bottom + height, 30)
+              ? flatHookLimit : slantHookLimit)
             ? "倾竖折弯钩"
             : "垂竖折弯钩";
       else if (n === "横折提") form = "常规横折提";
@@ -780,20 +674,17 @@ export function makeAnalyzer(_glyphs, paths, dims) {
       else if (n === "撇折") form = "常规撇折";
       else if (n === "竖提") {
         // 竖提分垂竖提与倾竖提：竖段偏离竖直 2.5° 以上的是斜（瓦一类）。
-        form = !fold
-          ? "竖提待辨"
-          : fold.slant >= slantVerticalLimit
+        form = fold.slant >= slantVerticalLimit
             ? "倾竖提"
             : "垂竖提";
       } else if (n === "平点") {
-        // 平点默认都是类似点；写成捺形的只靠人工标记（求6、绿11）。
-        form = "类似点";
-      } else if (n === "竖弯钩") form = "常规竖弯钩";
+        form = foot ? "类似捺" : "类似点";
+      } else if (n === "竖弯钩") form = raisedExit(rings, size) ? "类似竖提" : "常规竖弯钩";
       else if (n === "提" && base === "竖身提")
         form = "点水提"; // geometry 里的结构类名沿用，图谱改名
       else if (n === "提" && base === "横向提") form = "齐提";
       else if (n === "竖弯")
-        form = youLeft.has(k) && i === 4 ? "左酉竖弯" : "常规竖弯";
+        form = narrowPair(shapes[i - 1], shapes[i]) ? "左酉竖弯" : "常规竖弯";
       else form = base;
       const cap = n.startsWith("竖") ? verticalHead(rings, size) : null;
       if (cap) {
@@ -808,19 +699,21 @@ export function makeAnalyzer(_glyphs, paths, dims) {
           return Math.max(x, u) <= size[0]+.5 && Math.abs(y-v) >= 16 &&
             Math.abs(y-v) <= 45 && Math.min(y,v) > bottom + height*.5;
         }));
-      const headSerif = n.startsWith("竖")
+      const headSerif = entry === "serif" ? "有" : n.startsWith("竖")
         ? recordHead(cap)
         : yn(!plainFold && !["点", "平点", "捺", "平捺"].includes(n) &&
             head.ratio > 1.16 && head.extra > 7);
       const tailSerif = tailHasSerif(n, form, rings, size, tail);
       if (
         n === "提" &&
-        height <= width * 1.35 &&
+        !stem &&
         terminalSeam(rings, neighbors, inside)
       )
         tail.covered = true;
       if (n === "横折" && flatSeat(rings, neighbors, false, inside) !== null)
         tail.covered = true;
+      if (n === "撇" || n === "横撇")
+        tail.covered = fallingTailCoverage(rings, neighbors, inside) ?? tail.covered;
       const dims = [
         form,
         headSerif,
@@ -829,11 +722,12 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         yn(tail.covered),
       ];
       // Hook is a tail decoration by definition. Final acceptance still
-      // checks the hook contour. Explicit annotations always take precedence.
+      // checks the hook contour.
       // 页、首的短撇两端平接，鸟的短撇仅尾部平接。水平截面不随撇身倾角旋转。
       if (n === "撇") {
         const top = horizontalFace(rings, bottom + height, 16);
         const baseFlat = horizontalFace(rings, bottom, 16);
+        if (top) dims[1] = "无";
         if (top && baseFlat) {
           dims[1] = dims[3] = "无";
         }
@@ -868,10 +762,18 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         }))) dims[1] = "有";
       if (n === "撇折" && dims[1] === "有" &&
           clippedFoldHead(rings, headNeighbors, bottom + height)) dims[3] = "有";
-      if (n.endsWith("钩")) dims[2] = "有";
+      if (n.endsWith("钩")) dims[2] = yn(form !== "类似横折提");
       // 平捺下缘向右上回收的捺脚也是衬线，即使收笔不比笔身宽。
       if (isNa) dims[2] = yn(foot);
-      if (n === "提" && height > width * 1.35) {
+      if (n === "横折钩" && hookedBarContact(rings, neighbors, size, inside))
+        dims[3] = "有";
+      if (n === "竖弯钩" && form === "常规竖弯钩" && rings.some(ring =>
+        ring.some(([x,y], j) => {
+          const [u,v] = ring.at(j-1);
+          return Math.min(x,u) >= size[0]+width-.05 && Math.abs(y-v) > 20 &&
+            Math.max(y,v) < bottom + .25*height;
+        }))) dims[2] = "无";
+      if (n === "提" && stem) {
         const base = rings.flat().filter(([, y]) => y < bottom + 0.23 * height);
         dims[1] = yn(
           Math.max(...base.map((p) => p[0])) -

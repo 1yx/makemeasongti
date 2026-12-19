@@ -1,6 +1,10 @@
 """Recover a change of shaft width hidden by a horizontal crossing."""
 
 from collections import defaultdict
+if __package__:
+    from .contact_recut import neck
+else:
+    from contact_recut import neck
 from shapely.geometry import LineString, Polygon, box, Point
 
 
@@ -137,7 +141,44 @@ def evidence(stem, neighbors):
     return crossings
 
 
-def stacked_seam(upper, lower):
+def stacked_stems(upper, lower):
+    """A straight bridge to the underside of the next serif can have zero overlap."""
+    if upper.disjoint(lower):
+        return
+    top_band, base_band = band(upper, 1), band(lower, 1)
+    if not top_band or not base_band:
+        return
+    left, right = top_band
+    lo, hi = base_band
+    width = hi - lo
+    if not lo < left < hi < right:
+        return
+    # The exposed cap on either side of the neck must continue across it.
+    # A bridge to the return corner instead leaves a second lobe on the foot.
+    for top, bottom, bridge in neck(upper, lower, .1 * width, .9 * width, width):
+        (a, b), (c, d) = sorted(bridge.coords)
+        if not (
+            abs(a - left) < .05 * width and c < hi
+            and 0 <= b - d < .3 * (c - a)
+            and top.bounds[1] >= d - .04 * width
+            and upper.bounds[1] < d - .2 * width
+            and bottom.bounds[1] == lower.bounds[1]
+            and top.bounds[3] == upper.bounds[3]
+            and top.symmetric_difference(upper).area < .25 * upper.area
+            and bottom.symmetric_difference(lower).area < .25 * lower.area
+        ):
+            continue
+        cap = [(x, y) for x, y in bottom.exterior.coords if y > d - .3 * width]
+        start, tip = min(cap), max(cap)
+        if not (abs(start[0] - lo) < .05 * width and tip[0] > hi + .15 * width
+                and start[1] >= b >= d > tip[1]):
+            continue
+        face = LineString([start, tip])
+        if max(face.distance(Point(p)) for p in bridge.coords) < .04 * width:
+            return top, bottom
+
+
+def stacked_seam(upper, lower, *, vertical=False):
     """Join two shared reentrant corners at a vertical foot / next cap contact."""
     if upper.geom_type != "Polygon" or lower.geom_type != "Polygon":
         return
@@ -147,8 +188,13 @@ def stacked_seam(upper, lower):
         and Y - y > 100
         and y - 1 < lower.bounds[3] < y + 100
         and lower.bounds[1] < y - 100
-        and upper.intersection(lower).area > 2
     ):
+        return
+    if vertical:
+        fixed = stacked_stems(upper, lower)
+        if fixed:
+            return fixed
+    if upper.intersection(lower).area <= 2:
         return
     ink = upper.union(lower)
     if ink.geom_type != "Polygon" or sum(Polygon(r).area for r in ink.interiors) > 0.01:

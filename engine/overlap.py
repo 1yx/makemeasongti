@@ -2,8 +2,12 @@
 
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import snap
-from crossings import continuous_at
-from shape_guard import detours
+if __package__:
+    from .crossings import continuous_at
+    from .shape_guard import detours
+else:
+    from crossings import continuous_at
+    from shape_guard import detours
 
 
 def through(stroke, cell):

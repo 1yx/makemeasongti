@@ -8,12 +8,33 @@ from shapely.geometry import box
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path("engine").resolve()))
-from audit import apply_verdict
-from outlines import parse
+from audit import apply_verdict, audit as audit_paths, ownership_risks
+import json
+from seam_review import audit, straighten
+from outlines import parse, shape
 from ownership import inspect
 
 
 class Ownership(unittest.TestCase):
+    def test_serialized_bent_contact_and_recut(self):
+        glyph = json.loads(Path("data/candidates/gsc1_quad3500/glyphs/鲫.json").read_text())
+        names = [s[0] for s in json.loads(Path("data/catalog.json").read_text())
+                 ["characters"]["鲫"]["sequence"]]
+        hits = audit_paths(glyph, names)
+        self.assertIn({"rule": "共用切分桥折返", "strokes": [2, 4]}, hits)
+        checks = [dict(name=n, reason="") for n in names]
+        audit(checks, hits)
+        parts = [shape(parse(s)) for s in glyph["strokes"]]
+        (fixed,), changes = straighten((parts,), checks)
+        self.assertTrue(changes)
+        self.assertFalse(ownership_risks(names, fixed))
+        before, after = (unary_union([ps[1], ps[3]]) for ps in (parts, fixed))
+        self.assertLess(before.symmetric_difference(after).area, .001)
+        seam = fixed[1].intersection(fixed[3])
+        self.assertEqual(seam.geom_type, "LineString")
+        self.assertAlmostEqual(seam.length, 23.552)
+        self.assertAlmostEqual(seam.bounds[1], seam.bounds[3])
+
     def test_zero_area_contour(self):
         self.assertEqual(parse("M 0 0 L 1 2 L 0 0 Z"), [])
         self.assertEqual(len(parse("M 0 0 L 1 2 L 0 0 Z M 0 0 L 10 0 L 10 10 Z")), 1)

@@ -2,7 +2,7 @@
 
 import functools
 from contextvars import ContextVar
-from engine.order_index import SequenceIndex, spatial_slot
+from engine.order_index import OperandPositions, SequenceIndex, spatial_slot
 import hashlib
 import json
 import math
@@ -13,6 +13,7 @@ from pathlib import Path
 
 import cv2 as cv
 import numpy as np
+from bars import detached_crossings, interleaved_regions, inserted_rows
 from topology import adjacency, match_shoulder, shoulders
 from admission import templates, accepted, audit_pass, production_seeds, vetoes, donor_holds
 from components import direct_slot, partitions
@@ -54,6 +55,7 @@ structures = json.loads(
 )
 catalog = read(data / "catalog.json")
 cat = catalog["characters"]
+positions = OperandPositions(catalog)
 seq = lambda k: [tuple(s) for s in cat[k]["sequence"]]
 # Matching key: ordered stroke names + atomic component + local stroke index.
 # Within each exact component pattern, prefer the prevalent stroke-trend class.
@@ -90,6 +92,9 @@ patterns = defaultdict(list)
 for k in [*sorted(approved), *promoted]:
     s = seq(k)
     allowed = promoted.get(k, {}).get("allowed_slots")
+    if outline:
+        measured = {i for i, vec in enumerate(outline.vectors[k], 1) if vec}
+        allowed = measured if allowed is None else measured.intersection(allowed)
     for i in range(len(s)):
         if allowed is not None and i + 1 not in allowed:
             continue
@@ -154,6 +159,7 @@ def donor(k, i, n):
     return ls, bounds, cv.GaussianBlur(im, (9, 9), 2)
 
 
+strict_operands = ContextVar("strict_operands", default=())
 lookup = ContextVar("lookup", default="component")
 
 
@@ -166,20 +172,26 @@ def indexed(key):
     mode = lookup.get()
     if mode == "component":
         return sources.get(key, ())
-    if mode == "order":
+    if mode in ("order", "regions"):
         return patterns.get(tuple(s[0] for s in key), ())
     return skeleton_index().get(key)
 
 
-def available(key, target):
-    return any(c != target for c, _ in indexed(key))
+def eligible(pool, target, slots):
+    for c, i in pool:
+        if c != target and not positions.conflicts(target, slots, c, i):
+            yield c, i
 
 
-def choices(key, target):
+def available(key, target, slots):
+    return next(eligible(indexed(key), target, slots), None) is not None
+
+
+def choices(key, target, slots):
     # Filter before sampling, including the fallback for rare single strokes.
-    pool = [x for x in indexed(key) if x[0] != target]
+    pool = list(eligible(indexed(key), target, slots))
     if not pool and len(key) == 1:
-        pool = [x for x in byname[key[0][0]] if x[0] != target]
+        pool = list(eligible(byname[key[0][0]], target, slots))
     # A bounded, deterministic sample for common components.
     if len(pool) > 100:
         pool = [pool[i * len(pool) // 80] for i in range(80)]
@@ -196,6 +208,8 @@ def donor_risks(c, i, n):
 
 def alternatives(k, m, slot, checks):
     ids = [j - 1 for j in m["slots"]]
+    if any(op.ids == ids for op in strict_operands.get()):
+        return
     offset = m["slots"].index(slot)
     key = tuple(seq(k)[j] for j in ids)
     original = m["char"], m["source"] - 1
@@ -203,7 +217,7 @@ def alternatives(k, m, slot, checks):
     groups = defaultdict(list)
     exact = set(indexed(key))
     for c, i in patterns[tuple(s[0] for s in key)]:
-        if c == k or (c, i) == original:
+        if c == k or (c, i) == original or positions.conflicts(k, ids, c, i):
             continue
         label = " · ".join(outline.vectors[c][i + offset])
         groups[label].append((c, i))
@@ -244,6 +258,8 @@ def alternatives(k, m, slot, checks):
 
 
 def pick(key, b, mask, avoid, target, context=None, slots=None, candidates=None):
+    if slots is None:
+        raise ValueError("missing target slots")
     (x, y), (X, Y) = np.clip(np.rint((b + [0, 110]) * 0.375).astype(int), 0, 384)
     goal = cv.GaussianBlur(
         cv.resize(
@@ -254,16 +270,16 @@ def pick(key, b, mask, avoid, target, context=None, slots=None, candidates=None)
         (9, 9),
         2,
     )
-    pool = candidates if candidates is not None else choices(key, target)
+    pool = (list(eligible(candidates, target, slots)) if candidates is not None
+            else choices(key, target, slots))
     preferred = set()
     if context and lookup.get() in ("component", "spatial"):
         placement = direct_slot if lookup.get() == "component" else spatial_slot
         operator, slot, component = context
         preferred = {
             (c, i)
-            for c, i in indexed(key)
-            if c != target
-            and placement(
+            for c, i in eligible(indexed(key), target, slots)
+            if placement(
                 catalog["models"],
                 c,
                 i,
@@ -388,7 +404,7 @@ def layout(k, ls, ink, target, mode):
         return tuple(sequence[i] for i in ids)
 
     def emit(ids, b, mask, flex):
-        if len(ids) == 1 and not choices(key(ids), k):
+        if len(ids) == 1 and not choices(key(ids), k, ids):
             # Do not substitute a different stroke type for a rare turn.
             plans.append((ids, b, 1.0, None, 0, None))
             return
@@ -404,7 +420,23 @@ def layout(k, ls, ink, target, mode):
                 ]:
                     context = op, slot, component
                     break
-        (err, c, i), first = pick(key(ids), b, mask, avoid, k, context, ids)
+        native = detached_crossings(ink, b, [s[0] for s in key(ids)])
+        candidates = None
+        if native is not None and outline:
+            native, parts = native
+            vectors, _ = outline.classify(key(ids), parts)
+            # A complete isolated group gives direct evidence for every slot.
+            # Search by stroke sequence across components before ranking images.
+            compatible = [(c, i) for c, i in patterns[tuple(s[0] for s in key(ids))]
+                          if c != k and outline.vectors[c][i:i+len(ids)] == vectors
+                          and not positions.conflicts(k, ids, c, i)]
+            if compatible:
+                candidates = compatible
+                context = None
+                b = np.array(native.bounds).reshape(2, 2)
+                mask = raster([np.asarray(native.exterior.coords) + [0, 110]])
+                flex = False
+        (err, c, i), first = pick(key(ids), b, mask, avoid, k, context, ids, candidates)
         if flex and mode != 2 and min(b[1] - b[0]) > 45:
             b = search(donor(first[1], first[2], len(ids))[2], mask, b)
             (err, c, i), first = pick(key(ids), b, mask, avoid, k, context, ids)
@@ -412,7 +444,7 @@ def layout(k, ls, ink, target, mode):
 
     def visit(ids, b, depth, mask, flex=False):
         if (
-            available(key(ids), k)
+            available(key(ids), k, ids)
             and not (mode == 6 and depth == 0)
             and not (
                 (mode == 3 or lookup.get() == "spatial") and depth == 0 and len({a["path"][0] for a in atoms}) > 1
@@ -498,7 +530,7 @@ def layout(k, ls, ink, target, mode):
             stop = len(ids) - int(
                 mode == 6 and depth == 0 and pos == 0 and len(ids) > 1
             )
-            while stop > pos + 1 and not available(key(ids[pos:stop]), k):
+            while stop > pos + 1 and not available(key(ids[pos:stop]), k, ids[pos:stop]):
                 stop -= 1
             sub = box(fit(np.vstack(points[pos:stop]), frame, b))
             pad = np.maximum(12, (58 - (sub[1] - sub[0])) / 2)
@@ -508,6 +540,82 @@ def layout(k, ls, ink, target, mode):
 
     ids = list(range(len(atoms)))
     frame = np.array(ink.bounds).reshape(2, 2)
+    # In the P0 experiment only the proven direct operands use the IDS
+    # pool. Remaining slots use the independent stroke-order index.
+    strict = strict_operands.get()
+    if strict:
+        if mode >= 4:
+            raise ValueError("cannot change the direct operand layout")
+        remainder = ids.copy()
+        rest = ink
+        for operand in strict:
+            group = operand.ids
+            region = operand.region
+            b = np.array(region.bounds).reshape(2, 2)
+            mask = raster([np.asarray(ring.coords) + [0, 110]
+                           for p in getattr(region, "geoms", [region])
+                           for ring in [p.exterior, *p.interiors]])
+            (err, c, i), first = pick(key(group), b, mask, avoid, k,
+                                      slots=group, candidates=operand.pool)
+            plans.append((group, b, err, c, i, first))
+            remainder = [j for j in remainder if j not in group]
+            rest = rest.difference(region)
+        if remainder:
+            if rest.is_empty:
+                raise ValueError("missing other operand")
+            mask = raster([np.asarray(ring.coords) + [0, 110]
+                           for p in getattr(rest, "geoms", [rest])
+                           for ring in [p.exterior, *p.interiors]])
+            visit(remainder, np.array(rest.bounds).reshape(2, 2), 1, mask)
+        return plans, fixed
+    glyph = catalog["models"][k]["glyph"]
+    if lookup.get() == "regions":
+        from components import detached_layout
+        from engine.native_regions import restore
+        groups = detached_layout(k, atoms, catalog["models"], ink)
+        if not groups and ink.geom_type != "MultiPolygon":
+            raise ValueError("no detached layout")
+        for group, region in groups or [(ids, ink)]:
+            native = restore([sequence[i][0] for i in group], region)
+            if native:
+                # The original crossings supply exact boxes. Retrieve each
+                # guide in that box, avoiding a donor's unrelated placement.
+                for i, part in zip(group, native, strict=True):
+                    mask = raster([np.asarray(part.exterior.coords) + [0, 110]])
+                    emit([i], np.array(part.bounds).reshape(2, 2), mask, False)
+                continue
+            if not groups:
+                raise ValueError("no detached layout")
+            mask = raster([np.asarray(r.coords) + [0, 110]
+                           for p in getattr(region, "geoms", [region])
+                           for r in [p.exterior, *p.interiors]])
+            b = np.array(region.bounds).reshape(2, 2)
+            pool = list(eligible(indexed(key(group)), k, group))
+            if not pool:
+                raise ValueError("no independent template")
+            standalone = [(c,i) for c,i in pool if len(seq(c)) == len(group)]
+            if standalone and len(group) == 2:
+                pool = standalone
+            if len(pool) > 200:
+                pool = choices(key(group), k, group) + standalone
+            (err, c, i), first = pick(key(group), b, mask, avoid, k, slots=group, candidates=pool)
+            plans.append((group, b, err, c, i, first))
+        return plans, fixed
+    rows = inserted_rows(ink, atoms, glyph, k)
+    if rows and mode < 4:
+        outer, inner, low, high = rows
+        visit(outer, frame, 1, target)
+        sub = frame.copy()
+        sub[:, 1] = low, high
+        visit(inner, sub, 1, target)
+        return plans, fixed
+    regions = interleaved_regions(ink, atoms, catalog["models"], k)
+    if regions and mode < 4:
+        for depth, (group, region) in zip((1, 2, 2), regions):
+            mask = raster([np.asarray(r.coords) + [0, 110]
+                           for r in [region.exterior, *region.interiors]])
+            visit(group, np.array(region.bounds).reshape(2, 2), depth, mask)
+        return plans, fixed
     if mode == 5:
         glyph = catalog["models"][k]["glyph"]
         op = glyph.get("operator")
@@ -518,7 +626,7 @@ def layout(k, ls, ink, target, mode):
             for slot in range(2)
         ]
         if sum(map(len, groups)) != len(ids) or not all(
-            g and available(key(g), k) for g in groups
+            g and available(key(g), k, g) for g in groups
         ):
             raise ValueError("no complete operand templates")
         candidates = []
@@ -626,7 +734,7 @@ def run(k, mode=0, retry=None):
             if retry["slot"] in m["slots"]:
                 key = tuple(seq(k)[j] for j in ids)
                 (err, c, i), first = pick(
-                    key, b, target, set(), k, candidates=retry["pool"]
+                    key, b, target, set(), k, slots=ids, candidates=retry["pool"]
                 )
             else:
                 err, c, i = m["score"], m["char"], m["source"] - 1
@@ -663,7 +771,8 @@ def run(k, mode=0, retry=None):
         for ids, b, err, c, i, first in replacement:
             if avoid:
                 key = tuple(seq(k)[j] for j in ids)
-                (err, c, i), first = pick(key, b, target, avoid, k, slots=ids)
+                candidates = next((op.pool for op in strict_operands.get() if op.ids == ids), None)
+                (err, c, i), first = pick(key, b, target, avoid, k, slots=ids, candidates=candidates)
                 if (c, i) in avoid:
                     raise ValueError("no alternative")
             plans.append((ids, b, err, c, i, first))

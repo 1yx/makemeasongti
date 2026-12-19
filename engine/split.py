@@ -46,17 +46,22 @@ from transfer import (
 )
 from engine.subclass_match import retry_order
 from engine.joint_seam import candidates as joint_candidates, frame_bridge
-from engine import covered_spurs, seam_review, rejected_layout
+from engine import covered_spurs, seam_review, rejected_layout, segment_checks
 from bench.stroke_summary import visible
 
 
-def attempt(k, mode, retry=None):
-    raw, ink, nodes, target, paths, guides, matches, cuts, locks = run(k, mode, retry)
+def attempt(k, mode, retry=None, *, reach=106, native_only=False, window=31, directed=False):
+    if mode in (8, 9, 10, 11):
+        from engine.skeleton_projection import project_guides
+        source = project_guides(k, 10 if mode == 11 else mode)
+    else:
+        source = run(k, mode, retry)
+    raw, ink, nodes, target, paths, guides, matches, cuts, locks = source
     masks = [raster([p + [0, 110] for p in r]) for r in paths]
     comb = np.maximum.reduce(masks)
     blur = lambda im: cv.GaussianBlur(im, (9, 9), 1.8)
     flow = cv.calcOpticalFlowFarneback(
-        blur(comb), blur(target), None, 0.6, 5, 31, 6, 7, 1.5, 0
+        blur(comb), blur(target), None, 0.6, 5, window, 6, 7, 1.5, 0
     )
 
     def warp(p):
@@ -101,9 +106,14 @@ def attempt(k, mode, retry=None):
         if key not in edges:
             edges[key] = source
 
-    for cut in cuts:
+    for cut in (() if native_only else cuts):
         a, b = warp(cut)
-        u, v = snap(a), snap(b)
+        if directed:
+            from engine.skeleton_projection import directed_snap
+            u = directed_snap(a, b, nodes, corners)
+            v = directed_snap(b, a, nodes, corners)
+        else:
+            u, v = snap(a), snap(b)
         pair = locks.get(tuple(map(tuple, cut)))
         if pair is not None and not np.array_equal(pair, [u, v]):
             add(*pair, "topology")
@@ -115,7 +125,7 @@ def attempt(k, mode, retry=None):
     names = [s[0] for s in seq(k)]
     for i, p in enumerate(corners):
         for q in corners[:i]:
-            if np.linalg.norm(p - q) > 106:
+            if np.linalg.norm(p - q) > reach:
                 continue
             # A short contact can lie within the usual boundary exclusion zone.
             if np.linalg.norm(p - q) <= 30:
@@ -144,14 +154,25 @@ def attempt(k, mode, retry=None):
         sh.area(sh.intersection(np.array(faces)[:, None], np.array(shapes)[None, :]))
         / np.array([g.area for g in faces])[:, None]
     )
+    if lookup.get() == "regions":
+        from components import detached_layout
+        from transfer import structures
+        regions = detached_layout(k, structures[k], catalog["models"], ink) or [(list(range(len(shapes))), ink)]
+        allowed = np.zeros_like(scores, dtype=bool)
+        for ids, region in regions:
+            allowed[:, ids] = sh.contains(region, sh.point_on_surface(faces))[:, None]
+        scores[~allowed] = -1
     # Assign a face to both strokes when donor ink crosses.
-    owner = (scores > 0.53) & (scores >= scores.max(1)[:, None] - 0.23)
+    # Buffered guides can cover less than half a crossing cell. Try both
+    # owners when the guides agree, then require the normal ownership audit.
+    minimum, gap = (0.42, 0.42) if mode == 11 else (0.53, 0.23)
+    owner = (scores > minimum) & (scores >= scores.max(1)[:, None] - gap)
     for i, f in enumerate(faces):
         if not owner[i].any():
             m = (
                 scores[i].argmax()
                 if scores[i].max() > 0.02
-                else np.argmin(sh.distance(shapes, f.representative_point()))
+                else np.argmin(np.where(scores[i] >= 0, sh.distance(shapes, f.representative_point()), np.inf))
             )
             owner[i, m] = True
 
@@ -234,6 +255,13 @@ def attempt(k, mode, retry=None):
                     ] = True
     final = [merge(j) for j in range(len(shapes))]
     final = straighten(k, final, ink, guides)
+    if lookup.get() == "regions":
+        from engine.native_regions import restore
+        for ids, region in regions:
+            native = restore([seq(k)[i][0] for i in ids], region)
+            if native:
+                for i,p in zip(ids,native,strict=True):
+                    final[i] = p
     if mode == 5:
         # Each operand must account for exactly its own ink, including holes.
         groups = [unary_union([final[i - 1] for i in m["slots"]]) for m in matches]
@@ -264,8 +292,8 @@ def refine(k, result):
     return (final, shapes, guides, matches, edges, faces, ink), changes
 
 
-def group_checks(k, result):
-    return outline.check(k, seq(k), result[0], result[3], result[2], result[6])
+def group_checks(k, result, *, joint=False):
+    return outline.check(k, seq(k), result[0], result[3], result[2], result[6], joint=joint)
 
 
 def resolve_shape(k, names, original, changes, checks):
@@ -654,6 +682,21 @@ def repair_contacts(k, names, result, checks, changes):
                 parts = list(result[0])
                 for i, p in zip(ids, replacements):
                     parts[i] = p
+                # Reconnecting two strokes can expose a third stroke's
+                # spur. Verify the newly visible shared edge before scoring.
+                transfers = []
+                for j in range(len(parts)):
+                    spike = covered_spurs.shared_spike(parts, j)
+                    if not spike:
+                        continue
+                    fixed, joined, h = spike
+                    if j not in ids and h not in ids:
+                        continue
+                    parts[j], parts[h] = fixed, joined
+                    transfers.append(dict(kind="ownership", rule="接缝尖刺沿双侧笔缘复位",
+                                          strokes=[j+1,h+1]))
+                if transfers and unary_union(parts).symmetric_difference(unary_union(result[0])).area > .001:
+                    continue
                 alt = (parts, *result[1:])
                 rows = group_checks(k, alt)
                 # A missing class or a global mismatch may outlive a
@@ -668,6 +711,7 @@ def repair_contacts(k, names, result, checks, changes):
                 result, checks = alt, rows
                 changed.update(ids)
                 changes.append(dict(kind="ownership", rule=rule, strokes=[i+1 for i in ids]))
+                changes.extend(transfers)
                 break
             else:
                 break
@@ -696,6 +740,31 @@ def reconnect(k, names, result, rows, changes, *, final_review=False):
     return alt, checks
 
 
+def repair_terminal_overlap(k, names, result, checks, changes):
+    for slot in sorted(failures(checks)):
+        i = slot - 1
+        contact = checks[i].get("geometry", {}).get("contact", {})
+        if not contact.get("straight_end"):
+            continue
+        j = contact["neighbor"] - 1
+        parts = list(result[0])
+        fixed = segment_checks.clipped_terminal(parts[i], parts[j], names[i], names[j])
+        if fixed is None:
+            continue
+        if parts[i].union(parts[j]).symmetric_difference(fixed.union(parts[j])).area > .001:
+            continue
+        parts[i] = fixed
+        alt = (parts, *result[1:])
+        rows = group_checks(k, alt)
+        if not failures(rows) < failures(checks) or slot in failures(rows):
+            continue
+        if ownership_checks(names, parts)[1] or any(seam_review.contact_risks(parts)):
+            continue
+        result, checks = alt, rows
+        changes.append(dict(kind="ownership", rule="沿直线接缝消除端部重叠", strokes=[slot,j+1]))
+    return result, checks
+
+
 def recut(k, result, changes, prior=None):
     names = [s[0] for s in seq(k)]
     checks = group_checks(k, result)
@@ -709,6 +778,7 @@ def recut(k, result, changes, prior=None):
         if initial
         else []
     )
+    result, checks = repair_terminal_overlap(k, names, result, checks, changes)
     result, checks = retry_covered_seam(k, names, result, changes, checks)
     result, checks = repair_joint(k, names, result, checks, changes)
     result, checks = repair_seam_slivers(k, names, result, checks, changes)
@@ -801,6 +871,18 @@ def recut(k, result, changes, prior=None):
                         (r["rule"], tuple(r["strokes"]))
                         for r in ownership_checks(names, candidate[0])[1]
                     }
+                if any(checks[n-1].get("geometry", {}).get("contact") for n in bad):
+                    # A donor change must repair the contact itself. Do not
+                    # trade a different passing stroke for a shifted guide.
+                    if any(a.symmetric_difference(b).area > .01 or
+                           checks[i]["subclass"] != after[i]["subclass"]
+                           for i,(a,b) in enumerate(zip(result[0],alt[0])) if i+1 not in bad):
+                        trial["reason"] = "接缝重试改变已通过笔画"
+                        continue
+                    if any(result[0][n-1].equals(alt[0][n-1]) for n in bad-remaining
+                           if checks[n-1].get("geometry", {}).get("contact")):
+                        trial["reason"] = "接缝轮廓未改变"
+                        continue
                 if risks(alt) - risks(result):
                     trial["reason"] = "新增归属风险"
                     continue
@@ -829,13 +911,63 @@ def recut(k, result, changes, prior=None):
     )
 
 
+def align_region_guides(k, result):
+    """Re-fit misplaced guides without altering the cut or validation priors."""
+    from transfer import choices
+
+    final, _, guides, matches, *_ = result
+    for match in matches:
+        for slot in match["slots"]:
+            i = slot - 1
+            part = final[i]
+            if part.is_empty or part.geom_type != "Polygon":
+                continue
+            line = LineString(guides[i])
+            if line.intersection(part).length >= .75 * line.length:
+                continue
+            bounds = np.array(part.bounds).reshape(2, 2)
+            if seq(k)[i][0] == "平点":
+                from engine.native_regions import diagonal_axis
+                try:
+                    axis = diagonal_axis(part, "平点")
+                except ValueError:
+                    pass
+                else:
+                    if LineString(axis).within(part) and axis[0][1] > axis[-1][1]:
+                        guides[i] = np.array(axis)
+                        match.setdefault("native_guides", []).append(slot)
+                        continue
+            best = .75
+            for c, j in choices((seq(k)[i],), k, [i]):
+                template = donor(c, j, 1)
+                if not template:
+                    continue
+                src, frame, _ = template
+                points = np.asarray(glyph(c)["medians"][j])
+                if len(points) < 2:
+                    continue
+                candidate = fit(points, frame, bounds)
+                new = LineString(candidate)
+                coverage = new.intersection(part).length / max(new.length, 1)
+                if coverage < .8:
+                    continue
+                prior = Polygon(fit(src[0][0][0], frame, bounds))
+                if not prior.is_valid:
+                    continue
+                score = .65 * coverage + .35 * part.intersection(prior).area / part.union(prior).area
+                if score > best:
+                    best = score
+                    guides[i] = candidate
+                    match.setdefault("guide_sources", {})[slot] = [c, j + 1]
+
+
 def solve(k):
     candidates = []
-    for mode in range(3):
+    for mode in range(1 if lookup.get() == "regions" else 3):
         try:
             result = attempt(k, mode)
         except (ValueError, sh.errors.GEOSException):
-            if mode == 2 and not candidates:
+            if lookup.get() == "regions" or (mode == 2 and not candidates):
                 raise
             continue
         final, shapes, guides, matches, edges, faces, ink = result
@@ -863,7 +995,10 @@ def solve(k):
     ):
         try:
             alt = attempt(k, 4)
-            frame, _, rest = detached_frame(alt[6])
+            detached = detached_frame(alt[6])
+            if detached is None:
+                raise ValueError("no independent frame")
+            frame, _, rest = detached
             # When the donor has a different aspect ratio, prefer exact
             # reconstruction of all three strokes over donor IoU alone.
             exact = (all(a.equals(b) for a,b in zip(alt[0][:3], frame, strict=True))
@@ -882,7 +1017,7 @@ def solve(k):
     # A projection valley can split off a shoulder or swallow a detached dot.
     # Retry with native connected regions, accepting only a strong fit on both sides.
     if (
-        result[6].geom_type == "MultiPolygon"
+        lookup.get() != "regions" and result[6].geom_type == "MultiPolygon"
         and min(
             a.intersection(b).area / (a.union(b).area or 1)
             for a, b in zip(result[0], result[1])
@@ -946,6 +1081,8 @@ def solve(k):
                 result, changes = alt, log
                 changes.append(dict(kind="alignment", rule="包围部件分区对位",
                                     strokes=list(range(1,10))))
+    if lookup.get() == "regions" or catalog["models"][k]["glyph"].get("operator") == "⿻":
+        align_region_guides(k, result)
     result, changes, gate = recut(k, result, changes)
     if not gate["passed"]:
         result, changes = resolve_shape(k, names, result, changes, gate["checks"])
@@ -988,14 +1125,200 @@ def solve(k):
     return result, changes, gate
 
 
-def project(k, order_only=False):
+def final_recovery(k, result, changes, gate, *, peers=None):
+    """Retry only failed selections. Commit the entire verified assignment or none."""
+    from engine import region_retry
+
+    if gate["passed"] or gate.get("rejected_layout"):
+        return result, changes, gate
+    candidate = dict(gate, checks=[dict(row) for row in gate["checks"]])
+    log = list(changes)
+    try:
+        alt, rows = region_retry.recover(
+            k, result, log, candidate, outline, group_checks, ownership_checks, peers=peers
+        )
+        if failures(rows):
+            # Start again from the selected cut. A partial local fix must
+            # not erase the topology needed for a joint reassignment.
+            log = list(changes)
+            candidate["checks"] = [dict(row) for row in gate["checks"]]
+            alt, rows = region_retry.recover(
+                k, result, log, candidate, outline, group_checks, ownership_checks, joint=True, peers=peers
+            )
+        if (failures(rows) or not all(map(region_retry.solid, alt[0]))
+                or rejected_layout.rejected(k, alt[0])
+                or unary_union(alt[0]).symmetric_difference(result[-1]).area > .001):
+            return result, changes, gate
+    except sh.errors.GEOSException:
+        return result, changes, gate
+    candidate.update(checks=rows, passed=True, local_recovery=True)
+    return alt, log, candidate
+
+
+def bridge_retry(k, gate):
+    """Retry ambiguous junctions after normal placements and local repairs fail."""
+    token = lookup.set("order")
+    seen = set()
+    try:
+        settings = (
+            (0, 155, False, 31),
+            (0, 106, True, 31),
+            (0, 195, False, 31),
+            (1, 155, False, 31),
+            (3, 155, False, 31),
+            (10, 155, False, 31),
+            (0, 155, False, 17),
+            (0, 155, False, 49),
+            (8, 145, True, 17),
+            (11, 106, True, 31),
+        )
+        for mode, reach, native_only, window, directed in (
+            *((*setting, False) for setting in settings),
+            *((mode, 155, False, 31, True) for mode in (0, 1, 3)),
+        ):
+            try:
+                result, changes = refine(
+                    k,
+                    attempt(
+                        k,
+                        mode,
+                        reach=reach,
+                        native_only=native_only,
+                        window=window,
+                        directed=directed,
+                    ),
+                )
+                key = tuple(g.wkb for g in result[0])
+                if key in seen:
+                    continue
+                seen.add(key)
+                rows = group_checks(k, result)
+                if len(failures(rows)) > 5:
+                    continue
+                trial = dict(
+                    gate,
+                    checks=rows,
+                    retrieval="order",
+                    projection=mode,
+                    bridge_reach=reach,
+                    native_only=native_only,
+                    flow_window=window,
+                    directed=directed,
+                    rejected_layout=rejected_layout.rejected(k, result[0]),
+                )
+                recovered = final_recovery(k, result, changes, trial, peers=banks)
+                if recovered[2]["passed"]:
+                    return recovered
+            except (ValueError, sh.errors.GEOSException):
+                continue
+    finally:
+        lookup.reset(token)
+
+
+def projection_retry(k, gate, retries):
+    """Test alternate order placements rejected by donor IoU before local recuts."""
+    token = lookup.set("order")
+    seen = set()
+    names = [x[0] for x in seq(k)]
+    try:
+        for mode in (0, 1, 2, 3, 5, 6, 8, 9, 10):
+            try:
+                result, changes = refine(k, attempt(k, mode))
+                parts = result[0]
+                key = tuple(g.wkb for g in parts)
+                if key in seen:
+                    continue
+                seen.add(key)
+                rows = group_checks(k, result)
+                seam_review.audit(rows, seam_review.contact_risks(parts))
+                seam_review.audit(rows, ownership_checks(names, parts)[1])
+                if len(failures(rows)) > (4 if mode >= 8 else 3):
+                    continue
+                trial = dict(
+                    gate,
+                    checks=rows,
+                    retrieval="order",
+                    projection=mode,
+                    rejected_layout=rejected_layout.rejected(k, parts),
+                )
+                alt, log, proof = final_recovery(k, result, changes, trial, peers=banks)
+                if proof["passed"]:
+                    return alt, log, proof
+                retries.append((result, changes, trial))
+            except (ValueError, sh.errors.GEOSException):
+                continue
+    finally:
+        lookup.reset(token)
+
+
+def face_retry(k, retries):
+    from engine.face_search import seek
+
+    seen = set()
+    for original, changes, gate in retries:
+        key = tuple(p.wkb for p in original[0])
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            for parts in reversed(list(seek(k, original, gate["checks"], banks))):
+                trial = (parts, *original[1:])
+                rows = group_checks(k, trial, joint=True)
+                if len(failures(rows)) > 4:
+                    continue
+                slots = [i for i, (a, b) in enumerate(zip(original[0], parts), 1)
+                         if a.symmetric_difference(b).area > .001]
+                log = changes + [dict(kind="ownership", rule="相邻墨区联合分配", strokes=slots)]
+                proof = dict(gate, checks=rows, rejected_layout=rejected_layout.rejected(k, parts))
+                recovered = final_recovery(k, trial, log, proof, peers=banks)
+                if recovered[2]["passed"]:
+                    return recovered
+        except (ValueError, sh.errors.GEOSException):
+            continue
+
+
+def overlap_retry(k, retries):
+    from engine.partition_search import coincident
+    from transfer import structures
+    for original, changes, gate in retries:
+        if len(failures(gate["checks"])) > 5:
+            continue
+        try:
+            for parts, i, j in coincident(original[0], gate["checks"], structures[k]):
+                trial = (parts, *original[1:])
+                rows = group_checks(k, trial, joint=True)
+                if len(failures(rows)) > 3 or (rows[i]["reason"] and rows[j]["reason"]):
+                    continue
+                log = changes + [dict(kind="ownership",rule="重叠墨区分离",strokes=[i+1,j+1])]
+                proof = dict(gate, checks=rows, rejected_layout=rejected_layout.rejected(k, parts))
+                recovered = final_recovery(k, trial, log, proof, peers=banks)
+                if recovered[2]["passed"]:
+                    return recovered
+        except (ValueError, sh.errors.GEOSException):
+            continue
+
+
+def project(k, order_only=False, *, strict=False):
     # Retrieval retries run independently. Keep the original cut unless every
     # stroke passes on the replacement. No partially successful patchwork.
     history = []
     selected = None
+    retries = []
     modes = (() if order_only else ("component",)) + ("order", "trace", "spatial")
+    if strict:
+        from bench.strict_ids import prepare, confirmed
+        import transfer
+        try:
+            operands = prepare(k, transfer)
+        except (ValueError, sh.errors.GEOSException) as exc:
+            history.append(dict(mode="p0", error=str(exc)))
+            operands = []
+        modes = (("p0",) if operands else ()) + ("order", "trace", "spatial")
+    modes += ("regions",)
     for mode in modes:
-        token = lookup.set(mode)
+        token = lookup.set("order" if mode == "p0" else mode)
+        if mode == "p0":
+            active = transfer.strict_operands.set(operands)
         try:
             candidate = solve(k)
         except (ValueError, sh.errors.GEOSException) as exc:
@@ -1004,9 +1327,30 @@ def project(k, order_only=False):
                 raise
             continue
         finally:
+            if mode == "p0":
+                transfer.strict_operands.reset(active)
             lookup.reset(token)
         check = candidate[2]
+        if mode == "regions" and check["passed"]:
+            parts, *_, ink = candidate[0]
+            from components import detached_layout
+            from transfer import structures
+            groups = detached_layout(k, structures[k], catalog["models"], ink)
+            if any(unary_union([parts[i] for i in ids]).symmetric_difference(region).area > .001
+                   for ids, region in groups or [(range(len(parts)), ink)]):
+                history.append(dict(mode=mode, error="stroke escaped its region"))
+                continue
         history.append(dict(mode=mode, failed=sorted(failures(check["checks"]))))
+        if mode == "p0":
+            history[-1]["slots"] = [[i + 1 for i in o.ids] for o in operands]
+            if not check["passed"]:
+                continue
+            if not confirmed(operands, candidate[0], check) or seam_review.weak_span(candidate[0]):
+                history[-1]["unconfirmed"] = True
+                continue
+        if not check["passed"] and mode in ("order", "trace", "spatial"):
+            check["retrieval"] = mode
+            retries.append(candidate)
         if selected is None or check["passed"]:
             selected = candidate
             check["retrieval"] = mode
@@ -1015,7 +1359,22 @@ def project(k, order_only=False):
                 history[-1]["weak_span"] = True
                 continue
             break
-    result, changes, gate = selected
+    result, changes, gate = final_recovery(k, *selected)
+    if not gate["passed"]:
+        seen = set()
+        for trial in retries:
+            key = tuple(p.wkb for p in trial[0][0])
+            if key in seen:
+                continue
+            seen.add(key)
+            alt, log, proof = final_recovery(k, *trial, peers=banks)
+            if proof["passed"]:
+                result, changes, gate = alt, log, proof
+                break
+    if not gate["passed"] and outline and banks:
+        alternative = projection_retry(k, gate, retries) or face_retry(k, retries) or overlap_retry(k, retries) or bridge_retry(k, gate)
+        if alternative:
+            result, changes, gate = alternative
     gate["retrieval_trials"] = history
     final, shapes, guides, matches, edges, faces, ink = result
     outlines = [outline_path(g) for g in final]
@@ -1032,7 +1391,7 @@ def project(k, order_only=False):
     ]
     for r in gate["checks"]:
         if "limits" in r and r.get("samples", 0) >= 2:
-            r["contour"] = outline.preview(k, r["name"], r.get("body_class", r["features"]))
+            r["contour"] = outline.preview(k, r.get("body_name", r["name"]), r.get("body_class", r["features"]))
     detail = dict(
         changes=changes,
         outline_gate=gate,

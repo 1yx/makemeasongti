@@ -45,3 +45,12 @@ class ContactRecut(unittest.TestCase):
         self.assertTrue(b.equals(pie))
         self.assertFalse(list(terminal_contacts(names, [a, parts[1], b], {0}, band)))
         self.assertFalse(list(terminal_contacts(names, parts, set(), band)))
+
+    def test_pie_crossing_requires_two_continuous_rails(self):
+        from contact_recut import crossed_horizontal
+
+        bar = box(0, 200, 340, 230)
+        pie = Polygon([(0, 50), (40, 50), (320, 340), (280, 340)])
+        self.assertTrue(crossed_horizontal(bar, pie, band))
+        self.assertFalse(crossed_horizontal(box(180, 200, 340, 230), pie, band))
+        self.assertFalse(crossed_horizontal(bar, pie.intersection(box(0, 0, 400, 230)), band))

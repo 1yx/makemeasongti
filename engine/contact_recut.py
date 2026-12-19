@@ -3,7 +3,10 @@
 from itertools import combinations
 from math import dist
 
-from joint_seam import solid
+if __package__:
+    from .joint_seam import solid
+else:
+    from joint_seam import solid
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.geometry.polygon import orient
 from shapely.ops import split, unary_union
@@ -188,6 +191,37 @@ def divide_foot(ink, a, b, diagonal=False):
                 yield u, v
 
 
+def crossed_horizontal(fold, pie, band):
+    """Require both rails to continue past both sides of a genuine crossing."""
+    from engine.seam_review import through
+
+    if not solid(fold) or not solid(pie):
+        return False
+    levels = band(fold, 0)
+    if not levels or not through(fold, pie):
+        return False
+    lo, hi = levels
+    cell = fold.intersection(pie)
+    if (
+        not solid(cell)
+        or abs(cell.bounds[1] - lo) > 0.01
+        or abs(cell.bounds[3] - hi) > 0.01
+    ):
+        return False
+    rail = fold.boundary.buffer(0.01)
+    for y in levels:
+        edge = cell.intersection(LineString([(fold.bounds[0], y), (fold.bounds[2], y)]))
+        if edge.geom_type != "LineString" or edge.length < 0.5 * (hi - lo):
+            return False
+        if not rail.covers(
+            LineString(
+                [(edge.bounds[0] - (hi - lo), y), (edge.bounds[2] + (hi - lo), y)]
+            )
+        ):
+            return False
+    return True
+
+
 def terminal_contacts(names, parts, failed, _band):
     """Geometric corrections independent of model coverage. Keep review status."""
     for i in sorted(failed):
@@ -230,6 +264,8 @@ def terminal_contacts(names, parts, failed, _band):
             b = parts[i - 1]
             # A copied cap lies completely to the left of the two rails.
             if a.intersection(b).area < 1:
+                continue
+            if crossed_horizontal(a, b, _band):
                 continue
             for fold, pie, line in neck(a, b, 18, 60, 55):
                 (x, y), (r, t) = sorted(line.coords)

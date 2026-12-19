@@ -97,7 +97,7 @@ export function verticalIndex(glyphs, paths) {
         refs.reduce((a, b) =>
           distance(shape, a.shape) <= distance(shape, b.shape) ? a : b,
         ));
-    if (!nearest) return ["轮廓待辨", "未能测出连续竖身。"];
+    if (!nearest) return [null, "未能测出连续竖身。"];
     const group = vertical[nearest.index];
     return [
       group.label,

@@ -60,6 +60,8 @@ def evidence(poly, ink, neighbors, prior):
     def straight(line):
         if len(line.simplify(1.05).coords) == 2:
             return True
+        if any(q.geom_type == "GeometryCollection" for q in neighbors):
+            return False
         pieces = [line.intersection(q.boundary.buffer(0.2)) for q in neighbors]
         return sum(x.length > 2 for x in pieces) >= 2 and all(
             x.geom_type == "LineString" and len(x.simplify(0.5).coords) == 2

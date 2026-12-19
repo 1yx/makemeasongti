@@ -1,6 +1,6 @@
 // All coordinates are in the font plane (positive y points up). Intersect
 // individual filled intervals so a folded stroke cannot span a blank gap.
-function intervals(rings, axis, level) {
+export function intervals(rings, axis, level) {
   const cuts = [],
     other = 1 - axis;
   for (const ring of rings) {
@@ -146,7 +146,7 @@ export function isLeftDot(rings, size) {
   return center(.8) - center(.2) > .15 * size[2];
 }
 
-export function strokeEnds(name, rings, size) {
+export function strokeEnds(name, rings, size, stem = size[3] > size[2] * 1.35) {
   const [x, y, w, h] = size;
   const horizontal = () => {
     if (["横撇", "横折折撇", "横撇弯钩"].includes(name) && h > 150) {
@@ -185,7 +185,7 @@ export function strokeEnds(name, rings, size) {
       ];
     }
   }
-  if (name === "提" && h <= w * 1.35) return [horizontal(), right()];
+  if (name === "提" && !stem) return [horizontal(), right()];
   if (name === "竖") return [vertical(), bottom()];
   if (name === "撇" || name === "平撇") return simple(-w, -h);
   if (name === "点" && isLeftDot(rings, size)) return simple(-w, -h);
@@ -324,6 +324,62 @@ export function flatSeat(rings, neighbors, top, inside) {
     neighbors.some((n) => inside([u, edge + d * sign], n.rings));
   if (xs.some((u) => touching(u, -0.5))) return true;
   return xs.every((u) => touching(u, 0.5)) ? false : null;
+}
+
+// A left-falling tip has two banks running back up and to the right.
+// An axis-aligned cut is complete even when another stroke touches it.
+// For an oblique cut require contact across the face, not just at a corner.
+export function fallingTailCoverage(rings, neighbors, inside) {
+  if (rings.length !== 1) return null;
+  const ring = rings[0];
+  const low = Math.min(...ring.map(p => p[1]));
+  const tip = ring.find(p => p[1] === low);
+  const index = ring.indexOf(tip);
+  for (const sign of [-1, 1]) {
+    const at = j => ring[(index + sign * j + ring.length) % ring.length];
+    let j = 1;
+    while (j < ring.length && Math.hypot(at(j)[0] - tip[0], at(j)[1] - low) < .05) j++;
+    if (j >= ring.length) continue;
+    const u = at(j)[0] - tip[0], v = at(j)[1] - low;
+    if (u > .05 && v > .05) continue; // rising bank
+    // Merge subdivisions along the same face.
+    while (j + 1 < ring.length) {
+      const [x, y] = at(j + 1);
+      if (Math.abs((x - tip[0]) * v - (y - low) * u) > .05 * Math.hypot(u, v)) break;
+      j++;
+    }
+    const [x, y] = at(j);
+    const dx = x - tip[0], dy = y - low, len = Math.hypot(dx, dy);
+    if (len < 16 || len > 110) continue;
+    if (dy < .05) return false;
+    if (at(j + 1)[0] <= x) continue;
+    if (Math.abs(dx) < .05) return false;
+    if (dx < 0 && neighbors.some(n => [.2, .5, .8].every(t => {
+      const a = tip[0] + dx * t, b = low + dy * t;
+      const outside = [a - dy / len, b + dx / len];
+      const inward = [a + dy / len, b - dx / len];
+      return !inside(outside, rings) && inside(outside, n.rings) &&
+        inside(inward, rings) && !inside(inward, n.rings);
+    }))) return true;
+  }
+  return null;
+}
+
+// Probe the actual sloping entry between the two horizontal rails.
+// A single touching corner, vertical face or isolated bevel is insufficient.
+export function hookedBarContact(rings, neighbors, [x, y, w, h], inside) {
+  return rings.some(ring => ring.some(([a, b], i) => {
+    const [u, v] = ring.at(i - 1);
+    const dx = u - a, dy = v - b;
+    if (Math.max(a,u) > x + .45*w || Math.min(b,v) < y + .55*h ||
+        Math.abs(dy) < 16 || Math.abs(dy) > 48 ||
+        Math.abs(dx) < .05 || Math.abs(dx) >= Math.abs(dy)) return false;
+    return neighbors.some(n => [.15, .5, .85].every(t => {
+      const px = a + dx*t, py = b + dy*t;
+      return inside([px+1,py], rings) && !inside([px-1,py], rings) &&
+        inside([px-1,py], n.rings) && !inside([px+1,py], n.rings);
+    }));
+  }));
 }
 
 // A narrow rising stroke can end in a short oblique seam. Probe the

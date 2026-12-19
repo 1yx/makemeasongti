@@ -125,6 +125,8 @@ function upperEdge(ring) {
 // 竖身提的圆头比斜提末段粗，底部以上还有向左伸出的小臂。
 // 只用长宽比可能把竖钩误当成竖身提。
 export function hasStem(ring, l, b, w, h) {
+  // A diagonal entry can also be broad below and thin above.
+  if (h <= w || hasRisingEntry(ring, l, b, w, h)) return false;
   function width(f) {
     const y = b + f * h,
       xs = [];
@@ -146,6 +148,16 @@ export function hasStem(ring, l, b, w, h) {
   );
 }
 
+// A clipped diagonal rise still has a broad oblique opening at the left.
+export function hasRisingEntry(ring, l, b, w, h) {
+  return ring.some(([x, y], i) => {
+    const [u, v] = ring.at(i - 1);
+    return Math.min(x, u) < l + .05 * w && Math.min(y, v) < b + .1 * h &&
+      (x - u) * (y - v) < 0 && Math.abs(x - u) > .15 * w &&
+      Math.abs(y - v) > .15 * h;
+  });
+}
+
 export function tiMedian(path, name) {
   if (name !== "提" && name !== "横") return null;
   const taper = name === "横" ? taperKind(path) : null;
@@ -162,8 +174,9 @@ export function tiMedian(path, name) {
     w = r - l,
     h = t - b;
   if (w < 60 || h < 10) return null;
-  const vertical = h > w * 1.35;
-  if (vertical && (taper || !hasStem(ring, l, b, w, h))) return null;
+  const vertical = hasStem(ring, l, b, w, h);
+  if (vertical && taper) return null;
+  if (!vertical && h > 1.35 * w && !hasRisingEntry(ring, l, b, w, h)) return null;
   const kind = taper ?? (vertical ? "竖身提" : "常规提");
   const strategy = tiStrategies[kind],
     edge = vertical ? rightEdge(ring) : upperEdge(ring);

@@ -6,7 +6,7 @@ import numpy as np
 import shapely as sh
 from shapely.geometry import LineString, Point
 
-from engine.seam_review import through
+from engine.seam_review import shared_edges, through
 
 FOLDS = {"横折": "横竖", "竖折": "竖横", "横折钩": "横竖"}
 # Only the central shaft of these forms was tested. Do not traverse a hook
@@ -112,6 +112,45 @@ def measure(poly, guide, kind, folded=False):
     return evidence
 
 
+def clipped_terminal(a, b, name, neighbor=None):
+    """A short overlap continuing a straight end seam to the opposite rail."""
+    if name not in ("竖", "横") or through(a, b):
+        return
+    axis = int(name == "横")
+    width = a.bounds[axis+2] - a.bounds[axis]
+    length = a.bounds[3-axis] - a.bounds[1-axis]
+    area = a.intersection(b).area
+    # Two horizontal tips can share only a short diagonal. Require
+    # sub-unit overlap and an exact continuation of that existing seam.
+    tips = name == neighbor == "横" and .001 < area <= 1
+    if length < 2*width or not (tips or 1 < area < .03*width**2):
+        return
+    old = shared_edges(a, b)
+    if len(old) != 1 or old[0].length <= (10 if tips else .65*width):
+        return
+    fixed = a.difference(b).simplify(1e-8)
+    if fixed.geom_type != "Polygon" or fixed.interiors or not fixed.is_valid:
+        return
+    edges = shared_edges(fixed, b)
+    if len(edges) != 1 or edges[0].length <= old[0].length:
+        return
+    edge = edges[0]
+    if len(edge.simplify(.05).coords) != 2 or edge.length > 1.25*width:
+        return
+    if tips:
+        left, right = sorted((a,b), key=lambda p: p.centroid.x)
+        if (left.bounds[2]-edge.bounds[0] < .4*width
+                and edge.bounds[2]-right.bounds[0] < .4*width
+                and edge.buffer(1).covers(a.intersection(b))):
+            return fixed
+        return
+    lo, hi = edge.bounds[1-axis], edge.bounds[3-axis]
+    if (edge.bounds[axis+2]-edge.bounds[axis] >= width-.05
+            and min(hi-a.bounds[1-axis], a.bounds[3-axis]-lo) < .7*width
+            and edge.buffer(.15*width).covers(a.intersection(b))):
+        return fixed
+
+
 def check(names, vectors, polys, guides, valid):
     evidence = [{} for _ in names]
     errors = {}
@@ -160,7 +199,17 @@ def check(names, vectors, polys, guides, valid):
         if not p.intersects(q):
             continue
         cell = p.intersection(q)
-        if cell.area <= 1 or through(p, q):
+        if cell.area <= .001 or through(p, q):
+            continue
+        straight = False
+        for u, v in ((i, j), (j, i)):
+            if clipped_terminal(polys[u], polys[v], names[u], names[v]) is not None:
+                evidence[u]["contact"] = {"neighbor": v+1, "area": round(cell.area, 3),
+                                          "straight_end": True}
+                errors.setdefault(u, "非贯穿接触端重叠")
+                straight = True
+                break
+        if straight or cell.area <= 1:
             continue
         # Ignore remote overlaps from another crossing of the same two paths.
         if p.boundary.intersection(q.boundary).length < 16:

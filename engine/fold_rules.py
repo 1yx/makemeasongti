@@ -126,8 +126,8 @@ def measure(poly, vec):
     draw(np.stack([np.column_stack((x, y)) for x in pairs.T], axis=1))
     deviation = mid - np.linspace(mid[0], mid[-1], len(mid))
     f["折后弯度"] = 100 * np.max(abs(deviation)) / np.hypot(np.ptp(y), np.ptp(mid))
-    if form == "齐横直折" and np.max(abs(deviation)) <= 1.2:
-        # Same absolute straightness resolution as stroke_dimensions.mjs.
+    if form == "齐横直折" and np.max(abs(deviation)) <= .01 * np.median(widths):
+        # Same shaft-relative straightness resolution as stroke_dimensions.mjs.
         f["折后弯度"] = 0
     f["折后转角"] = abs(
         np.diff(
@@ -244,5 +244,6 @@ def score(model, record):
         local=round(excess[worst], 4),
         limits=[0, 0],
         measurement=dict(r, scale=round(scale, 4),
+                         outliers=[k for k, value in excess.items() if value > 0],
                          normalized={k: round(v, 2) for k, v in normalized.items()}),
     )

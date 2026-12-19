@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { flushBodyEnd, variableStem } from "../geometry/stroke-landmarks.mjs";
@@ -52,4 +53,19 @@ test("a variable stem measures the cap against its upper rail", () => {
   const g = {seq: [["横"],["竖"]], paths:[0,1]};
   assert.deepEqual(analyze("测",g,"paths")[1].slice(0,2), ["变宽垂竖","弧"]);
   assert.equal(g.pathsHeadOver[1],35);
+});
+
+test("平头竖折折钩按首段倾角分类，不依赖单字标注", () => {
+  const {glyphs,paths,dims,groups} = JSON.parse(
+    fs.readFileSync("data/candidates/stroke_atlas/atlas.js","utf8").slice("const ATLAS=".length,-1)
+  );
+  const analyze = makeAnalyzer(null,paths,dims);
+  const expected = ["倾竖折弯钩","无","有","无","无"];
+  for (const [k,i] of [["聘",12],["烤",9],["铐",10]]) {
+    const g = glyphs[k];
+    assert.deepEqual(analyze("",{seq:g.seq,paths:g.paths},"paths")[i],expected,k);
+    assert.deepEqual(groups[g.pathsGroups[i]][3],expected,k);
+  }
+  const g = glyphs["写"];
+  assert.equal(analyze("",{seq:g.seq,paths:g.paths},"paths")[3][0],"垂竖折弯钩");
 });

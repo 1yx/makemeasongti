@@ -1,5 +1,5 @@
 import { pathToRings } from "./outline-median.mjs";
-import { taperKind, hasStem } from "./ti-median.mjs";
+import { taperKind, hasStem, hasRisingEntry } from "./ti-median.mjs";
 export function outlineBounds(path) {
   const rings = pathToRings(path);
   const ring = rings.flat();
@@ -19,7 +19,7 @@ export function outlineBounds(path) {
   return [l, b, w, h].map((x) => Math.round(x * 100) / 100);
 }
 const fmt = (label, rule) => [label, rule];
-export function classify(k, g, i, path, size = outlineBounds(path)) {
+export function classify(_k, g, i, path, size = outlineBounds(path)) {
   const [n, c, j] = g.seq[i],
     [l, b, w, h] = size,
     ratio = w / h;
@@ -61,29 +61,6 @@ export function classify(k, g, i, path, size = outlineBounds(path)) {
   if (n === "竖钩") {
     if (next?.[1] === "扌" || c === "扌")
       return fmt("提手旁竖钩", "与扌的提相邻或归属扌。");
-    if (
-      [
-        "于",
-        "丁",
-        "了",
-        "小",
-        "水",
-        "手",
-        "才",
-        "事",
-        "永",
-        "寸",
-        "求",
-        "乎",
-        "承",
-        "东",
-        "示",
-        "赤",
-        "可",
-        "子",
-      ].includes(k)
-    )
-      return fmt("独体竖钩", "独立用字中的竖钩，结合整字位置试分。");
     if (c === "刂") return fmt("立刀旁竖钩", "归属刂。");
     if (["小", "了", "丁", "寸"].includes(c))
       return fmt(c + "部竖钩", "归属" + c + "部件。");
@@ -95,11 +72,11 @@ export function classify(k, g, i, path, size = outlineBounds(path)) {
   if (n === "提") {
     if (!path) return [null];
     const ring = pathToRings(path).sort((a, b) => b.length - a.length)[0];
-    if (h > w * 1.35)
-      return hasStem(ring, l, b, w, h)
-        ? fmt("竖身提", "高宽比大于 1.35，具有竖身和左侧突出部。")
-        : fmt("高窄提 · 待辨", "高宽比大于 1.35，未检出典型竖身。");
-    return fmt("常规提", "高宽比不超过 1.35。");
+    if (hasStem(ring, l, b, w, h))
+      return fmt("竖身提", "具有竖身、圆头与左侧突出部。");
+    if (h <= w * 1.35 || hasRisingEntry(ring, l, b, w, h))
+      return fmt("常规提", "斜向提起，无独立竖身。");
+    return fmt(null, "竖身和斜切起笔的证据不足。");
   }
   if (n === "横") {
     if (path && taperKind(path))

@@ -4,10 +4,10 @@ Each observation is a proposed repartition of a small set of strokes.
 Compare the union before/after so local evidence cannot add or remove ink.
 """
 
-from covered_spurs import inset_seam
+from covered_spurs import inset_seam, shared_spike
 from topology import frame_head
 from operand_edges import stacked_bars, water_contact
-from fold_contacts import double_crossing, notch_repairs
+from fold_contacts import double_crossing, folded_crossing, notch_repairs
 from bars import inspect_bars, inspect_joined_frames
 from crossings import (
     inspect_splices,
@@ -83,11 +83,15 @@ def inspect(names, original, apply=False):
         for j, other in enumerate(names):
             if i == j or other not in ("竖", "撇"):
                 continue
-            proposal = stacked_seam(ps[i], ps[j])
+            proposal = stacked_seam(ps[i], ps[j], vertical=other == "竖")
             if proposal:
                 change("竖尾与下笔起笔沿双凹角分离", [i, j], proposal, min_delta=.01)
 
     for i, name in enumerate(names):
+        if group(i, ["竖折", "横折钩"]):
+            fixed = folded_crossing(ps[i], ps[i+1], band(ps[i], 0))
+            if fixed:
+                change("折后横段与钩身贯穿复位", [i, i+1], fixed, min_delta=.01)
         if group(i, ["撇折", "横折钩"]):
             fixed = double_crossing(ps[i], ps[i+1])
             if fixed:
@@ -507,6 +511,11 @@ def inspect(names, original, apply=False):
             proposal = width_transition(ps[i], ps[j], levels)
             if proposal:
                 change("贯穿横段内按上下笔宽过渡", [i, j], proposal, min_delta=.01)
+    for i in range(len(ps)):
+        spike = shared_spike(ps, i)
+        if spike:
+            fixed, joined, h = spike
+            change("接缝尖刺沿双侧笔缘复位", [i, h], [fixed, joined], min_delta=.001)
     if not apply:
         for ids, replacement in terminal_contacts(names, ps, set(range(len(ps))), band):
             change("接触端未沿笔缘收齐", ids, replacement, min_delta=.01)

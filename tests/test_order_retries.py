@@ -64,3 +64,32 @@ class OrderRetryTest(unittest.TestCase):
         self.assertEqual(signature([a, b]), signature([a.reverse(), b]))
         self.assertNotEqual(signature([a, b]), signature([b, a]))
         self.assertNotEqual(signature([a, b]), signature([a, box(41, 0, 80, 20)]))
+
+
+class OperandPositionTest(unittest.TestCase):
+    def test_complete_direct_operands_only(self):
+        import json
+        from pathlib import Path
+        from engine.order_index import OperandPositions
+
+        positions = OperandPositions(json.loads(Path("data/catalog.json").read_text()))
+        self.assertTrue(positions.conflicts("乳", range(7), "浮", 3))
+        self.assertTrue(positions.conflicts("浮", range(3,10), "乳", 0))
+        self.assertFalse(positions.conflicts("浮", range(3,10), "俘", 2))
+        self.assertFalse(positions.conflicts("乳", range(4), "浮", 3))
+        self.assertFalse(positions.conflicts("乳", range(4,7), "浮", 7))
+        self.assertTrue(positions.conflicts("丛", range(4), "众", 2))
+        self.assertFalse(positions.conflicts("丛", range(4), "从", 0))
+
+    def test_interleaved_target_and_contiguous_donor(self):
+        from engine.order_index import OperandPositions
+        models = {"a": {"glyph": {"strokes": [{},{}]}},
+                  "b": {"glyph": {"strokes": [{}]}}}
+        for c, children in (("x","ab"),("y","ba"),("z","ab")):
+            models[c] = {"glyph": {"operator": "⿰", "operandList": list(children)}}
+        models["x"]["glyph"]["order"] = [{"index":0,"strokes":1},{"index":1},{"index":0}]
+        idx = OperandPositions({"models":models, "characters":{c:{"count":3} for c in "xyz"}})
+        self.assertTrue(idx.conflicts("x", [0,2], "y", 1))
+        self.assertFalse(idx.conflicts("x", [0,1], "y", 1))
+        self.assertFalse(idx.conflicts("x", [0,2], "z", 0))
+        self.assertFalse(idx.conflicts("y", [1,2], "x", 0))

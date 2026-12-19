@@ -45,3 +45,17 @@ class StemSeam(unittest.TestCase):
         self.assertFalse(continuous_stem(*seam, [self.stem]))
         self.assertFalse(continuous_stem(*seam, [self.bar, box(180, 120, 240, 300)]))
         self.assertFalse(continuous_stem(*seam, [box(0, 300, 180, 330), self.stem]))
+
+    def test_partial_patch_leaves_no_step_on_long_contact(self):
+        clean = self.fall.union(self.wedge)
+        step = Polygon([(180,120), (184,252), (180,252)])
+        flawed = clean.union(step)
+        stem, fall = self.apply(self.stem, flawed, self.rails)
+        self.assertTrue(stem.equals(self.stem))
+        self.assertTrue(fall.equals(clean))
+        self.assertTrue(stem.union(fall).equals(self.stem.union(flawed)))
+        self.assertEqual(stem.intersection(fall).area, 0)
+        self.assertIsNone(self.apply(stem, fall, self.rails))
+        self.assertIsNone(self.apply(stem, flawed, self.rails[:1]))
+        crossing = clean.union(box(170,150,280,200))
+        self.assertIsNone(self.apply(stem, crossing, self.rails))

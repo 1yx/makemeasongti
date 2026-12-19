@@ -36,7 +36,7 @@ function boundaries(ring,name,line){
  const start=proj.indexOf(lo),end=proj.indexOf(hi);
  const [l,b,r,t]=bounds(ring);
  // A vertical rising stroke has a deliberate left spur at the stem junction.
- const stem=name==='提' && t-b>(r-l)*1.35 && hasStem(ring,l,b,r-l,t-b);
+ const stem=name==='提' && hasStem(ring,l,b,r-l,t-b);
  const spur=stem?ring.find(([x])=>x===l):null;
  const protectedPart=p=>spur && p[1]<spur[1]+65 && p[0]<l+0.52*(r-l);
  return [1,-1].map(step=>{

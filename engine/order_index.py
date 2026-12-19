@@ -54,12 +54,54 @@ def spatial_slot(models, char, start, operator, slot, component, length, count):
     ):
         return False
 
-    def size(c):
-        g = models[c]["glyph"]
-        if "strokes" in g:
-            return len(g["strokes"])
-        if "source" in g:
-            return size(g["source"])
-        return sum(size(t) for t in g["operandList"])
+    return stroke_count(models, glyph["operandList"][slot]) == length
 
-    return size(glyph["operandList"][slot]) == length
+
+def stroke_count(models, component):
+    g = models[component]["glyph"]
+    if "strokes" in g:
+        return len(g["strokes"])
+    if "source" in g:
+        return stroke_count(models, g["source"])
+    return sum(stroke_count(models, t) for t in g["operandList"])
+
+
+class OperandPositions:
+    """Exclude opposite placements only for two complete, same-name operands."""
+
+    def __init__(self, catalog):
+        models = catalog["models"]
+        self.targets = {}
+        self.sources = {}
+        for char, row in catalog["characters"].items():
+            glyph = models[char]["glyph"]
+            op = glyph.get("operator")
+            if not op:
+                continue
+            children = glyph["operandList"]
+            sizes = [stroke_count(models, child) for child in children]
+            if sum(sizes) != row["count"]:
+                continue
+            order = glyph.get("order") or [{"index": i} for i in range(len(children))]
+            slots = [[] for _ in children]
+            pos = 0
+            for item in order:
+                i = item["index"]
+                count = item.get("strokes") or sizes[i] - len(slots[i])
+                slots[i].extend(range(pos, pos+count))
+                pos += count
+            for i, ids in enumerate(slots):
+                if not ids or len(ids) != sizes[i]:
+                    continue
+                location = (children[i], op, i)
+                self.targets[char, tuple(ids)] = location
+                # A donor template is always a contiguous subsequence.
+                if ids[-1]-ids[0]+1 == len(ids):
+                    self.sources[char, ids[0], len(ids)] = location
+
+    def conflicts(self, target, ids, donor, start):
+        wanted = self.targets.get((target, tuple(ids)))
+        if not wanted:
+            return False
+        actual = self.sources.get((donor, start, len(ids)))
+        return bool(actual and actual[0] == wanted[0] and actual != wanted)

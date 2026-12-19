@@ -5,7 +5,7 @@ import numpy as np
 from shapely.geometry import LineString, Point, Polygon
 
 
-def tips(poly, body):
+def tips(poly, body, *, limit=32):
     """Find acute outward reversals outside the registered body, on original vertices."""
     pts = np.asarray(poly.exterior.coords)[:-1]
     before = np.roll(pts, 1, axis=0) - pts
@@ -16,7 +16,7 @@ def tips(poly, body):
     # Both rays point back along almost the same edge (opening under 15°).
     sharp = (before * after).sum(axis=1) > .966 * a * b
     for i in np.flatnonzero(convex & sharp & (np.minimum(a,b) >= 2)
-                            & (np.minimum(a,b) <= 32)):
+                            & (np.minimum(a,b) <= limit)):
         if not body.covers(Point(pts[i])):
             yield pts, i
 
@@ -117,3 +117,42 @@ def seam_slivers(parts, i):
             joined = other.union(wedge)
             if joined.geom_type == "Polygon" and joined.is_valid and not joined.interiors:
                 yield fixed, joined, h
+
+
+def shared_spike(parts, i):
+    """Return a triangular spur only if both reconstructed edges continue."""
+    poly = parts[i]
+    if poly.geom_type != "Polygon" or poly.is_empty or not poly.is_valid or poly.interiors:
+        return
+
+    def aligned(u, v):
+        return u @ v > .996 * hypot(*u) * hypot(*v)
+
+    for pts, j in tips(poly, Polygon(), limit=float("inf")):
+        a, tip, b = pts[j-1], pts[j], pts[(j+1) % len(pts)]
+        chord = b-a
+        if not (aligned(a-pts[j-2], chord) and aligned(chord, pts[(j+2) % len(pts)]-b)):
+            continue
+        wedge = Polygon([a, tip, b])
+        if not 1 < wedge.area < .03*poly.area or not poly.covers(wedge):
+            continue
+        fixed = Polygon(np.delete(pts, j, axis=0))
+        if not fixed.is_valid or fixed.union(wedge).symmetric_difference(poly).area > .001:
+            continue
+        for h, other in enumerate(parts):
+            if (h == i or other.geom_type != "Polygon" or not other.is_valid
+                    or not other.boundary.intersects(Point(tip))
+                    or other.intersection(poly).area > .001):
+                continue
+            # One side is the old seam. The other must extend an existing
+            # edge of the receiving stroke, beyond the tip in a straight line.
+            for edge, base in ((a,b), (b,a)):
+                if not other.boundary.covers(LineString([edge,tip])):
+                    continue
+                direction = (tip-base)/hypot(*(tip-base))
+                if not other.boundary.buffer(.05).covers(LineString([tip,tip+direction*8])):
+                    continue
+                joined = other.union(wedge)
+                if (joined.geom_type == "Polygon" and joined.is_valid and not joined.interiors
+                        and joined.boundary.covers(LineString([a,b]))):
+                    return fixed, joined, h

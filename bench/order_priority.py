@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 from shutil import copyfile
 
+from bench.rejected_suite import CASES
 from bench.order_report import (
     donor_holds,
     evaluate,
@@ -45,7 +46,8 @@ def publish(root, baseline, order, component, replay, *extra):
             and r["ref"] == "人工"
             and (r["order"]["score"] or 0) >= 0.95
         ],
-        [(k, t) for k, r in old.items() for t in r["focus"] if not r["after"][t - 1]],
+        [(k, t) for k, r in old.items() for t in r["focus"]
+         if t in CASES.get(k, ()) and not r["after"][t - 1]],
     ]
     targets = set().union(*queues[:3], (k for k, t in queues[3]))
     pool = production_seeds(DATA, vetoes())

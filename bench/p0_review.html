@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P0 实验 · 待复核</title>
+<style>
+*{box-sizing:border-box}
+body{margin:24px auto;max-width:1400px;padding:0 22px;background:#f6f8f6;color:#193735;font:16px/1.55 system-ui}
+h1,h2,p{margin:0 0 10px}h1{font-size:27px}h2{font-size:22px}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+a,button{color:#076c60}small,.muted{color:#59736e;font-size:14px}
+main{display:grid;grid-template-columns:290px minmax(260px,1fr) minmax(400px,1.5fr);gap:14px;margin-top:16px}
+section{border:1px solid #dae4e0;border-radius:14px;background:white;padding:15px;min-width:0}
+input,button{font:inherit;background:white;border:1px solid #cdded9;border-radius:7px;padding:6px 10px}
+button{cursor:pointer}button:hover{background:#edf6f1}button[aria-pressed=true]{background:#006f60;color:white;border-color:#006f60}
+input{width:100%;margin:8px 0}nav{overflow:auto;max-height:calc(100vh - 222px);scrollbar-width:thin}
+#types button{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:4px;border-color:transparent;font-size:15px;padding:9px 6px}
+#types span{white-space:nowrap;font-size:13px}#types{margin-top:10px}
+#chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(51px,1fr));gap:6px}
+#chars button{padding:3px;font-size:22px}#chars span{display:block;font-size:12px}
+#view{background:#f5f8f6;border-radius:10px;margin:10px 0}
+svg{display:block;width:100%;height:clamp(260px,40vh,490px)}
+#strokes{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+#strokes button{font-size:15px;padding:5px 8px}
+button.bad{color:#ac3a13;border-color:#e7bda8}
+button.bad[aria-pressed=true]{background:#ab3d17;color:white}
+#reason{color:#a43917;font-weight:650}#info{min-height:80px}
+@media(max-width:1000px){main{grid-template-columns:1fr 1.2fr}#inspect{grid-column:1/-1}nav{max-height:230px}}
+@media(max-width:580px){body{padding:0 10px}main{display:block}section{margin-bottom:10px}nav{max-height:145px}}
+#actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:8px 0}
+#reject[aria-pressed=true],#chars button[data-review=no]:not([aria-pressed=true]){background:#fff1ec;border-color:#c04b24;color:#9b310f}
+#chars button[data-review=yes]:not([aria-pressed=true]){background:#dcf3ea;border-color:#8dc9b9}
+#progress{color:#056753;font-weight:600}
+#status{color:#45655d}#status.error{color:#b43414}
+button:disabled{cursor:default;opacity:.55}
+</style>
+<header><h1>P0 实验 · 待复核</h1><a href="index.html">返回全量对照 ↗</a></header>
+<p id="summary">正在读取实验结果…</p><p id="progress"></p><div id="warning" role="alert"></div>
+<small>只列 P0 策略最终待复核的字，含回退笔顺的结果。同一字可有多种原因，各分类内按字去重。</small>
+<main>
+<section><div class="line"><b>拦截原因</b><small>字数 / 笔数</small></div><nav id="types"></nav></section>
+<section><div class="line"><b id="category">全部</b><small id="count"></small></div>
+<input id="search" type="search" placeholder="在当前分类搜字，可粘贴多个字" aria-label="在当前分类搜字">
+<nav id="chars"></nav></section>
+<section id="inspect"><div class="line"><h2 id="name"></h2><div><button id="prev">J 上一字</button> <button id="next">K 下一字</button></div></div>
+<div id="actions"><b>单笔审核</b>
+<button id="approve" disabled>Y 通过</button><button id="reject" disabled>N 不通过</button>
+<small id="status" role="status"></small></div>
+<div class="line"><button id="prevStroke">H 上一笔</button><button id="nextStroke">L 下一笔</button></div><div id="view"></div><div id="strokes"></div><div id="info"></div>
+<footer><small>红字为待复核笔画 · J/K 切字 · H/L 切笔</small><a id="link">查看两组对照 ↗</a></footer></section>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id)
+const load=async path=>{
+ const response=await fetch(path,{cache:'no-store'})
+ if(!response.ok)throw Error(path)
+ return response.json()
+}
+const button=(text,fn,active=false)=>{
+ const b=document.createElement('button')
+ b.textContent=text
+ b.onclick=fn
+ b.setAttribute('aria-pressed',active)
+ return b
+}
+const badge=(b,text)=>{
+ const s=document.createElement('span')
+ s.textContent=text
+ b.append(s)
+ return b
+}
+async function start(){
+ const rows=(await load('results.json')).filter(r=>r.component.status==='待复核')
+ const api='/api/p0-reviews'
+ let decisions={},online=true,active=null,moveStroke=null
+ const pending=new Set()
+ try{decisions=await load(api)}
+ catch{
+  online=false
+  $('warning').textContent='无法连接本地审核服务，当前只读。请用 4413 端口的审核服务打开。'
+ }
+ const all='全部', counts=new Map([[all,[rows.length,0]]])
+ for(const r of rows){
+  const reasons=Object.values(r.component.bad)
+  counts.get(all)[1]+=reasons.length
+  for(const why of reasons){
+   if(!counts.has(why))counts.set(why,[0,0])
+   counts.get(why)[1]++
+  }
+  for(const why of new Set(reasons))counts.get(why)[0]++
+ }
+ $('summary').textContent=rows.length+' 字 · '+counts.get(all)[1]+' 笔 · '+(counts.size-1)+' 种拦截原因'
+ const params=new URLSearchParams(location.search)
+ let type=counts.has(params.get('reason'))?params.get('reason'):all
+ let selection=[],current='',request=0
+ const types=new Map(),items=new Map()
+ const blocked=new Set(rows.flatMap(r=>Object.keys(r.component.bad).map(n=>r.k+'-'+n)))
+ const strokeKey=()=>active?.stroke?active.k+'-'+active.stroke:null
+ function updateReview(){
+  const keys=Object.keys(decisions).filter(key=>blocked.has(key))
+  const yes=keys.filter(key=>decisions[key]).length
+  const no=keys.length-yes
+  const extra=Object.keys(decisions).length-keys.length
+  $('progress').textContent=online?'机器待复核笔画已审 '+keys.length+' / '+blocked.size+'　通过 '+yes+'　不通过 '+no+'　未审 '+(blocked.size-keys.length)+(extra?'　另审机器通过笔画 '+extra+' 笔':''):''
+  for(const [k,b] of items){
+   const values=b.dataset.ids.split(',').map(n=>decisions[k+'-'+n])
+   const done=values.filter(v=>v!==undefined).length
+   b.dataset.review=values.includes(false)?'no':done===values.length?'yes':''
+   b.lastChild.textContent=done+'/'+values.length+' 笔'
+  }
+  const key=strokeKey(),busy=pending.has(key)
+  for(const b of $('strokes').querySelectorAll('[data-stroke]')){
+   const value=decisions[current+'-'+b.dataset.stroke]
+   b.textContent=b.dataset.label+(value===undefined?'':value?' ✓':' ×')
+  }
+  $('prevStroke').disabled=$('nextStroke').disabled=!moveStroke
+  for(const [id,value] of [['approve',true],['reject',false]]){
+   $(id).disabled=!online||!key||busy
+   $(id).setAttribute('aria-pressed',decisions[key]===value)
+  }
+  $('status').className=''
+  $('status').textContent=!online?'只读':busy?'保存中…':!active?'':!key?'请选中单笔':decisions[key]===undefined?'未审核':'已落盘 · '+(decisions[key]?'通过':'不通过')
+ }
+ async function decide(approved){
+  const key=strokeKey()
+  if(!key||!online||pending.has(key)||decisions[key]===approved)return
+  const record={...active,approved}
+  pending.add(key)
+  updateReview()
+  try{
+   const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(record)})
+   const result=await response.json()
+   if(!response.ok||result.k!==record.k||result.stroke!==record.stroke||result.approved!==approved)throw Error(result.error||'写入失败')
+   decisions[key]=approved
+   if($('warning').dataset.k===key)$('warning').textContent=''
+  }catch(e){
+   $('warning').dataset.k=key
+   $('warning').textContent='「'+key+'」未保存，请重试。'+e.message
+  }finally{
+   pending.delete(key)
+   updateReview()
+  }
+ }
+ $('approve').onclick=()=>decide(true)
+ $('reject').onclick=()=>decide(false)
+ for(const [why,[n,m]] of [...counts].sort((a,b)=>b[1][0]-a[1][0])){
+  const b=badge(button(why,()=>{type=why;$('search').value='';list()}),n+' / '+m)
+  types.set(why,b)
+  $('types').append(b)
+ }
+ const matches=r=>Object.keys(r.component.bad).filter(i=>type===all||r.component.bad[i]===type)
+ function list(k,stroke){
+  for(const [why,b] of types)b.setAttribute('aria-pressed',why===type)
+  const query=$('search').value.trim()
+  selection=rows.filter(r=>(!query||query.includes(r.k))&&matches(r).length)
+  $('category').textContent=type
+  $('count').textContent=selection.length+' 字 · '+selection.reduce((n,r)=>n+matches(r).length,0)+' 笔'
+  $('chars').replaceChildren()
+  items.clear()
+  for(const r of selection){
+   const ids=matches(r)
+   const b=badge(button(r.k,()=>choose(r)),ids.length+' 笔')
+   b.dataset.ids=ids.join(',')
+   b.title=r.k+' · 第 '+ids.join('、')+' 笔'
+   items.set(r.k,b)
+   $('chars').append(b)
+  }
+  active=null
+  moveStroke=null
+  updateReview()
+  $('inspect').hidden=!selection.length
+  if(!selection.length){request++;$('chars').textContent='未找到';return}
+  choose(selection.find(r=>r.k===k)||selection[0],stroke)
+ }
+ async function choose(r,stroke){
+  const token=++request
+  items.get(current)?.setAttribute('aria-pressed',false)
+  active=null
+  moveStroke=null
+  current=r.k
+  updateReview()
+  const b=items.get(current)
+  b.setAttribute('aria-pressed',true)
+  b.scrollIntoView({block:'nearest'})
+  $('name').textContent=current
+  $('view').textContent='读取中…'
+  $('strokes').replaceChildren()
+  $('info').replaceChildren()
+  $('link').hidden=true
+  let d,version
+  try{
+   const result=await load(online?api+'?k='+encodeURIComponent(current):'cases/'+current+'.json')
+   d=result.component
+   version=result.version
+  }
+  catch{if(token===request)$('view').textContent='读取失败，请重新选择该字';return}
+  if(token!==request)return
+  function draw(i){
+   active={k:current,version,stroke:i}
+   moveStroke=delta=>draw(i===0?(delta<0?d.paths.length:1):1+(i-1+delta+d.paths.length)%d.paths.length)
+   const c=d.checks[i-1]
+   const why=c?.reason
+   $('name').textContent=current+(c?' · 第 '+i+' 笔 · '+c.name:' · 整字')
+   const url=new URL(location.href)
+   if(type===all)url.searchParams.delete('reason')
+   else url.searchParams.set('reason',type)
+   url.hash=current+'-'+i
+   history.replaceState(null,'',url)
+   $('link').href='index.html#'+current+'-'+i
+   $('link').hidden=false
+   const path=(p,color)=>'<path fill="'+color+'" d="'+p+'"/>'
+   $('view').innerHTML='<svg viewBox="0 0 1024 1024"><g transform="translate(0 914) scale(1 -1)">'+
+    d.paths.map((p,j)=>path(p,!i&&d.checks[j].reason?'#b74319':'#dce5e2')).join('')+
+    (i?path(d.paths[i-1],'#007967'):'')+'</g></svg>'
+   $('strokes').replaceChildren(button('整字',()=>draw(0),!i))
+   d.checks.forEach((check,j)=>{
+    const b=button((j+1)+' '+check.name,()=>draw(j+1),i===j+1)
+    b.dataset.label=b.textContent
+    b.dataset.stroke=j+1
+    if(check.reason){b.className='bad';b.title=check.reason}
+    $('strokes').append(b)
+   })
+   updateReview()
+   const info=$('info')
+   info.replaceChildren()
+   if(c){
+    const p=document.createElement('p')
+    p.textContent=why||'机器通过'
+    if(why)p.id='reason'
+    info.append(p)
+    const label=document.createElement('div')
+    label.textContent=c.group||'五维未确定'
+    const source=document.createElement('small')
+    source.textContent=(d.direct?.includes(i)?'P0 直接部件':'笔顺检索')+' · 迁移自 '+(c.source||'未记录')
+    info.append(label,source)
+   }else{
+    for(const [n,reason] of Object.entries(r.component.bad)){
+     const line=document.createElement('div')
+     line.textContent='第 '+n+' 笔 · '+reason
+     info.append(line)
+    }
+   }
+  }
+  draw(Number.isInteger(stroke)&&stroke>=0&&stroke<=d.paths.length?stroke:Number(matches(r)[0]))
+ }
+ function step(delta){
+  if(selection.length)choose(selection[(selection.findIndex(r=>r.k===current)+selection.length+delta)%selection.length])
+ }
+ $('prevStroke').onclick=()=>moveStroke?.(-1)
+ $('nextStroke').onclick=()=>moveStroke?.(1)
+ $('prev').onclick=()=>step(-1)
+ $('next').onclick=()=>step(1)
+ $('search').oninput=()=>list()
+ document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea,select')||e.altKey||e.metaKey||e.ctrlKey)return
+  if(e.isComposing||e.target.isContentEditable)return
+  const key=e.key.toLowerCase()
+  if(!['j','k','h','l','y','n'].includes(key))return
+  e.preventDefault()
+  if(e.repeat)return
+  if(key==='j'||key==='k')step(key==='j'?-1:1)
+  else if(key==='h'||key==='l')moveStroke?.(key==='h'?-1:1)
+  else decide(key==='y')
+ })
+ const [k,n]=decodeURIComponent(location.hash.slice(1)).split('-')
+ list(k,Number(n))
+}
+start().catch(e=>{$('summary').textContent='加载失败，请刷新重试';console.error(e)})
+</script></html>

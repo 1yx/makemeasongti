@@ -100,6 +100,36 @@ class FoldRules(unittest.TestCase):
         self.assertTrue(score(fit(straight, vec[0]), bent[0], vec[0])["reason"])
         self.assertTrue(score(fit(bent, curve[0]), straight[0], curve[0])["reason"])
 
+    def test_curved_hook_height_needs_independent_corner_evidence(self):
+        from engine.corner_profile import profile
+        from engine.outline_gate import OutlineGate
+
+        name, vec, _, records = self.items["勺", 2]
+        ids = references()[name, vec]
+        gate = OutlineGate.__new__(OutlineGate)
+        gate.labels = [[k, name, vec, i] for k, i in ids]
+        gate.members = {(name, vec): list(range(len(ids)))}
+        gate.profiles = [profile(self.items[k, i][2]) for k, i in ids]
+        glyph = read(Path("data/confirmed/鸳.json"))
+        strokes = [shape(parse(s)) for s in glyph["strokes"]]
+        ink = shape(parse(read(Path("data/font-inputs") / f"{ord('鸳'):x}.json")["path"]))
+        poly, line = strokes[6], glyph["medians"][6]
+        body, _ = visible(poly, line, [True, False], vec[0])
+        row = score(fit(records, vec[0]), register(body, vec[0], vec, name), vec[0])
+        row.update(features=list(vec), samples=len(ids))
+        self.assertEqual(row["reason"], "钩尖高度异常")
+
+        def review(**changes):
+            trial = dict(row, **changes)
+            gate.confirm_corners("鸳", name, trial, poly, line, ink, strokes[:6] + strokes[7:])
+            return trial
+
+        self.assertFalse(review()["reason"])
+        self.assertTrue(review(local=0.31)["reason"])
+        self.assertTrue(review(measurement={"outliers": ["钩尖高度", "折后突变"]})["reason"])
+        self.assertTrue(review(segment_error=True)["reason"])
+        self.assertTrue(review(reason="折后突变异常")["reason"])
+
     def test_hook_uses_shaft_as_independent_scale(self):
         _, vec, _, samples = self.items["巾", 2]
         model = fit(samples, vec[0])

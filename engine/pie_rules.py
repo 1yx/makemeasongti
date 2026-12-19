@@ -23,7 +23,7 @@ def at(p, s, t):
 def shared_edge(a, b, neighbors):
     from shapely.geometry import LineString
     line = LineString([a, b])
-    return any(g.boundary.buffer(.01).covers(line) for g in neighbors)
+    return any(g.boundary.buffer(.01).covers(line) for g in neighbors if g.boundary is not None)
 
 
 def edges(poly, neighbors=None):
@@ -126,7 +126,7 @@ def continuous_stem(head, corner, exit_point, neighbors):
     )
 
 
-def measure(poly, vec, neighbors=None):
+def measure(poly, vec, neighbors=None, *, seat=None):
     left, right, face = edges(poly, neighbors)
     if neighbors and vec[1] == "有" and vec[3] == "无":
         # A neighbouring stroke can split the top face into nearly
@@ -188,6 +188,10 @@ def measure(poly, vec, neighbors=None):
             turn = np.arctan2(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0], (u * v).sum(1))
             if vec[1] == "有" or turn.max() > 0.28:
                 root = int(candidates[turn.argmax()])
+    if seat is not None:
+        # A verified shared rail can continue beyond the usual clipping depth.
+        # Rebase width stations and tangent tests at the same exposed point.
+        root = seat
     base = right[root]
     right = right[root:]
     # Locate the foot of the serif on the reference edge by projection.

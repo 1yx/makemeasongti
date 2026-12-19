@@ -90,7 +90,7 @@ test("五维索引覆盖每一笔，提、横折钩与横折弯钩按基本形�
   }
   for (const [k, slot] of [["痪", 7], ["嘴", 11], ["峥", 5]])
     assert.deepEqual(of(k, slot), ["横直撇", "无", "无", "有", "无"], k);
-  assert.deepEqual(of("严", 5), ["长撇", "有", "无", "无", "有"]);
+  assert.deepEqual(of("严", 5), ["长撇", "有", "无", "无", "无"]);
   assert.deepEqual(of("严", 7), ["长撇", "有", "无", "无", "无"]);
   for (const k of ["丑2", "五2", "吾2", "纽5", "钮7", "语4"]) {
     assert.equal(of(...k)[0], "倾竖", k);

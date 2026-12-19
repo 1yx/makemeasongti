@@ -1,5 +1,5 @@
 """Recover the two crossings of a falling fold and a horizontal hook."""
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Polygon, box
 from shapely.geometry.polygon import orient
 
 
@@ -79,3 +79,51 @@ def notch_repairs(p, other, vertical):
                 continue
             if other.boundary.buffer(.01).covers(LineString([a,tip,b])):
                 yield p.union(wedge),other.difference(wedge)
+
+
+def folded_crossing(fold, hook, levels):
+    """Rejoin the exposed hook rails across a fold's horizontal arm."""
+    if not levels:
+        return
+    low, high = levels
+    x, y, r, t = hook.bounds
+    if not y < low - 30 < high < t - 30:
+        return
+    upper = hook.intersection(box(x-1, high, r+1, t+1)).buffer(0)
+    lower = hook.intersection(box(x-1, y-1, r+1, low)).buffer(0)
+
+    def rail(piece, level, sign):
+        if piece.geom_type != "Polygon" or piece.is_empty or piece.interiors:
+            return
+        def section(h):
+            line = piece.intersection(LineString([(x-1,h),(r+1,h)]))
+            if line.geom_type == "LineString" and 32 < line.length < 95:
+                return line.bounds[0], line.bounds[2]
+        ends = section(level)
+        probe = section(level + sign*16)
+        if ends and probe and max(abs(a-b) for a,b in zip(ends,probe)) < 9:
+            return ends
+
+    top, bottom = rail(upper, high, 1), rail(lower, low, -1)
+    if not top or not bottom or max(abs(a-b) for a,b in zip(top,bottom)) > 14:
+        return
+    l, u = top
+    a, b = bottom
+    cell = Polygon([(l,high),(u,high),(b,low),(a,low)])
+    # Both arms must continue across the entire intersection. No extension
+    # beyond existing ink, and no trimming a hook or a serif outside the band.
+    frame = box(min(l,a)-10, low, max(u,b)+10, high)
+    if (frame.difference(fold.union(hook)).area > .001
+            or frame.intersection(fold).area < .45*frame.area):
+        return
+    old = hook.intersection(box(x-1, low, r+1, high))
+    if (old.symmetric_difference(cell).area > .35*cell.area
+            or old.difference(cell.buffer(.35*(u-l))).area > .001):
+        return
+    complete = fold.union(old).union(cell)
+    fixed = upper.union(cell).union(lower)
+    if (complete.geom_type == fixed.geom_type == "Polygon"
+            and complete.is_valid and fixed.is_valid
+            and complete.union(fixed).symmetric_difference(fold.union(hook)).area < .001
+            and complete.symmetric_difference(fold).area + fixed.symmetric_difference(hook).area > .01):
+        return complete, fixed

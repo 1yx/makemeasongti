@@ -78,7 +78,7 @@ def exposed(poly, ink):
     return 1 - hidden.length / poly.length
 
 
-def evidence(row, body, full, ink, refs, neighbors):
+def evidence(row, body, full, ink, refs, neighbors, *, crossing_angle=False):
     if ink is None or len(refs) < 2 or not all(refs):
         return
     reason = row["reason"]
@@ -88,11 +88,17 @@ def evidence(row, body, full, ink, refs, neighbors):
         allowed.add("笔段或覆盖区无法可靠定位")
     if form == "垂竖折弯钩":
         allowed.add("缺少同类样本")
-    if form in ("横弧撇", "齐横直折"):
+    if form in ("横弧撇", "齐横直折", "齐横弧折"):
         # Only a small outlier in inclination or hook height may use an
         # independent second measure. Never rescue a broken rail or a notch.
         allowed = {"折后倾角异常"} if form == "横弧撇" else {"钩尖高度异常"}
-        if row.get("local", 1) > 0.3:
+        if crossing_angle and form == "齐横弧折":
+            allowed = {"折后倾角异常"}
+            if row.get("measurement", {}).get("outliers") != ["折后倾角"]:
+                return
+        elif form == "齐横弧折" and row.get("measurement", {}).get("outliers") != ["钩尖高度"]:
+            return
+        if row.get("local", 1) > (0.35 if crossing_angle else 0.3):
             return
     if reason not in allowed or full.geom_type != "Polygon" or full.interiors:
         return

@@ -4,15 +4,23 @@ import { vertical } from "./vertical_atlas.mjs";
 import fs from "node:fs";
 import {
   axes,
-  bends,
-  folds,
-  lifting,
   describe,
   makeAnalyzer,
 } from "./stroke_dimensions.mjs";
 import { turnSerifs } from "../geometry/turn-serifs.mjs";
 import { pathToRings } from "../geometry/outline-median.mjs";
 import { outlineBounds } from "../geometry/stroke-classes.mjs";
+// Display examples only. These labels never enter the classifier.
+const lifting = {
+  常规提: ["距7", "打3"],
+  齐提: ["蟹18", "蜇12", "蚕9"],
+  点水提: ["冲2", "次2", "汉3", "江3", "冯2"],
+};
+const bends = {
+  横折倾弯钩: ["乙1", "吃6"],
+  横折垂弯钩: ["丸2", "仇4", "轨6"],
+};
+const folds = { 齐横直折: ["巾2"], 齐横弧折: ["勺2"], 倾横折: ["也1"] };
 const { glyphs, paths } = JSON.parse(fs.readFileSync(0, "utf8")),
   out = process.argv[2];
 const dims = [],
@@ -25,8 +33,8 @@ const jobs = {};
 for (const [k, g] of Object.entries(glyphs)) {
   if (!g.seq.some(([n]) => n === "竖")) continue;
   for (const id of g.paths) dims[id] ??= outlineBounds(paths[id]);
-  const slots = analyze(k, {...g}, "paths").flatMap(([form],i) =>
-    form === "变宽垂竖" ? [i] : []);
+  const slots = analyze(k, {...g}, "paths").flatMap((vec,i) =>
+    vec?.[0] === "变宽垂竖" ? [i] : []);
   if (slots.length) jobs[k] = [g.seq.map(([n]) => n), g.paths.map(id => paths[id]), slots];
 }
 const normalized = JSON.parse(execFileSync(process.argv[3], ["-m", "bench.atlas_stems"], {
@@ -57,6 +65,7 @@ for (const [k, g] of Object.entries(glyphs)) {
     );
     delete g[field + "Lines"];
     g[field + "Groups"] = g[field].map((id, i) => {
+      if (!features[i]) throw new Error(`${k} 第 ${i+1} 笔轮廓分类证据不足，无法发布图谱`);
       const turns = turnSerifs(g.seq[i][0], pathToRings(paths[id]));
       if (turns.length) (g.turns ??= {})[i] = turns;
       const n = g.seq[i][0],
