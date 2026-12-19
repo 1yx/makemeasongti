@@ -24,6 +24,7 @@ from shape_guard import inspect_shapes, load_bank
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import polygonize, unary_union
 from transfer import (
+    lookup,
     outline,
     alternatives,
     fit,
@@ -40,7 +41,7 @@ from transfer import (
 )
 from engine.subclass_match import retry_order
 from engine.joint_seam import candidates as joint_candidates, frame_bridge
-from engine import covered_spurs
+from engine import covered_spurs, seam_review, rejected_layout
 from bench.stroke_summary import visible
 
 
@@ -798,7 +799,7 @@ def recut(k, result, changes, prior=None):
     )
 
 
-def project(k):
+def solve(k):
     candidates = []
     for mode in range(3):
         try:
@@ -933,12 +934,66 @@ def project(k):
     result, changes, gate = recut(k, result, changes, gate)
     final, shapes, guides, matches, edges, faces, ink = result
 
-    if (not gate["passed"] and not any(r["reason"]=="笔画区域重复" for r in gate["checks"])
-            and not ownership_checks(names, final)[1]):
+    if (
+        not gate["passed"]
+        and not any(r["reason"] == "笔画区域重复" for r in gate["checks"])
+        and not ownership_checks(names, final)[1]
+    ):
         for row, g, line in zip(gate["checks"], final, guides, strict=True):
-            outline.confirm_corners(k, row["name"], row, g, line, ink, [p for p in final if p is not g])
+            outline.confirm_corners(
+                k, row["name"], row, g, line, ink, [p for p in final if p is not g]
+            )
+        if failures(gate["checks"]):
+            seam_review.review(k, catalog, result, gate["checks"])
         gate["passed"] = not failures(gate["checks"])
 
+    seam_review.audit(gate["checks"], seam_review.contact_risks(result[0]))
+    if failures(gate["checks"]):
+        alt, fixes = seam_review.straighten(result, gate["checks"])
+        if fixes and not ownership_checks(names, alt[0])[1]:
+            checks = group_checks(k, alt)
+            seam_review.review(k, catalog, alt, checks)
+            seam_review.audit(checks, seam_review.contact_risks(alt[0]))
+            if failures(checks) < failures(gate["checks"]):
+                result = alt
+                changes.extend(fixes)
+                gate.update(checks=checks, passed=not failures(checks))
+    seam_review.audit(gate["checks"], ownership_checks(names, result[0])[1])
+    gate["rejected_layout"] = rejected_layout.rejected(k, result[0])
+    gate["passed"] = not gate["rejected_layout"] and not failures(gate["checks"])
+    return result, changes, gate
+
+
+def project(k, order_only=False):
+    # Retrieval retries run independently. Keep the original cut unless every
+    # stroke passes on the replacement. No partially successful patchwork.
+    history = []
+    selected = None
+    modes = (() if order_only else ("component",)) + ("order", "trace", "spatial")
+    for mode in modes:
+        token = lookup.set(mode)
+        try:
+            candidate = solve(k)
+        except (ValueError, sh.errors.GEOSException) as exc:
+            history.append(dict(mode=mode, error=str(exc)))
+            if selected is None and mode == modes[-1]:
+                raise
+            continue
+        finally:
+            lookup.reset(token)
+        check = candidate[2]
+        history.append(dict(mode=mode, failed=sorted(failures(check["checks"]))))
+        if selected is None or check["passed"]:
+            selected = candidate
+            check["retrieval"] = mode
+        if check["passed"]:
+            if mode == "component" and seam_review.weak_span(candidate[0]):
+                history[-1]["weak_span"] = True
+                continue
+            break
+    result, changes, gate = selected
+    gate["retrieval_trials"] = history
+    final, shapes, guides, matches, edges, faces, ink = result
     outlines = [outline_path(g) for g in final]
     bridges = [
         dict(points=e, source=v)

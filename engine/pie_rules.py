@@ -94,6 +94,28 @@ def reverse_turn(p):
     return np.degrees(angle - np.minimum.accumulate(angle)).max()
 
 
+def continuous_stem(head, corner, exit_point, neighbors):
+    """Identify a shared rail continuing past both ends of a flat-headed 撇."""
+    from shapely.geometry import LineString
+
+    x, top = corner
+    bottom = exit_point[1]
+    depth = top - bottom
+    cap = x - head[0]
+    if not 0 < cap < depth / 4:
+        return False
+    rail = LineString([(x, bottom - cap), (x, top + cap)])
+    return any(
+        stem.boundary.buffer(.01).covers(rail)
+        and any(
+            bar is not stem and bar.covers(LineString([head, (x + cap, top)]))
+            and bar.intersection(stem).area > cap * cap
+            for bar in neighbors
+        )
+        for stem in neighbors
+    )
+
+
 def measure(poly, vec, neighbors=None):
     left, right, face = edges(poly, neighbors)
     if neighbors and vec[1] == "有" and vec[3] == "无":
@@ -114,9 +136,11 @@ def measure(poly, vec, neighbors=None):
     # A narrow flat start can abut a horizontal and then a vertical.
     # Measure the exposed right edge from where it leaves that vertical.
     if (neighbors and vec[1] == vec[3] == "无" and len(right) > 2
-            and abs(face[1]) < .1 and length(face) < 20
+            and abs(face[1]) < .1
             and abs(right[0,0]-right[1,0]) < .1
-            and 45 < right[0,1]-right[1,1] < .45*s[-1]
+            and ((length(face) < 20 and 45 < right[0,1]-right[1,1] < .45*s[-1])
+                 or (vec[0] == "长撇" and right[0,1]-right[1,1] <= .48*s[-1]
+                     and continuous_stem(left[0], right[0], right[1], neighbors)))
             and shared_edge(left[0], right[0], neighbors)
             and shared_edge(right[0], right[1], neighbors)):
         root = 1

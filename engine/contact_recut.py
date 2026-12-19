@@ -24,7 +24,10 @@ def corners_at_contact(ink, a, b, radius):
 
 
 def neck(a, b, low, high, radius):
+    # Polygonization can leave a subpixel hole where two bridges meet.
     ink = a.union(b)
+    if ink.geom_type == "Polygon" and ink.interiors and sum(Polygon(r).area for r in ink.interiors) < .0001:
+        ink = Polygon(ink.exterior)
     for p, q in combinations(corners_at_contact(ink, a, b, radius), 2):
         if not low < dist(p, q) < high:
             continue
@@ -243,3 +246,223 @@ def terminal_contacts(names, parts, failed, _band):
                     )
                 ):
                     yield [i - 1, i], [pie, fold]
+
+
+def inspect_endpoints(names, ps, change, good, band):
+    """Use the two reentrant corners to separate a contact, never a crossing."""
+    for i, name in enumerate(names):
+        if not good(ps[i]):
+            continue
+        if name == "横" and names[i + 1 : i + 2] == ["撇"] and good(ps[i + 1]):
+            bar, fall = ps[i : i + 2]
+            levels = band(bar, 0)
+            if not levels or bar.intersection(fall).area < 1:
+                continue
+            lo, hi = levels
+            # A long, nearly vertical falling stroke starts just above the bar.
+            if not (
+                fall.bounds[1] < lo - 100
+                and fall.bounds[0] < bar.bounds[0] + 1
+                and fall.bounds[2] < bar.centroid.x
+            ):
+                continue
+            for a, b, line in neck(bar, fall, 15, 55, 110):
+                x, y, X, Y = line.bounds
+                if (
+                    abs(y - lo) < 0.01
+                    and abs(Y - hi) < 0.01
+                    and abs(a.bounds[0] - x) < 0.01
+                    and abs(b.bounds[2] - X) < 0.01
+                    and hi + 10 < b.bounds[3] < hi + 65
+                    and X - x < hi - lo
+                    and line.distance(Point(X, Y)) < 0.01
+                ):
+                    if change("横头与竖撇衬线平接", [i, i + 1], [a, b], min_delta=0.01):
+                        break
+        if name != "竖":
+            continue
+        if (
+            names[i + 1 : i + 4] == ["竖", "横", "横"]
+            and names[i + 4 : i + 5] == ["横"]
+            and good(ps[i + 4])
+        ):
+            stem, rise = ps[i], ps[i + 4]
+            rails = band(stem, 1)
+            if not rails or not stem.intersects(rise):
+                continue
+            x, X = rails
+            if not (
+                rise.bounds[0] < x - 15
+                and rise.bounds[2] > X + 45
+                and stem.bounds[3] > rise.bounds[3] + 50
+            ):
+                continue
+            for a, b, line in neck(stem, rise, 30, 110, 85):
+                l, y, r, Y = line.bounds
+                if (
+                    abs(l - x) < 0.01
+                    and abs(r - X) < 0.01
+                    and 0 < Y - y < 0.6 * (r - l)
+                    and line.distance(Point(l, y)) < 0.01
+                    and abs(a.bounds[1] - y) < 0.01
+                    and abs(a.area - stem.area) < 0.12 * stem.area
+                ):
+                    if change("竖脚沿提画上缘收齐", [i, i + 4], [a, b], min_delta=0.01):
+                        break
+        for j in range(i + 1, len(names) - 1):
+            if names[j : j + 2] != ["点", "横"] or not good(ps[j]):
+                continue
+            stem, dot = ps[i], ps[j]
+            if (
+                not stem.intersects(dot)
+                or stem.bounds[3] < dot.bounds[3] + 60
+                or dot.bounds[1] > stem.bounds[1] + 1
+                or not dot.intersects(ps[j + 1])
+            ):
+                continue
+            for a, b, line in neck(stem, dot, 1, 22, 140):
+                x, y, X, Y = line.bounds
+                if (
+                    Y - y < 0.4 * (X - x)
+                    and abs(x - a.bounds[0]) < 0.1
+                    and abs(y - a.bounds[1]) < 3
+                    and b.bounds[0] < x - 12
+                    and b.bounds[2] > X + 20
+                    and y - b.bounds[1] > 40
+                    and 0 < b.bounds[3] - Y < 20
+                ):
+                    if change("竖脚与点头短接", [i, j], [a, b], min_delta=0.01):
+                        break
+
+
+def inspect_three_way(names, ps, change, good, band):
+    """A stem and a falling stroke meet the same horizontal underside."""
+    for i in range(len(ps) - 2):
+        if names[i] not in ("横", "横钩") or names[i + 1 : i + 3] != ["竖钩", "撇"]:
+            continue
+        bar, stem, pie = ps[i : i + 3]
+        if not all(good(g) for g in (bar, stem, pie)):
+            continue
+        levels, rails = band(bar, 0), band(stem, 1)
+        if not levels or not rails:
+            continue
+        y, h = levels
+        x, r = rails
+        w = r - x
+        if not (
+            w > 0
+            and bar.bounds[0] < x - w
+            and bar.bounds[2] > r + w
+            and abs(stem.bounds[2] - r) < 0.01
+            and abs(pie.bounds[2] - x) < 0.01
+        ):
+            continue
+        meet = stem.boundary.intersection(pie.boundary)
+        if meet.is_empty or not 0.3 * w < meet.length < 1.5 * w:
+            continue
+        l, b, u, t = meet.bounds
+        if not (
+            abs(u - x) < 0.01
+            and x - w < l < x
+            and b < y < t < h
+            and abs(pie.bounds[3] - t) < 0.01
+            and abs(stem.bounds[3] - t) < 0.01
+        ):
+            continue
+        # Split the three-way joint at the intersection of the two rails.
+        region = box(x - 1.5 * w, b, r, y)
+        cap = box(x - 1.5 * w, y, r, h)
+        ink = unary_union([bar, stem, pie])
+        if not ink.buffer(0.001).covers(box(x, b, r, t)):
+            continue
+        after = [
+            bar.union(ink.intersection(cap)),
+            stem.difference(region.union(cap)).union(box(x, b, r, y)),
+            pie.difference(region.union(cap)).union(
+                ink.intersection(box(x - 1.5 * w, b, x, y))
+            ),
+        ]
+        change("三笔共接横缘与竖缘对齐", [i, i + 1, i + 2], after, min_delta=0.01)
+
+
+def inspect_oblique_contacts(names, ps, change, good, apply):
+    """Look for a clipped corner alongside a short, exposed two-anchor cut."""
+    for i, j in combinations(range(len(ps)), 2):
+        pair = names[i], names[j]
+        if pair not in {
+            ("平撇", "弯钩"),
+            ("横折", "横"),
+            ("竖", "横折钩"),
+            ("横撇", "竖钩"),
+            ("撇", "撇"),
+        }:
+            continue
+        a, b = ps[i], ps[j]
+        if not good(a) or not good(b) or not a.intersects(b):
+            continue
+        common = a.intersection(b)
+        if common.area > 0.001 or not 20 < common.length < 105:
+            continue
+        x, y, X, Y = common.bounds
+        for p, q, l in neck(a, b, 3, 50, 65):
+            if (
+                max(
+                    p.symmetric_difference(a).area / a.area,
+                    q.symmetric_difference(b).area / b.area,
+                )
+                > 0.18
+            ):
+                continue
+            u, v, U, V = l.bounds
+            if l.distance(common) > 0.1 or abs(p.area - a.area) < 10:
+                continue
+            if pair == ("平撇", "弯钩"):
+                valid = (
+                    X - x < 2
+                    and U - u > 10
+                    and V - v > 8
+                    and l.length < 0.75 * common.length
+                    and p.area < a.area
+                )
+            elif pair == ("横折", "横"):
+                valid = (
+                    X - x > 20
+                    and Y - y > 42
+                    and U - u < 0.01
+                    and 20 < V - v < 40
+                    and abs(U - q.bounds[2]) < 0.01
+                    and abs(u - x) < 0.01
+                    and p.area > a.area
+                )
+            elif pair == ("竖", "横折钩"):
+                valid = (
+                    X - x > 25
+                    and Y - y > 40
+                    and 0 < U - u < 20
+                    and 20 < V - v < 40
+                    and abs(u - X) < 0.01
+                    and abs(v - y) < 0.01
+                    and p.area > a.area
+                )
+            elif pair == ("横撇", "竖钩"):
+                # The joint repair in proposals restores the crossing of the
+                # next horizontal too. Only diagnose this pair in isolation.
+                if apply:
+                    continue
+                valid = (
+                    X - x < 2
+                    and 20 < U - u < 45
+                    and V - v < 6
+                    and abs(V - Y) < 0.01
+                    and abs(p.bounds[1] - v) < 0.01
+                    and abs(q.bounds[3] - V) < 15
+                )
+            else:
+                valid = (
+                    common.length > 60
+                    and l.length < 10
+                    and abs(q.bounds[3] - V) < 0.01
+                    and p.area > q.area
+                )
+            if valid and change("斜接缝沿原字凹角收齐", [i, j], [p, q], min_delta=0.01):
+                break

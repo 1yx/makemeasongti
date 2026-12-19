@@ -497,4 +497,11 @@ def inspect(names, original, apply=False):
     inspect_crossing_caps(names, ps, change, good, cut)
     inspect_splices(names, ps, change, good, cut)
     inspect_overlap(names, ps, change, good, band, cut, None if apply else log)
+    from contact_recut import inspect_endpoints, inspect_three_way, inspect_oblique_contacts, terminal_contacts
+    inspect_endpoints(names, ps, change, good, band)
+    inspect_three_way(names, ps, change, good, band)
+    inspect_oblique_contacts(names, ps, change, good, apply)
+    if not apply:
+        for ids, replacement in terminal_contacts(names, ps, set(range(len(ps))), band):
+            change("接触端未沿笔缘收齐", ids, replacement, min_delta=.01)
     return ps, log

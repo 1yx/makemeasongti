@@ -6,6 +6,8 @@ from collections import Counter
 from pathlib import Path
 
 from bench.rejected_report import CASES, DATA, read, rejected_paths
+from engine.rejected_layout import rejected as rejected_layout
+from engine.seam_review import audit, contact_risks
 from engine.admission import templates
 from engine.outline_gate import OutlineGate
 from engine.outlines import parse, shape
@@ -74,8 +76,11 @@ def replay(out):
                     gate.confirm_corners(
                         k, r["name"], r, g, line, ink, [p for p in final if p is not g]
                     )
+            audit(checks, risks)
+            audit(checks, contact_risks(final))
             rows[k] = {
                 "focus": focus,
+                "rejected_layout": rejected_layout(k, final),
                 "before": before,
                 "after": [r["reason"] for r in checks],
                 "ownership": bool(risks),

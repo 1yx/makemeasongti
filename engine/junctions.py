@@ -3,6 +3,7 @@
 import numpy as np
 import shapely as sh
 from rails import lineBand
+from engine.wood_seam import stem_seam
 from topology import shoulder_anchor
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import polygonize, unary_union
@@ -398,4 +399,13 @@ def adjust(k, polys, ink, guides):
                     candidate = polys[i].union(wedge.intersection(q))
                     if candidate.area - polys[i].area > 30:
                         commit("junction", [i, i + 1], [candidate, q])
+    for i in range(len(names) - 2):
+        if names[i : i + 3] != ["横", "竖", "撇"]:
+            continue
+        bar, stem, falling = polys[i : i + 3]
+        if not all(acceptable(g) for g in (bar, stem, falling)):
+            continue
+        pair = stem_seam(bar, stem, falling, lineBand(bar, 0), lineBand(stem, 1), lines)
+        if pair:
+            commit("stem-seam", [i + 1, i + 2], pair, rule="沿竖左缘平接撇头")
     return log

@@ -5,7 +5,7 @@
 </style>
 <h1>GSC 一级 · 3500 字切分对照</h1>
 <section><div style="overflow:auto"><table><thead><tr><th>检索方式</th><th>首次检查通过</th><th>重切后通过</th><th>复核后通过</th><th>复核新增</th><th>仍待复核</th><th>执行失败</th></tr></thead><tbody id="metrics"></tbody></table></div>
-<p><small>两组共用生产模板池，每个字排除自身。笔顺组按连续笔名检索，保留 IDS 分区与笔型约束。部件组额外使用部件名、部件内笔号和位置优先级。首次检查已包含基础几何修整。复核只改变判定，未改动切分。</small></p>
+<p><small>两组共用生产模板池，每个字排除自身。笔顺组按连续笔名检索，保留 IDS 分区与笔型约束。部件组额外使用部件名、部件内笔号和位置优先级。首次检查已包含基础几何修整。两组均允许按笔顺骨架和位置重试，并在接缝重切后复核。</small></p>
 <div id="stats"></div>
 <details><summary>人工对照与历史反例</summary><div id="human"></div><p><span id="recheck"></span> <a href="positive.json">查看人工通过稿回放</a></p>
 <p><span id="replay"></span><a href="negative.json">查看原始回放记录</a></p></details></section>
@@ -26,7 +26,7 @@ const blocked=key=>pos.reduce((n,r)=>n+r[key].filter(Boolean).length,0)
 $('recheck').textContent='原样回放 '+pos.length+' 份人工通过稿，轮廓拦截从 '+blocked('before')+' 笔降至 '+blocked('after')+' 笔。'
 const negative=await fetch('negative.json').then(r=>r.json()), neg=Object.values(negative)
 const hits=key=>neg.reduce((n,r)=>n+r.focus.filter(i=>r[key][i-1]).length,0)
-$('replay').textContent='原样回放 '+neg.length+' 份驳回稿，单独检查轮廓，未提供迁移源。人工指定 '+neg.reduce((n,r)=>n+r.focus.length,0)+' 笔，复核前后分别拦截 '+hits('before')+'、'+hits('after')+' 笔。'
+$('replay').textContent='原样回放 '+neg.length+' 份驳回稿，检查轮廓与相邻接缝，未提供迁移源。人工指定 '+neg.reduce((n,r)=>n+r.focus.length,0)+' 笔，复核前后分别拦截 '+hits('before')+'、'+hits('after')+' 笔。'
 const filters={
  '双方通过但有笔差异超过 5%':r=>both(r)&&r.delta<.95,
  '笔顺通过 · 部件未过':r=>pass(r.order)&&!pass(r.component),
@@ -74,13 +74,13 @@ async function choose(k,i=0){
  const a=d[key],paths=key==='ref'?a:a.paths
  if(!paths.length){if(key!=='ref')box.querySelector('.cols').innerHTML+='<div>'+label+'组执行失败，无可用轮廓</div>';continue}
  const c=a.checks?.[idx],s=c?.proof
- const cap=c?'<p>'+c.group+'<br>迁移自 '+c.source+'<br>'+(s?'复核通过 · 原因 '+s.previous+' · '+s.votes+' 票':c.reason||'通过')+(a.iou?' · 对照 '+score(a.iou[idx]):'')+'</p>':''
+ const cap=c?'<p>'+c.group+'<br>迁移自 '+c.source+'<br>'+(s?'复核通过 · 原因 '+s.previous+(s.agreement!=null?' · 原字外缘 '+score(s.exposure)+' · 迁移重合 '+score(s.agreement):' · '+s.votes+' 票'):c.reason||'通过')+(a.iou?' · 对照 '+score(a.iou[idx]):'')+'</p>':''
  const replay=key==='ref'&&i&&positive[k]?'<p>存档原样回放<br>'+(positive[k].before[idx]||'通过')+' → '+(positive[k].after[idx]||'通过')+'</p>':''
  const other=key==='order'?d.component.paths:d.order.paths
  const diff=highlight&&i&&key!=='ref'&&other[idx]&&d.delta[idx]<1?
  '<clipPath id="clip-'+key+'"><path d="'+paths[idx]+'"/></clipPath><path clip-path="url(#clip-'+key+')" fill-rule="evenodd" fill="#f06325" d="'+paths[idx]+' '+other[idx]+'"/>':''
  const svg='<svg viewBox="0 0 1024 1024"><g transform="translate(0 914) scale(1 -1)">'+paths.map((p,j)=>'<path fill="'+(i?(idx===j?'#007967':'#dce5e2'):'hsl('+j*36%360+' 62% 42%)')+'" d="'+p+'"/>').join('')+(i?'<path fill="#007967" d="'+paths[idx]+'"/>':'')+diff+'</g></svg>'
- box.querySelector('.cols').innerHTML+='<div><b>'+label+'</b>　'+(a.status||'')+svg+cap+replay+(r[key]?.errors||[]).join(' ')+'</div>'
+ box.querySelector('.cols').innerHTML+='<div><b>'+label+'</b>　'+(a.status||'')+(a.rejected_layout?' · 命中整字驳回稿':'')+({trace:' · 笔顺骨架',spatial:' · 骨架与位置'}[a.retrieval]||'')+svg+cap+replay+(r[key]?.errors||[]).join(' ')+'</div>'
  }
  const p=box.querySelector(':scope>p')
  p.append(button('整字',()=>draw(0),i?'':'active'))

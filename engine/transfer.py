@@ -1,6 +1,8 @@
 """Index accepted donors and fit their contours to the target layout."""
 
 import functools
+from contextvars import ContextVar
+from engine.order_index import SequenceIndex, spatial_slot
 import hashlib
 import json
 import math
@@ -152,13 +154,30 @@ def donor(k, i, n):
     return ls, bounds, cv.GaussianBlur(im, (9, 9), 2)
 
 
+lookup = ContextVar("lookup", default="component")
+
+
+@functools.lru_cache(maxsize=1)
+def skeleton_index():
+    return SequenceIndex(catalog, sources)
+
+
+def indexed(key):
+    mode = lookup.get()
+    if mode == "component":
+        return sources.get(key, ())
+    if mode == "order":
+        return patterns.get(tuple(s[0] for s in key), ())
+    return skeleton_index().get(key)
+
+
 def available(key, target):
-    return any(c != target for c, _ in sources.get(key, ()))
+    return any(c != target for c, _ in indexed(key))
 
 
 def choices(key, target):
     # Filter before sampling, including the fallback for rare single strokes.
-    pool = [x for x in sources.get(key, ()) if x[0] != target]
+    pool = [x for x in indexed(key) if x[0] != target]
     if not pool and len(key) == 1:
         pool = [x for x in byname[key[0][0]] if x[0] != target]
     # A bounded, deterministic sample for common components.
@@ -182,7 +201,7 @@ def alternatives(k, m, slot, checks):
     original = m["char"], m["source"] - 1
     prior = m.get("outline_classes", [None] * len(ids))[offset]
     groups = defaultdict(list)
-    exact = set(sources.get(key, ()))
+    exact = set(indexed(key))
     for c, i in patterns[tuple(s[0] for s in key)]:
         if c == k or (c, i) == original:
             continue
@@ -231,13 +250,14 @@ def pick(key, b, mask, avoid, target, context=None, slots=None, candidates=None)
     )
     pool = candidates if candidates is not None else choices(key, target)
     preferred = set()
-    if context:
+    if context and lookup.get() in ("component", "spatial"):
+        placement = direct_slot if lookup.get() == "component" else spatial_slot
         operator, slot, component = context
         preferred = {
             (c, i)
-            for c, i in sources[key]
+            for c, i in indexed(key)
             if c != target
-            and direct_slot(
+            and placement(
                 catalog["models"],
                 c,
                 i,
@@ -389,7 +409,7 @@ def layout(k, ls, ink, target, mode):
             available(key(ids), k)
             and not (mode == 6 and depth == 0)
             and not (
-                mode == 3 and depth == 0 and len({a["path"][0] for a in atoms}) > 1
+                (mode == 3 or lookup.get() == "spatial") and depth == 0 and len({a["path"][0] for a in atoms}) > 1
             )
         ) or len(ids) == 1:
             emit(ids, b, mask, flex)

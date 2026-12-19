@@ -1,0 +1,313 @@
+"""Independent checks on the target ink after the normal contour retries."""
+
+from shapely.geometry import Point, Polygon
+from shapely.ops import linemerge
+
+from engine.order_index import trace
+
+# Only shape-fit or under-represented classes can request a second opinion.
+# Never override missing ink, broken regions, ownership, or protrusion errors.
+SOFT = {
+    "头部两侧外伸异常",
+    "整体差异",
+    "局部差异",
+    "横头错位异常",
+    "折后弯度异常",
+    "钩部回伸异常",
+    "钩尖高度异常",
+    "衬线回收异常",
+    "左缘转角异常",
+    "右缘转角异常",
+    "竖段转角异常",
+    "横段倾角异常",
+    "竖段粗细异常",
+    "折后粗细异常",
+    "缺少同类样本",
+    "仅有一笔独立样本",
+    "笔段或覆盖区无法可靠定位",
+}
+
+
+def intervals(poly, ink):
+    hidden = poly.boundary.difference(ink.boundary.buffer(0.15))
+    if hidden.geom_type == "MultiLineString":
+        hidden = linemerge(hidden)
+    return [l for l in getattr(hidden, "geoms", [hidden]) if l.length > 0.5]
+
+
+def through(a, b):
+    for part, other in ((a, b), (b, a)):
+        rest = part.difference(other)
+        if sum(g.area > 100 for g in getattr(rest, "geoms", [rest])) < 2:
+            return False
+    return True
+
+
+def evidence(poly, ink, neighbors, prior):
+    if (
+        poly.geom_type != "Polygon"
+        or poly.interiors
+        or poly.is_empty
+        or not poly.is_valid
+    ):
+        return
+    if poly.difference(ink).area > 0.001 or prior.is_empty:
+        return
+    sections = intervals(poly, ink)
+    exposure = 1 - sum(l.length for l in sections) / poly.length
+
+    # Separate true corners where ownership switches neighbors.
+    def straight(line):
+        if len(line.simplify(1.05).coords) == 2:
+            return True
+        pieces = [line.intersection(q.boundary.buffer(0.2)) for q in neighbors]
+        return sum(x.length > 2 for x in pieces) >= 2 and all(
+            x.geom_type == "LineString" and len(x.simplify(0.5).coords) == 2
+            for x in pieces
+            if x.length > 2
+        )
+
+    if exposure < 0.70 or any(l.length > 125 or not straight(l) for l in sections):
+        return
+    for q in neighbors:
+        if poly.intersection(q).area > 1 and not through(poly, q):
+            return
+    overlap = poly.intersection(prior).area / (poly.union(prior).area or 1)
+    # A short seam surrounded by visible ink leaves less freedom to the donor.
+    required = 0.86
+    if exposure >= 0.83 and max((l.length for l in sections), default=0) <= 75:
+        required = 0.75
+    if (
+        exposure >= 0.95
+        and len(sections) <= 2
+        and all(l.length <= 32 for l in sections)
+    ):
+        required = 0.67
+    if overlap < required:
+        return
+    # All cut lines must correspond to a boundary on the projected prior,
+    # including their interiors. A high IoU alone hides small missing ends.
+    width = 2 * poly.area / poly.length
+    corridor = prior.boundary.buffer(width * (0.95 if exposure >= 0.83 else 0.45))
+    if any(
+        not corridor.covers(line)
+        and not (
+            exposure >= 0.95
+            and line.length < width * 0.65
+            and all(ink.boundary.distance(Point(v)) < 0.5 for v in line.coords)
+        )
+        for line in sections
+    ):
+        return
+    return {
+        "exposure": round(exposure, 4),
+        "agreement": round(overlap, 4),
+        "seams": len(sections),
+    }
+
+
+def review(k, catalog, result, checks):
+    final, shapes, _, matches, _, _, ink = result
+
+    def key(c, i):
+        name, label, t = catalog["characters"][c]["sequence"][i]
+        stroke = catalog["models"][label]["glyph"]["strokes"][t]
+        return name, trace(stroke)
+
+    for match in matches:
+        c = match["char"]
+        if c in (k, "骨架") or match["count"] < 2:
+            continue
+        slots = match["slots"]
+        if not any(checks[t - 1]["reason"] in SOFT for t in slots):
+            continue
+        if not all(
+            key(k, t - 1) == key(c, match["source"] - 1 + j)
+            for j, t in enumerate(slots)
+        ):
+            continue
+        for t in slots:
+            row = checks[t - 1]
+            if row["reason"] not in SOFT or not row.get("features"):
+                continue
+            proof = evidence(
+                final[t - 1],
+                ink,
+                [g for i, g in enumerate(final, 1) if i != t],
+                shapes[t - 1],
+            )
+            if proof and row["reason"] == "头部两侧外伸异常":
+                g = final[t - 1]
+                if (
+                    row["name"] != "竖钩"
+                    or proof["agreement"] < 0.94
+                    or g.boundary.hausdorff_distance(shapes[t - 1].boundary)
+                    > 0.25 * 2 * g.area / g.length
+                ):
+                    continue
+            if proof:
+                row.update(seam_check=dict(previous=row["reason"], **proof), reason="")
+
+
+def straighten(result, checks):
+    """Retry short non-crossing contacts, conserving ink and native corners."""
+    from contact_recut import neck
+
+    final, *rest = result
+    parts = list(final)
+    log = []
+    for i, row in enumerate(checks):
+        if row["reason"] not in SOFT | {
+            "非贯穿接触端重叠",
+            "共用切分桥折返",
+            "笔身粗细异常",
+        }:
+            continue
+        for j, b in enumerate(parts):
+            a = parts[i]
+            if i == j or not a.intersects(b):
+                continue
+            shared = a.boundary.intersection(b.boundary)
+            overlap = a.intersection(b).area
+            if shared.geom_type == "MultiLineString":
+                shared = linemerge(shared)
+            bent = any(
+                g.geom_type == "LineString"
+                and g.length > 10
+                and len(g.simplify(0.5).coords) > 2
+                for g in getattr(shared, "geoms", [shared])
+            )
+            if through(a, b):
+                # Only transfer the small triangular notch outside the crossing.
+                for edge in shared_edges(a, b):
+                    if (
+                        edge.geom_type != "LineString"
+                        or len(edge.simplify(0.5).coords) != 3
+                    ):
+                        continue
+                    u, _v, w = edge.simplify(0.5).coords
+                    patch = Polygon(edge.coords)
+                    if (
+                        not patch.is_valid
+                        or not 1 < patch.area < 0.01 * min(a.area, b.area)
+                        or abs(u[1] - w[1]) > 0.01
+                        or not a.union(b).covers(patch)
+                        or patch.intersection(a).area > 0.01
+                        or patch.intersection(b).area < patch.area - 0.01
+                    ):
+                        continue
+                    left, right = a.union(patch), b.difference(patch)
+                    if all(
+                        g.geom_type == "Polygon" and not g.interiors
+                        for g in (left, right)
+                    ):
+                        parts[i], parts[j] = left, right
+                        log.append(
+                            {"rule": "共享横缘消除三角缺口", "strokes": [i + 1, j + 1]}
+                        )
+                        break
+                continue
+            long = shared.length > 125 and row["reason"] == "竖段转角异常"
+            # A diagonal cutting the full length of the horizontal rail
+            # leaves a triangular strip on the falling stroke.
+            strip = (
+                row["name"] == "横折"
+                and checks[j]["name"] == "撇"
+                and shared.length > 250
+                and shared.length > 0.70 * (a.bounds[2] - a.bounds[0])
+            )
+            if not (strip or 1 < overlap < 0.20 * min(a.area, b.area) or bent or long):
+                continue
+            choices = []
+            for left, right, line in neck(a, b, 5, 105, 60):
+                delta = (
+                    left.symmetric_difference(a).area
+                    + right.symmetric_difference(b).area
+                )
+                x, y, X, Y = line.bounds
+                if (
+                    strip
+                    and abs(y - Y) < 0.01
+                    and 30 < X - x < 105
+                    and abs(y - right.bounds[3]) < 0.01
+                    and left.bounds[0] + 50 < x
+                    and X + 50 < left.bounds[2]
+                    and delta < 0.85 * min(a.area, b.area)
+                ):
+                    choices.append((delta, left, right, line))
+                if 0.01 < delta < 0.22 * min(a.area, b.area) and (
+                    line.hausdorff_distance(
+                        shared if shared.length else a.intersection(b)
+                    )
+                    < 30
+                    or (long and line.length < 35 and left.area < a.area)
+                    or (
+                        overlap > 1
+                        and line.distance(a.intersection(b)) < 0.01
+                        and delta < overlap * 1.01
+                    )
+                ):
+                    choices.append((line.length + delta / 100, left, right, line))
+            if choices:
+                _, parts[i], parts[j], line = min(choices, key=lambda t: t[0])
+                log.append(
+                    {
+                        "rule": "接触端凹角重连",
+                        "strokes": [i + 1, j + 1],
+                        "points": list(line.coords),
+                    }
+                )
+    return (parts, *rest), log
+
+
+def audit(checks, risks):
+    for risk in risks:
+        for t in risk["strokes"]:
+            row = checks[t - 1]
+            if not row["reason"]:
+                row["reason"] = risk["rule"]
+                row["ownership_check"] = risk["rule"]
+
+
+def shared_edges(a, b):
+    common = a.boundary.intersection(b.boundary)
+    lines = [
+        g
+        for g in getattr(common, "geoms", [common])
+        if g.geom_type == "LineString" and g.length
+    ]
+    if not lines:
+        return []
+    merged = linemerge(lines)
+    return list(getattr(merged, "geoms", [merged]))
+
+
+def contact_risks(parts):
+    from itertools import combinations
+
+    for (i, a), (j, b) in combinations(enumerate(parts, 1), 2):
+        if not a.area or not b.area or not a.intersects(b):
+            continue
+        cell = a.intersection(b)
+        limit = 0.05 * (2 * a.area / a.length) * (2 * b.area / b.length)
+        if cell.area > max(1, limit) and not through(a, b):
+            yield {"strokes": [i, j], "rule": "非贯穿接触端重叠"}
+        elif any(
+            l.length > 5 and len(l.simplify(0.5).coords) > 2 for l in shared_edges(a, b)
+        ):
+            yield {"strokes": [i, j], "rule": "共用切分桥折返"}
+
+
+def weak_span(result):
+    """Three adjacent weak fits inside one donor span warrant order retrieval."""
+    parts, priors, _, matches, *_ = result
+    for match in matches:
+        if match["count"] < 3:
+            continue
+        weak = 0
+        for t in match["slots"]:
+            a, b = parts[t - 1], priors[t - 1]
+            weak = weak + 1 if a.intersection(b).area < 0.60 * a.union(b).area else 0
+            if weak >= 3:
+                return True
+    return False

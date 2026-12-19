@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>笔顺切分 · 四组回归</title>
+<style>
+*{box-sizing:border-box}body{max-width:1080px;margin:32px auto;padding:0 18px;color:#1e3735;background:#f6f8f5;font:16px/1.6 system-ui}a{color:#006e5d;text-decoration:none}h1{font-size:26px;margin-bottom:4px}nav,main{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}nav a,article,section{background:white;border:1px solid #d4e2dd;border-radius:12px;padding:15px}nav b{display:block;font-size:22px}nav a.active{background:#126c5d;color:white}section a{display:inline-block;padding:5px 9px;margin:3px;background:#edf4f2;border-radius:6px}section a.active{background:#126c5d;color:white}svg{width:100%;display:block}article{text-align:center}small{color:#56736c}.warn{color:#ae4218}p{margin:9px 0}
+</style>
+<a href="index.html#严-6">← 全部结果</a>
+<h1>笔顺切分 · 固定回归队列</h1>
+<small>沿用修复前名单，同一个字可出现在多组。P0 至 P2 按字计，P3 按人工指出的笔号计。</small>
+<nav></nav><p id="hint"></p><section></section><main></main><p id="note"></p>
+<script type="module">
+const $=s=>document.querySelector(s),read=path=>fetch(path+'.json',{cache:'no-store'}).then(r=>r.json())
+const [{queues,counts,samples,changed,outside},rows,neg]=await Promise.all(['priority','results','negative'].map(read))
+const labels=['部件过、笔顺未过','两组轮廓分歧','人工稿高度吻合','驳回稿逐笔识别']
+const pct=x=>x==null?'—':(100*x).toFixed(2)+'%'
+const summary=Object.fromEntries(rows.map(r=>[r.k,r]))
+const oldOnly=([k,t])=>!neg[k].after[t-1]
+queues[3].sort((a,b)=>Number(oldOnly(b))-Number(oldOnly(a)))
+function panel(title,paths,i,caption){
+ return '<article><b>'+title+'</b><svg viewBox="0 0 1024 1024"><g transform="translate(0 914) scale(1 -1)">'+paths.map((s,j)=>'<path fill="'+(i?(i===j+1?'#007966':'#d9e4e1'):'hsl('+j*36%360+' 63% 40%)')+'" d="'+s+'"/>').join('')+'</g></svg>'+caption+'</article>'
+}
+let serial=0
+async function draw(){
+ const token=++serial
+ const [,num,key,slot]=decodeURIComponent(location.hash).match(/^#P([0-3])(?:-(.)-(\d+))?$/)||['','0']
+ const n=Number(num),items=queues[n],first=items[0]
+ const k=key||(n===3?first[0]:first),t=Number(slot)||(n===3?first[1]:0)
+ $('nav').innerHTML=labels.map((s,j)=>'<a class="'+(j===n?'active':'')+'" href="#P'+j+'"><b>P'+j+'　'+counts[j]+' / '+queues[j].length+'</b>'+s+'</a>').join('')
+ $('#hint').textContent=['统计笔顺组通过数。','统计两组均通过且每一笔交并比都达到 95% 的字。','统计笔顺组通过且每笔与人工稿交并比都达到 95% 的字。','仅统计几何规则识别的笔号。橙色表示仍未定位的笔画，整字驳回记录单独生效。'][n]
+ $('section').innerHTML=items.map(x=>{
+ const [c,i]=n===3?x:[x,0],active=c===k&&(!i||i===t)
+ return '<a class="'+(active?'active':n===3&&oldOnly(x)?'warn':'')+'" href="#P'+n+'-'+c+'-'+i+'">'+c+(i?'·'+i:'')+'</a>'
+ }).join('')
+ const d=summary[k]?await read('cases/'+k):outside[k]
+ if(serial!==token)return
+ const i=t||(n===1?d.delta.indexOf(Math.min(...d.delta))+1:0)
+ const parts=[]
+ if(n===3)parts.push(panel(k+' · 原驳回稿',samples[k],i,neg[k].after[i-1]||'<span class="warn">几何未定位</span>'))
+ if(d){
+ for(const [m,title] of [['order','笔顺组'],['component','部件组']]){
+ const r=d[m],c=r.checks[i-1]
+ parts.push(panel(k+' · '+title,r.paths,i,r.status+(c?' · '+c.name+' · '+(c.reason||'通过'):'')+'<br><small>'+({order:'笔名序列',component:'部件优先',trace:'笔顺骨架',spatial:'骨架与位置'}[r.retrieval]||'')+'</small>'))
+ }
+ if(n===2)parts.push(panel(k+' · 人工稿',d.ref,i,'最低单笔交并比 '+pct(summary[k].order.score)))
+ }
+ $('main').innerHTML=parts.join('')
+ $('#note').innerHTML=(n===3?(neg[k].rejected_layout?'整字命中历史驳回记录。':''):'')+(summary[k]?'<a href="index.html#'+k+'-'+i+'">查看 '+k+' 的逐笔对照 ↗</a>　两组'+(i?'第 '+i+' 笔':'最低单笔')+'交并比 '+pct(i?d.delta[i-1]:summary[k].delta):d?'一级表外补测，未计入 3500 字统计。':'一级表外，仅回放历史稿。')
+ if(n===3&&d){
+  const related=changed[k].map(j=>!summary[k]?String(j):'<a href="index.html#'+k+'-'+j+'">'+j+'</a>').join('、')
+  $('#note').innerHTML+='<p>与驳回稿相比，笔顺组轮廓变化的笔号　'+(related||'无')+'</p>'
+  if(oldOnly([k,i])&&!changed[k].includes(i))$('#note').innerHTML+='<small>该笔轮廓未变，整字其他笔有改动。原人工标记保留，尚待核实。</small>'
+ }
+}
+window.onhashchange=draw
+draw()
+</script></html>

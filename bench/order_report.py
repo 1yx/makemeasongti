@@ -37,7 +37,7 @@ def run(root, k, held):
                 "reason": r["reason"],
                 "name": r["name"],
                 "source": slots.get(r["stroke"]),
-                "proof": r.get("corner_check"),
+                "proof": r.get("corner_check") or r.get("seam_check"),
             }
         )
     paths = d.get("review_outlines")
@@ -47,6 +47,8 @@ def run(root, k, held):
     assert len(paths) == len(checks)
     passed = gate["passed"]
     result = {
+        "retrieval": gate.get("retrieval"),
+        "rejected_layout": gate.get("rejected_layout",False),
         "status": "通过" if passed else "待复核",
         "paths": paths,
         "checks": checks,

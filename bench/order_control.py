@@ -13,28 +13,12 @@ from pathlib import Path
 def worker(batch, order):
     sys.path.insert(0, str(Path("engine").resolve()))
     import split
-    import transfer
 
-    if order:
-
-        class OrderIndex:
-            def get(self, key, default=()):
-                return transfer.patterns.get(tuple(s[0] for s in key), default)
-
-        transfer.sources = OrderIndex()
-        pick = transfer.pick
-
-        def by_order(
-            key, b, mask, avoid, target, context=None, slots=None, candidates=None
-        ):
-            return pick(key, b, mask, avoid, target, None, slots, candidates)
-
-        transfer.pick = by_order
     for k in batch:
         start = time.perf_counter()
         cpu = time.process_time()
         try:
-            split.project(k)
+            split.project(k, order_only=order)
         except Exception:  # noqa: BLE001 - keep the full denominator, like split.project CLI
             traceback.print_exc()
             print(k, "FAILED", flush=True)
