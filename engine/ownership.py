@@ -4,8 +4,6 @@ Each observation is a proposed repartition of a small set of strokes.
 Compare the union before/after so local evidence cannot add or remove ink.
 """
 
-from collections import defaultdict
-
 from covered_spurs import inset_seam
 from topology import frame_head
 from operand_edges import stacked_bars, water_contact
@@ -19,6 +17,7 @@ from crossings import (
     inspect_tabs,
 )
 from overlap import inspect_overlap
+from width_transition import band, sides, stacked_seam, recover as width_transition
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import polygonize, unary_union
 
@@ -30,26 +29,6 @@ def good(p):
         and not p.is_empty
         and all(Polygon(r).area < 20 for r in p.interiors)
     )
-
-
-def sides(g):
-    pts = list(g.simplify(1e-6).exterior.coords)
-    return zip(pts, pts[1:])
-
-
-def band(g, axis):
-    # Axis 0 is horizontal. Demand two long parallel edges.
-    counts = defaultdict(float)
-    for u, v in sides(g):
-        if u[1 - axis] == v[1 - axis]:
-            counts[u[1 - axis]] += abs(u[axis] - v[axis])
-    if not counts:
-        return
-    a = max(counts, key=counts.get)
-    low, high = (18, 48) if axis == 0 else (34, 100)
-    second = [v for v in counts if low < abs(a - v) < high and counts[v] > 35]
-    if second:
-        return sorted([a, max(second, key=counts.get)])
 
 
 def cut(g, a, b):
@@ -97,6 +76,16 @@ def inspect(names, original, apply=False):
         return names[i : i + len(labels)] == labels and all(
             good(p) for p in ps[i : i + len(labels)]
         )
+
+    for i, name in enumerate(names):
+        if name != "竖" or not good(ps[i]):
+            continue
+        for j, other in enumerate(names):
+            if i == j or other not in ("竖", "撇"):
+                continue
+            proposal = stacked_seam(ps[i], ps[j])
+            if proposal:
+                change("竖尾与下笔起笔沿双凹角分离", [i, j], proposal, min_delta=.01)
 
     for i, name in enumerate(names):
         if group(i, ["撇折", "横折钩"]):
@@ -503,6 +492,21 @@ def inspect(names, original, apply=False):
     inspect_endpoints(names, ps, change, good, band)
     inspect_three_way(names, ps, change, good, band)
     inspect_oblique_contacts(names, ps, change, good, apply)
+    # Work last, after all repairs that assume a constant-width shaft.
+    for i, name in enumerate(names):
+        if name not in ("横", "横折", "横折钩") or not good(ps[i]):
+            continue
+        levels = band(ps[i], 0)
+        if not levels:
+            continue
+        for j, other in enumerate(names):
+            if other not in ("竖", "竖钩", "撇", "竖弯") or not good(ps[j]):
+                continue
+            if not ps[i].intersects(ps[j]):
+                continue
+            proposal = width_transition(ps[i], ps[j], levels)
+            if proposal:
+                change("贯穿横段内按上下笔宽过渡", [i, j], proposal, min_delta=.01)
     if not apply:
         for ids, replacement in terminal_contacts(names, ps, set(range(len(ps))), band):
             change("接触端未沿笔缘收齐", ids, replacement, min_delta=.01)

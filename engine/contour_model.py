@@ -7,7 +7,7 @@ from engine import pie_rules, fold_rules, visible_arcs
 
 N = 384
 FOLDS = {"横垂折", "垂竖折"}
-STEMS = {"齐横", "垂竖", "常规竖钩", "类似竖"}
+STEMS = {"齐横", "垂竖", "变宽垂竖", "常规竖钩", "类似竖"}
 
 
 def sections(p, axis, levels):

@@ -15,6 +15,8 @@ import {
   horizontalFace,
   flatSeat,
   flushHorizontalHead,
+  flushBodyEnd,
+  variableStem,
   terminalSeam,
 } from "../geometry/stroke-landmarks.mjs";
 
@@ -533,7 +535,7 @@ const marked = (key, dims) => {
 // Measure the two end faces against the central shaft, independently of
 // neighbouring strokes and of the reference pool. A rising straight cut
 // and a rounded return have distinct lower edges.
-function stemTraits(rings, size, angle, headNeighbors, head, tail) {
+function stemTraits(rings, size, angle, headNeighbors, head, tail, banks) {
   const [, y, , h] = size,
     axis = arm(rings, size, 1, true, 0.35, 0.65);
   const mid = axis[Math.floor(axis.length / 2)];
@@ -556,7 +558,11 @@ function stemTraits(rings, size, angle, headNeighbors, head, tail) {
     return Math.max(...hits) - Math.min(...hits);
   };
   const w = widthAt(mid[1]);
-  const headSerif = verticalHead(rings, size, {
+  // A changing shaft needs the rail nearest the cap, not the central width.
+  const first = banks.sort((a,b) => b.hi-a.hi)[0];
+  const headSerif = verticalHead(rings, size, first ? {
+    x: first.upper[1], level: first.hi, slope: 0,
+  } : {
     x: mid[0] + w / 2, level: mid[1], slope,
   });
   // Independent stems also have a full shaft for comparing end widths.
@@ -637,9 +643,26 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         : neighbors;
       const head = end(a, rings, headNeighbors),
         tail = end(b, rings, neighbors);
-      const flushHead = (n.startsWith("竖") || ["撇","平撇","撇折","撇点","弯钩"].includes(n)) &&
+      let flushHead = (n.startsWith("竖") || ["撇","平撇","撇折","撇点","弯钩"].includes(n)) &&
         flushHorizontalHead(rings, headNeighbors, inside);
+      const flatLeft = n.startsWith("横") &&
+        flushBodyEnd(rings, headNeighbors, 0, -1, a[0]);
+      const flatEnd = ["竖", "横折", "撇", "平撇", "横撇", "点"].includes(n)
+        ? flushBodyEnd(rings, neighbors, 1, -1, b[0])
+        : ["横", "竖折", "撇折", "横折折"].includes(n) &&
+          flushBodyEnd(rings, neighbors, 0, 1, b[0]);
+      // Only the serif is constrained. Coverage remains independently measurable.
+      const finish = dims => {
+        const flatStart = flatLeft || flushHead;
+        if (flatStart) dims[1] = "无";
+        if (flatEnd) dims[2] = "无";
+        if (g.flatEnds) g.flatEnds[i] = [!!flatStart, !!flatEnd];
+        return marked(key, dims);
+      };
       const recordHead = measurement => {
+        // A horizontal contact can leave the curved underside of a cap
+        // entirely exposed (卡). The small straight bevel of 腺 is a seam.
+        if (measurement?.serif === "弧") flushHead = false;
         if (flushHead) measurement = {over: 0, serif: "无"};
         (g[field + "HeadKind"] ??= {})[i] = measurement?.serif ?? null;
         (g[field + "HeadOver"] ??= {})[i] = measurement
@@ -650,7 +673,7 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         if (flushStem(rings, neighbors)) {
           (g[field + "Angles"] ??= {})[i] = 0;
           recordHead({over: 0, serif: "无"});
-          return marked(key, ["垂竖", "无", "无", "无", "无"]);
+          return finish(["垂竖", "无", "无", "无", "无"]);
         }
         const angle = shaftAngle(rings, size);
         if (Math.abs(angle) >= slantLimit) {
@@ -660,9 +683,11 @@ export function makeAnalyzer(_glyphs, paths, dims) {
             flatSeat(rings, neighbors, false, inside) ?? tail.covered;
         }
         (g[field + "Angles"] ??= {})[i] = Number(angle.toFixed(2));
-        const [cap, foot, covered] = stemTraits(rings, size, angle, headNeighbors, head, tail);
-        return marked(key, [
-          Math.abs(angle) >= slantLimit ? "倾竖" : "垂竖",
+        const banks = [];
+        const variable = variableStem(rings, neighbors, banks);
+        const [cap, foot, covered] = stemTraits(rings, size, angle, headNeighbors, head, tail, banks);
+        return finish([
+          Math.abs(angle) >= slantLimit ? "倾竖" : variable ? "变宽垂竖" : "垂竖",
           recordHead(cap), foot, flushHead ? "无" : covered,
           yn(tail.covered),
         ]);
@@ -859,8 +884,7 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         dims[1] = "无";
         if (n.startsWith("竖")) dims[3] = "无";
       }
-      marked(key, dims);
-      return dims;
+      return finish(dims);
     });
   };
 }

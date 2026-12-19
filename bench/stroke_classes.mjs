@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { restore } from "../engine/restore.mjs";
 import { vertical } from "./vertical_atlas.mjs";
 import fs from "node:fs";
 import {
@@ -18,6 +20,26 @@ const dims = [],
   byKey = new Map();
 const stats = {};
 const analyze = makeAnalyzer(glyphs, paths, dims);
+// Preserve original path IDs for fingerprints and historical comparisons.
+const jobs = {};
+for (const [k, g] of Object.entries(glyphs)) {
+  if (!g.seq.some(([n]) => n === "竖")) continue;
+  for (const id of g.paths) dims[id] ??= outlineBounds(paths[id]);
+  const slots = analyze(k, {...g}, "paths").flatMap(([form],i) =>
+    form === "变宽垂竖" ? [i] : []);
+  if (slots.length) jobs[k] = [g.seq.map(([n]) => n), g.paths.map(id => paths[id]), slots];
+}
+const normalized = JSON.parse(execFileSync(process.argv[3], ["-m", "bench.atlas_stems"], {
+  input: JSON.stringify(jobs), maxBuffer: 16*1024*1024,
+}));
+for (const [k, edits] of Object.entries(normalized)) {
+  if (!Object.keys(edits).length) continue;
+  const g = glyphs[k];
+  g.sourcePaths = g.paths.slice();
+  for (const [i, path] of Object.entries(edits)) {
+    g.paths[i] = paths.push(restore(jobs[k][1].join(" "), path)) - 1;
+  }
+}
 for (const [k, g] of Object.entries(glyphs)) {
   // 历史稿（old）只保留路径下标供走势标记用，不再分类——页面不展示旧稿分组。
   for (const field of ["paths"]) {
@@ -54,6 +76,12 @@ for (const [k, g] of Object.entries(glyphs)) {
       return byKey.get(key);
     });
   }
+}
+for (const g of Object.values(glyphs)) {
+  if (!g.sourcePaths) continue;
+  g.normalizedPaths = g.paths;
+  g.paths = g.sourcePaths;
+  delete g.sourcePaths;
 }
 console.log(
   Object.keys(glyphs).length,

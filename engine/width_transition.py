@@ -1,0 +1,193 @@
+"""Recover a change of shaft width hidden by a horizontal crossing."""
+
+from collections import defaultdict
+from shapely.geometry import LineString, Polygon, box, Point
+
+
+def sides(g):
+    pts = list(g.simplify(1e-6).exterior.coords)
+    return zip(pts, pts[1:])
+
+
+def band(g, axis):
+    # Axis 0 is horizontal. Demand two long parallel edges.
+    counts = defaultdict(float)
+    for u, v in sides(g):
+        if u[1 - axis] == v[1 - axis]:
+            counts[u[1 - axis]] += abs(u[axis] - v[axis])
+    if not counts:
+        return
+    a = max(counts, key=counts.get)
+    low, high = (18, 48) if axis == 0 else (34, 100)
+    second = [v for v in counts if low < abs(a - v) < high and counts[v] > 35]
+    if second:
+        return sorted([a, max(second, key=counts.get)])
+
+
+def transition(bar, stem, levels, *, allow_equal=False):
+    if not levels:
+        return
+    low, high = levels
+    if not (
+        18 < high - low < 48
+        and stem.bounds[1] < low - 38
+        and stem.bounds[3] > high + 38
+    ):
+        return
+
+    def band_at(y):
+        l, _, r, _ = stem.bounds
+        section = stem.intersection(LineString([(l - 1, y), (r + 1, y)]))
+        if section.geom_type == "LineString" and 32 < section.length < 90:
+            return (section.bounds[0], section.bounds[2])
+
+    # Both banks must be independently observable straight rails.
+    top, bottom = band_at(high + 1), band_at(low - 1)
+    if not top or not bottom:
+        return
+    for start, d, face in [(high, 1, top), (low, -1, bottom)]:
+        for dist in (12, 36):
+            pair = band_at(start + d * dist)
+            if not pair or max(abs(x - y) for x, y in zip(face, pair)) > 0.05:
+                return
+    x, X = top
+    u, U = bottom
+    w = X - x
+    delta = w - (U - u)
+    equal = max(abs(x - u), abs(X - U)) < 0.001
+    l, r = min(x, u), max(X, U)
+    if allow_equal and equal:
+        # Width on the exposed banks determines the rails. Include protrusions
+        # in the replacement frame, but never absorb a distant arm or hook.
+        span = stem.intersection(box(stem.bounds[0] - 1, low, stem.bounds[2] + 1, high))
+        # A step exactly on the two boundaries leaves zero-area line fragments.
+        if span.geom_type == "GeometryCollection":
+            span = span.buffer(0)
+        if span.is_empty or span.geom_type != "Polygon":
+            return
+        l, r = min(l, span.bounds[0]), max(r, span.bounds[2])
+        if max(x - l, r - X) > 0.12 * w:
+            return
+    elif not 1 < abs(delta) < w * 0.22 or min((u - x) * delta, (X - U) * delta) < -0.01:
+        return
+    # Require clean continuation of the bar immediately to the left and right.
+    for a, b in [(l - 12, l), (r, r + 12)]:
+        if box(a, low, b, high).difference(bar).area > 0.01:
+            return
+        if (
+            bar.intersection(box(a, low - 3, b, high + 3)).area
+            > (b - a) * (high - low) + 0.01
+        ):
+            return
+    frame = box(l, low, r, high)
+    if frame.difference(bar.union(stem)).area > 0.01:
+        return
+    cell = Polygon([(x, high), (X, high), (U, low), (u, low)])
+    return frame, cell
+
+
+def recover(bar, stem, levels):
+    result = transition(bar, stem, levels, allow_equal=True)
+    if not result:
+        return
+    frame, cell = result
+    # Bound the amount of ink reassigned at an otherwise straight crossing.
+    if (
+        cell.area == cell.envelope.area
+        and cell.symmetric_difference(stem.intersection(frame)).area > 0.22 * cell.area
+    ):
+        return
+    replacement = stem.difference(frame).union(cell)
+    complete = bar.union(frame)
+    if (
+        replacement.geom_type == "Polygon"
+        and complete.geom_type == "Polygon"
+        and replacement.symmetric_difference(stem).area
+        + complete.symmetric_difference(bar).area
+        > 0.01
+    ):
+        return complete, replacement
+
+
+def evidence(stem, neighbors):
+    crossings = []
+    for bar in neighbors or ():
+        if bar.geom_type != "Polygon" or not bar.intersects(stem):
+            continue
+        result = transition(bar, stem, band(bar, 0), allow_equal=True)
+        if not result:
+            continue
+        frame, cell = result
+        if (
+            frame.difference(bar).area > 0.01
+            or stem.intersection(frame).symmetric_difference(cell).area > 0.01
+        ):
+            return []
+        a, b, c, d = list(cell.exterior.coords)[:4]
+        if abs((b[0] - a[0]) - (c[0] - d[0])) < 0.001:
+            continue  # Equal banks must pass, but do not prove a change of width.
+        crossings.append(
+            dict(
+                top=a[1],
+                bottom=c[1],
+                upper=round(b[0] - a[0], 3),
+                lower=round(c[0] - d[0], 3),
+            )
+        )
+    return crossings
+
+
+def stacked_seam(upper, lower):
+    """Join two shared reentrant corners at a vertical foot / next cap contact."""
+    if upper.geom_type != "Polygon" or lower.geom_type != "Polygon":
+        return
+    x, y, X, Y = upper.bounds
+    if not (
+        40 < X - x < 130
+        and Y - y > 100
+        and y - 1 < lower.bounds[3] < y + 100
+        and lower.bounds[1] < y - 100
+        and upper.intersection(lower).area > 2
+    ):
+        return
+    ink = upper.union(lower)
+    if ink.geom_type != "Polygon" or sum(Polygon(r).area for r in ink.interiors) > 0.01:
+        return
+    pts = list(ink.exterior.coords)[:-1]
+    corners = []
+    for i, (a, b) in enumerate(pts):
+        if not (y - 0.01 <= b < y + 32 and x - 0.01 <= a <= X + 0.01):
+            continue
+        u, v = pts[i - 1]
+        s, t = pts[(i + 1) % len(pts)]
+        turn = (a - u) * (t - b) - (b - v) * (s - a)
+        if (turn if ink.exterior.is_ccw else -turn) >= -0.01:
+            continue
+        if max(g.boundary.distance(Point(a, b)) for g in (upper, lower)) < 0.001:
+            corners.append(i)
+    # A fully duplicated cap can contribute its lower return corner too.
+    if len(corners) == 3:
+        bottom = min(corners, key=lambda i: pts[i][1])
+        if all(pts[j][1] - pts[bottom][1] > 15 for j in corners if j != bottom):
+            corners.remove(bottom)
+    if len(corners) != 2:
+        return
+    i, j = corners
+    a, b = pts[i]
+    c, d = pts[j]
+    if not (8 < abs(a - c) < 75 and abs(b - d) < 0.35 * abs(a - c)):
+        return
+    parts = [Polygon(pts[i : j + 1]), Polygon(pts[j:] + pts[: i + 1])]
+    if not all(g.is_valid and not g.is_empty for g in parts):
+        return
+    top, bottom = sorted(parts, key=lambda p: p.bounds[3], reverse=True)
+    if (
+        abs(top.bounds[3] - Y) < 0.01
+        and abs(bottom.bounds[1] - lower.bounds[1]) < 0.01
+        and bottom.bounds[3] <= max(b, d) + 10
+        and top.bounds[1] >= y - 1
+        and top.symmetric_difference(upper).area < upper.area * 0.18
+        and bottom.symmetric_difference(lower).area < lower.area * 0.18
+        and top.union(bottom).symmetric_difference(ink).area < 0.01
+    ):
+        return top, bottom

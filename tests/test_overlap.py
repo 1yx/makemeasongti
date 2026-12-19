@@ -26,6 +26,49 @@ class WholeCrossings(unittest.TestCase):
         )
         self.assertFalse(inspect(names, after)[1])
 
+    def test_crossing_changes_width_only_inside_bar(self):
+        stepped = self.stem.union(box(198, 230, 262, 500))
+        notch = Polygon([(200, 200), (230, 215), (260, 200)])
+        tapered = stepped.union(Polygon([(198,230), (262,230), (260,200), (200,200)]))
+        self.verify(["横折钩", "竖"], [self.bar.difference(notch), stepped], [self.bar, tapered])
+        self.verify(["横", "竖"], [self.bar, stepped], [self.bar, tapered])
+
+    def test_second_crossing_with_equal_banks_has_no_step(self):
+        from width_transition import recover
+        chipped = self.stem.difference(box(258, 200, 261, 230))
+        bar, fixed = recover(self.bar, chipped, [200, 230])
+        self.assertTrue(fixed.equals(self.stem))
+        self.assertIsNone(recover(bar, fixed, [200, 230]))
+
+    def test_equal_banks_reject_a_waist_or_bulge_even_after_a_valid_taper(self):
+        from width_transition import evidence, recover
+        upper = box(0, 360, 500, 390)
+        stem = Polygon([(200,0),(260,0),(260,360),(256,390),(256,500),
+                        (204,500),(204,390),(200,360)])
+        bars = [upper, self.bar]
+        self.assertEqual(len(evidence(stem, bars)), 1)
+        self.assertIsNone(recover(self.bar, stem, [200,230]))
+        waist = stem.difference(box(190,200,205,230)).difference(box(256,200,270,230))
+        bulge = stem.union(box(199,200,261,230))
+        for broken in (waist, bulge):
+            self.assertFalse(evidence(broken, bars))
+            bar, fixed = recover(self.bar, broken, [200,230])
+            self.assertTrue(fixed.equals(stem))
+            self.assertTrue(bar.equals(self.bar))
+            self.assertEqual(len(evidence(fixed, bars)), 1)
+
+    def test_overlapping_vertical_ends_split_at_shared_corners(self):
+        from width_transition import stacked_seam
+        upper = Polygon([(100,500),(160,500),(160,210),(140,200),(100,205)])
+        cap = Polygon([(60,0),(120,0),(120,170),(150,198),(140,200),(100,205),(60,210)])
+        spike = Polygon([(100,205),(118,222),(120,202.5)])
+        lower = cap.union(spike)
+        top, bottom = stacked_seam(upper,lower)
+        self.assertTrue(top.equals(upper))
+        self.assertTrue(bottom.equals(cap))
+        self.assertIsNone(stacked_seam(top,bottom))
+        self.assertIsNone(stacked_seam(self.stem,self.bar))
+
     def test_inward_notch(self):
         self.verify(
             ["横", "竖钩"],

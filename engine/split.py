@@ -6,6 +6,11 @@ import math
 import sys
 import traceback
 from collections import defaultdict
+from pathlib import Path
+
+# CLI workers load both engine.* packages and sibling modules.
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import cv2 as cv
 import numpy as np
@@ -511,7 +516,7 @@ def repair_seam_slivers(k, names, result, checks, changes):
     # A backtracking seam can occur in the middle of an exposed edge too.
     for slot in sorted(failures(checks)):
         i = slot - 1
-        if checks[i]["reason"] not in ("右缘转角异常", "局部差异", "笔段或覆盖区无法可靠定位"):
+        if checks[i]["reason"] not in ("右缘转角异常", "局部差异", "笔段或覆盖区无法可靠定位", "笔身局部宽度突变"):
             continue
         parts = result[0]
         for fixed, joined, h in covered_spurs.seam_slivers(parts, i):
@@ -587,7 +592,7 @@ def repair_joint(k, names, result, checks, changes):
         reason = checks[i]["reason"]
         frame = reason == "框部接缝侵入竖头"
         if not frame and reason not in (
-            "左缘转角异常", "右缘转角异常", "尾部两侧外伸异常", "局部差异"
+            "左缘转角异常", "右缘转角异常", "尾部两侧外伸异常", "局部差异", "笔身局部宽度突变"
         ):
             continue
         best = None
@@ -667,6 +672,28 @@ def repair_contacts(k, names, result, checks, changes):
             else:
                 break
     return result, checks
+
+
+def reconnect(k, names, result, rows, changes, *, final_review=False):
+    """Try one local seam repair. A retry must pass without a soft waiver."""
+    alt, fixes = seam_review.straighten(result, rows)
+    if not fixes:
+        return result, rows
+    adjusted, repairs = ownership_checks(names, alt[0], apply=True)
+    if ownership_checks(names, adjusted)[1]:
+        return result, rows
+    if unary_union(result[0]).symmetric_difference(unary_union(adjusted)).area > .01:
+        return result, rows
+    alt = (adjusted, *alt[1:])
+    checks = group_checks(k, alt)
+    if final_review:
+        seam_review.review(k, catalog, alt, checks)
+    seam_review.audit(checks, seam_review.contact_risks(adjusted))
+    if not failures(checks) < failures(rows):
+        return result, rows
+    changes.extend(fixes)
+    changes.extend(repairs)
+    return alt, checks
 
 
 def recut(k, result, changes, prior=None):
@@ -754,6 +781,9 @@ def recut(k, result, changes, prior=None):
                 )
                 after = group_checks(k, alt)
                 alt, after = repair_seam_slivers(k, names, alt, after, repairs)
+                if any(r.get("segment_error") for r in after):
+                    seam_review.audit(after, seam_review.contact_risks(alt[0]))
+                    alt, after = reconnect(k, names, alt, after, repairs)
                 remaining = failures(after)
                 trial["remaining"] = sorted(remaining)
                 if not remaining < bad or slot in remaining:
@@ -949,19 +979,9 @@ def solve(k):
 
     seam_review.audit(gate["checks"], seam_review.contact_risks(result[0]))
     if failures(gate["checks"]):
-        alt, fixes = seam_review.straighten(result, gate["checks"])
-        if fixes:
-            adjusted, repairs = ownership_checks(names, alt[0], apply=True)
-            alt = (adjusted, *alt[1:])
-            fixes.extend(repairs)
-        if fixes and not ownership_checks(names, alt[0])[1]:
-            checks = group_checks(k, alt)
-            seam_review.review(k, catalog, alt, checks)
-            seam_review.audit(checks, seam_review.contact_risks(alt[0]))
-            if failures(checks) < failures(gate["checks"]):
-                result = alt
-                changes.extend(fixes)
-                gate.update(checks=checks, passed=not failures(checks))
+        result, gate["checks"] = reconnect(
+            k, names, result, gate["checks"], changes, final_review=True
+        )
     seam_review.audit(gate["checks"], ownership_checks(names, result[0])[1])
     gate["rejected_layout"] = rejected_layout.rejected(k, result[0])
     gate["passed"] = not gate["rejected_layout"] and not failures(gate["checks"])
@@ -1012,7 +1032,7 @@ def project(k, order_only=False):
     ]
     for r in gate["checks"]:
         if "limits" in r and r.get("samples", 0) >= 2:
-            r["contour"] = outline.preview(k, r["name"], r["features"])
+            r["contour"] = outline.preview(k, r["name"], r.get("body_class", r["features"]))
     detail = dict(
         changes=changes,
         outline_gate=gate,

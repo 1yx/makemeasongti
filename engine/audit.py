@@ -10,6 +10,7 @@ from ownership import inspect
 from ti_checks import apply_ti_checks
 from shape_guard import apply_shape_verdict, main_parts
 from outline_gate import OutlineGate
+from engine import segment_checks
 
 
 def audit(glyph, names):
@@ -54,6 +55,14 @@ if __name__ == "__main__":
         ink = shape(parse(json.loads(source.read_text())["path"]))
         hits = inspect(names, polys)[1]
         rows = []
+        # Verify the actual serialized paths with the same pre-median guides.
+        # A later contour or corner waiver cannot erase a local defect.
+        geometry, errors = segment_checks.check(
+            names, [r["features"] for r in d["outline_gate"]["checks"]],
+            polys, d["guides"],
+            [p.geom_type == "Polygon" and not p.is_empty and p.is_valid and not p.interiors
+             for p in polys],
+        )
         for r, poly, line in zip(
             d["outline_gate"]["checks"], polys, d["guides"], strict=True
         ):
@@ -65,7 +74,7 @@ if __name__ == "__main__":
             # from a missing one. Keep the full terminal span check on hooks.
             contacts = [p for p in polys if p is not poly and p.is_valid]
             neighbors = None
-            if r["name"] == "撇" or (r["features"][0] == "垂竖" and r["features"][3] == "有"):
+            if r["name"] == "撇" or (r["features"][0] in ("垂竖","变宽垂竖") and r["features"][3] == "有"):
                 neighbors = contacts
             metrics = (
                 bank.compare(
@@ -78,6 +87,11 @@ if __name__ == "__main__":
             )
             if not detached and not hits and r.get("corner_check"):
                 bank.confirm_corners(char, r["name"], metrics, parts[0], line, ink, contacts)
+            index = r["stroke"] - 1
+            if geometry[index]:
+                metrics["geometry"] = geometry[index]
+            if index in errors:
+                metrics["reason"] = errors[index]
             metrics.pop("visible_path", None)
             rows.append(
                 dict(

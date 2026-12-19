@@ -437,3 +437,77 @@ export function flushHorizontalHead(rings, neighbors, inside) {
     neighbors.some(n => probes.every(x =>
       inside([x,y+.5], n.rings) && !inside([x,y-.5], n.rings)));
 }
+
+// A shared tip alone does not prove that the entire serif is gone (桐、卡).
+// Follow one connected band inward, never the bounding box of a folded stroke.
+export function flushBodyEnd(rings, neighbors, axis, sign, anchor) {
+  if (rings.length !== 1 || !neighbors.length) return false;
+  const other = 1 - axis;
+  const level = sign * Math.max(...rings[0].map(p => sign * p[axis]));
+  if (Math.abs(anchor[axis] - level) > 12) return false;
+  const edge = rings[0].filter(p => Math.abs(p[axis] - level) < .05);
+  const lo = Math.min(...edge.map(p => p[other]));
+  const hi = Math.max(...edge.map(p => p[other]));
+  const width = hi - lo;
+  if (width < 16 || width > 110 || anchor[other] < lo - 2 || anchor[other] > hi + 2)
+    return false;
+  const covers = ([l, r]) => l <= lo + .3 && r >= hi - .3;
+  // Include near-face vertices to catch short returns between sampling stations.
+  const depths = new Set([.2, 8, 20, 40, 60]);
+  for (const p of rings[0]) {
+    const d = sign * (level - p[axis]);
+    if (d > .2 && d < 60) depths.add(d);
+  }
+  for (const d of depths) {
+    const tolerance = d < 1 ? .3 : width * .08;
+    if (!intervals(rings, axis, level - sign * d).some(([l, r]) =>
+      Math.abs(l - lo) <= tolerance && Math.abs(r - hi) <= tolerance))
+      return false;
+  }
+  return neighbors.some(n =>
+    [.2, 1].every(d => intervals(n.rings, axis, level + sign * d).some(covers)) &&
+    !intervals(n.rings, axis, level - sign * .2).some(([l, r]) =>
+      Math.min(hi, r) - Math.max(lo, l) > .3));
+}
+
+// Two straight banks outside the same horizontal stroke, possibly with
+// different left/right insets. The interior bridge is checked separately.
+export function variableStem(rings, neighbors, banks = null) {
+  if (rings.length !== 1) return false;
+  const ys = rings[0].map(p => p[1]);
+  const y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const bank = (y, sign) => {
+    const samples = [1, 12, 36].map(d => intervals(rings, 1, y + sign*d));
+    if (!samples.every(row => row.length === 1)) return null;
+    const [[l, r]] = samples[0];
+    return r-l > 32 && r-l < 90 && samples.every(([[a,b]]) =>
+      Math.abs(a-l) < .05 && Math.abs(b-r) < .05) ? [l,r] : null;
+  };
+  for (const n of neighbors) {
+    if (!["横", "横折", "横折钩"].includes(n.name) || n.rings.length !== 1) continue;
+    const spans = new Map();
+    let a = n.rings[0].at(-1);
+    for (const b of n.rings[0]) {
+      if (a[1] === b[1]) spans.set(a[1], (spans.get(a[1]) || 0) + Math.abs(b[0]-a[0]));
+      a = b;
+    }
+    const levels = [...spans.keys()].sort((a,b) => spans.get(b)-spans.get(a));
+    const first = levels[0];
+    const second = levels.find(y => Math.abs(first-y)>18 && Math.abs(first-y)<48 && spans.get(y)>35);
+    if (second === undefined) continue;
+    const hi = Math.max(first,second), lo = Math.min(first,second);
+    if (hi+38 >= y1 || lo-38 <= y0) continue;
+    const upper = bank(hi,1), lower = bank(lo,-1);
+    if (!upper || !lower) continue;
+    const [x,X] = upper, [u,U] = lower;
+    const diff = X-x-(U-u);
+    if (Math.abs(diff)<=1 || Math.abs(diff)>=(X-x)*.22 ||
+        (u-x)*diff<-.01 || (X-U)*diff<-.01) continue;
+    if ([Math.min(x,u)-6, Math.max(X,U)+6].every(t =>
+        intervals(n.rings,0,t).some(([a,b]) => Math.abs(a-lo)<.01 && Math.abs(b-hi)<.01))) {
+      if (!banks) return true;
+      banks.push({hi, lo, upper, lower});
+    }
+  }
+  return !!banks?.length;
+}

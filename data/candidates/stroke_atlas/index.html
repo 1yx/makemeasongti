@@ -877,7 +877,7 @@
           <b>基本形态</b>　同一笔名内按外形划分。竖画在笔身中间 60% 取 13
           个横截面，用截面中点间斜率的中位数估计相对垂直方向的倾角，左右倾斜达到
           2°
-          暂归倾竖。提按轮廓长轴倾角分：不足 8°
+          暂归倾竖。变宽垂竖在横画上下各有稳定的竖身，粗细变化集中在交叉区内，可收窄或加宽。图谱展示交叉区重新切分后的轮廓，原稿保留。提按轮廓长轴倾角分：不足 8°
           为齐提（虫部底提一类），其余为常规提；高宽比超过 1.35 且带竖身的为点水提。横折弯钩按折后下行段分为乙、吃的横折倾弯钩和丸、仇、轨的横折垂弯钩。取从顶端向下
           24% 到 60% 的截面，向左倾斜达到 18°
           归入横折倾弯钩。横折钩先看横段斜率，再看折后下行段相对直线的弯曲程度。其他笔画按外框比例、长度或渐细特征试分。
@@ -1159,6 +1159,9 @@
     const isProd = (s) => ["reviewed", "confirmed", "pi", "quad"].includes(s);
     const source = (r) => glyphs[r.k].src;
     const gs = (g) => g.pathsGroups;
+    for (const g of Object.values(glyphs)) {
+      if (g.normalizedPaths) g.paths = g.normalizedPaths;
+    }
     const ids = (g) => g.paths;
     function rebuild() {
       sets = groups.map(() => []);
@@ -1182,7 +1185,7 @@
       // 每个笔名先按基本形态分组。竖、提、横折钩、横折弯钩用固定表，通用的均衡／宽展／纵长型次之，
       // 其余形态按带样例、再按样本数排。
       const fixed = {
-          竖: ["垂竖", "倾竖"],
+          竖: ["垂竖", "变宽垂竖", "倾竖"],
           提: Object.keys(lifting),
           横折钩: Object.keys(folds),
           横折弯钩: Object.keys(bends),
@@ -2058,7 +2061,7 @@ function foldChart(model, actual) {
     }
     if (!number && (names.includes(k) || k === "全部"))
       selected = k === "全部" ? "" : k;
-    if (k === "竖" && ["倾竖", "垂竖"].includes(number)) {
+    if (k === "竖" && ["倾竖", "垂竖", "变宽垂竖"].includes(number)) {
       selected = k;
       filters[0] = number;
     } else if (glyphs[k] && number)

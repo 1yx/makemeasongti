@@ -15,7 +15,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.stroke_summary import visible, svg_path
 from engine.contour_model import register, fit, score, diagram
-from engine import corner_profile, exposed_edges, covered_spurs, pie_rules
+from engine import width_transition, corner_profile, exposed_edges, covered_spurs, pie_rules, segment_checks
 from engine.topology import shoulder_anchor
 from engine.joint_seam import frame_bridge
 from engine.outlines import parse, shape
@@ -99,7 +99,7 @@ class OutlineGate:
     def confirm_corners(self, k, name, row, g, line, ink, neighbors):
         """Second pass only after all normal attempts and ownership repairs."""
         vec = row.get("features")
-        if not self.profiles or not row.get("reason") or not vec or vec[0] not in {
+        if row.get("segment_error") or not self.profiles or not row.get("reason") or not vec or vec[0] not in {
             "齐横", "垂竖", "常规横钩", "垂竖提", "常规撇折", "横弧撇",
             "常规弯钩", "常规横斜钩", "常规竖弯钩", "齐横直折", "垂竖折弯钩",
         }:
@@ -120,9 +120,9 @@ class OutlineGate:
                 row.update(samples=len(ids), references=[[self.labels[j][0],self.labels[j][3]] for j in ids],
                            projected_from=self.labels[ids[0]][2])
 
-    def compare_candidates(self, k, name, vec, g, line, neighbors=None, ink=None):
+    def compare_candidates(self, k, name, vec, g, line, neighbors=None, ink=None, flat=(False, False)):
         # A seam is not evidence that the entire serif disappeared.
-        hidden = [i for i in (1, 2) if vec[i + 2] == "有"]
+        hidden = [i for i in (1, 2) if vec[i + 2] == "有" and not flat[i-1]]
         opts = {} if neighbors is None else {"neighbors": neighbors}
         if ink is not None:
             opts["ink"] = ink
@@ -162,10 +162,22 @@ class OutlineGate:
         return best
 
     def compare(self, k, name, vec, g, line, neighbors=None, ink=None, contacts=None):
+        if name == "竖" and vec[0] == "变宽垂竖":
+            crossings = width_transition.evidence(g, neighbors if contacts is None else contacts)
+            if not crossings:
+                return dict(samples=0, features=vec, references=[], model="atlas-v14",
+                            reason="变宽竖交叉区不连续")
+            # Validate the crossing independently before borrowing ordinary stem references.
+            if len(self.independent(k, name, vec)) < 2:
+                body = ["垂竖", *vec[1:]]
+                result = self.compare(k, name, body, g, line, neighbors, ink, contacts)
+                return dict(result, features=vec, body_class=body, width_transitions=crossings)
         ids = self.reference_ids(k, name, vec)
         masked = bool(ids) and (name, tuple(vec)) not in self.members
         refs = [[self.labels[j][0], self.labels[j][3]] for j in ids]
         row = dict(samples=len(ids), features=vec, references=refs, model="atlas-v14")
+        if name == "竖" and vec[0] == "变宽垂竖":
+            row["width_transitions"] = crossings
         if masked:
             row["projected_from"] = list(vec[:3]) + ["无", "无"]
         # A foreign horizontal bar must not disappear into a trimmed tail.
@@ -312,17 +324,19 @@ class OutlineGate:
         ]
         lines = [np.asarray(l).tolist() for l in guides]
         print(
-            json.dumps(dict(k=k, seq=seq, paths=paths)),
+            json.dumps(dict(k=k, seq=seq, paths=paths, withEnds=True)),
             file=self.worker.stdin,
             flush=True,
         )
-        vectors = json.loads(self.worker.stdout.readline())
+        response = json.loads(self.worker.stdout.readline())
+        vectors, flat = response["vectors"], response["flatEnds"]
         sources = {
             s: label
             for m in matches
             for s, label in zip(m["slots"], m.get("outline_classes", []))
         }
         names = [s[0] for s in seq]
+        evidence, errors = segment_checks.check(names, vectors, final, lines, valid)
         protected = set(frame_heads(names, matches))
         result = []
         for i, ((name, *_), vec, g, line) in enumerate(
@@ -351,12 +365,23 @@ class OutlineGate:
                 metrics = dict(reason="穿撇竖头与迁移源不符", features=vec)
             elif not vec:
                 metrics = dict(reason="轮廓分类证据不足")
+            elif i-1 in errors:
+                metrics = dict(reason=errors[i-1], features=vec, segment_error=True)
             else:
                 metrics = self.compare_candidates(
                     k, name, vec, g, line,
-                    [p for j, p in enumerate(final, 1) if j != i and valid[j-1]], ink=ink,
+                    [p for j, p in enumerate(final, 1) if j != i and valid[j-1]], ink=ink, flat=flat[i-1],
                 )
                 vec = metrics["features"]
+                if (name.startswith("竖") and metrics["reason"] and metrics["samples"] < 2
+                        and not flat[i-1][0] and vec[3] == "无"):
+                    hint = segment_checks.head_hint(self, k, name, g, line)
+                    if hint:
+                        metrics["head_hint"] = hint
+            if evidence[i-1]:
+                metrics["geometry"] = evidence[i-1]
+            if any(flat[i-1]):
+                metrics["flat_ends"] = flat[i-1]
             result.append(
                 dict(
                     stroke=i,

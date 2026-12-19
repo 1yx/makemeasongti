@@ -210,6 +210,8 @@ def alternatives(k, m, slot, checks):
     role = outline.roles[k][slot - 1]
 
     observed = checks[slot-1].get("features")
+    hint = checks[slot-1].get("head_hint")
+    flat = checks[slot-1].get("flat_ends", (False, False))
 
     def rank(label):
         vec = label.split(" · ")
@@ -220,12 +222,16 @@ def alternatives(k, m, slot, checks):
             distance = 4 * (observed[0] != vec[0])
             for t in (1, 2):
                 distance += observed[t+2] != vec[t+2]
-                if observed[t+2] == "无":
+                if observed[t+2] == "无" or flat[t-1]:
                     distance += observed[t] != vec[t]
+        refs = outline.independent(k, key[offset][0], vec)
+        if vec[0] == "变宽垂竖" and len(refs) < 2:
+            refs = outline.independent(k, key[offset][0], ["垂竖", *vec[1:]])
         return (
-            len(outline.independent(k, key[offset][0], vec)) < 2,
+            len(refs) < 2,
             label == prior,
             distance,
+            bool(hint and vec[1] != hint["serif"]),
             not any(outline.classes[c][i + offset] == role for c, i in groups[label]),
             not exact.intersection(groups[label]),
             -len(groups[label]),

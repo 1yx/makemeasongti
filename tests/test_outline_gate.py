@@ -49,6 +49,20 @@ class OutlineTests(unittest.TestCase):
         self.gate = OutlineGate(file, "", meta["classes"])
         self.addCleanup(self.gate.close)
 
+    def test_variable_stem_requires_a_complete_width_transition(self):
+        vec = ["变宽垂竖", *self.vec[1:]]
+        stem = box(200, 0, 260, 230).union(box(198, 230, 262, 500))
+        bar = box(0, 200, 500, 230)
+        def check(p, neighbors):
+            return self.gate.compare("扣", "竖", vec, p, [], neighbors)
+        for neighbors in ([], [bar]):
+            self.assertEqual(check(stem, neighbors)["reason"], "变宽竖交叉区不连续")
+        fixed = stem.union(Polygon([(198,230), (262,230), (260,200), (200,200)]))
+        result = check(fixed, [bar])
+        self.assertEqual(result["body_class"], self.vec)
+        self.assertEqual(result["features"], vec)
+        self.assertEqual(result["width_transitions"][0]["lower"], 60)
+
     def test_reclip_complete_references_without_polluting_exact_votes(self):
         self.gate.originals = {
             str(j): ["M 0 0 L 64 0 L 64 500 L 0 500 Z", [[32, 500], [32, 0]]]
@@ -109,6 +123,11 @@ class OutlineTests(unittest.TestCase):
 
         with patch.object(self.gate, "compare", side_effect=check):
             r = self.gate.compare_candidates("扣", "竖", vec, self.good, [])
+            locked = self.gate.compare_candidates(
+                "扣", "竖", vec, self.good, [], flat=(True, False)
+            )
+        self.assertEqual(locked["features"], vec)
+        self.assertEqual(locked["reason"], "缺少同类样本")
         self.assertEqual(r["unobservable"], ["头部衬线"])
         self.assertEqual(r["features"], candidates[0])
         self.assertEqual([x["samples"] for x in r["candidates"]], [0, 2])

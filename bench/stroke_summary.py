@@ -65,11 +65,11 @@ def cut_end(poly, line, budget=None):
 def visible(poly, median, flags, form=None):
     marks = []
     if any(flags):
-        if form in ("垂竖", "齐横"):
+        if form in ("垂竖", "变宽垂竖", "齐横"):
             x, y, X, Y = poly.bounds
             # Transferred guides can double back near a covered end.
             # For axis-aligned stems measure the axis on the actual cut.
-            vertical = form == "垂竖"
+            vertical = form in ("垂竖", "变宽垂竖")
             lo, hi = (y, Y) if vertical else (x, X)
             center = sections(
                 np.asarray(poly.exterior.coords),

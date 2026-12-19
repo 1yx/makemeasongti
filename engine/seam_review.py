@@ -161,6 +161,7 @@ def straighten(result, checks):
             "非贯穿接触端重叠",
             "共用切分桥折返",
             "笔身粗细异常",
+            "笔身局部宽度突变",
         }:
             continue
         for j, b in enumerate(parts):

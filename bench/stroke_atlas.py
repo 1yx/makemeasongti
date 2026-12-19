@@ -85,7 +85,7 @@ def build(out=None):
         dict(glyphs=glyphs, paths=paths), ensure_ascii=False, separators=(",", ":")
     )
     subprocess.run(
-        ["node", "bench/stroke_classes.mjs", str(out)],
+        ["node", "bench/stroke_classes.mjs", str(out), sys.executable],
         input=payload,
         text=True,
         cwd=ROOT,
