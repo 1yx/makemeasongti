@@ -455,3 +455,19 @@ test("左点从轮廓向左下取端，镜像后仍为常规点", async () => {
     assert.ok(a[0][1] > b[0][1]);
   }
 });
+
+test("水平整面平接压过竖钩右侧的斜边，局部接触不抹掉衬线", async () => {
+  const { makeAnalyzer } = await import("../bench/stroke_dimensions.mjs");
+  const { outlineBounds } = await import("../geometry/stroke-classes.mjs");
+  const paths = [
+    "M 30 400 L 320 400 L 320 430 L 30 430 Z",
+    "M 100 400 L 172 400 L 164 364 L 164 70 Q 164 10 80 0 L 25 60 L 100 60 Z",
+    "M 30 400 L 120 400 L 120 430 L 30 430 Z",
+  ];
+  const analyze = makeAnalyzer(null, paths, paths.map(p => outlineBounds(p)));
+  const check = (index, name) => analyze("测", {
+    seq: [["横", "", 0], [name, "", 1]], paths: [index, 1],
+  }, "paths")[1];
+  assert.deepEqual(check(0, "竖钩").slice(1,4), ["无","有","无"]);
+  assert.equal(check(2, "竖钩")[1], "直");
+});

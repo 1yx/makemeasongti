@@ -14,6 +14,7 @@ import {
   outgoingBar,
   horizontalFace,
   flatSeat,
+  flushHorizontalHead,
   terminalSeam,
 } from "../geometry/stroke-landmarks.mjs";
 
@@ -636,7 +637,10 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         : neighbors;
       const head = end(a, rings, headNeighbors),
         tail = end(b, rings, neighbors);
+      const flushHead = (n.startsWith("竖") || ["撇","平撇","撇折","撇点","弯钩"].includes(n)) &&
+        flushHorizontalHead(rings, headNeighbors, inside);
       const recordHead = measurement => {
+        if (flushHead) measurement = {over: 0, serif: "无"};
         (g[field + "HeadKind"] ??= {})[i] = measurement?.serif ?? null;
         (g[field + "HeadOver"] ??= {})[i] = measurement
           ? Number(measurement.over.toFixed(3)) : null;
@@ -659,7 +663,7 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         const [cap, foot, covered] = stemTraits(rings, size, angle, headNeighbors, head, tail);
         return marked(key, [
           Math.abs(angle) >= slantLimit ? "倾竖" : "垂竖",
-          recordHead(cap), foot, covered,
+          recordHead(cap), foot, flushHead ? "无" : covered,
           yn(tail.covered),
         ]);
       }
@@ -849,6 +853,11 @@ export function makeAnalyzer(_glyphs, paths, dims) {
             Math.min(...base.map((p) => p[0])) >
             42,
         );
+      }
+      // A falling stroke can still be clipped laterally by a second stroke.
+      if (flushHead) {
+        dims[1] = "无";
+        if (n.startsWith("竖")) dims[3] = "无";
       }
       marked(key, dims);
       return dims;

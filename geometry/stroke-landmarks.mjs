@@ -422,3 +422,18 @@ export function verticalHeadSeam(rings, head, neighbors, inside) {
   }
   return false;
 }
+
+// A complete horizontal cut has one continuous neighbour above it.
+// A cropped serif may have a short flat tip too, but projects beyond it.
+export function flushHorizontalHead(rings, neighbors, inside) {
+  const points = rings.flat();
+  const y = Math.max(...points.map(p => p[1]));
+  const xs = points.filter(p => y-p[1]<.2).map(p => p[0]);
+  const left = Math.min(...xs), right = Math.max(...xs);
+  if (right-left < 16 || right-left > 110) return false;
+  if (points.some(([x,v]) => y-v < 12 && (x < left-3 || x > right+3))) return false;
+  const probes = range(left+1, right-1, Math.ceil((right-left)/3));
+  return probes.every(x => inside([x,y-.5], rings)) &&
+    neighbors.some(n => probes.every(x =>
+      inside([x,y+.5], n.rings) && !inside([x,y-.5], n.rings)));
+}

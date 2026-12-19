@@ -1,6 +1,7 @@
 """Measure a falling stroke in its own frame. Coordinates are font units."""
 
 import numpy as np
+from shapely.geometry import Point
 from shapely.geometry.polygon import orient
 
 FORMS = {"长撇", "短撇", "左酉撇"}
@@ -37,6 +38,15 @@ def edges(poly, neighbors=None):
     # rotate onto a clipped top when the following edge continues right.
     if p[-1, 0] < p[0, 0] - 20 and p[-1, 1] > h - 25 and p[1, 0] <= p[0, 0]:
         p = np.roll(p, 1, axis=0)
+    # A neighbouring foot can split the sloped head face into two
+    # almost collinear segments. Keep the complete face out of the body.
+    if neighbors and len(p) > 5:
+        a, b, c = p[:3]
+        u, v = b - a, c - b
+        if (u[0] > 25 and v[0] > 10 and -.8 < u[1]/u[0] < -.15
+                and abs(u[1]/u[0] - v[1]/v[0]) < .05 and p[3,0] < c[0]
+                and any(g.boundary.distance(Point(b)) < .01 for g in neighbors)):
+            p = np.delete(p, 1, axis=0)
     v = np.roll(p, -1, axis=0) - p
     x, y = v.T
     near = p.sum(1) - p.sum(1).min()

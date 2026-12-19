@@ -466,3 +466,138 @@ def inspect_oblique_contacts(names, ps, change, good, apply):
                 )
             if valid and change("斜接缝沿原字凹角收齐", [i, j], [p, q], min_delta=0.01):
                 break
+
+
+def inspect_rail_contacts(names, ps, change, good, band):
+    """Require both anchor points to agree with the exposed shaft rails."""
+    for i, j in combinations(range(len(ps)), 2):
+        pair = names[i], names[j]
+        if pair not in {("横", "横"), ("竖", "横"), ("横", "撇"), ("竖", "撇")}:
+            continue
+        a, b = ps[i], ps[j]
+        if not good(a) or not good(b) or not a.intersects(b):
+            continue
+        cell = a.intersection(b)
+        if pair == ("横", "横"):
+            if not (
+                1 < cell.area < 150
+                and a.centroid.x < b.centroid.x
+                and abs(a.bounds[2] - cell.bounds[2]) < 0.01
+                and cell.bounds[0] - b.bounds[0] < 30
+            ):
+                continue
+            bands = band(a, 0), band(b, 0)
+            if not all(bands) or abs(bands[0][0] - bands[1][0]) > 10:
+                continue
+            for p, q, l in neck(a, b, 20, 55, 60):
+                x, y, X, Y = l.bounds
+                if (
+                    abs(y - bands[0][0]) < 0.01
+                    and abs(Y - bands[1][1]) < 0.01
+                    and abs(X - a.bounds[2]) < 0.01
+                    and abs(x - b.bounds[0]) < 0.01
+                ):
+                    change("同向横画沿两端凹角分离", [i, j], [p, q], min_delta=0.01)
+                    break
+        elif pair == ("竖", "横"):
+            if not (
+                i > 0
+                and names[i - 1] == "撇"
+                and j - i <= 3
+                and b.bounds[0] < a.bounds[2]
+                and b.bounds[0] > a.centroid.x
+                and cell.area < 0.01
+                and 20 < cell.length < 65
+            ):
+                continue
+            rails, levels = band(a, 1), band(b, 0)
+            if not rails or not levels:
+                continue
+            r = rails[1]
+            lo, hi = levels
+            if not (
+                0 < a.bounds[3] - hi < 20
+                and 0 < r - b.bounds[0] < 15
+                and ps[i - 1].distance(Point(b.bounds[0], a.bounds[3])) < 0.01
+            ):
+                continue
+            for p, q, l in neck(a, b, 18, 50, 65):
+                x, y, X, Y = l.bounds
+                if (
+                    abs(x - r) < 0.01
+                    and 3 < X - x < 25
+                    and abs(y - lo) < 0.01
+                    and abs(Y - hi) < 0.01
+                    and l.distance(Point(x, y)) < 0.01
+                    and p.area > a.area
+                ):
+                    change("撇下竖肩延续顶边", [i, j], [p, q], min_delta=0.01)
+                    break
+        elif (
+            pair == ("横", "撇")
+            and j == i + 2
+            and names[i + 1] == "竖"
+            and good(ps[i + 1])
+        ):
+            levels, rails = band(a, 0), band(ps[i + 1], 1)
+            if not levels or not rails or cell.area > 0.01 or cell.length < 10:
+                continue
+            lo, hi = levels
+            x = rails[0]
+            if not (
+                abs(b.bounds[2] - x) < 0.01
+                and abs(b.bounds[3] - lo) < 0.01
+                and 1 < lo - cell.bounds[1] < hi - lo
+                and ps[i + 1].covers(box(x, lo, rails[1], hi))
+            ):
+                continue
+            for p, q, l in neck(a, b, 10, 100, 65):
+                if (
+                    abs(l.bounds[0] - cell.bounds[0]) < 0.01
+                    and abs(l.bounds[2] - x) < 0.01
+                    and all(abs(y - lo) < 0.01 for _, y in l.coords)
+                ):
+                    change("横下撇头沿横画下缘平接", [i, j], [p, q], min_delta=0.01)
+                    break
+        elif (
+            pair == ("竖", "撇")
+            and i
+            and names[i - 1] == "横"
+            and good(ps[i - 1])
+            and cell.area > 1
+        ):
+            bar = ps[i - 1]
+            levels, rails = band(bar, 0), band(a, 1)
+            if not levels or not rails:
+                continue
+            lo, hi = levels
+            x, r = rails
+            if not (
+                abs(b.bounds[3] - lo) < 0.01
+                and b.bounds[2] < r
+                and b.bounds[0] < x - 100
+                and b.bounds[1] < a.bounds[1] - 100
+                and a.bounds[3] > hi + 50
+                and abs(a.bounds[0] - x) < 0.01
+            ):
+                continue
+            cross = box(x, lo, r, hi)
+            if not bar.covers(cross):
+                continue
+            for p, q, l in neck(a, b, 8, 50, 100):
+                u, v, U, V = l.bounds
+                if (
+                    abs(u - x) < 0.01
+                    and U < r
+                    and V < lo - 15
+                    and V - v < 20
+                    and abs(p.bounds[1] - v) < 0.01
+                    and q.bounds[3] < lo - 10
+                ):
+                    change(
+                        "竖脚与撇头分离并补全横竖交叉",
+                        [i, j, i - 1],
+                        [p.union(cross), q, bar],
+                        min_delta=0.01,
+                    )
+                    break

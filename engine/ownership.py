@@ -498,6 +498,8 @@ def inspect(names, original, apply=False):
     inspect_splices(names, ps, change, good, cut)
     inspect_overlap(names, ps, change, good, band, cut, None if apply else log)
     from contact_recut import inspect_endpoints, inspect_three_way, inspect_oblique_contacts, terminal_contacts
+    from contact_recut import inspect_rail_contacts
+    inspect_rail_contacts(names, ps, change, good, band)
     inspect_endpoints(names, ps, change, good, band)
     inspect_three_way(names, ps, change, good, band)
     inspect_oblique_contacts(names, ps, change, good, apply)

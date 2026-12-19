@@ -950,6 +950,10 @@ def solve(k):
     seam_review.audit(gate["checks"], seam_review.contact_risks(result[0]))
     if failures(gate["checks"]):
         alt, fixes = seam_review.straighten(result, gate["checks"])
+        if fixes:
+            adjusted, repairs = ownership_checks(names, alt[0], apply=True)
+            alt = (adjusted, *alt[1:])
+            fixes.extend(repairs)
         if fixes and not ownership_checks(names, alt[0])[1]:
             checks = group_checks(k, alt)
             seam_review.review(k, catalog, alt, checks)
