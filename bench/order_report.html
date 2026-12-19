@@ -1,0 +1,101 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GSC 一级 · 笔顺切分对照</title>
+<style>
+*{box-sizing:border-box}body{margin:28px auto;max-width:1200px;padding:0 20px;background:#f6f8f5;color:#203837;font:16px/1.6 system-ui}h1{font-size:26px}section{background:white;border:1px solid #dce6e1;border-radius:12px;padding:18px;margin:16px 0}table{width:100%;text-align:right;border-collapse:collapse;white-space:nowrap}td,th{padding:6px;border-bottom:1px solid #dde7e2}td:first-child,th:first-child{text-align:left}button,input,select{color:inherit;background:white;border:1px solid #bccfc9;border-radius:6px;font:inherit;padding:4px 10px;margin:3px;cursor:pointer}.active{background:#006e61;color:white}button:hover{border-color:#006e61}small{color:#546f69}b{color:#006e61}.warn{color:#b24c20}.active.warn{color:white;background:#a54221}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px}.cols div{background:#f7f9f7;padding:12px;border-radius:10px}svg{display:block;width:100%;max-height:355px}#picker{max-height:126px;overflow:auto;margin:8px 0}h2{margin:0 0 9px}p{margin:8px 0}.proof{box-shadow:inset 0 -3px #e5aa39}
+</style>
+<h1>GSC 一级 · 3500 字切分对照</h1>
+<section><div style="overflow:auto"><table><thead><tr><th>检索方式</th><th>首次检查通过</th><th>重切后通过</th><th>复核后通过</th><th>复核新增</th><th>仍待复核</th><th>执行失败</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<p><small>两组共用生产模板池，每个字排除自身。笔顺组按连续笔名检索，保留 IDS 分区与笔型约束。部件组额外使用部件名、部件内笔号和位置优先级。首次检查已包含基础几何修整。复核只改变判定，未改动切分。</small></p>
+<div id="stats"></div>
+<details><summary>人工对照与历史反例</summary><div id="human"></div><p><span id="recheck"></span> <a href="positive.json">查看人工通过稿回放</a></p>
+<p><span id="replay"></span><a href="negative.json">查看原始回放记录</a></p></details></section>
+<section><select id="filter"></select> <input id="search" placeholder="搜索字或笔号，如 葱-10" size="22"><span id="count"></span><div id="picker"></div></section>
+<section id="detail">载入中…</section>
+<script type="module">
+const $=id=>document.getElementById(id),rows=await fetch('results.json',{cache:'no-store'}).then(r=>r.json()),pass=r=>r.status==='通过',both=r=>pass(r.order)&&pass(r.component),extra=r=>pass(r)&&!r.old,proof=r=>Object.keys(r.proof).length
+const modes=[['order','笔顺'],['component','部件']]
+for(const [key,label] of modes){
+ const a=rows.map(r=>r[key]),n=f=>a.filter(f).length
+ $('metrics').innerHTML+='<tr>'+[label,n(x=>x.first),n(x=>x.old),n(pass),'+'+n(extra),n(x=>x.status==='待复核'),n(x=>x.status==='执行失败')].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+ const h=rows.filter(r=>r.ref==='人工').map(r=>r[key]),ok=h.filter(pass)
+ $('human').innerHTML+='<p>'+label+'组 · '+h.length+' 份人工对照中 '+ok.length+' 字通过，'+ok.filter(r=>r.score>=.95).length+' 字每笔交并比均 ≥ 95%。</p>'
+}
+$('human').innerHTML+='<small>交并比为两份轮廓的重合面积除以合并面积。95% 用于筛查差异，不能证明切分正确。历史自动稿、Pi 和四象限稿均不计入人工对照。</small>'
+const positive=await fetch('positive.json').then(r=>r.json()), pos=Object.values(positive)
+const blocked=key=>pos.reduce((n,r)=>n+r[key].filter(Boolean).length,0)
+$('recheck').textContent='原样回放 '+pos.length+' 份人工通过稿，轮廓拦截从 '+blocked('before')+' 笔降至 '+blocked('after')+' 笔。'
+const negative=await fetch('negative.json').then(r=>r.json()), neg=Object.values(negative)
+const hits=key=>neg.reduce((n,r)=>n+r.focus.filter(i=>r[key][i-1]).length,0)
+$('replay').textContent='原样回放 '+neg.length+' 份驳回稿，单独检查轮廓，未提供迁移源。人工指定 '+neg.reduce((n,r)=>n+r.focus.length,0)+' 笔，复核前后分别拦截 '+hits('before')+'、'+hits('after')+' 笔。'
+const filters={
+ '双方通过但有笔差异超过 5%':r=>both(r)&&r.delta<.95,
+ '笔顺通过 · 部件未过':r=>pass(r.order)&&!pass(r.component),
+ '部件通过 · 笔顺未过':r=>!pass(r.order)&&pass(r.component),
+ '两组均未通过':r=>!pass(r.order)&&!pass(r.component),
+ '笔顺复核新增整字':r=>extra(r.order),
+ '部件复核新增整字':r=>extra(r.component),
+ '有笔经复核放行':r=>proof(r.order)||proof(r.component),
+ '复核笔与存档差异超过 5%':r=>modes.some(([k])=>Object.values(r[k].revived).some(x=>x<.95)),
+ '人工对照 · 已过但有差异超过 5%':r=>r.ref==='人工'&&modes.some(([k])=>pass(r[k])&&r[k].score<.95),
+ '人工对照':r=>r.ref==='人工','几何断言失败':r=>r.order.errors.length||r.component.errors.length,
+ '人工稿回放 · 误拦已解除':r=>positive[r.k]?.before.some((v,i)=>v&&!positive[r.k].after[i]),
+ '人工稿回放 · 仍被拦截':r=>positive[r.k]?.after.some(Boolean),
+ '历史驳回 · 整字漏检':r=>negative[r.k]&&!negative[r.k].after.some(Boolean),
+ '笔顺组 · 撇缘转角异常':r=>Object.values(r.order.bad).some(v=>v.endsWith('缘转角异常')),
+ '笔顺待复核 · 每笔与人工稿重合 ≥ 95%':r=>r.ref==='人工'&&!pass(r.order)&&r.order.score>=.95,
+ '执行失败':r=>modes.some(([k])=>r[k].status==='执行失败'),'全部':()=>true}
+$('stats').innerHTML='两组均通过 <b>'+rows.filter(both).length+'</b> 字，其中 <b>'+rows.filter(Object.values(filters)[0]).length+'</b> 字至少一笔的交并比低于 95%。'
+for(const [i,[t,f]] of Object.entries(Object.entries(filters)))$('filter').add(new Option(t+' · '+rows.filter(f).length,i))
+let selection=[]
+function list(){
+ const q=$('search').value.trim(),f=Object.values(filters)[$('filter').selectedIndex]
+ selection=rows.filter(r=>q?q.includes(r.k):f(r))
+ $('count').textContent=selection.length+' 字'
+ $('picker').replaceChildren(...selection.map(r=>button(r.k,()=>choose(r.k))))
+ if(selection.length)choose(selection[0].k,Number(q.split('-')[1])||0)
+ else $('detail').textContent='没有匹配字'
+}
+function button(t,cb,cls=''){const b=document.createElement('button');b.textContent=t;b.className=cls;b.onclick=cb;return b}
+let current=''
+async function choose(k,i=0){
+ current=k
+ for(const b of $('picker').children)b.classList.toggle('active',b.textContent===k)
+ const d=await fetch('cases/'+k+'.json').then(r=>r.json()),r=rows.find(r=>r.k===k)
+ if(current!==k)return
+ const checks=d.order.checks.length?d.order.checks:d.component.checks
+ let highlight=true
+ function draw(i){
+ if(!Number.isInteger(i)||i<0||i>checks.length)i=0
+ history.replaceState(null,'','#'+k+'-'+i)
+ const idx=i-1,box=$('detail')
+ box.innerHTML='<h2>'+k+'　<small>'+'切分阶段'+'</small></h2><div class="cols"></div><p></p><small>橙色底线表示复核放行，红字表示至少一组仍拦截。选中单笔后查看迁移源与判定。</small>'
+ const score=x=>x==null?'':(100*x).toFixed(2)+'%'
+ for(const [key,label] of [...modes,['ref',r.ref+'存档']]){
+ const a=d[key],paths=key==='ref'?a:a.paths
+ if(!paths.length){if(key!=='ref')box.querySelector('.cols').innerHTML+='<div>'+label+'组执行失败，无可用轮廓</div>';continue}
+ const c=a.checks?.[idx],s=c?.proof
+ const cap=c?'<p>'+c.group+'<br>迁移自 '+c.source+'<br>'+(s?'复核通过 · 原因 '+s.previous+' · '+s.votes+' 票':c.reason||'通过')+(a.iou?' · 对照 '+score(a.iou[idx]):'')+'</p>':''
+ const replay=key==='ref'&&i&&positive[k]?'<p>存档原样回放<br>'+(positive[k].before[idx]||'通过')+' → '+(positive[k].after[idx]||'通过')+'</p>':''
+ const other=key==='order'?d.component.paths:d.order.paths
+ const diff=highlight&&i&&key!=='ref'&&other[idx]&&d.delta[idx]<1?
+ '<clipPath id="clip-'+key+'"><path d="'+paths[idx]+'"/></clipPath><path clip-path="url(#clip-'+key+')" fill-rule="evenodd" fill="#f06325" d="'+paths[idx]+' '+other[idx]+'"/>':''
+ const svg='<svg viewBox="0 0 1024 1024"><g transform="translate(0 914) scale(1 -1)">'+paths.map((p,j)=>'<path fill="'+(i?(idx===j?'#007967':'#dce5e2'):'hsl('+j*36%360+' 62% 42%)')+'" d="'+p+'"/>').join('')+(i?'<path fill="#007967" d="'+paths[idx]+'"/>':'')+diff+'</g></svg>'
+ box.querySelector('.cols').innerHTML+='<div><b>'+label+'</b>　'+(a.status||'')+svg+cap+replay+(r[key]?.errors||[]).join(' ')+'</div>'
+ }
+ const p=box.querySelector(':scope>p')
+ p.append(button('整字',()=>draw(0),i?'':'active'))
+ checks.forEach((c,j)=>{const a=modes.map(([x])=>d[x].checks[j]);p.append(button((j+1)+' '+c.name,()=>draw(j+1),[idx===j?'active':'',a.some(x=>x?.reason)?'warn':'',a.some(x=>x?.proof)?'proof':''].join(' ')))})
+ if(i&&d.delta.length)p.append(' 两组交并比 '+score(d.delta[idx]))
+ if(i&&d.delta[idx]<1)p.append(button(highlight?'隐藏橙色差异':'高亮各组独有区域',()=>{highlight=!highlight;draw(i)}))
+ if(!i&&d.delta.length&&Math.min(...d.delta)<1)p.append(button('查看差异最大的一笔',()=>draw(d.delta.indexOf(Math.min(...d.delta))+1)))
+ if(negative[k]){
+  const text=document.createElement('p'),r=negative[k]
+  text.textContent='历史驳回稿原样回放 · 人工指出 '+(r.focus.join('、')||'整字')+' · '+(i?('第 '+i+' 笔 '+(r.before[idx]||'通过')+' → '+(r.after[idx]||'通过')):(r.after.some(Boolean)?'轮廓拦截':'轮廓未拦截'))+'。上图为重切稿。'
+  box.append(text)
+ }
+ }
+ draw(i)
+}
+$('search').oninput=list;$('filter').onchange=()=>{$('search').value='';list()}
+$('search').value=decodeURIComponent(location.hash.slice(1));list()
+</script></html>

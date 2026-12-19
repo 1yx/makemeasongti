@@ -183,6 +183,11 @@ function select(r,i){
     const p=document.createElement('p');p.className=c.reason?'bad':'good';
     p.textContent=label+'　'+(c.reason||'轮廓通过')+'　｜　'+c.group+'　｜　迁移自 '+(c.donor||'—')+
        (c.whole!=null?'　｜　整体 '+c.whole+'　局部 '+c.local:'');notes.append(p);
+    if(c.corner){
+      const proof=c.corner, detail=document.createElement('p');
+      detail.textContent=label+'　初检「'+proof.previous+'」　拐点复核通过　'+proof.corners+' 个拐点 · 原字可见边缘 '+(100*proof.exposed).toFixed(1)+'% · '+proof.votes+'/'+c.refs.length+' 笔参考吻合';
+      notes.append(detail);
+    }
     if(c.normalized && Object.keys(c.normalized).length){
       const values=document.createElement('p');values.textContent='实测 → 归一　'+Object.entries(c.normalized).map(([k,v])=>k+' '+c.raw[k]+' → '+v).join('　');notes.append(values);
     }
@@ -202,14 +207,14 @@ function select(r,i){
      const p=document.createElement('p');
      p.textContent='部件接缝重定位　参考 '+c.seam+'　保留原部件总轮廓';notes.append(p);
    }
-   if(c.location){
+   if(c.location&&!c.corner){
      const why={'cannot isolate covered end':'无法单独分离被覆盖的端部','insufficient sections':'可测量的笔身截面不足','missing end face':'找不到端部切面','invalid fold spans':'折点两侧的有效笔段长度异常'};
      const p=document.createElement('p');p.className='bad';
      p.textContent='定位详情　'+(why[c.location]||c.location);notes.append(p);
    }
    if(c.projected&&c.refs.length){
      const p=document.createElement('p');
-     p.textContent='同形完整样本　'+c.projected.join(' · ')+'　按新稿覆盖端裁切后比较';notes.append(p);
+     p.textContent=c.corner?'同形笔身参考　'+c.projected.join(' · ')+'　起笔按原字露出边缘独立核对':'同形完整样本　'+c.projected.join(' · ')+'　按新稿覆盖端裁切后比较';notes.append(p);
    }
    notes.append('新稿归纳参考　'+(c.refs.join('、')||'暂无独立样本'));
    if(c.proof)notes.append('　·　原字双侧可见 '+c.proof.exposed+'，竖身宽 '+c.proof.width+'，参考宽 '+c.proof.reference);

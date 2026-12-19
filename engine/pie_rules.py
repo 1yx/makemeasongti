@@ -125,10 +125,20 @@ def measure(poly, vec, neighbors=None):
             and -45 < right[1, 1]-right[0, 1] < 0):
         right = right[1:]
         face = right[0]-left[0]
+    # A stem can split a sloping cap into a shared and an exposed edge.
+    if (neighbors and len(right)>3 and face[0]>25 and -0.5<face[1]/face[0]<-.1
+            and right[1,0]-right[0,0]>35 and right[2,0]<right[1,0]
+            and abs((right[1,1]-right[0,1])/(right[1,0]-right[0,0])-face[1]/face[0])<.08
+            and shared_edge(left[0],right[0],neighbors)):
+        right = right[1:]
+        face = right[0]-left[0]
     first = right[1]-right[0]
     if (len(right) >= 3 and -17 <= first[0] <= 0 and -40 <= first[1] <= -20
             and (abs(right[2, 0]-right[1, 0]) < 1 or vec[3] == "有")
-            and right[2, 1] < right[1, 1]-12):
+            and (right[2, 1] < right[1, 1]-12 or
+                 (neighbors and vec[3]=="有" and abs(first[0])<.1
+                  and shared_edge(right[0],right[1],neighbors)
+                  and right[2,1]<right[1,1] and right[-1,1]<right[1,1]-12))):
         # The short return of a straight serif is not a shaft tangent.
         root = 1
     elif vec[3] == "无" and (vec[1] == "有" or length(face) > 82):

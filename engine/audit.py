@@ -61,11 +61,11 @@ if __name__ == "__main__":
             detached = not parts or (
                 len(parts) > 1 and parts[1].area > max(150, 0.04 * poly.area)
             )
-            # Only the upright stem test distinguishes a hidden projection
+            # Stems and falling strokes need neighbors to locate a hidden projection
             # from a missing one. Keep the full terminal span check on hooks.
             contacts = [p for p in polys if p is not poly and p.is_valid]
             neighbors = None
-            if r["features"][0] == "垂竖" and r["features"][3] == "有":
+            if r["name"] == "撇" or (r["features"][0] == "垂竖" and r["features"][3] == "有"):
                 neighbors = contacts
             metrics = (
                 bank.compare(
@@ -76,6 +76,8 @@ if __name__ == "__main__":
                 if parts
                 else dict(reason="空笔")
             )
+            if not detached and not hits and r.get("corner_check"):
+                bank.confirm_corners(char, r["name"], metrics, parts[0], line, ink, contacts)
             metrics.pop("visible_path", None)
             rows.append(
                 dict(

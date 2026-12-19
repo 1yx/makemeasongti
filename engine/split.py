@@ -16,7 +16,8 @@ from frame import detached_frame
 from contacts import stem_contact
 from edge_retry import edge_failures
 from junctions import adjust
-from ownership import inspect as ownership_checks
+from ownership import inspect as ownership_checks, band
+from contact_recut import proposals, terminal_contacts
 from rails import straighten
 from pie_rules import falling_candidates
 from shape_guard import inspect_shapes, load_bank
@@ -631,6 +632,42 @@ def repair_joint(k, names, result, checks, changes):
     return result, checks
 
 
+def repair_contacts(k, names, result, checks, changes):
+    for generate, rule in ((proposals, "接缝与贯穿横画复位"), (terminal_contacts, "端部接触复位")):
+        # Restart after each accepted change, so the next proposal uses
+        # current geometry. A terminal cut must not be applied twice.
+        changed = set()
+        while failures(checks):
+            failed = {n-1 for n in failures(checks)}
+            for ids, replacements in generate(names, result[0], failed, band):
+                if changed.intersection(ids):
+                    continue
+                old = [result[0][i] for i in ids]
+                if unary_union(old).symmetric_difference(unary_union(replacements)).area > .001:
+                    continue
+                parts = list(result[0])
+                for i, p in zip(ids, replacements):
+                    parts[i] = p
+                alt = (parts, *result[1:])
+                rows = group_checks(k, alt)
+                # A missing class or a global mismatch may outlive a
+                # geometrically proven terminal fix. Keep the review flag.
+                if generate is terminal_contacts:
+                    if any(r["reason"] and r["reason"] != c["reason"] for r,c in zip(rows,checks)):
+                        continue
+                elif not failures(rows) < failures(checks):
+                    continue
+                if ownership_checks(names, parts)[1]:
+                    continue
+                result, checks = alt, rows
+                changed.update(ids)
+                changes.append(dict(kind="ownership", rule=rule, strokes=[i+1 for i in ids]))
+                break
+            else:
+                break
+    return result, checks
+
+
 def recut(k, result, changes, prior=None):
     names = [s[0] for s in seq(k)]
     checks = group_checks(k, result)
@@ -745,6 +782,9 @@ def recut(k, result, changes, prior=None):
             break
         if not adopted:
             break
+    if failures(checks) and all(p.geom_type == "Polygon" and p.is_valid and not p.is_empty
+                                for p in result[0]):
+        result, checks = repair_contacts(k, names, result, checks, changes)
     return (
         result,
         changes,
@@ -893,6 +933,12 @@ def project(k):
     result, changes, gate = recut(k, result, changes, gate)
     final, shapes, guides, matches, edges, faces, ink = result
 
+    if (not gate["passed"] and not any(r["reason"]=="笔画区域重复" for r in gate["checks"])
+            and not ownership_checks(names, final)[1]):
+        for row, g, line in zip(gate["checks"], final, guides, strict=True):
+            outline.confirm_corners(k, row["name"], row, g, line, ink, [p for p in final if p is not g])
+        gate["passed"] = not failures(gate["checks"])
+
     outlines = [outline_path(g) for g in final]
     bridges = [
         dict(points=e, source=v)
@@ -906,7 +952,7 @@ def project(k):
         for a, b in zip(final, shapes)
     ]
     for r in gate["checks"]:
-        if "limits" in r:
+        if "limits" in r and r.get("samples", 0) >= 2:
             r["contour"] = outline.preview(k, r["name"], r["features"])
     detail = dict(
         changes=changes,

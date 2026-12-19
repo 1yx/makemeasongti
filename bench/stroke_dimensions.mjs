@@ -169,6 +169,25 @@ function flushStem(rings, neighbors) {
   });
 }
 
+// The clipped corner of a 撇折 serif can be narrower than the generic
+// shaft probes. Verify that the same neighbour owns the whole outer side.
+function clippedFoldHead(rings, neighbors, top) {
+  return rings.some(ring => ring.some(([x, y], i) => {
+    const [u, v] = ring[(i + 1) % ring.length];
+    if (Math.abs(Math.max(y, v) - top) > .5) return false;
+    const span = Math.abs(u - x);
+    if (span < 5 || span > 45 || Math.abs(v - y) > .45 * span) return false;
+    const [a, b] = u > x ? ring[(i + 2) % ring.length] : ring.at(i - 1);
+    const dx = a - Math.max(x, u);
+    const dy = b - (u > x ? v : y);
+    if (dx < 35 || dy > -.2 * dx || dy < -.7 * dx) return false;
+    return neighbors.some(n => [.15, .5, .85].every(t => {
+      const px = x + (u - x) * t, py = y + (v - y) * t;
+      return inside([px, py + .25], n.rings) && !inside([px, py - .25], n.rings);
+    }));
+  }));
+}
+
 // The arm supplies an endpoint and an inward direction. Measure the
 // local width and contact on the original outlines in this coordinate system.
 function end(line, rings, neighbors) {
@@ -801,6 +820,25 @@ export function makeAnalyzer(_glyphs, paths, dims) {
           })
         )) dims[1] = "有";
       }
+      // A cut across the very top of 撇折 can leave its returning serif
+      // visible below the cut. Require a sloped face and a curved return.
+      if (n === "撇折" && dims[1] === "无" && rings.some(ring =>
+        ring.some(([x,y], j) => {
+          const [u,v] = ring[(j+1)%ring.length];
+          if (Math.abs(u-x)<55 || Math.min(y,v)<bottom+.74*height ||
+              (v-y)/(u-x)>-.2 || (v-y)/(u-x)<-.7) return false;
+          const tip = Math.max(x,u), level = Math.min(y,v);
+          const length = Math.abs(u-x);
+          const edge = ring.filter(([a,b]) => a < tip && a > tip-.6*length &&
+            b < level && b > level-.3*length);
+          // Require a return with measurable sag, independent of point density.
+          const end = edge.reduce((e,p) => !e || p[0]<e[0] ? p : e, null);
+          if (!end || tip-end[0] < .25*length) return false;
+          return edge.some(([a,b]) =>
+            level+(end[1]-level)*(tip-a)/(tip-end[0])-b > .025*length);
+        }))) dims[1] = "有";
+      if (n === "撇折" && dims[1] === "有" &&
+          clippedFoldHead(rings, headNeighbors, bottom + height)) dims[3] = "有";
       if (n.endsWith("钩")) dims[2] = "有";
       // 平捺下缘向右上回收的捺脚也是衬线，即使收笔不比笔身宽。
       if (isNa) dims[2] = yn(foot);

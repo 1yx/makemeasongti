@@ -48,7 +48,7 @@ def candidate(out, k, held):
     seams, joints = {}, []
     for change in detail.get("changes", []):
         if change.get("rule") in ("相邻笔画联合切分", "框部竖头接缝", "竖折横段交叉补齐", "框部竖头去重",
-                                   "撇折与横折钩双交叉", "贯穿交点笔身补齐", "横竖接触端平接", "包围部件分区对位", "提捺短接缝", "重复横画按原字分层"):
+                                   "撇折与横折钩双交叉", "贯穿交点笔身补齐", "横竖接触端平接", "包围部件分区对位", "提捺短接缝", "重复横画按原字分层", "接缝与贯穿横画复位", "端部接触复位"):
             joints.append(dict(rule=change["rule"], strokes=change["strokes"]))
         m = change.get("seam_source")
         if not m:
@@ -74,7 +74,7 @@ def candidate(out, k, held):
                              whole=r.get("whole"), local=r.get("local"),
                              normalized=r.get("measurement",{}).get("normalized"),
                              raw=r.get("measurement",{}).get("features"),
-                             proof=r.get("native_stem"),
+                             proof=r.get("native_stem"), corner=r.get("corner_check"),
                              seam=seams.get(r["stroke"]),
                              projected=r.get("projected_from"),
                              location=r.get("location_error"),

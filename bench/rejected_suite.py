@@ -43,6 +43,8 @@ def assertions(k, run):
         old, new = [shape(parse(s)).buffer(0) for s in (path, run["paths"][int(slot)-1])]
         if old.symmetric_difference(new).area < .001:
             failures.append(f"第{slot}笔仍与人工驳回轮廓相同")
+    if k == "辈" and checks[9]["group"] != "常规撇折 · 有 · 有 · 有 · 无":
+        failures.append("第10笔应保留头尾衬线，仅头部被覆盖")
     if k == "鬓":
         bars = [shape(parse(run["paths"][i])) for i in (0, 2, 3, 4)]
         if any(a.bounds[1] <= b.bounds[3] for a,b in zip(bars,bars[1:])):
@@ -68,6 +70,28 @@ def assertions(k, run):
         stem, fold = [shape(parse(run["paths"][j-1])) for j in (first, first+1)]
         if frame_head(stem, fold) is None or stem.intersection(fold).area > .01:
             failures.append(f"第{first}、{first+1}笔框部接缝未对齐")
+    # Endpoint seams are exclusive. Crossings in the same glyph must
+    # still contain the complete rectangle shared by the two shafts.
+    seams = {
+        "鳍": [(9,12,25)], "齉": [(21,26,42)], "承": [(1,2,45)],
+        "衷": [(6,7,55),(7,10,35)], "辈": [(1,4,45),(1,10,30)],
+        "飞": [(1,3,35)], "姊": [(5,7,55)], "厦": [(10,11,60)], "瞩": [(6,7,45)],
+    }
+    for i,j,limit in seams.get(k, []):
+        a,b = [shape(parse(run["paths"][n-1])).buffer(0) for n in (i,j)]
+        joint = a.intersection(b)
+        if joint.area > .01 or not 1 < joint.length < limit:
+            failures.append(f"第{i}、{j}笔应短接且无重叠")
+        elif k in ("姊","瞩","辈") and (i,j) != (1,10):
+            axis = 1 if k == "姊" else 0
+            if joint.bounds[axis+2]-joint.bounds[axis] > .01:
+                failures.append(f"第{i}、{j}笔接缝偏离笔身直边")
+    if k in ("承","鳍","齉"):
+        i,j = {"承": (2,3), "鳍": (9,10), "齉": (28,30)}[k]
+        a,b = [shape(parse(run["paths"][n-1])).buffer(0) for n in (i,j)]
+        cell = a.intersection(b)
+        if cell.area < 1000 or cell.envelope.area - cell.area > .01:
+            failures.append(f"第{i}、{j}笔交叉区有缺口")
     if k in ("练", "炼", "镰", "霸"):
         i, j = {"练": (5, 6), "炼": (6, 7), "镰": (12, 13), "霸": (12, 17)}[k]
         a, b = [shape(parse(run["paths"][n-1])).buffer(0) for n in (i, j)]

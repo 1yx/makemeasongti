@@ -12,7 +12,7 @@ if __package__ in (None, ""):
 from bench.stroke_summary import visible, references, fingerprint
 from engine.outlines import parse, shape
 from engine.contour_model import register
-from engine import exposed_edges
+from engine import exposed_edges, corner_profile
 from engine.admission import read, production_seeds, templates, vetoes, digest, donor_holds
 
 
@@ -33,6 +33,7 @@ def build(dest, excluded, targets, pool):
             files[k] = str(p)
     labels, records, edges = [], [], []
     originals = {}
+    profiles = []
     judges = defaultdict(list)
     pins = references()
     rows = json.loads(
@@ -68,6 +69,7 @@ def build(dest, excluded, targets, pool):
             neighbors = [shape(parse(s)) for i, s in enumerate(g["strokes"])
                          if i != slot - 1] if cuts else []
             edges.append(exposed_edges.measure(original, poly, cuts, vec, neighbors)[0])
+            profiles.append(corner_profile.profile(original, True) if vec[0]=="垂竖折弯钩" else corner_profile.profile(poly))
             points, *metadata = register(poly, vec[0], vec, name, cuts)
             labels.append([k, name, vec, slot])
             records.append([points.tolist(), *metadata])
@@ -86,7 +88,7 @@ def build(dest, excluded, targets, pool):
     meta = dict(
         version=14,
         edges=edges,
-        records=records, originals=originals,
+        records=records, originals=originals, profiles=profiles,
         classes=index["labels"],
         roles=index["roles"],
         vectors=index["vectors"],

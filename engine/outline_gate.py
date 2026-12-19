@@ -15,7 +15,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.stroke_summary import visible, svg_path
 from engine.contour_model import register, fit, score, diagram
-from engine import exposed_edges, covered_spurs, pie_rules
+from engine import corner_profile, exposed_edges, covered_spurs, pie_rules
 from engine.topology import shoulder_anchor
 from engine.joint_seam import frame_bridge
 from engine.outlines import parse, shape
@@ -38,6 +38,7 @@ class OutlineGate:
         self.records = [(np.asarray(p), *data) for p, *data in meta["records"]]
         self.labels = meta["labels"]
         self.edges = meta["edges"]
+        self.profiles = meta.get("profiles", [])
         self.originals = meta.get("originals", {})
         self.projections = {}
         self.members = defaultdict(list)
@@ -94,6 +95,30 @@ class OutlineGate:
 
     def preview(self, k, name, vec):
         return diagram(self.model(self.reference_ids(k, name, vec), vec[0]))
+
+    def confirm_corners(self, k, name, row, g, line, ink, neighbors):
+        """Second pass only after all normal attempts and ownership repairs."""
+        vec = row.get("features")
+        if not self.profiles or not row.get("reason") or not vec or vec[0] not in {
+            "齐横", "垂竖", "常规横钩", "垂竖提", "常规撇折", "横弧撇",
+            "常规弯钩", "常规横斜钩", "常规竖弯钩", "齐横直折", "垂竖折弯钩",
+        }:
+            return
+        ids = self.independent(k, name, vec)
+        if not ids and vec == ["垂竖折弯钩","无","有","无","无"]:
+            ids = self.independent(k,name,vec[:3]+["有","无"])
+        if len(ids)<2:
+            return
+        try:
+            body = visible(g, line, [v=="有" for v in vec[3:]], vec[0])[0]
+            proof = corner_profile.evidence(row, body, g, ink, [self.profiles[j] for j in ids], neighbors)
+        except (ValueError, GEOSException):
+            return
+        if proof:
+            row.update(reason="", corner_check=proof)
+            if not row["samples"]:
+                row.update(samples=len(ids), references=[[self.labels[j][0],self.labels[j][3]] for j in ids],
+                           projected_from=self.labels[ids[0]][2])
 
     def compare_candidates(self, k, name, vec, g, line, neighbors=None, ink=None):
         # A seam is not evidence that the entire serif disappeared.
