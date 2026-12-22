@@ -1,5 +1,5 @@
 // 生产目录构建与文津轮廓按需提取（prepare.py 的 JS 移植）。
-// 用法：node scripts/production/prepare.mjs [--char 田]
+// 用法：node scripts/production/prepare.mjs [--char 田 | --catalog-only]
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -14,6 +14,9 @@ function write(file, data) {
   fs.writeFileSync(tmp, JSON.stringify(data));
   fs.renameSync(tmp, file);
 }
+
+// --catalog-only：只重建 data/catalog.json，不碰 data/components/必.json（那份模板在部件迁移核验里原地更新过中线，D25，不能再被这里盖回去）
+const catalogOnly = process.argv.includes('--catalog-only');
 
 function catalog() {
   const packed = fs.readFileSync(`${ROOT}/vendor/hanzi-chai-repertoire/repertoire.json.deflate`);
@@ -44,6 +47,9 @@ function catalog() {
   // 保留显式的非 GSC 回归字，不扩大 GSC 目标集
   const pilot = JSON.parse(fs.readFileSync(`${ROOT}/scripts/radical-transfer-validation/inputs.json`, 'utf8'));
   for (const row of pilot.targets) if (!targets.has(row.char)) targets.set(row.char, 0);
+  // GSC 之外、只为手动切分而加的繁体字（站点按明朝体字形报修的）：同上不扩大 GSC 目标集
+  const extra = JSON.parse(fs.readFileSync(`${ROOT}/scripts/production/extra-targets.json`, 'utf8'));
+  for (const char of extra.targets) if (!targets.has(char)) targets.set(char, 0);
 
   const componentsCache = new Map();
   function components(char) {
@@ -92,9 +98,9 @@ function catalog() {
   if (crypto.createHash('sha256').update(accepted).digest('hex') !== pilot.source.template_sha256)
     throw Error('Accepted 珌 template changed; regenerate and review the transfer input');
   const templateFile = `${ROOT}/data/components/必.json`;
-  if (fs.existsSync(templateFile) && JSON.stringify(JSON.parse(fs.readFileSync(templateFile, 'utf8'))) !== JSON.stringify(template))
+  if (!catalogOnly && fs.existsSync(templateFile) && JSON.stringify(JSON.parse(fs.readFileSync(templateFile, 'utf8'))) !== JSON.stringify(template))
     throw Error('Existing 必 template differs; preserve it before updating');
-  write(templateFile, template);
+  if (!catalogOnly) write(templateFile, template);
   write(`${ROOT}/data/catalog.json`, data);
   console.log(JSON.stringify({gsc: 8105, with_regressions: Object.keys(characters).length, models: Object.keys(models).length, components: Object.keys(inverted).length}));
 }
