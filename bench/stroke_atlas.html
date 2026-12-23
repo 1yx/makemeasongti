@@ -895,8 +895,7 @@
           <b>自动推断</b>　分类从轮廓取样，不使用迁移中线。已确认参考按原标签展示。若自动推断不同，卡片标为「已标注」，悬停可查看推断值。
         </p>
         <p>
-          <b>样本来源。</b> 只列已入池的生产模板：审核库模板、人工确认模板、Pi
-          通过模板与机器验收模板。未入池的历史稿与候选稿不展示，走势记录只对应旧文件。
+          <b>样本来源。</b> 只列已入池的生产模板：审核库模板、人工确认模板与机器验收模板。未入池的历史稿与候选稿不展示，走势记录只对应旧文件。
         </p>
         <p>
           <b>查看方法。</b>
@@ -1130,7 +1129,6 @@
     const sources = {
       reviewed: "审核库模板",
       confirmed: "人工确认模板",
-      pi: "Pi 通过模板",
       quad: "机器验收模板",
     };
     const num = (n) => n.toLocaleString("en-US");
@@ -1156,7 +1154,7 @@
       onlyLines = false,
       subPage = 0,
       offset = [0, 0];
-    const isProd = (s) => ["reviewed", "confirmed", "pi", "quad"].includes(s);
+    const isProd = (s) => ["reviewed", "confirmed", "quad"].includes(s);
     const source = (r) => glyphs[r.k].src;
     const gs = (g) => g.pathsGroups;
     for (const g of Object.values(glyphs)) {

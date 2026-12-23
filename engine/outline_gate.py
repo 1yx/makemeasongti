@@ -360,7 +360,10 @@ class OutlineGate:
 
     def close(self):
         if self.worker:
-            self.worker.stdin.close()
+            try:
+                self.worker.stdin.close()
+            except BrokenPipeError:
+                pass
             self.worker.wait()
             self.worker.stdout.close()
             self.worker = None
@@ -388,12 +391,18 @@ class OutlineGate:
             or "M -10 -10 L -9 -10 L -9 -9 Z"
             for g in final
         ]
-        print(
-            json.dumps(dict(seq=[[s[0]] for s in seq], paths=paths, withEnds=True)),
-            file=self.worker.stdin,
-            flush=True,
-        )
-        response = json.loads(self.worker.stdout.readline())
+        try:
+            print(
+                json.dumps(dict(seq=[[s[0]] for s in seq], paths=paths, withEnds=True)),
+                file=self.worker.stdin,
+                flush=True,
+            )
+            response = json.loads(self.worker.stdout.readline())
+        except (BrokenPipeError, json.JSONDecodeError):
+            self.close()
+            raise
+        if "error" in response:
+            raise ValueError(response["error"])
         return response["vectors"], response["flatEnds"]
 
     def check(self, k, seq, final, matches, guides, ink=None, *, joint=False):

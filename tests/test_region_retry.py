@@ -7,6 +7,13 @@ from engine.region_retry import local_candidates, patch_edges, swallowed_stems
 
 
 class RegionalRetryTest(unittest.TestCase):
+    def test_empty_neighbor_has_no_frame_seam(self):
+        from shapely.geometry import GeometryCollection
+        from engine.frame_repair import rejoin
+
+        parts = [GeometryCollection(), box(20, 0, 70, 100)]
+        self.assertEqual(list(rejoin(parts, {1}, ["横折", "竖"])), [])
+
     def test_patch_depends_on_extent_not_sampling(self):
         for n in (2, 48):
             points = [(0, 0), (90, 0), (90, 10), (50, 10)]

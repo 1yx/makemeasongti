@@ -1,9 +1,8 @@
 import unittest
 
 from shapely.geometry import Polygon, box
-from shapely.ops import unary_union
 
-from engine.operand_edges import lower_enclosure, stacked_bars, water_contact
+from engine.operand_edges import stacked_bars, water_contact
 
 
 class OperandEdges(unittest.TestCase):
@@ -28,14 +27,3 @@ class OperandEdges(unittest.TestCase):
         self.assertTrue(b.equals(dot.union(tip)))
         self.assertFalse(list(water_contact(a, b)))
         self.assertFalse(list(water_contact(body.union(tip), box(200,0,300,50))))
-
-    def test_grid_requires_four_cells(self):
-        names = ["撇","竖","横折","横","横","撇","竖弯钩","撇折","点","木"]
-        grid = box(0, 400, 320, 750)
-        cells = [box(x,y,x+100,y+110) for x in (40,180) for y in (430,580)]
-        outer = unary_union([grid, box(150,0,210,410), box(150,0,850,50)])
-        ink = unary_union([outer, box(270,100,370,240), box(500,200,710,680)])
-        self.assertIsNone(lower_enclosure(ink.difference(unary_union(cells[:3])), names))
-        groups = lower_enclosure(ink.difference(unary_union(cells)), names)
-        self.assertEqual(groups[0], (0,6,(0,400,320,750)))
-        self.assertEqual(groups[2], (7,9,(270,100,370,240)))

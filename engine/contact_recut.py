@@ -85,13 +85,6 @@ def proposals(names, parts, failed, band):
                 cross = crossing(stem, parts[i + 2], band)
                 if cross:
                     yield [i, i + 1, i + 2], [fold, *cross]
-        if names[i : i + 4] == ["横", "竖", "横", "撇"] and {i, i + 3} <= failed:
-            for bar, pie, line in neck(parts[i], parts[i + 3], 2, 25, 155):
-                if line.bounds[0] < parts[i + 1].bounds[2]:
-                    continue
-                cross = crossing(parts[i + 1], bar, band)
-                if cross:
-                    yield [i, i + 1, i + 3], [cross[1], cross[0], pie]
         if names[i : i + 2] == ["横折", "横"] and i + 1 in failed:
             for fold, bar, line in neck(*parts[i : i + 2], 18, 46, 50):
                 if (
@@ -100,18 +93,6 @@ def proposals(names, parts, failed, band):
                 ):
                     yield [i, i + 1], [fold, bar]
         if names[i] == "竖" and i in failed:
-            # The foot touches a falling head; a third stroke can be
-            # caught in the same group of faces. Separate outside-in.
-            if names[i + 1 : i + 4] == ["横"] * 3 and i + 3 in failed:
-                for j in sorted(failed):
-                    if j <= i + 3 or names[j] != "撇折":
-                        continue
-                    combined = parts[i].union(parts[j])
-                    for rest, bar, line in neck(combined, parts[i + 3], 18, 46, 50):
-                        if line.bounds[2] - line.bounds[0] > 0.01:
-                            continue
-                        for stem, fold in divide_foot(rest, parts[i], parts[j]):
-                            yield [i, i + 3, j], [stem, bar, fold]
             if names[i + 1 : i + 2] == ["撇"]:
                 for j in range(i + 2, len(parts)):
                     if names[j] != "捺" or not parts[i].intersects(parts[j]):
@@ -317,34 +298,6 @@ def inspect_endpoints(names, ps, change, good, band):
                         break
         if name != "竖":
             continue
-        if (
-            names[i + 1 : i + 4] == ["竖", "横", "横"]
-            and names[i + 4 : i + 5] == ["横"]
-            and good(ps[i + 4])
-        ):
-            stem, rise = ps[i], ps[i + 4]
-            rails = band(stem, 1)
-            if not rails or not stem.intersects(rise):
-                continue
-            x, X = rails
-            if not (
-                rise.bounds[0] < x - 15
-                and rise.bounds[2] > X + 45
-                and stem.bounds[3] > rise.bounds[3] + 50
-            ):
-                continue
-            for a, b, line in neck(stem, rise, 30, 110, 85):
-                l, y, r, Y = line.bounds
-                if (
-                    abs(l - x) < 0.01
-                    and abs(r - X) < 0.01
-                    and 0 < Y - y < 0.6 * (r - l)
-                    and line.distance(Point(l, y)) < 0.01
-                    and abs(a.bounds[1] - y) < 0.01
-                    and abs(a.area - stem.area) < 0.12 * stem.area
-                ):
-                    if change("竖脚沿提画上缘收齐", [i, i + 4], [a, b], min_delta=0.01):
-                        break
         for j in range(i + 1, len(names) - 1):
             if names[j : j + 2] != ["点", "横"] or not good(ps[j]):
                 continue

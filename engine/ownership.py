@@ -6,7 +6,7 @@ Compare the union before/after so local evidence cannot add or remove ink.
 
 from covered_spurs import inset_seam, shared_spike
 from topology import frame_head
-from operand_edges import stacked_bars, water_contact
+from operand_edges import water_contact
 from fold_contacts import double_crossing, folded_crossing, notch_repairs
 from bars import inspect_bars, inspect_joined_frames
 from crossings import (
@@ -473,11 +473,6 @@ def inspect(names, original, apply=False):
             if pair:
                 change("覆盖接缝毛刺归还撇", [i, i+1], pair, min_delta=.001)
     for i in range(len(names)):
-        if group(i, ["横", "竖", "横", "横", "横", "撇折"]):
-            if ps[i].intersection(ps[i+2]).area > .8*ps[i].area:
-                fixed = stacked_bars(ps[i:i+6])
-                if fixed:
-                    change("重复横画按原字分层", list(range(i, i+6)), fixed, min_ratio=.1)
         if group(i, ["提", "横撇", "捺"]):
             for fixed in water_contact(ps[i],ps[i+2]):
                 if change("提捺短接缝", [i,i+2], fixed, max_growth=3):

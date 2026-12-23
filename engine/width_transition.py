@@ -9,6 +9,9 @@ from shapely.geometry import LineString, Polygon, box, Point
 
 
 def sides(g):
+    # Disconnected contacts cannot prove one continuous crossing band.
+    if not isinstance(g, Polygon) or g.is_empty or not g.is_valid:
+        return ()
     pts = list(g.simplify(1e-6).exterior.coords)
     return zip(pts, pts[1:])
 

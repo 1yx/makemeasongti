@@ -3,6 +3,7 @@
 import base64
 import json
 from pathlib import Path
+from functools import lru_cache
 from hashlib import sha256
 
 import cv2 as cv
@@ -14,7 +15,7 @@ from engine import exposed_edges
 from engine.contour_model import register, fit, diagram, clip_budget, sections, horizontal_shaft
 
 SIZE = 160
-PRODUCTION = {"confirmed", "reviewed", "pi", "quad"}
+PRODUCTION = {"confirmed", "reviewed", "quad"}
 
 
 def cut_end(poly, line, budget=None):
@@ -264,17 +265,45 @@ def fingerprint(path, line):
     return sha256(json.dumps([path, line], separators=(",", ":")).encode()).hexdigest()
 
 
+@lru_cache(maxsize=1)
+def independent_pins():
+    """A slot-level proof cannot authorize a transfer from the whole character."""
+    from engine.rejected_layout import policies, reference_allowed
+    root = Path(__file__).resolve().parents[1]
+    rules = policies(root / "data")
+    atlas = json.loads((root / "data/candidates/stroke_atlas/atlas.js").read_text().split("=", 1)[1][:-1])
+    hashes = json.loads((root / "bench/atlas_reference_hashes.json").read_text())
+    result = set()
+    for entries in fixed_references().values():
+        for k, slot in entries:
+            g = atlas["glyphs"].get(k)
+            if not g or k not in rules or g["src"] not in PRODUCTION:
+                continue
+            line = g.get("referenceLines", {}).get(str(slot-1))
+            path = atlas["paths"][g["paths"][slot-1]]
+            if (line and fingerprint(path, line) == hashes.get(k + str(slot))
+                    and reference_allowed(rules[k], slot, path)):
+                result.add((k, slot))
+    return result
+
+
 def references(atlas=None):
     """Move verified pins with their reviewed strokes. Preserve incumbents first."""
     if atlas is None:
         path = Path(__file__).resolve().parents[1] / "data/candidates/stroke_atlas/atlas.js"
         atlas = json.loads(path.read_text().split("=", 1)[1][:-1])
+    from engine.rejected_layout import policies, reference_allowed
+    rules = policies(Path(__file__).resolve().parents[1] / "data")
     pins = {}
     moved = []
     for (name, original), refs in fixed_references().items():
         for k, slot in refs:
             g = atlas["glyphs"].get(k)
-            if not g or g.get("rejected") or str(slot - 1) not in g.get("referenceLines", {}):
+            if not g or str(slot - 1) not in g.get("referenceLines", {}):
+                continue
+            if g.get("rejected") and (k not in rules or not reference_allowed(
+                rules[k], slot, atlas["paths"][g["paths"][slot - 1]]
+            )):
                 continue
             vec = tuple(atlas["groups"][g["pathsGroups"][slot - 1]][3])
             if vec == original:

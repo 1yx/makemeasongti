@@ -13,13 +13,14 @@ root = Path(__file__).resolve().parent
 os.chdir(root)
 
 
-rejected = json.loads((root / "data/rejected/index.json").read_text())
-
-
-def effective_verdict(k, qa):
+def effective_verdict(k, qa, glyph=None):
     # Keep raw benchmark measurements intact. Only block the reviewed version.
     v = qa["verdict"]
-    if k not in rejected or rejected[k]["glyph_sha256"] != v["glyph_sha256"]:
+    from engine.rejected_layout import ledger, conflicts, geometry
+    history = ledger().get(k)
+    if not history or (v["glyph_sha256"] not in history and not (
+        glyph and conflicts(history, geometry(glyph["strokes"]))
+    )):
         return v
     return dict(
         v,
@@ -60,7 +61,7 @@ def package(chars, out, lineage=None, *, self_only=False):
             raise ValueError("template leakage " + k)
         if any(row.get("donor") == k for row in q.get("shape_checks", [])):
             raise ValueError("self shape comparison " + k)
-        v = effective_verdict(k, q)
+        v = effective_verdict(k, q, g)
         m = q["metrics"]
         n = q["node"]
         state = (
@@ -124,16 +125,20 @@ def package(chars, out, lineage=None, *, self_only=False):
     return failures
 
 
-def generate(chars, out, workers, excluded, previous=None, local=False, pool=None):
+def generate(chars, out, workers, excluded, previous=None, local=False, pool=None, *, strict=False, frozen=None):
     for sub in ["detail", "glyphs"]:
         (out / sub).mkdir(parents=True)
-    bank = (previous or out) / "stroke-bank.npz"
-    if previous is None or not bank.exists():
+    if frozen is not None and (previous or excluded or pool or not all(
+        (frozen / f).is_file() for f in ("stroke-bank.npz", "outline-bank.npz")
+    )):
+        raise ValueError("incomplete or incompatible frozen bank")
+    bank = (frozen or previous or out) / "stroke-bank.npz"
+    if frozen is None and (previous is None or not bank.exists()):
         subprocess.run(
             [sys.executable, "engine/shape_guard.py", str(bank), excluded], check=True
         )
-    outlines = (previous or out) / "outline-bank.npz"
-    if previous is None or not outlines.exists():
+    outlines = (frozen or previous or out) / "outline-bank.npz"
+    if frozen is None and (previous is None or not outlines.exists()):
         subprocess.run(
             [
                 sys.executable,
@@ -160,7 +165,7 @@ def generate(chars, out, workers, excluded, previous=None, local=False, pool=Non
     def worker(n):
         batch = chars[n::workers]
         for phase, cmd in [
-            ("split", [sys.executable, "engine/split.py"]),
+            ("split", [sys.executable, "engine/split.py"] + (["--strict"] if strict else [])),
             ("final", ["node", "engine/finalize.mjs"]),
             ("qa", ["node", "engine/verify.mjs"]),
             ("ownership", [sys.executable, "engine/audit.py", str(out)]),
@@ -211,10 +216,14 @@ def retry(chars, out, workers, local=False, excluded=None, pool=None):
         qa = directory / "detail" / f"{k}-qa.json"
         return json.loads(qa.read_text()) if qa.exists() else None
 
+    def is_blocked(directory, k, q):
+        glyph = json.loads((directory / "glyphs" / f"{k}.json").read_text())
+        return effective_verdict(k, q, glyph)["blocking"]
+
     blocked = "".join(
         k
         for k in chars
-        if (q := load(out, k)) is None or effective_verdict(k, q)["blocking"]
+        if (q := load(out, k)) is None or is_blocked(out, k, q)
     )
     if not blocked:
         return
@@ -235,7 +244,7 @@ def retry(chars, out, workers, local=False, excluded=None, pool=None):
     replaced = []
     for k in blocked:
         q = load(other, k)
-        if not q or effective_verdict(k, q)["blocking"]:
+        if not q or is_blocked(other, k, q):
             continue
         if max(q["node"]["missing_px"], q["node"]["overflow_px"]) > 3:
             continue

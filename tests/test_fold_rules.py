@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 
 from shapely.geometry import box, Polygon
-from bench.stroke_summary import references, visible
+from bench.stroke_summary import fixed_references, visible
 from engine.admission import production_seeds, read, vetoes
 from engine.contour_model import register, fit, score
 from engine.outlines import parse, shape
@@ -13,12 +13,15 @@ class FoldRules(unittest.TestCase):
     def setUpClass(cls):
         pool = production_seeds(Path("data"), vetoes())
         cls.items = {}
-        for (name, vec), refs in references().items():
+        # Keep the original fold geometry cases independent of donor eligibility.
+        cls.samples = fixed_references()
+        for (name, vec), refs in cls.samples.items():
             if name not in {"横折钩", "竖折", "横撇"}:
                 continue
             records = []
             for k, i in refs:
-                g = read(pool[k][0])
+                archive = Path(f"data/candidates/gsc1_production/glyphs/{k}.json")
+                g = read(pool[k][0] if k in pool else archive)
                 poly = shape(parse(g["strokes"][i - 1]))
                 body, _ = visible(
                     poly, g["medians"][i - 1], [v == "有" for v in vec[3:]], vec[0]
@@ -76,7 +79,7 @@ class FoldRules(unittest.TestCase):
         pool = production_seeds(Path("data"), vetoes())
         vec = ("横直撇", "无", "无", "无", "有")
         gate = OutlineGate.__new__(OutlineGate)
-        ids = references()["横撇", vec]
+        ids = self.samples["横撇", vec]
         gate.models = {}
         gate.labels = [[k, "横撇", vec, i] for k, i in ids]
         gate.members = {("横撇", vec): list(range(len(ids)))}
@@ -105,7 +108,7 @@ class FoldRules(unittest.TestCase):
         from engine.outline_gate import OutlineGate
 
         name, vec, _, records = self.items["勺", 2]
-        ids = references()[name, vec]
+        ids = self.samples[name, vec]
         gate = OutlineGate.__new__(OutlineGate)
         gate.labels = [[k, name, vec, i] for k, i in ids]
         gate.members = {(name, vec): list(range(len(ids)))}

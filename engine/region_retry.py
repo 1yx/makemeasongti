@@ -262,7 +262,6 @@ def local_candidates(parts, bad, names, *, joint=False, extended=False, islands=
             displaced_sweep,
             divided_stems,
             dot_contacts,
-            double_cross,
             frame_fragments,
             frame_roof,
             hidden_joins,
@@ -274,14 +273,10 @@ def local_candidates(parts, bad, names, *, joint=False, extended=False, islands=
             rejoin,
             reset_rail,
             restore_sweeps,
-            shifted_arms,
             split_neighbors,
-            stacked_contacts,
-            staggered_bars,
             sweep_above_frame,
         )
         from engine.grid_recut import adjacent_frames, parallel_stems, stacked_frames
-        from engine.grid_recut import proposals as grid_proposals
         from engine.partition_search import alternatives as partitions
         from engine.partition_search import (
             broken_axes,
@@ -306,7 +301,6 @@ def local_candidates(parts, bad, names, *, joint=False, extended=False, islands=
             parallel_runs(parts, bad, names),
             absorbed(parts, bad, names),
             crossing_groups(parts, bad, names),
-            shifted_arms(parts, bad, names),
             split_neighbors(parts, bad, names),
             dot_contacts(parts, bad, names),
             frame_fragments(parts, bad, names),
@@ -315,12 +309,9 @@ def local_candidates(parts, bad, names, *, joint=False, extended=False, islands=
             orphan_axes(parts, bad, names),
             divided_stems(parts, bad, names),
             hidden_joins(parts, bad, names),
-            double_cross(parts, bad, names),
             sweep_above_frame(parts, bad, names),
             displaced_hook(parts, bad, names),
             paired_stems(parts, bad, names),
-            stacked_contacts(parts, bad, names),
-            staggered_bars(parts, bad, names),
             displaced_slots(parts, bad, names),
             displaced_sweep(parts, bad, names),
             reset_rail(parts, bad, names),
@@ -332,7 +323,6 @@ def local_candidates(parts, bad, names, *, joint=False, extended=False, islands=
             broken_axes(parts, bad, names),
             interrupted_banks(parts, bad, names),
             stacked_folds(parts, bad, names),
-            grid_proposals(parts, bad, names),
             stacked_frames(parts, bad, names),
             adjacent_frames(parts, bad, names),
             parallel_stems(parts, bad, names),

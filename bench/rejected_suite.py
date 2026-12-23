@@ -119,7 +119,8 @@ def assertions(k, run):
 
 def main(out):
     from bench.rejected_report import candidate, donor_holds
-    held = donor_holds()
+    from engine.admission import production_seeds, vetoes
+    held = donor_holds() - production_seeds(Path("data"), vetoes()).keys()
     results = {}
     for k, focus in CASES.items():
         run = candidate(out, k, held)

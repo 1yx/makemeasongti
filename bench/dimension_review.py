@@ -151,7 +151,7 @@ class Review:
                 forms = {}
                 active = {
                     group for g in doc["glyphs"].values()
-                    if g["src"] in ("reviewed", "confirmed", "pi", "quad")
+                    if g["src"] in ("reviewed", "confirmed", "quad")
                     for group in g["pathsGroups"]
                 }
                 for group in active:
@@ -163,7 +163,7 @@ class Review:
             k, slot = key.split("-")
             i = int(slot) - 1
             g = self.atlas["glyphs"][k]
-            if (g["src"] not in ("reviewed", "confirmed", "pi", "quad")
+            if (g["src"] not in ("reviewed", "confirmed", "quad")
                     or not 0 <= i < len(g["paths"]) or key != f"{k}-{i + 1}"):
                 raise ValueError("无效的生产笔画")
             original = g.get("baseGroups", {}).get(str(i), g["pathsGroups"][i])
@@ -192,7 +192,7 @@ class Review:
             if change is not None:
                 if change.get("version") != version:
                     raise ValueError("图谱已更新，请刷新")
-                data = self._apply(data, change, item)
+                data = self._apply(data, change, item, paths)
             return dict(
                 version=version, batch=data["batch"], key=key,
                 confirmed=vec, inferred=inferred, options=item["options"],
@@ -207,16 +207,26 @@ class Review:
         item = self.meta["items"][key]
         return self._apply(self.read(), change, item)
 
-    def _apply(self, data, change, item):
+    def _apply(self, data, change, item, paths=None):
         key = change["key"]
         k = item["char"]
         if "rejected" in change:
             if type(change["rejected"]) is not bool:
                 raise ValueError("无效勾选")
             if change["rejected"]:
-                data["rejected"][k] = item["fingerprint"]
+                version = item["fingerprint"]
+                data["rejected"][k] = version
+                if paths is None and (ROOT / ATLAS / "atlas.js").exists():
+                    atlas = json.loads((ROOT / ATLAS / "atlas.js").read_text().split("=", 1)[1][:-1])
+                    if k in atlas["glyphs"]:
+                        paths = [atlas["paths"][i] for i in atlas["glyphs"][k]["paths"]]
+                if paths and sha256(json.dumps(paths).encode()).hexdigest() == version:
+                    from engine.rejected_layout import decision
+                    data.setdefault("layouts", {})[k] = dict(
+                        version=version, decision=decision(paths, []))
             else:
                 data["rejected"].pop(k, None)
+                data.get("layouts", {}).pop(k, None)
         else:
             i = change["axis"]
             if (

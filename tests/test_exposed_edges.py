@@ -30,9 +30,17 @@ class VisibleEnds(unittest.TestCase):
             ids = gate.members["竖", vec] = []
             for k, i in zip(chars, slots, strict=True):
                 g = atlas["glyphs"][k]
-                paths = [shape(parse(atlas["paths"][j])) for j in g["paths"]]
+                if str(i - 1) in g.get("referenceLines", {}):
+                    strokes = [atlas["paths"][j] for j in g["paths"]]
+                    guide = g["referenceLines"][str(i - 1)]
+                else:
+                    # Stored candidate for geometry tests only, outside the donor pool.
+                    archived = json.loads(Path(
+                        f"data/candidates/gsc1_production/glyphs/{k}.json"
+                    ).read_text())
+                    strokes, guide = archived["strokes"], archived["medians"][i - 1]
+                paths = [shape(parse(s)) for s in strokes]
                 poly = paths.pop(i - 1)
-                guide = g["referenceLines"][str(i - 1)]
                 body, cuts = visible(poly, guide, (True, False), vec[0])
                 values, _ = exposed_edges.measure(poly, body, cuts, vec, paths)
                 cls.items[k] = (vec, poly, guide, paths)

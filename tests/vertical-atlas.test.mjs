@@ -3,8 +3,22 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { vertical, verticalIndex } from "../bench/vertical_atlas.mjs";
 
+import { makeAnalyzer as geometryAnalyzer } from "../bench/stroke_dimensions.mjs";
+import { outlineBounds as pathBounds } from "../geometry/stroke-classes.mjs";
+
+// Exercise the same candidate outlines even when they are no longer donors.
+function candidateGeometry(glyph, key, paths, dims) {
+  const file = `data/candidates/gsc1_production/glyphs/${key}.json`;
+  if (glyph.src !== "archive" || !fs.existsSync(file)) return glyph;
+  const { strokes } = JSON.parse(fs.readFileSync(file));
+  return { ...glyph, paths: strokes.map((s) => {
+    dims.push(pathBounds(s));
+    return paths.push(s) - 1;
+  }) };
+}
+
 test("竖画图谱的 26 个指定笔号与八类轮廓一致", () => {
-  const { glyphs, paths, groups } = JSON.parse(
+  const { glyphs, paths, groups, dims } = JSON.parse(
     fs
       .readFileSync("data/candidates/stroke_atlas/atlas.js", "utf8")
       .slice("const ATLAS=".length, -1),
@@ -22,6 +36,11 @@ test("竖画图谱的 26 个指定笔号与八类轮廓一致", () => {
       "壬3",
     ],
   );
+  for (const key of vertical.flatMap((v) => v.refs)) {
+    const k = key[0];
+    glyphs[k] = candidateGeometry(glyphs[k], k, paths, dims);
+  }
+  const analyzeGeometry = geometryAnalyzer(null, paths, dims);
   const lookup = verticalIndex(glyphs, paths);
   assert.equal(new Set(vertical.map((v) => v.family)).size, 4);
   const examples = [
@@ -39,7 +58,7 @@ test("竖画图谱的 26 个指定笔号与八类轮廓一致", () => {
       const g = glyphs[key[0]],
         i = Number(key.slice(1)) - 1;
       assert.deepEqual(
-        groups[g.pathsGroups[i]][3],
+        g.src === "archive" ? analyzeGeometry("", g, "paths")[i] : groups[g.pathsGroups[i]][3],
         [
           "垂竖",
           ...examples[vertical.findIndex((v) => v.label === label)],
@@ -419,7 +438,8 @@ test("竖头左肩斜切看接缝，平接和完整衬线不因邻笔接触误�
     ["巧5 亏3 污6 四4", "无", "无"],
   ]) {
     for (const key of keys.split(" ")) {
-      const row = analyze("测", glyphs[key[0]], "paths")[Number(key.slice(1))-1];
+      const glyph = candidateGeometry(glyphs[key[0]], key[0], paths, dims);
+      const row = analyze("测", glyph, "paths")[Number(key.slice(1))-1];
       assert.deepEqual([row[1], row[3]], [kind, covered], key);
     }
   }

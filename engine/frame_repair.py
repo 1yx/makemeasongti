@@ -23,7 +23,7 @@ def rejoin(parts, bad, names):
             levels = rails(p)
             if i and names[i - 1] == "横折":
                 seam = p.boundary.intersection(parts[i - 1].boundary)
-                if seam.length and seam.bounds[3] == Y and 20 < Y - seam.bounds[1] < 40:
+                if seam is not None and seam.length and seam.bounds[3] == Y and 20 < Y - seam.bounds[1] < 40:
                     levels.append((seam.bounds[1], Y))
             for lo, hi in levels:
                 if y == lo and hi < Y and p.covers(box(x, lo, X, hi)):
@@ -437,28 +437,6 @@ def abutting_bars(parts, bad, names):
 
 def parallel_runs(parts, bad, names):
     """Recover split bars that have been assigned to their lower neighbors."""
-    yield from _parallel_runs(parts, bad, names)
-    # A disconnected arm and an empty slot can hide the two opposing
-    # faces of a rail. Test the combined cut before ranking partial repairs.
-    for i in sorted(bad):
-        if i < 3 or names[i - 3 : i + 2] != ["横", "横", "竖", "点", "撇"]:
-            continue
-        slots = (i - 3, i - 2, i, i + 1)
-        missing = [t for t in slots if parts[t].is_empty and t in bad]
-        split = [t for t in slots if parts[t].geom_type == "MultiPolygon" and t in bad]
-        if len(missing) != 1 or len(split) != 1:
-            continue
-        pieces = parts[split[0]].geoms
-        if len(pieces) != 2:
-            continue
-        trial = list(parts)
-        for a, b in (pieces, reversed(pieces)):
-            trial[split[0]], trial[missing[0]] = a, b
-            for rule, change in _parallel_runs(trial, {i}, names):
-                yield "分离独立墨区并" + rule, change
-
-
-def _parallel_runs(parts, bad, names):
     from shapely.geometry import LineString
     from shapely.ops import split, unary_union
 
@@ -503,53 +481,6 @@ def _parallel_runs(parts, bad, names):
                         **{t: parts[t - 1] for t in range(i + 2, j + 1)},
                     },
                 )
-        if (
-            names[i : i + 2] == ["点", "撇"]
-            and i >= 3
-            and names[i - 3 : i] == ["横", "横", "竖"]
-        ):
-            left, right = p, parts[i + 1]
-            stem = parts[i - 1]
-            if not all(map(solid, (right, stem, parts[i - 2], parts[i - 3]))):
-                continue
-            h = band(left, 0)
-            if (
-                not h
-                or h != band(right, 0)
-                or not left.touches(stem)
-                or not right.touches(stem)
-            ):
-                continue
-            lo, hi = h
-            x = left.bounds[2]
-            X = right.bounds[0]
-            cross = box(x, lo, X, hi)
-            if not stem.covers(cross):
-                continue
-            base = box(
-                min(0, left.bounds[0]),
-                min(left.bounds[1], right.bounds[1]),
-                right.bounds[2],
-                lo,
-            )
-            a, b = [v.intersection(base).buffer(0) for v in (left, right)]
-            bar = unary_union([left.difference(a), right.difference(b), cross])
-            high = band(parts[i - 3], 0)
-            if not high or high != band(parts[i - 2], 0) or high[0] <= hi:
-                continue
-            core = box(x, high[0], X, high[1])
-            if not stem.covers(core):
-                continue
-            yield (
-                "点撇上方续横",
-                {
-                    i - 1: stem,
-                    i: a,
-                    i + 1: b,
-                    i - 2: bar,
-                    i - 3: unary_union([parts[i - 3], parts[i - 2], core]),
-                },
-            )
         if names[i : i + 3] == ["横", "横", "撇"] and solid(parts[i + 2]):
             h = band(p, 0)
             below = band(parts[i + 1], 0) if solid(parts[i + 1]) else None
@@ -711,39 +642,6 @@ def crossing_groups(parts, bad, names):
         if not solid(p):
             continue
         if (
-            names[i : i + 5] == ["横", "撇", "捺", "横", "竖"]
-            and parts[i + 1].geom_type == "MultiPolygon"
-            and parts[i + 3].covers(parts[i + 2])
-        ):
-            h = band(p, 0)
-            if not h:
-                continue
-            lo, hi = h
-            x, y, X, Y = p.bounds
-            lower = sorted(
-                polygons(p.intersection(box(x, y, X, lo))), key=lambda g: g.centroid.x
-            )
-            if len(lower) != 2:
-                continue
-            pie, na = lower
-            bar = p.difference(pie.union(na))
-            for upper in polygons(parts[i + 1]):
-                if (
-                    upper.bounds[1] == lo
-                    and upper.bounds[3] > hi
-                    and upper.touches(pie)
-                ):
-                    yield (
-                        "横下分离撇捺",
-                        {
-                            i: bar,
-                            i + 1: upper.union(pie),
-                            i + 2: na,
-                            i + 3: parts[i + 3],
-                            i + 4: parts[i + 4],
-                        },
-                    )
-        if (
             names[i : i + 4] == ["横", "竖", "横撇", "捺"]
             and parts[i + 1].is_empty
             and solid(parts[i + 3])
@@ -832,112 +730,6 @@ def crossing_groups(parts, bad, names):
                         i + 1: stem,
                         i + 2: unary_union([fork[1], cell, tail]),
                         i + 3: unary_union([fork[0], cell, foot]),
-                    },
-                )
-
-
-def shifted_arms(parts, bad, names):
-    """A missing arm can shift subsequent assignments up to the next turn."""
-    from shapely.geometry import LineString
-    from shapely.ops import split, unary_union
-
-    for i in sorted(bad):
-        p = parts[i]
-        if not solid(p):
-            continue
-        if (
-            i
-            and names[i - 1 : i + 5] == ["横", "竖", "横", "横", "横", "撇折"]
-            and parts[i - 1].is_empty
-        ):
-            v = band(p, 1)
-            hs = sorted(rails(p))
-            if not v or len(hs) != 3:
-                continue
-            a, b = v
-            (lo, hi), (mid, _top), (low, high) = hs
-            root = [
-                pt for pt in p.exterior.coords if pt[1] == high and b <= pt[0] <= b + 30
-            ]
-            if not root:
-                continue
-            Q = p.bounds[2]
-            roof = Polygon(
-                [
-                    min(root),
-                    (b, low),
-                    (Q, low),
-                    (Q, p.bounds[3]),
-                    (min(root)[0], p.bounds[3]),
-                ]
-            ).intersection(p)
-            arm = p.intersection(box(b, mid, Q, low)).buffer(0)
-            foot = p.intersection(box(p.bounds[0], lo, Q, hi)).buffer(0)
-            shaft = p.difference(unary_union([roof, arm, foot]))
-            yield (
-                "连续横段与折笔归位",
-                {
-                    i - 1: roof,
-                    i: shaft,
-                    i + 1: arm,
-                    i + 3: foot.union(parts[i + 3]),
-                    i + 4: parts[i + 1].union(parts[i + 4]),
-                },
-            )
-        if (
-            names[i : i + 5] == ["平撇", "平撇", "点", "平撇", "捺"]
-            and i
-            and names[i - 1] == "弯钩"
-        ):
-            hook, other, dot, cap = (
-                parts[i - 1],
-                parts[i + 1],
-                parts[i + 2],
-                parts[i + 3],
-            )
-            if not all(map(solid, (hook, other, dot, cap))):
-                continue
-            seam = p.intersection(cap)
-            if seam.geom_type != "LineString" or seam.length < 20:
-                continue
-            a, b = sorted((seam.coords[0], seam.coords[-1]))
-            pts = list(p.simplify(3).exterior.coords)[:-1]
-            roots = [
-                u
-                for u in pts
-                if 1 < u[1] - b[1] < 90
-                and a[0] - 25 < u[0] < b[0]
-                and Polygon(
-                    [pts[pts.index(u) - 1], u, pts[(pts.index(u) + 1) % len(pts)]]
-                ).exterior.is_ccw
-                != p.exterior.is_ccw
-            ]
-            joint = hook.intersection(dot)
-            if len(roots) != 2 or joint.geom_type != "LineString" or joint.length < 20:
-                continue
-            u, v = sorted(roots)
-            cell = Polygon([a, b, v, u])
-            if not p.covers(cell):
-                continue
-            lobes = sorted(polygons(p.difference(cell)), key=lambda g: g.centroid.x)
-            if len(lobes) != 3:
-                continue
-            lead, _tip = sorted((joint.coords[0], joint.coords[-1]))
-            for e in hook.simplify(0.4).exterior.coords:
-                if not (0 < e[0] - lead[0] < 25 and 0 < lead[1] - e[1] < 35):
-                    continue
-                pair = sorted(
-                    polygons(split(hook, LineString([lead, e]))), key=lambda g: g.area
-                )
-                if len(pair) != 2:
-                    continue
-                yield (
-                    "撇点交叉并顺排",
-                    {
-                        i - 1: pair[1],
-                        i: unary_union([lobes[0], cell, lobes[-1]]),
-                        i + 2: unary_union([lobes[1], cell, cap]),
-                        i + 3: dot.union(pair[0]),
                     },
                 )
 
@@ -1102,15 +894,6 @@ def displaced_sweep(parts, bad, names):
             ):
                 continue
             change = {i: q, j: p}
-            if (
-                i >= 6
-                and names[i - 5 : i] == ["点", "撇", "横", "点", "点"]
-                and solid(parts[i - 5])
-                and solid(parts[i - 1])
-                and parts[i - 5].centroid.y < parts[i - 1].centroid.y
-                and parts[i - 1].touches(parts[i - 6])
-            ):
-                change.update({i - 5: parts[i - 1], i - 1: parts[i - 5]})
             yield "上下排撇竖归位", change
 
 
@@ -1156,51 +939,6 @@ def frame_fragments(parts, bad, names):
                                 j: spare,
                             },
                         )
-            if i < 5 or names[i - 5 : i + 2] != [
-                "竖",
-                "横折",
-                "横",
-                "竖",
-                "横折钩",
-                "撇",
-                "点",
-            ]:
-                continue
-            upper, lower, roof, pie, hook, _, side = parts[i - 5 : i + 2]
-            if (
-                not all(map(solid, [upper, lower, roof, pie, hook, side]))
-                or not roof.touches(stem)
-                or not side.touches(roof)
-            ):
-                continue
-            levels = band(hook, 0)
-            if (
-                not levels
-                or band(lower, 0) != levels
-                or not lower.touches(pie)
-                or not hook.touches(pie)
-            ):
-                continue
-            bridge = pie.intersection(
-                box(pie.bounds[0], levels[0], pie.bounds[2], levels[1])
-            )
-            yield (
-                "上下框按行复原并贯穿下框顶",
-                dict(
-                    enumerate(
-                        [
-                            side,
-                            roof.union(stem),
-                            bar,
-                            upper,
-                            unary_union([lower, bridge, hook]),
-                            pie,
-                            spare,
-                        ],
-                        i - 5,
-                    )
-                ),
-            )
 
 
 def crossed_frames(parts, bad, names):
@@ -1334,26 +1072,12 @@ def crossed_frames(parts, bad, names):
 
 
 def displaced_slots(parts, bad, names):
-    from engine.operand_edges import stacked_bars
     from engine.partition_search import pairs
 
     for i in sorted(bad):
         p = parts[i]
         if names[i] != "竖" or not solid(p):
             continue
-        if (
-            i
-            and names[i - 1 : i + 6] == ["横", "竖", "横", "横", "横", "撇折", "点"]
-            and any(q.equals(parts[i + 5]) for q in parts[i + 6 :])
-        ):
-            restored = stacked_bars(parts[i - 1 : i + 4])
-            if restored and solid(parts[i + 4]):
-                j = next(
-                    t for t in range(i + 6, len(parts)) if parts[t].equals(parts[i + 5])
-                )
-                m = dict(enumerate([*restored, parts[i + 4]], i - 1))
-                m[j] = parts[j]
-                yield "重排平行横臂并归还重复点", m
         if i and names[i - 1] == "横" and solid(parts[i - 1]):
             for j in sorted(bad):
                 if (
@@ -1521,44 +1245,6 @@ def divided_stems(parts, bad, names):
         p = parts[i]
         if names[i] != "竖弯钩":
             continue
-        if (
-            p.geom_type == "MultiPolygon"
-            and len(p.geoms) == 3
-            and i >= 7
-            and names[i - 7 : i] == ["平撇", "横", "竖", "竖", "横", "提", "平撇"]
-        ):
-            hook, arm, sweep = sorted(p.geoms, key=lambda g: g.centroid.y)
-            base, side, lower, upper, left, cap = parts[i - 7 : i - 1]
-            if (
-                not all(map(solid, [base, side, lower, upper, left, cap]))
-                or not left.touches(upper)
-                or not arm.touches(upper)
-                or not side.touches(cap)
-            ):
-                continue
-            h = band(left, 0)
-            v = band(upper, 1)
-            w = band(side, 1)
-            if not v or not w or not h or h != band(arm, 0):
-                continue
-            a, b = w
-            x, y, _X, Y = side.bounds
-            lift = side.intersection(box(x, y, a, Y)).buffer(0)
-            if not solid(lift):
-                continue
-            bar = unary_union([left, arm, box(v[0], h[0], v[1], h[1])])
-            yield (
-                "归还上方平撇并重接两列竖身",
-                {
-                    i: hook,
-                    i - 7: sweep,
-                    i - 6: bar,
-                    i - 5: lower.union(upper),
-                    i - 4: side.difference(lift).union(cap),
-                    i - 3: base,
-                    i - 2: lift,
-                },
-            )
         if not solid(p):
             continue
         v = band(p, 1)
@@ -1616,79 +1302,7 @@ def divided_stems(parts, bad, names):
             )
 
 
-def staggered_bars(parts, bad, names):
-    from shapely.geometry import LineString
-    from shapely.ops import split, unary_union
-
-    for i in sorted(bad):
-        if names[i : i + 7] != ["竖", "横", "横", "横", "撇折", "横", "竖"]:
-            continue
-        side, left, top, right, bend, foot, cross = parts[i : i + 7]
-        if not all(map(solid, [side, left, top, right, bend, foot, cross])):
-            continue
-        h = band(side, 0)
-        v = band(cross, 1)
-        level = band(cross, 0)
-        shared = band(left, 0)
-        if not h or not v or not level or not shared or shared != band(right, 0):
-            continue
-        a, b = v
-        lo, hi = level
-        lead = [min(u for u in side.exterior.coords if u[1] == y) for y in h]
-        pieces = list(polygons(split(side, LineString(lead))))
-        if len(pieces) != 2:
-            continue
-        arm, stem = sorted(pieces, key=lambda q: q.area)
-        if not bend.touches(foot):
-            continue
-        for j in sorted(bad):
-            if j <= i + 6 or names[j] != "横" or not solid(parts[j]):
-                continue
-            base = parts[j]
-            low = band(base, 0)
-            posts = band(base, 1)
-            if (
-                not low
-                or not posts
-                or abs(posts[0] - a) > 10
-                or not base.touches(cross)
-            ):
-                continue
-            gap = bend.intersection(
-                box(left.bounds[0], shared[0], right.bounds[2], shared[1])
-            ).buffer(0)
-            if not solid(gap):
-                continue
-            # Keep the projecting cap outside the width of the upright.
-            stub = box(posts[0], low[1], posts[1], lo)
-            bottom = base.difference(stub)
-            upright = cross.intersection(
-                box(min(posts[0], a), hi, cross.bounds[2], cross.bounds[3])
-            ).buffer(0)
-            upright = max(polygons(upright), key=lambda t: t.area, default=None)
-            if upright is None:
-                continue
-            mid = cross.difference(upright)
-            tall = unary_union([upright, box(posts[0], low[1], b, hi)])
-            yield (
-                "侧竖分臂并接回被截横竖",
-                {
-                    i: stem,
-                    i + 1: top,
-                    i + 2: arm,
-                    i + 3: unary_union([left, gap, right]),
-                    i + 4: bend.union(foot),
-                    i + 5: mid,
-                    i + 6: tall,
-                    j: bottom,
-                },
-            )
-
-
 def hidden_joins(parts, bad, names):
-    from shapely.geometry import LineString
-    from shapely.ops import split
-
     for i in sorted(bad):
         p = parts[i]
         if not solid(p):
@@ -1712,162 +1326,6 @@ def hidden_joins(parts, bad, names):
                 patch = Polygon([a, b, c])
                 if p.covers(patch) and parts[i - 1].covers(patch):
                     yield "斜穿竖肩消除内侧台阶", {i: p.difference(patch)}
-        if names[i] != "竖弯钩":
-            continue
-        for j in sorted(bad):
-            if names[j : j + 4] != ["横折", "竖", "竖", "横"] or not all(
-                map(solid, parts[j : j + 4])
-            ):
-                continue
-            roof, hook, _stem, bar = parts[j : j + 4]
-            if p.intersection(bar).area < bar.area * 0.7 or not hook.touches(bar):
-                continue
-            h = band(bar, 0)
-            if not h:
-                continue
-            lo, hi = h
-            posts = sorted(polygons(p.difference(bar)), key=lambda t: t.centroid.x)
-            if len(posts) != 2:
-                continue
-            post, wall = posts
-            if not band(post, 1) or not wall.touches(roof):
-                continue
-            pts = list(bar.simplify(0.1).exterior.coords)[:-1]
-            for a, b in combinations(pts, 2):
-                if a[0] != b[0] or not lo < a[1] < hi or not 0 < abs(b[1] - a[1]) < 10:
-                    continue
-                pieces = sorted(
-                    polygons(split(bar, LineString([a, b]))), key=lambda t: t.area
-                )
-                if len(pieces) != 2:
-                    continue
-                head, rail = pieces
-                sides = band(wall, 1)
-                if not sides:
-                    continue
-                field = wall.union(rail)
-                if not solid(field):
-                    continue
-                step = min(
-                    (
-                        y
-                        for x, y in field.exterior.coords
-                        if x == sides[1] and hi < y < hi + 12
-                    ),
-                    default=hi,
-                )
-                root = Polygon(
-                    [
-                        (sides[0], hi),
-                        (sides[1], step),
-                        (sides[1], wall.bounds[3]),
-                        (sides[0], wall.bounds[3]),
-                    ]
-                )
-                new_wall = field.intersection(root).buffer(0)
-                rail = field.difference(root)
-                yield (
-                    "框底横尾分离弯钩并接回框竖",
-                    {
-                        i: hook.union(head),
-                        j: roof.union(new_wall),
-                        j + 1: post,
-                        j + 3: rail,
-                    },
-                )
-
-
-def stacked_contacts(parts, bad, names):
-    from shapely.geometry import LineString
-    from shapely.ops import split, unary_union
-
-    for i in sorted(bad):
-        p = parts[i]
-        if not solid(p):
-            continue
-        if (
-            i
-            and names[i - 1 : i + 4] == ["横", "撇", "竖", "横折", "横"]
-            and all(map(solid, parts[i - 1 : i + 4]))
-        ):
-            if p.difference(unary_union(parts[:i])).area > 0.001:
-                continue
-            region = parts[i + 1]
-            h = band(region, 0)
-            v = band(region, 1)
-            if not h or not v or band(parts[i + 3], 0) != h:
-                continue
-            x, y, X, Y = region.bounds
-            lead = region.intersection(box(x, h[0], X, Y)).buffer(0)
-            body = region.difference(lead)
-            if not solid(body):
-                continue
-            pts = list(body.simplify(0.2).exterior.coords)
-            roots = [u for u in pts if u[0] == v[0] and u[1] > y + 70]
-            if not roots:
-                continue
-            root = min(roots, key=lambda u: u[1])
-            for end in pts:
-                if not (v[0] < end[0] < v[1] and root[1] < end[1] < h[0] - 25):
-                    continue
-                pair = sorted(
-                    polygons(split(body, LineString([root, end]))),
-                    key=lambda u: u.centroid.x,
-                )
-                if len(pair) != 2:
-                    continue
-                m = {
-                    i - 1: lead.union(parts[i + 3]),
-                    i: pair[0],
-                    i + 1: pair[1],
-                    i + 3: parts[i - 1],
-                }
-                m.update({t: parts[t] for t in range(i - 1) if parts[t].intersects(p)})
-                yield "横下撇竖按内角切开并归还重影", m
-        if names[i : i + 6] != ["横折", "竖", "竖", "横", "横", "竖"] or not all(
-            q.geom_type == "Polygon" and q.area for q in parts[i : i + 6]
-        ):
-            continue
-        roof, base, tip, stub, arm, post = parts[i : i + 6]
-        h = band(base, 0)
-        v = band(base, 1)
-        h2 = band(roof, 0)
-        v2 = band(post, 1)
-        if (
-            not all([h, v, h2, v2])
-            or h[1] >= h2[0]
-            or not arm.intersects(tip)
-            or not post.intersects(stub)
-        ):
-            continue
-        left = box(v[0], h[1], v[1], h2[0])
-        if not base.covers(left):
-            continue
-        gap = roof.intersection(box(v[1], h[1], roof.bounds[2], h2[0])).buffer(0)
-        for right in polygons(gap):
-            if (
-                right.bounds[1] != h[1]
-                or not band(right, 1)
-                or right.bounds[2] >= roof.bounds[2] - 60
-            ):
-                continue
-            level = band(arm, 0)
-            if not level:
-                continue
-            upright = post.union(stub).union(
-                box(*[v2[0], post.bounds[1], v2[1], level[1]])
-            )
-            yield (
-                "框内双竖与下方重复横分层",
-                {
-                    i: roof.difference(right),
-                    i + 1: left,
-                    i + 2: right,
-                    i + 3: base.difference(left),
-                    i + 4: arm.union(tip).buffer(0),
-                    i + 5: upright,
-                },
-            )
 
 
 def paired_stems(parts, bad, names):
@@ -2008,70 +1466,3 @@ def sweep_above_frame(parts, bad, names):
                 "穿横撇沿下框左肩分离",
                 {i - 1: parts[i - 1], i: sweep, j: roof, j + 1: floor},
             )
-
-
-def double_cross(parts, bad, names):
-    """Two four-arm crossings along one diagonal. Keep both intersection cells."""
-    from math import dist
-
-    from shapely.ops import unary_union
-
-    for i in sorted(bad):
-        if (
-            names[i : i + 5] != ["横", "斜钩", "平撇", "横", "撇"]
-            or not parts[i + 4].is_empty
-        ):
-            continue
-        if parts[i + 1].geom_type != "MultiPolygon" or not solid(parts[i]):
-            continue
-        region = parts[i].union(parts[i + 1])
-        if not solid(region):
-            continue
-        pts = list(region.simplify(2).exterior.coords)[:-1]
-        corners = []
-        for n, u in enumerate(pts):
-            a, b = pts[n - 1], pts[(n + 1) % len(pts)]
-            tri = Polygon([a, u, b])
-            if tri.exterior.is_ccw != region.exterior.is_ccw and tri.area > 0.24 * dist(
-                a, u
-            ) * dist(u, b):
-                corners.append(u)
-        if not 8 <= len(corners) <= 15:
-            continue
-        cells = []
-        for group in combinations(corners, 4):
-            if max(dist(a, b) for a, b in combinations(group, 2)) > 135:
-                continue
-            cell = Polygon(group).convex_hull
-            if (
-                not solid(cell)
-                or len(cell.exterior.coords) != 5
-                or not 1200 < cell.area < 6000
-                or not region.covers(cell)
-            ):
-                continue
-            if len(list(polygons(region.difference(cell)))) == 4:
-                cells.append(cell)
-        for a, b in combinations(cells, 2):
-            top, base = sorted((a, b), key=lambda q: -q.centroid.y)
-            if top.bounds[1] <= base.bounds[3]:
-                continue
-            chunks = list(polygons(region.difference(top.union(base))))
-            if len(chunks) != 7:
-                continue
-            change = {i + 3: parts[i + 2], i + 4: parts[i + 3]}
-            for cell, slot in [(top, i), (base, i + 2)]:
-                adjacent = [q for q in chunks if q.intersection(cell).length > 5]
-                if len(adjacent) != 4:
-                    break
-                arm = min(adjacent, key=lambda q: q.bounds[0])
-                joint = cell.intersection(arm)
-                other = [q for q in adjacent if q.intersection(cell).disjoint(joint)]
-                if len(other) != 1:
-                    break
-                change[slot] = unary_union([arm, cell, other[0]])
-                chunks.remove(arm)
-                chunks.remove(other[0])
-            else:
-                change[i + 1] = unary_union([*chunks, top, base])
-                yield "斜钩连续两处贯穿恢复四臂", change

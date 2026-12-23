@@ -5,6 +5,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from bench.stroke_summary import independent_pins
 from bench.rejected_suite import CASES, assertions
 from engine.admission import donor_holds, production_seeds, read, templates, vetoes
 from engine.outlines import parse, shape
@@ -24,19 +25,23 @@ def run(root, k, held):
     d = read(f)
     gate = d["outline_gate"]
     slots = {}
+    provenance = {}
     for m in d["matches"]:
         assert m["char"] != k and m["char"] not in held
         for i, s in enumerate(m["slots"]):
+            provenance[s] = m.get("template_source")
             slots[s] = m["char"] + str(m["source"] + i)
     checks = []
     for r in gate["checks"]:
-        assert not any(c == k or c in held for c, _ in r.get("references", []))
+        assert not any(c == k or (c in held and (c, i) not in independent_pins())
+                       for c, i in r.get("references", []))
         checks.append(
             {
                 "group": r["subclass"],
                 "reason": r["reason"],
                 "name": r["name"],
                 "source": slots.get(r["stroke"]),
+                "template_source": provenance.get(r["stroke"]),
                 "proof": r.get("corner_check") or r.get("seam_check"),
             }
         )
@@ -76,7 +81,7 @@ def evaluate(k, roots, held, human, pool):
         label = (
             "人工"
             if k in human
-            else {"pi": "Pi", "quad": "四象限", "human": "历史自动"}[kind]
+            else {"quad": "四象限", "human": "历史自动"}[kind]
         )
         ref = read(f)["strokes"]
     a, b = runs
@@ -118,6 +123,7 @@ def report(order, component, out):
     assert len(cs) == 3500
     held = donor_holds()
     pool = production_seeds(data, vetoes())
+    held -= pool.keys()
     human = {
         k: row
         for k, row in templates(data, "").items()

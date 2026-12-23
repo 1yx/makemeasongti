@@ -2,6 +2,7 @@
 
 import functools
 from contextvars import ContextVar
+from engine.template_priority import choose_component, source as template_source
 from engine.order_index import OperandPositions, SequenceIndex, spatial_slot
 import hashlib
 import json
@@ -15,8 +16,8 @@ import cv2 as cv
 import numpy as np
 from bars import detached_crossings, interleaved_regions, inserted_rows
 from topology import adjacency, match_shoulder, shoulders
-from admission import templates, accepted, audit_pass, production_seeds, vetoes, donor_holds
-from components import direct_slot, partitions
+from admission import templates, audit_pass, production_seeds, vetoes, validate_promoted
+from components import direct_slot, partitions, operand_edges
 from frame import detached_frame
 from outlines import parse, shape
 from ownership import inspect as ownership_checks
@@ -34,18 +35,12 @@ promoted = read(Path(pool_file)) if pool_file else {}
 policy = Path(pool_file).parent / "quad-veto.json" if pool_file else None
 production = bool(policy and policy.exists() and not chars)
 veto = read(policy) if production else {}
-if (
-    any(
-        not audit_pass(r) or r["sha256"] in veto.get(k, {}) for k, r in promoted.items()
-    )
-    if production
-    else any(not accepted(r) for r in promoted.values())
-):
+if promoted and (not production or any(
+    not audit_pass(r) or r["sha256"] in veto.get(k, {}) for k, r in promoted.items()
+)):
     raise ValueError("unapproved recursive template")
-if promoted.keys() & donor_holds(data):
-    raise ValueError("recursive template awaiting human repair")
-if not production and not set(promoted).issubset(chars):
-    raise ValueError("generated donors must belong to the held-out set")
+if promoted:
+    validate_promoted(data, Path(pool_file), promoted)
 if set(promoted).intersection(os.environ.get("ACTIVE_TARGETS", chars)):
     raise ValueError("current batch cannot donate to itself")
 structures = json.loads(
@@ -91,10 +86,7 @@ byname = defaultdict(list)
 patterns = defaultdict(list)
 for k in [*sorted(approved), *promoted]:
     s = seq(k)
-    allowed = promoted.get(k, {}).get("allowed_slots")
-    if outline:
-        measured = {i for i, vec in enumerate(outline.vectors[k], 1) if vec}
-        allowed = measured if allowed is None else measured.intersection(allowed)
+    allowed = {i for i, vec in enumerate(outline.vectors[k], 1) if vec} if outline else None
     for i in range(len(s)):
         if allowed is not None and i + 1 not in allowed:
             continue
@@ -257,6 +249,14 @@ def alternatives(k, m, slot, checks):
         yield label, pool[:: max(1, len(pool) // 40)][:50]
 
 
+@functools.lru_cache(8192)
+def provenance(c, i, n):
+    if c in promoted:
+        return "递归四象限"
+    path, _, kind = approved[c]
+    return template_source(data, c, path, kind, donor(c, i, n)[0])
+
+
 def pick(key, b, mask, avoid, target, context=None, slots=None, candidates=None):
     if slots is None:
         raise ValueError("missing target slots")
@@ -300,6 +300,11 @@ def pick(key, b, mask, avoid, target, context=None, slots=None, candidates=None)
             if all(not r or outline.classes[c][i + t] == r for t, r in enumerate(roles))
         ]
         pool = compatible or pool
+    # An explicit pool alone can also be a stroke-order or region search.
+    strict = next((op for op in strict_operands.get() if op.ids == slots), None)
+    direct = preferred if lookup.get() == "component" else set()
+    if strict:
+        direct = set(strict.pool)
     classes = Counter(signature(k, i, len(key)) for k, i in pool)
     ranks = []
     for k, i in pool:
@@ -313,16 +318,22 @@ def pick(key, b, mask, avoid, target, context=None, slots=None, candidates=None)
         ) + 0.04 * abs(math.log(ratio[0] / ratio[1]))
         sig = signature(k, i, len(key))
         err += 0.01 * (1 - classes[sig] / len(pool))
-        if (production and k in promoted) or (
+        # P0 ranks sources separately. Other searches retain their score scale.
+        machine = (production and k in promoted) or (
             k in approved and approved[k][2] == "quad"
-        ):
+        )
+        if not strict and machine:
             err += 0.01
         ranks.append((err, k, i))
     if not ranks:
         raise ValueError("no template " + str(key))
     ordered = sorted(r for r in ranks if r[1:] not in avoid) or sorted(ranks)
     best = ordered[0]
-    if preferred:
+    if direct:
+        selected = choose_component(ordered, direct, len(key), donor_risks, provenance)
+        if selected is not None:
+            return selected, best
+    elif preferred:
         # A direct operand wins near ties, never a poor silhouette.
         for score, c, i in ordered:
             if score > best[0] + 0.035:
@@ -471,18 +482,7 @@ def layout(k, ls, ink, target, mode):
                 weights = np.array([len(part) ** 0.52 for part in parts])
                 projection = mask.sum(axis=axis) / 255
                 grid = np.arange(len(projection)) / 0.375 - 110 * axis
-                edges = [start]
-                for t, r in enumerate(np.cumsum(weights)[:-1] / weights.sum()):
-                    center = start + span * (r if mode != 3 else 0.74 * r)
-                    valid = (abs(grid - center) < span * 0.16) & (
-                        grid > edges[-1] + 0.12 * span
-                    )
-                    if not valid.any():
-                        edges.append(center)
-                        continue
-                    cost = projection + ((grid - center) / span) ** 2 * 850
-                    edges.append(grid[np.where(valid, cost, np.inf).argmin()])
-                edges.append(end)
+                edges = operand_edges(start, end, weights, grid, projection, mode)
                 for t, part in enumerate(parts):
                     sub = b.copy()
                     sub[:, axis] = edges[t : t + 2]
@@ -745,7 +745,7 @@ def run(k, mode=0, retry=None):
             for slot, points in m.get("anchors", {}).items():
                 fixed[int(slot)] = np.asarray(points)
     else:
-        plans, fixed = layout(k, ls, ink, target, 0 if mode == 7 else mode)
+        plans, fixed = layout(k, ls, ink, target, mode)
     if retry and not isinstance(retry, dict):
         original, slots, avoid = retry
         # Keep unrelated donors, including their original affine boxes.
@@ -809,7 +809,7 @@ def run(k, mode=0, retry=None):
         if c in promoted:
             approval = dict(
                 sha256=promoted[c]["sha256"],
-                via="recursive-quad" if production else "recursive-pi",
+                via="recursive-quad",
             )
         else:
             _, h, kind = approved[c]
@@ -819,6 +819,7 @@ def run(k, mode=0, retry=None):
             dict(
                 char=c,
                 approval=approval,
+                template_source=provenance(c, i, n),
                 source=i + 1,
                 target=ids[0] + 1,
                 slots=[j + 1 for j in ids],
@@ -841,9 +842,6 @@ def run(k, mode=0, retry=None):
                 bounds=b.tolist(),
             )
         )
-        # Discard seams in the old outer frame, retain the inner operand intact.
-        if mode == 7 and ids[0] == 9:
-            cuts, locks = [], {}
         for h, stroke in enumerate(src):
             paths[ids[h]] = [fit(p, a, b) for p, *_ in stroke]
             guides[ids[h]] = fit(np.array(glyph(c)["medians"][i + h]), a, b)
@@ -881,20 +879,5 @@ def run(k, mode=0, retry=None):
     for i, p in fixed.items():
         guides[i] = fit(guides[i], box(np.vstack(paths[i])), box(p))
         paths[i] = [p]
-    if mode == 7:
-        from operand_edges import lower_enclosure
-        groups = lower_enclosure(ink, names)
-        if not groups or matches[0]["slots"] != list(range(1,10)):
-            raise ValueError("no compatible enclosure")
-        for start,stop,bounds in groups:
-            a = box(np.vstack([p for stroke in paths[start:stop] for p in stroke]))
-            if start == 0:
-                a = box(np.vstack([p for stroke in paths[1:5] for p in stroke]))
-                a[0,1] = box(np.vstack(paths[4]))[0,1]
-            b = np.array(bounds).reshape(2,2)
-            for h in range(start,stop):
-                paths[h] = [fit(p,a,b) for p in paths[h]]
-                guides[h] = fit(guides[h],a,b)
-        matches[0]["alignment"] = "enclosure"
     assert all(paths)
     return raw, ink, ns, target, paths, guides, matches, cuts, locks

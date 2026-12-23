@@ -72,61 +72,6 @@ def divide(region):
         yield outer, fold, mid, foot, stem
 
 
-def proposals(parts, bad, names):
-    for i in sorted(bad):
-        if i < 3 or names[i : i + 4] != ["横折", "横", "横", "竖"]:
-            continue
-        if names[i - 3 : i] != ["点", "横", "撇"] or parts[i].intersection(
-            parts[i + 1]
-        ).area < 0.8 * min(parts[i].area, parts[i + 1].area):
-            continue
-        keep = {}
-        group = unary_union(parts[i - 3 : i + 4])
-        for j, p in enumerate(parts):
-            if j not in range(i - 3, i + 4) and p.equals(parts[i - 3]):
-                group = group.difference(p)
-                keep[j] = p
-        chunks = sorted(polygons(group), key=lambda g: -len(g.interiors))
-        if len(chunks) not in (2, 3):
-            continue
-        for outer, *grid in divide(chunks[0]):
-            dot = min(chunks[1:], key=lambda p: p.area)
-            if len(chunks) == 3:
-                from engine.contact_recut import neck
-
-                bar = max(chunks[1:], key=lambda p: p.area)
-                change = keep | dict(enumerate([dot, bar, outer, *grid], i - 3))
-                yield "双孔框平行笔缘复原", change
-                for t in sorted(bad - set(change)):
-                    other = parts[t]
-                    if (
-                        not solid(other)
-                        or not other.touches(outer)
-                        or not other.touches(bar)
-                    ):
-                        continue
-                    for side, arm, line in neck(other, outer, 0.5, 18, 60):
-                        if side.area >= other.area or not arm.touches(bar):
-                            continue
-                        yield "双孔框与邻笔接缝重建", change | {t: side, i - 1: arm}
-                continue
-            pts = list(outer.exterior.coords)
-            for p, q in pairwise(pts):
-                if p[1] != q[1] or abs(p[0] - q[0]) < 200:
-                    continue
-                a = min(p, q)
-                for b in pts:
-                    if not 15 < b[1] - a[1] < 48 or not 0 < b[0] - a[0] < 30:
-                        continue
-                    pair = split(outer, LineString([a, b])).geoms
-                    if len(pair) == 2:
-                        bar, pie = sorted(pair, key=lambda g: -g.centroid.y)
-                        yield (
-                            "双孔框平行笔缘复原",
-                            keep | dict(enumerate([dot, bar, pie, *grid], i - 3)),
-                        )
-
-
 def stacked_frames(parts, bad, names):
     """A horizontal assigned to a lower frame leaves a T on the upper stem."""
     from engine.width_transition import band

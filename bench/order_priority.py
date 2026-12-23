@@ -53,7 +53,7 @@ def publish(root, baseline, order, component, replay, *extra):
     pool = production_seeds(DATA, vetoes())
     approved = templates(DATA, "")
     human = {k: approved[k] for k in read(replay / "positive.json")}
-    held = donor_holds()
+    held = donor_holds() - pool.keys()
     updates = {}
     for r in rows:
         k = r["k"]

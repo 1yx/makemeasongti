@@ -14,13 +14,11 @@ def digest(payload):
 
 
 def accepted(record):
-    return record.get("machine") == "machine_pass" and (
-        record.get("human") is True or record.get("pi_verdict") == "pass"
-    )
+    return record.get("machine") == "machine_pass" and record.get("human") is True
 
 
 def donor_holds(data=Path("data"), *, include_pending=True):
-    """A pending human repair suspends all donor versions, not generation."""
+    """Characters requiring versioned repair evidence before donation."""
     result = {
         k for k, row in read(data / "rejected/index.json").items()
         if row["decision"] == "needs_repair"
@@ -31,6 +29,20 @@ def donor_holds(data=Path("data"), *, include_pending=True):
     return result
 
 
+def reviewed_machine_result(row, review):
+    if row.get("s") == "machine_pass":
+        return True
+    if __package__:
+        from .template_priority import explicit_confirmation
+    else:
+        from template_priority import explicit_confirmation
+    return (row.get("s") == "needs_review" and row.get("ok") is True
+            and row.get("r") == ["stroke_playback_review"]
+            and review.get("confirmed_warnings") == row["r"]
+            and review.get("decision") == "reviewed_pass"
+            and explicit_confirmation(review))
+
+
 def historical(data, excluded):
     status = read(data / "auto-status.json")["rows"]
     rejected = read(data / "rejected/index.json")
@@ -39,7 +51,6 @@ def historical(data, excluded):
         if (
             k in excluded
             or k in overrides
-            or row.get("s") != "machine_pass"
             or row.get("c") is not True
             or not row.get("a")
         ):
@@ -53,6 +64,7 @@ def historical(data, excluded):
             r.get("char") != k
             or r.get("decision") not in ("reviewed_pass", "automatic_pass")
             or r.get("confirmed") is not True
+            or not reviewed_machine_result(row, r)
             or row.get("v") != r["decision"]
         ):
             continue
@@ -68,8 +80,14 @@ def historical(data, excluded):
 
 
 def templates(data, excluded, *, include_pending=True):
-    excluded = set(excluded) | donor_holds(data, include_pending=include_pending)
-    result = {k: (path, h, kind) for k, path, h, kind in historical(data, excluded)}
+    if __package__:
+        from .rejected_layout import policies, verified_repair
+    else:
+        from rejected_layout import policies, verified_repair
+
+    excluded = set(excluded)
+    rules = policies(data, include_pending=include_pending)
+    result = {k: (path, h, kind) for k, path, h, kind in historical(data, excluded | rules.keys())}
     index = data / "template-approvals.json"
     if not index.exists():
         return result
@@ -85,8 +103,11 @@ def templates(data, excluded, *, include_pending=True):
             or h == rejected.get(k, {}).get("glyph_sha256")
         ):
             continue
-        if read(file).get("char") == k:
-            result[k] = (file, h, "human" if record.get("human") else "pi")
+        glyph = read(file)
+        if k in rules and not (audit_pass(record) and verified_repair(rules[k], glyph, record)):
+            continue
+        if glyph.get("char") == k:
+            result[k] = (file, h, "human")
     return result
 
 
@@ -115,7 +136,10 @@ def production_seeds(data, veto, *, include_pending=True):
     index = data / "quad-templates.json"
     if not index.exists():
         return result
-    locked = set(read(data / "confirmed/index.json")) | donor_holds(data, include_pending=include_pending)
+    from engine.rejected_layout import policies, verified_repair
+
+    locked = set(read(data / "confirmed/index.json"))
+    rules = policies(data, include_pending=include_pending)
     for k, row in read(index).items():
         if k in locked or not audit_pass(row) or row["sha256"] in veto.get(k, {}):
             continue
@@ -127,7 +151,22 @@ def production_seeds(data, veto, *, include_pending=True):
         if (
             f.exists()
             and digest(f.read_bytes()) == row["sha256"]
-            and read(f).get("char") == k
+            and (glyph := read(f)).get("char") == k
+            and (k not in rules or verified_repair(rules[k], glyph, row))
         ):
             result[k] = (f, row["sha256"], "quad")
     return result
+
+
+def validate_promoted(data, pool, promoted):
+    """Never trust a pool snapshot to waive a newer human rejection."""
+    from engine.rejected_layout import policies, verified_repair
+
+    rules = policies(data)
+    for k in promoted.keys() & rules.keys():
+        record = promoted[k]
+        raw = (pool.parent / "glyphs" / f"{k}.json").read_bytes()
+        glyph = json.loads(raw)
+        if (glyph.get("char") != k or digest(raw) != record["sha256"]
+                or not verified_repair(rules[k], glyph, record)):
+            raise ValueError("unverified repair " + k)

@@ -1,4 +1,4 @@
-"""Build the four review queues from the published first thousand cards."""
+"""Build review queues from the published first thousand cards."""
 
 import json
 from pathlib import Path
@@ -8,10 +8,8 @@ dest = base / "edge9/index.html"
 source = (base / "gsc1_strict1000/index.html").read_text()
 start = source.index("const rows = ") + len("const rows = ")
 cards, end = json.JSONDecoder().raw_decode(source, start)
-assert len(cards) == 1000 and all(c["pi"] for c in cards)
-queue = [
-    c for c in cards if c["state"] in ("warn", "bad") or c["pi"] in ("unsure", "fail")
-]
+assert len(cards) == 1000
+queue = [c for c in cards if c["state"] in ("warn", "bad")]
 html = (
     source[:start]
     + json.dumps(queue, ensure_ascii=False, separators=(",", ":")).replace(
@@ -39,8 +37,6 @@ html = (
     全部列出: () => true,
     机器存疑: x => x.state === "warn",
     机器阻断: x => x.state === "bad",
-    "Pi 存疑": x => x.pi === "unsure",
-    "Pi 判错": x => x.pi === "fail",
   };
   states.warn = "存疑";
   states.fail = "判错";

@@ -69,35 +69,3 @@ def water_contact(ti, dot):
             joined = dot.union(tip)
             if joined.geom_type == "Polygon" and not joined.interiors:
                 yield body, joined
-
-
-def lower_enclosure(ink, names):
-    """Anchor an enclosing operand on its 2x2 grid, return and detached mark."""
-    if (names[:9] != ["撇","竖","横折","横","横","撇","竖弯钩","撇折","点"]
-            or len(names)<=9 or ink.geom_type != "MultiPolygon" or len(ink.geoms) != 3):
-        return
-    main, inner, mark = sorted(ink.geoms, key=lambda p: -p.area)
-    if len(main.interiors)!=4 or mark.interiors or inner.interiors:
-        return
-    cells = sorted([r.bounds for r in main.interiors],key=lambda b:b[0])
-    left,right = cells[:2],cells[2:]
-    floor = min(b[1] for b in cells)
-    roof = max(b[3] for b in cells)
-    if (max(b[2] for b in left) >= min(b[0] for b in right)
-            or mark.bounds[3] >= floor or inner.centroid.x < main.centroid.x):
-        return
-    pts = list(main.exterior.coords)
-    top = [(x,y) for x,y in pts if y>=floor and (x<=left[0][0] or x>=right[-1][2])]
-    levels = {y for (x,y),(u,v) in zip(pts,pts[1:])
-              if abs(y-v)<.01 and abs(x-u)>30 and 18<floor-y<45}
-    if len(levels)!=1:
-        return
-    base = levels.pop()
-    bottom = [(x,y) for x,y in pts if y<base and x>=min(b[0] for b in right)]
-    if not top or not bottom:
-        return
-    grid = (min(x for x,y in top), base, max(x for x,y in top), max(y for x,y in top))
-    if grid[3] < roof or grid[2] > inner.centroid.x:
-        return
-    return [(0,6,grid), (6,7,(min(x for x,y in bottom),min(y for x,y in bottom),main.bounds[2],base)),
-            (7,9,mark.bounds)]

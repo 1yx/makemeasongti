@@ -1058,19 +1058,6 @@ def solve(k):
             result[3][0]["alignment"] = "subspan"
     result, changes = refine(k, result)
     names = [s[0] for s in seq(k)]
-    from operand_edges import lower_enclosure
-    if lower_enclosure(result[6], names):
-        before = failures(group_checks(k, result))
-        if before.intersection(range(1,10)):
-            try:
-                alt, log = refine(k, attempt(k, 7))
-            except ValueError:
-                alt = None
-            if (alt and all(p.geom_type == "Polygon" and p.is_valid and not p.is_empty
-                            for p in alt[0]) and failures(group_checks(k, alt)) < before):
-                result, changes = alt, log
-                changes.append(dict(kind="alignment", rule="包围部件分区对位",
-                                    strokes=list(range(1,10))))
     if lookup.get() == "regions" or catalog["models"][k]["glyph"].get("operator") == "⿻":
         align_region_guides(k, result)
     result, changes, gate = recut(k, result, changes)
@@ -1481,6 +1468,14 @@ def project(k, order_only=False, *, strict=False):
     gate["retrieval_trials"] = history
     final, shapes, guides, matches, edges, faces, ink = result
     outlines = [outline_path(g) for g in final]
+    history_versions = rejected_layout.ledger().get(k)
+    if history_versions:
+        blocked = rejected_layout.conflicts(history_versions, rejected_layout.geometry(outlines))
+        if blocked:
+            gate.update(passed=False, rejected_layout=True, rejected_slots=blocked)
+            for row in gate["checks"]:
+                if row["stroke"] in blocked:
+                    row["reason"] = "人工驳回轮廓未修复"
     bridges = [
         dict(points=e, source=v)
         for e, v in edges.items()
@@ -1529,9 +1524,11 @@ def project(k, order_only=False, *, strict=False):
 
 
 if __name__ == "__main__":
-    for k in sys.argv[1] if len(sys.argv) > 1 else chars:
+    strict = sys.argv[1:2] == ["--strict"]
+    args = sys.argv[2:] if strict else sys.argv[1:]
+    for k in args[0] if args else chars:
         try:
-            project(k)
+            project(k, strict=strict)
         except Exception:
             traceback.print_exc()
             print(k, "FAILED", flush=True)

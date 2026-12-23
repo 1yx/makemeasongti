@@ -5,7 +5,8 @@ from pathlib import Path
 from collections import Counter
 from shapely.ops import unary_union
 
-from engine.admission import read, digest, donor_holds
+from engine.admission import read, digest, donor_holds, production_seeds, vetoes
+from bench.stroke_summary import independent_pins
 from engine.outlines import parse, shape
 from generate import effective_verdict
 from bench.rejected_suite import CASES, assertions, possible_contacts
@@ -14,7 +15,7 @@ DATA = Path("data")
 OUT = DATA / "candidates/rejected_recut"
 
 
-def rejected_paths(k, record, atlas, pending):
+def rejected_paths(k, record, atlas, pending, *, with_lines=False):
     if record:
         folder = {"v2-blind": Path("build/blind/glyphs"),
                   "reviewed": DATA / "reviewed"}.get(
@@ -28,11 +29,19 @@ def rejected_paths(k, record, atlas, pending):
                 raise ValueError("驳回稿版本不符 " + k)
             g = read(f)
         paths = g["strokes"]
+        lines = g["medians"]
     else:
         paths = [atlas["paths"][i] for i in atlas["glyphs"][k]["paths"]]
+        lines = None
+        if with_lines:
+            for folder in (DATA / "candidates/gsc1_quad3500/glyphs", DATA / "reviewed"):
+                file = folder / f"{k}.json"
+                if file.exists() and (candidate := read(file))["strokes"] == paths:
+                    lines = candidate["medians"]
+                    break
     if k in pending and digest(json.dumps(paths).encode()) != pending[k]:
         raise ValueError("图谱驳回版本不符 " + k)
-    return paths
+    return (paths, lines) if with_lines else paths
 
 
 def candidate(out, k, held):
@@ -58,13 +67,14 @@ def candidate(out, k, held):
         for j, slot in enumerate(m["slots"]):
             seams[slot] = m["char"] + str(m["source"] + j)
     for row in checks:
-        if any(c in held for c, _ in row.get("references", [])):
+        if any(c in held and (c, i) not in independent_pins() for c, i in row.get("references", [])):
             raise ValueError("驳回字参与归纳 " + k)
     paths = detail.get("review_outlines")
     state, qa = "切分待复核", []
     if gate["passed"]:
-        paths = read(out / "glyphs" / f"{k}.json")["strokes"]
-        v = effective_verdict(k, read(out / "detail" / f"{k}-qa.json"))
+        glyph = read(out / "glyphs" / f"{k}.json")
+        paths = glyph["strokes"]
+        v = effective_verdict(k, read(out / "detail" / f"{k}-qa.json"), glyph)
         state = "机器阻断" if v["blocking"] else (
             "机器通过" if v["verdict"] == "machine_pass" else "机器存疑")
         qa = v["blocking"] + v["soft"]
@@ -113,6 +123,7 @@ def report(before, after):
     chars = read(after / "summary.json")["targets"]
     if set(CASES) != set(chars) or not set(chars) <= held or not prior <= set(chars):
         raise ValueError("本轮必须覆盖上轮和全部回归用例，且均为驳回字")
+    held -= production_seeds(DATA, vetoes()).keys()
     # Keep human review keys stable across consecutive report rebuilds,
     # including exact polygon matches written with different SVG syntax.
     page = OUT / "index.html"

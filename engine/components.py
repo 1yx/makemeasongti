@@ -1,6 +1,35 @@
 """Spatial hypotheses for two IDS operands with a detached ink region."""
 
+import numpy as np
 from shapely.ops import unary_union
+
+
+def operand_edges(start, end, weights, grid, projection, mode):
+    """Split ordered operands along projection valleys inside their parent."""
+    span = end - start
+    if span <= 0:
+        raise ValueError("empty operand frame")
+    ratios = np.cumsum(weights)[:-1] / np.sum(weights)
+    centers = start + span * ratios * (0.74 if mode == 3 else 1.0)
+    edges = [start]
+    for center in centers:
+        valid = (abs(grid - center) < span * 0.16) & (grid > edges[-1] + 0.12 * span)
+        cost = projection + ((grid - center) / span) ** 2 * 850
+        edges.append(grid[np.where(valid, cost, np.inf).argmin()] if valid.any() else center)
+    edges.append(end)
+    if all(a < b for a, b in zip(edges, edges[1:])):
+        return edges
+
+    # For a narrow middle operand the first valley can overshoot the next
+    # center. Refit both cuts within disjoint windows, preserving IDS order.
+    anchors = [start, *centers, end]
+    for i, center in enumerate(centers, 1):
+        low = center - 0.4 * (center - anchors[i - 1])
+        high = center + 0.4 * (anchors[i + 1] - center)
+        valid = (grid >= low) & (grid <= high)
+        cost = projection + ((grid - center) / span) ** 2 * 850
+        edges[i] = grid[np.where(valid, cost, np.inf).argmin()] if valid.any() else center
+    return edges
 
 
 def partitions(ink, operator):

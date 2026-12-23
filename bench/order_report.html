@@ -46,7 +46,7 @@ for(const [key,label] of modes){
  const h=rows.filter(r=>r.ref==='人工').map(r=>r[key]),ok=h.filter(pass)
  $('human').innerHTML+='<p>'+label+'组 · '+h.length+' 份人工对照中 '+ok.length+' 字通过，'+ok.filter(r=>r.score>=.95).length+' 字每笔交并比均 ≥ 95%。</p>'
 }
-$('human').innerHTML+='<small>交并比为两份轮廓的重合面积除以合并面积。95% 用于筛查差异，不能证明切分正确。历史自动稿、Pi 和四象限稿均不计入人工对照。</small>'
+$('human').innerHTML+='<small>交并比为两份轮廓的重合面积除以合并面积。95% 用于筛查差异，不能证明切分正确。历史自动稿和四象限稿均不计入人工对照。</small>'
 const positive=await fetch('positive.json').then(r=>r.json()), pos=Object.values(positive)
 const blocked=key=>pos.reduce((n,r)=>n+r[key].filter(Boolean).length,0)
 $('recheck').textContent='原样回放 '+pos.length+' 份人工通过稿，轮廓拦截从 '+blocked('before')+' 笔降至 '+blocked('after')+' 笔。'
@@ -117,7 +117,7 @@ async function choose(k,i=0){
  const a=d[key],paths=key==='ref'?a:a.paths
  if(!paths.length){if(key!=='ref')box.querySelector('.cols').innerHTML+='<div>'+label+'组执行失败，无可用轮廓</div>';continue}
  const c=a.checks?.[idx],s=c?.proof
- const cap=c?'<p>'+c.group+'<br>迁移自 '+c.source+'<br>'+(s?'复核通过 · 原因 '+s.previous+(s.agreement!=null?' · 原字外缘 '+score(s.exposure)+' · 迁移重合 '+score(s.agreement):' · '+s.votes+' 票'):c.reason||'通过')+(a.iou?' · 对照 '+score(a.iou[idx]):'')+'</p>':''
+ const cap=c?'<p>'+c.group+'<br>迁移自 '+c.source+(c.template_source?' · '+c.template_source:'')+'<br>'+(s?'复核通过 · 原因 '+s.previous+(s.agreement!=null?' · 原字外缘 '+score(s.exposure)+' · 迁移重合 '+score(s.agreement):' · '+s.votes+' 票'):c.reason||'通过')+(a.iou?' · 对照 '+score(a.iou[idx]):'')+'</p>':''
  const replay=key==='ref'&&i&&positive[k]?'<p>存档原样回放<br>'+(positive[k].before[idx]||'通过')+' → '+(positive[k].after[idx]||'通过')+'</p>':''
  const other=key==='order'?d.component.paths:d.order.paths
  const diff=highlight&&i&&key!=='ref'&&other[idx]&&d.delta[idx]<1?

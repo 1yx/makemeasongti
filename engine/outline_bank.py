@@ -11,9 +11,31 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.stroke_summary import visible, references, fingerprint
 from engine.outlines import parse, shape
+from engine.rejected_layout import policies, reference_allowed
 from engine.contour_model import register
 from engine import exposed_edges, corner_profile
-from engine.admission import read, production_seeds, templates, vetoes, digest, donor_holds
+from engine.admission import read, production_seeds, templates, vetoes, digest, validate_promoted, audit_pass
+
+
+def append_sample(bank, k, slot, name, vec, glyph, line=None):
+    """Measure fixed and recursive examples with identical end masks."""
+    path = glyph["strokes"][slot - 1]
+    if line is None:
+        line = glyph["medians"][slot - 1]
+    original = shape(parse(path))
+    poly, cuts = visible(original, line, tuple(x == "有" for x in vec[3:]), vec[0])
+    neighbors = [shape(parse(s)) for i, s in enumerate(glyph["strokes"])
+                 if i != slot - 1] if cuts else []
+    edge = exposed_edges.measure(original, poly, cuts, vec, neighbors)[0]
+    profile = (corner_profile.profile(original, True) if vec[0] == "垂竖折弯钩"
+               else corner_profile.profile(poly))
+    points, *metadata = register(poly, vec[0], vec, name, cuts)
+    if vec[3:] == ["无", "无"]:
+        bank["originals"][str(len(bank["labels"]))] = [path, line]
+    bank["edges"].append(edge)
+    bank["profiles"].append(profile)
+    bank["labels"].append([k, name, vec, slot])
+    bank["records"].append([points.tolist(), *metadata])
 
 
 def build(dest, excluded, targets, pool):
@@ -24,18 +46,22 @@ def build(dest, excluded, targets, pool):
     files = {k: str(v[0]) for k, v in approved.items()}
     if pool:
         promoted = read(pool)
-        if promoted.keys() & donor_holds(data):
-            raise ValueError("recursive template awaiting human repair")
+        if promoted and (excluded or not policy.exists() or any(
+            not audit_pass(r) or r["sha256"] in veto.get(k, {}) for k, r in promoted.items()
+        )):
+            raise ValueError("unapproved recursive template")
+        validate_promoted(data, pool, promoted)
         for k, r in promoted.items():
             p = pool.parent / "glyphs" / f"{k}.json"
             if digest(p.read_bytes()) != r["sha256"] or k in files:
                 raise ValueError("invalid donor " + k)
             files[k] = str(p)
-    labels, records, edges = [], [], []
-    originals = {}
-    profiles = []
+    samples = dict(labels=[], records=[], edges=[], originals={}, profiles=[])
     judges = defaultdict(list)
-    pins = references()
+    rules = policies(data)
+    atlas = json.loads((data / "candidates/stroke_atlas/atlas.js").read_text().split("=", 1)[1][:-1])
+    pins = references(atlas)
+    verified = read(Path(__file__).resolve().parents[1] / "bench/atlas_reference_hashes.json")
     rows = json.loads(
         (data / "candidates/stroke_atlas/summaries.js")
         .read_text()
@@ -50,29 +76,29 @@ def build(dest, excluded, targets, pool):
         ):
             if [k, slot] not in allowed or slot in judges.get(k, []):
                 raise ValueError("invalid atlas reference " + k)
-            if k not in approved:
-                continue
-            file, expected, _ = approved[k]
-            raw = file.read_bytes()
-            if digest(raw) != expected:
-                raise ValueError("changed judge " + k)
-            g = json.loads(raw)
-            if slot > len(g["strokes"]):
-                continue
-            path, line = g["strokes"][slot - 1], g["medians"][slot - 1]
+            if k in approved:
+                file, expected, _ = approved[k]
+                raw = file.read_bytes()
+                if digest(raw) != expected:
+                    raise ValueError("changed judge " + k)
+                g = json.loads(raw)
+                if slot > len(g["strokes"]):
+                    continue
+                path, line = g["strokes"][slot - 1], g["medians"][slot - 1]
+            else:
+                # A pinned, independently verified stroke is not a transfer donor.
+                if (k in excluded or k not in rules or k in files
+                        or verified.get(k + str(slot)) != expected_hash):
+                    continue
+                source = atlas["glyphs"][k]
+                g = dict(strokes=[atlas["paths"][i] for i in source["paths"]])
+                path = g["strokes"][slot - 1]
+                line = source["referenceLines"][str(slot - 1)]
+                if not reference_allowed(rules[k], slot, path):
+                    continue
             if fingerprint(path, line) != expected_hash:
                 continue
-            if vec[3:] == ["无", "无"]:
-                originals[len(labels)] = [path, line]
-            original = shape(parse(path))
-            poly, cuts = visible(original, line, tuple(x == "有" for x in vec[3:]), vec[0])
-            neighbors = [shape(parse(s)) for i, s in enumerate(g["strokes"])
-                         if i != slot - 1] if cuts else []
-            edges.append(exposed_edges.measure(original, poly, cuts, vec, neighbors)[0])
-            profiles.append(corner_profile.profile(original, True) if vec[0]=="垂竖折弯钩" else corner_profile.profile(poly))
-            points, *metadata = register(poly, vec[0], vec, name, cuts)
-            labels.append([k, name, vec, slot])
-            records.append([points.tolist(), *metadata])
+            append_sample(samples, k, slot, name, vec, g, line)
             judges[k].append(slot)
     payload = json.dumps(
         dict(files=files, targets=targets), ensure_ascii=False
@@ -82,17 +108,15 @@ def build(dest, excluded, targets, pool):
             ["node", "engine/outline_labels.mjs"], input=payload.encode()
         )
     )
-    for k, name, vec, slot in labels:
-        if index["vectors"][k][slot - 1] != vec:
+    for k, name, vec, slot in samples["labels"]:
+        if k in files and index["vectors"][k][slot - 1] != vec:
             raise ValueError("stale atlas classification " + k)
     meta = dict(
         version=14,
-        edges=edges,
-        records=records, originals=originals, profiles=profiles,
+        **samples,
         classes=index["labels"],
         roles=index["roles"],
         vectors=index["vectors"],
-        labels=labels,
         excluded=excluded,
     )
     np.savez_compressed(

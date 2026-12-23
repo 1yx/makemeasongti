@@ -244,17 +244,7 @@ class CrossingRecovery(unittest.TestCase):
         parts[2] = box(220, 0, 280, 130)
         self.assertFalse(list(orphan_axes(parts, set(range(4)), names)))
 
-    def test_double_cross_requires_reentrant_corners(self):
-        from engine.frame_repair import double_cross
-
-        bar = box(0, 100, 410, 130)
-        ends = box(160, 0, 220, 100).union(box(160, 130, 220, 240))
-        parts = [bar, ends, Polygon(), Polygon(), Polygon()]
-        self.assertFalse(
-            list(double_cross(parts, {0}, ["横", "斜钩", "平撇", "横", "撇"]))
-        )
-
-    def test_disconnected_rails_and_empty_slot_are_repaired_together(self):
+    def test_long_sequence_does_not_assign_detached_fragments(self):
         from engine.frame_repair import parallel_runs
 
         stem = box(200, 0, 260, 300)
@@ -270,11 +260,10 @@ class CrossingRecovery(unittest.TestCase):
             box(260, 120, 480, 150).union(sweep),
         ]
         names = ["横", "横", "竖", "点", "撇"]
-        _, m = next(parallel_runs(parts, {0, 3, 4}, names))
-        self.assertTrue(m[0].equals(box(0, 240, 480, 270)))
-        self.assertTrue(m[1].equals(box(0, 120, 480, 150)))
-        self.assertTrue(m[2].equals(stem))
-        self.assertTrue(m[3].equals(dot))
-        self.assertTrue(m[4].equals(sweep))
-        parts[2] = box(200, 150, 260, 300)
-        self.assertFalse(list(parallel_runs(parts, {0, 3, 4}, names)))
+        # The old five-name trigger filled the slot and rebuilt both rails.
+        # Ambiguous fragments now need independent ownership evidence.
+        for prefix in ([], ["点"]):
+            offset = len(prefix)
+            inputs = [box(-100, 0, -50, 40)] * offset + parts
+            bad = {i + offset for i in (0, 3, 4)}
+            self.assertFalse(list(parallel_runs(inputs, bad, prefix + names)))
