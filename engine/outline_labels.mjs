@@ -4,7 +4,7 @@ import {
   structuralClass,
   outlineBounds,
 } from "../geometry/stroke-classes.mjs";
-import { makeAnalyzer } from "../bench/stroke_dimensions.mjs";
+import { makeAnalyzer, revisedAxes } from "../bench/stroke_dimensions.mjs";
 const catalog = JSON.parse(fs.readFileSync("data/catalog.json")).characters;
 const { files, targets } = JSON.parse(fs.readFileSync(0, "utf8"));
 const labels = {},
@@ -42,8 +42,8 @@ for (const [k, file] of Object.entries(files)) {
         return [v[0], ...original.slice(1)];
       if (["竖","撇"].includes(seq[i][0]) && v?.[3] === "有" &&
           v[1] !== "无" && original[1] === "无" && original[3] === "无")
-        return [original[0], v[1], original[2], v[3], original[4]];
-      return original;
+        return [original[0], v[1], original[2], v[3], seq[i][0] === "撇" ? v[4] : original[4]];
+      return revisedAxes(seq[i][0], original, v);
     });
   } else {
     const ids = strokes.map((p) => {

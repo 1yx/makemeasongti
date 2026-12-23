@@ -29,6 +29,8 @@ def evidence(seeds):
 
 def check_refresh(old, new, *, revised=False):
     """Keep ordinary refreshes strict. Gate revisions require explicit opt-in."""
+    if not revised and old.get("kai") != new.get("kai"):
+        raise ValueError("楷体参考补丁变化")
     if not revised and old.get("dimensions") != new.get("dimensions"):
         raise ValueError("五维规则变化")
     if old["rules"] != new["rules"] or old["seeds"].keys() - new["seeds"].keys():
@@ -43,7 +45,20 @@ def check_refresh(old, new, *, revised=False):
         allowed.update(i for i, path in enumerate(modules, 4) if path.name in {
             "outline_bank.py", "outline_gate.py", "pie_rules.py", "reference_pool.py",
             "outline_labels.mjs", "verify.mjs"})
-    for i, (a, b) in enumerate(zip(old["inputs"], new["inputs"], strict=True)):
+    baseline = old["inputs"]
+    if revised:
+        allowed.update(i for i, path in enumerate(modules, 4) if path.name in {
+            "compound_geometry.py", "fold_rules.py", "ownership.py", "fold_contacts.py", "native_evidence.py", "segment_checks.py",
+            "seam_review.py", "contour_model.py", "quad_audit.py", "audit.py", "shape_guard.py",
+        })
+        # The previous signed list predates the local compound check.
+        if len(baseline) + 1 == len(new["inputs"]) and "kai" not in old:
+            at = next(i for i, path in enumerate(modules, 4) if path.name == "compound_geometry.py")
+            baseline = baseline[:at] + [None] + baseline[at:]
+        geometry = sorted((root / "geometry").glob("*.mjs"))
+        allowed.update(i for i, path in enumerate(geometry, 4+len(modules))
+                       if path.name == "stroke-landmarks.mjs")
+    for i, (a, b) in enumerate(zip(baseline, new["inputs"], strict=True)):
         if a != b and i not in allowed:
             raise ValueError("模板准入和来源排序以外的引擎或数据变化")
     changed = sorted(k for k, h in new["seeds"].items() if old["seeds"].get(k) != h)

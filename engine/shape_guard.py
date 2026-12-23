@@ -194,7 +194,7 @@ def apply_shape_verdict(qa, rows):
             else row["reason"]
             if row.get("distance") is None and row.get("reason")
             else f"五维归纳轮廓（{row['samples']} 笔）{row['reason']}"
-            if row.get("model") in ("atlas-v7", "atlas-v8", "atlas-v9", "atlas-v10", "atlas-v11", "atlas-v12", "atlas-v13", "atlas-v14")
+            if row.get("model") in ("atlas-v7", "atlas-v8", "atlas-v9", "atlas-v10", "atlas-v11", "atlas-v12", "atlas-v13", "atlas-v14", "atlas-v15")
             else f"最接近的同名笔画「{row['donor']}」第 {row['slot']} 笔，轮廓距离 {row['distance']:.3f}"
         )
         v["stroke_checks"].append(

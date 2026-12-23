@@ -6,6 +6,7 @@ import {
   axes,
   describe,
   makeAnalyzer,
+  revisedAxes,
 } from "./stroke_dimensions.mjs";
 import { turnSerifs } from "../geometry/turn-serifs.mjs";
 import { pathToRings } from "../geometry/outline-median.mjs";
@@ -57,7 +58,7 @@ for (const [k, g] of Object.entries(glyphs)) {
     const features = analyze(k, g, field);
     for (const [i, confirmed] of Object.entries(g.confirmedLabels ?? {})) {
       if (String(confirmed) !== String(features[i])) (g.inferred ??= {})[i] = features[i];
-      features[i] = confirmed;
+      features[i] = revisedAxes(g.seq[i][0], confirmed, features[i]);
     }
     delete g.confirmedLabels;
     g[field + "Ends"] = lines.map((line) =>

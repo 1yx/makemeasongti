@@ -15,6 +15,7 @@ from engine.rejected_layout import conflicts, geometry, reference_allowed, repai
 
 SHORTAGE = {"缺少同类样本", "仅有一笔独立样本"}
 LIMIT = 5
+CAPACITY = 10  # Each comparison draws at most five different characters.
 
 
 def load_candidate(folder, k):
@@ -43,6 +44,21 @@ def load_candidate(folder, k):
                    for row in rows for c, _ in row.get("references", []))):
         raise ValueError("候选版本、笔数或独立性校验失败 " + k)
     return cut, glyph, qa
+
+
+def ambiguous_head(row, vec, glyph, index):
+    options = [o["features"] for o in row.get("candidates", [])
+               if o["features"] != vec and (not o["reason"] or o["reason"] in SHORTAGE)]
+    if not options:
+        return False
+    # Old audits predate cap evidence. Only resolve a disagreement confined
+    # to the head serif, and only on the signed, final geometry.
+    if (row["name"] != "竖提" or vec[1] != "直" or vec[3] != "有"
+            or any(v[:1]+v[2:] != vec[:1]+vec[2:] for v in options)):
+        return True
+    from engine.segment_checks import straight_cap
+    parts = geometry(glyph["strokes"])
+    return not straight_cap(parts.pop(index), parts)
 
 
 def inspect_candidate(k, cut, glyph, qa, history):
@@ -88,8 +104,7 @@ def inspect_candidate(k, cut, glyph, qa, history):
                 or any(x not in ("有", "无") for x in vec[2:])
                 or vec[1] not in ("有", "无", "直", "弧") or not vec[0]
                 or vec != shape.get("features") or row.get("inferred", vec) != vec
-                or any(option["features"] != vec and (not option["reason"]
-                       or option["reason"] in SHORTAGE) for option in row.get("candidates", []))
+                or ambiguous_head(row, vec, glyph, i-1)
                 or row.get("segment_error") or shape.get("segment_error")
                 or (shape["reason"] and shape["reason"] not in SHORTAGE)
                 or (shape["suspect"] and shape["reason"] not in SHORTAGE)
@@ -125,7 +140,7 @@ def agrees(records, vec):
         return False
 
 
-def select(anchors, candidates, vec):
+def select(anchors, candidates, vec, limit=LIMIT):
     """Keep pins first. Bootstrap sparse groups with distinct, mutually consistent peers."""
     chosen = []
     if len({x["char"] for x in candidates}) != len(candidates):
@@ -146,7 +161,7 @@ def select(anchors, candidates, vec):
         if not chosen:
             return []
     for item in candidates:
-        if len(records) >= LIMIT:
+        if len(records) >= limit:
             break
         if any(x["char"] == item["char"] for x in chosen):
             continue
@@ -157,10 +172,13 @@ def select(anchors, candidates, vec):
 
 
 def expand(bank, latest, rules, rnd):
+    capacity = CAPACITY if bank.get("version") == 15 else LIMIT
     members = defaultdict(list)
     occupied = set()
+    spans = set(bank.get("span_peers", ()))
     for j, label in enumerate(bank["labels"]):
-        members[group(label)].append(j)
+        if j not in spans:
+            members[group(label)].append(j)
         occupied.add((label[0], label[3]))
     by_group = defaultdict(dict)
     states, counts = {}, Counter()
@@ -171,7 +189,7 @@ def expand(bank, latest, rules, rnd):
         for name, vec, i, reason in slots:
             key = name, vec
             ids = members[key]
-            if (len(ids) >= LIMIT or (k, i) in occupied
+            if (len(ids) >= capacity or (k, i) in occupied
                     or any(bank["labels"][j][0] == k for j in ids)):
                 continue
             rank = (bool(reason), state != "通过", i)
@@ -181,7 +199,7 @@ def expand(bank, latest, rules, rnd):
     # Historical QA rows predate the current head classification. Require
     # the same dimensions on the final paths before admitting a vote.
     files = {k: str(latest[k][0] / "glyphs" / f"{k}.json")
-             for (name, _), pool in by_group.items() if name in ("竖", "撇", "竖折折钩") for k in pool}
+             for (name, _), pool in by_group.items() if name in ("竖", "撇", "横撇", "竖折折钩", "撇折", "平点", "竖提") for k in pool}
     fresh = json.loads(subprocess.check_output(
         ["node", "engine/outline_labels.mjs"],
         input=json.dumps(dict(files=files, targets="")).encode()))["vectors"] if files else {}
@@ -191,7 +209,7 @@ def expand(bank, latest, rules, rnd):
         candidates = []
         for item in sorted(pool.values(), key=lambda x: (x["rank"], x["char"])):
             k, i = item["char"], item["slot"]
-            if name in ("竖", "撇", "竖折折钩") and fresh[k][i-1] != list(vec):
+            if name in ("竖", "撇", "横撇", "竖折折钩", "撇折", "平点", "竖提") and fresh[k][i-1] != list(vec):
                 counts["旧五维与当前轮廓不符"] += 1
                 continue
             raw = (latest[k][0] / "glyphs" / f"{k}.json").read_bytes()
@@ -210,13 +228,14 @@ def expand(bank, latest, rules, rnd):
                 counts["轮廓无法注册"] += 1
                 continue
             candidates.append(dict(item, sample=sample(one, 0), one=one))
-        selected = select([sample(bank, j) for j in ids], candidates, vec)
+        selected = select([sample(bank, j) for j in ids], candidates, vec, limit=capacity)
         peers = [[bank["labels"][j][0], bank["labels"][j][3]] for j in ids]
         peers.extend([x["char"], x["slot"]] for x in selected)
         groups.append(dict(name=name, features=vec, before=len(ids), candidates=len(pool),
                            registered=len(candidates), added=len(selected), references=peers))
         for item in selected:
             one = item["one"]
+            bank.setdefault("ratios", {})[str(len(bank["labels"]))] = one["ratios"]["0"]
             if one["originals"]:
                 bank["originals"][str(len(bank["labels"]))] = one["originals"]["0"]
             for field in ("labels", "records", "profiles", "edges"):

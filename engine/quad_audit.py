@@ -1,6 +1,7 @@
 """Independent cross-font checks on final Song output. No generation guides."""
 
 import base64
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -13,17 +14,33 @@ SIZE = 144
 SPAN = 124
 
 
+def kai_medians(raw, row, patches):
+    """Versioned corrections apply only to the independent comparison copy."""
+    lines = row["medians"]
+    patch = patches.get(row["character"])
+    if patch is None:
+        return lines
+    a, b = patch["swap"]
+    if (hashlib.sha256(raw.rstrip(b"\r\n")).hexdigest() != patch["sha256"]
+            or not 1 <= a < b <= len(lines)):
+        return None  # Missing comparison evidence forces order review.
+    corrected = lines.copy()
+    corrected[a-1], corrected[b-1] = lines[b-1], lines[a-1]
+    return corrected
+
+
 def references(chars):
     wanted = set(chars)
     kai = {}
     src = Path("vendor/makemeahanzi/graphics.txt")
     if src.is_file():
-        with src.open() as f:
+        patches = json.loads(Path("data/kai-patches.json").read_text())
+        with src.open("rb") as f:
             for line in f:
                 row = json.loads(line)
                 k = row["character"]
                 if k in wanted:
-                    kai[k] = row["medians"]
+                    kai[k] = kai_medians(line, row, patches)
     masks = json.loads(subprocess.check_output(["node", "engine/heiti.mjs", chars]))
     return kai, masks
 
@@ -330,7 +347,7 @@ def decide(m):
         add("structure", [], "中线缺失或退化", True)
         return issues
     if not m["pairs"]:
-        add("order", [], "缺少可用的楷体中线，无法核对笔顺和方向")
+        add("order", [], "楷体补丁与原始记录不符" if m.get("kai_patch_mismatch") else "缺少可用的楷体中线，无法核对笔顺和方向")
     elif m["strokes"] != m["ref_count"]:
         add(
             "order",
@@ -441,7 +458,6 @@ def apply_quad(qa, m):
 
 
 def audit_batch(base, chars):
-    import hashlib
     from engine.outlines import parse, shape
 
     kai, heiti = references(chars)
@@ -458,9 +474,10 @@ def audit_batch(base, chars):
         if g["char"] != k:
             raise ValueError("Character mismatch")
         polys = [shape(parse(p)) for p in g["strokes"]]
-        apply_quad(
-            qa, measure_quad(g, kai.get(k), heiti.get(k), polys, catalog[k]["sequence"])
-        )
+        result = measure_quad(g, kai.get(k), heiti.get(k), polys, catalog[k]["sequence"])
+        if k in kai and kai[k] is None:
+            result["kai_patch_mismatch"] = True
+        apply_quad(qa, result)
         tmp = f.with_suffix(".quad.tmp")
         tmp.write_text(json.dumps(qa, ensure_ascii=False, separators=(",", ":")))
         tmp.replace(f)

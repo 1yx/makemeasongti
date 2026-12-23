@@ -7,7 +7,7 @@ from engine import pie_rules, fold_rules, visible_arcs
 
 N = 384
 FOLDS = {"横垂折", "垂竖折"}
-STEMS = {"齐横", "垂竖", "变宽垂竖", "常规竖钩", "类似竖"}
+STEMS = {"类似横", "齐横", "垂竖", "变宽垂竖", "常规竖钩", "类似竖"}
 
 
 def sections(p, axis, levels):
@@ -152,7 +152,7 @@ def _register(poly, form, features, name):
             p = -p
         return p, width
     if form in STEMS:
-        axis = int(form != "齐横")
+        axis = int(form not in ("齐横", "类似横"))
         u = p[:, axis]
         u -= u.min()
         L = u.max()
@@ -361,7 +361,7 @@ def score(model, record, form):
     # A narrow spike on a straight shaft may disappear in arc averaging.
     # Inspect unsmoothed vertices between the two terminal zones as well.
     if form in STEMS:
-        axis = int(form != "齐横")
+        axis = int(form not in ("齐横", "类似横"))
         u = points[:, axis]
         shaft = points[
             (u > (150 if form == "常规竖钩" else 60)) & (u < (340 if not axis else 452))

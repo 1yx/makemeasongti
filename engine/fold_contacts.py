@@ -127,3 +127,24 @@ def folded_crossing(fold, hook, levels):
             and complete.union(fixed).symmetric_difference(fold.union(hook)).area < .001
             and complete.symmetric_difference(fold).area + fixed.symmetric_difference(hook).area > .01):
         return complete, fixed
+
+def restore_crossed_rail(bar, cross):
+    """Restore a notch only if the crossing stroke fills it and continues on both sides."""
+    pts = list(bar.simplify(.01).exterior.coords)[:-1]
+    for i, (x,y) in enumerate(pts):
+        a,b = sorted((pts[i-1],pts[(i+1)%len(pts)]))
+        rail = a[1]
+        if not (a[0]<x<b[0] and abs(b[1]-rail)<.01 and y>rail
+                and all(abs(t[1]-rail)<.01 for t in (pts[i-2],pts[(i+2)%len(pts)]))):
+            continue
+        sides = bar.intersection(LineString([(x,rail-1),(x,bar.bounds[3]+1)]))
+        if sides.geom_type!='LineString' or sides.is_empty:
+            continue
+        width = sides.bounds[3]-rail
+        if not (.08*width < y-rail < .5*width and b[0]-a[0]<2*width
+                and cross.bounds[1]<rail-width and cross.bounds[3]>rail+2*width):
+            continue
+        wedge=Polygon([a,(x,y),b])
+        if (wedge.intersection(bar).area<.001 and wedge.difference(cross).area<.001
+                and cross.covers(LineString([(x,rail-.25*width),(x,rail+1.25*width)]))):
+            yield bar.union(wedge)

@@ -32,6 +32,8 @@ def append_sample(bank, k, slot, name, vec, glyph, line=None):
     points, *metadata = register(poly, vec[0], vec, name, cuts)
     if vec[3:] == ["无", "无"]:
         bank["originals"][str(len(bank["labels"]))] = [path, line]
+    x, y, X, Y = original.bounds
+    bank.setdefault("ratios", {})[str(len(bank["labels"]))] = (X-x)/(Y-y)
     bank["edges"].append(edge)
     bank["profiles"].append(profile)
     bank["labels"].append([k, name, vec, slot])
@@ -105,6 +107,9 @@ def add_hook_references(samples, pins, approved, vectors):
             glyph = json.loads(raw)
             one = dict(labels=[], records=[], edges=[], originals={}, profiles=[])
             try:
+                poly = shape(parse(glyph["strokes"][slot-1]))
+                if poly.geom_type != "Polygon" or not poly.is_valid or poly.is_empty or poly.interiors:
+                    continue
                 append_sample(one, k, slot, name, vec, glyph)
             except ValueError:
                 continue
@@ -113,6 +118,115 @@ def add_hook_references(samples, pins, approved, vectors):
         anchors = [sample(samples, j) for j in members[key].values()]
         for item in select(anchors, list(items.values()), list(key)):
             append_sample(samples, item["char"], item["slot"], name, list(key), item["glyph"])
+
+
+def supplement(bank, approved, vectors, data, rules):
+    """Supplement with reviewed peers. Exact rectangles also admit verified production shapes."""
+    from engine.reference_pool import CAPACITY, sample, select
+    from shapely.errors import GEOSException
+
+    catalog = read(data / "catalog.json")["characters"]
+    groups = defaultdict(dict)
+    for j, (k, name, vec, _) in enumerate(bank["labels"]):
+        groups[name, tuple(vec)][k] = j
+    options = defaultdict(dict)
+    for k, (path, expected, kind) in sorted(approved.items()):
+        if k in rules:
+            continue
+        review = data / "reviews" / f"{ord(k):x}.json"
+        reviewed = kind == "human" and review.exists() and read(review).get("decision") == "reviewed_pass"
+        if not reviewed and not any(v and v[0] == "类似横" for v in vectors[k]):
+            continue
+        raw = path.read_bytes()
+        if digest(raw) != expected:
+            raise ValueError("changed reference " + k)
+        glyph = json.loads(raw)
+        for slot, vec in enumerate(vectors[k], 1):
+            if not vec:
+                continue
+            name = catalog[k]["sequence"][slot-1][0]
+            if not reviewed and (name != "平点" or vec[0] != "类似横"):
+                continue
+            key = name, tuple(vec)
+            if k in groups[key] or k in options[key]:
+                continue
+            one = dict(labels=[], records=[], edges=[], originals={}, profiles=[])
+            try:
+                poly = shape(parse(glyph["strokes"][slot-1]))
+                if poly.geom_type != "Polygon" or not poly.is_valid or poly.is_empty or poly.interiors:
+                    continue
+                append_sample(one, k, slot, name, vec, glyph)
+            except (ValueError, GEOSException):
+                continue
+            options[key][k] = dict(char=k, slot=slot, glyph=glyph, sample=sample(one, 0))
+    for (name, vec), pool in options.items():
+        anchors = [sample(bank, j) for j in groups[name, vec].values()]
+        for item in select(anchors, list(pool.values()), list(vec), limit=CAPACITY):
+            append_sample(bank, item["char"], item["slot"], name, list(vec), item["glyph"])
+
+
+def add_span_peers(bank, approved, vectors, data, rules):
+    """Qualify alternative proportions without moving the existing atlas centre.
+
+    Require three independent, mutually consistent examples of one exact
+    class. Never use an old rejection or a transfer-only donor as a witness.
+    """
+    from engine.reference_pool import agrees, sample
+    from shapely.errors import GEOSException
+
+    catalog = read(data / "catalog.json")["characters"]
+    used = {(k, name, tuple(v)) for k, name, v, _ in bank["labels"]}
+    groups = defaultdict(dict)
+    for k, (path, expected, _) in sorted(approved.items()):
+        if k in rules:
+            continue
+        glyph = None
+        for slot, v in enumerate(vectors[k], 1):
+            if not v or v[0] not in ("常规撇折", "常规竖弯钩", "横折垂弯钩", "横折倾弯钩"):
+                continue
+            name = catalog[k]["sequence"][slot-1][0]
+            key = name, tuple(v)
+            if (k, *key) in used or k in groups[key]:
+                continue
+            if glyph is None:
+                raw = path.read_bytes()
+                if digest(raw) != expected:
+                    raise ValueError("changed span peer " + k)
+                glyph = json.loads(raw)
+            one = dict(labels=[], records=[], edges=[], originals={}, profiles=[])
+            try:
+                poly = shape(parse(glyph["strokes"][slot-1]))
+                if (poly.geom_type != "Polygon" or not poly.is_valid or poly.is_empty
+                        or poly.interiors or len(glyph["medians"][slot-1]) < 2):
+                    continue
+                append_sample(one, k, slot, name, v, glyph)
+            except (ValueError, GEOSException):
+                continue
+            groups[key][k] = (one["ratios"]["0"], k, slot, sample(one, 0), glyph)
+
+    for (name, vec), candidates in groups.items():
+        items = sorted(candidates.values(), key=lambda x: x[:3])
+        qualified = set()
+        for i in range(len(items)-2):
+            if agrees([x[3] for x in items[i:i+3]], vec):
+                qualified.update(range(i, i+3))
+        # A rare shape can have only one or two new examples. Existing
+        # exact pins may complete the independent three-way comparison.
+        if len(items) < 20:
+            from itertools import combinations
+            anchors = [(k, sample(bank, i)) for i, (k, n, v, _) in enumerate(bank["labels"])
+                       if n == name and tuple(v) == vec]
+            peers = anchors + [(item[1], item[3]) for item in items]
+            for j, item in enumerate(items):
+                if j in qualified:
+                    continue
+                others = [r for c, r in peers if c != item[1]]
+                if any(agrees([item[3], a, b], vec) for a, b in combinations(others, 2)):
+                    qualified.add(j)
+        for j in sorted(qualified):
+            _, k, slot, _, glyph = items[j]
+            bank.setdefault("span_peers", []).append(len(bank["labels"]))
+            append_sample(bank, k, slot, name, list(vec), glyph)
 
 
 def build(dest, excluded, targets, pool):
@@ -154,6 +268,7 @@ def build(dest, excluded, targets, pool):
         .removesuffix(";")
     )
     hook_pins = []
+    moved = []
     for row in rows.values():
         name, vec = row["name"], row["features"]
         allowed = pins.get((name, tuple(vec)), [])
@@ -184,7 +299,17 @@ def build(dest, excluded, targets, pool):
                     continue
             if fingerprint(path, line) != expected_hash:
                 continue
-            if (name in ("竖", "撇") and k in files
+            if name in ("撇折", "撇", "横撇", "平点", "竖提"):
+                current = index["vectors"].get(k)
+                if not current or not current[slot-1]:
+                    continue
+                new = current[slot-1]
+                if new != vec:
+                    if (name in ("撇", "横撇", "撇折") and new[:4] == vec[:4]
+                            or name == "平点" and new[1:] == vec[1:]):
+                        moved.append((k, slot, name, new, g, line))
+                    continue
+            if (name == "竖" and k in files
                     and index["vectors"][k][slot-1] != vec):
                 continue
             if name == "竖折折钩":
@@ -202,8 +327,16 @@ def build(dest, excluded, targets, pool):
         if k in files and index["vectors"][k][slot - 1] != vec:
             raise ValueError("stale atlas classification " + k)
     seed_flat_heads(samples, approved, index["vectors"], data)
+    seen = {(k, n, tuple(v)) for k, n, v, _ in samples["labels"]}
+    for k, slot, name, vec, glyph, line in moved:
+        key = k, name, tuple(vec)
+        if key not in seen:
+            append_sample(samples, k, slot, name, vec, glyph, line)
+            seen.add(key)
+    supplement(samples, approved, index["vectors"], data, rules)
+    add_span_peers(samples, approved, index["vectors"], data, rules)
     meta = dict(
-        version=14,
+        version=15,
         **samples,
         classes=index["labels"],
         roles=index["roles"],

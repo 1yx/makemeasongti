@@ -14,8 +14,8 @@ from shapely.geometry import LineString
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.stroke_summary import visible, svg_path
-from engine.contour_model import register, fit, score, diagram
-from engine import width_transition, corner_profile, exposed_edges, covered_spurs, pie_rules, segment_checks
+from engine.contour_model import register, fit, score, diagram, resample
+from engine import compound_geometry, width_transition, corner_profile, exposed_edges, covered_spurs, pie_rules, segment_checks
 from engine.topology import shoulder_anchor
 from engine.joint_seam import frame_bridge
 from engine.outlines import parse, shape
@@ -80,20 +80,25 @@ class OutlineGate:
             self.roles = meta["roles"]
             self.vectors = meta["vectors"]
             if (
-                meta.get("version") != 14
+                meta.get("version") not in (14, 15)
                 or meta["excluded"] != excluded
                 or (donors is not None and set(self.classes) != set(donors))
             ):
                 raise ValueError("outline bank mismatch")
+        self.model_tag = f"atlas-v{meta['version']}"
         self.records = [(np.asarray(p), *data) for p, *data in meta["records"]]
         self.labels = meta["labels"]
+        self.ratios = {int(i): r for i, r in meta.get("ratios", {}).items()}
         self.edges = meta["edges"]
         self.profiles = meta.get("profiles", [])
         self.originals = meta.get("originals", {})
         self.projections = {}
         self.members = defaultdict(list)
+        self.span_peers = defaultdict(list)
+        spans = set(meta.get("span_peers", ()))
         for j, (_, name, vec, _) in enumerate(self.labels):
-            self.members[name, tuple(vec)].append(j)
+            index = self.span_peers if j in spans else self.members
+            index[name, tuple(vec)].append(j)
         self.models = {}
         self.worker = None
 
@@ -138,10 +143,54 @@ class OutlineGate:
         return self.models[ids]
 
     def reference_ids(self, k, name, vec):
-        if ("有" in vec[3:] and getattr(self, "originals", None)
+        if (getattr(self, "model_tag", "") != "atlas-v15" and "有" in vec[3:] and getattr(self, "originals", None)
                 and (name, tuple(vec)) not in self.members):
             return self.masked_references(k, name, vec)
         return self.independent(k, name, vec)
+
+    def nearest(self, ids, g):
+        """Leave the target out before ranking distinct characters in this group."""
+        x, y, X, Y = g.bounds
+        if X <= x or Y <= y:
+            return ids
+        ratio = (X-x)/(Y-y)
+        ratios = getattr(self, "ratios", {})
+        ranked = sorted(ids, key=lambda j: abs(np.log(ratios[j]/ratio)) if j in ratios else float("inf"))
+        unique = {}
+        for j in ranked:
+            unique.setdefault(self.labels[j][0], j)
+            if len(unique) == 5:
+                break
+        return tuple(sorted(unique.values()))
+
+    @staticmethod
+    def proportions(record):
+        """Low-order boundary moments distinguish long arms from tall bends.
+
+        Use the registered visible contour. No local residuals or pass/fail
+        decisions participate in ranking the alternate reference group.
+        """
+        points = resample(record[0])
+        normalized = (points - points.min(0)) / np.maximum(np.ptp(points, axis=0), 1e-6)
+        return np.r_[normalized.mean(0), np.cov(normalized.T).ravel()]
+
+    def span_references(self, ids, g, record):
+        x, y, X, Y = g.bounds
+        ratio = (X-x)/(Y-y)
+        target = self.proportions(record)
+        cache = self.__dict__.setdefault("moments", {})
+        def distance(j):
+            if j not in cache:
+                cache[j] = self.proportions(self.records[j])
+            # Outer extent has already selected the primary cohort. A
+            # shortened arm can bias the aspect ratio, so here it breaks ties.
+            return np.linalg.norm(cache[j]-target), abs(np.log(self.ratios[j]/ratio))
+        unique = {}
+        for j in sorted((i for i in ids if i in self.ratios), key=distance):
+            unique.setdefault(self.labels[j][0], j)
+            if len(unique) == 5:
+                break
+        return tuple(sorted(unique.values()))
 
     def preview(self, k, name, vec):
         return diagram(self.model(self.reference_ids(k, name, vec), vec[0]))
@@ -155,8 +204,9 @@ class OutlineGate:
         }:
             return
         ids = self.independent(k, name, vec)
-        if not ids and vec == ["垂竖折弯钩","无","有","无","无"]:
+        if getattr(self, "model_tag", "") != "atlas-v15" and not ids and vec == ["垂竖折弯钩","无","有","无","无"]:
             ids = self.independent(k,name,vec[:3]+["有","无"])
+        ids = self.nearest(ids, g)
         if len(ids)<2:
             return
         try:
@@ -177,6 +227,11 @@ class OutlineGate:
         if ink is not None:
             opts["ink"] = ink
         initial = self.compare(k, name, vec, g, line, **opts)
+        if (name == "竖提" and 1 in hidden and (
+                vec[1] == "弧" and segment_checks.exposed_cap(g, neighbors, ink)
+                or vec[1] == "直" and segment_checks.straight_cap(g, neighbors))):
+            initial["exposed_head"] = True
+            hidden.remove(1)
         if "头部右伸" in initial.get("ends", {}):
             hidden = [i for i in hidden if i != 1]
         choices = [vec]
@@ -215,17 +270,19 @@ class OutlineGate:
         if name == "竖" and vec[0] == "变宽垂竖":
             crossings = width_transition.evidence(g, neighbors if contacts is None else contacts)
             if not crossings:
-                return dict(samples=0, features=vec, references=[], model="atlas-v14",
+                return dict(samples=0, features=vec, references=[], model=getattr(self, "model_tag", "atlas-v14"),
                             reason="变宽竖交叉区不连续")
             # Validate the crossing independently before borrowing ordinary stem references.
             if len(self.independent(k, name, vec)) < 2:
                 body = ["垂竖", *vec[1:]]
                 result = self.compare(k, name, body, g, line, neighbors, ink, contacts)
                 return dict(result, features=vec, body_class=body, width_transitions=crossings)
-        ids = self.reference_ids(k, name, vec)
+        available = self.reference_ids(k, name, vec)
+        ids = self.nearest(available, g)
         masked = bool(ids) and (name, tuple(vec)) not in self.members
         refs = [[self.labels[j][0], self.labels[j][3]] for j in ids]
-        row = dict(samples=len(ids), features=vec, references=refs, model="atlas-v14")
+        row = dict(samples=len(ids), features=vec, references=refs, model=getattr(self, "model_tag", "atlas-v14"),
+                   available=len(available), fewer_than_five=len(ids) < 5)
         if name == "竖" and vec[0] == "变宽垂竖":
             row["width_transitions"] = crossings
         if masked:
@@ -256,6 +313,20 @@ class OutlineGate:
                 poly, cuts = visible(g, diagonal_axis(g, name), flags, vec[0])
                 row["axis"] = "native"
             adjacent = neighbors if contacts is None else contacts
+            if name in ("横折弯钩", "竖弯钩", "撇折"):
+                reversal = compound_geometry.reversed_turn(g)
+                if reversal:
+                    return dict(row, reason="笔缘短距折返", reversal=reversal, segment_error=True)
+            if name in ("点", "平点"):
+                spike = segment_checks.dot_seam_spike(g, adjacent)
+                if spike:
+                    return dict(row, reason="点画收笔接缝尖角", dot_tip=spike, segment_error=True)
+            if name in ("竖钩", "横折钩", "竖折折钩") and vec[2] == "有" and not flags[1]:
+                hook = compound_geometry.hook_face(g, ink, adjacent)
+                if hook:
+                    row["hook_face"] = hook
+                    if hook.get("error"):
+                        return dict(row, reason=hook["error"], segment_error=True)
             if cuts:
                 if adjacent and next(covered_spurs.repairs(g, poly, adjacent), None):
                     return dict(row, reason="覆盖接缝毛刺")
@@ -334,6 +405,23 @@ class OutlineGate:
                                 and other.intersection(g).area < .001):
                             metrics.update(reason="", seated_head=True)
                             break
+            # A different proportion can move the registered bend. Only
+            # recheck contour residuals, never a seam, edge or feature fault.
+            if metrics["reason"] in ("整体差异", "局部差异"):
+                extra = getattr(self, "span_peers", {}).get((name, tuple(vec)), ())
+                expanded = available + tuple(j for j in extra if self.labels[j][0] != k)
+                alternate = extra or (name == "横斜钩" and len(available) > 5)
+                nearby = self.span_references(expanded, g, record) if alternate else ()
+                if len(nearby) == 5 and nearby != ids:
+                    other = score(self.model(nearby, vec[0]), record, vec[0])
+                    if not other["reason"] and cuts:
+                        limits = exposed_edges.fit([self.edges[j] for j in nearby])
+                        other["reason"] = exposed_edges.check(values, limits, vec)
+                    if not other["reason"]:
+                        row.update(span_check=dict(initial=metrics["reason"], references=refs),
+                                   references=[[self.labels[j][0], self.labels[j][3]] for j in nearby],
+                                   available=len(expanded), samples=len(nearby), fewer_than_five=False)
+                        metrics = other
             if metrics["reason"] == "笔身粗细异常":
                 proof = native_stem(poly, ink, vec[0], model, record)
                 if proof:

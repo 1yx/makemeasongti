@@ -6,6 +6,7 @@ import numpy as np
 import shapely as sh
 from shapely.geometry import LineString, Point
 
+from engine import compound_geometry
 from engine.seam_review import shared_edges, through
 
 FOLDS = {"横折": "横竖", "竖折": "竖横", "横折钩": "横竖"}
@@ -151,6 +152,34 @@ def clipped_terminal(a, b, name, neighbor=None):
         return fixed
 
 
+def exposed_cap(poly, neighbors, ink):
+    """Require several points on the actual exposed underside of a curved serif."""
+    x, y, X, Y = poly.bounds
+    section = poly.intersection(LineString([(x-1, Y-.33*(Y-y)), (X+1, Y-.33*(Y-y))]))
+    if section.geom_type != "LineString" or section.length < 1:
+        return False
+    right = section.bounds[2]
+    points = [(a,b) for a,b in poly.exterior.coords if b > Y-.27*(Y-y)
+              and right < a < right+section.length]
+    if not points:
+        return False
+    reach = max(a for a,_ in points)-right
+    if reach < .08*section.length:
+        return False
+    lower = []
+    for t in (.15, .5, .85):
+        a = right + reach*t
+        cut = poly.intersection(LineString([(a,Y-.27*(Y-y)), (a,Y+1)]))
+        if cut.is_empty:
+            return False
+        point = Point(a,cut.bounds[1])
+        if (ink is not None and ink.boundary.distance(point) > 1
+                or any(q.distance(point) < .25 for q in neighbors or ())):
+            return False
+        lower.append(point.y)
+    return (lower[0]+lower[2])/2-lower[1] > .01*section.length
+
+
 def check(names, vectors, polys, guides, valid):
     evidence = [{} for _ in names]
     errors = {}
@@ -160,6 +189,19 @@ def check(names, vectors, polys, guides, valid):
     ):
         if not ok or not v:
             continue
+        if name in compound_geometry.LEGS:
+            try:
+                local = compound_geometry.inspect(p, g, name)
+                evidence[i]["compound"] = local
+                # Experimental dev gate. Scores retain the location and the
+                # local fraction for calibration on real rejected versions.
+                if local["body"] > .15:
+                    errors[i] = "笔身局部缺口或凸起"
+                elif local["bend"] > .15:
+                    errors[i] = "折部外缘凹陷"
+            except (ValueError, sh.errors.GEOSException) as error:
+                evidence[i]["location_error"] = str(error)
+                errors[i] = "复合笔段无法可靠定位"
         legs = segments(name, v[0], g)
         if not legs:
             continue
@@ -278,3 +320,61 @@ def head_hint(gate, k, name, poly, line):
         return None
     diff, c, slot, h = nearest[0]
     return {"source": [c, slot], "serif": h, "difference": diff}
+
+
+def dot_seam_spike(poly, contacts):
+    """An acute return at the bottom of a dot must follow a shared cut to count."""
+    if poly.geom_type != "Polygon" or not contacts:
+        return
+    x, y, X, Y = poly.bounds
+    span = min(X-x, Y-y)
+    if span <= 0:
+        return
+    # Coalesce collinear fragments, retaining narrow tips.
+    vertices = np.asarray(poly.simplify(.002*span).exterior.coords)[:-1]
+    i = int(vertices[:, 1].argmin())
+    tip = vertices[i]
+    arms = vertices[[(i-1) % len(vertices), (i+1) % len(vertices)]] - tip
+    lengths = np.linalg.norm(arms, axis=1)
+    if min(lengths) < .12*span or min(arms[:, 1]) < .08*span:
+        return
+    if np.prod(lengths)*np.cos(np.deg2rad(25)) >= arms[0] @ arms[1]:
+        return
+    for arm in arms:
+        face = LineString([tip, tip+arm])
+        for other in contacts:
+            if (other.distance(Point(tip)) <= .005*span
+                    and other.boundary.buffer(.005*span).covers(face)
+                    and not through(poly, other)):
+                return tip.tolist()
+
+
+def straight_cap(poly, neighbors):
+    """Exposed descending cap between two cuts, with a straight return to the shaft."""
+    if not neighbors or poly.geom_type != "Polygon" or not poly.is_valid or poly.is_empty:
+        return False
+    x, y, X, Y = poly.bounds
+    level = Y - .32 * (Y - y)
+    rail = poly.intersection(LineString([(x-1, level), (X+1, level)]))
+    if rail.geom_type != "LineString" or rail.length <= 1:
+        return False
+    right, width = rail.bounds[2], rail.length
+    points = list(poly.simplify(.05).exterior.coords)[:-1]
+    i = max(range(len(points)), key=lambda j: points[j][1])
+    a = points[i]
+    for direction in (-1, 1):
+        left, peak, base = (points[(i+j*direction)%len(points)] for j in (-1,1,2))
+        run = peak[0]-a[0]
+        if not (.45*width < run < 1.2*width and .25*run < Y-peak[1] < .65*run
+                and .03*width < peak[0]-right < .35*width and abs(base[0]-right) < .02*width
+                and .20*width < peak[1]-base[1] < .85*width and left[0] < a[0] and left[1] < Y):
+            continue
+        cap = LineString([a, peak])
+        if any(q.intersects(cap.interpolate(.5, normalized=True)) for q in neighbors):
+            continue
+        l = LineString([left,a])
+        r = LineString([peak,base])
+        if (any(q.boundary.buffer(.05).covers(l) for q in neighbors)
+                and any(q.boundary.buffer(.05).covers(r) for q in neighbors)):
+            return True
+    return False

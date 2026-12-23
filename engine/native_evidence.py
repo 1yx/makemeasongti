@@ -843,31 +843,6 @@ def crossed_terminal(row, p, ink, others):
     lo, hi = h
     if not 24 < hi - lo < 35:
         return
-    if name == "横折钩" and reason == "钩部回伸异常" and row.get("whole", 1) < 0.12:
-        if (
-            len(crossings) != 2
-            or len(cuts) != 6
-            or not all(band(q, 0) for q in crossings)
-        ):
-            return
-        end = min(cuts, key=lambda c: c.bounds[1])
-        if (
-            abs(end.bounds[1] - y) > 1
-            or not 45 < end.length < 85
-            or not 10 < end.bounds[3] - y < 45
-        ):
-            return
-        if not any(q.boundary.buffer(0.2).covers(end) for q in others if solid(q)):
-            return
-        widths = []
-        for j in range(1, 9):
-            t = y + (lo - y) * j / 9
-            line = p.intersection(LineString([(x - 1, t), (X + 1, t)]))
-            if line.geom_type != "LineString" or not 45 < line.length < 80:
-                return
-            widths.append(line.length)
-        if max(widths) - min(widths) < 4 and hi + 25 < Y < hi + 65:
-            return {"covered_return": widths}
     if (
         name == "横折弯钩"
         and reason == "整体差异"

@@ -20,6 +20,8 @@ import {
   terminalSeam,
   hookedBarContact,
   fallingTailCoverage,
+  foldedTailCoverage,
+  horizontalRectangle,
 } from "../geometry/stroke-landmarks.mjs";
 
 export const axes = [
@@ -701,7 +703,7 @@ export function makeAnalyzer(_glyphs, paths, dims) {
             ? "倾竖提"
             : "垂竖提";
       } else if (n === "平点") {
-        form = foot ? "类似捺" : "类似点";
+        form = horizontalRectangle(rings, size) ? "类似横" : foot ? "类似捺" : "类似点";
       } else if (n === "竖弯钩") form = raisedExit(rings, size) ? "类似竖提" : "常规竖弯钩";
       else if (n === "提" && base === "竖身提")
         form = "点水提"; // geometry 里的结构类名沿用，图谱改名
@@ -737,6 +739,7 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         tail.covered = true;
       if (n === "撇" || n === "横撇")
         tail.covered = fallingTailCoverage(rings, neighbors, inside) ?? tail.covered;
+      if (n === "撇折") tail.covered = foldedTailCoverage(rings, neighbors, inside);
       const dims = [
         form,
         headSerif,
@@ -814,4 +817,15 @@ export function makeAnalyzer(_glyphs, paths, dims) {
       return finish(dims);
     });
   };
+}
+
+// Reclassify only the revised axes when projecting historical atlas labels.
+// Interactive decisions themselves remain available in the review archive.
+export function revisedAxes(name, original, fresh) {
+  if (!fresh || !original) return original;
+  const v = original.slice();
+  if (name === "平点" || name === "竖折折钩") v[0] = fresh[0];
+  if (["撇折","撇","横撇"].includes(name)) v[4] = fresh[4];
+  if (name === "竖提" && fresh[1] === "弧" && fresh[3] === "有") v[1] = fresh[1];
+  return v;
 }

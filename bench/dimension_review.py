@@ -158,6 +158,7 @@ class Review:
                     name, _, _, vec = doc["groups"][group]
                     forms.setdefault(name, set()).add(vec[0])
                 self.atlas = doc
+                forms.setdefault("平点", set()).add("类似横")
                 self.forms = forms
                 self.atlas_stamp = stamp
             k, slot = key.split("-")

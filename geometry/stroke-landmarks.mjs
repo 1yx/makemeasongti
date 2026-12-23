@@ -328,43 +328,80 @@ export function flatSeat(rings, neighbors, top, inside) {
   return xs.every((u) => touching(u, 0.5)) ? false : null;
 }
 
-// A left-falling tip has two banks running back up and to the right.
-// An axis-aligned cut is complete even when another stroke touches it.
-// For an oblique cut require contact across the face, not just at a corner.
+// A seam must put the two interiors on opposite sides throughout the cut.
+// Probe both normals so winding, reflection and collinear subdivisions agree.
+function sharedFace(a, b, rings, neighbors, inside) {
+  const dx = b[0]-a[0], dy = b[1]-a[1], len = Math.hypot(dx, dy);
+  if (len < 1) return false;
+  const offset = Math.min(.35, len / 20);
+  return neighbors.some(n => [-1, 1].some(sign => [.15,.35,.5,.65,.85].every(t => {
+    const x = a[0]+dx*t, y = a[1]+dy*t;
+    const u = sign*offset*dy/len, v = sign*offset*dx/len;
+    const p = [x+u,y-v], q = [x-u,y+v];
+    return inside(p,rings) && !inside(p,n.rings) && inside(q,n.rings) && !inside(q,rings);
+  })));
+}
+
+function faces(ring, index, sign) {
+  const at = j => ring[(index + sign*j + ring.length*2) % ring.length];
+  const [x,y] = at(0);
+  let j = 1;
+  while (j < ring.length && Math.hypot(at(j)[0]-x, at(j)[1]-y)<.01) j++;
+  const u = at(j)[0]-x, v = at(j)[1]-y;
+  while (j+1 < ring.length) {
+    const dx = at(j+1)[0]-x, dy = at(j+1)[1]-y;
+    if (Math.abs(dx*v-dy*u) > .01*Math.hypot(u,v) || dx*u+dy*v <= 0) break;
+    j++;
+  }
+  return [at(-1),at(0),at(j),at(j+1)];
+}
+
+const oblique = (a,b) => Math.abs(a[0]-b[0])>.01 && Math.abs(a[1]-b[1])>.01;
+
 export function fallingTailCoverage(rings, neighbors, inside) {
   if (rings.length !== 1) return null;
-  const ring = rings[0];
-  const low = Math.min(...ring.map(p => p[1]));
-  const tip = ring.find(p => p[1] === low);
-  const index = ring.indexOf(tip);
-  for (const sign of [-1, 1]) {
-    const at = j => ring[(index + sign * j + ring.length) % ring.length];
-    let j = 1;
-    while (j < ring.length && Math.hypot(at(j)[0] - tip[0], at(j)[1] - low) < .05) j++;
-    if (j >= ring.length) continue;
-    const u = at(j)[0] - tip[0], v = at(j)[1] - low;
-    if (u > .05 && v > .05) continue; // rising bank
-    // Merge subdivisions along the same face.
-    while (j + 1 < ring.length) {
-      const [x, y] = at(j + 1);
-      if (Math.abs((x - tip[0]) * v - (y - low) * u) > .05 * Math.hypot(u, v)) break;
-      j++;
-    }
-    const [x, y] = at(j);
-    const dx = x - tip[0], dy = y - low, len = Math.hypot(dx, dy);
-    if (len < 16 || len > 110) continue;
-    if (dy < .05) return false;
-    if (at(j + 1)[0] <= x) continue;
-    if (Math.abs(dx) < .05) return false;
-    if (dx < 0 && neighbors.some(n => [.2, .5, .8].every(t => {
-      const a = tip[0] + dx * t, b = low + dy * t;
-      const outside = [a - dy / len, b + dx / len];
-      const inward = [a + dy / len, b - dx / len];
-      return !inside(outside, rings) && inside(outside, n.rings) &&
-        inside(inward, rings) && !inside(inward, n.rings);
-    }))) return true;
+  const ring = rings[0].filter(([x,y],i,r) => x!==r.at(i-1)[0] || y!==r.at(i-1)[1]);
+  if (!ring.length) return null;
+  const low = Math.min(...ring.map(p=>p[1]));
+  const index = ring.findIndex(p=>p[1]===low);
+  for (const sign of [-1,1]) {
+    const [before,a,b,after] = faces(ring,index,sign);
+    if (after[0]<=b[0] || before[0]<=a[0]) continue;
+    if (sharedFace(a,b,rings,neighbors,inside)) return oblique(a,b);
   }
   return null;
+}
+
+// The outgoing limb runs rightward. Both rails must return to the left
+// from the end face. This excludes contacts on either long side.
+export function foldedTailCoverage(rings, neighbors, inside) {
+  if (rings.length !== 1) return false;
+  const ring = rings[0].filter(([x,y],i,r) => x!==r.at(i-1)[0] || y!==r.at(i-1)[1]);
+  const low = Math.min(...ring.map(p=>p[1]));
+  const high = Math.max(...ring.map(p=>p[1]));
+  return ring.some((_,i)=>{
+    return [-1,1].some(sign=>{
+      const [before,a,b,after]=faces(ring,i,sign);
+      return before[0]<a[0] && after[0]<b[0] && oblique(a,b) &&
+        (a[1]+b[1])/2 < low + (high-low)*.6 &&
+        sharedFace(a,b,rings,neighbors,inside);
+    });
+  });
+}
+
+export function horizontalRectangle(rings, [x,y,w,h]) {
+  if (rings.length!==1 || h<=0 || w<3*h) return false;
+  const eps=.01, ring=rings[0];
+  let area=0, perimeter=0;
+  for (const [i,[a,b]] of ring.entries()) {
+    const [c,d]=ring.at(i-1);
+    const rail=Math.abs(b-d)<eps && Math.min(Math.abs(b-y),Math.abs(b-y-h))<eps;
+    const end=Math.abs(a-c)<eps && Math.min(Math.abs(a-x),Math.abs(a-x-w))<eps;
+    if (!rail && !end) return false;
+    area+=a*d-b*c;
+    perimeter+=Math.hypot(c-a,d-b);
+  }
+  return Math.abs(Math.abs(area)/2-w*h)<=eps*(w+h) && Math.abs(perimeter-2*(w+h))<4*eps;
 }
 
 // Probe the actual sloping entry between the two horizontal rails.

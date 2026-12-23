@@ -96,8 +96,17 @@ def measure(poly, vec):
         "折峰高度": zone[:, 1].max() - top_y,
         "折肩外伸": zone[:, 0].max(),
     }
+    natural_head = False
     if form not in VERT and vec[3] == "无":
         f["横头错位"] = (p[(j + 1) % len(p)] - p[top]) @ unit
+        # Flat and shallow bevelled starts coexist in the same uncovered
+        # class. Require a single straight face across both horizontal rails.
+        if form in PIE and (j + 2) % len(p) == top:
+            face = (p[(j + 1) % len(p)] - p[top]) @ basis
+            thickness = -face[1]
+            if (0.85 * f["横身粗细"] <= thickness <= 1.15 * f["横身粗细"]
+                    and -0.05 * thickness <= face[0] <= 0.35 * thickness):
+                natural_head = True
     depth = -q[:, 1].min()
     if depth < 22:
         raise ValueError("short descending arm")
@@ -152,7 +161,10 @@ def measure(poly, vec):
             f["横尾高度"] = abs(q[(q[:, 0] < -arm * 0.65) & (q[:, 1] > -140), 1].min())
     if form in PIE and vec[4] == "无":
         f["撇端粗细"] = np.median(widths[-2:])
-    return result(poly, lines, origin, flip, f)
+    measured = result(poly, lines, origin, flip, f)
+    if natural_head:
+        measured["natural_head"] = True
+    return measured
 
 
 def result(poly, lines, origin, flip, f):
@@ -234,6 +246,16 @@ def score(model, record):
     for k, (mid, lo, hi) in model["features"].items():
         v = normalized.get(k, r["features"][k])
         excess[k] = max(0, (lo - v) / max(0.1, mid - lo), (v - hi) / max(0.1, hi - mid))
+    diagnostic = {}
+    if r.get("natural_head") and "横头错位" in excess:
+        excess["横头错位"] = 0
+    if "钩部回伸" in excess:
+        key = "钩部回伸"
+        _, low, high = model["features"][key]
+        value = normalized.get(key, r["features"][key])
+        diagnostic[key] = dict(value=round(value, 2), bounds=[low, high],
+                               direction="短" if value < low else "长" if value > high else "正常")
+        del excess[key]
     worst = max(excess, key=excess.get)
     reason = worst + "异常" if excess[worst] else ""
     if model["vertical"]:
@@ -243,7 +265,7 @@ def score(model, record):
         whole=round(sum(excess.values()) / len(excess), 4),
         local=round(excess[worst], 4),
         limits=[0, 0],
-        measurement=dict(r, scale=round(scale, 4),
+        measurement=dict(r, diagnostic=diagnostic, scale=round(scale, 4),
                          outliers=[k for k, value in excess.items() if value > 0],
                          normalized={k: round(v, 2) for k, v in normalized.items()}),
     )

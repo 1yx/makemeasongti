@@ -99,6 +99,7 @@ def policy():
              *sorted((root / "geometry").glob("*.mjs")), root / "bench/stroke_summary.py",
              root / "bench/strict_ids.py"]
     return dict(seeds={k: row[1] for k, row in seeds.items()},
+                kai=digest(Path("data/kai-patches.json").read_bytes()),
                 rules=fingerprint(policies()), dimensions=digest((root / "bench/stroke_dimensions.mjs").read_bytes()), inputs=[digest(p.read_bytes()) for p in files])
 
 
