@@ -1,121 +1,47 @@
 {
-  "ai_prescreen": {
-    "verdict": "unsure",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 2,
-        "name": "横撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 3,
-        "name": "竖",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 4,
-        "name": "平撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 9,
-        "name": "捺",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 11,
-        "name": "竖",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 12,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 13,
-        "name": "捺",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 14,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 15,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 16,
-        "name": "竖钩",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 17,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      },
-      {
-        "stroke": 18,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看；几何提示 12撇:竖↓105 撇↙197"
-      }
+  "char": "襟",
+  "revision": "0bbcce3ef2b3b95ec45733e56d7ee463d5eb200c79cb8332e2fa77ff06f72b77",
+  "glyph_sha256": "8a18a7def23eb70d9c8f96192ed16587fbf0f932081b6418c345f58f99901ac6",
+  "product_sha256": "6287bf4e9591eeefe4851ad5006be4c1e5e66ad95b362e6fc5a2e2e3b5f16a5e",
+  "decision": "automatic_pass",
+  "confirmed": true,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-22T23:54:52.566Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "b6d2af3a90f8",
+    "at": "2026-12-22T23:54:46.756Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
     ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:54:33.720Z",
-    "revision": "548d5bc5f58be80150cf830db4762b6de733c77234bd0cd342eb853ee661797e",
-    "glyph_sha256": "839fd5758e467d04a102924e7cec6bfee28dd43dff62663a0d879cf8e70e2881",
-    "product_sha256": "9d8a71ef8aba1ec054afab93eb8fb8a26210d9b7cf39b3603c5709f708c8705f",
-    "note": "人工 n 后复核改判"
+    "uncovered": [
+      4970,
+      4970
+    ],
+    "bulges": 0
+  },
+  "human_confirmation": {
+    "glyph_sha256": "8a18a7def23eb70d9c8f96192ed16587fbf0f932081b6418c345f58f99901ac6",
+    "revision": "0bbcce3ef2b3b95ec45733e56d7ee463d5eb200c79cb8332e2fa77ff06f72b77",
+    "source": "main",
+    "updated_at": "2026-12-22T23:54:52.566Z"
   }
 }

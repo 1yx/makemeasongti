@@ -1,17 +1,17 @@
 {
   "char": "跋",
-  "revision": "49ae9e31319a1aee8a5003c4373bb0891d312990feca2cf900f95aee30eaf2ea",
+  "revision": "4a6ba6196578ca1636588f24105c77b19425433a41dcf04d26c64a0701cd62f9",
   "glyph_sha256": "3d862146d6979c2bd4628f52382d6b0e7ca1e58fa50d18d106495695ba1bfb0b",
   "decision": "automatic_pass",
-  "confirmed": false,
+  "confirmed": true,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-13T06:12:00.927Z",
+  "updated_at": "2026-12-22T22:52:03.015Z",
   "product_sha256": "e5583379d5ff29e1216de9ea457b24681687bbe5bf18d24bd5fb7154395919b8",
   "median_refresh": {
     "version": "outline-legs-v1",
-    "rules": "374dac2c2c49",
-    "at": "2026-12-13T06:12:00.927Z",
+    "rules": "b6d2af3a90f8",
+    "at": "2026-12-22T22:51:56.650Z",
     "strokes": [
       1,
       2,
@@ -27,9 +27,15 @@
       12
     ],
     "uncovered": [
-      4883,
+      5835,
       5835
     ],
     "bulges": 0
+  },
+  "human_confirmation": {
+    "glyph_sha256": "3d862146d6979c2bd4628f52382d6b0e7ca1e58fa50d18d106495695ba1bfb0b",
+    "revision": "4a6ba6196578ca1636588f24105c77b19425433a41dcf04d26c64a0701cd62f9",
+    "source": "main",
+    "updated_at": "2026-12-22T22:52:03.015Z"
   }
 }

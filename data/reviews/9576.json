@@ -1,122 +1,51 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 15,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 16,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 17,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 18,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 19,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 20,
-        "name": "竖提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 21,
-        "name": "平撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 22,
-        "name": "捺",
-        "verdict": "ok"
-      }
+  "char": "镶",
+  "revision": "d28a05232e99f6131ac496a902052d2bfdc3901a1f004ae589a00e0ddb79accc",
+  "glyph_sha256": "7c97818aef0d87d8e92a96850528d3abad32d0829da1d8d7269ee0a22c834afd",
+  "product_sha256": "d688f953cff77ca33c761f9c1a7972286848c2035506ccad81282b41dc8c7fd3",
+  "decision": "automatic_pass",
+  "confirmed": true,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-22T23:31:57.115Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "b6d2af3a90f8",
+    "at": "2026-12-22T23:31:49.756Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T04:28:23.840Z",
-    "revision": "525130c7687d7bb43d2ca8465fa1de8172f34d2605c15fc9b18f9f4818e17de8",
-    "glyph_sha256": "e91ac30d01e541b0ba625d77144d46975eacec607f0eecb19599d3d9d3349667",
-    "product_sha256": "a4c0004f3e9998822b2390e13c89e6918eb78c3262328365ca3faf78c2217cbf"
+    "uncovered": [
+      9607,
+      9607
+    ],
+    "bulges": 0
+  },
+  "human_confirmation": {
+    "glyph_sha256": "7c97818aef0d87d8e92a96850528d3abad32d0829da1d8d7269ee0a22c834afd",
+    "revision": "d28a05232e99f6131ac496a902052d2bfdc3901a1f004ae589a00e0ddb79accc",
+    "source": "main",
+    "updated_at": "2026-12-22T23:31:57.115Z"
   }
 }
