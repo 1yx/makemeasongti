@@ -1,77 +1,36 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "竖",
-        "verdict": "ok"
-      }
+  "char": "锦",
+  "revision": "31d94f109c18d5d9d7009b77a3882431f4c776ab34dfcd5f04f14ee6b8fa19b2",
+  "glyph_sha256": "05546f65e88fd9d1060f9794c353fd7f8a447056869ebe0ffb19f94d18968007",
+  "product_sha256": "6fbc7aefd3351d0706fdda5162b8d655ba030aae03ec393614ae91567968d0ba",
+  "decision": "automatic_pass",
+  "confirmed": true,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-22T22:57:08.500Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "b6d2af3a90f8",
+    "at": "2026-12-22T22:57:02.976Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T01:17:57.897Z",
-    "revision": "48055de00d5b6886f1ebfe5b4da8f31525287e3653347a03cef15726b9a81e5a",
-    "glyph_sha256": "deeb01087ea8519fd1a14d8cb69d2d65266513f110be5cd8613c20ee1ba8e697",
-    "product_sha256": "d24de0df2ba7099ec0eccedb93b73cc079ee9a8e1cb5b158062ab078d11ce684"
+    "uncovered": [
+      9433,
+      9433
+    ],
+    "bulges": 0
   }
 }

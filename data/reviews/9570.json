@@ -1,109 +1,41 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横画成了丶形点撇"
-      },
-      {
-        "stroke": 8,
-        "name": "撇",
-        "verdict": "wrong",
-        "issue": "撇画成了竖"
-      },
-      {
-        "stroke": 9,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "撇",
-        "verdict": "wrong",
-        "issue": "撇画成了横"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横折",
-        "verdict": "wrong",
-        "issue": "横折并进了顶横左竖中横成ㄈ形"
-      },
-      {
-        "stroke": 13,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横画成了左下斜撇"
-      },
-      {
-        "stroke": 15,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖画成了横段"
-      },
-      {
-        "stroke": 16,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 17,
-        "name": "撇",
-        "verdict": "wrong",
-        "issue": "撇画成了竖"
-      },
-      {
-        "stroke": 18,
-        "name": "捺",
-        "verdict": "ok"
-      }
+  "char": "镰",
+  "revision": "b6275ce351b082daa635679aa8f5622c2cbaee02f68a37c4c8b7cf37466c62ed",
+  "glyph_sha256": "9795921d5fe925a7109eb4dad289ef24219ad4a077126f4d053272556d379fef",
+  "product_sha256": "85fd7017c340cc29f3273cf19b7d2e10c29c70ee433502e5e03e3d04fd18d0fd",
+  "decision": "automatic_pass",
+  "confirmed": true,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-22T23:11:41.971Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "b6d2af3a90f8",
+    "at": "2026-12-22T23:11:35.244Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T04:13:04.798Z",
-    "revision": "03c0e9990def8c06a9ba7074d7f238a1a90e60bd397df871436bbe6792b4e9ec",
-    "glyph_sha256": "d91cbae5fd3429891da4d0f3c6542fb2816cf1bd905cc5435f4c5197bd312502",
-    "product_sha256": "366f94c9c02c3da1f2ca0bbe7ce7a23035928f1c5203caccb61f00fcdc1d05d1"
+    "uncovered": [
+      8406,
+      8406
+    ],
+    "bulges": 0
   }
 }

@@ -1,63 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "横撇",
-        "verdict": "wrong",
-        "issue": "横撇槽位分到的是捺（与 6 对调）；6=捺槽位分到的是横撇（与 5 对调）"
-      },
-      {
-        "stroke": 6,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "点",
-        "verdict": "ok"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T21:28:31.939Z",
-    "revision": "0cf5843c8cf3f5ecae70c11dbd9c7c5d0b86356b72749b53601bc9c735888f1f",
-    "glyph_sha256": "e78afaaaf6c8f7e4e1808cfdc353950457819f6d8488c5e3598e23f773115945",
-    "product_sha256": "24aa104df4e657a747a6d5f9b7d12ca251311064c6ea12c48961d1df86bd6b20"
-  }
+  "char": "涤",
+  "revision": "db55d571b90b00bad99c22a6bd0ab3d5b5eb35e7f8abb5f2824b70608ceebb71",
+  "glyph_sha256": "822287d44982ab92b0ae7dab2581a03bab0755df35639be73975d96f48716517",
+  "product_sha256": "ef3c6ab93e77d426da12eed5a19f3ef8d480da094c1efcf689d36216d57ce847",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-14T14:47:58.325Z"
 }

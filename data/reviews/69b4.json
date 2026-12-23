@@ -1,83 +1,37 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "平撇",
-        "verdict": "wrong",
-        "issue": "撇带进了横和竖提的竖段,6=竖提只剩提段,10=竖画成了内横左段,11=横折带进了左竖,12=横只剩内横右段"
-      },
-      {
-        "stroke": 6,
-        "name": "竖提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 11,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 12,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 13,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 14,
-        "name": "横",
-        "verdict": "ok"
-      }
+  "char": "榴",
+  "revision": "bc864e6b1cc50c6969aa159e02b72e812be9568151710f3d87e4cb65191bdaeb",
+  "glyph_sha256": "093a7950078943304d5ea11a6b1a7ef45e15e80aec38e23acc5c809eebeb3aab",
+  "product_sha256": "5c664c7eefcf87aa10779da1deec249de982a11264db7a2d604be515499ba3a0",
+  "decision": "automatic_pass",
+  "confirmed": true,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-23T00:38:54.918Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "b6d2af3a90f8",
+    "at": "2026-12-23T00:38:50.280Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-29T02:13:28.943Z",
-    "revision": "a2b69cf1f02c933d9800bb54f527fc9adf11651bee63cc28cad0cf655501f312",
-    "glyph_sha256": "2e68a3a434609dc4ffa0e52185ff79493a9f8ba53460fde14020723dc64a3f4b",
-    "product_sha256": "12e776187b93e6688b66775ff6063b15be345e8d5a92bdf8f56262e8dfe97a78"
+    "uncovered": [
+      5787,
+      5787
+    ],
+    "bulges": 0
   }
 }

@@ -1,47 +1,30 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "点",
-        "verdict": "ok"
-      }
+  "char": "沁",
+  "revision": "1d2590af647bf824c7d33044460eea963b9de9a8beb93db120ccdb815c76301d",
+  "glyph_sha256": "6a3939af392436ddccf479b74028f1b6da37bee621e2974f684653b3538d55b6",
+  "product_sha256": "3f621d46a3d1a2098048569cd65d10af41f1c214b50ea94b396571ebb59785a2",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-14T14:50:56.363Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "b6d2af3a90f8",
+    "at": "2026-12-14T14:50:56.363Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T18:57:36.968Z",
-    "revision": "6053b49bc6695e10a48971eebd9ea10de0833b81191bd80717baf39835df5a43",
-    "glyph_sha256": "f7030f4668f9bb9e83663b3fc66613f3731af963a77ad4d7386671f32f92b7c3",
-    "product_sha256": "eb01df765a40a84fd79c7efa8544980013ba6ff37004fff3af54b71152dee870"
+    "uncovered": [
+      1485,
+      1485
+    ],
+    "bulges": 0
   }
 }

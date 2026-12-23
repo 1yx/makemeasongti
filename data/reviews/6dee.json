@@ -1,69 +1,11 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "平点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "提",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "竖",
-        "verdict": "wrong",
-        "issue": "竖只到第9笔横、缺下半段"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "wrong",
-        "issue": "横区域带进了竖的下段(未入中线)"
-      }
-    ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T23:01:07.068Z",
-    "revision": "32419ade6b1c2cea0a6f5ca5a005dfeb883671bd49b666d6ee612496629da5f1",
-    "glyph_sha256": "c6723fe3b944d62e71314f4d864a42183a5880aed161f7948107a924015e1f8c",
-    "product_sha256": "6caec8dde73f26028feb34441cd404c1ae9c25e750391da28ea30cfac5b235f4"
-  }
+  "char": "淮",
+  "revision": "8bf008050817221ac83f94ebd793b32e956c22cfde9cc0bc393a1601081df02c",
+  "glyph_sha256": "6f3b624f3a9d4bba7382bfc57c597c9f1f2c6f560a7c40f4b78f8cec7ca15592",
+  "product_sha256": "7b69c532cdd20dffdd940a83d6d7ca33401dcf06c08a6f2750832258285477ea",
+  "decision": "automatic_pass",
+  "confirmed": false,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-14T14:50:38.469Z"
 }

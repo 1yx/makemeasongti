@@ -1,63 +1,33 @@
 {
-  "ai_prescreen": {
-    "verdict": "fail",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "横折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "横折钩",
-        "verdict": "wrong",
-        "issue": "横折钩只剩竖钩，横段被分给 9；9=竖折折钩带进了横折钩的横段"
-      },
-      {
-        "stroke": 8,
-        "name": "点",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 9,
-        "name": "竖折折钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "ok"
-      }
+  "char": "鸭",
+  "revision": "9639e4a1d7f2810baa7f3212adee25172186799f224f426ae86fb2c39aa078f0",
+  "glyph_sha256": "607997652a6935afb01557495be9ee2df7876cf50ea3bedab04272f22b18d53d",
+  "product_sha256": "01c5fc41c05c2d2449cc35845516d00d88bb53a86be0d686988a7ae6e34b1cce",
+  "decision": "automatic_pass",
+  "confirmed": true,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-22T23:36:57.515Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "b6d2af3a90f8",
+    "at": "2026-12-22T23:36:51.692Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T20:56:21.467Z",
-    "revision": "3e1c40370e372ed6bcf6e2fd511b320e48812ab989040b4186e3d311b6277fcc",
-    "glyph_sha256": "35b3dfca04e0ce97615ac78dfaeeed2ad32a3586bbcb8117411f639a5038faed",
-    "product_sha256": "5d4c1cfa78b9d3ba6020ec99800877273ae025c2eb3adc6a08adb2c728d2a86b"
+    "uncovered": [
+      6822,
+      6822
+    ],
+    "bulges": 0
   }
 }
