@@ -75,6 +75,46 @@ def seed_flat_heads(samples, approved, vectors, data):
         append_sample(samples, item["char"], item["slot"], "竖", vec, item["glyph"])
 
 
+def add_hook_references(samples, pins, approved, vectors):
+    """Keep incumbents before moved pins. Refill sparse classes with reviewed peers."""
+    from engine.reference_pool import LIMIT, sample, select
+
+    name = "竖折折钩"
+    members = defaultdict(dict)
+    for _, k, slot, vec, g, line in sorted(pins, key=lambda item: item[0]):
+        group = members[tuple(vec)]
+        if k in group or len(group) >= LIMIT:
+            continue
+        group[k] = len(samples["labels"])
+        append_sample(samples, k, slot, name, vec, g, line)
+
+    candidates = defaultdict(dict)
+    for k, (path, expected, kind) in sorted(approved.items()):
+        for slot, vec in enumerate(vectors[k], 1):
+            if not vec or vec[0] not in ("垂竖折弯钩", "倾竖折弯钩"):
+                continue
+            key = tuple(vec)
+            if len(members[key]) >= LIMIT or k in members[key] or k in candidates[key]:
+                continue
+            review = Path("data/reviews") / f"{ord(k):x}.json"
+            if kind != "human" or not review.exists() or read(review).get("decision") != "reviewed_pass":
+                continue
+            raw = path.read_bytes()
+            if digest(raw) != expected:
+                raise ValueError("changed hook reference " + k)
+            glyph = json.loads(raw)
+            one = dict(labels=[], records=[], edges=[], originals={}, profiles=[])
+            try:
+                append_sample(one, k, slot, name, vec, glyph)
+            except ValueError:
+                continue
+            candidates[key][k] = dict(char=k, slot=slot, glyph=glyph, sample=sample(one, 0))
+    for key, items in candidates.items():
+        anchors = [sample(samples, j) for j in members[key].values()]
+        for item in select(anchors, list(items.values()), list(key)):
+            append_sample(samples, item["char"], item["slot"], name, list(key), item["glyph"])
+
+
 def build(dest, excluded, targets, pool):
     data = Path("data")
     policy = pool.parent / "quad-veto.json" if pool else None
@@ -113,6 +153,7 @@ def build(dest, excluded, targets, pool):
         .removeprefix("const SUMMARIES=")
         .removesuffix(";")
     )
+    hook_pins = []
     for row in rows.values():
         name, vec = row["name"], row["features"]
         allowed = pins.get((name, tuple(vec)), [])
@@ -146,8 +187,17 @@ def build(dest, excluded, targets, pool):
             if (name in ("竖", "撇") and k in files
                     and index["vectors"][k][slot-1] != vec):
                 continue
+            if name == "竖折折钩":
+                # A verified outline may have moved to another leading direction.
+                # Never transfer votes across a change in the four end labels.
+                current = index["vectors"].get(k, [])
+                new = current[slot - 1] if current else None
+                if new and new[1:] == vec[1:]:
+                    hook_pins.append((new != vec, k, slot, new, g, line))
+                continue
             append_sample(samples, k, slot, name, vec, g, line)
             judges[k].append(slot)
+    add_hook_references(samples, hook_pins, approved, index["vectors"])
     for k, name, vec, slot in samples["labels"]:
         if k in files and index["vectors"][k][slot - 1] != vec:
             raise ValueError("stale atlas classification " + k)

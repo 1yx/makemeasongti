@@ -66,6 +66,23 @@ test("平头竖折折钩按首段倾角分类，不依赖单字标注", () => {
     assert.deepEqual(analyze("",{seq:g.seq,paths:g.paths},"paths")[i],expected,k);
     assert.deepEqual(groups[g.pathsGroups[i]][3],expected,k);
   }
-  const g = glyphs["写"];
-  assert.equal(analyze("",{seq:g.seq,paths:g.paths},"paths")[3][0],"垂竖折弯钩");
+});
+
+test("竖折折钩的起笔方向独立于头部衬线和字标识", () => {
+  const {glyphs, paths, dims} = JSON.parse(
+    fs.readFileSync("data/candidates/stroke_atlas/atlas.js","utf8").slice("const ATLAS=".length,-1)
+  );
+  const analyze = makeAnalyzer(null, paths, dims);
+  for (const [k, slot, form] of [
+    ["写", 4, "倾竖折弯钩"], ["引", 3, "倾竖折弯钩"],
+    ["弘", 3, "倾竖折弯钩"], ["弛", 3, "倾竖折弯钩"],
+    ["张", 3, "倾竖折弯钩"], ["躬", 10, "倾竖折弯钩"],
+    ["强", 3, "倾竖折弯钩"], ["鸣", 7, "垂竖折弯钩"],
+    ["鸳", 9, "垂竖折弯钩"], ["鹰", 17, "垂竖折弯钩"],
+  ]) {
+    const g = glyphs[k];
+    for (const key of [k, "测"]) {
+      assert.equal(analyze(key, {seq:g.seq,paths:g.paths}, "paths")[slot-1][0], form, k);
+    }
+  }
 });

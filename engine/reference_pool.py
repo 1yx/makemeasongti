@@ -181,7 +181,7 @@ def expand(bank, latest, rules, rnd):
     # Historical QA rows predate the current head classification. Require
     # the same dimensions on the final paths before admitting a vote.
     files = {k: str(latest[k][0] / "glyphs" / f"{k}.json")
-             for (name, _), pool in by_group.items() if name in ("竖", "撇") for k in pool}
+             for (name, _), pool in by_group.items() if name in ("竖", "撇", "竖折折钩") for k in pool}
     fresh = json.loads(subprocess.check_output(
         ["node", "engine/outline_labels.mjs"],
         input=json.dumps(dict(files=files, targets="")).encode()))["vectors"] if files else {}
@@ -191,7 +191,7 @@ def expand(bank, latest, rules, rnd):
         candidates = []
         for item in sorted(pool.values(), key=lambda x: (x["rank"], x["char"])):
             k, i = item["char"], item["slot"]
-            if name in ("竖", "撇") and fresh[k][i-1] != list(vec):
+            if name in ("竖", "撇", "竖折折钩") and fresh[k][i-1] != list(vec):
                 counts["旧五维与当前轮廓不符"] += 1
                 continue
             raw = (latest[k][0] / "glyphs" / f"{k}.json").read_bytes()

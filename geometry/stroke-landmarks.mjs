@@ -45,7 +45,9 @@ export function foldGeometry(rings, size, name) {
     size,
     1,
     !down,
-    leading ? 0.92 : down ? Math.max(0.44, Math.min(0.74, 1 - 90 / h)) : 0.79,
+    // At 92% the probe can still hit the head serif of a tall stem.
+    // Stay above the first elbow and below the shoulder.
+    leading ? 0.85 : down ? Math.max(0.44, Math.min(0.74, 1 - 90 / h)) : 0.79,
     leading ? 0.76 : down ? 0.17 : 0.38,
   );
   if (points.length < 4) return null;

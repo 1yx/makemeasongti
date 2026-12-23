@@ -35,8 +35,6 @@ export const obliqueLimit = 8;
 const slantVerticalLimit = 2.5,
   riseLimit = 10,
   obliqueVerticalLimit = 40;
-// Flat entries have an exposed leading leg without a shoulder in the samples.
-const slantHookLimit = 25, flatHookLimit = 15;
 // 外框高度除以右半段笔身厚度：走之底捺起笔处有一个高耸的 ∧ 头，比值集中在 2.5–3.5。
 export function peakRatio(rings, [left, , w, h]) {
   const th = [];
@@ -680,8 +678,7 @@ export function makeAnalyzer(_glyphs, paths, dims) {
               ? "倾竖折"
               : "垂竖折";
       } else if (n === "竖折折钩")
-        form = Math.abs(fold.slant) >= (horizontalFace(rings, bottom + height, 30)
-              ? flatHookLimit : slantHookLimit)
+        form = Math.abs(fold.slant) >= slantVerticalLimit
             ? "倾竖折弯钩"
             : "垂竖折弯钩";
       else if (n === "横折提") form = "常规横折提";

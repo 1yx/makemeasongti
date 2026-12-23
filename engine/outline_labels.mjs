@@ -37,6 +37,9 @@ for (const [k, file] of Object.entries(files)) {
     const fresh = analyze(k, {seq, paths: g.paths}, "paths");
     vectors[k] = g.pathsGroups.map((id, i) => {
       const original = groups[id][3], v = fresh[i];
+      // Keep the four reviewed end labels when reclassifying the leading leg.
+      if (seq[i][0] === "竖折折钩" && v)
+        return [v[0], ...original.slice(1)];
       if (["竖","撇"].includes(seq[i][0]) && v?.[3] === "有" &&
           v[1] !== "无" && original[1] === "无" && original[3] === "无")
         return [original[0], v[1], original[2], v[3], original[4]];
