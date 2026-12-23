@@ -38,6 +38,43 @@ def append_sample(bank, k, slot, name, vec, glyph, line=None):
     bank["records"].append([points.tolist(), *metadata])
 
 
+def seed_flat_heads(samples, approved, vectors, data):
+    """Bootstrap a missing flat-top group from verified human contours only."""
+    from engine.reference_pool import sample, select
+    vec = ["垂竖", "无", "有", "无", "无"]
+    if any(label[2] == vec for label in samples["labels"]):
+        return
+    from shapely.geometry import LineString
+    candidates = []
+    for k, (path, expected, kind) in sorted(approved.items()):
+        if kind != "human" or vec not in vectors[k]:
+            continue
+        review = data / "reviews" / f"{ord(k):x}.json"
+        if not review.exists() or read(review).get("decision") != "reviewed_pass":
+            continue
+        raw = path.read_bytes()
+        if digest(raw) != expected:
+            raise ValueError("changed flat head reference " + k)
+        glyph = json.loads(raw)
+        for i, v in enumerate(vectors[k]):
+            if v != vec:
+                continue
+            poly = shape(parse(glyph["strokes"][i]))
+            x, y, X, Y = poly.bounds
+            if not (poly.is_valid and poly.geom_type == "Polygon" and not poly.interiors
+                    and poly.boundary.buffer(.01).covers(LineString([(x,Y),(X,Y)]))):
+                continue
+            one = dict(labels=[], records=[], edges=[], originals={}, profiles=[])
+            try:
+                append_sample(one, k, i+1, "竖", vec, glyph)
+            except ValueError:
+                continue
+            candidates.append(dict(char=k, slot=i+1, glyph=glyph, sample=sample(one, 0)))
+            break
+    for item in select([], candidates, vec):
+        append_sample(samples, item["char"], item["slot"], "竖", vec, item["glyph"])
+
+
 def build(dest, excluded, targets, pool):
     data = Path("data")
     policy = pool.parent / "quad-veto.json" if pool else None
@@ -56,6 +93,14 @@ def build(dest, excluded, targets, pool):
             if digest(p.read_bytes()) != r["sha256"] or k in files:
                 raise ValueError("invalid donor " + k)
             files[k] = str(p)
+    payload = json.dumps(
+        dict(files=files, targets=targets), ensure_ascii=False
+    )
+    index = json.loads(
+        subprocess.check_output(
+            ["node", "engine/outline_labels.mjs"], input=payload.encode()
+        )
+    )
     samples = dict(labels=[], records=[], edges=[], originals={}, profiles=[])
     judges = defaultdict(list)
     rules = policies(data)
@@ -98,19 +143,15 @@ def build(dest, excluded, targets, pool):
                     continue
             if fingerprint(path, line) != expected_hash:
                 continue
+            if (name in ("竖", "撇") and k in files
+                    and index["vectors"][k][slot-1] != vec):
+                continue
             append_sample(samples, k, slot, name, vec, g, line)
             judges[k].append(slot)
-    payload = json.dumps(
-        dict(files=files, targets=targets), ensure_ascii=False
-    )
-    index = json.loads(
-        subprocess.check_output(
-            ["node", "engine/outline_labels.mjs"], input=payload.encode()
-        )
-    )
     for k, name, vec, slot in samples["labels"]:
         if k in files and index["vectors"][k][slot - 1] != vec:
             raise ValueError("stale atlas classification " + k)
+    seed_flat_heads(samples, approved, index["vectors"], data)
     meta = dict(
         version=14,
         **samples,

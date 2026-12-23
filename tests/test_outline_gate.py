@@ -165,8 +165,11 @@ class OutlineTests(unittest.TestCase):
                 "engine/" + f in cmd for f in ("finalize.mjs", "verify.mjs", "audit.py")
             ):
                 calls.append(cmd[-1])
+                if "engine/verify.mjs" in cmd:
+                    for k in cmd[-1]:
+                        (self.base / f"detail/{k}-qa.json").write_text("{}")
 
-        with patch("generate.subprocess.run", side_effect=fake):
+        with patch("generate.subprocess.run", side_effect=fake), patch("engine.quad_audit.audit_batch"):
             generate("扣严", self.base, 1, "")
         self.assertEqual(calls, ["严"] * 3)
 

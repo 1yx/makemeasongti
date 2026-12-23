@@ -32,7 +32,16 @@ for (const [k, file] of Object.entries(files)) {
     g.paths.length === strokes.length &&
     strokes.every((s, i) => paths[g.paths[i]] === s)
   ) {
-    vectors[k] = g.pathsGroups.map((id) => groups[id][3]);
+    // Re-evaluate inset caps without discarding unrelated reviewed labels.
+    for (const id of g.paths) dims[id] ??= outlineBounds(paths[id]);
+    const fresh = analyze(k, {seq, paths: g.paths}, "paths");
+    vectors[k] = g.pathsGroups.map((id, i) => {
+      const original = groups[id][3], v = fresh[i];
+      if (["竖","撇"].includes(seq[i][0]) && v?.[3] === "有" &&
+          v[1] !== "无" && original[1] === "无" && original[3] === "无")
+        return [original[0], v[1], original[2], v[3], original[4]];
+      return original;
+    });
   } else {
     const ids = strokes.map((p) => {
       const id = paths.push(p) - 1;

@@ -27,19 +27,27 @@ def evidence(seeds):
     return digest(json.dumps(rows, sort_keys=True).encode())
 
 
-def check_refresh(old, new):
-    """Only allow template admission and ranking changes across a checkpoint."""
+def check_refresh(old, new, *, revised=False):
+    """Keep ordinary refreshes strict. Gate revisions require explicit opt-in."""
+    if not revised and old.get("dimensions") != new.get("dimensions"):
+        raise ValueError("五维规则变化")
     if old["rules"] != new["rules"] or old["seeds"].keys() - new["seeds"].keys():
         raise ValueError("驳回规则变化或原模板被移除")
     # policy() signs four data/driver inputs before the sorted Python modules.
     modules = sorted((root / "engine").glob("*.py"))
     allowed = {i for i, path in enumerate(modules, 4)
                if path.name in {"admission.py", "template_priority.py"}}
+    if revised:
+        modules += sorted((root / "engine").glob("*.mjs"))
+        allowed.update({2, 3})
+        allowed.update(i for i, path in enumerate(modules, 4) if path.name in {
+            "outline_bank.py", "outline_gate.py", "pie_rules.py", "reference_pool.py",
+            "outline_labels.mjs", "verify.mjs"})
     for i, (a, b) in enumerate(zip(old["inputs"], new["inputs"], strict=True)):
         if a != b and i not in allowed:
             raise ValueError("模板准入和来源排序以外的引擎或数据变化")
     changed = sorted(k for k, h in new["seeds"].items() if old["seeds"].get(k) != h)
-    if not changed:
+    if not changed and not revised:
         raise ValueError("没有生产模板变化")
     return changed
 
@@ -183,7 +191,8 @@ def checkpoint(source, initial, chain=None):
     return latest, result, read_bank(file), summary["round"]
 
 
-def run(source, out, workers=4, size=72, limit=None, *, refresh=False):
+def run(source, out, workers=4, size=72, limit=None, *, refresh=False, revised=False):
+    refresh = refresh or revised
     source, out = source.resolve(), out.resolve()
     plan = read(source / "plan.json")
     initial, chain = lineage(source, plan)
@@ -193,7 +202,7 @@ def run(source, out, workers=4, size=72, limit=None, *, refresh=False):
         raise ValueError("请检查输出目录、轮数或并发参数")
     with runtime(base):
         current = policy()
-        changes = check_refresh(plan["policy"], current) if refresh else []
+        changes = check_refresh(plan["policy"], current, revised=revised) if refresh else []
         if not refresh and current != plan["policy"]:
             raise ValueError("引擎、审核规则或生产模板已变化")
         latest, result, bank, start = checkpoint(source, initial, chain)
@@ -216,6 +225,8 @@ def run(source, out, workers=4, size=72, limit=None, *, refresh=False):
                       script=digest(Path(__file__).read_bytes()),
                       results=digest((source / "results.json").read_bytes()),
                       bank=result["bank_sha256"])
+        if revised:
+            config["revision"] = "head-seams-taper-qa"
         if (out / "plan.json").exists():
             if read(out / "plan.json") != config:
                 raise ValueError("续跑配置变化，请使用新目录")
@@ -302,8 +313,10 @@ if __name__ == "__main__":
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--refresh-templates", action="store_true",
                         help="rebuild banks for added or replaced production templates")
+    parser.add_argument("--revised-gates", action="store_true",
+                        help="rebuild from a completed pre-revision checkpoint with updated gates and QA")
     parser.add_argument("--max-rounds", type=int)
     parser.add_argument("--batch-size", type=int, default=72)
     parser.add_argument("-j", type=int, default=4)
     args = parser.parse_args()
-    run(args.source, args.out, args.j, args.batch_size, args.max_rounds, refresh=args.refresh_templates)
+    run(args.source, args.out, args.j, args.batch_size, args.max_rounds, refresh=args.refresh_templates, revised=args.revised_gates)

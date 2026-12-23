@@ -125,6 +125,26 @@ def package(chars, out, lineage=None, *, self_only=False):
     return failures
 
 
+def verify_batch(out, batch, cmd, env, log):
+    """Each attempt gets a fresh browser. Never synthesize a passing verdict."""
+    from engine.admission import digest
+
+    pending = batch
+    detail = out / "detail"
+    for attempt in range(1, 4):
+        print("QA", attempt, pending, file=log, flush=True)
+        proc = subprocess.run(cmd + [pending], env=env, stdout=log, stderr=log)
+        pending = "".join(k for k in pending if not (detail / f"{k}-qa.json").exists())
+        if not pending:
+            return
+        print("QA incomplete", proc.returncode, pending, file=log, flush=True)
+    for k in pending:
+        failure = dict(char=k, attempts=attempt, exit_code=proc.returncode,
+                       error="验收未生成结果", log=Path(log.name).name,
+                       glyph_sha256=digest((out / "glyphs" / f"{k}.json").read_bytes()))
+        (detail / f"{k}-qa-error.json").write_text(json.dumps(failure, ensure_ascii=False))
+
+
 def generate(chars, out, workers, excluded, previous=None, local=False, pool=None, *, strict=False, frozen=None):
     for sub in ["detail", "glyphs"]:
         (out / sub).mkdir(parents=True)
@@ -171,6 +191,9 @@ def generate(chars, out, workers, excluded, previous=None, local=False, pool=Non
             ("ownership", [sys.executable, "engine/audit.py", str(out)]),
         ]:
             with (out / f"{phase}-{n}.log").open("w") as log:
+                if phase == "qa":
+                    verify_batch(out, batch, cmd, env, log)
+                    continue
                 subprocess.run(
                     cmd + [batch], env=env, stdout=log, stderr=log, check=True
                 )

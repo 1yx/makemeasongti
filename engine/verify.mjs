@@ -87,12 +87,16 @@ try {
         node.overflow_px,
       );
       fs.writeFileSync(file, JSON.stringify(glyph));
+      const qa = out + "detail/" + char + "-qa.json";
       fs.writeFileSync(
-        out + "detail/" + char + "-qa.json",
+        qa + ".tmp",
         JSON.stringify({ metrics, patches, verdict: v, node }),
       );
+      fs.renameSync(qa + ".tmp", qa);
     } catch (e) {
       console.error(char, e.stack);
+      process.exitCode = 1;
+      if (!b.isConnected() || p.isClosed()) break;
     }
 } finally {
   await b.close();

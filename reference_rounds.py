@@ -47,8 +47,12 @@ def stamp(folder, k):
     raw = path.read_bytes()
     files = [digest(raw)]
     if json.loads(raw)["outline_gate"]["passed"]:
+        error = folder / "detail" / f"{k}-qa-error.json"
+        qa = folder / "detail" / f"{k}-qa.json"
+        if error.exists() and qa.exists():
+            raise ValueError("验收记录冲突 " + k)
         files.extend(digest(f.read_bytes()) for f in (
-            folder / "glyphs" / f"{k}.json", folder / "detail" / f"{k}-qa.json"))
+            folder / "glyphs" / f"{k}.json", error if error.exists() else qa))
     return fingerprint(files)
 
 
@@ -95,7 +99,7 @@ def policy():
              *sorted((root / "geometry").glob("*.mjs")), root / "bench/stroke_summary.py",
              root / "bench/strict_ids.py"]
     return dict(seeds={k: row[1] for k, row in seeds.items()},
-                rules=fingerprint(policies()), inputs=[digest(p.read_bytes()) for p in files])
+                rules=fingerprint(policies()), dimensions=digest((root / "bench/stroke_dimensions.mjs").read_bytes()), inputs=[digest(p.read_bytes()) for p in files])
 
 
 def read_bank(file):

@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 from itertools import combinations
 import json
+import subprocess
 
 import numpy as np
 from shapely.errors import GEOSException
@@ -24,6 +25,13 @@ def load_candidate(folder, k):
         return cut, None, None
     raw = (folder / "glyphs" / f"{k}.json").read_bytes()
     glyph = json.loads(raw)
+    failure = detail / f"{k}-qa-error.json"
+    if failure.exists():
+        error = read(failure)
+        if (error["char"] != k or error["glyph_sha256"] != digest(raw)
+                or glyph.get("char") != k or (detail / f"{k}-qa.json").exists()):
+            raise ValueError("验收异常记录不一致 " + k)
+        return cut, glyph, None
     qa = read(detail / f"{k}-qa.json")
     n = len(cut["names"])
     if (glyph.get("char") != k or qa["verdict"].get("char", k) != k
@@ -40,6 +48,8 @@ def load_candidate(folder, k):
 def inspect_candidate(k, cut, glyph, qa, history):
     if glyph is None:
         return "切分待复核", []
+    if qa is None:
+        return "执行异常", []
     q, v = qa["quad_checks"], qa["verdict"]
     m = q["measurements"]
     n = len(glyph["strokes"])
@@ -168,12 +178,22 @@ def expand(bank, latest, rules, rnd):
             if k not in by_group[key] or rank < by_group[key][k]["rank"]:
                 by_group[key][k] = dict(char=k, slot=i, rank=rank, source_round=origin,
                                        glyph_sha256=qa["verdict"]["glyph_sha256"])
+    # Historical QA rows predate the current head classification. Require
+    # the same dimensions on the final paths before admitting a vote.
+    files = {k: str(latest[k][0] / "glyphs" / f"{k}.json")
+             for (name, _), pool in by_group.items() if name in ("竖", "撇") for k in pool}
+    fresh = json.loads(subprocess.check_output(
+        ["node", "engine/outline_labels.mjs"],
+        input=json.dumps(dict(files=files, targets="")).encode()))["vectors"] if files else {}
     added, groups = [], []
     for (name, vec), pool in sorted(by_group.items()):
         ids = members[name, vec]
         candidates = []
         for item in sorted(pool.values(), key=lambda x: (x["rank"], x["char"])):
             k, i = item["char"], item["slot"]
+            if name in ("竖", "撇") and fresh[k][i-1] != list(vec):
+                counts["旧五维与当前轮廓不符"] += 1
+                continue
             raw = (latest[k][0] / "glyphs" / f"{k}.json").read_bytes()
             if digest(raw) != item["glyph_sha256"]:
                 raise ValueError("候选在筛选期间变化 " + k)

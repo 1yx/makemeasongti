@@ -295,7 +295,10 @@ class OutlineGate:
             return dict(row, reason="同类轮廓无法稳定对齐")
         try:
             try:
-                record = register(poly, vec[0], vec, name, cuts)
+                if name == "撇" and vec[0] in pie_rules.FORMS and adjacent and vec[1] == vec[3] == "无":
+                    record = np.asarray(poly.exterior.coords), pie_rules.measure(poly, vec, adjacent)
+                else:
+                    record = register(poly, vec[0], vec, name, cuts)
             except ValueError as missing:
                 if name != "撇" or str(missing) != "missing end face" or not adjacent:
                     raise

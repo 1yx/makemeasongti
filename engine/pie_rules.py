@@ -126,6 +126,27 @@ def continuous_stem(head, corner, exit_point, neighbors):
     )
 
 
+def double_seam(poly, a, b, c, neighbors):
+    from shapely.geometry import LineString
+    if not (a[0] < b[0] and b[1] > c[1] and abs(a[1]-b[1]) < .01
+            and abs(b[0]-c[0]) < .01):
+        return False
+    ab, bc = LineString([a,b]), LineString([b,c])
+    # Check the unsimplified contour as well so a notch cannot disappear.
+    if not poly.boundary.buffer(.01).covers(LineString([a,b,c])):
+        return False
+    bars, stems = [], []
+    for g in neighbors:
+        if g.is_empty or g.boundary is None or g.distance(Point(b)) > .01:
+            continue
+        edge = g.boundary.buffer(.01)
+        if edge.covers(ab) and g.contains(Point((a[0]+b[0])/2, b[1]+.1)):
+            bars.append(g)
+        if edge.covers(bc) and g.contains(Point(b[0]+.1, (b[1]+c[1])/2)):
+            stems.append(g)
+    return any(bar is not stem for bar in bars for stem in stems)
+
+
 def measure(poly, vec, neighbors=None, *, seat=None):
     left, right, face = edges(poly, neighbors)
     if neighbors and vec[1] == "有" and vec[3] == "无":
@@ -143,17 +164,9 @@ def measure(poly, vec, neighbors=None, *, seat=None):
         face = right[0]-left[0]
     s = arc(left)
     root = 0
-    # A narrow flat start can abut a horizontal and then a vertical.
-    # Measure the exposed right edge from where it leaves that vertical.
-    if (neighbors and vec[1] == vec[3] == "无" and len(right) > 2
-            and abs(face[1]) < .1
-            and abs(right[0,0]-right[1,0]) < .1
-            and ((length(face) < 20 and 45 < right[0,1]-right[1,1] < .45*s[-1])
-                 or (vec[0] == "长撇" and right[0,1]-right[1,1] <= .48*s[-1]
-                     and continuous_stem(left[0], right[0], right[1], neighbors)))
-            and shared_edge(left[0], right[0], neighbors)
-            and shared_edge(right[0], right[1], neighbors)):
-        root = 1
+    # A-B and B-C must each be supported by a different adjacent stroke.
+    seated_head = (bool(neighbors) and vec[1] == vec[3] == "无" and len(right) > 2
+                   and double_seam(poly, left[0], right[0], right[1], neighbors))
     # A horizontal cut can leave a second, sloping part of the top face.
     if (abs(face[1]) < 1 and right[1, 0]-right[0, 0] > 30
             and -45 < right[1, 1]-right[0, 1] < 0):
@@ -188,7 +201,9 @@ def measure(poly, vec, neighbors=None, *, seat=None):
             turn = np.arctan2(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0], (u * v).sum(1))
             if vec[1] == "有" or turn.max() > 0.28:
                 root = int(candidates[turn.argmax()])
-    if seat is not None:
+    if seated_head:
+        root = 1
+    elif seat is not None:
         # A verified shared rail can continue beyond the usual clipping depth.
         # Rebase width stations and tangent tests at the same exposed point.
         root = seat
@@ -198,7 +213,11 @@ def measure(poly, vec, neighbors=None, *, seat=None):
     vecs = np.diff(left, axis=0)
     t = np.clip(((base - left[:-1]) * vecs).sum(1) / length(vecs) ** 2, 0, 1)
     idx = length(left[:-1] + t[:, None] * vecs - base).argmin()
-    start = min(s[-1] * 0.48, s[idx] + t[idx] * length(vecs[idx]))
+    start = s[idx] + t[idx] * length(vecs[idx])
+    if not seated_head:
+        start = min(s[-1] * .48, start)
+    if s[-1] - start < 1:
+        raise ValueError("no exposed shaft")
     u = start + STATIONS * (s[-1] - start)
     span = min(s[-1] * 0.08, 12)
     stations = at(left, s, u)
@@ -220,7 +239,7 @@ def measure(poly, vec, neighbors=None, *, seat=None):
     props["反向弯折"] = max(reverse_turn(left), reverse_turn(right))
     if vec[3] == "无":
         props["头部切面"] = (
-            length(face) if vec[1] == "有" else abs((base - left[0]) @ normal[0])
+            length(face) if vec[1] == "有" else abs((face if seated_head else base-left[0]) @ normal[0])
         )
         if vec[1] == "有":
             props["衬线回收"] = length(face + left[0] - base)
@@ -231,6 +250,7 @@ def measure(poly, vec, neighbors=None, *, seat=None):
             np.arccos(np.clip((tail @ normal[-1]) / length(tail), -1, 1))
         )
     return dict(
+        seated_head=seated_head,
         width=[round(x, 2) if np.isfinite(x) else None for x in widths],
         features={k: round(float(v), 2) for k, v in props.items()},
         path=(np.asarray(poly.exterior.coords) * [1, -1]).round(2).tolist(),
@@ -334,6 +354,8 @@ def score(model, record, seated=False):
     reason = ""
     normalized = {k: r["features"][k] / scale for k in model["scaled"]}
     for k, (mid, tolerance) in model["features"].items():
+        if k == "头部切面" and r.get("seated_head"):
+            continue
         value = normalized.get(k, r["features"][k])
         if k.endswith("转角") or k == "反向弯折":
             if value > mid + tolerance:
@@ -352,11 +374,17 @@ def score(model, record, seated=False):
     whole = float(np.nanmean(excess))
     local = float(np.nanmax(excess))
     if not reason:
-        if np.diff(valid).max() > 6:
-            reason = "笔身局部反向增粗"
-        elif whole > 3 or local > 9:
+        # Compare the thick portion independent of the onset of taper.
+        # The eleven per-station residuals above are diagnostic only.
+        ratio = np.median(np.sort(valid)[-3:]) / np.nanmax(med)
+        if not .55 <= ratio <= 1.5:
             reason = "笔身宽度异常"
-        elif w[common][-1] > 0.85 * w[common][0] and med[common][-1] < med[common][0] * 0.68:
+        elif np.any((np.diff(valid)[:-1] < -8) & (np.diff(valid)[1:] > 4)):
+            reason = "笔身局部缺口"
+        elif np.diff(valid).max() > 6:
+            reason = "笔身局部反向增粗"
+        elif ("收笔切面" in r["features"] and valid[-1] > .85 * valid[0]
+              and med[common][-1] < med[common][0] * .68):
             reason = "收笔未渐细"
     return dict(
         reason=reason,

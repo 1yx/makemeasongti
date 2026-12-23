@@ -388,6 +388,28 @@ export const slantLimit = 2;
 // Measure the two end faces against the central shaft, independently of
 // neighbouring strokes and of the reference pool. A rising straight cut
 // and a rounded return have distinct lower edges.
+// The outer sloped cap and the shared return are separate edges.
+// Follow either winding. Ink must be on opposite sides of the seam.
+function insetCap(rings, size, neighbors) {
+  const top = size[1]+size[3];
+  return rings.some(r => r.some(([x,y], i) => {
+    if (top-y > .1) return false;
+    return [-1,1].some(d => {
+      const next = j => r[(i+j*d+r.length*3)%r.length];
+      const [u,v] = next(1), [a,b] = next(2), [c,h] = next(3);
+      const w = a-x;
+      if (!(w > 0 && u-x > .6*w && a-u > .04*w &&
+            y-v > .18*w && y-v < .65*w && v-b > .18*w && v-b < w &&
+            b-h > .2*w && Math.abs(c-a) < .05*w)) return false;
+      return neighbors.some(n => [.1,.5,.9].every(t => {
+        const p = u+(a-u)*t, q = v+(b-v)*t;
+        return inside([p+.3,q],n.rings) && !inside([p-.3,q],n.rings)
+          && !inside([x+(u-x)*t,y+(v-y)*t+.3],n.rings);
+      }));
+    });
+  }));
+}
+
 function stemTraits(rings, size, angle, headNeighbors, head, tail, banks) {
   const [, y, , h] = size,
     axis = arm(rings, size, 1, true, 0.35, 0.65);
@@ -579,7 +601,11 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         (g[field + "Angles"] ??= {})[i] = Number(angle.toFixed(2));
         const banks = [];
         const variable = variableStem(rings, neighbors, banks);
-        const [cap, foot, covered] = stemTraits(rings, size, angle, headNeighbors, head, tail, banks);
+        let [cap, foot, covered] = stemTraits(rings, size, angle, headNeighbors, head, tail, banks);
+        if (!flushHead && cap?.serif === "无" && insetCap(rings, size, neighbors)) {
+          cap.serif = "直";
+          covered = "有";
+        }
         return finish([
           Math.abs(angle) >= slantLimit ? "倾竖" : variable ? "变宽垂竖" : "垂竖",
           recordHead(cap), foot, flushHead ? "无" : covered,
@@ -727,6 +753,8 @@ export function makeAnalyzer(_glyphs, paths, dims) {
       if (n === "撇") {
         const top = horizontalFace(rings, bottom + height, 16);
         const baseFlat = horizontalFace(rings, bottom, 16);
+        if (!top && form === "长撇" && insetCap(rings, size, neighbors))
+          dims[1] = dims[3] = "有";
         if (top) dims[1] = "无";
         if (top && baseFlat) {
           dims[1] = dims[3] = "无";
