@@ -1,23 +1,23 @@
 {
   "schema": 2,
   "algorithm_hash": "df352b60fbbb672b01c64516dfbee417592ccecff54bb5e0c3fc2f70b2955a60",
-  "catalog_hash": "87016302c1a0a242f12194bcf6bdd06312fbdd2179cea440f4b38ac724ae1d92",
+  "catalog_hash": "64853ae5d46611262db8252f1adec69875b3f077da21c728c8f4cf5fd1fdb295",
   "left_ren_template": "1f31b954414916b8569858b4d90a009c63e43f4159646ac02c19fe3510292776",
   "generated_at": "2026-12-13T10:05:30.433Z",
   "counts": {
     "statuses": {
-      "machine_pass": 3741,
-      "stale": 4100,
-      "needs_review": 283,
+      "machine_pass": 3747,
+      "stale": 4098,
+      "needs_review": 287,
       "awaiting_geometry": 7
     },
     "reviews": {
-      "automatic_pass": 3437,
-      "pending": 3921,
-      "reviewed_pass": 594,
+      "automatic_pass": 3443,
+      "pending": 3919,
+      "reviewed_pass": 598,
       "needs_review": 179
     },
-    "accepted": 4031
+    "accepted": 4041
   },
   "rows": {
     "一": {
@@ -10992,7 +10992,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -12863,7 +12863,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 7,
       "e": 7,
@@ -31944,15 +31944,15 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 10,
       "e": 10,
       "m": [
-        3,
+        2,
         1
       ],
-      "meth": "native_vector",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -39753,7 +39753,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 11,
       "e": 11,
@@ -69249,7 +69249,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -69257,7 +69257,7 @@
         0,
         1
       ],
-      "meth": "native_vector",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -71024,15 +71024,12 @@
       "prior": null
     },
     "竺": {
-      "s": "stale",
-      "r": [
-        "composite_difference",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 8,
       "e": 8,
       "m": [
@@ -76738,23 +76735,19 @@
       "prior": null
     },
     "笈": {
-      "s": "stale",
-      "r": [
-        "stroke_count_mismatch",
-        "composite_difference",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
-      "n": 13,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
+      "n": 9,
       "e": 9,
       "m": [
-        4,
+        1,
         2
       ],
-      "meth": "native_vector",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -93332,7 +93325,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 12,
       "e": 12,
@@ -153405,6 +153398,150 @@
         6
       ],
       "meth": "component_bridge_transfer",
+      "ai": null,
+      "prior": null
+    },
+    "駛": {
+      "s": "needs_review",
+      "r": [
+        "stroke_playback_review"
+      ],
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
+      "n": 15,
+      "e": 15,
+      "m": [
+        3,
+        1
+      ],
+      "meth": "saved_bridges",
+      "ai": null,
+      "prior": null
+    },
+    "針": {
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
+      "n": 10,
+      "e": 10,
+      "m": [
+        1,
+        0
+      ],
+      "meth": "saved_bridges",
+      "ai": null,
+      "prior": null
+    },
+    "釘": {
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
+      "n": 10,
+      "e": 10,
+      "m": [
+        2,
+        0
+      ],
+      "meth": "native_vector",
+      "ai": null,
+      "prior": null
+    },
+    "鳴": {
+      "s": "needs_review",
+      "r": [
+        "stroke_playback_review"
+      ],
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
+      "n": 14,
+      "e": 14,
+      "m": [
+        3,
+        1
+      ],
+      "meth": "saved_bridges",
+      "ai": null,
+      "prior": null
+    },
+    "鳩": {
+      "s": "needs_review",
+      "r": [
+        "stroke_playback_review"
+      ],
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
+      "n": 13,
+      "e": 13,
+      "m": [
+        2,
+        2
+      ],
+      "meth": "native_vector",
+      "ai": null,
+      "prior": null
+    },
+    "貞": {
+      "s": "needs_review",
+      "r": [
+        "stroke_playback_review"
+      ],
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
+      "n": 9,
+      "e": 9,
+      "m": [
+        3,
+        0
+      ],
+      "meth": "saved_bridges",
+      "ai": null,
+      "prior": null
+    },
+    "負": {
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
+      "n": 9,
+      "e": 9,
+      "m": [
+        0,
+        1
+      ],
+      "meth": "saved_bridges",
+      "ai": null,
+      "prior": null
+    },
+    "財": {
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
+      "n": 10,
+      "e": 10,
+      "m": [
+        2,
+        0
+      ],
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     }
