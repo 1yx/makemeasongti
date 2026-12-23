@@ -3,7 +3,31 @@ from pathlib import Path
 import json
 from engine.outlines import shape, parse
 from engine.ti_checks import apply_ti_checks
-from bench.ti_pi import CASES, damage
+
+CASES = {"距": 7, "冲": 2, "逊": 3, "打": 3, "次": 2, "地": 3, "汉": 3}
+
+
+def damage(g, stroke, mode):
+    i = stroke - 1
+    line = g["medians"][i]
+    if mode == "reverse":
+        line.reverse()
+    elif mode == "foreign":
+        # Jump to a real endpoint outside the target region, keeping the start intact.
+        candidates = [
+            p
+            for j, m in enumerate(g["medians"])
+            if j != i
+            for p in (m[0], m[-1])
+            if p[0] > line[0][0] and p[1] > line[0][1]
+        ]
+        line.append(
+            max(
+                candidates, key=lambda p: sum((v - w) ** 2 for v, w in zip(p, line[-1]))
+            )
+        )
+    else:
+        raise ValueError(mode)
 
 
 class TiChecks(unittest.TestCase):

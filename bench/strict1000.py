@@ -11,8 +11,8 @@ from compare import read, measure, mask
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from generate import effective_verdict
-from pi_review import write
-from engine.admission import templates
+from recursive import save as write
+from engine.admission import production_seeds, vetoes
 
 
 def state(v):
@@ -28,8 +28,6 @@ def metrics(rows):
     return dict(
         total=len(rows),
         machine=Counter(r["state"] for r in rows),
-        ai=Counter(r["pi"] or "pending" for r in rows),
-        both=sum(r["state"] == "ok" and r["pi"] == "pass" for r in rows),
         confirmed=sum(bool(r["score"]) for r in rows),
         strict=sum(bool(r["score"] and r["score"]["strict"]) for r in rows),
         discrepancies=keys(lambda r: r["score"] and not r["score"]["strict"]),
@@ -38,13 +36,9 @@ def metrics(rows):
         promoted=keys(lambda r: r["state"] == "ok" and r["previous"] != "ok"),
         demoted=keys(lambda r: r["previous"] == "ok" and r["state"] != "ok"),
         new_blocks=keys(lambda r: r["state"] == "bad" and r["previous"] != "bad"),
-        pi_fail=keys(lambda r: r["pi"] == "fail"),
-        pi_unsure=keys(lambda r: r["pi"] == "unsure"),
-        missed=keys(lambda r: r["state"] == "ok" and r["pi"] == "fail"),
         changed=sum(r["changed"] for r in rows),
         edge_fixes=keys(lambda r: r["edge"] and r["edge"]["changed"]),
         reasons=Counter(x for r in rows for x in r["reasons"]),
-        cross=Counter(r["state"] + "_" + (r["pi"] or "pending") for r in rows),
     )
 
 
@@ -66,8 +60,7 @@ def report():
         "".join(prior) == chars[:500]
         and read("build/gsc1/round02/done.json")["batch"] == chars[500:]
     )
-    refs = templates(Path("data"), "")
-    ai = read(base / "pi-results.json") if (base / "pi-results.json").exists() else {}
+    refs = production_seeds(Path("data"), vetoes())
     dest = Path("data/candidates") / base.name
     (dest / "glyphs").mkdir(parents=True, exist_ok=True)
     rows = []
@@ -92,7 +85,7 @@ def report():
             c = m["char"]
             if c == "骨架":
                 continue
-            assert c != k and m["approval"] == dict(
+            assert c != k and c in refs and m["approval"] == dict(
                 sha256=refs[c][1], via=refs[c][2]
             ), (k, c)
         assert all(x.get("donor") != k for x in q["shape_checks"])
@@ -108,30 +101,30 @@ def report():
         )
 
         def donors(d):
-            return [
-                dict(
-                    char=m["char"],
-                    source=m.get("source"),
-                    slots=m["slots"],
-                    approval=m.get("approval"),
-                    unavailable=m["char"] != "骨架" and m["char"] not in refs,
+            # Archived runs may have used a version no longer eligible today.
+            result = []
+            for m in d["matches"]:
+                char = m["char"]
+                ref = refs.get(char)
+                approval = m.get("approval")
+                eligible = ref and approval == dict(sha256=ref[1], via=ref[2])
+                result.append(
+                    dict(
+                        char=char,
+                        source=m.get("source"),
+                        slots=m["slots"],
+                        approval=approval if eligible else None,
+                        unavailable=char != "骨架" and not eligible,
+                    )
                 )
-                for m in d["matches"]
-            ]
+            return result
 
-        result = ai.get(k) or {}
-        if result:
-            assert result["glyph"] == sha, k
         row = dict(
             char=k,
             position=pos,
             group=group,
             state=state(v),
             previous=previous,
-            pi=result.get("verdict"),
-            pi_source=result.get("source"),
-            previous_pi=original.get("pi"),
-            issues=result.get("issues", {}),
             reasons=v["reasons"],
             suspect=v["suspect_strokes"],
             changed=g != prev,
@@ -149,7 +142,6 @@ def report():
                 before=prev,
                 after=g,
                 previous_donors=donors(details),
-                oldIssues=original.get("issues", {}),
                 checks=v.get("stroke_checks", []),
                 shape_checks=q["shape_checks"],
                 names=info["names"],
@@ -177,8 +169,6 @@ def report():
         print(
             name,
             r["machine"],
-            r["ai"],
-            r["both"],
             r["strict"],
             r["confirmed"],
             r["blocked"],

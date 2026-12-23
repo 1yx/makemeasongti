@@ -19,7 +19,7 @@ for (const r of rows) {
   assert.ok(g.medians.every((line) => line.length >= 2));
   for (const m of r.donors) {
     assert.notEqual(m.char, r.char);
-    if (m.char !== "骨架") assert.ok(["pi", "human"].includes(m.approval.via));
+    if (m.char !== "骨架" && !m.unavailable) assert.equal(m.approval.via, "human");
   }
 }
 const br = await chromium.launch();
@@ -45,7 +45,6 @@ try {
     for (const [name, pred] of [
       ["机器阻断", (x) => x.state === "bad"],
       ["机器退步", (x) => x.previous === "ok" && x.state !== "ok"],
-      ["共同通过", (x) => x.state === "ok" && x.pi === "pass"],
       ["对照未达标", (x) => x.score && !x.score.strict],
       ["全部列出", () => true],
     ]) {

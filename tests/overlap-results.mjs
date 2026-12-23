@@ -5,13 +5,11 @@ import { pathToFileURL } from "node:url";
 const dir = "data/candidates/gsc1_overlap/";
 const { summary, rows } = JSON.parse(fs.readFileSync(dir + "evaluation.json"));
 assert.equal(summary.strict, 185);
-assert.equal(summary.pending, "");
 assert.equal(summary.regressed, "");
 for (const k of "才手史") {
   const row = rows.find((r) => r.char === k);
   assert.ok(row.score.iou.every((x) => x === 1));
   assert.ok(row.score.direction.every(Boolean));
-  assert.equal(row.pi, "pass");
 }
 const browser = await chromium.launch();
 try {

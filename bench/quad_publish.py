@@ -6,6 +6,7 @@ import base64
 from collections import Counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from engine.rejected_layout import fingerprint, verified_repair, conflicts, geometry
 from engine.admission import read, digest, audit_pass
 from engine.quad_audit import references, comparison_masks, cv
 from bench.compare import mask, measure
@@ -44,8 +45,12 @@ def publish(base):
     assert plan["admission"] in ("production-quad-v1", "production-quad-v2")
     veto = read(base / "quad-veto.json")
     held = set(plan.get("donor_holds", []))
+    rules = {}
+    if "rejection_policy" in plan:
+        rules = read(base / "rejections.json")
+        assert fingerprint(rules) == plan["rejection_policy"]
     seeds = plan["seeds"]
-    assert not held.intersection(seeds)
+    assert held.intersection(seeds) == set(plan.get("repaired_seeds", []))
     assert not any(h in veto.get(k, {}) for k, h in seeds.items())
     pool = read(base / "pool.json")
     line = read(base / "lineage.json")
@@ -83,7 +88,8 @@ def publish(base):
             d = read(base / f"detail/{k}.json")
             # A frozen run keeps its original decisions when a later review arrives.
             v = q["verdict"]
-            if veto.get(k, {}).get(h) == "human":
+            if (veto.get(k, {}).get(h) == "human" or h in rules.get(k, {})
+                    or conflicts(rules.get(k), geometry(g["strokes"]) if k in rules else [])):
                 v = dict(
                     v,
                     blocking=[*v["blocking"], "人工确认此版有误"],
@@ -103,8 +109,11 @@ def publish(base):
             candidate = (
                 state == "ok" and not quad["issues"] and not q["ownership_checks"]
             )
+            eligible = k not in held or verified_repair(rules.get(k), g, info)
+            if k in held and k in pool:
+                assert pool[k].get("repair") == info.get("repair")
             assert (k in pool) == (
-                candidate and k not in seeds and k not in held and h not in veto.get(k, {})
+                candidate and k not in seeds and eligible and h not in veto.get(k, {})
             ), k
             if k in pool:
                 assert audit_pass(pool[k]) and pool[k]["sha256"] == h
@@ -126,7 +135,6 @@ def publish(base):
                     else:
                         assert a["sha256"] == seeds[c] and a["via"] in (
                             "human",
-                            "pi",
                             "quad",
                         )
                 matches.append([c, m["source"], m["slots"]])
@@ -221,6 +229,8 @@ def publish(base):
     put(out / "evaluation.json", report)
     for name in ("pool.json", "lineage.json", "plan.json", "quad-veto.json"):
         shutil.copyfile(base / name, out / name)
+    if "rejection_policy" in plan:
+        shutil.copyfile(base / "rejections.json", out / "rejections.json")
     tmp = out / "index.pending"
     tmp.write_text(
         Path("bench/quad_production.html")

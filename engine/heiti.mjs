@@ -1,4 +1,4 @@
-// Use the same system face as the lower right panel of the Pi sheet.
+// Use the same system face as the lower right panel of the four-panel comparison.
 // Only export masks to the audit process. Never write font data to the pool.
 import { chromium } from "playwright";
 const browser = await chromium.launch();

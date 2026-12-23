@@ -14,9 +14,7 @@ def report(base, out):
     prev = json.loads(
         Path("data/candidates/gsc1_strict1000/evaluation.json").read_text()
     )["rows"]
-    old = {
-        r["char"] for r in prev if r["state"] != "ok" or r["pi"] in ("fail", "unsure")
-    }
+    old = {r["char"] for r in prev if r["state"] != "ok"}
     chars = json.loads((base / "plan.json").read_text())["chars"]
     kai, fonts = references(chars)
     rows = []

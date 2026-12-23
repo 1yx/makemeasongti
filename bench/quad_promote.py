@@ -6,6 +6,7 @@ from pathlib import Path
 from collections import Counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from engine.rejected_layout import policies, repair_proof
 from engine.admission import read, digest, templates, production_seeds, vetoes, donor_holds
 from engine.quad_audit import references, measure_quad, decide, sample
 from engine.outlines import parse, shape
@@ -61,7 +62,8 @@ def promote(base, commit=False):
     active = production_seeds(data, veto)
     file = data / "quad-templates.json"
     pool = read(file) if file.exists() else {}
-    for k in held:
+    rules = policies(data)
+    for k in held - active.keys():
         pool.pop(k, None)
     report = {}
     for start in range(0, len(chars), 500):
@@ -90,7 +92,8 @@ def promote(base, commit=False):
             entry = report[k] = dict(
                 sha256=h, issues=new, prior=current[1] if current else None
             )
-            if k in held or h in veto.get(k, {}):
+            repair = repair_proof(rules.get(k), g) if k in held else None
+            if (k in held and not repair) or h in veto.get(k, {}):
                 entry["result"] = "human-veto"
                 continue
             if (
@@ -128,6 +131,8 @@ def promote(base, commit=False):
                 quad="pass",
                 replaces=seeds[k][1] if k in seeds else None,
             )
+            if repair:
+                pool[k]["repair"] = repair
     if commit:
         tmp = file.with_suffix(".tmp")
         tmp.write_text(json.dumps(pool, ensure_ascii=False, indent=2) + "\n")

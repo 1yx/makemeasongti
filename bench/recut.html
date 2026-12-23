@@ -98,10 +98,6 @@
     ok: "通过",
     bad: "阻断",
     warn: "复看",
-    pass: "通过",
-    fail: "有误",
-    unsure: "存疑",
-    null: "待复审",
   };
   const reasons = {
     stroke_ownership: "笔画归属异常",
@@ -120,8 +116,6 @@
     改动字: (x) => x.changed,
     机器阻断: (x) => x.state === "bad",
     机器复看: (x) => x.state === "warn",
-    "Pi 有疑问": (x) => ["fail", "unsure"].includes(x.pi),
-    仅Pi提示: (x) => x.state === "ok" && ["fail", "unsure"].includes(x.pi),
     对照未达标: (x) => x.score && !x.score.strict,
     全部列出: () => true,
   };
@@ -132,24 +126,16 @@
   if (examples) options["对照示例"] = (x) => examples.includes(x.char);
   let mode = focus ? "全部列出" : examples ? "对照示例" : "改动字";
   if (document.querySelector("main").dataset.production) {
-    options["Pi 判错"] = (x) => x.pi === "fail";
-    options["Pi 存疑"] = (x) => x.pi === "unsure";
     options["机器新通过"] = (x) => x.previous !== "ok" && x.state === "ok";
     options["机器退步"] = (x) => x.previous === "ok" && x.state !== "ok";
     options["新增阻断"] = (x) => x.previous !== "bad" && x.state === "bad";
     options["仅桥记录变化"] = (x) => x.bridges_changed && !x.changed;
-    options["字形未改但 Pi 改判"] = (x) =>
-      !x.changed && x.pi && x.previous_pi && x.previous_pi !== x.pi;
-    options["Pi 新疑问"] = (x) =>
-      x.previous_pi === "pass" && x.pi && x.pi !== "pass";
     mode = "全部列出";
   }
   let group = 0,
     limit = 40;
   if (cohorts) {
     delete options["仅桥记录变化"];
-    options["共同通过"] = (x) => x.state === "ok" && x.pi === "pass";
-    options["Pi 待审"] = (x) => !x.pi;
     options["模板回退"] = (x) => x.edge?.changed.length > 0;
     options["笔画归属校正"] = (x) => x.repairs.includes("独立笔画归属校正");
     const selectGroup = document.createElement("div");
@@ -215,8 +201,6 @@
         window.scrollTo(0, 0);
       }
       const passed = visible.filter((x) => x.state === "ok").length;
-      const pi = visible.filter((x) => x.pi === "pass").length;
-      const both = visible.filter(options["共同通过"]).length;
       const confirmed = visible.filter((x) => x.score).length;
       const strict = visible.filter((x) => x.score?.strict).length;
       document.getElementById("groups").replaceChildren(
@@ -228,10 +212,6 @@
         ),
         "　机器通过 " +
           passed +
-          "　Pi 通过 " +
-          pi +
-          "　共同通过 " +
-          both +
           "　确认稿达标 " +
           strict +
           "/" +
@@ -272,9 +252,6 @@
         states[x.previous] +
         " → " +
         states[x.state] +
-        "　Pi " +
-        (x.previous_pi ? states[x.previous_pi] + " → " : "") +
-        states[x.pi] +
         (x.score
           ? "　确认稿 " + (x.score.strict ? "达标" : "有差异")
           : "　无确认稿");
@@ -288,13 +265,6 @@
         "separate-components": "分部件重新对位",
       }[x.alignment];
       notes.textContent = [
-        x.previous_donors &&
-        !x.changed &&
-        x.pi &&
-        x.previous_pi &&
-        x.previous_pi !== x.pi
-          ? "两版轮廓和中线一致，Pi 结论有变化"
-          : "",
         method,
         x.edge?.changed.length
           ? "局部模板回退后修正第 " + x.edge.changed.join("、") + " 笔"
@@ -330,10 +300,9 @@
                     : "") +
                   (m.unavailable
                     ? "（本轮未准入）"
-                    : m.approval?.via === "pi"
-                      ? "（Pi）"
                       : m.approval?.via === "human"
                         ? "（人工）"
+                        : m.approval?.via === "quad" ? "（四象限）"
                         : ""),
               )
               .join("　");
@@ -441,15 +410,6 @@
         );
       }
       show(-1);
-      for (const [label, items] of [
-        ["修改前", x.oldIssues],
-        ["修改后", x.issues],
-      ])
-        for (const [n, t] of Object.entries(items)) {
-          const p = document.createElement("p");
-          p.textContent = label + " · 第 " + n + " 笔　" + t;
-          card.append(p);
-        }
     }
     if (cohorts && data.length > limit) {
       main.append(

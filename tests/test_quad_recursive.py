@@ -12,7 +12,6 @@ class QuadProduction(unittest.TestCase):
     def test_admit_exact_version(self):
         entry = dict(machine="machine_pass", quad="pass", sha256="v1", qa_sha256="v1")
         self.assertTrue(audit_pass(entry))
-        self.assertTrue(audit_pass(dict(entry, pi_verdict="fail")))
         for change in [
             dict(machine="needs_review"),
             dict(quad=None),
@@ -147,7 +146,7 @@ class QuadProduction(unittest.TestCase):
             recursive.save(p / "quad-templates.json", {"甲": row})
             self.assertEqual(production_seeds(p, {})["甲"], (new, h, "quad"))
             self.assertEqual(production_seeds(p, {"甲": {h: "human"}})["甲"], prior)
-            initial.return_value = {"甲": (p / "changed.json", "other", "pi")}
+            initial.return_value = {"甲": (p / "changed.json", "other", "human")}
             self.assertEqual(production_seeds(p, {})["甲"][1], "other")
             initial.return_value = {"甲": prior}
             recursive.save(

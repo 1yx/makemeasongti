@@ -81,11 +81,6 @@
       color: #426262;
       margin: 8px 0;
     }
-    #pi {
-      background: #e6f2ef;
-      padding: 6px 10px;
-      border-radius: 7px;
-    }
     label {
       margin-right: 12px;
     }
@@ -103,7 +98,6 @@
   <div id="list"></div>
   <article>
     <div id="title"></div>
-    <aside id="pi"></aside>
     <label style="color: #873db4"
       ><input type="checkbox" id="edge" checked />参考缘</label
     ><label><input id="over" type="checkbox" />叠加旧中线</label>🟢 起笔　🔴
@@ -122,15 +116,14 @@
     </footer>
   </article>
   <small
-    >机器状态按整字显示。Pi
-    对照只显示目标笔，反向和跨笔均为临时构造的错误样本。两栏共用本轮宋体轮廓，左栏叠加上轮中线，距、逊使用历史审核稿中线。</small
+    >机器状态按整字显示。两栏共用本轮宋体轮廓，左栏叠加上轮中线，距、逊使用历史审核稿中线。</small
   >
   <script>
     const rows = ROWS_JSON,
       el = (id) => document.getElementById(id),
-      heads = ["全部", "常规提", "竖身提", "类似提", "Pi 对照"],
+      heads = ["全部", "常规提", "竖身提", "类似提"],
       groups = heads.map((h, i) =>
-        rows.filter((r) => i === 0 || r.kind === h || (i === 4 && r.votes)),
+        rows.filter((r) => i === 0 || r.kind === h),
       );
     let group = 0,
       r =
@@ -201,17 +194,6 @@
         r.side +
         "　整字机器" +
         r.state;
-      const v = r.votes,
-        verdict = { wrong: "判错", ok: "通过", unsure: "存疑" };
-      el("pi").hidden = !v;
-      if (v)
-        el("pi").textContent =
-          "Pi 逐笔复测　正常 " +
-          verdict[v.normal] +
-          "　反向 " +
-          verdict[v.reverse] +
-          "　跨笔 " +
-          verdict[v.foreign];
       const [l, b, x, y] = r.box,
         view = [l - 18, -y - 18, x - l + 36, y - b + 36],
         w = Math.max(x - l, y - b) / 155;

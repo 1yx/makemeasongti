@@ -1,4 +1,0 @@
-interface:
-  display_name: "Pi 中线四图审查"
-  short_description: "上排核对宋楷笔顺和运笔方向，下排对照加粗宋体中线与黑体原字检查切分"
-  default_prompt: "使用 $pi-median-quad 生成四宫格，分两轮检查笔顺、运笔方向和切分。"

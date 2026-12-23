@@ -13,7 +13,7 @@ from bench.gsc_output import affected
 
 
 class Recursive(unittest.TestCase):
-    def test_only_passed_prior_round_donors(self):
+    def test_blind_run_never_promotes(self):
         snapshots = []
 
         def generate(chars, out, j, excluded, pool):
@@ -47,27 +47,17 @@ class Recursive(unittest.TestCase):
             patch.object(recursive, "generate", generate),
             patch.object(recursive, "retry"),
             patch.object(recursive, "package"),
-            patch.object(
-                recursive.pi_review,
-                "review",
-                side_effect=lambda base, cs, **kw: {
-                    k: dict(verdict="pass", verdicts=["ok"]) for k in cs
-                },
-            ),
         ):
             out = Path(tmp)
-            recursive.run("一二三四五六", out, 1, 2, mode="whole")
-            self.assertEqual(snapshots, [[], ["一"], ["一", "三"]])
+            recursive.run("一二三四五六", out, 1, 2)
+            self.assertEqual(snapshots, [[], [], []])
             self.assertEqual(
-                json.loads((out / "lineage.json").read_text())["五"]["depth"], 3
+                json.loads((out / "lineage.json").read_text())["五"]["depth"], 1
             )
-            recursive.run("一二三四五六", out, 1, 2, mode="whole")
+            recursive.run("一二三四五六", out, 1, 2)
             self.assertEqual(len(snapshots), 3)
 
-            snapshots.clear()
-            recursive.run("一二三四五六", out / "no_pi", 1, 2)
-            self.assertEqual(snapshots, [[], [], []])
-            self.assertEqual(recursive.read(out / "no_pi/pool.json"), {})
+            self.assertEqual(recursive.read(out / "pool.json"), {})
 
     def test_slot_inheritance(self):
         rows = [

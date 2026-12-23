@@ -96,6 +96,7 @@ def main(root, old):
     times = [timing(root, name, chars) for name in ("baseline", "strict")]
     positive, negative = [read(root / "banks" / f"{name}.json") for name in ("positive", "negative")]
     held, pool = donor_holds(), production_seeds(DATA, vetoes())
+    held -= pool.keys()
     approved = templates(DATA, "")
     args = held, {k: approved[k] for k in positive}, pool
     lookup = {}

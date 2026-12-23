@@ -31,16 +31,13 @@ try {
   await page.goto(url);
   assert.equal(await page.locator("article").count(), 500);
   for (const [name, pred] of [
-    ["字形未改但 Pi 改判", (r) => !r.changed && r.pi && r.previous_pi !== r.pi],
     ["改动字", (r) => r.changed],
     ["机器退步", (r) => r.previous === "ok" && r.state !== "ok"],
     ["新增阻断", (r) => r.previous !== "bad" && r.state === "bad"],
     ["机器新通过", (r) => r.previous !== "ok" && r.state === "ok"],
     ["机器复看", (r) => r.state === "warn"],
     ["机器阻断", (r) => r.state === "bad"],
-    ["仅Pi提示", (r) => r.state === "ok" && ["unsure", "fail"].includes(r.pi)],
     ["仅桥记录变化", (r) => !r.changed && r.bridges_changed],
-    ["Pi 新疑问", (r) => r.previous_pi === "pass" && r.pi && r.pi !== "pass"],
     ["全部列出", () => true],
   ]) {
     await page
@@ -66,11 +63,6 @@ try {
   );
   assert.ok((await page.locator("article").innerText()).includes("生产模板"));
   assert.deepEqual(errors, []);
-  if (!summary.pending)
-    assert.equal(
-      fs.readFileSync(root + "index.html", "utf8"),
-      fs.readFileSync("data/candidates/gsc1_topology/index.html", "utf8"),
-    );
 } finally {
   await browser.close();
 }

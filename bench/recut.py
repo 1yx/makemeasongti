@@ -1,6 +1,5 @@
-"""Compare first-round candidates against the frozen Pi run and confirmed shapes."""
+"""Compare first-round candidates against the frozen machine run and confirmed shapes."""
 
-import hashlib
 import json
 import sys
 from collections import Counter
@@ -10,7 +9,7 @@ from compare import mask, measure, read
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from generate import effective_verdict
-from pi_review import binding, references, validate, write
+from recursive import save as write
 
 
 def publish_queue():
@@ -25,7 +24,7 @@ def publish_queue():
             current = Path("build") / name
     original = Path("build/gsc1/round01")
     latest = read(Path("data/candidates") / current.name / "evaluation.json")["rows"]
-    baseline = {x["char"]: x for x in read("reports/gsc1-round01-pi.json")["rows"]}
+    baseline = {x["char"]: x for x in read("reports/gsc1-round01.json")["rows"]}
     cards = []
     for item in latest:
         k = item["char"]
@@ -33,23 +32,16 @@ def publish_queue():
         before = read(original / f"glyphs/{k}.json")
         after = read(current / f"glyphs/{k}.json")
         changed = before != after
-        if (
-            k not in original_warnings
-            and not changed
-            and item["state"] == "ok"
-            and item["pi"] == old["verdict"] == "pass"
-        ):
+        if k not in original_warnings and not changed and item["state"] == "ok":
             continue
         qa = read(current / f"detail/{k}-qa.json")
         cards.append(
             dict(
                 item,
                 previous=old["state"],
-                previous_pi=old["verdict"],
                 changed=changed,
                 before=before,
                 after=after,
-                oldIssues=old["issues"],
                 names=old["names"],
                 checks=qa["verdict"]["stroke_checks"],
                 queued=k in original_warnings,
@@ -69,9 +61,9 @@ def publish_queue():
     (root / "index.html").write_text(html)
 
 
-def compare(base, caches, baseline=None, focus="", all_cards=False):
+def compare(base, baseline=None, focus="", all_cards=False):
     old = Path("build/gsc1/round01")
-    rows = read("reports/gsc1-round01-pi.json")["rows"]
+    rows = read("reports/gsc1-round01.json")["rows"]
     if baseline:
         old = baseline
         rows = [
@@ -79,8 +71,6 @@ def compare(base, caches, baseline=None, focus="", all_cards=False):
                 char=r["char"],
                 state=r["state"],
                 score=r["score"],
-                verdict=r["pi"],
-                issues=r["issues"],
             )
             for r in read(Path("data/candidates") / old.name / "evaluation.json")[
                 "rows"
@@ -94,7 +84,6 @@ def compare(base, caches, baseline=None, focus="", all_cards=False):
     )
     chars = "".join(x["char"] for x in rows)
     assert chars == read(base / "summary.json")["targets"]
-    refs = references(chars)
     details, cards = [], []
     for row in rows:
         k = row["char"]
@@ -115,30 +104,6 @@ def compare(base, caches, baseline=None, focus="", all_cards=False):
         if row["score"]:
             truth = read(f"data/reviewed/{k}.json")
             score = measure(after, truth, [mask(s) for s in truth["strokes"]])
-        verdict, issues = None, {}
-        for source in [base, *caches, old]:
-            root = source / "pi-kaishu"
-            record = root / f"{k}.json"
-            if not record.exists():
-                continue
-            ai = read(record)
-            if (
-                binding(base, k, ai["binding"]["model"], refs, evaluate_all=True)
-                != ai["binding"]
-            ):
-                continue
-            for prefix, suffix in [("", ""), ("reference_", "-楷")]:
-                image = root / "images" / f"{k}{suffix}.png"
-                assert ai[prefix + "read"] == dict(
-                    tool="read", file=image.name, image_received=True
-                )
-                assert (
-                    ai[prefix + "image"]
-                    == hashlib.sha256(image.read_bytes()).hexdigest()
-                )
-            result = validate(ai, len(d["names"]))
-            verdict, issues = result["verdict"], result["issues"]
-            break
         item = dict(
             char=k,
             changed=changed,
@@ -146,9 +111,6 @@ def compare(base, caches, baseline=None, focus="", all_cards=False):
             state=state,
             reasons=q["reasons"],
             suspect=q["suspect_strokes"],
-            previous_pi=row["verdict"],
-            pi=verdict,
-            issues=issues,
             previous_strict=row["score"] and row["score"]["strict"],
             score=score,
             alignment=d["matches"][0].get("alignment"),
@@ -169,21 +131,13 @@ def compare(base, caches, baseline=None, focus="", all_cards=False):
             item["shape_checks"] = qa["shape_checks"]
             item["retry"] = d["matches"][0].get("shape_retry")
         details.append(item)
-        if (
-            all_cards
-            or k in focus
-            or changed
-            or state != "ok"
-            or verdict != "pass"
-            or row["verdict"] != "pass"
-        ):
+        if all_cards or k in focus or changed or state != "ok":
             cards.append(
                 dict(
                     **item,
                     before=before,
                     after=after,
                     names=d["names"],
-                    oldIssues=row["issues"],
                 )
             )
 
@@ -199,12 +153,8 @@ def compare(base, caches, baseline=None, focus="", all_cards=False):
         demoted=keys(lambda r: r["previous"] == "ok" and r["state"] != "ok"),
         promoted=keys(lambda r: r["previous"] != "ok" and r["state"] == "ok"),
         blocked=keys(lambda r: r["state"] == "bad"),
-        pending=keys(lambda r: r["pi"] is None),
-        recheck=Counter(x["pi"] or "pending" for x in details if x["changed"]),
-        ai=Counter(x["pi"] or "pending" for x in details),
         strict=sum(bool(x["score"] and x["score"]["strict"]) for x in details),
         confirmed=sum(bool(x["score"]) for x in details),
-        flagged=keys(lambda r: r["pi"] in ("fail", "unsure") and r["changed"]),
         reasons=Counter(t for x in details for t in x["reasons"]),
     )
     print(json.dumps(summary, ensure_ascii=False))
@@ -223,7 +173,6 @@ def compare(base, caches, baseline=None, focus="", all_cards=False):
         )
     )
     if production:
-        both = sum(r["pi"] == "pass" and r["state"] == "ok" for r in details)
         heading = "首轮 500 字 · 生产模式对照"
         html = (
             html.replace("首轮 500 字 · 切分对照", heading)
@@ -232,13 +181,9 @@ def compare(base, caches, baseline=None, focus="", all_cards=False):
             .replace("修改后", "仅排除自身")
             .replace(
                 '<div id="filters">',
-                f'<div style="color:#365b55">机器通过 {summary["machine"]["ok"]}　Pi 通过 {summary["ai"]["pass"]}　共同通过 {both}　确认稿达标 {summary["strict"]}/{summary["confirmed"]}　<a href="../gsc1_components/index.html">查看上轮对照</a></div><div id="filters">',
+                f'<div style="color:#365b55">机器通过 {summary["machine"]["ok"]}　确认稿达标 {summary["strict"]}/{summary["confirmed"]}　<a href="../gsc1_components/index.html">查看上轮对照</a></div><div id="filters">',
             )
         )
-        if not summary["pending"]:
-            previous_page = dest.parent / "gsc1_topology"
-            if previous_page.exists():
-                (previous_page / "index.html").write_text(html)
     if focus:
         assert all(k in chars for k in focus)
         html = html.replace('data-focus=""', f'data-focus="{focus}"')
@@ -270,7 +215,6 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
     parser.add_argument("base", type=Path)
-    parser.add_argument("caches", type=Path, nargs="*")
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--focus", default="")
     parser.add_argument(
@@ -279,4 +223,4 @@ if __name__ == "__main__":
         help="Include unchanged passes in the searchable comparison",
     )
     args = parser.parse_args()
-    compare(args.base, args.caches, args.baseline, args.focus, args.all_cards)
+    compare(args.base, args.baseline, args.focus, args.all_cards)

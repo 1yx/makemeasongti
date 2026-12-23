@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 const root = "data/candidates/gsc1_recut/";
 const read = (f) => JSON.parse(fs.readFileSync(f));
 const { summary, rows } = read(root + "evaluation.json");
-const baseline = read("reports/gsc1-round01-pi.json").rows;
+const baseline = read("reports/gsc1-round01.json").rows;
 assert.deepEqual(
   rows.map((x) => x.char),
   baseline.map((x) => x.char),
@@ -16,7 +16,6 @@ assert.equal(summary.confirmed, 185);
 assert.equal(summary.regressed, "");
 assert.equal(summary.demoted, "");
 assert.equal(summary.remaining, "");
-assert.equal(summary.pending, "");
 for (const item of rows) {
   if (!item.changed) continue;
   const k = item.char;

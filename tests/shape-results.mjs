@@ -10,7 +10,6 @@ const { rows, summary } = read(root + "evaluation.json");
 const heldOut = new Set(read("build/gsc1/plan.json").chars);
 assert.equal(heldOut.size, 3500);
 assert.equal(rows.length, 500);
-assert.equal(summary.pending, "");
 assert.equal(summary.regressed, "");
 assert.equal(summary.strict, 185);
 for (const r of rows) {
@@ -26,7 +25,6 @@ for (const r of rows) {
 for (const k of "仅失吐对老穴") {
   const r = rows.find((x) => x.char === k);
   assert.equal(r.state, "ok");
-  assert.equal(r.pi, "pass");
   assert.ok(r.changed);
 }
 const browser = await chromium.launch();

@@ -127,12 +127,7 @@ def report(base, partial=False):
                 hashlib.sha256((base / "glyphs" / f"{k}.json").read_bytes()).hexdigest()
                 == l["sha256"]
             )
-            assert (k in pool) == (
-                row["state"] == "ok"
-                and (not plan.get("pi_review") or bool(l.get("allowed_slots")))
-            )
-            if k in pool:
-                assert pool[k] == l
+            assert not pool, "blind benchmark cannot promote templates"
             assert (
                 sorted({m["char"] for m in d["matches"] if m["char"] in cs})
                 == l["parents"]

@@ -6,7 +6,6 @@ import { contours, tool } from "../geometry/svg.mjs";
 const read = (p) => JSON.parse(fs.readFileSync(p));
 const base = "build/ti_v2/",
   dest = "data/candidates/ti_v2/";
-const pi = read(base + "ti-pi-checks.json");
 const rows = [];
 for (const k of read(base + "plan.json").chars) {
   const g = read(base + "glyphs/" + k + ".json"),
@@ -32,11 +31,6 @@ for (const k of read(base + "plan.json").chars) {
       : qa.verdict.verdict === "machine_pass"
         ? "通过"
         : "存疑";
-    const votes =
-      pi.normal[k] &&
-      Object.fromEntries(
-        Object.entries(pi).map(([mode, v]) => [mode, v[k].verdicts[i]]),
-      );
     rows.push({
       ...t,
       k,
@@ -48,7 +42,6 @@ for (const k of read(base + "plan.json").chars) {
       baseline: has ? "上轮 V2" : "历史审核稿",
       edge: r.edge,
       state,
-      votes,
     });
   }
 }
