@@ -204,6 +204,17 @@ class ReferenceRounds(TestCase):
             self.assertEqual(result,dual.run(src,self.out,size=1))
             self.assertEqual(calls,[("乙",["甲"]),("丙",["甲"]),("丙",["乙","甲"])])
 
+            continued = self.out.parent / "continued"
+            result = dual.run(self.out, continued, size=1, limit=1)
+            self.assertEqual(result["pending"], 1)
+            self.assertEqual(result["recursive_templates"], 2)
+            self.assertEqual(calls[3:], [("丙", ["乙","甲"])])
+            self.assertEqual(result, dual.run(self.out, continued, size=1, limit=1))
+            self.assertEqual(len(calls), 4)
+            (src / "results.json").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "前轮计划或结果变化"):
+                dual.run(self.out, continued, size=1, limit=1)
+
     def test_template_refresh_preserves_source_evidence(self):
         import dual_rounds as dual
         old = dict(rules="r", seeds={"乙":"old"}, inputs=["a"])

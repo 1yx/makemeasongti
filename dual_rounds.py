@@ -44,7 +44,7 @@ def check_refresh(old, new):
     return changed
 
 
-def collect(latest, states, seeds, rules, veto, pool, folder, rnd, *, prior=None):
+def collect(latest, states, seeds, rules, veto, pool, folder, rnd, *, prior=None, history=None):
     """Only completed, individually verified prior passes can be new donors."""
     additions = {}
     glyphs = folder / "glyphs"
@@ -61,15 +61,19 @@ def collect(latest, states, seeds, rules, veto, pool, folder, rnd, *, prior=None
         # Imported outputs retain the donor hashes of their original run.
         inherited = prior is not None and origin < prior[0]
         original = prior[1] if inherited else seeds
+        recursive = {}
+        if inherited and history is not None:
+            original, recursive = history[origin]
         parents = set()
         for match in cut["matches"]:
             c = match["char"]
             if c == "骨架":
                 continue
-            expected = pool[c]["sha256"] if not inherited and c in pool else original.get(c)
+            donors = recursive if inherited else pool
+            expected = donors[c]["sha256"] if c in donors else original.get(c)
             if not expected or match["approval"]["sha256"] != expected:
                 raise ValueError("迁移来源不属于前轮 " + k)
-            if c in pool:
+            if c in donors:
                 parents.add(c)
         record = dict(round=rnd, source_round=origin, parents=sorted(parents),
                       machine="machine_pass", quad="pass", sha256=h, qa_sha256=h)
@@ -130,9 +134,22 @@ def batches(pending, folder, latest, rnd, workers, size):
         print("round", rnd, start+len(keys), "/", len(pending), flush=True)
 
 
-def checkpoint(source, plan):
+def lineage(source, plan):
+    """Resolve signed parent plans back to the initial reference run."""
+    chain = {source: plan}
+    while "original_plan" in plan:
+        parent = Path(plan["source"])
+        if parent in chain or any(digest((parent / name).read_bytes()) != plan[key]
+                                  for name, key in (("plan.json", "original_plan"),
+                                                    ("results.json", "results"))):
+            raise ValueError("前轮计划或结果变化")
+        chain[parent] = plan = read(parent / "plan.json")
+    return plan, chain
+
+
+def checkpoint(source, initial, chain=None):
     summary = read(source / "summary.json")
-    if summary["status"] not in {"无新增样本", "达到轮次上限", "全部通过"}:
+    if summary["status"] not in {"无新增样本", "无新增样本或模板", "达到轮次上限", "全部通过"}:
         raise ValueError("原递归尚未结束")
     folder = source / f"round{summary['round']:02d}"
     result = read(folder / "selection.json")
@@ -140,20 +157,26 @@ def checkpoint(source, plan):
     if digest(file.read_bytes()) != result["bank_sha256"]:
         raise ValueError("源轮廓库变化")
     rows = read(source / "results.json")
-    if set(rows) != set(plan["chars"]) or {k: r["state"] for k, r in rows.items()} != result["states"]:
+    if set(rows) != set(initial["chars"]) or {k: r["state"] for k, r in rows.items()} != result["states"]:
         raise ValueError("原递归结果尚未完整写入")
     latest = {}
     stamps = {}
-    for k in plan["chars"]:
+    chain = chain or {source: initial}
+    owners = {}
+    for directory in reversed(chain):
+        end = read(directory / "summary.json")["round"]
+        for i in range(len(owners)+1, end):
+            owners[i] = directory
+    for k in initial["chars"]:
         src, n = Path(rows[k]["folder"]), rows[k]["round"]
         if n:
-            if src.parent != source / f"round{n:02d}" or n >= summary["round"]:
+            if n not in owners or src.parent != owners[n] / f"round{n:02d}":
                 raise ValueError("无效来源轮次 " + k)
             if src not in stamps:
                 stamps[src] = read(src / "done.json")
             expected = stamps[src][k]
         else:
-            expected = plan["inputs"][k]
+            expected = initial["inputs"][k]
         if stamp(src, k) != expected:
             raise ValueError("原递归产物变化 " + k)
         latest[k] = src, n
@@ -163,7 +186,8 @@ def checkpoint(source, plan):
 def run(source, out, workers=4, size=72, limit=None, *, refresh=False):
     source, out = source.resolve(), out.resolve()
     plan = read(source / "plan.json")
-    base = Path(plan["source"])
+    initial, chain = lineage(source, plan)
+    base = Path(initial["source"])
     if (workers < 1 or size < 1 or (limit is not None and limit < 0)
             or any(p == out or p in out.parents for p in (source, base, root / "data"))):
         raise ValueError("请检查输出目录、轮数或并发参数")
@@ -172,9 +196,18 @@ def run(source, out, workers=4, size=72, limit=None, *, refresh=False):
         changes = check_refresh(plan["policy"], current) if refresh else []
         if not refresh and current != plan["policy"]:
             raise ValueError("引擎、审核规则或生产模板已变化")
-        latest, result, bank, start = checkpoint(source, plan)
-        shape = source / "stroke-bank.npz"
-        if digest(shape.read_bytes()) != read(source / "banks.json")[shape.name]:
+        latest, result, bank, start = checkpoint(source, initial, chain)
+        history = {0: (initial["policy"]["seeds"], {})}
+        for src, n in latest.values():
+            if n in history:
+                continue
+            owner = chain[src.parent.parent]
+            donors = read(src.parent / "pool.json") if "original_plan" in owner else {}
+            if any(v["round"] > n or v["source_round"] >= n for v in donors.values()):
+                raise ValueError("模板来自未完成轮次")
+            history[n] = owner["policy"]["seeds"], donors
+        shape = next(d / "stroke-bank.npz" for d in chain if (d / "banks.json").exists())
+        if digest(shape.read_bytes()) != read(shape.parent / "banks.json")[shape.name]:
             raise ValueError("源笔形库变化")
         out.mkdir(parents=True, exist_ok=True)
         config = dict(source=str(source), batch_size=size, policy=current, refreshed=changes,
@@ -191,7 +224,7 @@ def run(source, out, workers=4, size=72, limit=None, *, refresh=False):
         else:
             save(out / "plan.json", config)
         if refresh:
-            bank = build_base(out, plan["chars"])
+            bank = build_base(out, initial["chars"])
             shape = out / "stroke-bank.npz"
         pool, rules, veto = {}, policies(), vetoes()
         rnd = start
@@ -215,7 +248,7 @@ def run(source, out, workers=4, size=72, limit=None, *, refresh=False):
                         raise ValueError("已验收结果发生变化")
                 result.pop("bank_sha256", None)
             additions = collect(latest, result["states"], config["policy"]["seeds"],
-                                rules, veto, pool, folder, rnd, prior=(start, plan["policy"]["seeds"]))
+                                rules, veto, pool, folder, rnd, prior=(start, plan["policy"]["seeds"]), history=history)
             for k in pool:
                 target = folder / "glyphs" / f"{k}.json"
                 prior = out / f"round{rnd-1:02d}" / "glyphs" / target.name
@@ -230,7 +263,12 @@ def run(source, out, workers=4, size=72, limit=None, *, refresh=False):
                 if read(folder / "pool.json") != pool or read(folder / "quad-veto.json") != veto:
                     raise ValueError("冻结模板清单变化")
             else:
-                index_donors(bank, folder, additions)
+                indexed = {}
+                if rnd == start and not refresh and "original_plan" in plan:
+                    indexed = read(source / f"round{start:02d}" / "pool.json")
+                    if any(pool[k]["sha256"] != v["sha256"] for k, v in indexed.items()):
+                        raise ValueError("前轮模板变化")
+                index_donors(bank, folder, {k:v for k,v in additions.items() if k not in indexed})
                 save(folder / "pool.json", pool)
                 save(folder / "quad-veto.json", veto)
                 np.savez_compressed(file, meta=json.dumps(bank, ensure_ascii=False, allow_nan=False))
