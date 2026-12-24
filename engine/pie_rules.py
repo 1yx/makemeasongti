@@ -171,6 +171,8 @@ def measure(poly, vec, neighbors=None, *, seat=None):
     # A horizontal cut can leave a second, sloping part of the top face.
     if (abs(face[1]) < 1 and right[1, 0]-right[0, 0] > 30
             and -45 < right[1, 1]-right[0, 1] < 0):
+        if len(right) < 3:
+            raise ValueError("short edge")
         right = right[1:]
         face = right[0]-left[0]
     # A stem can split a sloping cap into a shared and an exposed edge.

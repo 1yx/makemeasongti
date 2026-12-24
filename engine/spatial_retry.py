@@ -9,19 +9,68 @@ from shapely.ops import split, unary_union
 from engine.joint_seam import solid
 
 
+def envelopes(lines):
+    """Median bounds, with the same y-up orientation in both coordinate systems."""
+    boxes = []
+    for line in lines:
+        points = np.asarray(line, dtype=float)
+        if (
+            points.ndim != 2
+            or points.shape[1] != 2
+            or not len(points)
+            or not np.isfinite(points).all()
+        ):
+            return None
+        lo, hi = points.min(0), points.max(0)
+        # Diagonal strokes can span both axes without forming a frame.
+        unit = (points - lo) / np.maximum(hi - lo, 1e-6)
+        near = unit[np.all(np.abs(unit - 0.5) > 0.27, axis=1)]
+        corners = set((2 * (near[:, 0] > 0.5) + (near[:, 1] > 0.5)).tolist())
+        frame = float(len(corners) >= 3)
+        boxes.append([lo, hi, [frame, frame]])
+    return np.asarray(boxes)
+
+
+def relations(boxes):
+    lo, hi = boxes[:, 0], boxes[:, 1]
+    span = hi.max(0) - lo.min(0)
+    # Do not amplify subpixel drift on an almost flat axis.
+    scale = np.maximum(span, max(1e-6, 0.15 * span.max()))
+    centers = (lo + hi) / 2
+    offsets = (centers[:, None] - centers[None, :]) / scale
+    # For example, a left radical's terminal and a right radical's
+    # middle bar need not agree vertically. Require a common lane.
+    extent = (hi - lo) / scale
+    gap = np.abs(offsets) - (extent[:, None] + extent[None, :]) / 2
+    lane = gap[:, :, ::-1] < 0.04
+    # A projecting tip alone does not undo containment. Require either
+    # a gap on one axis or the two spans to exchange roles.
+    clearance = extent[:, None] / 2 - np.abs(offsets)
+    inside = (clearance - extent[None, :] / 2).min(axis=2) > 0.06
+    inside &= boxes[:, 2, 0, None].astype(bool)
+    beyond = (extent[None, :] - extent[:, None]) / 2 - np.abs(offsets)
+    outside = (gap.max(axis=2) > 0.12) | (beyond.max(axis=2) > 0.16)
+    return offsets, lane, inside, outside
+
+
+def consistent(target, source):
+    a, lane, inner, outer = target
+    b, other_lane, other_inner, other_outer = source
+    inverted = (
+        (((a > 0.28) & (b < -0.15)) | ((a > 0.10) & (b < -0.35))) & lane & other_lane
+    )
+    return not (
+        np.any(inverted) or np.any(inner & other_outer) or np.any(other_inner & outer)
+    )
+
+
 def compatible(expected, actual):
-    """Reject clear inversions of separated strokes, allowing interleaving."""
+    if len(expected) != len(actual):
+        return False
     if len(expected) < 2:
         return True
-
-    def offsets(lines):
-        pts = np.vstack(lines)
-        span = np.maximum(np.ptp(pts, axis=0), 1)
-        centers = np.array([(p.max(0) + p.min(0)) / 2 for p in lines])
-        return (centers[:, None] - centers[None, :]) / span
-
-    a, b = offsets(expected), offsets(actual)
-    return not np.any((a > 0.28) & (b < -0.15))
+    a, b = envelopes(expected), envelopes(actual)
+    return a is not None and b is not None and consistent(relations(a), relations(b))
 
 
 def runs(ids, atoms):
@@ -175,12 +224,51 @@ def local_boxes(atoms, matches, ink, broken):
                 yield group, b, m
 
 
+def regroup(atoms, matches, broken):
+    """Recover common nested IDS frames lost to arbitrary subsequence boundaries."""
+
+    def operand(m):
+        paths = [atoms[i - 1]["path"] for i in m["slots"]]
+        shared = []
+        for head in zip(*paths):
+            if len(set(head)) != 1 or "[" not in head[0]:
+                break
+            shared.append(head[0])
+        return tuple(shared)
+
+    for path, section in groupby(matches, operand):
+        block = list(section)
+        slots = [j for m in block for j in m["slots"]]
+        if (
+            not path
+            or len(block) < 2
+            or not broken.intersection(j - 1 for j in slots)
+            or slots != list(range(slots[0], slots[-1] + 1))
+        ):
+            yield from block
+            continue
+        frames = np.asarray([m["bounds"] for m in block])
+        # A virtual frame is never a donor. Search afresh for each child.
+        yield {"slots": slots, "bounds": [frames[:, 0].min(0), frames[:, 1].max(0)]}
+
+
 def placements(k, matches, ink, broken):
     import transfer as t
 
     atoms = t.structures[k]
     matches = sorted(matches, key=lambda m: m["slots"][0])
-    grouped = list(local_boxes(atoms, matches, ink, broken))
+    rebuilt = list(regroup(atoms, matches, broken))
+    if len(rebuilt) < len(matches):
+        yield from fit_groups(
+            t, k, atoms, matches, local_boxes(atoms, rebuilt, ink, broken)
+        )
+    yield from fit_groups(
+        t, k, atoms, matches, local_boxes(atoms, matches, ink, broken)
+    )
+
+
+def fit_groups(t, k, atoms, matches, groups):
+    grouped = list(groups)
     if not grouped or any(np.any(b[1] <= b[0]) for _, b, _ in grouped):
         return
     target = t.seq(k)
@@ -189,8 +277,9 @@ def placements(k, matches, ink, broken):
         selected = []
         for ids, b, m in grouped:
             key = tuple(target[j] for j in ids)
-            expected = [np.asarray(atoms[j]["points"]) for j in ids]
-            prior = (m["char"], m["source"] - 1 + m["slots"].index(ids[0] + 1))
+            prior = None
+            if "char" in m:
+                prior = (m["char"], m["source"] - 1 + m["slots"].index(ids[0] + 1))
             pool = t.choices(key, k, ids)
             exact = list(t.eligible(t.sources.get(key, ()), k, ids))
             continuous = []
@@ -212,16 +301,15 @@ def placements(k, matches, ink, broken):
 
             if policy == "context":
                 exact.sort(key=context)
+                if not exact:
+                    pool.sort(key=context)
             choices = (
-                ([prior] if policy == "prior" or not exact else []) + exact[:40] + pool
+                ([prior] if prior and (policy == "prior" or not exact) else [])
+                + exact[:40]
+                + pool
             )
             for c, i in dict.fromkeys(choices):
-                if c == "骨架" or c == k or t.positions.conflicts(k, ids, c, i):
-                    continue
-                actual = [
-                    np.asarray(g) for g in t.glyph(c)["medians"][i : i + len(ids)]
-                ]
-                if len(actual) != len(ids) or not compatible(expected, actual):
+                if c == "骨架" or not t.permitted(k, ids, c, i):
                     continue
                 selected.append(
                     {
@@ -280,11 +368,90 @@ def partitions(owner, guide, faces):
                 yield pieces[0], pieces[1], tuple(map(tuple, [a, b]))
 
 
+def body_anchors(options):
+    """Reserve one distinct body cell per stroke by augmenting paths."""
+    owner = {}
+
+    def reserve(j, seen):
+        for cell in options[j]:
+            if cell in seen:
+                continue
+            seen.add(cell)
+            if cell not in owner or reserve(owner[cell], seen):
+                owner[cell] = j
+                return True
+        return False
+
+    for j in sorted(options, key=lambda j: (len(options[j]), j)):
+        if not reserve(j, set()):
+            return None
+    return owner
+
+
+def redistribute(result):
+    """Reassign connected faces jointly, locking all pre-existing shared cells."""
+    import shapely as sh
+
+    parts, priors, guides, matches, edges, faces, ink = result
+    if not faces or len(faces) < len(parts) or any(len(g) < 2 for g in guides):
+        return
+    axes = [LineString(g) for g in guides]
+    if any(a.length < 20 for a in axes) or any(p.is_empty for p in priors):
+        return
+    cells = np.asarray(faces)[:, None]
+    area = sh.area(cells)
+    if (area <= 0).any():
+        return
+    old = sh.area(sh.intersection(cells, parts)) / area
+    # Refinement may already have cut through the original partition.
+    if ((old > 1e-6) & (old < 1 - 1e-6)).any():
+        return
+    owners = old > 0.5
+    locked = owners.sum(axis=1) > 1
+    support = sh.area(sh.intersection(cells, priors)) / area
+    extent = sh.length(sh.intersection(cells, axes)) / sh.length(axes)
+    weight = extent + support * area / sh.area(priors)
+    options = {}
+    for j in range(len(parts)):
+        choices = np.flatnonzero(
+            ~locked
+            & (support[:, j] >= 0.28)
+            & (extent[:, j] >= 0.04)
+            & (area[:, 0] >= 100)
+        )
+        options[j] = sorted(choices, key=lambda i: -weight[i, j])
+    anchors = body_anchors(options)
+    if anchors is None:
+        return
+    for i, j in anchors.items():
+        owners[i] = False
+        owners[i, j] = True
+    for i in np.flatnonzero(~locked):
+        if i not in anchors and extent[i].max() > 0.05:
+            j = int(weight[i].argmax())
+            if support[i, j] >= 0.45:
+                owners[i] = False
+                owners[i, j] = True
+    trial = [unary_union(cells[owners[:, j], 0]) for j in range(len(parts))]
+    if not all(map(solid, trial)):
+        return
+    for cell, axis, prior in zip(trial, axes, priors, strict=True):
+        if (
+            cell.intersection(axis).length < 0.55 * axis.length
+            or cell.intersection(prior).area < 0.28 * cell.union(prior).area
+        ):
+            return
+    if unary_union(trial).symmetric_difference(ink).area <= 0.001:
+        yield trial, priors, guides, matches, edges, faces, ink
+
+
 def fill_missing(result):
     """Keep the best connected joint assignments. Never clone a claimed cell."""
     parts, priors, guides, matches, edges, faces, ink = result
     missing = [j for j, p in enumerate(parts) if p.is_empty]
-    if not missing or len(missing) > 3:
+    if any(not solid(p) for p in parts):
+        yield from redistribute(result)
+    if not missing:
         return
     beam = [(0.0, parts, edges)]
     for j in missing:
@@ -335,3 +502,234 @@ def fill_missing(result):
             and unary_union(trial).symmetric_difference(ink).area <= 0.001
         ):
             yield trial, priors, guides, matches, seams, faces, ink
+
+
+def counter_frames(ink):
+    """Build one native box per vertically stacked run of rectangular counters."""
+    from shapely.geometry import Polygon
+
+    frames = []
+    for piece in getattr(ink, "geoms", [ink]):
+        if piece.geom_type != "Polygon":
+            continue
+        holes = []
+        for ring in piece.interiors:
+            h = np.asarray(ring.bounds).reshape(2, 2)
+            size = h[1] - h[0]
+            if size.min() >= 24 and Polygon(ring).area >= 0.94 * np.prod(size):
+                holes.append(h)
+        stacks = []
+        for h in sorted(holes, key=lambda b: -b[1, 1]):
+            above = [
+                row
+                for row in stacks
+                if 18 <= row[-1][0, 1] - h[1, 1] <= 45
+                and np.max(abs(row[-1][:, 0] - h[:, 0])) < 8
+            ]
+            if len(above) == 1:
+                above[0].append(h)
+            else:
+                stacks.append([h])
+        for row in stacks:
+            window = np.array([row[-1][0], row[0][1]])
+            outer = np.asarray(piece.bounds).reshape(2, 2)
+            pad = (outer - window) * [[-1], [1]]
+            isolated = (
+                len(row) == len(piece.interiors)
+                and np.all(pad >= [[28, 16], [30, 18]])
+                and np.all(pad <= [[95, 100], [155, 112]])
+            )
+            frames.append(
+                (len(row), window, outer if isolated else None, row[0][:, 1].mean())
+            )
+    for count, h, outer, mid in frames:
+        center = h.mean(0)
+        siblings = [
+            box - w.mean(0)
+            for n, w, box, _ in frames
+            if n == count
+            and box is not None
+            and np.max(abs(w[:, 1] - h[:, 1])) < 6
+            and abs(np.diff(w[:, 0]).item() / np.diff(h[:, 0]).item() - 1) < 0.22
+        ]
+        if siblings:
+            yield count, h, center + np.median(siblings, axis=0)
+        else:
+            # For attached frames require vertical rails on both sides.
+            l, b = h[0]
+            r, t = h[1]
+            line = LineString([(l - 110, mid), (r + 110, mid)])
+            cross = ink.intersection(line)
+            runs = [
+                p.bounds
+                for p in getattr(cross, "geoms", [cross])
+                if p.geom_type == "LineString"
+            ]
+            left = [x for x, _, z, _ in runs if abs(z - l) < 4 and 32 <= l - x <= 88]
+            right = [z for x, _, z, _ in runs if abs(x - r) < 4 and 32 <= z - r <= 88]
+            if len(left) == len(right) == 1:
+                yield count, h, np.array([[left[0], b - 65], [right[0] + 30, t + 58]])
+
+
+def frame_slots(atoms):
+    """Find a stem and a returning fold joined by one or more spanning bars."""
+    for i, atom in enumerate(atoms[:-2]):
+        if atom["feature"] != "竖" or atoms[i + 1]["feature"] != "横折":
+            continue
+        top, foot = np.asarray(atom["points"])[[0, -1]]
+        inner, right = np.asarray(atoms[i + 1]["points"])[[0, -1]]
+        width = right[0] - top[0]
+        height = top[1] - foot[1]
+        if min(width, height) <= 0 or np.linalg.norm(top - inner) > 0.15 * min(
+            width, height
+        ):
+            continue
+        previous = top[1]
+        for j in range(i + 2, len(atoms)):
+            if atoms[j]["feature"] != "横":
+                break
+            a, b = np.asarray(atoms[j]["points"])[[0, -1]]
+            if (
+                max(abs(a[0] - foot[0]), abs(b[0] - right[0])) > 0.18 * width
+                or a[1] >= previous
+            ):
+                break
+            previous = a[1]
+            if abs(a[1] - foot[1]) <= height * 0.12:
+                yield tuple(range(i, j + 1))
+                break
+
+
+def match_counters(atoms, ink, priors):
+    targets = list(counter_frames(ink))
+    proposals = []
+    for slots in frame_slots(atoms):
+        pts = np.asarray([priors[j].bounds for j in slots])
+        lo, hi = pts[:, :2].min(0), pts[:, 2:].max(0)
+        for order, (n, h, outer) in enumerate(targets):
+            if n != len(slots) - 2:
+                continue
+            size = outer[1] - outer[0]
+            ratio = (hi - lo) / size
+            delta = abs((lo + hi) / 2 - outer.mean(0)) / size
+            if np.all((ratio > 0.42) & (ratio < 2.2)) and max(delta) < 0.83:
+                cost = np.linalg.norm(delta) + 0.18 * np.linalg.norm(np.log(ratio))
+                proposals.append((float(cost), slots, order))
+    taken = set()
+    picked = {}
+    for cost, slots, j in sorted(proposals):
+        if j in taken or slots in picked:
+            continue
+        if any(
+            ((a == slots) != (b == j)) and abs(c - cost) < 0.07 for c, a, b in proposals
+        ):
+            continue
+        picked[slots] = targets[j][2]
+        taken.add(j)
+    return picked
+
+
+def counter_plan(k, result):
+    """Reproject donor subspans using native windows, preserving donor identity."""
+    import transfer as t
+
+    _parts, priors, guides, matches, _, _, ink = result
+    frames = match_counters(t.structures[k], ink, priors)
+    if not frames:
+        return
+    plan = []
+    touched = set()
+    for m in matches:
+        ids = [i - 1 for i in m["slots"]]
+        groups = [key for key in frames if set(key) <= set(ids)]
+        if not groups or m.get("anchors") or m["char"] == "骨架":
+            plan.append(m.copy())
+            continue
+        parent = t.donor(m["char"], m["source"] - 1, len(ids))[1]
+        labels = {j: key for key in groups for j in key}
+        start = 0
+        for label, it in groupby(ids, labels.get):
+            group = list(it)
+            source = m["source"] + start
+            if not t.permitted(k, group, m["char"], source - 1):
+                return
+            start += len(group)
+            if label is None:
+                sub = t.donor(m["char"], source - 1, len(group))[1]
+                bounds = t.fit(sub, parent, np.asarray(m["bounds"]))
+            else:
+                bounds = frames[label]
+                touched.update(group)
+            plan.append(
+                {
+                    "slots": [j + 1 for j in group],
+                    "source": source,
+                    "char": m["char"],
+                    "score": m["score"],
+                    "bounds": bounds.tolist(),
+                }
+            )
+    if not touched:
+        return
+    active = {key: frame for key, frame in frames.items() if set(key) <= touched}
+    touched.update(extend_approach(plan, active, t.structures[k], ink, guides))
+    return plan, touched
+
+
+def contact_tips(ink):
+    """Narrow neck between two concave corners on a single outside boundary."""
+    from shapely.geometry.polygon import orient
+
+    for p in getattr(ink, "geoms", [ink]):
+        if p.geom_type != "Polygon":
+            continue
+        v = np.asarray(orient(p.simplify(0.35), sign=1).exterior.coords)[:-1]
+        incoming = v - np.roll(v, 1, axis=0)
+        outgoing = np.roll(v, -1, axis=0) - v
+        turn = np.arctan2(
+            incoming[:, 0] * outgoing[:, 1] - incoming[:, 1] * outgoing[:, 0],
+            (incoming * outgoing).sum(axis=1),
+        )
+        corners = v[turn < -1.2]
+        for j, a in enumerate(corners):
+            for b in corners[j + 1 :]:
+                if 4 < np.linalg.norm(a - b) < 22 and p.contains(LineString([a, b])):
+                    yield np.minimum(a, b)
+
+
+def extend_approach(plan, frames, atoms, ink, guides):
+    """Locate an exposed diagonal tip just upstream of an attached frame."""
+    tips = list(contact_tips(ink))
+    if not tips:
+        return
+    for m in plan:
+        if m.get("anchors") or m["char"] == "骨架":
+            continue
+        slots = [i - 1 for i in m["slots"]]
+        if any(set(slots).intersection(ids) for ids in frames):
+            continue
+        b = np.array(m["bounds"], float)
+        options = []
+        for i in slots:
+            if atoms[i]["feature"] != "撇" or len(guides[i]) < 2:
+                continue
+            g = np.asarray(guides[i])
+            direction = g[-1] - g[-2]
+            length = np.linalg.norm(direction)
+            if length < 1 or max(direction) >= 0:
+                continue
+            for pt in tips:
+                d = pt - g[-1]
+                distance = np.linalg.norm(d)
+                if not 10 < distance < 110 or direction @ d < 0.94 * length * distance:
+                    continue
+                if not np.all((b[0] - pt > 0) & (b[0] - pt < 0.24 * (b[1] - b[0]))):
+                    continue
+                for box in frames.values():
+                    size = box[1] - box[0]
+                    delta = (box[0, 0] - pt[0], box[1, 1] - pt[1])
+                    if 0 < delta[0] < 0.42 * size[0] and 0 < delta[1] < 0.23 * size[1]:
+                        options.append(pt)
+        if len(options) == 1:
+            m["bounds"] = [options[0].tolist(), b[1].tolist()]
+            yield from slots

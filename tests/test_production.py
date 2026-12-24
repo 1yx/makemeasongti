@@ -63,13 +63,28 @@ assert choices(key,"乳",range(7))==[]
 patterns[names]=[("乳",0)]*110+[("俘",2)]
 assert choices(key,"浮",range(3,10))==[("俘",2)]
 assert list(eligible([("浮",3)],"乳",range(4)))==[("浮",3)]
+
+# A shape conflict must be removed before availability and sampling, even
+# when many candidates happen to share the stroke names.
+import transfer
+from unittest.mock import patch
+lines = [[[0,100],[100,100]], [[0,0],[100,0]]]
+key = (("横","测试",0),("横","测试",1))
+with patch.object(transfer, "median_boxes", side_effect=lambda c:
+                  envelopes(lines if c=="good" else lines[::-1])):
+    for target in ["target", "renamed"]:
+        structures[target] = [dict(points=g) for g in lines]
+        patterns["横","横"] = [("wrong",0)] * 110
+        assert not available(key,target,[0,1])
+        patterns["横","横"].append(("good",0))
+        assert choices(key,target,[0,1]) == [("good",0)]
 """,
                 ],
                 env=dict(
                     os.environ,
                     OUTPUT=path,
                     TARGETS="",
-                    ACTIVE_TARGETS="写军",
+                    ACTIVE_TARGETS="写军浮乳",
                     PYTHONPATH="engine",
                     PROMOTED_POOL="",
                 ),

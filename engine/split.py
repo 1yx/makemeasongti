@@ -951,6 +951,11 @@ def align_region_guides(k, result):
                     match.setdefault("guide_sources", {})[slot] = [c, j + 1]
 
 
+def defects(draft):
+    from engine.joint_seam import solid
+    return (sum(not solid(p) for p in draft[0]), sum(p.is_empty for p in draft[0]))
+
+
 def solve(k):
     candidates = []
     for mode in range(1 if lookup.get() == "regions" else 3):
@@ -974,6 +979,42 @@ def solve(k):
         if min(overlaps) > 0.68 or len(matches) == 1:
             break
     _, result = max(candidates, key=lambda pair: pair[0])
+    if lookup.get() == "spatial":
+        if defects(result)[0]:
+            try:
+                nested = attempt(k, 7)
+            except (ValueError, sh.errors.GEOSException):
+                pass
+            else:
+                candidates.append((0, nested))
+                result = min((result, nested), key=defects)
+    if lookup.get() in ("order", "spatial") and defects(result)[0]:
+        from engine.spatial_retry import counter_plan
+        from engine.joint_seam import solid
+        import transfer
+        if not transfer.strict_operands.get():
+            for _, raw in candidates:
+                try:
+                    proposal = counter_plan(k, raw)
+                    if not proposal:
+                        continue
+                    plan, ids = proposal
+                    alt = attempt(k, 0, dict(matches=plan, slot=-1))
+                    if defects(alt) >= defects(result) or any(
+                        solid(a) and not solid(b) for a, b in zip(result[0], alt[0], strict=True)
+                    ):
+                        continue
+                    for match in alt[3]:
+                        slots = [i - 1 for i in match["slots"]]
+                        if ids.intersection(slots):
+                            match["alignment"] = "native-counters"
+                        prior = unary_union([alt[1][i] for i in slots])
+                        match["score"] = round(prior.difference(alt[-1]).area / max(prior.area, 1), 4)
+                    result = alt
+                    if not defects(result)[0]:
+                        break
+                except (ValueError, sh.errors.GEOSException):
+                    continue
     if (
         len(result[0]) > 3
         and [item[1] for item in seq(k)[:3]] == ["口"] * 3
@@ -1052,10 +1093,19 @@ def solve(k):
     if any(g.is_empty for g in result[0]):
         # An identical name sequence can span unrelated operands. Retry as
         # separate components with a narrower leading radical.
-        result = attempt(k, 3)
-        if any(g.is_empty for g in result[0]) and len(result[3]) == 1:
-            result = attempt(k, 6)
-            result[3][0]["alignment"] = "subspan"
+        # A forced subdivision can also lose more strokes. Keep the strongest
+        # complete draft available for bridge recovery, including mode zero.
+        options = [result, *(r for _, r in candidates)]
+        try:
+            separate = attempt(k, 3)
+            options.insert(0, separate)
+            if defects(separate)[0] and len(separate[3]) == 1:
+                sub = attempt(k, 6)
+                sub[3][0]["alignment"] = "subspan"
+                options.insert(0, sub)
+        except (ValueError, sh.errors.GEOSException):
+            pass
+        result = min(options, key=defects)
     result, changes = refine(k, result)
     names = [s[0] for s in seq(k)]
     if lookup.get() == "regions" or catalog["models"][k]["glyph"].get("operator") == "⿻":
@@ -1406,7 +1456,8 @@ def spatial_recovery(k, drafts):
                             match["score"] = round(prior.difference(result[-1]).area / max(prior.area, 1), 4)
                             match["alignment"] = "native-rows"
                         log = [dict(kind="layout", rule="按原字横段重新定位", strokes=sorted(i+1 for i in broken))]
-                    candidates = list(fill_missing(result)) if any(p.is_empty for p in result[0]) else [result]
+                    candidates = [] if any(p.is_empty for p in result[0]) else [result]
+                    candidates.extend(fill_missing(result))
                     for candidate in candidates:
                         parts = candidate[0]
                         key = tuple(p.wkb for p in parts)
@@ -1428,7 +1479,7 @@ def spatial_recovery(k, drafts):
                         if candidate is not result:
                             slots = [i for i, (a, b) in enumerate(zip(result[0], parts), 1)
                                      if a.symmetric_difference(b).area > .001]
-                            extra.append(dict(kind="ownership", rule="空笔与相邻墨区联合重分", strokes=slots))
+                            extra.append(dict(kind="ownership", rule="异常笔画与相邻墨区联合重分", strokes=slots))
                         revised = (trial, log + extra + repairs, proof)
                         if len(failures(rows)) <= 4:
                             revised = final_recovery(k, *revised, peers=banks)

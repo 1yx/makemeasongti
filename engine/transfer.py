@@ -3,6 +3,7 @@
 import functools
 from contextvars import ContextVar
 from engine.template_priority import choose_component, source as template_source
+from engine.spatial_retry import envelopes, relations, consistent
 from engine.order_index import OperandPositions, SequenceIndex, spatial_slot
 import hashlib
 import json
@@ -169,9 +170,35 @@ def indexed(key):
     return skeleton_index().get(key)
 
 
+@functools.lru_cache(8192)
+def median_boxes(c):
+    return envelopes(glyph(c)["medians"])
+
+
+@functools.lru_cache(2048)
+def target_relations(k, ids):
+    boxes = envelopes(structures[k][j]["points"] for j in ids)
+    return None if boxes is None else relations(boxes)
+
+
+@functools.lru_cache(65536)
+def spatial_match(k, ids, c, i):
+    expected = target_relations(k, ids)
+    boxes = median_boxes(c)
+    if expected is None or boxes is None or i < 0 or i + len(ids) > len(boxes):
+        return False
+    return consistent(expected, relations(boxes[i:i+len(ids)]))
+
+
+def permitted(k, ids, c, i):
+    if c == k or positions.conflicts(k, ids, c, i):
+        return False
+    return len(ids) == 1 or spatial_match(k, tuple(ids), c, i)
+
+
 def eligible(pool, target, slots):
     for c, i in pool:
-        if c != target and not positions.conflicts(target, slots, c, i):
+        if permitted(target, slots, c, i):
             yield c, i
 
 
@@ -209,7 +236,7 @@ def alternatives(k, m, slot, checks):
     groups = defaultdict(list)
     exact = set(indexed(key))
     for c, i in patterns[tuple(s[0] for s in key)]:
-        if c == k or (c, i) == original or positions.conflicts(k, ids, c, i):
+        if (c, i) == original or not permitted(k, ids, c, i):
             continue
         label = " · ".join(outline.vectors[c][i + offset])
         groups[label].append((c, i))
@@ -392,6 +419,9 @@ def search(im, mask, b):
 
 
 def layout(k, ls, ink, target, mode):
+    descend = mode == 7
+    if descend:
+        mode = 0
     avoid = set()
     if os.environ.get("RETRY_FROM"):
         previous = Path(os.environ["RETRY_FROM"]) / "detail" / (k + ".json")
@@ -440,7 +470,7 @@ def layout(k, ls, ink, target, mode):
             # Search by stroke sequence across components before ranking images.
             compatible = [(c, i) for c, i in patterns[tuple(s[0] for s in key(ids))]
                           if c != k and outline.vectors[c][i:i+len(ids)] == vectors
-                          and not positions.conflicts(k, ids, c, i)]
+                          and permitted(k, ids, c, i)]
             if compatible:
                 candidates = compatible
                 context = None
@@ -454,8 +484,13 @@ def layout(k, ls, ink, target, mode):
         plans.append((ids, b, err, c, i, first))
 
     def visit(ids, b, depth, mask, flex=False):
+        # Keep the normal whole-block attempts. In spatial search, descend
+        # nested IDS splits as well, even without horizontal anchor rows.
+        branches = {atoms[i]["path"][depth] for i in ids if depth < len(atoms[i]["path"])}
+        nested = (descend and len(branches) > 1
+                  and all("[" in name for name in branches))
         if (
-            available(key(ids), k, ids)
+            not nested and available(key(ids), k, ids)
             and not (mode == 6 and depth == 0)
             and not (
                 (mode == 3 or lookup.get() == "spatial") and depth == 0 and len({a["path"][0] for a in atoms}) > 1
@@ -806,6 +841,8 @@ def run(k, mode=0, retry=None):
             continue
         if c == k:
             raise ValueError("self template: " + k)
+        if not permitted(k, ids, c, i):
+            raise ValueError("incompatible transfer layout")
         if c in promoted:
             approval = dict(
                 sha256=promoted[c]["sha256"],
