@@ -215,6 +215,19 @@ class ReferenceRounds(TestCase):
             with self.assertRaisesRegex(ValueError, "前轮计划或结果变化"):
                 dual.run(self.out, continued, size=1, limit=1)
 
+    def test_curve_restoration_needs_explicit_revision(self):
+        import dual_rounds as dual
+        modules = sorted((dual.root / "engine").glob("*.py"))
+        modules += sorted((dual.root / "engine").glob("*.mjs"))
+        old = dict(rules="r", seeds={}, inputs=["old"] * (4 + len(modules)))
+        for module in ("finalize.mjs", "restore.mjs"):
+            inputs = old["inputs"].copy()
+            inputs[4 + modules.index(dual.root / "engine" / module)] = "updated"
+            new = dict(old, inputs=inputs)
+            with self.assertRaisesRegex(ValueError, "引擎或数据变化"):
+                dual.check_refresh(old, new)
+            self.assertEqual(dual.check_refresh(old, new, revised=True), [])
+
     def test_template_refresh_preserves_source_evidence(self):
         import dual_rounds as dual
         old = dict(rules="r", seeds={"乙":"old"}, inputs=["a"])

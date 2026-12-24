@@ -44,7 +44,7 @@ def check_refresh(old, new, *, revised=False):
         allowed.update({2, 3})
         allowed.update(i for i, path in enumerate(modules, 4) if path.name in {
             "outline_bank.py", "outline_gate.py", "pie_rules.py", "reference_pool.py",
-            "outline_labels.mjs", "verify.mjs"})
+            "outline_labels.mjs", "verify.mjs", "restore.mjs", "finalize.mjs"})
     baseline = old["inputs"]
     if revised:
         allowed.update(i for i, path in enumerate(modules, 4) if path.name in {

@@ -244,6 +244,8 @@ function repairBoundaryEdges(paths, original, medians, {minimizeResidual=true}={
     }
   }
   if(changes.size>64)return null;
+  // Keep fragment ownership fixed during any subsequent subpixel repair.
+  const fragmentPixels=new Set([...changes.values()].map(p=>p.y*1024+p.x));
   if(changes.size){
     const intermediate=applyPixelPatches(paths,[...changes.values()]);
     union=rasterize(intermediate,1024);
@@ -278,11 +280,15 @@ function repairBoundaryEdges(paths, original, medians, {minimizeResidual=true}={
   let strokes=applyPixelPatches(paths,patches),metrics=measure(strokes,original,medians,1024);
   // A whole-cell XOR barely changes a half-covered edge. Toggle only
   // the occupied (overflow) or vacant (missing) portion of that cell.
-  if(!movedFragments&&Math.max(metrics.missing_px,metrics.overflow_px)>(minimizeResidual&&Math.max(initialMissing,initialOverflow)>3?0:3)){
+  const needsRefinement=movedFragments
+    ? metrics.missing_px>Math.min(3,initialMissing)||metrics.overflow_px>Math.min(3,initialOverflow)
+    : Math.max(metrics.missing_px,metrics.overflow_px)>(minimizeResidual&&Math.max(initialMissing,initialOverflow)>3?0:3);
+  if(needsRefinement){
     const context=document.createElement('canvas').getContext('2d');
     const shapes=paths.map(path=>new Path2D(path));
-    const refined=[];
+    const refined=patches.filter(p=>fragmentPixels.has(p.y*1024+p.x));
     for(const pixel of difference){
+      if(fragmentPixels.has(pixel))continue;
       const x=pixel%1024,y=Math.floor(pixel/1024),adding=!!original[pixel];
       const owners=adding?[...changes.values()].filter(p=>p.x===x&&p.y===y).map(p=>p.stroke):shapes.keys();
       for(const stroke of owners){

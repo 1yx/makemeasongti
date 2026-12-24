@@ -8,7 +8,7 @@ import {
 } from "../geometry/outline-median.mjs";
 import { measure, rasterize } from "../geometry/raster-node.mjs";
 const read = (f) => JSON.parse(fs.readFileSync(f));
-import { restore } from "./restore.mjs";
+import { makeRestorer } from "./restore.mjs";
 const distance = (p, line) =>
   Math.min(...line.slice(1).map((b, i) => segDist(p, line[i], b)));
 import { judgeAcceptance } from "../geometry/acceptance-judgment.mjs";
@@ -27,7 +27,7 @@ for (const char of process.argv[2])
       delta = [],
       reversed = [],
       witness = [];
-    g.strokes = g.strokes.map((s) => (s.includes("Q") ? s : restore(raw, s)));
+    g.strokes = g.strokes.map(makeRestorer(raw));
 
     const tiStrategies = [];
     g.medians = g.strokes.map((s, i) => {
