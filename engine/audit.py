@@ -12,6 +12,7 @@ from ti_checks import apply_ti_checks
 from shape_guard import apply_shape_verdict, main_parts
 from outline_gate import OutlineGate
 from engine import segment_checks
+from engine.pie_audit import inspect_turn
 
 
 def ownership_risks(names, polys):
@@ -98,6 +99,12 @@ if __name__ == "__main__":
             if not detached and not hits and r.get("corner_check"):
                 bank.confirm_corners(char, r["name"], metrics, parts[0], line, ink, contacts)
             index = r["stroke"] - 1
+            if (r["name"] == "撇" and r["features"][0] == "长撇"
+                    and not detached and index not in errors and not metrics.get("segment_error")
+                    and not any(r["stroke"] in h["strokes"] for h in hits)):
+                proof = inspect_turn(parts[0], ink, contacts, metrics["reason"])
+                if proof:
+                    metrics.update(reason="", native_turn=proof)
             if geometry[index]:
                 metrics["geometry"] = geometry[index]
             if index in errors:
