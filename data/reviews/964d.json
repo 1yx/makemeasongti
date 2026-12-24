@@ -1,52 +1,37 @@
 {
-  "ai_prescreen": {
-    "verdict": "pass",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横撇弯钩",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 3,
-        "name": "撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 4,
-        "name": "横撇",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 5,
-        "name": "捺",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 6,
-        "name": "横",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 7,
-        "name": "竖折",
-        "verdict": "ok"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "ok"
-      }
+  "char": "降",
+  "revision": "b3aa1b3287d22c383a062d918ae8af5538588cfac1124ffe17559e077c72c5ca",
+  "glyph_sha256": "8ce25e9f525b70a46177c94e6fa28a909b2b9bde1ca0bebc2b4a4a6d6feb2abe",
+  "product_sha256": "062b091278b6f77a5bf64b29f109d04d2c30e606eea4136a1210d547443b3c9f",
+  "decision": "automatic_pass",
+  "confirmed": true,
+  "confirmed_warnings": [],
+  "reason": "自动检查完全通过",
+  "updated_at": "2026-12-23T05:03:44.313Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "b6d2af3a90f8",
+    "at": "2026-12-23T05:03:38.802Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
     ],
-    "model": "glm-5.4 (agent read)",
-    "at": "2026-11-28T19:27:39.116Z",
-    "revision": "1bda59f2a4ea925a68ce03398adf55478b6b9f4a503311e187f454883d9489cc",
-    "glyph_sha256": "46e718cf512d898b6ea745966417da9a242e32bfbca36c2fd2bfb9afd45e5d1c",
-    "product_sha256": "47564b57d9523e197e8f79afcd3a6a93ac59ffde258205ac089bc3fff3c3f130"
+    "uncovered": [
+      7229,
+      7229
+    ],
+    "bulges": 0
+  },
+  "human_confirmation": {
+    "glyph_sha256": "8ce25e9f525b70a46177c94e6fa28a909b2b9bde1ca0bebc2b4a4a6d6feb2abe",
+    "revision": "b3aa1b3287d22c383a062d918ae8af5538588cfac1124ffe17559e077c72c5ca",
+    "source": "main",
+    "updated_at": "2026-12-23T05:03:44.313Z"
   }
 }

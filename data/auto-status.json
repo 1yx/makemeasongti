@@ -6,18 +6,18 @@
   "generated_at": "2026-12-13T10:05:30.433Z",
   "counts": {
     "statuses": {
-      "machine_pass": 3763,
-      "stale": 4081,
+      "machine_pass": 3768,
+      "stale": 4076,
       "needs_review": 288,
       "awaiting_geometry": 7
     },
     "reviews": {
-      "automatic_pass": 3457,
-      "pending": 3902,
-      "reviewed_pass": 601,
+      "automatic_pass": 3461,
+      "pending": 3897,
+      "reviewed_pass": 602,
       "needs_review": 179
     },
-    "accepted": 4058
+    "accepted": 4063
   },
   "rows": {
     "一": {
@@ -523,15 +523,15 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 3,
       "e": 3,
       "m": [
-        0,
+        1,
         2
       ],
-      "meth": "native_vector",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -23066,23 +23066,19 @@
       "prior": null
     },
     "降": {
-      "s": "stale",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 8,
       "e": 8,
       "m": [
         0,
         2
       ],
-      "meth": "native_vector",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -27125,7 +27121,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 9,
       "e": 9,
@@ -37603,7 +37599,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 10,
       "e": 10,
@@ -37611,7 +37607,7 @@
         2,
         1
       ],
-      "meth": "median_guided_correspondence",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -42556,10 +42552,8 @@
       "prior": null
     },
     "断": {
-      "s": "needs_review",
-      "r": [
-        "uncertain_stroke_correspondence"
-      ],
+      "s": "machine_pass",
+      "r": [],
       "v": "reviewed_pass",
       "a": true,
       "c": true,
@@ -42570,7 +42564,7 @@
         0,
         1
       ],
-      "meth": "median_guided_correspondence",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -45065,7 +45059,7 @@
         0,
         3
       ],
-      "meth": "median_guided_correspondence",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -49874,7 +49868,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 12,
       "e": 12,
@@ -54154,15 +54148,14 @@
       "prior": null
     },
     "障": {
-      "s": "stale",
+      "s": "needs_review",
       "r": [
-        "uncertain_stroke_correspondence",
-        "candidate_outdated"
+        "uncertain_stroke_correspondence"
       ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "v": "reviewed_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 13,
       "e": 13,
       "m": [
@@ -56828,7 +56821,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 14,
       "e": 14,
@@ -58696,7 +58689,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 15,
       "e": 15,
@@ -60728,7 +60721,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 17,
       "e": 17,
@@ -60736,7 +60729,7 @@
         0,
         2
       ],
-      "meth": "native_vector",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -70720,7 +70713,7 @@
       "r": [],
       "v": "automatic_pass",
       "a": true,
-      "c": false,
+      "c": true,
       "ok": true,
       "n": 8,
       "e": 8,
@@ -70728,7 +70721,7 @@
         1,
         0
       ],
-      "meth": "median_guided_correspondence",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -83433,23 +83426,19 @@
       "prior": null
     },
     "凇": {
-      "s": "stale",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 10,
       "e": 10,
       "m": [
         1,
-        0
+        3
       ],
-      "meth": "native_vector",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -87544,23 +87533,19 @@
       "prior": null
     },
     "啉": {
-      "s": "stale",
-      "r": [
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 11,
       "e": 11,
       "m": [
         1,
         1
       ],
-      "meth": "native_vector",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },
@@ -124305,24 +124290,19 @@
       "prior": null
     },
     "佴": {
-      "s": "stale",
-      "r": [
-        "composite_difference",
-        "uncertain_stroke_correspondence",
-        "stroke_playback_review",
-        "candidate_outdated"
-      ],
-      "v": "pending",
-      "a": false,
-      "c": false,
-      "ok": false,
+      "s": "machine_pass",
+      "r": [],
+      "v": "automatic_pass",
+      "a": true,
+      "c": true,
+      "ok": true,
       "n": 8,
       "e": 8,
       "m": [
-        4,
+        3,
         0
       ],
-      "meth": "native_vector",
+      "meth": "saved_bridges",
       "ai": null,
       "prior": null
     },

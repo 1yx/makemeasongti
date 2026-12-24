@@ -1,91 +1,19 @@
 {
-  "ai_prescreen": {
-    "verdict": "unsure",
-    "per_stroke": [
-      {
-        "stroke": 1,
-        "name": "横撇弯钩",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 2,
-        "name": "竖",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 3,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 4,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 5,
-        "name": "点",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 6,
-        "name": "撇",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 7,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 8,
-        "name": "竖",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 9,
-        "name": "横折",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 10,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 11,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 12,
-        "name": "横",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      },
-      {
-        "stroke": 13,
-        "name": "竖",
-        "verdict": "unsure",
-        "issue": "人 n，尚未复看"
-      }
-    ],
-    "model": "glm-5.4 (agent reread after human n)",
-    "at": "2026-12-01T13:54:33.698Z",
-    "revision": "7382643c3e43bf7845483b74de8dc3959a3ee4f17f3a6bfb5da89f1f1aee24fd",
-    "glyph_sha256": "66af9f3f426dde06998cdf5a4305d24041346156bce13ccd61b4e26dcf7ccd12",
-    "product_sha256": "08c5e055bcc4abf812bfce462eb6a61ffea042e36e1b01ec26ca479cc25c5e1f",
-    "note": "人工 n 后复核改判"
+  "char": "障",
+  "glyph_sha256": "76520cb8e9787b165c98f3c19d275cf46d8fa518dca925c32369c58e7b4b4ddf",
+  "product_sha256": "d958e92923505602583dced0015c6e5966292297e241f2832ab594704efa033f",
+  "confirmed_warnings": [
+    "uncertain_stroke_correspondence"
+  ],
+  "revision": "a05070acee01284f1ee7126180b0121745ecd9296ed1c8d25e16c31555da65fd",
+  "decision": "reviewed_pass",
+  "reason": "",
+  "confirmed": true,
+  "updated_at": "2026-12-23T05:04:10.169Z",
+  "human_confirmation": {
+    "glyph_sha256": "76520cb8e9787b165c98f3c19d275cf46d8fa518dca925c32369c58e7b4b4ddf",
+    "revision": "a05070acee01284f1ee7126180b0121745ecd9296ed1c8d25e16c31555da65fd",
+    "source": "main",
+    "updated_at": "2026-12-23T05:04:10.169Z"
   }
 }

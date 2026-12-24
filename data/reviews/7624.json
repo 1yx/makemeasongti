@@ -1,11 +1,44 @@
 {
   "char": "瘤",
-  "revision": "954091b0126fefd04a0e9aa015e5ed3d30475a42fbd4efb1299cb42497c77a4e",
+  "revision": "62ea773c4cf89b5d5b020a812a92f06159bec84d2622ea9ad9f4a0f7db4ae5c7",
   "glyph_sha256": "a3308a3e209abfd905dc127bac6d265b24d98e73856ec17229f04929ea369f63",
   "product_sha256": "da0efa6516e8ebbe00966f1bd774a5c2b93016c9e7e77e8c00416b2b25dbd443",
   "decision": "automatic_pass",
-  "confirmed": false,
+  "confirmed": true,
   "confirmed_warnings": [],
   "reason": "自动检查完全通过",
-  "updated_at": "2026-12-12T04:17:45.152Z"
+  "updated_at": "2026-12-24T07:42:34.007Z",
+  "median_refresh": {
+    "version": "outline-legs-v1",
+    "rules": "b6d2af3a90f8",
+    "at": "2026-12-24T07:42:27.585Z",
+    "strokes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "uncovered": [
+      5803,
+      5803
+    ],
+    "bulges": 0
+  },
+  "human_confirmation": {
+    "glyph_sha256": "a3308a3e209abfd905dc127bac6d265b24d98e73856ec17229f04929ea369f63",
+    "revision": "62ea773c4cf89b5d5b020a812a92f06159bec84d2622ea9ad9f4a0f7db4ae5c7",
+    "source": "main",
+    "updated_at": "2026-12-24T07:42:34.007Z"
+  }
 }
