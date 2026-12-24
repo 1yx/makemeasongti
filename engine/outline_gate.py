@@ -14,7 +14,7 @@ from shapely.geometry import LineString
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.stroke_summary import visible, svg_path
-from engine.contour_model import register, fit, score, diagram, resample
+from engine.contour_model import contour_form, register, fit, score, diagram, resample
 from engine import compound_geometry, width_transition, corner_profile, exposed_edges, covered_spurs, pie_rules, segment_checks
 from engine.topology import shoulder_anchor
 from engine.joint_seam import frame_bridge
@@ -125,7 +125,7 @@ class OutlineGate:
                     continue
                 try:
                     full = shape(parse(src[0]))
-                    poly, cuts = visible(full, src[1], [x=="有" for x in vec[3:]], vec[0])
+                    poly, cuts = visible(full, src[1], [x=="有" for x in vec[3:]], contour_form(name, vec[0]))
                     record = register(poly, vec[0], vec, name, cuts)
                     edge = exposed_edges.measure(full, poly, cuts, vec)[0]
                 except (ValueError, GEOSException):
@@ -305,7 +305,7 @@ class OutlineGate:
         flags = tuple(v == "有" for v in vec[3:])
         try:
             try:
-                poly, cuts = visible(g, line, flags, vec[0])
+                poly, cuts = visible(g, line, flags, contour_form(name, vec[0]))
             except ValueError as error:
                 if str(error) != "cannot isolate covered end" or vec[0] not in ("长撇", "常规提"):
                     raise
@@ -321,7 +321,8 @@ class OutlineGate:
                 spike = segment_checks.dot_seam_spike(g, adjacent)
                 if spike:
                     return dict(row, reason="点画收笔接缝尖角", dot_tip=spike, segment_error=True)
-            if name in ("竖钩", "横折钩", "竖折折钩") and vec[2] == "有" and not flags[1]:
+            if (name in ("竖钩", "横折钩", "竖折折钩") and vec[0] != "类似横折"
+                    and vec[2] == "有" and not flags[1]):
                 hook = compound_geometry.hook_face(g, ink, adjacent)
                 if hook:
                     row["hook_face"] = hook

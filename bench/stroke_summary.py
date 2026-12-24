@@ -12,7 +12,7 @@ from shapely.geometry import LineString, Polygon
 from shapely.ops import split
 from engine.outlines import parse, shape
 from engine import exposed_edges
-from engine.contour_model import register, fit, diagram, clip_budget, sections, horizontal_shaft
+from engine.contour_model import contour_form, register, fit, diagram, clip_budget, sections, horizontal_shaft, fold_anchor
 
 SIZE = 160
 PRODUCTION = {"confirmed", "reviewed", "quad"}
@@ -63,7 +63,30 @@ def cut_end(poly, line, budget=None):
     raise ValueError("cannot isolate covered end")
 
 
+def inclined_fold_tail(poly):
+    """Clip only the terminal 12% of the drop below the inner corner."""
+    left, low, right, _ = poly.bounds
+    corner, _ = fold_anchor(np.asarray(poly.exterior.coords))
+    level = low + .12 * (corner[1] - low)
+    # The transferred guide can leave the ink or turn into the adjacent bar.
+    # Require one continuous cross section and keep the side with the fold.
+    knife = LineString([(left - 1, level), (right + 1, level)])
+    span = poly.intersection(knife)
+    if span.geom_type != "LineString" or span.length <= 0:
+        raise ValueError("ambiguous inclined fold tail")
+    parts = split(poly, knife).geoms
+    if len(parts) != 2:
+        raise ValueError("cannot isolate inclined fold tail")
+    return max(parts, key=lambda p: p.bounds[3]), np.asarray([span.coords[0], span.coords[-1]])
+
+
 def visible(poly, median, flags, form=None):
+    if form == "横倾折" and flags[1]:
+        # Measure the drop before trimming a covered start. Keep cuts in
+        # writing order for visible_arcs and exposed_edges.
+        body, tail = inclined_fold_tail(poly)
+        body, marks = visible(body, median, (flags[0], False), form)
+        return body, marks + [tail]
     marks = []
     if any(flags):
         if form in ("垂竖", "变宽垂竖", "齐横"):
@@ -181,7 +204,7 @@ def summarize(items, flags, paths, features=None, name=None, glyphs=None):
     edges = []
     for k, i, p, median in items:
         try:
-            rings, marks = sample(paths[p], median, flags, form)
+            rings, marks = sample(paths[p], median, flags, contour_form(name, form))
             img, wh = raster(rings)
             if form:
                 poly = (
@@ -332,7 +355,7 @@ def build_summaries(atlas, previous=None):
         refs = pins.get((name, tuple(vec)), [])
         old = (previous or {}).get(str(group))
         if (old and old["references"] == refs and old["features"] == vec
-                and (not refs or "exposed" in old) and old.get("version")==13):
+                and (not refs or "exposed" in old) and old.get("version")==14):
             rows[str(group)] = old
             continue
         items = []
@@ -355,7 +378,7 @@ def build_summaries(atlas, previous=None):
         ]
         rows[str(group)] = dict(
             name=name,
-            version=13, features=vec,
+            version=14, features=vec,
             references=[[k, i] for k, i, _ in used],
             fingerprints=[h for _, _, h in used],
             **summary,

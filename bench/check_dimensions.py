@@ -77,7 +77,7 @@ def build(out):
                     inferred=v,
                     options=[
                         sorted(forms[name] | {v[0]}),
-                        ["无", "直", "弧"] if name.startswith("竖") else ["无", "有"],
+                        ["无", "直", "弧"] if name.startswith("竖") or name == "撇" else ["无", "有"],
                         *[["无", "有"] for _ in range(3)],
                     ],
                     fingerprint=hashes[k],

@@ -449,6 +449,36 @@ export function terminalSeam(rings, neighbors, inside) {
   return false;
 }
 
+// A 撇 has no fixed shaft direction. Follow the underside of the cap
+// from its rightmost point up to the inward turn onto the shaft.
+export function pieHeadKind(rings, [, bottom, , height]) {
+  const top = bottom + height;
+  const ring = rings.find(r => r.some(([, y]) => y >= top - .01));
+  if (!ring) return "直";
+  const points = ring.filter(([x,y], i) => x !== ring.at(i-1)[0] || y !== ring.at(i-1)[1]);
+  const tip = points.reduce((best, [x,y], i) =>
+    y >= top - .55 * height && (best < 0 || x > points[best][0]) ? i : best, -1);
+  if (tip < 0) return "直";
+  const [x,y] = points[tip];
+  const at = j => points[(j + points.length) % points.length];
+  const step = at(tip+1)[1] < at(tip-1)[1] ? 1 : -1;
+  const edge = [];
+  for (let j = 1; j < points.length; j++) {
+    const [u,v] = at(tip + step*j);
+    const dx = x-u, dy = y-v;
+    if (dx < 0 || dy < -1 || dy > .4*height) break;
+    const span = Math.hypot(dx,dy);
+    // Signed deviation from the chord. A straight bevel stays straight
+    // regardless of length, tilt or subdivisions along the return.
+    if (edge.some(([a,b]) => b*dx-a*dy > span * .6)) return "弧";
+    const [a,b] = edge.at(-1) ?? [0,0];
+    const [w,z] = at(tip + step*(j+1));
+    if ((dx-a)*(v-z) - (dy-b)*(u-w) > 1e-6) break;
+    edge.push([dx,dy]);
+  }
+  return "直";
+}
+
 // Measure the right-hand projection relative to the first descending edge.
 // The hook, return stroke, and any following folds must stay out of the fit.
 export function verticalHead(rings, [, bottom, , h], shaft) {

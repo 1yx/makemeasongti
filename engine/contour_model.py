@@ -84,7 +84,13 @@ def stretch(d, length, target, start, end):
     return d + (target - length) * np.clip((d - start) / (length - start - end), 0, 1)
 
 
+def contour_form(name, form):
+    """Keep donor keys distinct while sharing the geometry of a vertical fold."""
+    return "横垂折" if name == "横折钩" and form == "类似横折" else form
+
+
 def register(poly, form, features=None, name=None, cuts=None):
+    form = contour_form(name, form)
     record = _register(poly, form, features, name)
     # Landmark-based measurements already skip covered terminal features.
     if cuts and not isinstance(record[1], dict):
@@ -287,6 +293,9 @@ def fit(samples, form):
         and samples[0][1].get("kind") == "fold"
     ):
         return fold_rules.fit(samples, form)
+    # The 横撇 homonym uses the landmark dictionary handled above.
+    if form == "类似横折":
+        form = "横垂折"
     if form in pie_rules.FORMS:
         return pie_rules.fit(samples)
     if any(len(r) == 3 for r in samples):
@@ -337,6 +346,8 @@ def fit(samples, form):
 def score(model, record, form):
     if isinstance(model, dict) and model.get("kind") == "fold":
         return fold_rules.score(model, record)
+    if form == "类似横折":
+        form = "横垂折"
     if form in pie_rules.FORMS:
         return pie_rules.score(model, record)
     center, band, w, margin = model[:4]

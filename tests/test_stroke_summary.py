@@ -30,6 +30,33 @@ class GroupSummaries(unittest.TestCase):
                 baseline["heat"],
             )
 
+    def test_inclined_fold_keeps_88_percent_of_drop_regardless_of_bar(self):
+        for bar in (180, 650):
+            for h in (100, 350):
+                p = Polygon([(0,h), (bar,h), (bar-20,0), (bar+40,0),
+                             (bar+60,h), (bar+80,h+10), (bar+30,h+60),
+                             (bar,h+30), (0,h+30)])
+                # The guide overshoots and bends away from the true foot.
+                guide = [(0,h+15),(bar+30,h+15),(bar+20,h/2),(bar+100,-70)]
+                body, cuts = visible(p, guide, (False, True), "横倾折")
+                self.assertEqual(len(cuts), 1)
+                self.assertAlmostEqual(body.bounds[1], .12*h)
+                self.assertAlmostEqual(p.area - body.area, .12*h*60)
+                self.assertEqual(cuts[0][0][1], cuts[0][1][1])
+                both, marks = visible(p, guide, (True, True), "横倾折")
+                self.assertEqual(len(marks), 2)
+                self.assertGreater(marks[0][0][1], h-1)
+                self.assertAlmostEqual(marks[1][0][1], .12*h)
+                self.assertAlmostEqual(both.bounds[1], .12*h)
+                full, marks = visible(p, guide, (False, False), "横倾折")
+                self.assertEqual((full, marks), (p, []))
+
+    def test_inclined_fold_refuses_two_disjoint_feet(self):
+        p = Polygon([(0,300),(300,300),(280,0),(220,0),(240,270),
+                     (60,270),(60,0),(0,0)])
+        with self.assertRaises(ValueError):
+            visible(p, [(0,285),(270,285),(250,0)], (False,True), "横倾折")
+
     def test_cut_keeps_returning_arm(self):
         shape = Polygon(
             [

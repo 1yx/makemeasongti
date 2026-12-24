@@ -4,9 +4,32 @@ from itertools import pairwise
 from math import hypot
 
 from shapely.geometry import LineString, box
+from shapely.ops import linemerge
 
 from engine.corner_profile import exposed
 from engine.width_transition import band
+
+
+def native_fold_foot(part, ink):
+    """Verify the final exposed foot against the font, without fitting a template."""
+    rails = band(part, 1)
+    if not rails or ink is None:
+        return False
+    left, right = rails
+    width = right - left
+    bottom = part.bounds[1]
+    # The bottom arc must be original ink, not an internal cut across a hook.
+    # Sample the underside away from either rail and check the whole arc.
+    strip = box(left + .05*width, bottom - width, right - .05*width, bottom + .55*width)
+    arc = part.boundary.intersection(strip)
+    if arc.geom_type == "MultiLineString":  # SVG start point inside the foot
+        arc = linemerge(arc)
+    if arc.geom_type != "LineString" or arc.is_empty or arc.length < .89*width:
+        return False
+    if not ink.boundary.buffer(.5).covers(arc):
+        return False
+    chord = LineString([arc.coords[0], arc.coords[-1]])
+    return arc.hausdorff_distance(chord) > .02*width
 
 
 def cap(part, ink, lo, hi):

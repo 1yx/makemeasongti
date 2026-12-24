@@ -148,8 +148,9 @@ def double_seam(poly, a, b, c, neighbors):
 
 
 def measure(poly, vec, neighbors=None, *, seat=None):
+    has_serif = vec[1] in ("直", "弧", "有")  # Also support archived binary labels.
     left, right, face = edges(poly, neighbors)
-    if neighbors and vec[1] == "有" and vec[3] == "无":
+    if neighbors and has_serif and vec[3] == "无":
         # A neighbouring stroke can split the top face into nearly
         # collinear segments, or bevel its upper left corner.
         from shapely.geometry import LineString
@@ -188,7 +189,7 @@ def measure(poly, vec, neighbors=None, *, seat=None):
                   and right[2,1]<right[1,1] and right[-1,1]<right[1,1]-12))):
         # The short return of a straight serif is not a shaft tangent.
         root = 1
-    elif vec[3] == "无" and (vec[1] == "有" or length(face) > 82):
+    elif vec[3] == "无" and (has_serif or length(face) > 82):
         # The serif terminates at the inward turn just below the top face.
         a = arc(right)
         candidates = np.where(
@@ -199,7 +200,7 @@ def measure(poly, vec, neighbors=None, *, seat=None):
             u = right[candidates] - at(right, a, t - 12)
             v = at(right, a, t + 12) - right[candidates]
             turn = np.arctan2(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0], (u * v).sum(1))
-            if vec[1] == "有" or turn.max() > 0.28:
+            if has_serif or turn.max() > 0.28:
                 root = int(candidates[turn.argmax()])
     if seated_head:
         root = 1
@@ -239,9 +240,9 @@ def measure(poly, vec, neighbors=None, *, seat=None):
     props["反向弯折"] = max(reverse_turn(left), reverse_turn(right))
     if vec[3] == "无":
         props["头部切面"] = (
-            length(face) if vec[1] == "有" else abs((face if seated_head else base-left[0]) @ normal[0])
+            length(face) if has_serif else abs((face if seated_head else base-left[0]) @ normal[0])
         )
-        if vec[1] == "有":
+        if has_serif:
             props["衬线回收"] = length(face + left[0] - base)
     if vec[4] == "无":
         tail = right[-1] - left[-1]

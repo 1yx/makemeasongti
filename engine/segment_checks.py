@@ -189,6 +189,8 @@ def check(names, vectors, polys, guides, valid):
     ):
         if not ok or not v:
             continue
+        if name == "横折钩" and v[0] == "类似横折":
+            name = "横折"
         if name in compound_geometry.LEGS:
             try:
                 local = compound_geometry.inspect(p, g, name)
@@ -231,7 +233,8 @@ def check(names, vectors, polys, guides, valid):
         # Atypical angles and widths alone are allowed, especially in
         # slanted folds. Require corroboration from the actual ink.
         if (
-            vectors[i][0] in ("横垂折", "垂竖折", "齐横直折")
+            (vectors[i][0] in ("横垂折", "垂竖折", "齐横直折")
+             or (names[i] == "横折钩" and vectors[i][0] == "类似横折"))
             and abs(r.get("bend", 90) - 90) > 25
             and any(not 0.55 < m.get("relative", 1) < 1.65 for m in legs)
         ):

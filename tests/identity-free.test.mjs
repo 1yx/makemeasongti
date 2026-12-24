@@ -92,3 +92,58 @@ test("提按起笔与竖身选参考缘，高宽比接近时仍可区分", () =>
     assert.equal(tiMedian(paths[g.paths[i-1]], "提")?.kind, kind, k);
   }
 });
+
+test("连三撇点覆盖首中末三笔，单笔、两连和被隔开的撇点保留常规形态", async () => {
+  const { revisedAxes } = await import("../bench/stroke_dimensions.mjs");
+  const path = "M 210 850 L 250 820 L 115 740 Q 250 680 202 610 L 170 615 Q 140 705 80 740 Z";
+  const classifyRun = names => {
+    const strokes = names.map((_, i) => path.replace(/(\d+) (\d+)/g,
+      (_, x, y) => `${Number(x) + i * 220} ${y}`));
+    const analyzer = makeAnalyzer(null, strokes, strokes.map(s => outlineBounds(s)));
+    return analyzer(null, { seq: names.map(n => [n]), paths: names.map((_, i) => i) }, "paths");
+  };
+  const one = classifyRun(["撇点"])[0];
+  assert.equal(one[0], "常规撇点");
+  const triple = classifyRun(["撇点", "撇点", "撇点"]);
+  for (const v of triple) {
+    assert.deepEqual(v, ["连三撇点", ...one.slice(1)]);
+    assert.deepEqual(revisedAxes("撇点", one, v), v);
+  }
+  const mixed = classifyRun(["撇点", "撇点", "横", "撇点", "撇点", "撇点", "横", "撇点"]);
+  assert.deepEqual([0, 1, 3, 4, 5, 7].map(i => mixed[i][0]),
+    ["常规撇点", "常规撇点", "连三撇点", "连三撇点", "连三撇点", "常规撇点"]);
+});
+
+test("撇头按回收边区分直弧，平接保留无衬线", async () => {
+  const { pieHeadKind } = await import("../geometry/stroke-landmarks.mjs");
+  const { revisedAxes } = await import("../bench/stroke_dimensions.mjs");
+  for (const [key, kind] of [["断9","直"], ["严7","直"], ["八1","弧"], ["瞪8","弧"], ["舟1","弧"], ["项5","无"]]) {
+    const v = analyze(null, sample(key[0]), "paths")[+key.slice(1)-1];
+    assert.equal(v[1], kind, key);
+    assert.deepEqual(revisedAxes("撇", [v[0],kind === "无" ? "无" : "有", ...v.slice(2)], v), v);
+  }
+  // Same endpoints and cap length. Reverse winding and subdivide the bevel.
+  for (const [mid, kind] of [[[519.68,724.992],"直"], [[524,716],"弧"]]) {
+    const ring = [[446.464,764.928],[526.336,738.304],mid,[513.024,711.68],[513.024,455.68],[280,0]];
+    for (const points of [ring, [...ring].reverse()])
+      assert.equal(pieHeadKind([points],[280,0,246.336,764.928]),kind);
+  }
+});
+
+test("横折折撇按折角偏移分组，同宽高比下仍可区分", async () => {
+  const { doubleFoldPieForm, revisedAxes } = await import("../bench/stroke_dimensions.mjs");
+  for (const [key, kind] of [["及2","及型"], ["圾5","及型"], ["廷5","廴型"], ["建7","廴型"]]) {
+    const g = sample(key[0]);
+    const v = analyze(null, {paths:g.paths, seq:g.seq.map(([n]) => [n])}, "paths")[+key[1]-1];
+    assert.equal(v[0], kind+"横折折撇", key);
+    const old = ["常规横折折撇","有","无","有","无"];
+    assert.deepEqual(revisedAxes("横折折撇", old, v), [v[0], ...old.slice(1)]);
+  }
+  for (const scale of [1, 3]) for (const offset of [26, 27]) {
+    const points = [[10,150],[70,140],[10+offset,95],[100,95],[0,0]];
+    const ring = points.map(([x,y]) => [x*scale-5,y*scale+2]);
+    assert.equal(doubleFoldPieForm([ring], [-5,2,100*scale,150*scale]),
+      offset < 27 ? "廴型横折折撇" : "及型横折折撇");
+  }
+  assert.equal(doubleFoldPieForm([[[0,100],[30,100],[0,0]]], [0,0,30,100]), null);
+});

@@ -109,6 +109,15 @@ def inspect_turn(poly, ink, neighbors, reason):
         if split_tail:
             left = left[:-1]
         root = cap_root(right, border)
+        # A shared end can leave very little right rail below the serif.
+        # Verify both entire rails before measuring from that shorter side.
+        reverse_probe = (
+            reason == "右缘转角异常" and root > 0
+            and arc(right[root:])[-1] < arc(left)[-1]
+            and any(edge.buffer(.8).covers(tail_face) for edge in other)
+            and border.distance(tail_face.interpolate(.5, normalized=True)) > .8
+            and all(border.buffer(.8).covers(LineString(rail)) for rail in (left, right[root:]))
+        )
         rails, contacts = [], []
         for points in (left, right[root:]):
             if np.max(abs(turns(points, 6))) >= 90:
@@ -116,7 +125,8 @@ def inspect_turn(poly, ink, neighbors, reason):
             line = LineString(points)
             head, tail = [terminal_contact(line, border, other, sign) for sign in (1,-1)]
             rail = np.asarray(substring(line, head, line.length-tail).coords)
-            if len(rail) < 2 or arc(rail)[-1] < 40:
+            minimum = 32 if reverse_probe and len(rails) == 1 else 40
+            if len(rail) < 2 or arc(rail)[-1] < minimum:
                 return None
             rails.append(rail)
             contacts.append([head, tail])
@@ -127,12 +137,19 @@ def inspect_turn(poly, ink, neighbors, reason):
         if max(peaks) > 18:
             return None
         widths = shaft_widths(*rails)
+        from_right = widths is None and reverse_probe
+        if from_right:
+            # Reverse both directions to retain inward normals, then restore
+            # head-to-tail order for the same taper and notch checks.
+            widths = shaft_widths(rails[1][::-1], rails[0][::-1])
+            if widths is not None:
+                widths = widths[::-1]
         if widths is None or not 20 < max(widths) < 110:
             return None
         step = np.diff(widths)
         if step.max() > 6 or np.any((step[:-1] < -8) & (step[1:] > 4)):
             return None
-        return dict(initial=reason, seated=seated, split_tail=bool(split_tail), contacts=contacts, native_serif=bool(root),
+        return dict(initial=reason, from_right=bool(from_right), seated=seated, split_tail=bool(split_tail), contacts=contacts, native_serif=bool(root),
                     turns=np.round(peaks, 2).tolist(), widths=widths.round(2).tolist())
     except (ValueError, GEOSException):
         return None

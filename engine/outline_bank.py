@@ -12,7 +12,7 @@ if __package__ in (None, ""):
 from bench.stroke_summary import visible, references, fingerprint
 from engine.outlines import parse, shape
 from engine.rejected_layout import policies, reference_allowed
-from engine.contour_model import register
+from engine.contour_model import contour_form, register
 from engine import exposed_edges, corner_profile
 from engine.admission import read, production_seeds, templates, vetoes, digest, validate_promoted, audit_pass
 
@@ -23,7 +23,7 @@ def append_sample(bank, k, slot, name, vec, glyph, line=None):
     if line is None:
         line = glyph["medians"][slot - 1]
     original = shape(parse(path))
-    poly, cuts = visible(original, line, tuple(x == "有" for x in vec[3:]), vec[0])
+    poly, cuts = visible(original, line, tuple(x == "有" for x in vec[3:]), contour_form(name, vec[0]))
     neighbors = [shape(parse(s)) for i, s in enumerate(glyph["strokes"])
                  if i != slot - 1] if cuts else []
     edge = exposed_edges.measure(original, poly, cuts, vec, neighbors)[0]
@@ -121,7 +121,8 @@ def add_hook_references(samples, pins, approved, vectors):
 
 
 def supplement(bank, approved, vectors, data, rules):
-    """Supplement with reviewed peers. Exact rectangles also admit verified production shapes."""
+    """Supplement reviewed peers with verified rectangles and native rounded feet."""
+    from engine.native_evidence import native_fold_foot
     from engine.reference_pool import CAPACITY, sample, select
     from shapely.errors import GEOSException
 
@@ -135,7 +136,7 @@ def supplement(bank, approved, vectors, data, rules):
             continue
         review = data / "reviews" / f"{ord(k):x}.json"
         reviewed = kind == "human" and review.exists() and read(review).get("decision") == "reviewed_pass"
-        if not reviewed and not any(v and v[0] == "类似横" for v in vectors[k]):
+        if not reviewed and not any(v and v[0] in ("类似横", "类似横折", "廴型横折折撇", "及型横折折撇") for v in vectors[k]):
             continue
         raw = path.read_bytes()
         if digest(raw) != expected:
@@ -145,7 +146,8 @@ def supplement(bank, approved, vectors, data, rules):
             if not vec:
                 continue
             name = catalog[k]["sequence"][slot-1][0]
-            if not reviewed and (name != "平点" or vec[0] != "类似横"):
+            rounded = name == "横折钩" and vec[0] == "类似横折" and vec[2] == "有" and vec[4] == "无"
+            if not reviewed and not rounded and name != "横折折撇" and (name != "平点" or vec[0] != "类似横"):
                 continue
             key = name, tuple(vec)
             if k in groups[key] or k in options[key]:
@@ -155,6 +157,10 @@ def supplement(bank, approved, vectors, data, rules):
                 poly = shape(parse(glyph["strokes"][slot-1]))
                 if poly.geom_type != "Polygon" or not poly.is_valid or poly.is_empty or poly.interiors:
                     continue
+                if rounded:
+                    source = data / "font-inputs" / f"{ord(k):x}.json"
+                    if not source.exists() or not native_fold_foot(poly, shape(parse(read(source)["path"]))):
+                        continue
                 append_sample(one, k, slot, name, vec, glyph)
             except (ValueError, GEOSException):
                 continue
@@ -299,19 +305,27 @@ def build(dest, excluded, targets, pool):
                     continue
             if fingerprint(path, line) != expected_hash:
                 continue
-            if name in ("撇折", "撇", "横撇", "平点", "竖提"):
+            if name in ("撇折", "撇", "横撇", "平点", "撇点", "横折折撇", "竖提"):
                 current = index["vectors"].get(k)
                 if not current or not current[slot-1]:
                     continue
                 new = current[slot-1]
                 if new != vec:
                     if (name in ("撇", "横撇", "撇折") and new[:4] == vec[:4]
-                            or name == "平点" and new[1:] == vec[1:]):
+                            or name == "撇" and vec[1] == "有" and new[1] in ("直", "弧")
+                            and new[0] == vec[0] and new[2:4] == vec[2:4]
+                            or name in ("平点", "撇点", "横折折撇") and new[1:] == vec[1:]):
                         moved.append((k, slot, name, new, g, line))
                     continue
             if (name == "竖" and k in files
                     and index["vectors"][k][slot-1] != vec):
                 continue
+            if name == "横折钩" and k in files:
+                fresh = index["vectors"][k][slot-1]
+                if fresh != vec:
+                    if fresh and fresh[0] == "类似横折" and fresh[1:] == vec[1:]:
+                        moved.append((k, slot, name, fresh, g, line))
+                    continue
             if name == "竖折折钩":
                 # A verified outline may have moved to another leading direction.
                 # Never transfer votes across a change in the four end labels.

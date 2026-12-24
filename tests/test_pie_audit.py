@@ -19,6 +19,12 @@ class PieAudit(unittest.TestCase):
                 proof = inspect_turn(shape(parse(row["stroke"])), shape(parse(ink)),
                                      [shape(parse(q)) for q in row["neighbors"]], row["reason"])
                 self.assertEqual(proof is None, row["rejected"])
+                if row.get("from_right"):
+                    self.assertTrue(proof["native_serif"])
+                    self.assertTrue(proof["from_right"])
+                    self.assertGreaterEqual(len(proof["widths"]), 11)
+                    self.assertIsNone(inspect_turn(shape(parse(row["stroke"])), shape(parse(ink)),
+                                                   [], row["reason"]))
                 json.dumps(proof)
 
     def test_shared_edge_requires_both_neighbor_and_ink(self):

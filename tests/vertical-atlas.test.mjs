@@ -333,7 +333,7 @@ test("平接和斜切分开判断，保留直头衬线及短撇顿头", async ()
     ["玛3 足4 劲4 玩3 现3", ["垂竖", "无", "无", "无", "有"]],
     ["换6 涣6 焕7 痪8", ["垂竖", "直", "无", "有", "无"]],
     ["项5 陌4 面2 首4", ["短撇", "无", "无", "无", "无"]],
-    ["舟1 鸟1 向1", ["短撇", "有", "无", "无", "无"]],
+    ["舟1 鸟1 向1", ["短撇", "弧", "无", "无", "无"]],
   ]) {
     for (const [k, slot] of keys.split(" "))
       assert.deepEqual(analyze("测", glyphs[k], "paths")[slot - 1], vec, k);
@@ -490,4 +490,26 @@ test("水平整面平接压过竖钩右侧的斜边，局部接触不抹掉衬�
   }, "paths")[1];
   assert.deepEqual(check(0, "竖钩").slice(1,4), ["无","有","无"]);
   assert.equal(check(2, "竖钩")[1], "直");
+});
+
+test("横折钩的直身圆弧脚沿用横折衬线，平切和短钩不能冒充圆弧脚", async () => {
+  const { revisedAxes } = await import("../bench/stroke_dimensions.mjs");
+  const start = "M 100 740 L 480 740 L 516 780 L 590 720 Q 580 706 550 705 L 550 300 ";
+  const end = " L 486 710 L 100 710 Z";
+  function labels(foot) {
+    const path = start + foot + end;
+    const analyze = geometryAnalyzer(null, [path], [pathBounds(path)]);
+    return ["横折钩", "横折"].map(name =>
+      analyze(null, { seq: [[name]], paths: [0] }, "paths")[0]);
+  }
+  const arc = "Q 548 293 533 286 Q 516 279 495 279 L 486 279";
+  const [rounded, fold] = labels(arc);
+  assert.equal(rounded[0], "类似横折");
+  assert.equal(rounded[2], "有");
+  assert.equal(rounded[2], fold[2]);
+  for (const foot of ["L 486 300", "L 486 279", arc + " L 464 288 L 464 301 L 486 299"]) {
+    assert.notEqual(labels(foot)[0][0], "类似横折");
+  }
+  const old = ["齐横直折", "无", "无", "有", "无"];
+  assert.deepEqual(revisedAxes("横折钩", old, rounded), ["类似横折", "无", "有", "有", "无"]);
 });

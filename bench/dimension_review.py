@@ -177,7 +177,7 @@ class Review:
                 char=k, stroke=i + 1, name=name, fingerprint=fp, confirmed=vec,
                 options=[
                     sorted(self.forms[name] | {inferred[0]}),
-                    ["无", "直", "弧"] if name.startswith("竖") else ["无", "有"],
+                    ["无", "直", "弧"] if name.startswith("竖") or name == "撇" else ["无", "有"],
                     *[["无", "有"] for _ in range(3)],
                 ],
             )

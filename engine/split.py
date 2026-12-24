@@ -1374,6 +1374,76 @@ def search_regions(k, gate):
             continue
 
 
+def spatial_recovery(k, drafts):
+    """Try native row anchors and connected subdivisions only on failed drafts."""
+    from engine.spatial_retry import placements, fill_missing
+    from engine.joint_seam import solid
+
+    names = [s[0] for s in seq(k)]
+    seen, plans = set(), set()
+    token = lookup.set("order")
+    try:
+        for original, changes, source in sorted(list(drafts), key=review_rank):
+            broken = {i for i, p in enumerate(original[0]) if not solid(p)}
+            if not broken or source.get("rejected_layout"):
+                continue
+            options = placements(k, original[3], original[-1], broken)
+            for plan in [None, *options]:
+                try:
+                    if plan is None:
+                        result, log = original, changes
+                    else:
+                        key = tuple((m["char"], m["source"], tuple(m["slots"]), str(m["bounds"])) for m in plan)
+                        if key in plans or len(plans) >= 8:
+                            continue
+                        plans.add(key)
+                        result = attempt(k, 0, dict(matches=plan, slot=-1))
+                        # The parent score belongs to the unsplit group. Record
+                        # the actual projected fit for each new source block.
+                        for match in result[3]:
+                            ids = [j-1 for j in match["slots"]]
+                            prior = unary_union([result[1][i] for i in ids])
+                            match["score"] = round(prior.difference(result[-1]).area / max(prior.area, 1), 4)
+                            match["alignment"] = "native-rows"
+                        log = [dict(kind="layout", rule="按原字横段重新定位", strokes=sorted(i+1 for i in broken))]
+                    candidates = list(fill_missing(result)) if any(p.is_empty for p in result[0]) else [result]
+                    for candidate in candidates:
+                        parts = candidate[0]
+                        key = tuple(p.wkb for p in parts)
+                        if key in seen or any(p.is_empty for p in parts):
+                            continue
+                        seen.add(key)
+                        trial, repairs = refine(k, (list(parts), *candidate[1:]))
+                        parts = trial[0]
+                        if (not all(map(solid, parts)) or rejected_layout.rejected(k, parts)
+                                or unary_union(parts).symmetric_difference(trial[-1]).area > .001):
+                            continue
+                        rows = group_checks(k, trial, joint=True)
+                        seam_review.audit(rows, seam_review.contact_risks(parts))
+                        seam_review.audit(rows, ownership_checks(names, parts)[1])
+                        proof = dict(checks=rows, passed=False, retrieval="order",
+                                     spatial_retry=True, rejected_layout=False,
+                                     initial=sorted(failures(rows)), trials=[])
+                        extra = []
+                        if candidate is not result:
+                            slots = [i for i, (a, b) in enumerate(zip(result[0], parts), 1)
+                                     if a.symmetric_difference(b).area > .001]
+                            extra.append(dict(kind="ownership", rule="空笔与相邻墨区联合重分", strokes=slots))
+                        revised = (trial, log + extra + repairs, proof)
+                        if len(failures(rows)) <= 4:
+                            revised = final_recovery(k, *revised, peers=banks)
+                        if revised[2]["passed"]:
+                            final = revised[0][0]
+                            if not any(seam_review.contact_risks(final)) and not ownership_checks(names, final)[1]:
+                                return revised
+                        elif len(failures(revised[2]["checks"])) < len(failures(source["checks"])):
+                            drafts.append(revised)
+                except (ValueError, sh.errors.GEOSException):
+                    continue
+    finally:
+        lookup.reset(token)
+
+
 def project(k, order_only=False, *, strict=False):
     # Preserve the first full pass. Rank whole failed drafts for review only.
     history = []
@@ -1452,7 +1522,10 @@ def project(k, order_only=False, *, strict=False):
                 result, changes, gate = alt, log, proof
                 break
     if not gate["passed"] and outline and banks:
-        alternative = projection_retry(k, gate, retries) or face_retry(k, retries) or overlap_retry(k, retries) or bridge_retry(k, gate)
+        alternative = (
+            spatial_recovery(k, drafts) or projection_retry(k, gate, retries)
+            or face_retry(k, retries) or overlap_retry(k, retries) or bridge_retry(k, gate)
+        )
         if alternative:
             result, changes, gate = alternative
     if not gate["passed"] and outline and banks:

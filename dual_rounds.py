@@ -49,13 +49,21 @@ def check_refresh(old, new, *, revised=False):
     if revised:
         allowed.update(i for i, path in enumerate(modules, 4) if path.name in {
             "compound_geometry.py", "fold_rules.py", "ownership.py", "fold_contacts.py", "native_evidence.py", "segment_checks.py",
+            "pie_audit.py", "spatial_retry.py", "split.py",
             "seam_review.py", "contour_model.py", "quad_audit.py", "audit.py", "shape_guard.py",
         })
         # The previous signed list predates the local compound check.
         if len(baseline) + 1 == len(new["inputs"]) and "kai" not in old:
             at = next(i for i, path in enumerate(modules, 4) if path.name == "compound_geometry.py")
             baseline = baseline[:at] + [None] + baseline[at:]
+        # Round 7 signed the sorted module list before these two additions.
+        # Align only this known transition. Other input hashes remain positional.
+        if "kai" in old and len(baseline) + 2 == len(new["inputs"]):
+            for i, path in enumerate(modules, 4):
+                if path.name in {"pie_audit.py", "spatial_retry.py"}:
+                    baseline = baseline[:i] + [None] + baseline[i:]
         geometry = sorted((root / "geometry").glob("*.mjs"))
+        allowed.add(4 + len(modules) + len(geometry))  # bench/stroke_summary.py
         allowed.update(i for i, path in enumerate(geometry, 4+len(modules))
                        if path.name == "stroke-landmarks.mjs")
     for i, (a, b) in enumerate(zip(baseline, new["inputs"], strict=True)):
@@ -241,7 +249,7 @@ def run(source, out, workers=4, size=72, limit=None, *, refresh=False, revised=F
                       results=digest((source / "results.json").read_bytes()),
                       bank=result["bank_sha256"])
         if revised:
-            config["revision"] = "head-seams-taper-qa"
+            config["revision"] = "spatial-recovery-and-contour-qa"
         if (out / "plan.json").exists():
             if read(out / "plan.json") != config:
                 raise ValueError("续跑配置变化，请使用新目录")

@@ -10,6 +10,7 @@ import {
   capContact,
   roundedVerticalTail,
   verticalHead,
+  pieHeadKind,
   verticalHeadSeam,
   outgoingBar,
   horizontalFace,
@@ -260,6 +261,20 @@ function end(line, rings, neighbors) {
   };
 }
 
+// A rounded foot must end inside the same two vertical rails. A short
+// return can have a rounded underside too, so inspect the entire lower arm.
+function unhookedFold(rings, size) {
+  const [, y, , h] = size;
+  const stem = section(rings, size, .5);
+  if (stem.width <= 0 || !roundedVerticalTail(rings, size)) return false;
+  const tolerance = .02 * stem.width;
+  const left = size[0] + stem.left;
+  const foot = rings.flat().filter(([, v]) => v <= y + .5 * h);
+  return foot.length > 0 && foot.every(([u]) =>
+    u >= left - tolerance && u <= left + stem.width + tolerance) &&
+    foot.some(([u,v]) => v <= y + tolerance && Math.abs(u - left) <= tolerance);
+}
+
 // Follow the upper and right outer edges away from the corner and the hook.
 export function foldForm(rings, [x, y, w, h]) {
   function edge(axis, u) {
@@ -300,9 +315,8 @@ export function foldForm(rings, [x, y, w, h]) {
     .sort((u, v) => u - v);
   const band = intervals(rings, 1, y + h * .5).at(-1);
   const tolerance = band ? .01 * (band[1] - band[0]) : 1.2;
-  return Math.max(Math.abs(sag[1]), Math.abs(sag[7])) > tolerance
-    ? "齐横弧折"
-    : "齐横直折";
+  if (Math.max(Math.abs(sag[1]), Math.abs(sag[7])) > tolerance) return "齐横弧折";
+  return unhookedFold(rings, [x, y, w, h]) ? "类似横折" : "齐横直折";
 }
 
 // Fit the middle of the shaft, away from both serifs and component seams.
@@ -478,7 +492,8 @@ function stemTraits(rings, size, angle, headNeighbors, head, tail, banks) {
 // Classify only the terminal arm. Contact still uses the original end
 // and neighbors, so identifying a serif cannot change either coverage flag.
 function tailHasSerif(name, form, rings, size, tail) {
-  if (name === "横折") return roundedVerticalTail(rings, size);
+  if (name === "横折" || (name === "横折钩" && form === "类似横折"))
+    return roundedVerticalTail(rings, size);
   let kind = name;
   if (["竖折", "撇折", "横折折"].includes(name)) {
     const bar = outgoingBar(name, rings, size);
@@ -528,6 +543,30 @@ function narrowPair(pie, bend) {
     width < 2.6 * section(bend.rings, bend.size, .85).width &&
     Math.abs(y + h - v - height) < height * .03 &&
     x + w <= u && u - x - w < width;
+}
+
+// Each of the three positions can be the current stroke. Stay within the
+// contiguous run, so an unrelated 撇点 elsewhere keeps its own form.
+function pieDianForm(seq, i) {
+  const same = j => seq[j]?.[0] === "撇点";
+  const triple = (same(i - 2) && same(i - 1)) ||
+    (same(i - 1) && same(i + 1)) || (same(i + 1) && same(i + 2));
+  return triple ? "连三撇点" : "常规撇点";
+}
+
+// Compare the left edge of the entry with the left corner of the return.
+// Keep the descending tail out of both measurements. In the round 7 sample
+// the two offset ranges were [-.096, .119] and [.429, .566].
+export function doubleFoldPieForm(rings, [, bottom, width, height]) {
+  if (!(width > 0 && height > 0)) return null;
+  let start = Infinity, corner = Infinity;
+  for (const ring of rings) for (const [x, y] of ring) {
+    const depth = (bottom + height - y) / height;
+    if (depth < .21) start = Math.min(start, x);
+    else if (depth < .59) corner = Math.min(corner, x);
+  }
+  if (!Number.isFinite(start + corner)) return null;
+  return (corner - start) / width < .27 ? "廴型横折折撇" : "及型横折折撇";
 }
 
 export function makeAnalyzer(_glyphs, paths, dims) {
@@ -694,8 +733,11 @@ export function makeAnalyzer(_glyphs, paths, dims) {
       else if (n === "横钩") form = "常规横钩";
       else if (n === "斜钩") form = "常规斜钩";
       else if (n === "横斜钩") form = "常规横斜钩";
-      else if (n === "撇点") form = "常规撇点";
-      else if (n === "横折折撇") form = "常规横折折撇";
+      else if (n === "撇点") form = pieDianForm(g.seq, i);
+      else if (n === "横折折撇") {
+        form = doubleFoldPieForm(rings, size);
+        if (!form) return null;
+      }
       else if (n === "撇折") form = "常规撇折";
       else if (n === "竖提") {
         // 竖提分垂竖提与倾竖提：竖段偏离竖直 2.5° 以上的是斜（瓦一类）。
@@ -790,7 +832,7 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         }))) dims[1] = "有";
       if (n === "撇折" && dims[1] === "有" &&
           clippedFoldHead(rings, headNeighbors, bottom + height)) dims[3] = "有";
-      if (n.endsWith("钩")) dims[2] = yn(form !== "类似横折提");
+      if (n.endsWith("钩") && form !== "类似横折") dims[2] = yn(form !== "类似横折提");
       // 平捺下缘向右上回收的捺脚也是衬线，即使收笔不比笔身宽。
       if (isNa) dims[2] = yn(foot);
       if (n === "横折钩" && hookedBarContact(rings, neighbors, size, inside))
@@ -814,6 +856,7 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         dims[1] = "无";
         if (n.startsWith("竖")) dims[3] = "无";
       }
+      if (n === "撇" && dims[1] === "有") dims[1] = pieHeadKind(rings, size);
       return finish(dims);
     });
   };
@@ -822,10 +865,16 @@ export function makeAnalyzer(_glyphs, paths, dims) {
 // Reclassify only the revised axes when projecting historical atlas labels.
 // Interactive decisions themselves remain available in the review archive.
 export function revisedAxes(name, original, fresh) {
+  if (name === "横折折撇" && !fresh) return null;
   if (!fresh || !original) return original;
   const v = original.slice();
-  if (name === "平点" || name === "竖折折钩") v[0] = fresh[0];
+  if (name === "横折钩" && (fresh[0] === "类似横折" || original[0] === "类似横折")) {
+    v[0] = fresh[0];
+    v[2] = fresh[2];
+  }
+  if (name === "平点" || name === "撇点" || name === "横折折撇" || name === "竖折折钩") v[0] = fresh[0];
   if (["撇折","撇","横撇"].includes(name)) v[4] = fresh[4];
+  if (name === "撇" && original[1] === "有") v[1] = fresh[1];
   if (name === "竖提" && fresh[1] === "弧" && fresh[3] === "有") v[1] = fresh[1];
   return v;
 }

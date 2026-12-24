@@ -13,6 +13,7 @@ from shape_guard import apply_shape_verdict, main_parts
 from outline_gate import OutlineGate
 from engine import segment_checks
 from engine.pie_audit import inspect_turn
+from engine.native_evidence import native_fold_foot
 
 
 def ownership_risks(names, polys):
@@ -99,6 +100,13 @@ if __name__ == "__main__":
             if not detached and not hits and r.get("corner_check"):
                 bank.confirm_corners(char, r["name"], metrics, parts[0], line, ink, contacts)
             index = r["stroke"] - 1
+            # A synthetic rounded cut through a missing hook can look plausible.
+            # Require the exposed arc to follow the original font boundary.
+            if (not detached and r["name"] == "横折钩"
+                    and r["features"][0] == "类似横折" and r["features"][4] == "无"):
+                metrics["native_foot"] = native_fold_foot(parts[0], ink)
+                if not metrics["native_foot"]:
+                    metrics.update(reason="圆弧收尾缺少原字外缘支持", segment_error=True)
             if (r["name"] == "撇" and r["features"][0] == "长撇"
                     and not detached and index not in errors and not metrics.get("segment_error")
                     and not any(r["stroke"] in h["strokes"] for h in hits)):
