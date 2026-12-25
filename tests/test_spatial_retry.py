@@ -7,17 +7,53 @@ from shapely.ops import unary_union
 from engine.joint_seam import solid
 from engine.spatial_retry import (
     bands,
+    best_window,
     compatible,
     contact_tips,
     counter_frames,
     extend_approach,
     fill_missing,
+    layout_axes,
     match_counters,
+    preserves_order,
+    recover_bodies,
     runs,
 )
 
 
 class SpatialRecovery(unittest.TestCase):
+    def test_nested_placement_obeys_both_ids_axes_in_font_coordinates(self):
+        atoms = [
+            {"path": p}
+            for p in [["root[0]", "left[0]"], ["root[0]", "left[1]"], ["root[1]"]]
+        ]
+        models = {
+            k: {"glyph": {"operator": op}} for k, op in [("root", "⿰"), ("left", "⿱")]
+        }
+        plan = [
+            {"slots": [j], "bounds": [[x, y], [x + 10, y + 10]]}
+            for j, x, y in [(3, 50, 25), (2, 0, 0), (1, 0, 50)]
+        ]
+        axes = list(layout_axes(atoms, plan, models))
+        self.assertTrue(preserves_order(plan, axes))
+        for i in (0, 1):
+            swapped = [m.copy() for m in plan]
+            swapped[i]["bounds"], swapped[2]["bounds"] = (
+                swapped[2]["bounds"],
+                swapped[i]["bounds"],
+            )
+            self.assertFalse(preserves_order(swapped, axes))
+
+    def test_neighbor_span_disambiguates_repeated_ink(self):
+        tile = np.zeros((32, 32), dtype=np.uint8)
+        tile[12:16, :] = tile[:, 6:10] = 255
+        goal = np.zeros((128, 128), dtype=np.uint8)
+        goal[8:40, 32:64] = goal[72:104, 32:64] = tile
+        args = goal, tile, np.array([[32, 8], [64, 40]]), [32, 32]
+        self.assertEqual(best_window(*args)[1], (32, 8, 32, 32))
+        self.assertEqual(best_window(*args, expected=[48, 88])[1], (32, 72, 32, 32))
+        self.assertEqual(np.count_nonzero(goal), 2 * np.count_nonzero(tile))
+
     def test_dot_below_roof_is_not_a_roof_dot(self):
         expected = [
             np.array(a)
@@ -256,3 +292,118 @@ class NativeWindows(unittest.TestCase):
         self.assertEqual(run([120, 114]), ([0], [80, 90]))
         self.assertEqual(run([120, 114], True), ([], [115, 110]))
         self.assertEqual(run([174, 112]), ([], [115, 110]))
+
+
+class BodyRecovery(unittest.TestCase):
+    def draft(self, parts, priors, guides):
+        ink = unary_union(parts)
+        return parts, priors, guides, [], {}, [ink], ink
+
+    def test_multiple_short_seams_preserve_shared_crossing(self):
+        stem = box(0, 0, 60, 300)
+        bars = [box(60, y, 150, y + 8) for y in (40, 210)]
+        cross = box(-90, 130, 180, 160)
+        owner = unary_union([stem, *bars])
+        draft = self.draft(
+            [owner, Polygon(), Polygon(), cross],
+            [stem, *bars, cross],
+            [
+                [(30, 290), (30, 10)],
+                [(65, 44), (145, 44)],
+                [(65, 214), (145, 214)],
+                [(-80, 145), (175, 145)],
+            ],
+        )
+        trial = recover_bodies(draft)
+        for p, q in zip(trial[0], draft[1], strict=True):
+            self.assertTrue(p.equals(q))
+        self.assertEqual(len(trial[4]), 2)
+        self.assertEqual(len(trial[5]), 3)
+        self.assertTrue(unary_union(trial[5]).equals(draft[-1]))
+        self.assertTrue(draft[0][1].is_empty)
+        self.assertTrue(
+            trial[0][0].intersection(cross).equals(owner.intersection(cross))
+        )
+
+    def test_two_bridges_required_around_window(self):
+        stem = box(0, 0, 40, 240)
+        fold = unary_union(
+            [box(40, 30, 180, 60), box(40, 180, 180, 210), box(150, 30, 180, 210)]
+        )
+        draft = self.draft(
+            [fold.union(stem), Polygon()],
+            [fold, stem],
+            [[(50, 195), (165, 195), (165, 45), (50, 45)], [(20, 230), (20, 10)]],
+        )
+        trial = recover_bodies(draft)
+        self.assertEqual(len(trial[4]), 2)
+        self.assertTrue(trial[0][1].equals(stem))
+        self.assertTrue(trial[0][0].equals(fold))
+        self.assertEqual(len(trial[5]), 2)
+
+    def test_duplicate_claims_and_crossing_are_not_separable(self):
+        stem = box(0, 0, 60, 300)
+        tip = box(60, 60, 150, 80)
+        guide = [(65, 70), (145, 70)]
+        draft = self.draft(
+            [stem.union(tip), Polygon(), Polygon()],
+            [stem, tip, tip],
+            [[(30, 290), (30, 10)], guide, guide],
+        )
+        self.assertIs(recover_bodies(draft), draft)
+        cross = box(80, 0, 110, 120)
+        draft = self.draft(
+            [stem.union(tip), Polygon(), cross],
+            [stem, tip, cross],
+            [[(30, 290), (30, 10)], guide, [(95, 115), (95, 5)]],
+        )
+        self.assertIs(recover_bodies(draft), draft)
+
+    def test_detached_body_is_refit_only_when_near_and_unique(self):
+        bar = box(0, 0, 360, 30)
+        dot = box(210, 60, 270, 130)
+        for x, ok in [(185, True), (10, False)]:
+            draft = self.draft(
+                [bar.union(dot), Polygon()],
+                [bar, box(x, 40, x + 60, 110)],
+                [[(10, 15), (355, 15)], [(x + 15, 95), (x + 45, 50)]],
+            )
+            trial = recover_bodies(draft)
+            self.assertEqual(trial[0][1].equals(dot), ok)
+            if ok:
+                self.assertTrue(trial[1][1].equals(dot))
+                np.testing.assert_allclose(trial[2][1], [[225, 115], [255, 70]])
+
+    def test_native_contacts_on_saved_transfers(self):
+        import json
+        from pathlib import Path
+
+        from shapely import from_wkt
+
+        # Fixed pre-repair geometry. The adjacent parallel bars and the guide
+        # inside a fold do not supply a boundary for a new stroke.
+        expected = {"臍": 2, "籌": 1, "飙": None, "饜": -1, "鹹": -1}
+        for row in json.loads(
+            Path(__file__).with_name("bridge_cases.json").read_text()
+        ):
+            key = row["char"]
+            bridges = expected[key]
+            if key == "飙":
+                bridges = 0 if row["slots"][1] == 4 else 1
+            for label in [key, "甲"]:
+                with self.subTest(source=key, slots=row["slots"], label=label):
+                    carrier = from_wkt(row["owner"])
+                    draft = self.draft(
+                        [carrier, Polygon()],
+                        list(map(from_wkt, row["priors"])),
+                        row["guides"],
+                    )
+                    draft[3].append({"char": label, "slots": row["slots"]})
+                    q = recover_bodies(draft)
+                    if bridges == -1:
+                        self.assertIs(q, draft)
+                        continue
+                    self.assertTrue(all(map(solid, q[0])))
+                    self.assertTrue(unary_union(q[0]).equals(carrier))
+                    self.assertEqual(q[0][0].intersection(q[0][1]).area, 0)
+                    self.assertEqual(len(q[4]), bridges)

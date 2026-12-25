@@ -956,6 +956,78 @@ def defects(draft):
     return (sum(not solid(p) for p in draft[0]), sum(p.is_empty for p in draft[0]))
 
 
+def joint_placement(k, raw, current):
+    """Retry the original donor mapping before accepting a broken segmentation."""
+    from engine.spatial_retry import joint_plans, recover_bodies
+    from engine.joint_seam import solid
+
+    best = current
+    moved = []
+    for plan in joint_plans(k, raw):
+        try:
+            trial = attempt(k, 0, dict(matches=plan, slot=-1))
+            trial = recover_bodies(trial)
+        except (ValueError, sh.errors.GEOSException):
+            continue
+        if defects(trial) >= defects(best) or any(
+            solid(a) and not solid(b) for a, b in zip(current[0], trial[0], strict=True)
+        ):
+            continue
+        if unary_union(trial[0]).symmetric_difference(trial[-1]).area > .001:
+            continue
+        moved = []
+        for source, match in zip(raw[3], trial[3], strict=True):
+            if not np.array_equal(source["bounds"], match["bounds"]):
+                moved.extend(match["slots"])
+                match["alignment"] = "joint-layout"
+            prior = unary_union([trial[1][j-1] for j in match["slots"]])
+            match["score"] = round(prior.difference(trial[-1]).area / max(prior.area, 1), 4)
+        best = trial
+        if not defects(best)[0]:
+            break
+    return best, sorted(moved)
+
+
+def retry_junctions(k, names, result, checks, changes):
+    from engine.spatial_retry import folded_edges, junctions
+    from itertools import islice
+
+    for search in (folded_edges, junctions):
+        failed = failures(checks)
+        if not failed:
+            break
+        risks = list(seam_review.contact_risks(result[0]))
+        if not risks:
+            break
+        options = (search(result[0], risks) if search is folded_edges
+                   else search(result[0], result[2], failed, risks))
+        for parts, log in islice(options, 8):
+            if unary_union(parts).symmetric_difference(unary_union(result[0])).area > .001:
+                continue
+            changed = set(log["strokes"])
+            # Do not move any crossing or shared ink with an outside stroke.
+            if any(
+                (parts[i - 1] ^ result[0][i - 1]).intersection(other).area > .001
+                for i in changed
+                for j, other in enumerate(parts, 1) if j not in changed
+            ):
+                continue
+            contacts = list(seam_review.contact_risks(parts))
+            if any(changed.intersection(r["strokes"]) for r in contacts):
+                continue
+            if ownership_checks(names, parts)[1]:
+                continue
+            trial = (parts, *result[1:])
+            rows = group_checks(k, trial)
+            seam_review.audit(rows, contacts)
+            if not failures(rows) < failed:
+                continue
+            result, checks = trial, rows
+            changes.append(log)
+            break
+    return result, checks
+
+
 def solve(k):
     candidates = []
     for mode in range(1 if lookup.get() == "regions" else 3):
@@ -1106,7 +1178,45 @@ def solve(k):
         except (ValueError, sh.errors.GEOSException):
             pass
         result = min(options, key=defects)
+    restored, moved = [], []
+    if lookup.get() in ("order", "spatial") and defects(result)[0]:
+        import transfer
+        from engine.spatial_retry import recover_bodies
+
+        # An uncut neck may depress the original overlap score. Give the
+        # competing projections a chance to recover before discarding them.
+        if not transfer.strict_operands.get():
+            initial = result
+            for raw in [initial, *(r for _, r in candidates if r is not initial)]:
+                try:
+                    repaired = recover_bodies(raw)
+                except (ValueError, sh.errors.GEOSException):
+                    continue
+                if repaired is raw or defects(repaired) >= defects(result):
+                    continue
+                if raw is not initial and defects(repaired)[0]:
+                    continue
+                restored = [
+                    i for i, (a, b) in enumerate(zip(raw[0], repaired[0], strict=True), 1)
+                    if a.is_empty and not b.is_empty
+                ]
+                result = repaired
+                if not defects(result)[0]:
+                    break
+            if defects(result)[0]:
+                try:
+                    result, moved = joint_placement(k, candidates[0][1], result)
+                except (ValueError, sh.errors.GEOSException):
+                    pass
+                if moved:
+                    restored = []
+    frames = {
+        tuple(m["slots"]): m["bounds"] for m in result[3]
+        if moved and m.get("alignment") == "joint-layout"
+    }
     result, changes = refine(k, result)
+    if restored:
+        changes.insert(0, dict(kind="ownership", rule="按原字接缝补桥并分配主体墨区", strokes=restored))
     names = [s[0] for s in seq(k)]
     if lookup.get() == "regions" or catalog["models"][k]["glyph"].get("operator") == "⿻":
         align_region_guides(k, result)
@@ -1156,10 +1266,26 @@ def solve(k):
         result, gate["checks"] = reconnect(
             k, names, result, gate["checks"], changes, final_review=True
         )
+    if failures(gate["checks"]):
+        extra = []
+        try:
+            result, gate["checks"] = retry_junctions(k, names, result, gate["checks"], extra)
+        except (ValueError, sh.errors.GEOSException):
+            pass
+        else:
+            changes.extend(extra)
     seam_review.audit(gate["checks"], ownership_checks(names, result[0])[1])
     audit_axes(gate["checks"], result[0], result[1])
     gate["rejected_layout"] = rejected_layout.rejected(k, result[0])
     gate["passed"] = not gate["rejected_layout"] and not failures(gate["checks"])
+    # Recut can replace a donor and its repair log but retain the fitted frame.
+    retained = sorted(
+        j for m in result[3]
+        if tuple(m["slots"]) in frames and np.array_equal(frames[tuple(m["slots"])], m["bounds"])
+        for j in m["slots"]
+    )
+    if retained:
+        changes.insert(0, dict(kind="layout", rule="按原字墨迹和相邻部件联合定位", strokes=retained))
     return result, changes, gate
 
 
