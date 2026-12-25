@@ -193,6 +193,23 @@ class SpatialRecovery(unittest.TestCase):
 
 
 class RevisionTests(unittest.TestCase):
+    def test_transfer_revision_requires_known_pair_and_opt_in(self):
+        import dual_rounds as dual
+
+        modules = sorted((dual.root / "engine").glob("*.py"))
+        i = 4 + [p.name for p in modules].index("transfer.py")
+        old = dict(rules="r", seeds={}, kai="k", inputs=["input"] * (4 + len(modules)))
+        old["inputs"][i] = "3603dcab708eee84377df6dfe070a1ef753cf9da5a47229eed9a187eb400f807"
+        new = dict(old, inputs=old["inputs"].copy())
+        new["inputs"][i] = "6cdb8f44e954a797b82fe985b35208b2140816608ff39bed6f5875fd2f43276f"
+        self.assertEqual(dual.check_refresh(old, new, revised=True), [])
+        with self.assertRaises(ValueError):
+            dual.check_refresh(old, new)
+        old["inputs"][i] = "unknown"
+        with self.assertRaises(ValueError):
+            dual.check_refresh(old, new, revised=True)
+
+
     def test_only_known_new_modules_can_be_inserted_in_round_seven(self):
         import dual_rounds as dual
 

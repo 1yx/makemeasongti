@@ -62,6 +62,12 @@ def check_refresh(old, new, *, revised=False):
             for i, path in enumerate(modules, 4):
                 if path.name in {"pie_audit.py", "spatial_retry.py"}:
                     baseline = baseline[:i] + [None] + baseline[i:]
+        # Only the reviewed spatial donor filter may replace Round 8's transfer logic.
+        transfer = next(i for i, path in enumerate(modules, 4) if path.name == "transfer.py")
+        if (len(baseline) == len(new["inputs"]) > transfer and
+                baseline[transfer] == "3603dcab708eee84377df6dfe070a1ef753cf9da5a47229eed9a187eb400f807" and
+                new["inputs"][transfer] == "6cdb8f44e954a797b82fe985b35208b2140816608ff39bed6f5875fd2f43276f"):
+            allowed.add(transfer)
         geometry = sorted((root / "geometry").glob("*.mjs"))
         allowed.add(4 + len(modules) + len(geometry))  # bench/stroke_summary.py
         allowed.update(i for i, path in enumerate(geometry, 4+len(modules))
