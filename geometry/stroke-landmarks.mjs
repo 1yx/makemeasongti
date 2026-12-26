@@ -707,29 +707,39 @@ export function variableStem(rings, neighbors, banks = null) {
       Math.abs(a-l) < .05 && Math.abs(b-r) < .05) ? [l,r] : null;
   };
   for (const n of neighbors) {
-    if (!["横", "横折", "横折钩"].includes(n.name) || n.rings.length !== 1) continue;
+    // A compound stroke can cross several times. Only the two exposed
+    // wings beside this shaft identify the horizontal segment in question.
+    if (n.rings.length !== 1) continue;
     const spans = new Map();
     let a = n.rings[0].at(-1);
     for (const b of n.rings[0]) {
       if (a[1] === b[1]) spans.set(a[1], (spans.get(a[1]) || 0) + Math.abs(b[0]-a[0]));
       a = b;
     }
-    const levels = [...spans.keys()].sort((a,b) => spans.get(b)-spans.get(a));
-    const first = levels[0];
-    const second = levels.find(y => Math.abs(first-y)>18 && Math.abs(first-y)<48 && spans.get(y)>35);
-    if (second === undefined) continue;
-    const hi = Math.max(first,second), lo = Math.min(first,second);
-    if (hi+38 >= y1 || lo-38 <= y0) continue;
-    const upper = bank(hi,1), lower = bank(lo,-1);
-    if (!upper || !lower) continue;
-    const [x,X] = upper, [u,U] = lower;
-    const diff = X-x-(U-u);
-    if (Math.abs(diff)<=1 || Math.abs(diff)>=(X-x)*.22 ||
-        (u-x)*diff<-.01 || (X-U)*diff<-.01) continue;
-    if ([Math.min(x,u)-6, Math.max(X,U)+6].every(t =>
-        intervals(n.rings,0,t).some(([a,b]) => Math.abs(a-lo)<.01 && Math.abs(b-hi)<.01))) {
-      if (!banks) return true;
-      banks.push({hi, lo, upper, lower});
+    const levels = [...spans.keys()].filter(y => spans.get(y)>35 && y+38<y1 && y-38>y0);
+    for (const hi of levels) for (const lo of levels) {
+      if (hi-lo <= 18 || hi-lo >= 48) continue;
+      const upper = bank(hi,1), lower = bank(lo,-1);
+      if (!upper || !lower) continue;
+      const [x,X] = upper, [u,U] = lower;
+      const delta = Math.abs((X-x)-(U-u));
+      // Allow a small lateral shift in addition to the change of width.
+      // A translated shaft of constant width is not a taper.
+      const drift = Math.abs((x+X)-(u+U))/2;
+      if (delta <= 1 || delta >= (X-x)*.22 || drift > .75*delta+.05) continue;
+      const wing = t => intervals(n.rings,0,t).some(([a,b]) =>
+        Math.abs(a-lo)<.01 && Math.abs(b-hi)<.01);
+      if (!wing(Math.min(x,u)-6)) continue;
+      // A rising serif can start exactly on the straight right rail.
+      // Require the entire lower ledge and a shoulder rooted at that rail.
+      const shoulder = () => Math.abs(X-U)<.01 && n.rings[0].some(([a,b],i,pts) =>
+        Math.abs(a-X)<.01 && b>=hi && b-hi<.05*(hi-lo) &&
+        [pts.at(i-1),pts[(i+1)%pts.length]].some(([c,d]) => c>a+6 && d>b+3)) &&
+        intervals(n.rings,0,X+6).some(([a,b]) => Math.abs(a-lo)<.01 && b>hi);
+      if (wing(Math.max(X,U)+6) || shoulder()) {
+        if (!banks) return true;
+        banks.push({hi, lo, upper, lower});
+      }
     }
   }
   return !!banks?.length;

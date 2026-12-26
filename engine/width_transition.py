@@ -31,6 +31,31 @@ def band(g, axis):
         return sorted([a, max(second, key=counts.get)])
 
 
+def horizontal_bands(g):
+    """Candidate levels only. Check both local wings at the shaft in transition."""
+    spans = defaultdict(float)
+    for (x, y), (u, v) in sides(g):
+        if y == v:
+            spans[y] += abs(x - u)
+    levels = sorted(y for y, span in spans.items() if span > 35)
+    for i, low in enumerate(levels):
+        for high in levels[i + 1:]:
+            if high - low >= 48:
+                break
+            if high - low > 18:
+                yield low, high
+
+
+def rising_shoulder(bar, right, low, high):
+    """The upper edge may enter a serif exactly at a straight shaft wall."""
+    for a, b in sides(bar):
+        (x, y), (u, v) = sorted((a, b))
+        if (abs(x - right) < .01 and 0 <= y - high < .05 * (high - low)
+                and u > x + 6 and v > y + 3):
+            return True
+    return False
+
+
 def transition(bar, stem, levels, *, allow_equal=False):
     if not levels:
         return
@@ -63,7 +88,13 @@ def transition(bar, stem, levels, *, allow_equal=False):
     delta = w - (U - u)
     equal = max(abs(x - u), abs(X - U)) < 0.001
     l, r = min(x, u), max(X, U)
-    if allow_equal and equal:
+    if not (allow_equal and equal):
+        # The narrower bank may overhang a little. Bound centre drift
+        # relative to the width change to exclude translated shafts.
+        drift = abs((x + X) - (u + U)) / 2
+        if not 1 < abs(delta) < w * .22 or drift > .75 * abs(delta) + .05:
+            return
+    if allow_equal:
         # Width on the exposed banks determines the rails. Include protrusions
         # in the replacement frame, but never absorb a distant arm or hook.
         span = stem.intersection(box(stem.bounds[0] - 1, low, stem.bounds[2] + 1, high))
@@ -73,19 +104,18 @@ def transition(bar, stem, levels, *, allow_equal=False):
         if span.is_empty or span.geom_type != "Polygon":
             return
         l, r = min(l, span.bounds[0]), max(r, span.bounds[2])
-        if max(x - l, r - X) > 0.12 * w:
+        if max(min(x, u) - l, r - max(X, U)) > 0.12 * w:
             return
-    elif not 1 < abs(delta) < w * 0.22 or min((u - x) * delta, (X - U) * delta) < -0.01:
-        return
     # Require clean continuation of the bar immediately to the left and right.
-    for a, b in [(l - 12, l), (r, r + 12)]:
+    for a, b in [(l - 6, l), (r, r + 6)]:
         if box(a, low, b, high).difference(bar).area > 0.01:
             return
-        if (
-            bar.intersection(box(a, low - 3, b, high + 3)).area
-            > (b - a) * (high - low) + 0.01
-        ):
+        if bar.intersection(box(a, low - 3, b, low)).area > .01:
             return
+        if bar.intersection(box(a, high, b, high + 3)).area > .01:
+            if not (a == r and abs(X - U) < .01 and abs(X - r) < .01
+                    and rising_shoulder(bar, r, low, high)):
+                return
     frame = box(l, low, r, high)
     if frame.difference(bar.union(stem)).area > 0.01:
         return
@@ -99,10 +129,7 @@ def recover(bar, stem, levels):
         return
     frame, cell = result
     # Bound the amount of ink reassigned at an otherwise straight crossing.
-    if (
-        cell.area == cell.envelope.area
-        and cell.symmetric_difference(stem.intersection(frame)).area > 0.22 * cell.area
-    ):
+    if cell.symmetric_difference(stem.intersection(frame)).area > 0.22 * cell.area:
         return
     replacement = stem.difference(frame).union(cell)
     complete = bar.union(frame)
@@ -121,26 +148,27 @@ def evidence(stem, neighbors):
     for bar in neighbors or ():
         if bar.geom_type != "Polygon" or not bar.intersects(stem):
             continue
-        result = transition(bar, stem, band(bar, 0), allow_equal=True)
-        if not result:
-            continue
-        frame, cell = result
-        if (
-            frame.difference(bar).area > 0.01
-            or stem.intersection(frame).symmetric_difference(cell).area > 0.01
-        ):
-            return []
-        a, b, c, d = list(cell.exterior.coords)[:4]
-        if abs((b[0] - a[0]) - (c[0] - d[0])) < 0.001:
-            continue  # Equal banks must pass, but do not prove a change of width.
-        crossings.append(
-            dict(
-                top=a[1],
-                bottom=c[1],
-                upper=round(b[0] - a[0], 3),
-                lower=round(c[0] - d[0], 3),
+        for levels in horizontal_bands(bar):
+            result = transition(bar, stem, levels, allow_equal=True)
+            if not result:
+                continue
+            frame, cell = result
+            if (
+                frame.difference(bar).area > 0.01
+                or stem.intersection(frame).symmetric_difference(cell).area > 0.01
+            ):
+                return []
+            a, b, c, d = list(cell.exterior.coords)[:4]
+            if abs((b[0] - a[0]) - (c[0] - d[0])) < 0.001:
+                continue  # Equal banks must pass, but do not prove a change of width.
+            crossings.append(
+                dict(
+                    top=a[1],
+                    bottom=c[1],
+                    upper=round(b[0] - a[0], 3),
+                    lower=round(c[0] - d[0], 3),
+                )
             )
-        )
     return crossings
 
 

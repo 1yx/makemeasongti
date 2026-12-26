@@ -300,24 +300,28 @@ class OutlineGate:
             ]
         return best
 
-    def compare(self, k, name, vec, g, line, neighbors=None, ink=None, contacts=None, *, cut_hook=False):
-        if name == "竖" and vec[0] == "变宽垂竖":
+    def compare(self, k, name, vec, g, line, neighbors=None, ink=None, contacts=None, *, cut_hook=False, check_transition=True):
+        crossings = None
+        if name == "竖" and vec[0] == "变宽垂竖" and check_transition:
             crossings = width_transition.evidence(g, neighbors if contacts is None else contacts)
             if not crossings:
                 return dict(samples=0, features=vec, references=[], model=getattr(self, "model_tag", "atlas-v14"),
                             reason="变宽竖交叉区不连续")
-            # Validate the crossing independently before borrowing ordinary stem references.
+        if name == "竖" and vec[0] == "变宽垂竖":
             if len(self.independent(k, name, vec)) < 2:
                 body = ["垂竖", *vec[1:]]
                 result = self.compare(k, name, body, g, line, neighbors, ink, contacts)
-                return dict(result, features=vec, body_class=body, width_transitions=crossings)
+                result.update(features=vec, body_class=body)
+                if crossings:
+                    result["width_transitions"] = crossings
+                return result
         available = self.reference_ids(k, name, vec)
         ids = self.nearest(available, g)
         masked = bool(ids) and (name, tuple(vec)) not in self.members
         refs = [[self.labels[j][0], self.labels[j][3]] for j in ids]
         row = dict(samples=len(ids), features=vec, references=refs, model=getattr(self, "model_tag", "atlas-v14"),
                    available=len(available), fewer_than_five=len(ids) < 5)
-        if name == "竖" and vec[0] == "变宽垂竖":
+        if crossings:
             row["width_transitions"] = crossings
         if masked:
             row["projected_from"] = list(vec[:3]) + ["无", "无"]

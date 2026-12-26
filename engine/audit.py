@@ -19,6 +19,7 @@ from engine import segment_checks
 from engine.native_evidence import native_fold_foot
 from engine.pie_audit import inspect_turn
 from engine.stem_audit import stem_risks
+from engine.crossing_audit import crossing_risks
 
 
 def covered_fold(p, median, ink, neighbors):
@@ -326,9 +327,10 @@ def shoulder_evidence(names, polys, medians, ink):
 
 def ownership_risks(names, polys, seats=None, *, ink=None):
     # Restoration can change a bridge even when neither stroke overlaps.
-    hits = inspect(names, polys)[1]
+    hits = inspect(names, polys, transitions=False)[1]
     if ink is not None:
         hits.extend(stem_risks(names, polys, ink))
+        hits.extend(crossing_risks(polys, ink))
     for risk in contact_risks(polys):
         if seats and risk["rule"] == "共用切分桥折返":
             i, j = (n - 1 for n in risk["strokes"])
@@ -410,7 +412,7 @@ if __name__ == "__main__":
                 bank.compare(
                     char, r["name"], r["features"], parts[0], line,
                     neighbors=neighbors, contacts=contacts,
-                    ink=ink,
+                    ink=ink, check_transition=False,
                 )
                 if parts
                 else dict(reason="空笔")

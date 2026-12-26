@@ -17,7 +17,7 @@ from crossings import (
     inspect_tabs,
 )
 from overlap import inspect_overlap
-from width_transition import band, sides, stacked_seam, recover as width_transition
+from width_transition import band, horizontal_bands, sides, stacked_seam, recover as width_transition
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import polygonize, unary_union
 
@@ -48,7 +48,7 @@ def pieces(g):
     ]
 
 
-def inspect(names, original, apply=False):
+def inspect(names, original, apply=False, *, transitions=True):
     ps = list(original)
     log = []
 
@@ -491,21 +491,20 @@ def inspect(names, original, apply=False):
     inspect_endpoints(names, ps, change, good, band)
     inspect_three_way(names, ps, change, good, band)
     inspect_oblique_contacts(names, ps, change, good, apply)
-    # Work last, after all repairs that assume a constant-width shaft.
-    for i, name in enumerate(names):
-        if name not in ("横", "横折", "横折钩") or not good(ps[i]):
-            continue
-        levels = band(ps[i], 0)
-        if not levels:
-            continue
-        for j, other in enumerate(names):
-            if other not in ("竖", "竖钩", "撇", "竖弯") or not good(ps[j]):
+    # The final audit reads native ink corners, never these proposals.
+    if transitions:
+        shafts = [j for j, name in enumerate(names)
+                  if name in ("竖", "竖钩", "撇", "竖弯") and good(ps[j])]
+        for i, bar in enumerate(ps):
+            if not shafts or not good(bar):
                 continue
-            if not ps[i].intersects(ps[j]):
-                continue
-            proposal = width_transition(ps[i], ps[j], levels)
-            if proposal:
-                change("贯穿横段内按上下笔宽过渡", [i, j], proposal, min_delta=.01)
+            for levels in horizontal_bands(bar):
+                for j in shafts:
+                    if i == j or not ps[i].intersects(ps[j]):
+                        continue
+                    proposal = width_transition(ps[i], ps[j], levels)
+                    if proposal:
+                        change("贯穿横段内按上下笔宽过渡", [i, j], proposal, min_delta=.01)
     for i in range(len(ps)):
         spike = shared_spike(ps, i)
         if spike:

@@ -86,3 +86,17 @@ test("竖折折钩的起笔方向独立于头部衬线和字标识", () => {
     }
   }
 });
+
+test("变宽垂竖按局部横段识别，允许两侧同向小幅偏移", () => {
+  const rings = [[[0,200],[265,200],[265,230],[40,230],[40,670],[500,670],
+                  [500,700],[0,700]]];
+  const stem = (left, right) => [[[195,0],[255,0],[255,200],[right,230],
+                                 [right,500],[left,500],[left,230],[195,200]]];
+  const banks = [];
+  assert.ok(variableStem(stem(200,256), [{name:"撇折", rings}], banks));
+  assert.deepEqual(banks, [{hi:230,lo:200,upper:[200,256],lower:[195,255]}]);
+  assert.ok(!variableStem(stem(199,259), [{name:"撇折", rings}]));
+  assert.ok(!variableStem(stem(204,259), [{name:"撇折", rings}]));
+  const shoulder = [[[0,200],[350,200],[300,270],[255,231],[200,230],[0,230]]];
+  assert.ok(variableStem(stem(200,255), [{name:"撇折", rings:shoulder}]));
+});
