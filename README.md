@@ -1,5 +1,7 @@
 # 宋体笔画生成 V2
 
+**全表交付**　`final-02` 已按 CSV 顺序独立验收 11,062 字、133,685 笔。[取用、还原及复验](reports/gsc_v2_full.md) · [全量成稿归档](releases/gsc-v2.zip) · [生产链](reports/production_map.md) · [外部资料清单](reports/reference_sources.md)。
+
 本工作树的主入口是 `pnpm generate`。输入汉字，输出带有笔顺、方向、中线、轮廓和验收记录的候选。生成过程只读本工作树的 data，结果进入 build。旧引擎只在手动运行对比命令时加载。
 
 ## 安装和生成

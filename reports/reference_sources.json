@@ -1,0 +1,1724 @@
+{
+  "schema": 1,
+  "snapshot": "2026-12-27",
+  "roots": {
+    "V2": ".",
+    "ROOT": "../..",
+    "BOOK": "build/book_11062",
+    "GSC": "../../../gsc_db.csv",
+    "SYSTEM_FONTS": "macOS system font directory"
+  },
+  "groups": {
+    "csv": {
+      "scope": "raw",
+      "purpose": "目标字及笔画数，读取 character 与 stroke_count",
+      "version": "0fffe21c0c3271ca3e711b02867c0e373d94d9c9",
+      "project": "https://github.com/marpalo/gsc_db.csv",
+      "notices": [
+        "GSC/NOTICE.md",
+        "GSC/LICENSE",
+        "GSC/licenses/hanziDB-MIT.txt",
+        "GSC/data/gsc/LICENSE",
+        "GSC/data/unihan/LICENSE",
+        "GSC/data/stroke-order/README.md"
+      ],
+      "consumers": [
+        "bench/book/prepare.py"
+      ]
+    },
+    "tsv": {
+      "scope": "raw",
+      "purpose": "GF 0023 的八列转录表，逐页原文另列",
+      "version": "0fffe21c0c3271ca3e711b02867c0e373d94d9c9",
+      "project": "https://github.com/marpalo/gsc_db.csv",
+      "notices": [
+        "GSC/data/stroke-order/README.md",
+        "GSC/NOTICE.md",
+        "ROOT/PROVENANCE.md"
+      ],
+      "consumers": [
+        "bench/book/prepare.py",
+        "bench/book/order_cells.py",
+        "bench/book/draft_shapes9.py"
+      ]
+    },
+    "tiers": {
+      "scope": "supplement",
+      "purpose": "进度显示用三级字表",
+      "version": "ec5f981",
+      "project": "https://github.com/ben-hua/general_standard_chinese",
+      "notices": [
+        "GSC/data/gsc/LICENSE",
+        "GSC/data/gsc/README.md"
+      ],
+      "consumers": [
+        "bench/book/current.py"
+      ]
+    },
+    "wenjin": {
+      "scope": "raw",
+      "purpose": "原字轮廓，载入三个平面",
+      "version": "2.100",
+      "project": "https://github.com/takushun-wu/WenJinMincho",
+      "notices": [
+        "ROOT/docs/licenses/wenjin-OFL-1.1.md",
+        "ROOT/PROVENANCE.md",
+        "TTF name IDs 13, 14"
+      ],
+      "consumers": [
+        "ROOT/app/lib/font-extract.mjs",
+        "bench/book/expand.mjs"
+      ]
+    },
+    "structure": {
+      "scope": "raw",
+      "purpose": "字形部件和穿插顺序",
+      "version": "0.4.0",
+      "project": "https://chaifen.app",
+      "notices": [
+        "ROOT/PROVENANCE.md"
+      ],
+      "consumers": [
+        "ROOT/app/lib/repertoire.mjs",
+        "bench/book/expand.mjs"
+      ]
+    },
+    "classifier": {
+      "scope": "raw",
+      "purpose": "默认笔类定义，输入文件按文本解析",
+      "version": "f5a8c42fe93adc218014d22499f18d62449d5fc2",
+      "project": "https://github.com/hanzi-chai/hanzi-chai",
+      "notices": [
+        "ROOT/vendor/hanzi-chai/LICENSE",
+        "ROOT/vendor/hanzi-chai/package.json"
+      ],
+      "consumers": [
+        "bench/book/expand.mjs"
+      ]
+    },
+    "author": {
+      "scope": "projection",
+      "purpose": "作者主字形笔顺码",
+      "version": "9fda75e04642ea9aec17afa0434c91b2fd6a90df",
+      "project": "https://github.com/takushun-wu/han-ideographs-stroke-order",
+      "notices": [
+        "https://github.com/takushun-wu/han-ideographs-stroke-order/blob/9fda75e04642ea9aec17afa0434c91b2fd6a90df/LICENSE",
+        "https://github.com/takushun-wu/han-ideographs-stroke-order/blob/9fda75e04642ea9aec17afa0434c91b2fd6a90df/README.md"
+      ],
+      "consumers": [
+        "bench/book/order_reference.py",
+        "bench/book/annex_reference.py",
+        "bench/book/kage.py"
+      ]
+    },
+    "mmh": {
+      "scope": "raw",
+      "purpose": "优先楷体分笔样本",
+      "version": "SHA-256",
+      "project": "https://github.com/skishore/makemeahanzi",
+      "notices": [
+        "V2/vendor/makemeahanzi/makemeahanzi-COPYING.txt",
+        "V2/vendor/makemeahanzi/ARPHICPL.TXT"
+      ],
+      "consumers": [
+        "engine/quad_audit.py",
+        "bench/book/bulk_quad.py",
+        "bench/book/draft_shapes9.py"
+      ]
+    },
+    "anim": {
+      "scope": "raw",
+      "purpose": "四地区外部楷体轨迹",
+      "version": "5bcfadee2ecdea8f87bea22fef6985017b116191",
+      "project": "https://github.com/parsimonhi/animCJK",
+      "notices": [
+        "ROOT/vendor/animCJK/licenses/COPYING.txt",
+        "ROOT/vendor/animCJK/licenses/APL/english/ARPHICPL.TXT"
+      ],
+      "consumers": [
+        "bench/book/bulk_quad.py",
+        "bench/book/component_motion.py",
+        "bench/book/draft_shapes9.py"
+      ]
+    },
+    "lxgw": {
+      "scope": "raw",
+      "purpose": "跨字体屏幕复核用楷体整字",
+      "version": "1.530, 2026-10-18",
+      "project": "https://github.com/lxgw/LxgwWenKai",
+      "notices": [
+        "TTF name IDs 11, 13, 14",
+        "https://openfontlicense.org"
+      ],
+      "consumers": [
+        "bench/book/screen.mjs",
+        "bench/book/witness.py"
+      ]
+    },
+    "heiti": {
+      "scope": "runtime",
+      "purpose": "macOS 系统黑体家族，实际选字由浏览器确定",
+      "version": "macOS 27.0.1 (26A434)",
+      "project": "https://www.apple.com/macos/",
+      "notices": [
+        "system font, no local license document recorded"
+      ],
+      "consumers": [
+        "bench/book/screen.mjs"
+      ]
+    },
+    "standards": {
+      "scope": "raw",
+      "purpose": "GF 逐笔图及 GB/T 两套排序扫描表",
+      "version": "GF 0023-2020, GB/T 25741-2010",
+      "project": "https://github.com/hanzi-chai/strokes",
+      "notices": [
+        "ROOT/vendor/strokes/G/README.md",
+        "V2/reports/standards.md"
+      ],
+      "consumers": [
+        "bench/book/order_cells.py",
+        "bench/book/order_vector.py",
+        "bench/book/visible_reference.py",
+        "bench/book/annex_b.py",
+        "bench/book/annex_codes.py",
+        "bench/book/annex_reference.py"
+      ]
+    },
+    "rules": {
+      "scope": "supplement",
+      "purpose": "原文核对、折笔与部首释义、表首节选",
+      "version": "GF 0012-2009, GF 2001-2001, GF 3002-1999, GF 3003-1999, GB/T 25741-2010",
+      "project": "https://github.com/hanzi-chai/strokes",
+      "notices": [
+        "ROOT/vendor/strokes/G/README.md",
+        "V2/reports/standards.md"
+      ],
+      "consumers": [
+        "bench/book/order_families.py",
+        "bench/book/annex_b_radicals.tsv"
+      ]
+    },
+    "glyphwiki": {
+      "scope": "raw",
+      "purpose": "GlyphWiki 图元原档及固定部件所需历史版本",
+      "version": "SHA-256",
+      "project": "https://glyphwiki.org/",
+      "notices": [
+        "BOOK/external/kage/README_en.txt",
+        "BOOK/external/kage/LICENSE.txt"
+      ],
+      "consumers": [
+        "bench/book/kage.py",
+        "bench/book/region_data.py"
+      ]
+    },
+    "ids": {
+      "scope": "raw",
+      "purpose": "大陆地区结构和地区差异",
+      "version": "Unicode 16.0, 2025-06-27",
+      "project": "https://www.babelstone.co.uk/CJK/IDS.TXT",
+      "notices": [
+        "BOOK/external/kage/IDS.TXT lines 35-43"
+      ],
+      "consumers": [
+        "bench/book/standard_parts.py",
+        "bench/book/region_data.py",
+        "bench/book/draft_shapes9.py"
+      ]
+    },
+    "animation": {
+      "scope": "raw",
+      "purpose": "逐帧新增红墨及检索索引",
+      "version": "SHA-256",
+      "project": "https://www.hanzipi.com/",
+      "notices": [],
+      "consumers": [
+        "bench/book/print_motion.py",
+        "bench/book/movie_reading.py",
+        "bench/book/film_details.py",
+        "bench/book/order_external_motion.py"
+      ]
+    },
+    "plates": {
+      "scope": "supplement",
+      "purpose": "order12 额外静态图版",
+      "version": "SHA-256",
+      "project": "https://www.hanzipi.com/",
+      "notices": [],
+      "consumers": [
+        "bench/book/order_families.py"
+      ]
+    },
+    "cjklib": {
+      "scope": "supplement",
+      "purpose": "历史部件笔顺旁证",
+      "version": "5a7889405a5dcfb4bd74f289db1d9bc4fe59abb2",
+      "project": "https://github.com/skishore/makemeahanzi/tree/tool",
+      "notices": [
+        "ROOT/vendor/makemeahanzi-tool/public/cjklib/strokeorder.csv lines 1-14"
+      ],
+      "consumers": [
+        "bench/book/order_families.py"
+      ]
+    },
+    "labels": {
+      "scope": "annotation",
+      "purpose": "参考源的标注、样本范围及部件映射，单独归档",
+      "version": "SHA-256",
+      "project": null,
+      "notices": [],
+      "consumers": [
+        "bench/book/annex_b.py",
+        "bench/book/bulk_quad.py",
+        "bench/book/draft_shapes9.py",
+        "bench/book/draft_shapes10.py",
+        "bench/book/draft_shapes11.py",
+        "bench/book/order_external_motion.py"
+      ]
+    },
+    "notices": {
+      "scope": "notice",
+      "purpose": "本地随附许可和来源说明，独立保留指纹",
+      "version": "SHA-256",
+      "project": null,
+      "notices": [],
+      "consumers": []
+    }
+  },
+  "files": {
+    "GSC/gsc_db.csv": {
+      "group": "csv",
+      "bytes": 1887388,
+      "sha256": "9948845f17a7865c0f43efa5bbf9d1fa60ecdce02391083cae1e430e5aad9fde",
+      "url": "https://raw.githubusercontent.com/marpalo/gsc_db.csv/0fffe21c0c3271ca3e711b02867c0e373d94d9c9/gsc_db.csv",
+      "rows": 11062
+    },
+    "ROOT/vendor/gsc/汉字笔顺表_通用规范汉字8105.tsv": {
+      "group": "tsv",
+      "bytes": 753355,
+      "sha256": "7b63722ad80808a83a0b78ae8514c0913ebd79a726dc5b1835ca5414daa6e575",
+      "url": "https://raw.githubusercontent.com/marpalo/gsc_db.csv/0fffe21c0c3271ca3e711b02867c0e373d94d9c9/data/stroke-order/%E6%B1%89%E5%AD%97%E7%AC%94%E9%A1%BA%E8%A1%A8_%E9%80%9A%E7%94%A8%E8%A7%84%E8%8C%83%E6%B1%89%E5%AD%978105.tsv",
+      "copies": [
+        "GSC/data/stroke-order/汉字笔顺表_通用规范汉字8105.tsv",
+        "ROOT/vendor/tsv/汉字笔顺表_通用规范汉字8105.tsv"
+      ],
+      "rows": 8105,
+      "transcription": "https://www.52pojie.cn/thread-2123813-1-1.html"
+    },
+    "ROOT/vendor/gsc/gsc_tier_1.txt": {
+      "group": "tiers",
+      "bytes": 31499,
+      "sha256": "3903895bba63859c0f2e08c1d217419fad49987009538417574d360d4682141c",
+      "url": "https://raw.githubusercontent.com/marpalo/gsc_db.csv/0fffe21c0c3271ca3e711b02867c0e373d94d9c9/data/gsc/gsc_level_1.txt",
+      "copies": [
+        "GSC/data/gsc/gsc_level_1.txt"
+      ],
+      "rows": 3500
+    },
+    "ROOT/vendor/gsc/gsc_tier_2.txt": {
+      "group": "tiers",
+      "bytes": 27002,
+      "sha256": "5bc3d7905d754b454ae5870e0c6ea40121691fbca07e50b358bddfc73dff209b",
+      "url": "https://raw.githubusercontent.com/marpalo/gsc_db.csv/0fffe21c0c3271ca3e711b02867c0e373d94d9c9/data/gsc/gsc_level_2.txt",
+      "copies": [
+        "GSC/data/gsc/gsc_level_2.txt"
+      ],
+      "rows": 3000
+    },
+    "ROOT/vendor/gsc/gsc_tier_3.txt": {
+      "group": "tiers",
+      "bytes": 14637,
+      "sha256": "28b30016d96a7196b0f18861c3b0b26d05eb4cdb1408a49f18674f5be110fe8b",
+      "url": "https://raw.githubusercontent.com/marpalo/gsc_db.csv/0fffe21c0c3271ca3e711b02867c0e373d94d9c9/data/gsc/gsc_level_3.txt",
+      "copies": [
+        "GSC/data/gsc/gsc_level_3.txt"
+      ],
+      "rows": 1605
+    },
+    "ROOT/vendor/wenjin/ttf/WenJinMinchoP0-Regular.ttf": {
+      "group": "wenjin",
+      "bytes": 21796408,
+      "sha256": "2128e910bb0b335011470f38309678ca83a5f8116a09629d3b37c21b71de7f76"
+    },
+    "ROOT/vendor/wenjin/ttf/WenJinMinchoP2-Regular.ttf": {
+      "group": "wenjin",
+      "bytes": 29163328,
+      "sha256": "62d6cde53928e610c1d836646885b5a20937847c2f0df35de4a8de234fe700bf"
+    },
+    "ROOT/vendor/wenjin/ttf/WenJinMinchoP3-Regular.ttf": {
+      "group": "wenjin",
+      "bytes": 6050252,
+      "sha256": "1a782d99ba924eb5b80a0dabd57d6f49dd04abcbcf61459e23bac28aef39a270"
+    },
+    "ROOT/vendor/hanzi-chai-repertoire/repertoire.json.deflate": {
+      "group": "structure",
+      "bytes": 1411876,
+      "sha256": "2e73ecd9b0eecbff71a322180e676064a145cd4d0f764d2b2b69653cae9cee38",
+      "url": "https://chaifen.app/data/0.4.0/repertoire.json.deflate"
+    },
+    "ROOT/vendor/hanzi-chai/packages/hanzi-chai/src/classifier.ts": {
+      "group": "classifier",
+      "bytes": 3302,
+      "sha256": "b799af2e94b3af9cab47abd7153ebcdc866394ba7e477033763c2daaf91fd782",
+      "url": "https://raw.githubusercontent.com/hanzi-chai/hanzi-chai/f5a8c42fe93adc218014d22499f18d62449d5fc2/packages/hanzi-chai/src/classifier.ts"
+    },
+    "BOOK/order-reference.json": {
+      "group": "author",
+      "bytes": 642353,
+      "sha256": "42362e88decc7659e5185031bae7863fe8c901cd3bbddac4de7e8257a34d96bd"
+    },
+    "V2/vendor/makemeahanzi/graphics.txt": {
+      "group": "mmh",
+      "bytes": 30778076,
+      "sha256": "a28c478b5178e98f67f510b2d52fde08a69dc664654ef43498253b9b764d46ee",
+      "url": "https://raw.githubusercontent.com/skishore/makemeahanzi/master/graphics.txt",
+      "copies": [
+        "BOOK/vendor/makemeahanzi/graphics.txt"
+      ],
+      "rows": 9574
+    },
+    "BOOK/external/graphicsZhHans.txt": {
+      "group": "anim",
+      "bytes": 24596150,
+      "sha256": "bb8fb4e896b3148fd90d459febb8e86b0973925667e96de0d914b47989853656",
+      "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/5bcfadee2ecdea8f87bea22fef6985017b116191/graphicsZhHans.txt",
+      "copies": [
+        "ROOT/vendor/animCJK/graphicsZhHans.txt"
+      ],
+      "rows": 8556
+    },
+    "BOOK/external/graphicsZhHant.txt": {
+      "group": "anim",
+      "bytes": 6326634,
+      "sha256": "0ef2ff93d3b9724b6bb12d2d8c805bf075e911bd0c11e69b774339808e02c7c8",
+      "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/5bcfadee2ecdea8f87bea22fef6985017b116191/graphicsZhHant.txt",
+      "copies": [
+        "ROOT/vendor/animCJK/graphicsZhHant.txt"
+      ],
+      "rows": 2185
+    },
+    "BOOK/external/graphicsJa.txt": {
+      "group": "anim",
+      "bytes": 23294938,
+      "sha256": "60d53220b3b09935c912a8cf1b7d3ba256af0803b7b0abb3b1bb1ba5f1c3e795",
+      "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/5bcfadee2ecdea8f87bea22fef6985017b116191/graphicsJa.txt",
+      "copies": [
+        "ROOT/vendor/animCJK/graphicsJa.txt"
+      ],
+      "rows": 7368
+    },
+    "BOOK/external/graphicsKo.txt": {
+      "group": "anim",
+      "bytes": 1401403,
+      "sha256": "0477707a2682f2ee0fbe549140c3a07ba4079595143e523649d49acb246b92be",
+      "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/5bcfadee2ecdea8f87bea22fef6985017b116191/graphicsKo.txt",
+      "copies": [
+        "ROOT/vendor/animCJK/graphicsKo.txt"
+      ],
+      "rows": 576
+    },
+    "BOOK/external/kai/regular.ttf": {
+      "group": "lxgw",
+      "bytes": 25928940,
+      "sha256": "2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b",
+      "installed_name": "LXGWWenKai-Regular.ttf"
+    },
+    "SYSTEM_FONTS/STHeiti Light.ttc": {
+      "group": "heiti",
+      "bytes": 55775164,
+      "sha256": "c2ce69631a8100d77e8174da0f719ceff8c6196b9b2abba35e8feb4114138cc5",
+      "family": "Heiti SC"
+    },
+    "SYSTEM_FONTS/STHeiti Medium.ttc": {
+      "group": "heiti",
+      "bytes": 55746488,
+      "sha256": "2d37f927fb4c24a2ba4d318b903a607f6b7ad4e5f365c26aba6aaccb84038beb",
+      "family": "Heiti SC"
+    },
+    "ROOT/vendor/standards/gf-0023-2020.pdf": {
+      "group": "standards",
+      "bytes": 51412684,
+      "sha256": "0ff0890afc34c5e486edeebafb05350dec69a7bf0d1d75044d7d3f7b722ec3d0",
+      "url": "https://raw.githubusercontent.com/hanzi-chai/strokes/main/G/gf-0023-2020.pdf",
+      "copies": [
+        "ROOT/vendor/strokes/G/gf-0023-2020.pdf"
+      ],
+      "pages": 581,
+      "as_recorded_in_mirror": "https://raw.githubusercontent.com/zispace/hanzi-docs/main/%E4%B8%AD%E5%9B%BD%E5%A4%A7%E9%99%86/2-GF-%E8%AF%AD%E8%A8%80%E6%96%87%E5%AD%97%E8%A7%84%E8%8C%83/20201123-GF%200023-2020%E3%80%8A%E9%80%9A%E7%94%A8%E8%A7%84%E8%8C%83%E6%B1%89%E5%AD%97%E7%AC%94%E9%A1%BA%E8%A7%84%E8%8C%83%E3%80%8B.pdf"
+    },
+    "ROOT/vendor/standards/gbt-25741-2010-annex-b.pdf": {
+      "group": "standards",
+      "bytes": 42236890,
+      "sha256": "08e3c6e1753ac8361069c97ca7a62741f05aa2331be2546e62536b4b8d155128",
+      "url": "https://raw.githubusercontent.com/hanzi-chai/strokes/main/G/gbt-25741-2010-annex-b.pdf",
+      "copies": [
+        "ROOT/vendor/strokes/G/gbt-25741-2010-annex-b.pdf",
+        "V2/vendor/standards/gbt-25741-2010-annex-b.pdf"
+      ],
+      "pages": 302,
+      "publication": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=DB34CB2C5C377E35E3766A543724B767"
+    },
+    "ROOT/vendor/standards/gbt-25741-2010-annex-c.pdf": {
+      "group": "standards",
+      "bytes": 43054573,
+      "sha256": "0514f50e310ae2eb32a743a3813d2630be9accec28b8bf244b06499d1d737baf",
+      "url": "https://raw.githubusercontent.com/hanzi-chai/strokes/main/G/gbt-25741-2010-annex-c.pdf",
+      "copies": [
+        "ROOT/vendor/strokes/G/gbt-25741-2010-annex-c.pdf",
+        "V2/vendor/standards/gbt-25741-2010-annex-c.pdf"
+      ],
+      "pages": 323,
+      "publication": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=DB34CB2C5C377E35E3766A543724B767"
+    },
+    "ROOT/vendor/standards/gbt-25741-2010-main.pdf": {
+      "group": "rules",
+      "bytes": 4725637,
+      "sha256": "ec43e05008c4abffeddeb51f4d95ad73b0f2a51a03cfec6da3970d8651103dc6",
+      "url": "https://raw.githubusercontent.com/hanzi-chai/strokes/main/G/gbt-25741-2010-main.pdf",
+      "copies": [
+        "ROOT/vendor/strokes/G/gbt-25741-2010-main.pdf",
+        "V2/vendor/standards/gbt-25741-2010-main.pdf"
+      ],
+      "pages": 11,
+      "publication": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=DB34CB2C5C377E35E3766A543724B767"
+    },
+    "ROOT/vendor/standards/gf-0012-2009.pdf": {
+      "group": "rules",
+      "bytes": 22152182,
+      "sha256": "e373f1cddd6586a2393b5b1b23cdf2a60c16bb135da235dc492debb31e04f151",
+      "url": "https://raw.githubusercontent.com/hanzi-chai/strokes/main/G/gf-0012-2009.pdf",
+      "copies": [
+        "ROOT/vendor/strokes/G/gf-0012-2009.pdf",
+        "V2/vendor/standards/gf-0012-2009.pdf"
+      ],
+      "pages": 236
+    },
+    "ROOT/vendor/standards/gf-2001-2001.pdf": {
+      "group": "rules",
+      "bytes": 5039255,
+      "sha256": "0a1dd59e367aa8314c4d6f7887fa333358eb11dfa2364ad7eba78a1b6206259b",
+      "url": "https://raw.githubusercontent.com/hanzi-chai/strokes/main/G/gf-2001-2001.pdf",
+      "copies": [
+        "ROOT/vendor/strokes/G/gf-2001-2001.pdf",
+        "V2/vendor/standards/gf-2001-2001.pdf"
+      ],
+      "pages": 11
+    },
+    "ROOT/vendor/standards/gf-3003-1999.pdf": {
+      "group": "rules",
+      "bytes": 7651554,
+      "sha256": "faea5e6806161c0646c57f8602ecf42820945afae80307f85e45b3e130f87d83",
+      "url": "https://raw.githubusercontent.com/hanzi-chai/strokes/main/G/gf-3003-1999.pdf",
+      "copies": [
+        "ROOT/vendor/strokes/G/gf-3003-1999.pdf",
+        "V2/vendor/standards/gf-3003-1999.pdf"
+      ],
+      "pages": 8
+    },
+    "ROOT/vendor/strokes/G/gf-3002-1999.pdf": {
+      "group": "rules",
+      "bytes": 6730497,
+      "sha256": "cb5cb74f108dafed41a3583bc8d33d8dd318d1a21d714923c0f1ced89443cf3e",
+      "url": "https://raw.githubusercontent.com/hanzi-chai/strokes/main/G/gf-3002-1999.pdf",
+      "pages": 8,
+      "as_recorded_in_mirror": "https://raw.githubusercontent.com/zispace/hanzi-docs/main/%E4%B8%AD%E5%9B%BD%E5%A4%A7%E9%99%86/2-GF-%E8%AF%AD%E8%A8%80%E6%96%87%E5%AD%97%E8%A7%84%E8%8C%83/19991001-GF%203002-1999%E3%80%8AGB13000.1%E5%AD%97%E7%AC%A6%E9%9B%86%E6%B1%89%E5%AD%97%E7%AC%94%E9%A1%BA%E8%A7%84%E8%8C%83%E3%80%8B.pdf"
+    },
+    "BOOK/external/kage/dump.tar.gz": {
+      "group": "glyphwiki",
+      "bytes": 114968274,
+      "sha256": "ce4473b8017dedcd65896d2f67fbdf1a62009cb766938e2e5ef4cf41f3de2077",
+      "url": "https://glyphwiki.org/dump.tar.gz"
+    },
+    "BOOK/external/kage/dump_newest_only.txt": {
+      "group": "glyphwiki",
+      "bytes": 303405015,
+      "sha256": "6922d2d76cd7e49ac4437e9d958227eace9a73ed57b6aba4e09ca1ddfeb66dd7",
+      "member_of": "BOOK/external/kage/dump.tar.gz"
+    },
+    "BOOK/external/kage/dump_all_versions.txt": {
+      "group": "glyphwiki",
+      "bytes": 958154655,
+      "sha256": "d2f3c84a4e71ca16429062a559ba84c0667abd061bc281ea1fb53a07dc89f563",
+      "member_of": "BOOK/external/kage/dump.tar.gz"
+    },
+    "BOOK/external/kage/IDS.TXT": {
+      "group": "ids",
+      "bytes": 3285669,
+      "sha256": "cc2a0a97e6a51ed6ebe59870ef2af66e83f3c3c27387d79b4441bb2d791d78b1",
+      "url": "https://www.babelstone.co.uk/CJK/IDS.TXT",
+      "rows": 97680
+    },
+    "BOOK/external/printed/observation-sources.json": {
+      "group": "animation",
+      "bytes": 16616,
+      "sha256": "4ab4be5aba066de071901d3192e7d14981aa13372a24e2bc525ac79860675a5e",
+      "kind": "local_index"
+    },
+    "BOOK/external/printed/u90b6.gif": {
+      "group": "animation",
+      "bytes": 19267,
+      "sha256": "7028207eebfa6a47b0635af446de2f92a7649ab8de238a4c00e8d3014e08b12e",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%82%B6.gif"
+    },
+    "BOOK/external/printed/u7a8e.gif": {
+      "group": "animation",
+      "bytes": 23206,
+      "sha256": "6e8a28c90af10164a0b3e62da30450ae0ef8f950d5b5aadc40dd30389bc3794f",
+      "url": "https://www.hanzipi.com/pic/gif/%E7%AA%8E.gif"
+    },
+    "BOOK/external/printed/u5d21.gif": {
+      "group": "animation",
+      "bytes": 22817,
+      "sha256": "2b30b1f73cb0a42ca4d9fe29800a0840dccb5d127986dfe4d0de858af874dc2e",
+      "url": "https://www.hanzipi.com/pic/gif/%E5%B4%A1.gif"
+    },
+    "BOOK/external/printed/u8456.gif": {
+      "group": "animation",
+      "bytes": 26326,
+      "sha256": "0f2d9b9f856896580bced2037aa185ece46baa242cb32e7d257e8af143f1d9b0",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%91%96.gif"
+    },
+    "BOOK/external/printed/u65d0.gif": {
+      "group": "animation",
+      "bytes": 23762,
+      "sha256": "bad7fcd0275110dd47588927b5a8cddfc97e1a527152b0c328c49a38aac6a44a",
+      "url": "https://www.hanzipi.com/pic/gif/%E6%97%90.gif"
+    },
+    "BOOK/external/printed/u65de.gif": {
+      "group": "animation",
+      "bytes": 29321,
+      "sha256": "3778ce2bb1129cb9190e7a5fbf03aea94f215cf40e1eb4761101d0a8b96f054a",
+      "url": "https://www.hanzipi.com/pic/gif/%E6%97%9E.gif"
+    },
+    "BOOK/external/printed/u865b.gif": {
+      "group": "animation",
+      "bytes": 23447,
+      "sha256": "ab66bec10eb97795b54d1203b6de1aff41a0c4952f6c19fb1f359cff31f5ac1c",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%99%9B.gif"
+    },
+    "BOOK/external/printed/u9b88.gif": {
+      "group": "animation",
+      "bytes": 27123,
+      "sha256": "e4c63d45697711b3920abc4229b2a19517dcca63cce91457fde844417fc1f3ba",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%AE%88.gif"
+    },
+    "BOOK/external/printed/u8b9f.gif": {
+      "group": "animation",
+      "bytes": 35487,
+      "sha256": "70e82810c0cfad3cbefa43b78bcd3c0befd34842ba6dd1f754483d4f993a0ae4",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%AE%9F.gif"
+    },
+    "BOOK/external/printed/u92ec.gif": {
+      "group": "animation",
+      "bytes": 28178,
+      "sha256": "5481c76feeb6d4a404cfd6f1e17e7d0f9976637a689e35104ac368c7df89a1a4",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%8B%AC.gif"
+    },
+    "BOOK/external/printed/u9f7e.gif": {
+      "group": "animation",
+      "bytes": 39282,
+      "sha256": "1dd7c2508a0c93ae16cbacff700eacb0174fa2052fd119fd27525d4d5fec6f0f",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%BD%BE.gif"
+    },
+    "BOOK/external/printed/u9711.gif": {
+      "group": "animation",
+      "bytes": 23213,
+      "sha256": "b4be071fd3c4e90cd99c87d572b607cb05c2ac4694acddd5e8e3a97e0c23a44e",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%9C%91.gif"
+    },
+    "BOOK/external/printed/u9c32.gif": {
+      "group": "animation",
+      "bytes": 30669,
+      "sha256": "fdaa0066581bec13188e04d7581e0eed6c507794e4753cf0c0eece94b80e9b15",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%B0%B2.gif"
+    },
+    "BOOK/external/printed/u90d5.gif": {
+      "group": "animation",
+      "bytes": 23538,
+      "sha256": "5d9b84198b7bb0c88a366d093ee6d813cfa3c9302d977707f6e8313abdea1aa7",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%83%95.gif"
+    },
+    "BOOK/external/printed/u844c.gif": {
+      "group": "animation",
+      "bytes": 31828,
+      "sha256": "742a99ef3062af101b5a33eee98da1aa3c2b69b8d2060b256755c0e98e0dc759",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%91%8C.gif"
+    },
+    "BOOK/external/printed/u9b1b.gif": {
+      "group": "animation",
+      "bytes": 31713,
+      "sha256": "c65b6b4d09136cd8d147f9ef3f4399da32d7bf6a34659b135be2e0296764b7d4",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%AC%9B.gif"
+    },
+    "BOOK/external/printed/u7921.gif": {
+      "group": "animation",
+      "bytes": 32079,
+      "sha256": "196372d561eb861664f106804be79bc0807c5699be6994a52a624019e0e6ba05",
+      "url": "https://www.hanzipi.com/pic/gif/%E7%A4%A1.gif"
+    },
+    "BOOK/external/printed/u8da5.gif": {
+      "group": "animation",
+      "bytes": 28333,
+      "sha256": "d47245f89010816fc08d33614fbda4dde083877dab276696d4f05930e91405b6",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%B6%A5.gif"
+    },
+    "BOOK/external/printed/u88a0.gif": {
+      "group": "animation",
+      "bytes": 23135,
+      "sha256": "49b8cb6ab9409a82a125d3d3976bcaa58268faeb46d48cfbf31bdfcc690f257e",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%A2%A0.gif"
+    },
+    "BOOK/external/printed/u825e.gif": {
+      "group": "animation",
+      "bytes": 30506,
+      "sha256": "d8419fc2c127c214ac8921b865323b2eff1d809c06789d8c4ce3a9c56e3dd7c7",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%89%9E.gif"
+    },
+    "BOOK/external/printed/u8074.gif": {
+      "group": "animation",
+      "bytes": 27145,
+      "sha256": "97cb9b688f401b698a7899816b80bbf79e66a1d2abc2d781d20c74fd02abe497",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%81%B4.gif"
+    },
+    "BOOK/external/printed/u97f2.gif": {
+      "group": "animation",
+      "bytes": 29080,
+      "sha256": "ff74d46ba3a6a6ff1d04fb034010824916636943fdc2b312c1349f8ac813761c",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%9F%B2.gif"
+    },
+    "BOOK/external/printed/u7ddb.gif": {
+      "group": "animation",
+      "bytes": 25746,
+      "sha256": "ce71223136d7aa5fd7e577ee5d455300f72eb9d86bd7fe262bebe24eb0e55521",
+      "url": "https://www.hanzipi.com/pic/gif/%E7%B7%9B.gif"
+    },
+    "BOOK/external/printed/u84f4.gif": {
+      "group": "animation",
+      "bytes": 25500,
+      "sha256": "8c2fce25f8de780c65630e24f281b013ff3400dc85de808ee56f3352998d57d8",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%93%B4.gif"
+    },
+    "BOOK/external/printed/u775e.gif": {
+      "group": "animation",
+      "bytes": 23440,
+      "sha256": "e0ea75a615b8b4dd68c8db6088afea4e2ac0aa4bca14374f93b192977f7f1ebf",
+      "url": "https://www.hanzipi.com/pic/gif/%E7%9D%9E.gif"
+    },
+    "BOOK/external/printed/u8cee.gif": {
+      "group": "animation",
+      "bytes": 25145,
+      "sha256": "d329ae0cdeb3c395fb95ae09d30fa2f997912a59d390674e00141965831e12dc",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%B3%AE.gif"
+    },
+    "BOOK/external/printed/u9763.gif": {
+      "group": "animation",
+      "bytes": 19185,
+      "sha256": "5b92139d043263526898f2059bfb3c49f882e5a7efcdc1af8c4af219e28c90b5",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%9D%A3.gif"
+    },
+    "BOOK/external/printed/u81d3.gif": {
+      "group": "animation",
+      "bytes": 35847,
+      "sha256": "b5aeaa4454009c3384366f815792469e346473125e4f1f660b9757adedb85b8f",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%87%93.gif"
+    },
+    "BOOK/external/printed/u9f4f.gif": {
+      "group": "animation",
+      "bytes": 31465,
+      "sha256": "3cf539e55c1bac203afc55d06ef2ba847c2c02b334d6f2d2dcfa1079b5ebcbe6",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%BD%8F.gif"
+    },
+    "BOOK/external/printed/u8e77.gif": {
+      "group": "animation",
+      "bytes": 29370,
+      "sha256": "d43d50011cbaff64536251c2df5075400c9c752728833103d77d86bee907bfba",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%B9%B7.gif"
+    },
+    "BOOK/external/printed/u7c3b.gif": {
+      "group": "animation",
+      "bytes": 28434,
+      "sha256": "e31df7cdeadfd34b63f9608fc91b042c267ece284e1eb74741a5b83580c74c04",
+      "url": "https://www.hanzipi.com/pic/gif/%E7%B0%BB.gif"
+    },
+    "BOOK/external/printed/u7fdc.gif": {
+      "group": "animation",
+      "bytes": 23233,
+      "sha256": "c1623513d469a10652acd371b1e9fb8a7b0c6e8128b258638ba315eebb5ef285",
+      "url": "https://www.hanzipi.com/pic/gif/%E7%BF%9C.gif"
+    },
+    "BOOK/external/printed/u898d.gif": {
+      "group": "animation",
+      "bytes": 21134,
+      "sha256": "248cb335692a365e35c7309a08b2d6eaf10999f00cb8f66ce92d80595ad62a45",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%A6%8D.gif"
+    },
+    "BOOK/external/printed/u9682.gif": {
+      "group": "animation",
+      "bytes": 23546,
+      "sha256": "44ccf2260c9a275d9dd2f57ab3c64b219193b8f37bf71d74db8d939a8e71872e",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%9A%82.gif"
+    },
+    "BOOK/external/printed/u83eb.gif": {
+      "group": "animation",
+      "bytes": 23493,
+      "sha256": "f4d7cd7417480abf7a9c29ae117003765809f3a3f66dcb66d588a86269ee175b",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%8F%AB.gif"
+    },
+    "BOOK/external/printed/u85d7.gif": {
+      "group": "animation",
+      "bytes": 29827,
+      "sha256": "91dbc29e708514fa0d235805bc1448e91e18c9b29668099bc487596cbec6499d",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%97%97.gif"
+    },
+    "BOOK/external/printed/u9df1.gif": {
+      "group": "animation",
+      "bytes": 36595,
+      "sha256": "ef3321989e111d2df94d07f1eaf8e915bc69b648eb36e872d425fd6afe121ffc",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%B7%B1.gif"
+    },
+    "BOOK/external/printed/u858b.gif": {
+      "group": "animation",
+      "bytes": 25965,
+      "sha256": "0b82c6fc921923dbd07c3cfbb25a1c2a01f52c60c992de4143fe2e2f0bd6acc9",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%96%8B.gif"
+    },
+    "BOOK/external/printed/u884b.gif": {
+      "group": "animation",
+      "bytes": 34423,
+      "sha256": "f7bd730fb51b92f70024db23a248bccd06c5b29a6162f9decb611d5b8f48f9f9",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%A1%8B.gif"
+    },
+    "BOOK/external/printed/u9137.gif": {
+      "group": "animation",
+      "bytes": 28468,
+      "sha256": "6597386e009a3732a7f1409f1eaedcb1f512758283433db6d2716eb27dce0c45",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%84%B7.gif"
+    },
+    "BOOK/external/printed/u7e49.gif": {
+      "group": "animation",
+      "bytes": 29011,
+      "sha256": "283a856decd458c65f980471816fe9ca3860b252eed3be81292f400b5e4ce215",
+      "url": "https://www.hanzipi.com/pic/gif/%E7%B9%89.gif"
+    },
+    "BOOK/external/printed/u840a.gif": {
+      "group": "animation",
+      "bytes": 21388,
+      "sha256": "d6d3137e15dee4dbde79417da2ddc8136a1b79e19211d840c8e68ec6990490ae",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%90%8A.gif"
+    },
+    "BOOK/external/printed/u8458.gif": {
+      "group": "animation",
+      "bytes": 26367,
+      "sha256": "ce9c294b569bae017d15d064f2d6938a1097014b1b7afed6a2349dbfeed4f53a",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%91%98.gif"
+    },
+    "BOOK/external/printed/u85dd.gif": {
+      "group": "animation",
+      "bytes": 31479,
+      "sha256": "9f47fa7ce4081c0fd5f9418fd9f9588008f6ae225219e247d979737b2a7de9e3",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%97%9D.gif"
+    },
+    "BOOK/external/printed/u9ea1.gif": {
+      "group": "animation",
+      "bytes": 34334,
+      "sha256": "4e5f21bb1627de2b1a23d5ce7ef8430efb56a93a5968cc95b6db3150feaf5d0d",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%BA%A1.gif"
+    },
+    "BOOK/external/printed/u9168.gif": {
+      "group": "animation",
+      "bytes": 30998,
+      "sha256": "e4956147d7c12712568897609879ec240648ef0c3d24691d53cce3323fa8905b",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%85%A8.gif"
+    },
+    "BOOK/external/printed/u80bb.gif": {
+      "group": "animation",
+      "bytes": 18032,
+      "sha256": "a904483a277179515d6fe5e37cdb9969274481645848eefa8ed81e33bda0defe",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%82%BB.gif"
+    },
+    "BOOK/external/printed/u7c46.gif": {
+      "group": "animation",
+      "bytes": 32881,
+      "sha256": "2051da41f9105ea7a8cc558bbc08140f2f036eee553f41b81cd943c762bcf0b6",
+      "url": "https://www.hanzipi.com/pic/gif/%E7%B1%86.gif"
+    },
+    "BOOK/external/printed/u9b56.gif": {
+      "group": "animation",
+      "bytes": 34462,
+      "sha256": "f06b62766ad4c8867fd6f4ce842a64fbc7bf104fc50eadabbcd9efd759133124",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%AD%96.gif"
+    },
+    "BOOK/external/printed/u890f.gif": {
+      "group": "animation",
+      "bytes": 25357,
+      "sha256": "d07d3ee5d5ae4ee0c2d85124afc9afd32ed4555b044941029b48021891f798f3",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%A4%8F.gif"
+    },
+    "BOOK/external/printed/u9d27.gif": {
+      "group": "animation",
+      "bytes": 30756,
+      "sha256": "275683f543310a7b785d8dbbe5fd0c91c0eb3e9e4d58fef5d37b41b712f9ee24",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%B4%A7.gif"
+    },
+    "BOOK/external/printed/u80fe.gif": {
+      "group": "animation",
+      "bytes": 26905,
+      "sha256": "db34c54f29da6908a4644673eaeaed7dca3d4c7980a17019dec7fb5888885c2d",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%83%BE.gif"
+    },
+    "BOOK/external/printed/u8640.gif": {
+      "group": "animation",
+      "bytes": 31714,
+      "sha256": "c667afbe6cd2e808dca058cc7ce5c3525506dfb550a80882e3cedd2c70ef3ef8",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%99%80.gif"
+    },
+    "BOOK/external/printed/u9dc7.gif": {
+      "group": "animation",
+      "bytes": 35462,
+      "sha256": "65cfcfb8391a3664900b42a441189555dd91e37f4df648d519a3439c029787d7",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%B7%87.gif"
+    },
+    "BOOK/external/printed/u76de.gif": {
+      "group": "animation",
+      "bytes": 25977,
+      "sha256": "c836655846b72adc04a3113b46556c6642291f8e70703e1508148958b7a30fa5",
+      "url": "https://www.hanzipi.com/pic/gif/%E7%9B%9E.gif"
+    },
+    "BOOK/external/printed/u890e.gif": {
+      "group": "animation",
+      "bytes": 22884,
+      "sha256": "4ba340eed76287be7e50792dd5daa0e62d0155ef81f7450298c1744c9ff1b67a",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%A4%8E.gif"
+    },
+    "BOOK/external/printed/u8648.gif": {
+      "group": "animation",
+      "bytes": 31834,
+      "sha256": "6fdc58aac9bd6a230b0ee34c1bcb07e681f3b94f59381988d665a8f12d1397bb",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%99%88.gif"
+    },
+    "BOOK/external/printed/u9db3.gif": {
+      "group": "animation",
+      "bytes": 33494,
+      "sha256": "c4e8b55e457aa7b817da67036636e0b73d44c8b2ec105c3631393c4f4e6f264a",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%B6%B3.gif"
+    },
+    "BOOK/external/printed/u83a2.gif": {
+      "group": "animation",
+      "bytes": 23826,
+      "sha256": "26d1690edcfef1c9c75cb044b15459620f0809393e3aaec8701c53f4fe1b96f4",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%8E%A2.gif"
+    },
+    "BOOK/external/printed/u965c.gif": {
+      "group": "animation",
+      "bytes": 21611,
+      "sha256": "5b07b2af4d20031fde835223f4ab75303461dec62c71e347d8122cf7e651d7d2",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%99%9C.gif"
+    },
+    "BOOK/external/printed/u9d86.gif": {
+      "group": "animation",
+      "bytes": 29732,
+      "sha256": "8f468d46fb63e0195bedb02e607d563922c5be68a71d0d4a8c3d9827af1f0128",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%B6%86.gif"
+    },
+    "BOOK/external/printed/u9e01.gif": {
+      "group": "animation",
+      "bytes": 32858,
+      "sha256": "18aac5bb860fe50664b391fc4fd889580c47d96e67d1e40e8add2b8dce45dbef",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%B8%81.gif"
+    },
+    "BOOK/external/printed/u7c9b.gif": {
+      "group": "animation",
+      "bytes": 23057,
+      "sha256": "4aacc811a07a83ccc6337c6b17410fcb110e184c339113d21e3ddde04bca9be6",
+      "url": "https://www.hanzipi.com/pic/gif/%E7%B2%9B.gif"
+    },
+    "BOOK/external/printed/u7a2c.gif": {
+      "group": "animation",
+      "bytes": 27122,
+      "sha256": "15b6bff9b241c3d6a9348f5095a9b087e002d0f499fb190198fdf9ea8876bc25",
+      "url": "https://www.hanzipi.com/pic/gif/%E7%A8%AC.gif"
+    },
+    "BOOK/external/printed/u84a7.gif": {
+      "group": "animation",
+      "bytes": 29604,
+      "sha256": "a3036091b40d3cb048094a8799e4a58f81dbd5802441425cdbaed4c332aff086",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%92%A7.gif"
+    },
+    "BOOK/external/printed/u97c6.gif": {
+      "group": "animation",
+      "bytes": 35678,
+      "sha256": "2a60a7f450c63c8016d945b129dae0ab759633fb657dc3e4831b9a21363e723e",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%9F%86.gif"
+    },
+    "BOOK/external/printed/u7c18.gif": {
+      "group": "animation",
+      "bytes": 28969,
+      "sha256": "3e1e327c105a0ccfe2d81dfe17a51955f9a32447d650ef6ecd2a9fb0a684f634",
+      "url": "https://www.hanzipi.com/pic/gif/%E7%B0%98.gif"
+    },
+    "BOOK/external/printed/u81ef.gif": {
+      "group": "animation",
+      "bytes": 19665,
+      "sha256": "0f3e64526d4c11fb5d3084eda708f5f0f55ae21aa60421b174a86a6215004a94",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%87%AF.gif"
+    },
+    "BOOK/external/printed/u8c57.gif": {
+      "group": "animation",
+      "bytes": 24910,
+      "sha256": "447d4e45fd95c6a88ab215725d597f1b36aefe286d7e888191c50bc3b3e50323",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%B1%97.gif"
+    },
+    "BOOK/external/printed/u9c30.gif": {
+      "group": "animation",
+      "bytes": 31102,
+      "sha256": "64628704779abeebda4b7501420329f7308e40c555415fa2919f98f11899cbf3",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%B0%B0.gif"
+    },
+    "BOOK/external/printed/u7a6f.gif": {
+      "group": "animation",
+      "bytes": 30307,
+      "sha256": "40d12d10f4c0e2338abe773fd940e40b8e5e49f554c72fb6bfb50eb9f2125b01",
+      "url": "https://www.hanzipi.com/pic/gif/%E7%A9%AF.gif"
+    },
+    "BOOK/external/printed/u8c3b.gif": {
+      "group": "animation",
+      "bytes": 22866,
+      "sha256": "2ee4b1683a97eceb4e1281a7b1cfc3c06b73d307af607d57e951fdec05c21a7d",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%B0%BB.gif"
+    },
+    "BOOK/external/printed/u8cda.gif": {
+      "group": "animation",
+      "bytes": 24392,
+      "sha256": "3387410a76b589724107994c91477fe6552fd97899a01152b09e04aedf911a07",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%B3%9A.gif"
+    },
+    "BOOK/external/printed/u818b.gif": {
+      "group": "animation",
+      "bytes": 22267,
+      "sha256": "c963e1793c56e503998ff027f905a5856f63630e782b30ba04e908a502095990",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%86%8B.gif"
+    },
+    "BOOK/external/printed/u855f.gif": {
+      "group": "animation",
+      "bytes": 31000,
+      "sha256": "71ac601860ecdb6f284e5af82a8a5275860c50d544cbb9d1813b876bb6f7fc85",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%95%9F.gif"
+    },
+    "BOOK/external/printed/u88ac.gif": {
+      "group": "animation",
+      "bytes": 21746,
+      "sha256": "3a937f999e8dc4694aead7fc68f07620f9cb17f113bcab58755f9d6f4a2d0956",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%A2%AC.gif"
+    },
+    "BOOK/external/printed/u9b3d.gif": {
+      "group": "animation",
+      "bytes": 26842,
+      "sha256": "4aad0e9ce301d11e42acd545f5ca84e80694f80a95453ad9c311429e91b2fce9",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%AC%BD.gif"
+    },
+    "BOOK/external/printed/u9c0c.gif": {
+      "group": "animation",
+      "bytes": 33381,
+      "sha256": "571af3104fb1e2aa227928936a286f0cd47d73337ec4386c7a460e4ae20d0bbe",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%B0%8C.gif"
+    },
+    "BOOK/external/printed/u864b.gif": {
+      "group": "animation",
+      "bytes": 41252,
+      "sha256": "b9701d73ffb8de96fcc34cbf6f6de9c456f6cc20a58fc66d10a07985582d0d2d",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%99%8B.gif"
+    },
+    "BOOK/external/printed/u8ce1.gif": {
+      "group": "animation",
+      "bytes": 31783,
+      "sha256": "0971672403af23b5ffc2937e8c1c470c8c53d4b6976a7a7feb5bb598d7d52d7e",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%B3%A1.gif"
+    },
+    "BOOK/external/printed/u910d.gif": {
+      "group": "animation",
+      "bytes": 24431,
+      "sha256": "bfa77169820ada5883a07fa9d0155be22f8cbf1a17f0fc5b25ca5439659f8248",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%84%8D.gif"
+    },
+    "BOOK/external/printed/u7d8a.gif": {
+      "group": "animation",
+      "bytes": 23981,
+      "sha256": "110ea4ad8edc6b66bf9d0d22117593411d5cf030a1fc56b31a827fe3bb6eb926",
+      "url": "https://www.hanzipi.com/pic/gif/%E7%B6%8A.gif"
+    },
+    "BOOK/external/printed/u865d.gif": {
+      "group": "animation",
+      "bytes": 29577,
+      "sha256": "6047b5c3e6e3c3d67c18ae53e0c886ccb367a024325c866fd5765b230ce4050f",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%99%9D.gif"
+    },
+    "BOOK/external/printed/u8daa.gif": {
+      "group": "animation",
+      "bytes": 28453,
+      "sha256": "5203ccb028a53bb0de98471b2703da202c572b59853a15899e7141646f14dcc5",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%B6%AA.gif"
+    },
+    "BOOK/external/printed/u9a56.gif": {
+      "group": "animation",
+      "bytes": 34086,
+      "sha256": "13793d3eebf28eaf6541fd77f321ce2220f84f540b22984622d0661ddc6fa708",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%A9%96.gif"
+    },
+    "BOOK/external/printed/u9bd7.gif": {
+      "group": "animation",
+      "bytes": 27843,
+      "sha256": "6c2fcc9c053b0809bc5265b8741bf319c8ca2939cc5e028aaad6a9618da1faa5",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%AF%97.gif"
+    },
+    "BOOK/external/printed/u9dfd.gif": {
+      "group": "animation",
+      "bytes": 31087,
+      "sha256": "0ca2b5c29b1cba9863ad0e10c33470e8ce320415093a28c0249339b649e0c784",
+      "url": "https://www.hanzipi.com/pic/gif/%E9%B7%BD.gif"
+    },
+    "BOOK/external/printed/u820b.gif": {
+      "group": "animation",
+      "bytes": 30087,
+      "sha256": "87d1390efed75fbec983f2f05b27c0a130c81f16978d81c95c3a6d31a60c86ad",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%88%8B.gif"
+    },
+    "BOOK/external/printed/u7910.gif": {
+      "group": "animation",
+      "bytes": 27389,
+      "sha256": "11452b2b4b4049edec9eadd437fadc7bdac3c95334859fd24f865c8d3308c1fa",
+      "url": "https://www.hanzipi.com/pic/gif/%E7%A4%90.gif"
+    },
+    "BOOK/external/printed/u84aa.gif": {
+      "group": "animation",
+      "bytes": 24229,
+      "sha256": "2acca724a0eec1028611f63a551866c133f206ff7276687efcbf16f16ae7103c",
+      "url": "https://www.hanzipi.com/pic/gif/%E8%92%AA.gif"
+    },
+    "BOOK/external/printed/u7b8b.gif": {
+      "group": "animation",
+      "bytes": 27688,
+      "sha256": "e00bca6a564fd3fbf52d9fa513903181a1512784bbf6b36f12e124033183c7a2",
+      "url": "https://www.hanzipi.com/pic/gif/%E7%AE%8B.gif"
+    },
+    "BOOK/order12/hanzipi-u4e58.png": {
+      "group": "plates",
+      "bytes": 19066,
+      "sha256": "6b3b0691fdc65aacf55cc139b7f8d9925e5bbccd8cecad1f6f937e5413f63773",
+      "url": "https://www.hanzipi.com/pic/png/%E4%B9%98.png"
+    },
+    "BOOK/order12/hanzipi-u4eb9.png": {
+      "group": "plates",
+      "bytes": 29308,
+      "sha256": "89006e93c8a96629482752352c0a6c59dfc94169d7b25f51b9a700a0f3d2dc7c",
+      "url": "https://www.hanzipi.com/pic/png/%E4%BA%B9.png"
+    },
+    "BOOK/order12/hanzipi-u4f86.png": {
+      "group": "plates",
+      "bytes": 12887,
+      "sha256": "d60f19ee9ccbe380fa1e5a5d2d5574944a60afe5e007cf2030547e5d0a385abe",
+      "url": "https://www.hanzipi.com/pic/png/%E4%BE%86.png"
+    },
+    "BOOK/order12/hanzipi-u5169.png": {
+      "group": "plates",
+      "bytes": 12532,
+      "sha256": "ae52a9ed5856839de4c49964c5bba067a20f73c920ce8ddfbbdae0592c95f255",
+      "url": "https://www.hanzipi.com/pic/png/%E5%85%A9.png"
+    },
+    "BOOK/order12/hanzipi-u593e.png": {
+      "group": "plates",
+      "bytes": 11968,
+      "sha256": "e30badf36770aea040f8fd1fba9fccc302fde2623eccf873099b02904d574c16",
+      "url": "https://www.hanzipi.com/pic/png/%E5%A4%BE.png"
+    },
+    "BOOK/order12/hanzipi-u5deb.png": {
+      "group": "plates",
+      "bytes": 10345,
+      "sha256": "601690bf2d826026207ddaa7d48ae14c4b96df5d15cc77c738f1eed2bc693e8e",
+      "url": "https://www.hanzipi.com/pic/png/%E5%B7%AB.png"
+    },
+    "BOOK/order12/hanzipi-u7228.png": {
+      "group": "plates",
+      "bytes": 46459,
+      "sha256": "5e84d2bc3962a09077f1181119398eef954cfa67ff75a546fbff7217d2811e96",
+      "url": "https://www.hanzipi.com/pic/png/%E7%88%A8.png"
+    },
+    "BOOK/order12/hanzipi-u723d.png": {
+      "group": "plates",
+      "bytes": 20365,
+      "sha256": "68359c2a73e9462a23b443ca01e9a57fddb2c9c9b3b895bb680c5e1a1a5aa02b",
+      "url": "https://www.hanzipi.com/pic/png/%E7%88%BD.png"
+    },
+    "BOOK/order12/hanzipi-u775e.png": {
+      "group": "plates",
+      "bytes": 21001,
+      "sha256": "bc9a69d710e82979eddafce0096097905a2c1794c17e094928edeb62cb849bb3",
+      "url": "https://www.hanzipi.com/pic/png/%E7%9D%9E.png"
+    },
+    "BOOK/order12/hanzipi-u7b74.png": {
+      "group": "plates",
+      "bytes": 20541,
+      "sha256": "69b4f129cb2e5f9a72f2c2da22df098df93bffef6f294f7048d2c6b3ac971397",
+      "url": "https://www.hanzipi.com/pic/png/%E7%AD%B4.png"
+    },
+    "BOOK/order12/hanzipi-u7d8a.png": {
+      "group": "plates",
+      "bytes": 21769,
+      "sha256": "bba2f26f79eb7e582b7a4ba7e96fd7dd58aa736cbb74b48dd4614f30b90832ef",
+      "url": "https://www.hanzipi.com/pic/png/%E7%B6%8A.png"
+    },
+    "BOOK/order12/hanzipi-u7fdc.png": {
+      "group": "plates",
+      "bytes": 20215,
+      "sha256": "191fb3a526015b8135a41558c88eeb4b2b6c0c0acc6a1aba6bdd66202f4751e8",
+      "url": "https://www.hanzipi.com/pic/png/%E7%BF%9C.png"
+    },
+    "BOOK/order12/hanzipi-u813c.png": {
+      "group": "plates",
+      "bytes": 21109,
+      "sha256": "6fb62b9d9f26b430cf2a8852435003d42698cc32274098c92ff6f3bf99610726",
+      "url": "https://www.hanzipi.com/pic/png/%E8%84%BC.png"
+    },
+    "BOOK/order12/hanzipi-u81d6.png": {
+      "group": "plates",
+      "bytes": 41956,
+      "sha256": "f5658b082147a144fd6eaa0499da4ba1cc416b3746d1132000ecdb22f8fe74be",
+      "url": "https://www.hanzipi.com/pic/png/%E8%87%96.png"
+    },
+    "BOOK/order12/hanzipi-u8208.png": {
+      "group": "plates",
+      "bytes": 22507,
+      "sha256": "374613ce028e4b3e198eae34f3689ad22532a609dd33c854665a45eb501ebfc9",
+      "url": "https://www.hanzipi.com/pic/png/%E8%88%88.png"
+    },
+    "BOOK/order12/hanzipi-u820b.png": {
+      "group": "plates",
+      "bytes": 41366,
+      "sha256": "339623a0bfaba9d31fef1af0e9db78155604f8cd7e21d918049338da5dd82b8c",
+      "url": "https://www.hanzipi.com/pic/png/%E8%88%8B.png"
+    },
+    "BOOK/order12/hanzipi-u83a2.png": {
+      "group": "plates",
+      "bytes": 16183,
+      "sha256": "66edfb9ae5b2161fa0a79d81b0173fbe6e5a8b5856c78f257db2ec44b630ab30",
+      "url": "https://www.hanzipi.com/pic/png/%E8%8E%A2.png"
+    },
+    "BOOK/order12/hanzipi-u840a.png": {
+      "group": "plates",
+      "bytes": 17742,
+      "sha256": "7918a70f6ea3134de9dd58351118a455e40d7654fc8a8be733f862d80f2bab7a",
+      "url": "https://www.hanzipi.com/pic/png/%E8%90%8A.png"
+    },
+    "BOOK/order12/hanzipi-u864b.png": {
+      "group": "plates",
+      "bytes": 44034,
+      "sha256": "3f7ad1d69088ed9d39448b5c968a190a182ef850757bd2231849baa40e6c801c",
+      "url": "https://www.hanzipi.com/pic/png/%E8%99%8B.png"
+    },
+    "BOOK/order12/hanzipi-u873d.png": {
+      "group": "plates",
+      "bytes": 27965,
+      "sha256": "f4968699acad78d3c5c9ac94224b85a6f30403a5492d4b7334cba6905691079a",
+      "url": "https://www.hanzipi.com/pic/png/%E8%9C%BD.png"
+    },
+    "BOOK/order12/hanzipi-u88f2.png": {
+      "group": "plates",
+      "bytes": 25198,
+      "sha256": "d43435474def89910b372e5a5705875fd85399d4c07bcf846d1b7d2b718d54fb",
+      "url": "https://www.hanzipi.com/pic/png/%E8%A3%B2.png"
+    },
+    "BOOK/order12/hanzipi-u8cda.png": {
+      "group": "plates",
+      "bytes": 28781,
+      "sha256": "021aa24b0717cd0efe7559cb7a4fb46d45ab93341a10dabfeefcb4be043711fc",
+      "url": "https://www.hanzipi.com/pic/png/%E8%B3%9A.png"
+    },
+    "BOOK/order12/hanzipi-u90df.png": {
+      "group": "plates",
+      "bytes": 15173,
+      "sha256": "afe477358763a9045e8a72c6f4ce20c66537da69ff8c0b452f24189abc7dbf00",
+      "url": "https://www.hanzipi.com/pic/png/%E9%83%9F.png"
+    },
+    "BOOK/order12/hanzipi-u91c1.png": {
+      "group": "plates",
+      "bytes": 54781,
+      "sha256": "2581038c41817f0687221c09d6be643d09d5785033b13c62464036019d4026a7",
+      "url": "https://www.hanzipi.com/pic/png/%E9%87%81.png"
+    },
+    "BOOK/order12/hanzipi-u965c.png": {
+      "group": "plates",
+      "bytes": 21210,
+      "sha256": "9e42321eef5b9af5c052e20ab41b08e6bc8e46f4c7e8c3043a8305636f583059",
+      "url": "https://www.hanzipi.com/pic/png/%E9%99%9C.png"
+    },
+    "BOOK/order12/hanzipi-u965d.png": {
+      "group": "plates",
+      "bytes": 21434,
+      "sha256": "4ebfed4871156075d25285b0da166033ab418973350e4f6e9c998cc7f4224272",
+      "url": "https://www.hanzipi.com/pic/png/%E9%99%9D.png"
+    },
+    "BOOK/order12/hanzipi-u9830.png": {
+      "group": "plates",
+      "bytes": 31355,
+      "sha256": "59654d6a790ee5984a71e6e5b88a9002266e495d8ddc3aa80eef0b6b5e517f10",
+      "url": "https://www.hanzipi.com/pic/png/%E9%A0%B0.png"
+    },
+    "BOOK/order12/hanzipi-u9d86.png": {
+      "group": "plates",
+      "bytes": 31674,
+      "sha256": "ff9b032db0180df7d752b4dfffdf8c7be56162b3ba954f872449a6192d52b64d",
+      "url": "https://www.hanzipi.com/pic/png/%E9%B6%86.png"
+    },
+    "BOOK/order12/hanzipi-u9ea5.png": {
+      "group": "plates",
+      "bytes": 14708,
+      "sha256": "f5f5d9806533aad5f245ccff90835b96cc452b6ac2ce312273f064ff230c8bca",
+      "url": "https://www.hanzipi.com/pic/png/%E9%BA%A5.png"
+    },
+    "BOOK/order12/hanzipi-u9ea7.png": {
+      "group": "plates",
+      "bytes": 23057,
+      "sha256": "26bb3cc71e775cf2d1aba295ce1957980a952d07f05b88bb5891407c9f5edf05",
+      "url": "https://www.hanzipi.com/pic/png/%E9%BA%A7.png"
+    },
+    "BOOK/order12/hanzipi-u9ea8.png": {
+      "group": "plates",
+      "bytes": 25669,
+      "sha256": "b21c8ccedd81dedec5379087391d154959bd7d3af8384f3445e0a8ece3512a4e",
+      "url": "https://www.hanzipi.com/pic/png/%E9%BA%A8.png"
+    },
+    "BOOK/order12/hanzipi-u9ea9.png": {
+      "group": "plates",
+      "bytes": 24335,
+      "sha256": "98d3825c90b5d6cef9350d2c3ad29b94476e8307aa4bb075ec8893dd9e9443a1",
+      "url": "https://www.hanzipi.com/pic/png/%E9%BA%A9.png"
+    },
+    "BOOK/order12/hanzipi-u9eaf.png": {
+      "group": "plates",
+      "bytes": 27440,
+      "sha256": "15114d3f6dd674091e87740e0e38733be8b6ec5d20e38c365bdf1756d83f46ba",
+      "url": "https://www.hanzipi.com/pic/png/%E9%BA%AF.png"
+    },
+    "BOOK/order12/hanzipi-u9eb0.png": {
+      "group": "plates",
+      "bytes": 35687,
+      "sha256": "67ebf9bd048928b8131004e8e92d3ad1923e0f1366e41f0b6c138f80f857dae7",
+      "url": "https://www.hanzipi.com/pic/png/%E9%BA%B0.png"
+    },
+    "BOOK/order12/hanzipi-u9eb4.png": {
+      "group": "plates",
+      "bytes": 31304,
+      "sha256": "e0d56edc60a87e2ff01fb66b135af3922fd1b7d3316c720b50600feef38f73f4",
+      "url": "https://www.hanzipi.com/pic/png/%E9%BA%B4.png"
+    },
+    "BOOK/order12/hanzipi-u9eb5.png": {
+      "group": "plates",
+      "bytes": 43668,
+      "sha256": "d68be724daa31de7f8814e768124baaac7c2ddf547dba3f49c2202a4fccdc6ca",
+      "url": "https://www.hanzipi.com/pic/png/%E9%BA%B5.png"
+    },
+    "ROOT/vendor/makemeahanzi-tool/public/cjklib/strokeorder.csv": {
+      "group": "cjklib",
+      "bytes": 15698,
+      "sha256": "7041dcaa8ba66dfe949c0e09290442c0a5f59b1a88c7e7e057d6da38457fc121",
+      "url": "https://raw.githubusercontent.com/skishore/makemeahanzi/5a7889405a5dcfb4bd74f289db1d9bc4fe59abb2/public/cjklib/strokeorder.csv"
+    },
+    "V2/bench/book/annex_b_radicals.tsv": {
+      "group": "labels",
+      "bytes": 2736,
+      "sha256": "a543cb2f9ed0faa00b1ad3b9d36b2e4e22a76162e0df527cc8de10a9b5d94416"
+    },
+    "V2/data/kai-patches.json": {
+      "group": "labels",
+      "bytes": 1768,
+      "sha256": "f1f0d5843ad1bb4cb22d8a91f107e9dc16a4d8fdb92297ea5308d47d71f9d410"
+    },
+    "BOOK/shapes9/worklist.json": {
+      "group": "labels",
+      "bytes": 27,
+      "sha256": "68b71d2b65335c8a9f9a1a30cec14c0e0ffb7a89ecb456ab5d063635f606da26"
+    },
+    "BOOK/shapes10/worklist.json": {
+      "group": "labels",
+      "bytes": 38,
+      "sha256": "24c170b64bc72ae5389328131888f1dc4482c72dbe54ea3dc652072b64171eba"
+    },
+    "BOOK/order14/worklist.json": {
+      "group": "labels",
+      "bytes": 68,
+      "sha256": "227ea8bf1fe0e6161c31d1a83d940cb6c300117d353b369625399124c6f6d537"
+    },
+    "BOOK/order14/donors.json": {
+      "group": "labels",
+      "bytes": 285,
+      "sha256": "fce356abfc927c76439ff07a634f59a4d20ef46fbbbc4df3c04a8ae86bbb5bb8"
+    },
+    "BOOK/order14/labels/礐.json": {
+      "group": "labels",
+      "bytes": 1469,
+      "sha256": "9ce7ba3a30c5332c0b769e4b48dbc09578d504d326665c910be02b6cc68f3516"
+    },
+    "BOOK/order14/labels/膋.json": {
+      "group": "labels",
+      "bytes": 1215,
+      "sha256": "edeab7fa66b2650533577e39ecdc5c7faf2ab21108ad2009887e06372799526f"
+    },
+    "BOOK/order14/labels/舋.json": {
+      "group": "labels",
+      "bytes": 1305,
+      "sha256": "7dfe4e13a7791e0cbcb42c427d3c3020d18625dd31f81403cc662f6c68aaee66"
+    },
+    "BOOK/order14/labels/虋.json": {
+      "group": "labels",
+      "bytes": 1791,
+      "sha256": "6c5d4e5568a1edb7ff5eb700bce7000bc091c1120e372a095e7b4dc75ccdf4c6"
+    },
+    "BOOK/order14/labels/韆.json": {
+      "group": "labels",
+      "bytes": 861,
+      "sha256": "a4ae92668363fe8eaaa53b372f22763372d25003fb81b634ab75ad24926d40d6"
+    },
+    "BOOK/order14/labels/韲.json": {
+      "group": "labels",
+      "bytes": 1368,
+      "sha256": "98773fa670b412273490a9a98c48893a18c6db5709fe19412792be7cc7fc829f"
+    },
+    "BOOK/order14/labels/驖.json": {
+      "group": "labels",
+      "bytes": 1378,
+      "sha256": "4b93cb4be842ed76299e242c90fdc63cbec532b39719e59e2e88454c8ce94412"
+    },
+    "BOOK/order14/labels/鬛.json": {
+      "group": "labels",
+      "bytes": 1184,
+      "sha256": "09972b6d17ed0ab607a92967c96694f5d2e9bd4cb45ebe8791fc1b2e61158edf"
+    },
+    "BOOK/order14/labels/鷽.json": {
+      "group": "labels",
+      "bytes": 1413,
+      "sha256": "43f4f72a364320a187509776e645851c74c610d10c0e2be7d84f1d0a8bc3342d"
+    },
+    "BOOK/order14/labels/鸁.json": {
+      "group": "labels",
+      "bytes": 1271,
+      "sha256": "6ba860553bf0a4976b22f7703ff640675608fea14654ff60dde8eb1ea681989a"
+    },
+    "BOOK/order14/labels/麡.json": {
+      "group": "labels",
+      "bytes": 1771,
+      "sha256": "e24089edf530b412beded41c43c96f79b8ebc7ffa7fc859917c9ef230856ad1c"
+    },
+    "BOOK/order15/worklist.json": {
+      "group": "labels",
+      "bytes": 62,
+      "sha256": "97fdd3d87d3e6942f56b5053d6e316f24058b78034c93ca688dd8b0d19a1b9e6"
+    },
+    "BOOK/order15/donors.json": {
+      "group": "labels",
+      "bytes": 602,
+      "sha256": "e284d73f1b42902981ca6648a69deb2d9c7d6f6e733888ab189dcef78ec442ae"
+    },
+    "BOOK/order15/labels/崡.json": {
+      "group": "labels",
+      "bytes": 622,
+      "sha256": "555785ec24fc29e62f0cd1c31c14645a264c224597b81bbac53d6ac429647dcd"
+    },
+    "BOOK/order15/labels/盞.json": {
+      "group": "labels",
+      "bytes": 815,
+      "sha256": "b47ede774ac3f3447055b1c510ec3e38291f7f0963fc54bae4d78b3f62f9fc7d"
+    },
+    "BOOK/order15/labels/箋.json": {
+      "group": "labels",
+      "bytes": 841,
+      "sha256": "48175bad0d12ca90b8db8f390a0b8fa78ba2ed7eff0ee71778b7b468ca903295"
+    },
+    "BOOK/order15/labels/莢.json": {
+      "group": "labels",
+      "bytes": 1136,
+      "sha256": "953fc974da9a347346631823a50d3bf23c783c7ffae3822cd0d8a533ca5f1497"
+    },
+    "BOOK/order15/labels/葌.json": {
+      "group": "labels",
+      "bytes": 1000,
+      "sha256": "f51932e70703c933fe9d682d53ef37d9cb3bd4691bbcc2399a392b02b777fafd"
+    },
+    "BOOK/order15/labels/葖.json": {
+      "group": "labels",
+      "bytes": 622,
+      "sha256": "c8d902af2d22c424a45228d4f016fe498b4507b04579ac42df3945059af9b0e3"
+    },
+    "BOOK/order15/labels/蕟.json": {
+      "group": "labels",
+      "bytes": 921,
+      "sha256": "aaf3b3ae090ed10efa0dc574c42bf122ec449833424d01a5dc0e0aa9e47fb861"
+    },
+    "BOOK/order15/labels/賚.json": {
+      "group": "labels",
+      "bytes": 1121,
+      "sha256": "3fcbaf81bb2a7bdcb208f54470eecba45542556844acb9bbed2184180dd6ae13"
+    },
+    "BOOK/order15/labels/賮.json": {
+      "group": "labels",
+      "bytes": 788,
+      "sha256": "a416d259c6e0e44e76d89ec0b1472a27bf58bcc4c428c781ac1167f072f7a959"
+    },
+    "BOOK/order15/labels/蹷.json": {
+      "group": "labels",
+      "bytes": 744,
+      "sha256": "0027024b465508ee773b9953a2b8a0ee3d371ccbff1b28c9c84f5220a83f7ef3"
+    },
+    "BOOK/shapes11/worklist.json": {
+      "group": "labels",
+      "bytes": 44,
+      "sha256": "8b4ce26cd18a825a3eb32552467cdbf6a30f304bc4acea94ca302503cd8a0a31"
+    },
+    "BOOK/shapes11/components.json": {
+      "group": "labels",
+      "bytes": 2353,
+      "sha256": "13ae61c41821c42da9684c7798dd3a70f1b7b5a300733b583027f9dff8ee7306"
+    },
+    "GSC/LICENSE": {
+      "group": "notices",
+      "bytes": 18657,
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    },
+    "GSC/NOTICE.md": {
+      "group": "notices",
+      "bytes": 3064,
+      "sha256": "c073fc1b7b901decd8cc345ec6e84c4f788e35e2a3bae744f6fad22c6b117c21"
+    },
+    "GSC/licenses/hanziDB-MIT.txt": {
+      "group": "notices",
+      "bytes": 1069,
+      "sha256": "321fbc7640cdd947a44d17b9810e273a3ba7ac75e4d32ab1aee9adfa58bc122f"
+    },
+    "GSC/data/gsc/LICENSE": {
+      "group": "notices",
+      "bytes": 11324,
+      "sha256": "50e6751797c50dedd75ef1b8a0d9e42f5f8472e9fbce91f34718e9f97b0c780a"
+    },
+    "GSC/data/unihan/LICENSE": {
+      "group": "notices",
+      "bytes": 1995,
+      "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+    },
+    "GSC/data/stroke-order/README.md": {
+      "group": "notices",
+      "bytes": 2080,
+      "sha256": "7b51d4cfff1e7c453979f996a64a049ac7452f7eff3133e74c55c4192ddf5180"
+    },
+    "GSC/data/gsc/README.md": {
+      "group": "notices",
+      "bytes": 1122,
+      "sha256": "529c1ff827e578e04a4140d14747fdfba1c36251c60571ab44a42498246e1d89"
+    },
+    "ROOT/docs/licenses/wenjin-OFL-1.1.md": {
+      "group": "notices",
+      "bytes": 5356,
+      "sha256": "3f47d592920dbb67d90e2b248b26295703b3892cfeec465f1814fd71b2e902ef"
+    },
+    "ROOT/vendor/hanzi-chai/LICENSE": {
+      "group": "notices",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    "ROOT/vendor/animCJK/licenses/COPYING.txt": {
+      "group": "notices",
+      "bytes": 1495,
+      "sha256": "19baa5148c9709776a95d78bf451a909086d7eb424b548c044c70fc1bf8330f2"
+    },
+    "ROOT/vendor/animCJK/licenses/APL/english/ARPHICPL.TXT": {
+      "group": "notices",
+      "bytes": 6901,
+      "sha256": "3a5e90c0957524a89e48203febcd4492ca4393678abaa7e5b4d70f3ff32b386d"
+    },
+    "BOOK/external/kage/LICENSE.txt": {
+      "group": "notices",
+      "bytes": 786,
+      "sha256": "1435fc6023e5e48fbf3f98ceeb2b2401a11884bb2d9d9d964a13b539a2e249cc"
+    },
+    "BOOK/external/kage/README_en.txt": {
+      "group": "notices",
+      "bytes": 2168,
+      "sha256": "1b0abc8fd6c2f271a46b3c62c060a0db9e950adbefcb2bf3fb2828c333e80421"
+    },
+    "V2/vendor/makemeahanzi/ARPHICPL.TXT": {
+      "group": "notices",
+      "bytes": 6901,
+      "sha256": "3a5e90c0957524a89e48203febcd4492ca4393678abaa7e5b4d70f3ff32b386d",
+      "copies": [
+        "ROOT/docs/licenses/ARPHICPL.TXT"
+      ]
+    },
+    "V2/vendor/makemeahanzi/makemeahanzi-COPYING.txt": {
+      "group": "notices",
+      "bytes": 1016,
+      "sha256": "26fa6b699b32401de4b75a4af574c2e0a99b3df6cb12df9313d257ee4634359c",
+      "copies": [
+        "ROOT/docs/licenses/makemeahanzi-COPYING.txt"
+      ]
+    }
+  },
+  "observations": {
+    "邶": "BOOK/external/printed/u90b6.gif",
+    "𫑡": {
+      "status": "404",
+      "err": 0
+    },
+    "窎": "BOOK/external/printed/u7a8e.gif",
+    "崡": "BOOK/external/printed/u5d21.gif",
+    "葖": "BOOK/external/printed/u8456.gif",
+    "旐": "BOOK/external/printed/u65d0.gif",
+    "旞": "BOOK/external/printed/u65de.gif",
+    "虛": "BOOK/external/printed/u865b.gif",
+    "鮈": "BOOK/external/printed/u9b88.gif",
+    "讟": "BOOK/external/printed/u8b9f.gif",
+    "鋬": "BOOK/external/printed/u92ec.gif",
+    "齾": "BOOK/external/printed/u9f7e.gif",
+    "霑": "BOOK/external/printed/u9711.gif",
+    "鰲": "BOOK/external/printed/u9c32.gif",
+    "郕": "BOOK/external/printed/u90d5.gif",
+    "葌": "BOOK/external/printed/u844c.gif",
+    "鬛": "BOOK/external/printed/u9b1b.gif",
+    "礡": "BOOK/external/printed/u7921.gif",
+    "趥": "BOOK/external/printed/u8da5.gif",
+    "袠": "BOOK/external/printed/u88a0.gif",
+    "艞": "BOOK/external/printed/u825e.gif",
+    "聴": "BOOK/external/printed/u8074.gif",
+    "韲": "BOOK/external/printed/u97f2.gif",
+    "緛": "BOOK/external/printed/u7ddb.gif",
+    "蓴": "BOOK/external/printed/u84f4.gif",
+    "睞": "BOOK/external/printed/u775e.gif",
+    "賮": "BOOK/external/printed/u8cee.gif",
+    "靣": "BOOK/external/printed/u9763.gif",
+    "臓": "BOOK/external/printed/u81d3.gif",
+    "齏": "BOOK/external/printed/u9f4f.gif",
+    "蹷": "BOOK/external/printed/u8e77.gif",
+    "簻": "BOOK/external/printed/u7c3b.gif",
+    "翜": "BOOK/external/printed/u7fdc.gif",
+    "覍": "BOOK/external/printed/u898d.gif",
+    "隂": "BOOK/external/printed/u9682.gif",
+    "菫": "BOOK/external/printed/u83eb.gif",
+    "藗": "BOOK/external/printed/u85d7.gif",
+    "鷱": "BOOK/external/printed/u9df1.gif",
+    "薋": "BOOK/external/printed/u858b.gif",
+    "衋": "BOOK/external/printed/u884b.gif",
+    "鄷": "BOOK/external/printed/u9137.gif",
+    "繉": "BOOK/external/printed/u7e49.gif",
+    "萊": "BOOK/external/printed/u840a.gif",
+    "葘": "BOOK/external/printed/u8458.gif",
+    "藝": "BOOK/external/printed/u85dd.gif",
+    "麡": "BOOK/external/printed/u9ea1.gif",
+    "裏": {
+      "status": "404",
+      "err": 0
+    },
+    "酨": "BOOK/external/printed/u9168.gif",
+    "肻": "BOOK/external/printed/u80bb.gif",
+    "籆": "BOOK/external/printed/u7c46.gif",
+    "魖": "BOOK/external/printed/u9b56.gif",
+    "褏": "BOOK/external/printed/u890f.gif",
+    "鴧": "BOOK/external/printed/u9d27.gif",
+    "胾": "BOOK/external/printed/u80fe.gif",
+    "虀": "BOOK/external/printed/u8640.gif",
+    "鷇": "BOOK/external/printed/u9dc7.gif",
+    "盞": "BOOK/external/printed/u76de.gif",
+    "褎": "BOOK/external/printed/u890e.gif",
+    "虈": "BOOK/external/printed/u8648.gif",
+    "鶳": "BOOK/external/printed/u9db3.gif",
+    "莢": "BOOK/external/printed/u83a2.gif",
+    "薔": {
+      "status": "404",
+      "err": 0
+    },
+    "陜": "BOOK/external/printed/u965c.gif",
+    "鶆": "BOOK/external/printed/u9d86.gif",
+    "鸁": "BOOK/external/printed/u9e01.gif",
+    "粛": "BOOK/external/printed/u7c9b.gif",
+    "稬": "BOOK/external/printed/u7a2c.gif",
+    "蒧": "BOOK/external/printed/u84a7.gif",
+    "韆": "BOOK/external/printed/u97c6.gif",
+    "簘": "BOOK/external/printed/u7c18.gif",
+    "臯": "BOOK/external/printed/u81ef.gif",
+    "豗": "BOOK/external/printed/u8c57.gif",
+    "鰰": "BOOK/external/printed/u9c30.gif",
+    "穯": "BOOK/external/printed/u7a6f.gif",
+    "谻": "BOOK/external/printed/u8c3b.gif",
+    "賚": "BOOK/external/printed/u8cda.gif",
+    "膋": "BOOK/external/printed/u818b.gif",
+    "蕟": "BOOK/external/printed/u855f.gif",
+    "袬": "BOOK/external/printed/u88ac.gif",
+    "鬽": "BOOK/external/printed/u9b3d.gif",
+    "鰌": "BOOK/external/printed/u9c0c.gif",
+    "虋": "BOOK/external/printed/u864b.gif",
+    "賡": "BOOK/external/printed/u8ce1.gif",
+    "鄍": "BOOK/external/printed/u910d.gif",
+    "綊": "BOOK/external/printed/u7d8a.gif",
+    "虝": "BOOK/external/printed/u865d.gif",
+    "趪": "BOOK/external/printed/u8daa.gif",
+    "驖": "BOOK/external/printed/u9a56.gif",
+    "鯗": "BOOK/external/printed/u9bd7.gif",
+    "鷽": "BOOK/external/printed/u9dfd.gif",
+    "䲣": {
+      "status": "404",
+      "err": 0
+    },
+    "舋": "BOOK/external/printed/u820b.gif",
+    "礐": "BOOK/external/printed/u7910.gif",
+    "蒪": "BOOK/external/printed/u84aa.gif",
+    "箋": "BOOK/external/printed/u7b8b.gif"
+  },
+  "upstream_tsv": {
+    "group": "author",
+    "url": "https://raw.githubusercontent.com/takushun-wu/han-ideographs-stroke-order/9fda75e04642ea9aec17afa0434c91b2fd6a90df/order.tsv",
+    "blob": "41c07f0d46e08d554ff389275f833c1b9db87645",
+    "sha256": "6fd0eb71a25d9e5387702a523df2e14312fd8f853d8a321ed7dc0f1db2c9e169",
+    "bytes": 1063532,
+    "rows": 29167,
+    "ivs": 15,
+    "alternate_gb": 26,
+    "key_column": 2,
+    "value_column": 5,
+    "notice_blob": "0e259d42c996742e9e3cba14c677129b2c1b6311"
+  },
+  "atlas_order": [
+    "shapes9",
+    "shapes10",
+    "order14",
+    "order15",
+    "shapes11"
+  ],
+  "reference_samples": {
+    "groups": {
+      "shapes9": {
+        "files": 4,
+        "pens": 57,
+        "sha256": "aeabdf21d1d846132d19910b54e133c5a16330b5a29645125f93699657828a88"
+      },
+      "shapes10": {
+        "files": 6,
+        "pens": 105,
+        "sha256": "08fed93eb097fca7f1ba7b61edebca41fb8641e31a290af359f979642f6dc057"
+      },
+      "order14": {
+        "files": 11,
+        "pens": 242,
+        "sha256": "e744ea19119025dd98e28e6d0e810d3b2b2b102e54b3163798f3473100d4fe7d"
+      },
+      "order15": {
+        "files": 10,
+        "pens": 137,
+        "sha256": "846bed6f4a04a5f25ecf77a6991b629b2083027e9133da13f10ab68e3d1a043c"
+      },
+      "shapes11": {
+        "files": 7,
+        "pens": 105,
+        "sha256": "077b3d9b5d0f2a77434b002203c9ff5c3a96a2d4059b4e929ec0bb051ba3d6db"
+      }
+    },
+    "characters": 38,
+    "pens": 646,
+    "axes_sha256": "186ce5b6630148b7b2fc0bb039d603caf3f8efb884200f70766c32594b1c69f0"
+  }
+}

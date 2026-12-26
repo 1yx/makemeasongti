@@ -1,0 +1,214 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文津宋体 · 生产进度</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3eb;color:#213431;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1600px;margin:auto;padding:26px 4%}header,.line,.barhead{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #b8bbb1;padding-bottom:14px;margin-bottom:22px}h1,h2,.num{font-family:"Songti SC",serif}h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:2px}h2{font-size:19px;margin-bottom:12px}.status{color:#126c5d;font-size:13px}.status:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px}.off{color:#ae4430}section{background:#fffef9;border:1px solid #d9dbce;border-radius:12px;padding:20px;margin-bottom:16px}.hero{background:#153e39;color:#eff6e9;border:0;display:grid;grid-template-columns:1fr 136px;align-items:center;padding:24px 28px;gap:20px}.hero small{color:#b8d1c8}.num{font-size:48px;line-height:1.4}.num span{font:18px system-ui;color:#c3d5c7}.track{height:9px;border-radius:6px;background:#e6e9df;margin:8px 0 10px;overflow:hidden}.track i{display:block;background:#18776a;height:100%;transition:width .45s}.hero .track{background:#346059}.hero i{background:#abdbac}.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}.line{min-height:43px;flex-wrap:wrap;border-top:1px solid #e3e5dd;padding:7px 0}.glyphs{font:23px "Songti SC",serif;letter-spacing:4px;overflow-wrap:anywhere;color:#1d695d}small{color:#62736d;font-size:13px}.barhead{margin-top:14px}#picture{width:100px;height:100px;display:block;margin:auto}.preview{text-align:center}.preview small{display:block;margin-top:7px}.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.cards button{background:#f5f5ec;border:1px solid transparent;border-radius:8px;cursor:pointer;padding:6px;color:#21433a;font:26px "Songti SC",serif}.cards small{display:block;font:12px system-ui;margin-top:3px}.cards button:hover,.cards button:focus{border-color:#087968}.cards .warn{color:#a54a27}.top{font-size:13px;color:#738174}.cards button svg{width:46px;height:46px}footer{color:#68716c;font-size:13px}#active .line{align-items:baseline}#active .glyphs{font-size:21px}
+@media(max-width:720px){main{padding:14px 3%}.grid{display:block}.hero{padding:16px;grid-template-columns:1fr 104px;gap:6px}.num{font-size:38px}.num span{font-size:14px}h1{font-size:22px}.cards{grid-template-columns:repeat(3,1fr)}section{padding:14px}.status{max-width:120px}.barhead{flex-wrap:wrap}}
+.task{border-top:1px solid #e3e5dd;padding:11px 0 4px}.task .barhead{margin:0}.task small{font-weight:400}.task .track{height:7px;margin:7px 0 3px}.task .glyphs{letter-spacing:2px;font-size:20px;min-height:30px}.task .barhead b{font-weight:550;font-size:14px}#qa{margin-top:17px;padding-top:12px;border-top:1px solid #e3e5dd}#qa .barhead{margin-top:9px}#qa .track{height:5px}#agents{margin-top:16px}.pass{color:#126a57;font-size:21px}#active:empty{display:none}
+.crew{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:8px 0 19px}.crew article{background:#fffef9;border-radius:12px;border:1px solid #d9dbce;padding:15px 17px}.crew .line{border:none;min-height:30px;padding:0}.crew h3{margin:6px 0 0;font:600 18px/1.5 system-ui}.crew .barhead{margin:7px 0 0;font-size:13px}.crew .glyphs{min-height:34px;letter-spacing:2px;font-size:22px;white-space:normal}.crew .pill{color:#14604f;font-size:12px;background:#e5f0e8;padding:2px 9px;border-radius:6px}.crew .wait{background:#f0ecdf;color:#82541c}.crew .track{height:6px}.crew .ledger{margin-top:8px;padding-top:9px;border-top:1px solid #e3e5dd;font-size:13px}.crew .ledger b{color:#20524a}.crew .sub{min-height:22px}#human{margin:0;font:600 16px system-ui}.crewhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.crewhead small{font-size:12px}.crew article:nth-child(2) i{background:#4a7791}.crew article:nth-child(3) i{background:#ad7138}
+@media(max-width:820px){.crew{grid-template-columns:1fr}.crew article{padding:12px 15px}.crew .glyphs{min-height:26px}.crew h3{font-size:16px}.crew .ledger{padding-top:5px;margin-top:5px}.grid{display:block}}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#eef0e6;color:#45625d;border-radius:6px;padding:9px 0;margin-bottom:12px;font-size:13px;text-align:center}.flow span:not(:last-child):after{content:" ›";float:right;opacity:.6}.crew{grid-template-columns:1fr;gap:4px}.crew .task{padding:8px 5px 2px}.crew .task:first-child{border:0}.crew article{background:#f6f9f2;margin:7px 0;padding:11px 14px}.crew article h3{margin:0;font-size:16px}.crew .agentbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.agentbar h3{flex:1}.crew .glyphs{font-size:21px;min-height:28px}.crew .ledger{padding-top:4px;margin-top:3px}.crew .track{margin:5px 0}.crew article[data-agent=order] i{background:#487390}.crew article[data-agent=review] i{background:#ad7138}.crew .agentbar b{color:#145c4f;font-size:13px}.crew article .sub{padding-top:4px}.crew article .barhead{margin:3px 0 0}
+@media(max-width:540px){.flow{font-size:12px}.crew article{padding:10px}.crew .agentbar{gap:4px}.agentbar h3{flex-basis:60%}}
+#downstream .stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+#downstream .barhead{font-size:14px;flex-wrap:wrap;gap:4px;margin:5px 0}
+#downstream .track{height:7px;margin:8px 0}
+#downstream .crewhead{flex-wrap:wrap;gap:6px}
+#downstream .stage:last-child .track{background:#e7e8dd}
+#downstream .stage:nth-child(3) i{background:#487390}
+#downstream .why{border-top:1px solid #e3e5dd;margin:13px 0 0;padding-top:10px;color:#5e6b62;font-size:14px}
+#downstream .why b{color:#87511d}
+@media(max-width:1100px){#downstream .stages{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}}
+@media(max-width:540px){#downstream .stages{grid-template-columns:1fr;gap:6px}#downstream .barhead{margin-top:6px}}
+#tiers{margin:18px 0 10px;padding:13px 0;border-block:1px solid #d9dbce}
+#tiers h3{font-size:16px;font-weight:600;margin:0 0 6px}
+#tiers summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:3px 0;list-style:none}
+#tiers summary::-webkit-details-marker{display:none}
+#tiers summary span{font-size:14px}
+#tiers summary span:before{content:'›';color:#647774;margin-right:8px;display:inline-block}
+#tiers details[open] summary span:before{transform:rotate(90deg)}
+#tiers b{font-weight:600;font-size:14px}
+#tiers strong{font-weight:600;color:#126a57;margin-left:10px;display:inline-block;min-width:62px;text-align:right}
+#tiers .track{margin:2px 0 8px;height:6px}
+#tiers .pending{font-family:"Songti SC",serif;font-size:17px;letter-spacing:3px;max-height:138px;overflow-y:auto;overflow-wrap:anywhere;padding:9px;color:#374842;background:#f5f5ee;border-radius:6px;margin-bottom:8px}
+#tiers small{display:block;font-size:12px;margin:4px 0 6px}
+#radicals{scroll-margin:14px}
+#radicals summary{cursor:pointer;font-weight:600;font-size:17px}
+#radicals summary b{margin-left:14px;color:#126a57;font-size:15px;font-weight:500;display:inline-block}
+#radicals .tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px}
+#radicals select{color:#235948;border:1px solid #d3dbd0;border-radius:6px;background:#fffef9;padding:5px;font:inherit;font-size:14px}
+#radicals a{color:#126a57;font-size:14px;white-space:nowrap;text-underline-offset:3px}
+#radicalRows{display:grid;gap:12px 36px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#radicals table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}
+#radicals td,#radicals th{border-bottom:1px solid #e1e4db;padding:5px 7px}
+#radicals th{font-weight:500;color:#607270;background:#f3f5ee;white-space:nowrap}
+#radicals td:first-child{font-size:12px;color:#677975}
+#radicals :is(td,th):nth-child(2){text-align:center}
+#radicals td:nth-child(2){font:600 19px/1.5 'Songti SC',serif}
+#radicals :is(td,th):last-child{text-align:left;width:41%;padding-left:18px;overflow-wrap:anywhere}
+#radicals td:last-child{font:17px/1.5 'Songti SC',serif;letter-spacing:2px}
+#radicals .left{color:#9a4e18;font-weight:600}
+#radicals .done{color:#36705e}
+@media(max-width:1000px){#radicalRows{grid-template-columns:1fr}}
+@media(max-width:540px){#radicals .tools{flex-wrap:wrap}#radicals .tools small{order:3;width:100%}#radicals table{font-variant-numeric:tabular-nums}#radicals summary b{display:block;margin-left:0;font-size:13px}#radicals td,#radicals th{padding:5px 2px}#radicals table{font-size:12px}#radicals :is(td,th):last-child{padding-left:5px;width:24%}}
+</style>
+<main><header><div><div class="top">MAKE ME A SONGTI　/　字库生产</div><h1>文津宋体 · 实时进度</h1></div><div><div class="status" id="status">正在连接</div><a href="/book/" id="browse" style="color:#126c5d;font-size:14px" hidden>查字与播放笔顺 →</a></div></header>
+<section class="hero"><div><div class="line" style="border:0;padding:0">全字表 · 当前已通过 <b id="pct"></b></div><div class="num" id="number">—</div><div class="track"><i id="bar"></i></div><small id="caption">正在读取落盘记录</small></div>
+<div class="preview"><svg id="picture" viewBox="0 0 1024 1024"></svg><small id="preview">最近处理</small></div></section>
+<section id="downstream" hidden></section>
+<div class="grid"><section><div class="crewhead"><h2 id="human">当前作业</h2><small>自动任务与三位子代理 · 按流程排列</small></div>
+<div class="flow"><span>切分</span><span>中线</span><span>浏览器</span><span>轮廓</span><span>四象限</span></div>
+<div id="active" class="crew"></div><small>自动任务按批次更新。子代理在本轮复核后回报进度，分支可并行处理。已复核的字仍须验收。</small>
+<div id="qa"></div></section>
+<section><h2>全表与复核</h2><div id="summary"></div><div id="tiers" hidden></div><div id="agents"></div><small>修订记录按子任务落盘统计。完成检查的字仍可能有待核问题。</small></section></div>
+<section id="radicals" hidden><details>
+<summary>GSC 一级字 · <span id="rankScope">部首清单</span><b id="radicalSum"></b></summary>
+<div class="tools"><select id="rankLimit" aria-label="显示部首范围"><option value="0">每部至少 8 字</option><option value="30">前 30 个</option><option value="50">前 50 个</option><option value="75">前 75 个</option></select><small>按 gsc_db.csv 归部。站点收字数取自本地站点清单。</small><a id="radicalFile" download="gsc_tier1_top30.csv">下载 CSV</a></div>
+<div id="radicalRows"></div></details></section>
+<section><div class="line" style="border:0"><h2>最近切分</h2><small>点字查看 100 × 100 原字或分笔</small></div><div id="cards" class="cards"></div></section>
+<footer>每 2 秒同步作业 · 按字统计当前稿，校验记录与文件版本须一致。修改后待复验或仍有未解决问题的字暂不计入通过数。</footer></main>
+<script>
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US'), line=(a,b)=>'<div class="line"><span>'+a+'</span><b>'+b+'</b></div>';
+const meter=(label,n,total)=>'<div class="barhead"><span>'+label+'</span><b>'+fmt(n)+' / '+fmt(total)+'</b></div><div class="track"><i style="width:'+Math.min(100,n*100/Math.max(total,1))+'%"></i></div>';
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function agent(a,i){
+ const percent=a.total?Math.min(100,a.done*100/a.total):0;
+ const time=a.reported?new Date(a.reported*1000).toLocaleTimeString('zh-CN',{hour12:false}):'—';
+ const released=a.released==null?'':' · 已交 '+fmt(a.released)+' 字，待查 '+fmt(Math.max(0,a.released-a.done))+' 字';
+ return '<article data-agent="'+a.id+'"><div class="agentbar"><h3>子代理 · '+safe(a.title)+'</h3><span class="pill '+(a.status.startsWith('等')?'wait':'')+'">'+safe(a.status)+'</span><b>已改 '+fmt(a.changed)+' 字</b></div>'+
+ '<div class="sub"><small>上游　'+safe(a.upstream)+released+'</small></div>'+
+ '<div class="barhead"><b>'+(a.groups?.length?'已查看 ':'已复核 ')+fmt(a.done)+' / '+fmt(a.total)+'</b><span>'+percent.toFixed(1)+'%</span></div>'+
+ '<div class="track" role="progressbar" aria-label="子代理 '+safe(a.id)+'" aria-valuemin="0" aria-valuemax="'+a.total+'" aria-valuenow="'+a.done+'"><i style="width:'+percent+'%"></i></div>'+
+ '<div class="glyphs">'+(a.keys?safe(a.keys):'<small>'+safe(a.status)+'</small>')+'</div>'+
+ '<div class="line ledger"><span>'+safe(a.task)+' · '+safe(a.stage)+'</span><small>'+time+' 报告</small></div>'+
+ '<small>前期已查 '+fmt(a.prior)+' 字'+(a.skipped?'　另有 '+fmt(a.skipped)+' 字重切成功':'')+'</small></article>'
+}
+function task(a){
+ const replay=a.name==='独立验收'||a.name==='成稿复验';
+ const title=(replay?'成稿复验 <small>· 自动检查</small>':safe(a.name))+(a.first?' <small>· '+safe(a.first)+' 起</small>':'');
+ const percent=a.total?Math.min(100,100*a.done/a.total):null;
+ let html='<div class="task"><div class="barhead"><span>'+title+'</span>';
+ if(percent!==null)html+='<b>'+fmt(a.done)+' / '+fmt(a.total)+'　'+percent.toFixed(1)+'%</b>';
+ html+='</div>';
+ if(percent!==null)html+='<div class="track" role="progressbar" aria-label="'+safe(a.name).replaceAll('"','&quot;')+'" aria-valuemin="0" aria-valuenow="'+a.done+'" aria-valuemax="'+a.total+'"><i style="width:'+percent+'%"></i></div>';
+ if(replay)html+='<small>重画已保存的字稿，对照原字墨迹、楷体与黑体。进度按已检查的字数统计，通过数另计。</small>';
+ return html+'<div class="glyphs">'+safe(a.keys||'本批收尾')+'</div></div>'
+}
+let pinned='',shown='',token=0;
+function tiers(rows){
+ const section=$('tiers');
+ section.hidden=!rows?.length;
+ if(section.hidden)return;
+ if(!section.children.length){
+   section.innerHTML='<h3>分级通过率</h3><small>展开查看未通过的字，含改稿后等待复验的字。</small>';
+ }
+ for(const [i,r] of rows.entries()){
+  let node=section.querySelector('[data-level="'+i+'"]');
+  if(!node){
+   node=document.createElement('details');node.dataset.level=i;
+   node.innerHTML='<summary><span></span><b></b></summary><small></small><div class="pending" tabindex="0"></div>';
+   section.append(node);
+   const progress=document.createElement('div');
+   progress.className='track';progress.setAttribute('role','progressbar');progress.setAttribute('aria-valuemin','0');
+   progress.append(document.createElement('i'));section.append(progress);
+  }
+  const percent=r.accepted*100/r.total;
+  const title=r.name+' · 余 '+fmt(r.total-r.accepted);
+  const bar=node.nextElementSibling;
+  node.querySelector('span').textContent=title;
+  node.querySelector('b').innerHTML=fmt(r.accepted)+' / '+fmt(r.total)+'<strong>'+percent.toFixed(2)+'%</strong>';
+  node.querySelector('small').textContent='已复验 '+fmt(r.verified)+' 字';
+  const list=node.querySelector('.pending');
+  const text=r.pending||'本组已全部通过';
+  if(list.textContent!==text)list.textContent=text;
+  bar.setAttribute('aria-label',r.name+'通过率');bar.setAttribute('aria-valuemax',r.total);bar.setAttribute('aria-valuenow',r.accepted);
+  bar.firstChild.style.width=percent+'%';
+ }
+}
+let radicalState='';
+function revealRadicals(){
+ if(location.hash==='#radicals'&&!$('radicals').hidden){
+  $('radicals').querySelector('details').open=true;
+  $('radicals').scrollIntoView();
+ }
+}
+window.addEventListener('hashchange',revealRadicals);
+let eligible=[];
+function radicals(rows){
+ eligible=rows||[];
+ const count=Number($('rankLimit').value);
+ if(count)rows=eligible.slice(0,count);
+ const section=$('radicals'),init=section.hidden;
+ section.hidden=!rows?.length;
+ if(section.hidden)return;
+ const signature=JSON.stringify(rows);
+ if(radicalState===signature&&!init)return;
+ radicalState=signature;
+ const data=rows.map((r,i)=>[i+1,r.name,r.total,r.accepted,r.total-r.accepted,r.pending]);
+ const total=data.reduce((n,r)=>n+r[2],0),left=data.reduce((n,r)=>n+r[4],0);
+ const listed=data.reduce((sum,v,i)=>sum+(rows[i].listed??0),0);
+ const available=rows.every(r=>Number.isInteger(r.listed));
+ $('radicalFile').download=count?'gsc_tier1_top'+count+'.csv':'gsc_tier1_min8.csv';
+ $('rankScope').textContent=count?'前 '+rows.length+' 个部首':rows.length+' 个部首（每部至少 8 字）';
+ $('radicalSum').textContent='共 '+fmt(total)+' 字 · 已通过 '+fmt(total-left)+' 字'+(left?' · 还差 '+fmt(left)+' 字':'')+(available?' · 站点已收 '+fmt(listed)+' 字':'');
+ const headers=['排名','部首','总数','已通过','还差','未通过字'];
+ if(available){
+  headers.splice(5,0,'站点已收');
+  data.forEach((line,i)=>line.splice(5,0,rows[i].listed));
+ }
+ const split=Math.ceil(data.length/2);
+ $('radicalRows').innerHTML=[data.slice(0,split),data.slice(split)].filter(a=>a.length).map(part=>
+   '<table><thead><tr>'+headers.map(t=>'<th scope="col">'+t+'</th>').join('')+'</tr></thead><tbody>'+
+   part.map(row=>'<tr>'+row.map((t,j)=>'<td class="'+(j===4?(t?'left':'done'):'')+'">'+safe(t===''?'—':t)+'</td>').join('')+'</tr>').join('')+
+   '</tbody></table>').join('');
+ const csv=[headers,...data].map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ $('radicalFile').href='data:text/csv;charset=utf-8,'+encodeURIComponent('\ufeff'+csv);
+ if(init)requestAnimationFrame(revealRadicals);
+}
+$('rankLimit').addEventListener('change',()=>radicals(eligible));
+function batch(c){
+ const panel=$('downstream');
+ if(!c?.total){panel.hidden=true;return}
+ const stage=(title,n,note)=>'<div class="stage">'+meter(title,n,c.total)+'<small>'+note+'</small></div>';
+ const count=n=>'<b>'+fmt(n)+'</b> 字';
+ const reasons=[c.pending&&count(c.pending)+'等待当前版本复验',c.no_trace&&count(c.no_trace)+'还缺逐笔对照',c.waiting&&count(c.waiting)+'已有逐笔参照，待核对或终验'].filter(Boolean);
+ const handoff=['已分派 '+fmt(c.assigned)+' 字',c.order_changed&&'改稿后待重核 '+fmt(c.order_changed)+' 字',c.total>c.assigned&&'未单独分派 '+fmt(c.total-c.assigned)+' 字'].filter(Boolean).join(' · ');
+ const rounds=c.rounds?'共 '+fmt(c.rounds)+' 轮 · 同字只计一次 · 当前稿变更后重新验收':'按当前稿逐字核对';
+ const edits='已修订 '+fmt(c.edited)+' 字'+(c.review_due?' · 还需提交 '+fmt(c.review_due)+' 字':'')+(c.review_changed?' · 提交后有新稿 '+fmt(c.review_changed)+' 字':'');
+ panel.innerHTML='<div class="crewhead"><h2>轮廓与中线 · '+fmt(c.total)+' 字后续进度</h2><small>'+rounds+'</small></div>'+
+  '<div class="stages">'+stage('轮廓与中线复核已提交',c.reviewed,edits)+
+  stage('当前稿复验',c.matched,'浏览器 '+fmt(c.screen)+' · 几何 '+fmt(c.geometry)+' · 四象限 '+fmt(c.quad))+
+  stage('笔顺交叉复核已提交',c.order,handoff)+
+  stage('已计入全表通过数',c.accepted,'还有 '+fmt(c.total-c.accepted)+' 字待通过')+'</div>'+
+  '<p class="why">'+(c.total===c.accepted?'已全部通过。':'待通过的字中，'+reasons.join('，')+'。')+'</p>';
+ panel.hidden=false
+}
+async function preview(k){
+ if(!k||shown===k)return;const id=++token;
+ const g=await (await fetch('/glyph?k='+encodeURIComponent(k))).json();if(id!==token)return;
+ const svg=$('picture');svg.replaceChildren();const colors=['#e8ead8','#e5bb7a','#88cebe','#f19880','#a5b9ef','#b9e295'];
+ (g.strokes.length?g.strokes:[g.path]).forEach((d,i)=>{const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('transform','translate(0 900) scale(1 -1)');p.setAttribute('fill-rule','evenodd');p.setAttribute('fill',colors[i%colors.length]);p.setAttribute('d',d);svg.append(p)});
+ $('preview').textContent=k+' · '+(g.strokes.length?g.strokes.length+' 笔':'原字')+(pinned?' · 已选':'');shown=k
+}
+async function sync(){
+ try{
+ const r=await fetch('/status?v=4',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();
+ $('status').textContent='已同步 '+new Date(d.updated*1000).toLocaleTimeString('zh-CN',{hour12:false});$('status').className='status';
+ $('browse').hidden=!d.edition;
+ let pct=d.accepted/d.total*100;
+ $('number').innerHTML=fmt(d.accepted)+' <span>/ '+fmt(d.total)+' 字</span>';$('bar').style.width=pct+'%';$('pct').textContent=pct.toFixed(1)+'%';
+ $('caption').textContent='已有稿待验收 '+fmt(d.candidates-d.accepted)+' 字　·　尚未成稿 '+fmt(d.total-d.candidates)+' 字';
+ batch(d.cohort);
+ tiers(d.tiers);
+ radicals(d.eligible?.length?d.eligible:d.radicals);
+ $('active').innerHTML=d.active.map(a=>a.agent?agent(d.agents.find(x=>x.id===a.agent)):task(a)).join('')||'<p>暂无正在执行的批次</p>';
+ $('qa').innerHTML='<b>首轮可成稿字的累计进度</b>'+d.steps.map(a=>meter(a.name,a.done,d.passed)).join('')+'<small>最近核对　'+(d.review||'首批处理中')+'</small>';
+ $('summary').innerHTML=line('全字表',fmt(d.total)+' 字')+line('当前已通过','<span class="pass">'+fmt(d.accepted)+' 字</span>')+line('距全部通过',fmt(d.total-d.accepted)+' 字')+meter('已有成稿',d.candidates,d.total)+meter('已完成独立检查',d.checked,d.total)+meter('新增字首轮切分',d.first,d.extra)+line('已核对官方笔顺码','8,105 字');
+ $('agents').innerHTML=d.stats.filter(s=>!s.tier).map(s=>line(s.name,'<small>已记 '+s.records+' / '+s.total+'　候选 '+s.glyphs+'</small>')).join('');
+ const cards=$('cards');if(cards.dataset.keys!==d.recent.map(x=>x.char).join('')){
+ cards.dataset.keys=d.recent.map(x=>x.char).join('');cards.replaceChildren();
+ for(const x of d.recent){let a=document.createElement('button');a.innerHTML=x.char+'<small class="'+(x.cut?'':'warn')+'">'+(x.cut?'进入成稿':'待修订')+' · '+x.seconds.toFixed(1)+'s</small>';a.onclick=()=>{pinned=pinned===x.char?'':x.char;shown='';preview(pinned||d.recent[0].char)};cards.append(a)}}
+ const live=d.agents?.find(a=>a.keys&&a.status==='复核中');
+ await preview(pinned||(live?Array.from(live.keys)[0]:d.recent[0]?.char));
+ }catch(e){$('status').className='status off';$('status').textContent='重连中 · 保留上次数据'}
+ finally{setTimeout(sync,2000)}
+}sync();
+</script></html>

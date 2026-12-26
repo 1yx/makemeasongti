@@ -1,0 +1,170 @@
+{
+  "summary": {
+    "edition": "final-02",
+    "state": "已通过",
+    "total": 11062,
+    "strokes": 133685,
+    "counts": {
+      "已通过": 11062
+    },
+    "checks": {
+      "inspection": 11062,
+      "quad": 11062,
+      "kage-check": 11062,
+      "screen": 11062,
+      "witnesses": 11062
+    },
+    "by_codepoint": true,
+    "conflicts": {
+      "䥺": [
+        12,
+        9
+      ],
+      "䞍": [
+        15,
+        12
+      ],
+      "䜩": [
+        23,
+        18
+      ],
+      "䌷": [
+        11,
+        8
+      ],
+      "蓞": [
+        16,
+        13
+      ],
+      "䦆": [
+        28,
+        25
+      ],
+      "䦶": [
+        14,
+        9
+      ],
+      "䲡": [
+        20,
+        17
+      ],
+      "莻": [
+        13,
+        10
+      ],
+      "䦂": [
+        18,
+        15
+      ],
+      "䲣": [
+        21,
+        18
+      ]
+    },
+    "file_sha256": "48fcfb9350e3baa5f8a2d53a937b17b62254cd5a3383aac58d03b81f41144507",
+    "traces": {
+      "Make Me a Hanzi": 7734,
+      "GlyphWiki": 2530,
+      "AnimCJK": 524,
+      "逐帧红墨": 56,
+      "部件逐笔对照": 182,
+      "外部逐笔标注": 36
+    },
+    "proof_sha256": "8833641e378488af8256196ffd72c6c3f68bc6ab13e7397757188d7c0c5d3314",
+    "version": "cd74b2606869b5cb8d9d4cdb3441cc60fc39220f4c8c17b1a6ce5b50ceb46f9e",
+    "issues": {},
+    "input_sha256": {
+      "汉字笔顺表_通用规范汉字8105.tsv": "7b63722ad80808a83a0b78ae8514c0913ebd79a726dc5b1835ca5414daa6e575",
+      "gsc_db.csv": "9948845f17a7865c0f43efa5bbf9d1fa60ecdce02391083cae1e430e5aad9fde"
+    }
+  },
+  "tiers": {
+    "GSC 一级字": 3500,
+    "GSC 二级字": 3000,
+    "GSC 三级字": 1605,
+    "规范表外字": 2957
+  },
+  "standards": {
+    "GF0023": 8105,
+    "order.tsv": 2957
+  },
+  "initial_references": {
+    "Make Me a Hanzi": 7917,
+    "AnimCJK/ZhHans": 318,
+    "无初始外部轨迹": 2484,
+    "AnimCJK/Ja": 339,
+    "AnimCJK/ZhHant": 4
+  },
+  "glyph_hashes_sha256": "a2669e5fb0db5ff99ac136505f3186f131bf05182a257915d6b1adbabe26dd50",
+  "controls": {
+    "counts": {
+      "rejected": {
+        "glyphs": 60,
+        "legacy_flags": 60,
+        "legacy_hits": 87,
+        "legacy_misses": 1,
+        "legacy_unrelated": 0,
+        "previous_flags": 60,
+        "combined_flags": 60,
+        "targets": 88,
+        "flags": 60,
+        "hits": 88,
+        "misses": 0,
+        "missed_glyphs": 0,
+        "false_positives": 0,
+        "legacy_new_flags": 0
+      },
+      "confirmed": {
+        "glyphs": 322,
+        "legacy_flags": 207,
+        "legacy_hits": 0,
+        "legacy_misses": 0,
+        "legacy_unrelated": 0,
+        "previous_flags": 3,
+        "combined_flags": 208,
+        "targets": 0,
+        "flags": 3,
+        "hits": 0,
+        "misses": 0,
+        "missed_glyphs": 0,
+        "false_positives": 3,
+        "legacy_new_flags": 1
+      },
+      "crossing_before": {
+        "glyphs": 1,
+        "legacy_flags": 1,
+        "legacy_hits": 1,
+        "legacy_misses": 0,
+        "legacy_unrelated": 0,
+        "previous_flags": 1,
+        "combined_flags": 1,
+        "targets": 1,
+        "flags": 1,
+        "hits": 1,
+        "misses": 0,
+        "missed_glyphs": 0,
+        "false_positives": 0,
+        "legacy_new_flags": 0
+      },
+      "crossing_approved": {
+        "glyphs": 1,
+        "legacy_flags": 0,
+        "legacy_hits": 0,
+        "legacy_misses": 0,
+        "legacy_unrelated": 0,
+        "previous_flags": 0,
+        "combined_flags": 0,
+        "targets": 0,
+        "flags": 0,
+        "hits": 0,
+        "misses": 0,
+        "missed_glyphs": 0,
+        "false_positives": 0,
+        "legacy_new_flags": 0
+      }
+    },
+    "additional_confirmed": [
+      "派"
+    ]
+  }
+}

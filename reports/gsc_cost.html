@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宋体笔画 · 全字表成本测算</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#1d3431;font:16px/1.65 system-ui,sans-serif}main{width:min(980px,94%);margin:38px auto}h1,h2{font-family:"Songti SC",serif;line-height:1.3}h1{font-size:clamp(28px,5vw,42px);margin:10px 0}h2{font-size:21px;margin:0 0 16px}p{margin:8px 0 14px}header{border-top:4px solid #17635d;padding:20px 0 8px}small,footer{color:#526861;font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}section{background:#fffefa;border:1px solid #d8d8ca;padding:22px;border-radius:10px;margin-bottom:16px}label,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:11px 0}input{font:inherit;max-width:90px;text-align:right;border:1px solid #b5c2b9;border-radius:5px;color:#18584c;padding:4px 8px;background:white}button{background:#175b53;color:white;padding:8px 14px;border-radius:6px;border:0;font:inherit;cursor:pointer}.track{background:#eeeae2;height:12px;border-radius:3px;overflow:hidden}.track i{display:block;background:#217368;height:100%}.alt i{background:#a86c30}output,b{font-variant-numeric:tabular-nums}#result{font-weight:600;margin:20px 0 10px;color:#155f56}#threshold{font-size:28px;font-family:"Songti SC",serif} @media(max-width:720px){.grid{display:block}section{padding:15px}main{margin-top:15px}}
+</style>
+<main>
+<header><small>文津宋体 / 2026-12-26 / dual_round10_inc03</small>
+<h1>继续写规则，还是逐字修稿？</h1>
+<p>CSV 共 11,062 字。7,018 字已有机器通过记录，899 字在复核队列，3,145 字缺少当前楷体参考。下表只计算今后投入，已完成的研发不重复计费。</p></header>
+<form id="form"><div class="grid"><section>
+<h2>预计还有多少字要修</h2>
+<label>已有通过稿返修比例（%）<input id="old" type="number" min="0" max="100" step="any" value="1"></label>
+<label>899 字需修比例（%）<input id="tail" type="number" min="0" max="100" step="any" value="50"></label>
+<label>3,145 字需修比例（%）<input id="extra" type="number" min="0" max="100" step="any" value="25"></label>
+<label>每个修稿及复验（分钟）<input id="fix" type="number" min="0.1" max="600" step="any" value="5"></label>
+<small>全部输入都是情景假设。待复核不等于要修改，历史机器通过也可能返修。表内外字难度不同，建议替换为分批实测均值。</small>
+</section><section>
+<h2>共同成本与研发方案</h2>
+<label>每字基础审阅（秒）<input id="check" type="number" min="0" max="3600" step="any" value="30"></label>
+<label>缺参考额外核对（秒/字）<input id="verify" type="number" min="0" max="3600" step="any" value="60"></label>
+<label>追加研发和回归（小时）<input id="dev" type="number" min="0" max="100000" step="any" value="40"></label>
+<label>净省掉的修稿比例（%）<input id="saved" type="number" min="0" max="100" step="any" value="30"></label>
+<small>净节省需扣除新引入的错误。若预测全靠通用算法解决，可把节省比例改到 100%，并填入真实研发预算。</small>
+</section></div>
+<section aria-live="polite"><h2>两条路线都从已有引擎出稿开始</h2>
+<p id="work"></p>
+<div class="row"><span>保留现有算法，逐字处理例外</span><b id="case"></b></div><div class="track"><i id="barA"></i></div>
+<div class="row"><span>追加通用算法，再处理剩余例外</span><b id="generic"></b></div><div class="track alt"><i id="barB"></i></div>
+<p id="result"></p><small>要让这次研发比逐字处理更便宜，至少需要净省</small><br><b id="threshold"></b>
+<p id="limit"></p><button type="reset">恢复示例假设</button></section></form>
+<footer>两种方案均需独立终验。基础审阅包含整库一次检查，缺参考额外核对只计 3,145 字。单字时间为修稿、记录和复验的增量。按相同单位的有效工时比较，不包含无人值守机器时间、固定工具建设、采购参考资料或等待外部裁决的时间。不同角色可先按成本折算成同一单位。数字仅用于预算，不能作为自动通过的依据。</footer>
+</main><script>
+const el=id=>document.getElementById(id),num=id=>Number(el(id).value),text=(id,x)=>el(id).textContent=x;
+function update(){
+ if(!el('form').checkValidity()||Array.from(document.querySelectorAll('input')).some(i=>!i.value)){text('result','请填入范围内的数值');for(const id of ['work','case','generic','threshold','limit'])text(id,'');return}
+ const n=Math.round((7018*num('old')+899*num('tail')+3145*num('extra'))/100),common=(11062*num('check')+3145*num('verify'))/3600;
+ const per=num('fix')/60,saved=Math.round(n*num('saved')/100),dev=num('dev'),a=common+n*per,b=common+dev+(n-saved)*per;
+ text('work','预计修 '+n+' 字，共同核对 '+common.toFixed(1)+' 小时。追加研发预计免修 '+saved+' 字。');
+ text('case',a.toFixed(1)+' 小时'); text('generic',b.toFixed(1)+' 小时');
+ el('barA').style.width=100*a/Math.max(a,b,1)+'%';el('barB').style.width=100*b/Math.max(a,b,1)+'%';
+ text('result',Math.abs(a-b)<0.05?'两者工时基本持平':(a>b?'追加研发':'直接修稿')+'预计少用 '+Math.abs(a-b).toFixed(1)+' 小时。');
+ const threshold=Math.floor(dev*60/num('fix'))+1;
+ text('threshold',threshold+' 字'+(threshold>n?'，超过预计修稿总量':''));
+ text('limit','如果所有例外都能由新算法解决，最多可以投入 '+(n*per).toFixed(1)+' 小时研发和回归，超过这个数就比逐字修稿更贵。');
+}
+el('form').addEventListener('input',update);el('form').addEventListener('reset',()=>setTimeout(update,0));update();
+</script></html>

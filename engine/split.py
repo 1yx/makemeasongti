@@ -320,6 +320,9 @@ def refine(k, result):
     changes = adjust(k, final, ink, guides)
     names = [s[0] for s in seq(k)]
     final, repairs = ownership_checks(names, final, apply=True)
+    from engine.intersecting_stems import restore as restore_crossing_stems
+    final, caps = restore_crossing_stems(final)
+    repairs.extend(caps)
     # A frame stem crossing a falling stroke has overlapping ink, not an
     # exposed shoulder. Keep the seam test only for genuine shared edges.
     crossings = [r["strokes"] for r in repairs if r["rule"] == "穿撇的竖笔缺少上端"]
@@ -1830,7 +1833,7 @@ def fit_shoulders(k, result, changes, gate):
     return (final, shapes, guides, matches, edges, faces, ink), changes, gate
 
 
-def project(k, order_only=False, *, strict=False):
+def project(k, order_only=False, *, strict=False, draft_first=False, layouts_only=False):
     # Preserve the first full pass. Rank whole failed drafts for review only.
     history = []
     selected = None
@@ -1849,6 +1852,10 @@ def project(k, order_only=False, *, strict=False):
     modes += ("regions",)
     sampled = False
     for mode in modes:
+        # Save an inspectable draft before expensive alternative layouts. This
+        # cannot promote a failure. Deep search can run separately on demand.
+        if draft_first and selected is not None:
+            break
         token = lookup.set("order" if mode == "p0" else mode)
         if mode == "spatial":
             tracking = spatial_sample.set("track")
@@ -1900,7 +1907,7 @@ def project(k, order_only=False, *, strict=False):
                 continue
             break
     result, changes, gate = final_recovery(k, *selected)
-    if not gate["passed"]:
+    if not gate["passed"] and not draft_first:
         seen = set()
         for trial in retries:
             key = tuple(p.wkb for p in trial[0][0])
@@ -1915,7 +1922,7 @@ def project(k, order_only=False, *, strict=False):
                 break
     # Retry a failed multi-stroke spatial layout with a complementary sample.
     # Never replace a pass or combine pieces from incompatible projections.
-    if (sampled and not gate["passed"] and outline and banks and
+    if (sampled and not draft_first and not gate["passed"] and outline and banks and
             any(t["mode"] == "spatial" and len(t.get("failed", ())) >= 3 for t in history)):
         token = lookup.set("spatial")
         spread = spatial_sample.set("spread")
@@ -1934,14 +1941,14 @@ def project(k, order_only=False, *, strict=False):
             alt, log, proof = final_recovery(k, *trial, peers=banks)
             if proof["passed"]:
                 result, changes, gate = alt, log, proof
-    if not gate["passed"] and outline and banks:
+    if not (draft_first or layouts_only) and not gate["passed"] and outline and banks:
         alternative = (
             spatial_recovery(k, drafts) or projection_retry(k, gate, retries)
             or face_retry(k, retries) or overlap_retry(k, retries) or bridge_retry(k, gate)
         )
         if alternative:
             result, changes, gate = alternative
-    if not gate["passed"] and outline and banks:
+    if not (draft_first or layouts_only) and not gate["passed"] and outline and banks:
         token = lookup.set("order")
         try:
             alternative = search_regions(k, gate)
@@ -1951,7 +1958,7 @@ def project(k, order_only=False, *, strict=False):
             lookup.reset(token)
     if not gate["passed"] and drafts:
         result, changes, gate = min(drafts, key=review_rank)
-    if not gate["passed"] and not order_only:
+    if not gate["passed"] and not order_only and not (draft_first or layouts_only):
         from engine.spatial_retry import prefer_anchored
 
         try:
