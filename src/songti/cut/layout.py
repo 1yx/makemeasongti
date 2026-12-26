@@ -19,6 +19,7 @@ from songti.cut.joins import seam_review
 from songti.cut.joins.ownership import inspect as ownership_checks
 from songti.cut.library import active_library
 from songti.cut.mesh import attempt, failures, group_checks, refine
+from songti.cut.projection import ProjectionMode as Mode
 from songti.cut.recut import reconnect, recut
 from songti.cut.regions.frame import detached_frame
 from songti.cut.retrieval.transfer import (
@@ -98,7 +99,7 @@ def joint_placement(k, raw, current):
     moved = []
     for plan in joint_plans(k, raw):
         try:
-            trial = attempt(k, 0, dict(matches=plan, slot=-1))
+            trial = attempt(k, Mode.STANDARD, dict(matches=plan, slot=-1))
             trial = recover_bodies(trial)
         except (ValueError, sh.errors.GEOSException):
             continue
@@ -166,16 +167,45 @@ def retry_junctions(k, names, result, checks, changes, prior=()):
 
 
 def solve(k):
+    """Return the chosen layout and its generation diagnostics.
+
+    Every stage operates on complete projections. Keep the initial proposals
+    so an unclaimed region can be revisited if later adjustments expose a gap.
+    """
+    result, candidates = _initial(k)
+    if _allow_reposition(result):
+        result = _fit_counters(k, result, candidates)
+    result = _fit_frame(k, result)
+    result = _fit_components(k, result)
+    if any(p.is_empty for p in result[0]):
+        result = _fill_empty_slots(k, result, candidates)
+    restored, moved = [], []
+    if _allow_reposition(result):
+        result, restored, moved = _recover_arms(k, result, candidates)
+    return _refine_layout(k, result, restored, moved)
+
+
+def _coverage(parts, priors):
+    """Intersection over union for each stroke in a candidate assignment."""
+    return [
+        a.intersection(b).area / (a.union(b).area or 1) for a, b in zip(parts, priors, strict=True)
+    ]
+
+
+def _initial(k):
     candidates = []
-    for mode in range(1 if lookup.get() == "regions" else 3):
+    modes = (
+        (Mode.STANDARD,) if lookup.get() == "regions" else (Mode.STANDARD, Mode.EXPAND, Mode.BROAD)
+    )
+    for mode in modes:
         try:
             result = attempt(k, mode)
         except (ValueError, sh.errors.GEOSException):
-            if lookup.get() == "regions" or (mode == 2 and not candidates):
+            if lookup.get() == "regions" or (mode == Mode.BROAD and not candidates):
                 raise
             continue
-        final, shapes, guides, matches, edges, faces, ink = result
-        overlaps = [a.intersection(b).area / (a.union(b).area or 1) for a, b in zip(final, shapes)]
+        final, shapes, _, matches, *_ = result
+        overlaps = _coverage(final, shapes)
         score = (
             np.mean(overlaps)
             + 0.36 * min(overlaps)
@@ -188,165 +218,153 @@ def solve(k):
     if lookup.get() == "spatial":
         if defects(result)[0]:
             try:
-                nested = attempt(k, 7)
+                nested = attempt(k, Mode.NESTED)
             except (ValueError, sh.errors.GEOSException):
                 pass
             else:
                 candidates.append((0, nested))
                 result = min((result, nested), key=defects)
-    if lookup.get() in ("order", "spatial") and defects(result)[0]:
-        from songti.cut.joins.joint_seam import solid
-        from songti.cut.retrieval import transfer
-        from songti.cut.retrieval.counters import counter_plan
+    return result, candidates
 
-        if not transfer.strict_operands.get():
-            for _, raw in candidates:
-                try:
-                    proposal = counter_plan(k, raw)
-                    if not proposal:
-                        continue
-                    plan, ids = proposal
-                    alt = attempt(k, 0, dict(matches=plan, slot=-1))
-                    if defects(alt) >= defects(result) or any(
-                        solid(a) and not solid(b) for a, b in zip(result[0], alt[0], strict=True)
-                    ):
-                        continue
-                    for match in alt[3]:
-                        slots = [i - 1 for i in match["slots"]]
-                        if ids.intersection(slots):
-                            match["alignment"] = "native-counters"
-                        prior = unary_union([alt[1][i] for i in slots])
-                        match["score"] = round(
-                            prior.difference(alt[-1]).area / max(prior.area, 1), 4
-                        )
-                    result = alt
-                    if not defects(result)[0]:
-                        break
-                except (ValueError, sh.errors.GEOSException):
-                    continue
-    if (
-        len(result[0]) > 3
-        and [item[1] for item in seq(k)[:3]] == ["口"] * 3
-        and min(
-            a.intersection(b).area / (a.union(b).area or 1)
-            for a, b in zip(result[0][:3], result[1][:3])
+
+def _allow_reposition(result):
+    from songti.cut.retrieval.transfer import strict_operands
+
+    return lookup.get() in ("order", "spatial") and defects(result)[0] and not strict_operands.get()
+
+
+def _fit_counters(k, result, candidates):
+    """An enclosed white region can locate a block when its outer edges touch."""
+    from songti.cut.joins.joint_seam import solid
+    from songti.cut.retrieval.counters import counter_plan
+
+    for _, raw in candidates:
+        try:
+            proposal = counter_plan(k, raw)
+            if not proposal:
+                continue
+            plan, ids = proposal
+            alt = attempt(k, Mode.STANDARD, dict(matches=plan, slot=-1))
+            if defects(alt) >= defects(result) or any(
+                solid(a) and not solid(b) for a, b in zip(result[0], alt[0], strict=True)
+            ):
+                continue
+            for match in alt[3]:
+                slots = [i - 1 for i in match["slots"]]
+                if ids.intersection(slots):
+                    match["alignment"] = "native-counters"
+                prior = unary_union([alt[1][i] for i in slots])
+                match["score"] = round(prior.difference(alt[-1]).area / max(prior.area, 1), 4)
+            result = alt
+            if not defects(result)[0]:
+                break
+        except (ValueError, sh.errors.GEOSException):
+            continue
+    return result
+
+
+def _fit_frame(k, result):
+    if len(result[0]) <= 3 or [item[1] for item in seq(k)[:3]] != ["口"] * 3:
+        return result
+    if min(_coverage(result[0][:3], result[1][:3])) >= 0.5:
+        return result
+    try:
+        alt = attempt(k, Mode.DETACHED_FRAME)
+        detached = detached_frame(alt[6])
+        if detached is None:
+            return result
+        frame, _, rest = detached
+        # An exact three-sided reconstruction takes precedence over aspect ratio.
+        exact = (
+            all(a.equals(b) for a, b in zip(alt[0][:3], frame, strict=True))
+            and unary_union(alt[0][3:]).symmetric_difference(rest).area < 0.01
         )
-        < 0.5
-    ):
-        try:
-            alt = attempt(k, 4)
-            detached = detached_frame(alt[6])
-            if detached is None:
-                raise ValueError("no independent frame")
-            frame, _, rest = detached
-            # When the donor has a different aspect ratio, prefer exact
-            # reconstruction of all three strokes over donor IoU alone.
-            exact = (
-                all(a.equals(b) for a, b in zip(alt[0][:3], frame, strict=True))
-                and unary_union(alt[0][3:]).symmetric_difference(rest).area < 0.01
-            )
-            if all(p.geom_type == "Polygon" and not p.is_empty for p in alt[0]) and (
-                exact
-                or min(
-                    a.intersection(b).area / (a.union(b).area or 1)
-                    for a, b in zip(alt[0][:3], alt[1][:3])
-                )
-                > 0.95
-            ):
-                result = alt
-                result[3][0]["alignment"] = "detached-frame"
-        except (ValueError, sh.errors.GEOSException):
-            pass
-    # A projection valley can split off a shoulder or swallow a detached dot.
-    # Retry with native connected regions, accepting only a strong fit on both sides.
-    if (
-        lookup.get() != "regions"
-        and result[6].geom_type == "MultiPolygon"
-        and min(
-            a.intersection(b).area / (a.union(b).area or 1) for a, b in zip(result[0], result[1])
-        )
-        < 0.68
-    ):
-        try:
-            alt = attempt(k, 5)
-            if all(
-                a.geom_type == "Polygon"
-                and not a.is_empty
-                and a.intersection(b).area / (a.union(b).area or 1) > 0.75
-                for a, b in zip(alt[0], alt[1])
-            ):
-                result = alt
-                result[3][0]["alignment"] = "connected-components"
-        except (ValueError, sh.errors.GEOSException):
-            pass
-    # Retry a poor whole-pattern fit as separate components. Only adopt
-    # it when every stroke has a strong and connected candidate.
-    if (
-        min(a.intersection(b).area / (a.union(b).area or 1) for a, b in zip(result[0], result[1]))
-        < 0.5
-    ):
-        try:
-            alt = attempt(k, 3)
-            if (
-                all(p.geom_type == "Polygon" and not p.is_empty for p in alt[0])
-                and min(
-                    a.intersection(b).area / (a.union(b).area or 1) for a, b in zip(alt[0], alt[1])
-                )
-                > 0.68
-            ):
-                result = alt
-                result[3][0]["alignment"] = "separate-components"
-        except (ValueError, sh.errors.GEOSException):
-            pass
-    if any(g.is_empty for g in result[0]):
-        # An identical name sequence can span unrelated operands. Retry as
-        # separate components with a narrower leading radical.
-        # A forced subdivision can also lose more strokes. Keep the strongest
-        # complete draft available for bridge recovery, including mode zero.
-        options = [result, *(r for _, r in candidates)]
-        try:
-            separate = attempt(k, 3)
-            options.insert(0, separate)
-            if defects(separate)[0] and len(separate[3]) == 1:
-                sub = attempt(k, 6)
-                sub[3][0]["alignment"] = "subspan"
-                options.insert(0, sub)
-        except (ValueError, sh.errors.GEOSException):
-            pass
-        result = min(options, key=defects)
+        if all(p.geom_type == "Polygon" and not p.is_empty for p in alt[0]) and (
+            exact or min(_coverage(alt[0][:3], alt[1][:3])) > 0.95
+        ):
+            alt[3][0]["alignment"] = "detached-frame"
+            return alt
+    except (ValueError, sh.errors.GEOSException):
+        pass
+    return result
+
+
+def _fit_components(k, result):
+    """Retry poor projections only if every replacement stroke has a strong fit."""
+    weakest = min(_coverage(result[0], result[1]))
+    if lookup.get() != "regions" and result[6].geom_type == "MultiPolygon" and weakest < 0.68:
+        alternative = _strong_alternative(k, Mode.PARTITION, 0.75, "connected-components")
+        if alternative:
+            return alternative
+    if weakest < 0.5:
+        return _strong_alternative(k, Mode.COMPONENTS, 0.68, "separate-components") or result
+    return result
+
+
+def _strong_alternative(k, mode, minimum, alignment):
+    try:
+        alt = attempt(k, mode)
+        if all(p.geom_type == "Polygon" and not p.is_empty for p in alt[0]) and (
+            min(_coverage(alt[0], alt[1])) > minimum
+        ):
+            alt[3][0]["alignment"] = alignment
+            return alt
+    except (ValueError, sh.errors.GEOSException):
+        pass
+    return None
+
+
+def _fill_empty_slots(k, result, candidates):
+    # A name sequence can span unrelated operands. Try a narrower leading
+    # component or proper subspan, keeping all originals for bridge recovery.
+    options = [result, *(r for _, r in candidates)]
+    try:
+        separate = attempt(k, Mode.COMPONENTS)
+        options.insert(0, separate)
+        if defects(separate)[0] and len(separate[3]) == 1:
+            sub = attempt(k, Mode.SUBSPANS)
+            sub[3][0]["alignment"] = "subspan"
+            options.insert(0, sub)
+    except (ValueError, sh.errors.GEOSException):
+        pass
+    return min(options, key=defects)
+
+
+def _recover_arms(k, result, candidates):
+    from songti.cut.retrieval.projection_windows import recover_bodies
+
     restored, moved = [], []
-    if lookup.get() in ("order", "spatial") and defects(result)[0]:
-        from songti.cut.retrieval import transfer
-        from songti.cut.retrieval.projection_windows import recover_bodies
+    # An uncut neck may depress the original overlap score. Give the
+    # competing projections a chance to recover before discarding them.
+    initial = result
+    for raw in [initial, *(r for _, r in candidates if r is not initial)]:
+        try:
+            repaired = recover_bodies(raw)
+        except (ValueError, sh.errors.GEOSException):
+            continue
+        if repaired is raw or defects(repaired) >= defects(result):
+            continue
+        if raw is not initial and defects(repaired)[0]:
+            continue
+        restored = [
+            i
+            for i, (a, b) in enumerate(zip(raw[0], repaired[0], strict=True), 1)
+            if a.is_empty and not b.is_empty
+        ]
+        result = repaired
+        if not defects(result)[0]:
+            break
+    if defects(result)[0]:
+        try:
+            result, moved = joint_placement(k, candidates[0][1], result)
+        except (ValueError, sh.errors.GEOSException):
+            pass
+        if moved:
+            restored = []
+    return result, restored, moved
 
-        # An uncut neck may depress the original overlap score. Give the
-        # competing projections a chance to recover before discarding them.
-        if not transfer.strict_operands.get():
-            initial = result
-            for raw in [initial, *(r for _, r in candidates if r is not initial)]:
-                try:
-                    repaired = recover_bodies(raw)
-                except (ValueError, sh.errors.GEOSException):
-                    continue
-                if repaired is raw or defects(repaired) >= defects(result):
-                    continue
-                if raw is not initial and defects(repaired)[0]:
-                    continue
-                restored = [
-                    i
-                    for i, (a, b) in enumerate(zip(raw[0], repaired[0], strict=True), 1)
-                    if a.is_empty and not b.is_empty
-                ]
-                result = repaired
-                if not defects(result)[0]:
-                    break
-            if defects(result)[0]:
-                try:
-                    result, moved = joint_placement(k, candidates[0][1], result)
-                except (ValueError, sh.errors.GEOSException):
-                    pass
-                if moved:
-                    restored = []
+
+def _refine_layout(k, result, restored, moved):
     frames = {
         tuple(m["slots"]): m["bounds"]
         for m in result[3]
@@ -373,7 +391,7 @@ def solve(k):
         correct_assignment(
             k, names, result, changes, inspect_shapes(names, result[0], active_library().banks, k)
         )
-    final, shapes, guides, matches, edges, faces, ink = result
+    final = result[0]
     if any(g.is_empty for g in final):
         recovered = recover_unassigned(k, names)
         if recovered is None:
@@ -388,7 +406,6 @@ def solve(k):
             )
             return result, changes, gate
         result, changes = recovered
-        final, shapes, guides, matches, edges, faces, ink = result
 
     result, changes, gate = recut(k, result, changes, gate)
     result, changes, gate = check_junctions(k, names, result, changes, gate)

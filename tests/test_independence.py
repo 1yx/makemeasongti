@@ -107,23 +107,38 @@ class IndependentEvidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             require_complete(stats, {"甲": 1}, results)
 
-    def test_inspector_has_no_path_to_candidate_logic(self):
-        src = Path(independent.__file__).parent.parent
-        common = {"songti.geometry", "songti.files", "songti.batch", "songti.paths"}
-        modules = list((src / "inspect").glob("*.py")) + [
-            src / (m.split(".")[-1] + ".py") for m in common
-        ]
-        for module in modules:
-            for node in ast.walk(ast.parse(module.read_text(encoding="utf-8"))):
+    def _dependencies(self, paths):
+        """Resolve the package root of imports, including functions with local imports."""
+        for path in paths:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
                 if isinstance(node, ast.ImportFrom):
-                    self.assertFalse(node.level, module.name)
+                    self.assertFalse(node.level, path.name)
                     names = [node.module]
                 elif isinstance(node, ast.Import):
-                    names = [n.name for n in node.names]
+                    names = [item.name for item in node.names]
                 else:
                     continue
-                for name in names:
-                    if name.startswith("songti"):
-                        self.assertTrue(
-                            name in common or name.startswith("songti.inspect"), (module.name, name)
-                        )
+                for module in names:
+                    parts = module.split(".")
+                    if parts[0] == "songti":
+                        yield path, ".".join(parts[:2])
+
+    def test_import_boundary_in_both_directions(self):
+        src = Path(independent.__file__).parent.parent
+        common = {"geometry", "files", "batch", "paths"}
+        sources = {src / f"{name}.py" for name in common}
+        for path, dep in self._dependencies(sources):
+            self.assertIn(dep, {f"songti.{name}" for name in common}, (path.name, dep))
+
+        inspected = [*(src / "inspect").rglob("*.py"), src / "regression.py"]
+        for path, dep in self._dependencies(inspected):
+            self.assertIn(
+                dep, {f"songti.{name}" for name in common | {"inspect"}}, (path.name, dep)
+            )
+
+        generated = [*(src / "cut").rglob("*.py"), *(src / "repair").rglob("*.py")]
+        generated.extend(src / f"{name}.py" for name in ("prepare", "infer", "worklog"))
+        allowed = common | {"worklog", "cut", "repair", "prepare", "infer"}
+        for path, dep in self._dependencies(generated):
+            self.assertIn(dep, {f"songti.{name}" for name in allowed}, (path.name, dep))

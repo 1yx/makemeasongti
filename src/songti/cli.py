@@ -94,6 +94,10 @@ def parser() -> argparse.ArgumentParser:
         "output",
     )
     command("check", "Check the integrity of an exported volume", "volume")
+    stats = command(
+        "stats", "Summarize coverage by tier and initial reference", "data", "reference", "audit"
+    )
+    stats.add_argument("--output", type=Path, help="New directory for the tables and JSON summary")
     diff = command("compare", "Compare two audits under one inspector", "before", "after")
     diff.add_argument("--output", type=Path, help="Save paired changes in a new directory")
     watch = command("monitor", "Serve progress and the volume on localhost", "config")
@@ -147,6 +151,10 @@ def dispatch(args: argparse.Namespace) -> dict | None:
             from songti.volume import check
 
             return check(args.volume)
+        case "stats":
+            from songti.statistics import summarize
+
+            return summarize(args.data, args.reference, args.audit, args.output)
         case "compare":
             from songti.comparison import compare
 

@@ -66,10 +66,8 @@ export function makeInside(ring) {
   };
 }
 
-// ---------- 零件：第 1 步 打垂线 ----------
-// 返回 {raw, side, fail}。每站：s、p、切线 (tx,ty)、垂线 (nx,ny)（指向墨内）、rayR 半宽、exit 对边命中点。
-// other：另一条边（用户画了第二段参考缘时）。有它时垂线优先打到它上面（另一条边只画到弧线部分：它覆盖得到的站量真宽度，
-// 覆盖不到的站照旧打轮廓），并记 st.viaOther
+// 沿参考缘按法向采样。提供另一条参考缘时，先在其覆盖区内测量宽度，
+// 记录 viaOther。其他位置仍用轮廓交点。
 export function measure(ring, chain, inside, other = null) {
   const C = parametrize(chain),
     total = C.total;

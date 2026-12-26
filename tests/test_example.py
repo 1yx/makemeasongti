@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from songti.files import filename, read
+from songti.files import filename, read, write
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 
@@ -48,7 +48,22 @@ class ExampleTests(unittest.TestCase):
         self.assertNotIn(char, row["donors"])
         self.assertNotIn("passed", row)
         self.assertIn("attempts", row)
-        measured = json.loads(self.run_python(EXAMPLES / "measure_sample.py", source, out).stdout)
+        page = self.base / "direction.html"
+
+        def report(*, expected=0):
+            return self.run_python(
+                EXAMPLES / "measure_sample.py", source, out, "--html", page, expected=expected
+            )
+
+        measured = json.loads(report().stdout)
+        contents = page.read_text(encoding="utf-8")
+        self.assertNotIn("<!--MEASURED_CROSS-->", contents)
+        self.assertNotIn("https://", contents)
+        self.assertNotIn("http://", contents)
+        self.assertNotIn(str(self.base), contents)
+        self.assertIn("方向实验", contents)
+        report(expected=2)
+        self.assertEqual(page.read_text(encoding="utf-8"), contents)
         self.assertEqual(measured["original"], dict(pixels=[0, 0], issues=[]))
         broken = measured["reversed_first"]
         self.assertEqual(broken["pixels"], [0, 0])
@@ -65,6 +80,40 @@ class ExampleTests(unittest.TestCase):
             "Outside the input",
             self.songti("infer", data, self.base / "bad", "--chars", "甲", expected=2).stderr,
         )
+
+    def test_same_ink_and_roles_under_unrelated_identifiers(self):
+        source = self.base / "sample"
+        data = self.base / "library"
+        output = self.base / "proposals"
+        self.run_python(EXAMPLES / "make_sample.py", source)
+        table, catalog = read(source / "input.json"), read(source / "catalog.json")
+        ink = read(source / "font-inputs" / filename("十"))
+        # Include both a BMP and a supplementary-plane control. The labels
+        # are unrelated to the ink and never appear among the donors.
+        chars = "十甲𠮷"
+        for label in chars[1:]:
+            table[label] = table["十"]
+            catalog["models"][label] = catalog["models"]["十"]
+            catalog["characters"][label] = dict(
+                count=2, sequence=[["横", label, 0], ["竖", label, 1]]
+            )
+            write(source / "font-inputs" / filename(label), dict(ink, char=label))
+        write(source / "input.json", table)
+        write(source / "catalog.json", catalog)
+        self.songti("prepare", source, data)
+        cmd = ["infer", data, output, "--chars", chars, "-j", "2"]
+        self.assertEqual(json.loads(self.songti(*cmd).stdout)["drafts"], len(chars))
+        template = read(output / "glyphs" / filename(chars[0]))
+        for char in chars:
+            name = filename(char)
+            self.assertEqual(read(output / "glyphs" / name), dict(template, char=char))
+            record = read(output / "search" / name)
+            self.assertTrue(set(record["donors"]).isdisjoint(chars))
+        revised = self.base / "revised"
+        self.songti("revise", data, output, revised, "--chars", chars, "-j", "1")
+        reference = read(revised / "glyphs" / filename(chars[0]))
+        for char in chars:
+            self.assertEqual(read(revised / "glyphs" / filename(char)), dict(reference, char=char))
 
     def test_usage_errors_are_readable(self):
         for argv in [

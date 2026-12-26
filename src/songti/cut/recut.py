@@ -9,14 +9,15 @@ from songti.cut.features.pie_rules import falling_candidates
 from songti.cut.features.shape_guard import inspect_shapes
 from songti.cut.features.stroke_summary import visible
 from songti.cut.features.subclass_match import retry_order
+from songti.cut.features.width_transition import band
 from songti.cut.joins import covered_spurs, seam_review
 from songti.cut.joins.contact_recut import proposals, terminal_contacts
 from songti.cut.joins.joint_seam import candidates as joint_candidates
 from songti.cut.joins.joint_seam import frame_bridge
-from songti.cut.joins.ownership import band
 from songti.cut.joins.ownership import inspect as ownership_checks
 from songti.cut.library import active_library
 from songti.cut.mesh import attempt, failures, group_checks, outline_path, refine
+from songti.cut.projection import ProjectionMode as Mode
 from songti.cut.retrieval.transfer import (
     alternatives,
     seq,
@@ -113,7 +114,7 @@ def retry_covered_seam(k, names, result, changes, checks):
     if not targets or len(result[3]) != 1:
         return result, checks
     try:
-        alt, _ = refine(k, attempt(k, 3))
+        alt, _ = refine(k, attempt(k, Mode.COMPONENTS))
         if len(alt[3]) < 2:
             return result, checks
         for source in alt[3]:
@@ -401,7 +402,7 @@ def recut(k, result, changes, prior=None):
             )
             trials.append(trial)
             try:
-                raw = attempt(k, 0, dict(matches=result[3], slot=slot, pool=pool))
+                raw = attempt(k, Mode.STANDARD, dict(matches=result[3], slot=slot, pool=pool))
                 new = next(n for n in raw[3] if slot in n["slots"])
                 trial["candidate"] = new["char"]
                 alt, repairs = refine(k, raw)

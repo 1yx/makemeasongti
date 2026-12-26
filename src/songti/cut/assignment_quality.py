@@ -5,6 +5,7 @@ import shapely as sh
 from shapely.ops import split
 
 from songti.cut.joins.joint_seam import solid
+from songti.cut.projection import ProjectionMode as Mode
 
 
 def assign_faces(faces, shapes, scores, mode):
@@ -13,7 +14,7 @@ def assign_faces(faces, shapes, scores, mode):
     # the assembled arms on both sides of each native seam.
     # Buffered guides can cover less than half a crossing cell. Try both
     # owners when the guides agree, then require the normal ownership audit.
-    minimum, gap = (0.42, 0.42) if mode == 11 else (0.53, 0.23)
+    minimum, gap = (0.42, 0.42) if mode == Mode.SHARED_MASS else (0.53, 0.23)
     owner = (scores > minimum) & (scores >= scores.max(1)[:, None] - gap)
     for i, f in enumerate(faces):
         if not owner[i].any():
@@ -75,6 +76,52 @@ def review_rank(candidate):
     )
 
 
+def complete_partition(result) -> bool:
+    """Can a failed assignment still be drawn as a complete proposal?
+
+    Preserve crossings, but reject a slot that only repeats another stroke.
+    This tests whether there is a drawing to inspect. It cannot clear any
+    unresolved fit or determine the independent verdict.
+    """
+    parts, priors, guides, *_, ink = result
+    if not parts or not (len(parts) == len(priors) == len(guides)):
+        return False
+    if not all(map(solid, parts)) or ink.is_empty or not ink.is_valid:
+        return False
+    for guide in guides:
+        points = np.asarray(guide)
+        if (
+            points.ndim != 2
+            or points.shape[1] != 2
+            or len(points) < 2
+            or not np.isfinite(points).all()
+            or np.array_equal(points[0], points[-1])
+        ):
+            return False
+    if sh.union_all(parts).symmetric_difference(ink).area > 0.001:
+        return False
+    return not any(
+        part.covered_by(other)
+        for i, part in enumerate(parts)
+        for j, other in enumerate(parts)
+        if i != j and part.area <= other.area
+    )
+
+
+def region_draft(candidates):
+    """Keep one whole failed attempt if all regular layouts left a gap."""
+    for result, log, proof in sorted(candidates, key=review_rank):
+        if proof.get("passed") or not any(row["reason"] for row in proof["checks"]):
+            continue
+        try:
+            complete = complete_partition(result)
+        except (ValueError, sh.errors.GEOSException):
+            continue
+        if complete:
+            return result, log, dict(proof, retrieval="region-draft", passed=False)
+    return None
+
+
 def audit_axes(rows, parts, priors):
     for row, part, prior in zip(rows, parts, priors, strict=True):
         if reversed_axis(row["name"], part, prior):
@@ -83,7 +130,7 @@ def audit_axes(rows, parts, priors):
     return rows
 
 
-def contact_chord(a, b, tangents):
+def continuation(a, b, tangents):
     """Two inward corners interrupt one continuous side of a stroke.
 
     At both corners a ray must continue the chord outwards. The other
@@ -94,18 +141,22 @@ def contact_chord(a, b, tangents):
     delta = b - a
     length = np.linalg.norm(delta)
     if length < 0.01:
-        return False
+        return 0.0
     axis = delta / length
     side = []
+    confidence = 1.0
     for p, direction in ((a, -axis), (b, axis)):
         rays = tangents[tuple(p)]
         cosines = rays @ direction
         i = int(cosines.argmax())
-        if cosines[i] < 0.98:
-            return False
+        confidence = min(confidence, float(cosines[i]))
         x, y = rays[1 - i]
         side.append(axis[0] * y - axis[1] * x)
-    return side[0] * side[1] > 0
+    return confidence if side[0] * side[1] > 0 else 0.0
+
+
+def contact_chord(a, b, tangents):
+    return continuation(a, b, tangents) >= 0.98
 
 
 def short_contact(ink, chord, shapes):

@@ -24,6 +24,33 @@ def groups(a, b):
         yield sorted(ids)
 
 
+def selected_matches(matches, selected):
+    """Copy only the source runs that contributed to the selected slots.
+
+    A donor record can cover many slots, including nonconsecutive slots.
+    Frame evidence must never extend across a replaced part of the donor.
+    """
+    for match in matches:
+        slots = match["slots"]
+        start = None
+        for i in range(len(slots) + 1):
+            if i < len(slots) and slots[i] - 1 in selected:
+                if start is None:
+                    start = i
+            elif start is not None:
+                taken = slots[start:i]
+                piece = dict(
+                    char=match["char"],
+                    source=match["source"] + start,
+                    target=taken[0],
+                    slots=taken,
+                    count=len(taken),
+                    outline_classes=match.get("outline_classes", [])[start:i],
+                )
+                yield piece
+                start = None
+
+
 def merge(drafts):
     """Use complete stroke slots from each attempt. Recheck the combined glyph."""
     pool = list(drafts)
@@ -48,14 +75,17 @@ def merge(drafts):
             continue
         combined = tuple(
             [v if i in take else u for i, (u, v) in enumerate(zip(x, y))]
-            for x, y in zip(ra[:4], rb[:4])
+            for x, y in zip(ra[:3], rb[:3], strict=True)
         )
         key = tuple(p.wkb for p in combined[0])
         if key in seen:
             continue
         seen.add(key)
+        borrowed = set(take)
+        kept = set(range(len(ra[0]))) - borrowed
+        matches = [*selected_matches(ra[3], kept), *selected_matches(rb[3], borrowed)]
         yield (
-            (*combined, {}, [], ra[-1]),
+            (*combined, matches, {}, [], ra[-1]),
             [
                 {
                     "kind": "ownership",

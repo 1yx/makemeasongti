@@ -55,8 +55,36 @@ class PairedAudits(unittest.TestCase):
         self.assertEqual(report["before"], dict(passed=2, review=1, missing=1))
         lines = (out / "changes.jsonl").read_bytes().splitlines()
         self.assertEqual([json.loads(line)["char"] for line in lines], list("甲乙丙"))
+        self.assertIsNone(json.loads(lines[2])["findings"])
+        self.assertEqual(report["findings"], dict(added=1, removed=1, with_additions=1))
         with self.assertRaises(FileExistsError):
             compare(a, b, out)
+
+    def test_pen_regressions_are_visible_on_a_character_that_remains_pending(self):
+        def sample(version, issues):
+            folder = self.fixture(version, {"甲": version})
+            result = folder / "results.json"
+            rows = read(result)
+            rows[f"{ord('甲'):x}"]["issues"] = issues
+            write(result, rows)
+            summary = folder / "summary.json"
+            write(summary, dict(read(summary), results=checksum(result)))
+            return folder
+
+        bend = dict(kind="bend", affected=2, strokes=[2, 3], geometry={"at": [102, 171]})
+        adjacent = dict(kind="bend", affected=3, strokes=[2, 3], geometry={"at": [102, 171]})
+        neighbor_fixed = dict(bend, strokes=[2])
+        shifted = dict(bend, geometry={"at": [83, 192]})
+        crossing = dict(kind="overlap", strokes=[4, 7])
+        a = sample("previous", [bend, adjacent, crossing])
+        b = sample("updated", [neighbor_fixed, shifted, crossing, crossing])
+        folder = self.root / "compared"
+        summary = compare(a, b, folder)
+        self.assertEqual(summary["transitions"]["review"]["review"], 1)
+        self.assertEqual(summary["lost"], 0)
+        self.assertEqual(summary["findings"], dict(added=2, removed=1, with_additions=1))
+        changes = json.loads((folder / "changes.jsonl").read_bytes())
+        self.assertEqual(changes["findings"], dict(added=[shifted, crossing], removed=[adjacent]))
 
     def test_refuse_incompatible_or_corrupt_audits(self):
         a = self.fixture("a", {"甲": "ok", "乙": "bad"})

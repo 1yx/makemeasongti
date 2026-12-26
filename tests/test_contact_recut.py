@@ -2,8 +2,8 @@ import unittest
 
 from shapely.geometry import Polygon, box
 
+from songti.cut.features.width_transition import band
 from songti.cut.joins.contact_recut import crossing, proposals, terminal_contacts
-from songti.cut.joins.ownership import band
 
 
 class ContactRecut(unittest.TestCase):

@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>部首查阅 · 宋体笔画</title>
+    <style>
+      :root {
+        --ink: #1b342e;
+        --soft: #536a61;
+        --paper: #fffefa;
+        --field: #f6f5ef;
+        --line: #d9dfd5;
+        --green: #15614d;
+        --tint: #e4eee7;
+        --red: #b03b2e;
+        --rose: #f9e7df;
+        --blue: #315f91;
+        --serif: "Songti SC", "Noto Serif CJK SC", serif;
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--field);
+        color: var(--ink);
+        font:
+          15px/1.6 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        width: 94%;
+        max-width: 1600px;
+        margin: clamp(16px, 3vw, 48px) auto 48px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font-family: var(--serif);
+        letter-spacing: 0.04em;
+        line-height: 1.25;
+      }
+      h1 {
+        font-size: clamp(30px, 3.2vw, 46px);
+      }
+      h2 {
+        font-size: 25px;
+      }
+      h3 {
+        font-size: 15px;
+      }
+      header,
+      form,
+      nav,
+      .row,
+      .filters {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header,
+      .row,
+      nav {
+        justify-content: space-between;
+      }
+      header {
+        padding-bottom: 19px;
+        border-bottom: 2px solid var(--ink);
+      }
+      .sub,
+      small,
+      dt {
+        color: var(--soft);
+      }
+      small {
+        font-size: 13px;
+      }
+      button,
+      input,
+      select {
+        border: 1px solid #bccbc1;
+        border-radius: 6px;
+        background: var(--paper);
+        color: inherit;
+        font: inherit;
+        min-width: 0;
+        padding: 8px 13px;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button:hover:not(:disabled),
+      select:hover {
+        border-color: var(--green);
+        background: #f3f8f4;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button.main,
+      button.main:hover:not(:disabled) {
+        color: white;
+        background: var(--green);
+        border-color: var(--green);
+      }
+      button.main:hover:not(:disabled) {
+        background: #0e4b3c;
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 4px;
+      }
+      :focus-visible {
+        outline: 3px solid #c98624;
+        outline-offset: 3px;
+      }
+      header a {
+        display: inline-block;
+        font-size: 14px;
+        margin-bottom: 8px;
+        text-decoration: none;
+      }
+      header .sub {
+        margin-top: 5px;
+      }
+      form {
+        gap: 6px;
+        max-width: 100%;
+      }
+      form input {
+        flex: 1 1 150px;
+        width: 210px;
+      }
+      #notice {
+        color: var(--red);
+      }
+      #notice:empty {
+        display: none;
+      }
+      .filters {
+        padding: 18px 0;
+        gap: 10px;
+      }
+      .filters label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        max-width: 100%;
+        font-size: 14px;
+        color: var(--soft);
+      }
+      select {
+        color: var(--ink);
+      }
+      #reset {
+        background: transparent;
+        border-color: transparent;
+        color: var(--green);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(350px, 29%);
+        align-items: start;
+        gap: 24px;
+      }
+      section,
+      aside {
+        min-width: 0;
+      }
+      aside {
+        position: sticky;
+        top: 16px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-top: 3px solid var(--green);
+        border-radius: 4px;
+        padding: 20px 22px;
+      }
+      nav {
+        margin: 0 0 12px;
+        min-height: 40px;
+      }
+      .paging {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .paging button {
+        padding: 5px 11px;
+        font-size: 14px;
+      }
+      #grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+        gap: 8px;
+      }
+      .tile {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        justify-content: center;
+        padding: 7px 0 10px;
+        border-radius: 5px;
+        border-color: var(--line);
+        position: relative;
+        min-height: 139px;
+      }
+      .tile[aria-current="true"] {
+        border-color: var(--green);
+        box-shadow: inset 0 0 0 1px var(--green);
+        background: #f0f7f1;
+      }
+      .tile[aria-current="true"]::before {
+        content: "";
+        position: absolute;
+        right: 6px;
+        top: 6px;
+        width: 7px;
+        height: 7px;
+        background: var(--green);
+        border-radius: 50%;
+      }
+      .tile small {
+        font-size: 13px;
+      }
+      .tile:focus-visible {
+        outline-offset: 1px;
+      }
+      svg {
+        display: block;
+        width: 100px;
+        height: 100px;
+      }
+      .stroke {
+        fill: var(--ink);
+        fill-rule: evenodd;
+      }
+      .owned {
+        fill: var(--red);
+      }
+      .marked {
+        fill: var(--blue);
+      }
+      .faint {
+        fill: #bcc8bd;
+      }
+      #inspector header {
+        border: 0;
+        padding: 0;
+      }
+      #code {
+        font-family: ui-monospace, monospace;
+      }
+      #figures {
+        display: flex;
+        gap: 18px;
+        align-items: flex-start;
+        justify-content: space-evenly;
+        padding: 16px 0 10px;
+      }
+      figure {
+        margin: 0;
+        text-align: center;
+      }
+      figure .box {
+        width: 102px;
+        height: 102px;
+        border: 1px solid var(--line);
+        background:
+          linear-gradient(
+            to right,
+            transparent 49.6%,
+            #dfe5dc 49.6%,
+            #dfe5dc 50.4%,
+            transparent 50.4%
+          ),
+          linear-gradient(
+            transparent 49.6%,
+            #dfe5dc 49.6%,
+            #dfe5dc 50.4%,
+            transparent 50.4%
+          );
+        display: grid;
+        place-items: center;
+      }
+      figcaption {
+        margin-top: 5px;
+        font-size: 13px;
+        color: var(--soft);
+      }
+      dl {
+        display: grid;
+        grid-template-columns: 5em 1fr;
+        gap: 6px;
+        margin: 4px 0 0;
+        border-block: 1px solid var(--line);
+        padding: 12px 0;
+      }
+      dd {
+        margin: 0;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .tip {
+        margin: 8px 0;
+        color: var(--soft);
+        font-size: 14px;
+      }
+      .red {
+        color: var(--red);
+      }
+      #pens {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 10px 0 12px;
+      }
+      #pens button {
+        padding: 4px 7px;
+        border-color: var(--line);
+        font-size: 14px;
+        min-width: 33px;
+      }
+      #pens button.hit {
+        background: var(--rose);
+        color: var(--red);
+        border-color: #edcabe;
+      }
+      #pens button[aria-pressed="true"] {
+        background: var(--blue);
+        color: white;
+      }
+      #penLabel {
+        min-height: 1.6em;
+      }
+      #original {
+        margin: 12px 0 8px;
+      }
+      details {
+        margin-top: 14px;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--green);
+      }
+      pre {
+        background: var(--field);
+        padding: 10px;
+        border-radius: 4px;
+        font-size: 13px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+      }
+      #empty {
+        padding: 34px 0;
+      }
+      #legend {
+        font-size: 14px;
+        margin: 12px 0 0;
+      }
+      #book {
+        font-size: 14px;
+      }
+      footer {
+        margin-top: 25px;
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+      }
+      @media (max-width: 890px) {
+        .layout {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+        aside {
+          position: static;
+          grid-row: 1;
+        }
+        #inspector {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px 25px;
+        }
+        #inspector > .row,
+        details {
+          grid-column: 1/-1;
+        }
+        #grid {
+          grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+        }
+      }
+      @media (max-width: 600px) {
+        main {
+          width: 94%;
+        }
+        header > div,
+        form {
+          width: 100%;
+        }
+        #stats {
+          font-size: 13px;
+        }
+        form input {
+          width: auto;
+        }
+        .filters {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .filters label {
+          display: grid;
+          gap: 3px;
+        }
+        .filters select {
+          width: 100%;
+          padding: 7px;
+        }
+        #reset {
+          align-self: end;
+        }
+        aside {
+          padding: 15px;
+        }
+        #inspector {
+          display: block;
+        }
+        #figures {
+          padding: 10px 0;
+        }
+        #grid {
+          grid-template-columns: repeat(auto-fill, minmax(103px, 1fr));
+          gap: 6px;
+        }
+        nav {
+          gap: 6px;
+        }
+        #legend {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <a href="/">← 返回工作台</a>
+          <h1>部首查阅</h1>
+          <p class="sub" id="stats">正在读取站点清单…</p>
+        </div>
+        <div>
+          <form id="find">
+            <input
+              id="query"
+              aria-label="查找规范字"
+              autocomplete="off"
+              type="search"
+              placeholder="汉字或 U+ 码位"
+              required
+            /><button type="submit" class="main">查字</button>
+          </form>
+          <p role="status" id="notice"></p>
+        </div>
+      </header>
+      <div class="filters">
+        <label
+          >部首<select id="radical">
+            <option value="">全部部首</option>
+          </select></label
+        >
+        <label
+          >级别<select id="tier">
+            <option value="">全部级别</option>
+            <option value="1">一级</option>
+            <option value="2">二级</option>
+            <option value="3">三级</option>
+          </select></label
+        >
+        <label
+          >范围<select id="mode">
+            <option value="">全部字</option>
+            <option value="lit">有高亮</option>
+            <option value="nested">嵌套部首</option>
+            <option value="fallback">位置未定</option>
+            <option value="unknown">写法未定</option>
+            <option value="dark">无高亮</option>
+            <option value="missing">无展示样本</option>
+          </select></label
+        >
+        <button id="reset">重置</button>
+      </div>
+      <div class="layout">
+        <section aria-label="部首字表">
+          <nav aria-label="字表翻页">
+            <h2 id="count" aria-live="polite">字表</h2>
+            <div class="paging">
+              <button id="prev" disabled>上一页</button><span id="page"></span
+              ><button id="next" disabled>下一页</button>
+            </div>
+          </nav>
+          <div id="grid"></div>
+          <p id="empty" hidden>没有符合当前条件的字。请调整筛选条件。</p>
+          <p id="legend">
+            <span class="red">朱红标出部首</span>　每字 100 × 100
+            像素，按级别和码位排列。
+          </p>
+        </section>
+        <aside id="panel" hidden>
+          <div id="inspector">
+            <div class="row">
+              <h2 id="heading"></h2>
+              <small id="code"></small>
+            </div>
+            <div>
+              <div id="figures">
+                <figure>
+                  <div class="box" id="target"></div>
+                  <figcaption id="targetCaption">部首高亮</figcaption>
+                </figure>
+                <figure>
+                  <div class="box" id="sample"></div>
+                  <figcaption id="source"></figcaption>
+                </figure>
+              </div>
+              <dl>
+                <dt>部首</dt>
+                <dd id="key"></dd>
+                <dt>首处位置</dt>
+                <dd id="position"></dd>
+                <dt>写法</dt>
+                <dd id="form"></dd>
+                <dt>高亮笔号</dt>
+                <dd id="indices"></dd>
+              </dl>
+            </div>
+            <div>
+              <div class="row" id="original">
+                <h3>逐笔归属</h3>
+                <small>点笔号查看单笔</small>
+              </div>
+              <p class="tip" id="groups"></p>
+              <div id="pens"></div>
+              <p id="penLabel" role="status" class="tip"></p>
+              <p class="row">
+                <button id="group">看同部字</button
+                ><a id="book" href="/book/">查看运笔 →</a>
+              </p>
+            </div>
+            <details>
+              <summary>查看清单原文</summary>
+              <pre id="json"></pre>
+            </details>
+          </div>
+        </aside>
+      </div>
+      <footer><small class="sub" id="footer"></small></footer>
+    </main>
+    <script type="module">
+      const el = (id) => document.getElementById(id);
+      const fmt = (n) => n.toLocaleString("zh-CN");
+      const cp = (ch) => ch.codePointAt(0);
+      const filename = (ch) => cp(ch).toString(16);
+      const code = (ch) => "U+" + filename(ch).toUpperCase().padStart(4, "0");
+      const label = (id) =>
+        cp(id) >= 0xe000 && cp(id) <= 0xf8ff ? code(id) : id;
+      const level = ["", "一级", "二级", "三级"];
+      const size = 36,
+        memo = new Map();
+      const svgNS = "http://www.w3.org/2000/svg";
+      const keys = ["radical", "tier", "mode"];
+      const map = new Map(),
+        forms = new Map(),
+        groups = new Map();
+      let chosen = "",
+        offset = 0,
+        current = [],
+        generation = 0;
+      function problem(message) {
+        el("notice").textContent = message;
+      }
+      async function read(url) {
+        const response = await fetch(url);
+        if (!response.ok) throw Error("读取失败，请确认成稿和清单来自同一版。");
+        return response.json();
+      }
+      // Limit parallel HTTP requests even when filters change in quick succession.
+      const pending = [];
+      let running = 0;
+      function queue(load) {
+        return new Promise((resolve, reject) => {
+          const task = async () => {
+            running++;
+            try {
+              resolve(await load());
+            } catch (e) {
+              reject(e);
+            } finally {
+              running--;
+              pending.shift()?.();
+            }
+          };
+          if (running < 4) task();
+          else pending.push(task);
+        });
+      }
+      function drawing(ch) {
+        if (!memo.has(ch)) {
+          if (memo.size >= 180) memo.delete(memo.keys().next().value);
+          const request = queue(() =>
+            read("/book/glyphs/" + filename(ch) + ".json"),
+          )
+            .then((g) => {
+              if (
+                g.char !== ch ||
+                g.strokes.length !== map.get(ch).parts.length
+              )
+                throw Error(ch + " 的笔画与清单不一致");
+              return g;
+            })
+            .catch((error) => {
+              memo.delete(ch);
+              throw error;
+            });
+          memo.set(ch, request);
+        }
+        return memo.get(ch);
+      }
+      function picture(paths, hit, focus = -1) {
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("viewBox", "0 0 1024 1024");
+        svg.setAttribute("aria-hidden", "true");
+        const layer = document.createElementNS(svgNS, "g");
+        layer.setAttribute("transform", "translate(0 900) scale(1 -1)");
+        svg.append(layer);
+        // Keep the original order within each layer, then bring highlighted ink forward.
+        paths
+          .map((d, i) => ({
+            d,
+            i,
+            weight: focus >= 0 ? Number(i === focus) : Number(hit.has(i)),
+          }))
+          .sort((a, b) => a.weight - b.weight)
+          .forEach(({ d, i }) => {
+            const p = document.createElementNS(svgNS, "path");
+            p.setAttribute("d", d);
+            p.setAttribute(
+              "class",
+              "stroke " +
+                (focus >= 0
+                  ? i === focus
+                    ? "marked"
+                    : "faint"
+                  : hit.has(i)
+                    ? "owned"
+                    : ""),
+            );
+            p.dataset.index = String(i + 1);
+            layer.append(p);
+          });
+        return svg;
+      }
+      function position(pos) {
+        const known = {
+          nested: "嵌套在部件内",
+          self: "部首本字",
+          fallback: "位置未定",
+        };
+        if (known[pos]) return known[pos];
+        const names = {
+          "⿰": ["左右", "左右"],
+          "⿱": ["上下", "上下"],
+          "⿲": ["左中右", "左中右"],
+          "⿳": ["上中下", "上中下"],
+          "⿻": ["叠合", "前后"],
+          "⿴": ["全包围", "外内"],
+        };
+        const [kind, slots] = names[pos[0]] ?? ["半包围", "外内"];
+        return kind + "结构 · " + slots[Number(pos[1])] + "侧";
+      }
+      function ranges(parts) {
+        const rows = [];
+        for (let i = 0; i < parts.length;) {
+          let j = i + 1;
+          while (j < parts.length && parts[j] === parts[i]) j++;
+          rows.push(
+            (j === i + 1 ? String(j) : i + 1 + "–" + j) + " " + label(parts[i]),
+          );
+          i = j;
+        }
+        return rows.join("　");
+      }
+      function show(ch, g) {
+        const data = map.get(ch),
+          { tier, form, parts, radical, pos } = data;
+        const hit = data.hit;
+        const sample = forms.get(form);
+        el("panel").hidden = false;
+        el("heading").textContent =
+          ch + " · " + level[tier] + " · " + parts.length + " 笔";
+        el("code").textContent = code(ch);
+        el("sample").replaceChildren(
+          sample ? picture(sample.strokes, new Set()) : "—",
+        );
+        el("source").textContent = sample
+          ? "样本取自「" + sample.source + "」"
+          : form
+            ? "无独立样本"
+            : "写法未定";
+        el("key").textContent = groups.get(radical).label + " · " + radical;
+        el("position").textContent = position(pos);
+        el("form").textContent = sample
+          ? label(sample.id) + " · " + form
+          : (form ?? "未定");
+        el("indices").textContent = hit.size
+          ? [...hit].map((i) => i + 1).join("、")
+          : "无";
+        el("groups").textContent = ranges(parts);
+        el("json").textContent = JSON.stringify(
+          { tier, radical, form, pos, parts },
+          null,
+          2,
+        );
+        el("book").href = "/book/#" + encodeURIComponent(ch);
+        let focus = -1;
+        const buttons = parts.map((part, i) => {
+          const button = document.createElement("button");
+          button.textContent = i + 1;
+          button.setAttribute(
+            "aria-label",
+            "第 " + (i + 1) + " 笔，归属 " + label(part),
+          );
+          if (hit.has(i)) button.className = "hit";
+          button.addEventListener("click", () => paint(focus === i ? -1 : i));
+          return button;
+        });
+        function paint(i) {
+          focus = i;
+          el("target").replaceChildren(picture(g.strokes, hit, i));
+          el("targetCaption").textContent =
+            i >= 0 ? "第 " + (i + 1) + " 笔" : hit.size ? "部首高亮" : "整字";
+          el("penLabel").textContent =
+            i >= 0
+              ? "第 " +
+                (i + 1) +
+                " 笔属于 " +
+                label(parts[i]) +
+                (hit.has(i) ? "，计入高亮" : "，未计入高亮")
+              : hit.size
+                ? "红色笔号属于高亮部件。"
+                : "当前字保留逐笔归属，未指定高亮。";
+          buttons.forEach((b, index) =>
+            b.setAttribute("aria-pressed", String(index === i)),
+          );
+        }
+        el("pens").replaceChildren(...buttons);
+        paint(-1);
+      }
+      async function select(ch, scroll = false) {
+        chosen = ch;
+        for (const tile of el("grid").children)
+          tile.setAttribute("aria-current", String(tile.dataset.char === ch));
+        const g = await drawing(ch);
+        if (chosen !== ch) return;
+        show(ch, g);
+        if (scroll && matchMedia("(max-width:890px)").matches)
+          el("panel").scrollIntoView({ block: "start" });
+      }
+      function setHash(ch) {
+        const u = new URL(location.href);
+        u.hash = ch;
+        history.replaceState(null, "", u);
+      }
+      function render(ch, scroll = false) {
+        const active = ++generation;
+        const pages = Math.ceil(current.length / size);
+        const page = Math.floor(offset / size) + 1;
+        el("count").textContent = fmt(current.length) + " 字";
+        el("page").textContent = pages ? page + " / " + pages : "0 / 0";
+        el("prev").disabled = page <= 1;
+        el("next").disabled = page >= pages;
+        el("empty").hidden = Boolean(current.length);
+        el("grid").replaceChildren();
+        el("grid").setAttribute("aria-busy", "true");
+        const tasks = [];
+        for (const k of current.slice(offset, offset + size)) {
+          const data = map.get(k);
+          const tile = document.createElement("button");
+          tile.className = "tile";
+          tile.dataset.char = k;
+          tile.setAttribute(
+            "aria-label",
+            k + "，" + level[data.tier] + "，" + data.parts.length + " 笔",
+          );
+          tile.textContent = k;
+          tile.addEventListener("click", () => {
+            setHash(k);
+            select(k, true).catch((e) => problem(e.message));
+          });
+          el("grid").append(tile);
+          tasks.push(
+            drawing(k).then((g) => {
+              if (active !== generation) return;
+              const caption = document.createElement("small");
+              caption.textContent =
+                level[data.tier] + " · " + data.parts.length + " 笔";
+              tile.replaceChildren(picture(g.strokes, data.hit), caption);
+            }),
+          );
+        }
+        chosen = "";
+        if (ch) tasks.push(select(ch, scroll));
+        else el("panel").hidden = true;
+        setHash(ch || "");
+        Promise.allSettled(tasks).then((results) => {
+          if (active !== generation) return;
+          const failed = results.find((t) => t.status === "rejected");
+          if (failed) problem(failed.reason?.message || "部分图形未能加载。");
+          el("grid").setAttribute("aria-busy", "false");
+        });
+      }
+      function filter(ch = "", scroll = false) {
+        problem("");
+        const [key, tier, mode] = keys.map((id) => el(id).value);
+        current = [...map.keys()].filter((k) => {
+          const v = map.get(k);
+          if ((key && v.radical !== key) || (tier && String(v.tier) !== tier))
+            return false;
+          if (mode === "lit") return v.hit.size > 0;
+          if (mode === "dark") return !v.hit.size;
+          if (mode === "unknown") return !v.form;
+          if (mode === "missing") return Boolean(v.form) && !forms.has(v.form);
+          return !mode || v.pos === mode;
+        });
+        const index = Math.max(0, current.indexOf(ch));
+        offset = Math.floor(index / size) * size;
+        render(current[index], scroll);
+      }
+      function reset() {
+        keys.forEach((id) => (el(id).value = ""));
+        el("query").value = "";
+      }
+      function parseQuery(value) {
+        const raw = value.trim();
+        const match = /^U\+([0-9a-f]{1,6})$/i.exec(raw);
+        const n = match ? parseInt(match[1], 16) : -1;
+        return n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : raw;
+      }
+      function find(value) {
+        const ch = parseQuery(value);
+        if (!map.has(ch)) {
+          problem("请输入清单中的单个规范字或 Unicode 码位。");
+          return;
+        }
+        reset();
+        el("radical").value = map.get(ch).radical;
+        filter(ch);
+      }
+      async function start() {
+        const m = await read("site-manifest.json");
+        if (
+          m.schema !== 1 ||
+          Object.keys(m.characters).length !== m.release.accepted
+        )
+          throw Error("清单版本或字数不一致");
+        for (const c of m.components) forms.set(c.form, c);
+        const rows = Object.entries(m.characters).sort(
+          ([a, x], [b, y]) => x.tier - y.tier || cp(a) - cp(b),
+        );
+        for (const [ch, v] of rows) {
+          const component = forms.get(v.form);
+          const hit = new Set(
+            v.parts.flatMap((p, i) => (component?.ids.includes(p) ? [i] : [])),
+          );
+          map.set(ch, { ...v, hit });
+          if (!groups.has(v.radical)) {
+            const r = Number(v.radical.split("-")[0]);
+            const canonical = String.fromCodePoint(0x2f00 + r - 1).normalize(
+              "NFKC",
+            );
+            groups.set(v.radical, {
+              label: v.radical.endsWith("-0")
+                ? canonical + "（简）"
+                : canonical,
+              total: 0,
+            });
+          }
+          groups.get(v.radical).total++;
+        }
+        const ranked = [...groups.entries()].sort(
+          ([, a], [, b]) => b.total - a.total,
+        );
+        for (const [key, group] of ranked)
+          el("radical").add(
+            new Option(group.label + "  " + group.total + " 字", key),
+          );
+        el("stats").textContent =
+          fmt(map.size) +
+          " 字 · " +
+          groups.size +
+          " 个部首键 · " +
+          fmt(rows.filter(([, x]) => x.pos !== "fallback").length) +
+          " 字已定位";
+        el("footer").textContent =
+          "发布指纹 " +
+          m.release.release_sha256.slice(0, 16) +
+          "　·　归部按 Unihan，位置和笔画归属按 IDS 结构。";
+        keys.forEach((id) => el(id).addEventListener("change", () => filter()));
+        el("reset").onclick = () => {
+          reset();
+          filter();
+        };
+        el("group").onclick = () => {
+          reset();
+          el("radical").value = map.get(chosen).radical;
+          filter(chosen);
+        };
+        el("prev").onclick = () => {
+          offset -= size;
+          render(current[offset]);
+        };
+        el("next").onclick = () => {
+          offset += size;
+          render(current[offset]);
+        };
+        el("find").onsubmit = (e) => {
+          e.preventDefault();
+          find(el("query").value);
+        };
+        function follow() {
+          let hash = "";
+          try {
+            hash = decodeURIComponent(location.hash.slice(1));
+          } catch {}
+          if (hash && map.has(parseQuery(hash))) find(hash);
+          else {
+            reset();
+            el("radical").value = ranked[0][0];
+            filter();
+            if (hash) problem("所查字不在当前三级清单中。");
+          }
+        }
+        window.addEventListener("hashchange", follow);
+        follow();
+      }
+      start().catch((e) => problem(e.message));
+    </script>
+  </body>
+</html>

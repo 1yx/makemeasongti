@@ -8,31 +8,15 @@ from shapely.ops import polygonize, unary_union
 from songti.cut.joins.rails import lineBand
 from songti.cut.joins.topology import shoulder_anchor
 from songti.cut.joins.wood_seam import stem_seam
-from songti.cut.library import active_library
-from songti.cut.retrieval.transfer import parse, read, seq
 
 
-def acceptable(p):
-    return p.geom_type == "Polygon" and not p.is_empty and p.is_valid
+def adjust(names, polys, guides, loops):
+    """Update the proposed polygons in place and return a record of changed slots.
 
-
-def divide(whole, a, b):
-    net = unary_union([whole.boundary, LineString([a, b])])
-    return [
-        g for g in polygonize(net) if whole.contains(g.representative_point()) and g.area > 1e-5
-    ]
-
-
-def angle(u, v):
-    return np.degrees(
-        np.arccos(np.clip(u @ v / max(1e-8, np.linalg.norm(u) * np.linalg.norm(v)), -1, 1))
-    )
-
-
-def adjust(k, polys, ink, guides):
-    names = [s[0] for s in seq(k)]
+    Native edges constrain shoulders and seams. The order matters. In particular,
+    only bars recovered in this call are eligible for the notch pass.
+    """
     log = []
-    loops = parse(read(active_library().data / "font-inputs" / ("%x.json" % ord(k)))["path"])
     nodes = np.unique(np.vstack([n for *_, n in loops]), axis=0)
     lines = [(a, b) for _, _, edges, _ in loops for a, b in edges]
 
@@ -54,6 +38,34 @@ def adjust(k, polys, ink, guides):
         log.append(dict(kind=kind, strokes=[i + 1 for i in ids], **info))
         return True
 
+    _recover_shoulders(names, polys, lines, commit)
+    _remove_false_corners(names, polys, nodes, commit)
+    _restore_crossings(names, polys, nodes, commit)
+    _separate_bars(names, polys, guides, nodes, commit)
+    _fill_notches(names, polys, nodes, log, commit)
+    _join_stem_heads(names, polys, lines, commit)
+
+    return log
+
+
+def acceptable(p):
+    return p.geom_type == "Polygon" and not p.is_empty and p.is_valid
+
+
+def divide(whole, a, b):
+    net = unary_union([whole.boundary, LineString([a, b])])
+    return [
+        g for g in polygonize(net) if whole.contains(g.representative_point()) and g.area > 1e-5
+    ]
+
+
+def angle(u, v):
+    return np.degrees(
+        np.arccos(np.clip(u @ v / max(1e-8, np.linalg.norm(u) * np.linalg.norm(v)), -1, 1))
+    )
+
+
+def _recover_shoulders(names, polys, lines, commit):
     # Shoulder. A downward left edge meets the smooth right-hand curve of 撇.
     # Search actual curve endpoints, requiring a two-face split and two tangent tests.
     for i, name in enumerate(names):
@@ -114,6 +126,8 @@ def adjust(k, polys, ink, guides):
                 deg, pie, shu, seam = min(solutions, key=lambda s: s[0])
                 commit("shoulder", [i, j], [pie, shu], seam=seam, turn=round(float(deg), 2))
 
+
+def _remove_false_corners(names, polys, nodes, commit):
     # A kink with a synthetic apex between two original vertices is a
     # candidate for re-cutting. Only two touching strokes may exchange ink.
     for i, p in enumerate(polys):
@@ -143,6 +157,8 @@ def adjust(k, polys, ink, guides):
                     if v.bounds[1] > p.bounds[1] + 3 and p.area - v.area < 1200:
                         commit("junction", [i, j], [v, f])
 
+
+def _restore_crossings(names, polys, nodes, commit):
     # Shared cross: assign the two straight strips first, then give the
     # remaining diagonal lobes to their incident strokes.
     for h, name in enumerate(names):
@@ -219,6 +235,8 @@ def adjust(k, polys, ink, guides):
                             ],
                         )
 
+
+def _separate_bars(names, polys, guides, nodes, commit):
     # Same-direction bars: find opposite notches between the two serif peaks.
     for i, p in enumerate(polys):
         if names[i] != "横" or not acceptable(p):
@@ -302,6 +320,9 @@ def adjust(k, polys, ink, guides):
                     "parallel", [i, j], sorted(parts, key=lambda g: g.centroid.x)
                 ):
                     break
+
+
+def _fill_notches(names, polys, nodes, log, commit):
     # A narrow triangular notch under a recovered bar can disconnect the
     # medial skeleton. Fill only the through-stroke inside the bar, joining
     # its native entry and exit corners. Never expand beyond covered ink.
@@ -367,6 +388,9 @@ def adjust(k, polys, ink, guides):
                     candidate = polys[i].union(wedge.intersection(q))
                     if candidate.area - polys[i].area > 30:
                         commit("junction", [i, i + 1], [candidate, q])
+
+
+def _join_stem_heads(names, polys, lines, commit):
     for i in range(len(names) - 2):
         if names[i : i + 3] != ["横", "竖", "撇"]:
             continue
@@ -376,4 +400,3 @@ def adjust(k, polys, ink, guides):
         pair = stem_seam(bar, stem, falling, lineBand(bar, 0), lineBand(stem, 1), lines)
         if pair:
             commit("stem-seam", [i + 1, i + 2], pair, rule="沿竖左缘平接撇头")
-    return log

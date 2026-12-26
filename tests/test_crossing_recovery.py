@@ -166,7 +166,15 @@ class CrossingRecovery(unittest.TestCase):
         def draft(ps, failed):
             ids = list(range(len(ps)))
             return (
-                (ps, ps, ids, ids, {}, [], unary_union(ps)),
+                (
+                    ps,
+                    ps,
+                    ids,
+                    [dict(char="甲", source=1, slots=[i + 1 for i in ids])],
+                    {},
+                    [],
+                    unary_union(ps),
+                ),
                 [],
                 {"checks": [{"reason": "bad" if i in failed else ""} for i in ids]},
             )

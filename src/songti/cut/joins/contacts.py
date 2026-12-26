@@ -3,7 +3,7 @@
 from shapely.geometry import LineString, Point
 
 from songti.cut.joins.crossings import continuous_at
-from songti.cut.joins.ownership import cut, good
+from songti.cut.joins.outline_ops import cut, good
 
 
 def stem_contact(ink, a, b, shapes, names):

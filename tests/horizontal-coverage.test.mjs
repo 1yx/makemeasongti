@@ -1,19 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { makeAnalyzer } from "../src/songti/js/stroke_dimensions.mjs";
-import { outlineBounds } from "../src/songti/js/stroke-classes.mjs";
+import { measureStrokes } from "../src/songti/js/stroke_dimensions.mjs";
 
 function bar(path, neighbor) {
   const paths = neighbor ? [path, neighbor] : [path];
-  const g = {
-    seq: paths.map((_, i) => [i ? "竖" : "横", "", 0]),
-    paths: paths.map((_, i) => i),
-  };
-  return makeAnalyzer(
-    null,
-    paths,
-    paths.map((p) => outlineBounds(p)),
-  )(null, g, "paths")[0];
+  return measureStrokes({ paths, names: neighbor ? ["横", "竖"] : ["横"] })
+    .vectors[0];
 }
 
 test("齐横起笔局部斜切须有邻笔贴合，轮廓反向或接缝分段不影响结果", () => {

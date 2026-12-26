@@ -12,6 +12,7 @@ from pathlib import Path
 
 import cv2 as cv
 
+from songti.cut.projection import Ink
 from songti.cut.retrieval.order_index import OperandPositions, SpanIndex
 from songti.files import filename, read
 
@@ -57,6 +58,11 @@ class Library:
             for c, row in self.templates.items()
             for i, label in row["trends"].items()
         }
+
+    @lru_cache(maxsize=2)
+    def ink(self, char: str) -> Ink:
+        """Reuse the same original outline across retries without retaining the corpus."""
+        return Ink.load(self.data / "font-inputs", char)
 
     def _row(self, char: str) -> tuple:
         """A missing measurement divides a donor into disjoint runs."""

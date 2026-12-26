@@ -3,6 +3,8 @@
 import numpy as np
 from shapely.ops import unary_union
 
+from songti.cut.projection import ProjectionMode as Mode
+
 
 def operand_edges(start, end, weights, grid, projection, mode):
     """Split ordered operands along projection valleys inside their parent."""
@@ -10,7 +12,7 @@ def operand_edges(start, end, weights, grid, projection, mode):
     if span <= 0:
         raise ValueError("empty operand frame")
     ratios = np.cumsum(weights)[:-1] / np.sum(weights)
-    centers = start + span * ratios * (0.74 if mode == 3 else 1.0)
+    centers = start + span * ratios * (0.74 if mode == Mode.COMPONENTS else 1.0)
     edges = [start]
     for center in centers:
         valid = (abs(grid - center) < span * 0.16) & (grid > edges[-1] + 0.12 * span)

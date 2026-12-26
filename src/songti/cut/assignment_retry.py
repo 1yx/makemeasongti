@@ -10,6 +10,7 @@ from songti.cut.joins.edge_retry import edge_failures
 from songti.cut.joins.ownership import inspect as ownership_checks
 from songti.cut.library import active_library
 from songti.cut.mesh import attempt, failures, group_checks, refine
+from songti.cut.projection import ProjectionMode as Mode
 from songti.cut.retrieval.transfer import (
     donor,
     fit,
@@ -23,9 +24,9 @@ def resolve_shape(k, names, original, changes, checks):
     # Compare complete candidates only after all junction repairs.
     before = [r.get("whole", 1) for r in checks]
     best = None
-    modes = [0, 1, 2, 3]
+    modes = [Mode.STANDARD, Mode.EXPAND, Mode.BROAD, Mode.COMPONENTS]
     if len(names) > 3 and [s[1] for s in seq(k)[:3]] == ["口"] * 3:
-        modes.append(4)
+        modes.append(Mode.DETACHED_FRAME)
     for mode in modes:
         try:
             alt, log = refine(k, attempt(k, mode))
@@ -86,7 +87,7 @@ def retry_edges(k, names, original, changes):
         if not failed.intersection(m["slots"]):
             continue
         slots = {i - 1 for i in m["slots"]}
-        for mode in (2, 0, 3, 1):
+        for mode in (Mode.BROAD, Mode.STANDARD, Mode.COMPONENTS, Mode.EXPAND):
             if trials >= 12:
                 break
             trials += 1
@@ -168,7 +169,7 @@ def correct_assignment(k, names, result, changes, checks):
 def recover_unassigned(k, names):
     """Retry a missing region without accepting an empty stroke or bypassing QA."""
     options = []
-    for mode in (0, 1, 2, 3):
+    for mode in (Mode.STANDARD, Mode.EXPAND, Mode.BROAD, Mode.COMPONENTS):
         try:
             alt = attempt(k, mode)
             avoid = set()

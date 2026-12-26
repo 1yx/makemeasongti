@@ -59,6 +59,12 @@
 
 合体结构用 `operator` 和 `operandList` 表达，如 `{"operator":"⿰","operandList":["甲","乙"]}`。也支持上下、三分、包围和叠加结构。书写时需交错部件的，可用 `order` 指定各段的 `index` 与 `strokes`。`identity` 与 `derived_component` 通过 `source` 复用模型。具体展开规则见 [skeleton.mjs](../src/songti/js/skeleton.mjs)。
 
+### 哪些字参与计算
+
+`input.json` 是目标字表。`catalog.json` 还可以包含只提供笔画样本的字。文津实验的目标表有 11,062 字，结构表有 11,084 字，额外的 22 字只参与检索。`tier` 的值 1、2、3 分别表示规范字表三级，0 表示表外。分组统计使用目标字表中的字和结构表中的层级。
+
+`count` 保留字表原值。推断和修订以展开后 `sequence` 的长度确定笔画数。验收从独立的笔顺和参考资料核对笔数。如果记录冲突，先查证采用的字形与笔序，再构建资料包。文津表中有 [11 处差异](results.md#笔顺与轨迹来源)。
+
 ### 编译后的输入库
 
 `prepare` 将样本转为按码位分开的 `templates/glyphs/`、模板索引、`outline-bank.npz` 和 `stroke-bank.npz`。前者含分类和局部轮廓记录，后者含栅格样本。`structures/` 按码位存放展开后的骨架，工作进程只读取当前用到的字。`training.json` 报告样本数和无法登记的部分轮廓。极少量样本只适合检验接口，不能说明对其他字体的泛化能力。
@@ -86,6 +92,22 @@
 |独立字形与来源摘要|`external/kai/regular.ttf`、`sources.json`、`checksums.json`。黑体-简由本机提供。|
 
 `controls/` 单独存放 `<group>/glyphs/<hex>.json` 和 `labels.json`。每条标签含 `group`、`char`、`sha256`、`focus`。最后一项列出人工指出的笔号。先把对照稿复制成中性编号的文件，判定保存完毕才读取标签评分。
+
+## 站点资料
+
+三级导出使用候选库中的 `catalog.json`，要求每个规范字含 `tier`、五类笔顺码 `code`、逐笔展开 `sequence` 以及所有引用的部件模型。另需 [Unicode 18.0 的 Unihan 数据](https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip) 中的 `Unihan_IRGSources.txt`。可直接使用原文件，也可以取其中的 `kRSUnicode` 行。原始整卷和字表分级决定收录范围。第一个 `kRSUnicode` 值给出部首号，带撇号的简化形式用 `-0` 后缀保留区别。
+
+`preferred.txt` 是可选的 UTF-8 字符列表，空白分隔可省略。导出器只从该写法能完整展示一次的已验收字中取样。先取通行部件，再取位置变体。同类候选先取偏好列表中的字，再依次比较笔数、级别和码位。这个文件不影响切分、复验、归部或高亮范围。
+
+|单字字段|含义|
+|---|---|
+|`tier`|规范字表级别，取 1、2、3|
+|`radical`|主部首键，例如玉部为 `"96"`|
+|`form`|同一部首下的写法条目。只有一种写法时等于部首键，多种写法无法区分时为 `null`|
+|`pos`|IDS 运算符加从零起的槽位，或 `self`、`nested`、`fallback`|
+|`parts`|按书写顺序列出每笔归属的部件标识|
+
+例如「玩」的结构为 `⿰王元`。`pos` 为 `⿰0`，`parts` 的前四项为「王」，后四项为「元」。高亮时依照 `form` 查找 `components` 中的条目，检查每笔的 `parts[i]` 是否位于该条目的 `ids` 集合。`ids` 存的是可高亮的部件标识。完整 IDS 表达式留在输入结构树中。
 
 ## 文津全表用到的资料
 

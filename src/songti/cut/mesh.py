@@ -1,8 +1,6 @@
-"""Warp donor geometry, recover candidate edges and triangulate the ink."""
+"""Warp donor geometry, recover seams and polygonize the ink."""
 
-import heapq
 import math
-from collections import defaultdict
 
 import cv2 as cv
 import numpy as np
@@ -17,6 +15,7 @@ from songti.cut.assignment_quality import (
     resolve_contacts,
     short_contact,
 )
+from songti.cut.face_graph import FaceGraph
 from songti.cut.joins import seam_review
 from songti.cut.joins.contacts import stem_contact
 from songti.cut.joins.junctions import adjust
@@ -24,27 +23,68 @@ from songti.cut.joins.ownership import inspect as ownership_checks
 from songti.cut.joins.rails import straighten
 from songti.cut.joins.shoulder_contacts import restore_returns
 from songti.cut.library import active_library
+from songti.cut.projection import ProjectionMode as Mode
+from songti.cut.projection import raster
 from songti.cut.retrieval.components import partitions
-from songti.cut.retrieval.transfer import (
-    lookup,
-    parse,
-    raster,
-    run,
-    seq,
-    shape,
-)
+from songti.cut.retrieval.donor_projection import project_donors
+from songti.cut.retrieval.transfer import lookup, seq
+from songti.geometry import shape
 
 
 def attempt(
-    k, mode, retry=None, *, reach=106, native_only=False, window=31, directed=False, anchored=None
+    k,
+    mode,
+    retry=None,
+    *,
+    reach=106,
+    native_only=False,
+    window=31,
+    directed=False,
+    anchored=None,
+    mass_groups=None,
 ):
-    if mode in (8, 9, 10, 11):
+    """Project a single layout, partition the original ink, and return a proposed cut."""
+    mode = Mode(mode)
+    if mode.uses_guides:
         from songti.cut.retrieval.skeleton_projection import project_guides
 
-        source = project_guides(k, 10 if mode == 11 else mode)
+        source = project_guides(k, Mode.MASS if mode == Mode.SHARED_MASS else mode)
     else:
-        source = run(k, mode, retry)
-    raw, ink, nodes, target, paths, guides, matches, cuts, locks = source
+        source = project_donors(k, mode, retry)
+    if mass_groups:
+        from songti.cut.retrieval.islands import align_islands
+
+        source = align_islands(source, mass_groups)
+    native = active_library().ink(k)
+    names = [s[0] for s in seq(k)]
+    shapes, guides, warp = _register(source, native.mask, window)
+    corners, tangents = inward_corners(native.loops)
+    edges, seams = _seams(
+        native,
+        source,
+        names,
+        shapes,
+        corners,
+        tangents,
+        warp,
+        reach=reach,
+        native_only=native_only,
+        directed=directed,
+    )
+    if anchored:
+        _anchor_edges(anchored, native.shape, edges, guides)
+    faces, final, regions = _partition(k, native.shape, edges, shapes, mode, anchored)
+    locked = anchored.ids if anchored else ()
+    resolve_contacts(final, [s for s in seams if s in edges], locked=locked)
+    restore_returns(final, names, native.loops, tangents, edges, native.shape, locked)
+    final = straighten(k, final, native.shape, guides)
+    _constrain(k, final, native.shape, source.matches, mode, regions, anchored)
+    return final, shapes, guides, source.matches, edges, faces, native.shape
+
+
+def _register(source, target, window):
+    """Fit the same optical flow to contours, guides and proposed seams."""
+    paths, guides = source.paths, source.guides
     masks = [raster([p + [0, 110] for p in r]) for r in paths]
     comb = np.maximum.reduce(masks)
 
@@ -59,19 +99,28 @@ def attempt(
 
     shapes = [shape([(p, Polygon(p).buffer(0), None, None) for p in map(warp, r)]) for r in paths]
     guides = [warp(p) for p in guides]
+    return shapes, guides, warp
+
+
+def inward_corners(loops):
     # Match the projected seam to concave vertices of the actual outline.
     corners = []
     tangents = {}
-    loops = parse(raw)
-    for pts, poly, lines, N in loops:
-        for v in N:
+    for pts, _, _, vertices in loops:
+        for v in vertices:
             i = np.argmin(np.linalg.norm(pts - v, axis=1))
             u = v - pts[i - 1]
             w = pts[(i + 1) % len(pts)] - v
             if math.atan2(u[0] * w[1] - u[1] * w[0], u @ w) > 0.21:
                 corners.append(v)
                 tangents[tuple(v)] = np.array([-u / np.linalg.norm(u), w / np.linalg.norm(w)])
-    corners = np.array(corners)
+    return np.array(corners), tangents
+
+
+def _seams(native, source, names, shapes, corners, tangents, warp, *, reach, native_only, directed):
+    """Snap donor seams first. Complete the graph with contacts from the native ink."""
+    ink, nodes = native.shape, native.nodes
+    cuts, locks = source.cuts, source.locks
 
     def snap(p):
         d = np.linalg.norm(nodes - p, axis=1)
@@ -88,12 +137,12 @@ def attempt(
 
     edges = {}
 
-    def add(a, b, source):
+    def add(a, b, kind):
         if np.linalg.norm(b - a) < 4 or not interior(a, b):
             return
         key = tuple(sorted([tuple(a), tuple(b)]))
         if key not in edges:
-            edges[key] = source
+            edges[key] = kind
 
     for cut in () if native_only else cuts:
         a, b = warp(cut)
@@ -110,10 +159,14 @@ def attempt(
             continue
         if np.linalg.norm(u - v) < np.linalg.norm(a - b) * 1.9:
             add(u, v, "transfer")
+    seams = _local_contacts(ink, corners, tangents, shapes, names, reach, edges, add)
+    return edges, seams
+
+
+def _local_contacts(ink, corners, tangents, shapes, names, reach, edges, add):
     # When template blocks touch, the new seam can be absent in both donors.
     contacts = []
     seams = []
-    names = [s[0] for s in seq(k)]
     for i, p in enumerate(corners):
         for q in corners[:i]:
             length = np.linalg.norm(p - q)
@@ -145,25 +198,33 @@ def attempt(
                 del edges[edge]
         edges.pop(tuple(sorted((tuple(a), tuple(b)))), None)
         add(a, b, "stem-contact")
+    return seams
+
+
+def _anchor_edges(anchored, ink, edges, guides):
     # A traced operand partitions ink, not just the transfer bounding box.
     # Add its actual contact chords before assigning faces to either side.
-    if anchored:
-        from songti.cut.retrieval.rail_search import trim_contact_guide
+    from songti.cut.retrieval.rail_search import trim_contact_guide
 
-        remainder = ink.difference(anchored.region)
-        for index, part in enumerate(anchored.native):
-            j = anchored.ids[index]
-            guides[j] = trim_contact_guide(guides[j], part, remainder)
-            for other in [*anchored.native[:index], remainder]:
-                for seam in seam_review.shared_edges(part, other):
-                    for a, b in zip(seam.coords, list(seam.coords)[1:]):
-                        edges[tuple(sorted((a, b)))] = "native-contact"
+    remainder = ink.difference(anchored.region)
+    for index, part in enumerate(anchored.native):
+        j = anchored.ids[index]
+        guides[j] = trim_contact_guide(guides[j], part, remainder)
+        for other in [*anchored.native[:index], remainder]:
+            for seam in seam_review.shared_edges(part, other):
+                for a, b in zip(seam.coords, list(seam.coords)[1:]):
+                    edges[tuple(sorted((a, b)))] = "native-contact"
+
+
+def _partition(k, ink, edges, shapes, mode, anchored):
+    """Intersect each face with each warped stroke, enforcing known region boundaries."""
     net = unary_union([ink.boundary] + [LineString(e) for e in edges])
     faces = [g for g in polygonize(net) if ink.contains(g.representative_point())]
     scores = (
         sh.area(sh.intersection(np.array(faces)[:, None], np.array(shapes)[None, :]))
         / np.array([g.area for g in faces])[:, None]
     )
+    regions = None
     if lookup.get() == "regions":
         from songti.cut.retrieval.components import detached_layout
 
@@ -179,93 +240,13 @@ def attempt(
         upper = np.isin(np.arange(len(shapes)), anchored.ids)
         scores[inside[:, None] != upper[None, :]] = -1
     owner = assign_faces(faces, shapes, scores, mode)
+    graph = FaceGraph(faces, owner, scores, anchored=anchored is not None)
+    return faces, graph.assemble(), regions
 
-    def merge(j):
-        return unary_union([f for f, v in zip(faces, owner[:, j]) if v])
 
-    # Fill short gaps between arms only through faces inside the target.
-    neighbors = defaultdict(list)
-    for i, j in zip(
-        *np.where(np.triu(sh.touches(np.array(faces)[:, None], np.array(faces)[None, :]), 1))
-    ):
-        if faces[i].intersection(faces[j]).length > 1:
-            neighbors[i].append(j)
-            neighbors[j].append(i)
-    # Missing strokes must retry placement. A cell already claimed by a
-    # neighbor is not a substitute, even when a projected edge grazes it.
-    for j in range(len(shapes)):
-        if not owner[:, j].any():
-            continue
-        for _ in range(6):
-            parts = sorted(sh.get_parts(merge(j)), key=lambda p: -p.area)
-            if len(parts) < 2:
-                break
-            src = [
-                i
-                for i, f in enumerate(faces)
-                if owner[i, j] and parts[0].contains(f.representative_point())
-            ]
-            queue = [(0, int(i), []) for i in src]
-            seen = set()
-            while queue:
-                cost, i, via = heapq.heappop(queue)
-                if cost > 9000:
-                    break
-                if i in seen:
-                    continue
-                seen.add(i)
-                if owner[i, j] and i not in src:
-                    owner[via, j] = True
-                    break
-                for a in neighbors[i]:
-                    if a not in seen and (not anchored or scores[a, j] >= 0):
-                        heapq.heappush(
-                            queue,
-                            (
-                                cost + (1 - scores[a, j]) * faces[a].area + 5,
-                                a,
-                                via + [a],
-                            ),
-                        )
-    # remove small stray islands and give them to a touching stroke
-    for j, g in enumerate(shapes):
-        parts = sorted(sh.get_parts(merge(j)), key=lambda p: -p.area)
-        for part in parts[1:]:
-            if part.area > max(parts[0].area * 0.42, 1600):
-                continue
-            idx = [
-                i
-                for i, f in enumerate(faces)
-                if owner[i, j] and part.contains(f.representative_point())
-            ]
-            adj = [
-                a
-                for i in idx
-                for a in neighbors[i]
-                if not owner[a, j] and (not anchored or scores[a, j] >= 0)
-            ]
-            if not adj:
-                continue
-            owner[idx, j] = False
-            candidates = np.where(owner[adj].any(0))[0]
-            for i in idx:
-                if not owner[i].any():
-                    owner[
-                        i,
-                        max(
-                            candidates,
-                            key=lambda t: (
-                                scores[i, t] + faces[i].intersection(merge(t)).length / 200
-                            ),
-                        ),
-                    ] = True
-    final = [merge(j) for j in range(len(shapes))]
-    resolve_contacts(
-        final, [s for s in seams if s in edges], locked=anchored.ids if anchored else ()
-    )
-    restore_returns(final, names, loops, tangents, edges, ink, anchored.ids if anchored else ())
-    final = straighten(k, final, ink, guides)
-    if lookup.get() == "regions":
+def _constrain(k, final, ink, matches, mode, regions, anchored):
+    """Restore isolated native components and check paired ink budgets in place."""
+    if regions:
         from songti.cut.regions.native_regions import restore
 
         for ids, region in regions:
@@ -273,7 +254,7 @@ def attempt(
             if native:
                 for i, p in zip(ids, native, strict=True):
                     final[i] = p
-    if mode == 5:
+    if mode == Mode.PARTITION:
         # Each operand must account for exactly its own ink, including holes.
         groups = [unary_union([final[i - 1] for i in m["slots"]]) for m in matches]
         op = active_library().catalog["models"][k]["glyph"]["operator"]
@@ -285,13 +266,12 @@ def attempt(
     if anchored:
         for j, part in zip(anchored.ids, anchored.native, strict=True):
             final[j] = part
-    return final, shapes, guides, matches, edges, faces, ink
 
 
 def refine(k, result):
     final, shapes, guides, matches, edges, faces, ink = result
-    changes = adjust(k, final, ink, guides)
     names = [s[0] for s in seq(k)]
+    changes = adjust(names, final, guides, active_library().ink(k).loops)
     final, repairs = ownership_checks(names, final, apply=True)
     from songti.cut.joins.intersecting_stems import restore as restore_crossing_stems
 

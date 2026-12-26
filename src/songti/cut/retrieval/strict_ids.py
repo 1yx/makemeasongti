@@ -109,19 +109,16 @@ def compatible(target, source, terminal):
     return True
 
 
-def prepare(k, transfer):
-    t = transfer
-    models = active_library().catalog["models"]
+def prepare(k):
+    library = active_library()
+    models = library.catalog["models"]
     glyph = models[k]["glyph"]
     op = glyph.get("operator")
     if op not in ("⿱", "⿰") or glyph.get("order") or not active_library().outline:
         return []
-    ink = t.shape(
-        t.parse(t.read(active_library().data / "font-inputs" / f"{ord(k):x}.json")["path"])
-    )
-
-    atoms = active_library().structures[k]
-    seq = t.seq(k)
+    ink = library.ink(k).shape
+    atoms = library.structures[k]
+    seq = library.sequences[k]
     operands = []
     for slot, component in enumerate(glyph["operandList"]):
         ids = [i for i, a in enumerate(atoms) if a["path"][0] == f"{k}[{slot}]"]
@@ -147,7 +144,7 @@ def prepare(k, transfer):
             for c, j in active_library().sources.get(key, ())
             if c != k
             and not models[c]["glyph"].get("order")
-            and direct_slot(models, c, j, op, slot, component, len(ids), len(t.seq(c)))
+            and direct_slot(models, c, j, op, slot, component, len(ids), len(library.sequences[c]))
             and compatible(vectors, active_library().outline.vectors[c][j : j + len(ids)], terminal)
         ]
         if pool:

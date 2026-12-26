@@ -8,6 +8,7 @@ from shapely.ops import polygonize, split, unary_union
 
 from songti.cut.joins.joint_seam import solid
 from songti.cut.library import active_library
+from songti.cut.projection import raster
 
 
 def neck_cells(owner, ink):
@@ -312,7 +313,7 @@ def joint_plans(k, result):
     )
     if not axes:
         return
-    target = t.raster(
+    target = raster(
         [
             np.asarray(r.coords) + [0, 110]
             for p in getattr(ink, "geoms", [ink])

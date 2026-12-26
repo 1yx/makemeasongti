@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>一横的两个方向 · Songti</title>
+  <style>
+    :root {
+      --ink: #152f2a;
+      --green: #106149;
+      --rust: #ac422c;
+      --line: #d6ddd4;
+      --paper: #fffefa;
+      --quiet: #52665e;
+      color: var(--ink);
+      background: #f5f4ee;
+      font:
+        16px/1.6 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    main {
+      margin: clamp(16px, 4vw, 54px) auto;
+      width: min(92%, 870px);
+    }
+    header,
+    .caption,
+    .controls:not([hidden]),
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      letter-spacing: 0.06em;
+      color: var(--green);
+      font-weight: 600;
+      font-size: 14px;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 12px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1,
+    h2 {
+      font-family: "Songti SC", "Noto Serif CJK SC", serif;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 46px);
+      margin: 24px 0 2px;
+    }
+    p {
+      color: var(--quiet);
+    }
+    #examples {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 22px 0;
+    }
+    article {
+      --accent: var(--green);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: clamp(14px, 2.6vw, 24px);
+    }
+    article:nth-child(2) {
+      --accent: var(--rust);
+    }
+    h2 {
+      font-size: 24px;
+    }
+    .caption {
+      color: var(--accent);
+    }
+    .direction {
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 178px;
+    }
+    .frame {
+      width: 122px;
+      height: 122px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      border: 1px solid #c6cfc5;
+      background:
+        linear-gradient(
+          45deg,
+          transparent 49.6%,
+          #e5e8e0 49.7% 50.3%,
+          transparent 50.4%
+        ),
+        linear-gradient(
+          -45deg,
+          transparent 49.6%,
+          #e5e8e0 49.7% 50.3%,
+          transparent 50.4%
+        );
+    }
+    .frame:before,
+    .frame:after {
+      content: "";
+      position: absolute;
+      inset: 0 50% 0 0;
+      border-right: 1px dashed #c6cfc5;
+    }
+    .frame:after {
+      inset: 0 0 50% 0;
+      border-right: 0;
+      border-bottom: 1px dashed #c6cfc5;
+    }
+    canvas {
+      width: 100px;
+      height: 100px;
+      z-index: 1;
+    }
+    .metric {
+      border-top: 1px solid var(--line);
+      padding: 10px 0;
+      gap: 8px;
+      color: var(--quiet);
+      font-size: 15px;
+    }
+    .metric:last-child {
+      padding-bottom: 0;
+    }
+    .result {
+      color: var(--accent);
+    }
+    .metric span:last-child {
+      color: var(--ink);
+    }
+    button,
+    input {
+      font: inherit;
+      accent-color: var(--green);
+      cursor: pointer;
+      min-width: 0;
+    }
+    button {
+      padding: 7px 16px;
+      border: 1px solid var(--green);
+      border-radius: 6px;
+      color: var(--green);
+      background: transparent;
+    }
+    #play {
+      background: var(--green);
+      color: white;
+      min-width: 7.5em;
+    }
+    input {
+      flex: 1 1 150px;
+      margin: 0;
+      height: 32px;
+    }
+    output {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    footer {
+      font-size: 14px;
+      margin-top: 18px;
+      color: var(--quiet);
+    }
+    @media (max-width: 610px) {
+      header {
+        font-size: 12px;
+        letter-spacing: 0.01em;
+        gap: 6px;
+      }
+      h1 {
+        margin-top: 16px;
+      }
+      #examples {
+        gap: 8px;
+        margin: 16px 0;
+      }
+      article {
+        padding: 12px 8px;
+      }
+      .caption,
+      .metric {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .caption h2 {
+        font-size: 21px;
+      }
+      .metric {
+        padding: 7px 0;
+        font-size: clamp(12px, 3.4vw, 15px);
+      }
+      .direction {
+        font-size: 14px;
+      }
+      .diagram {
+        min-height: 148px;
+      }
+      .frame {
+        width: 116px;
+        height: 116px;
+      }
+      .controls input {
+        order: 3;
+        flex-basis: 100%;
+      }
+      .controls {
+        gap: 6px;
+      }
+      button,
+      output {
+        font-size: 14px;
+      }
+      button {
+        padding: 7px 10px;
+      }
+    }
+    @media (max-width: 300px) {
+      #examples {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <span>SONGTI　／　方向实验</span><span>手绘样本　·　100 × 100 px</span>
+    </header>
+    <h1>一横的两个方向</h1>
+    <p>两份「十」共用相同的笔画轮廓。第二份只把第一笔的中线倒过来。</p>
+    <div id="examples"></div>
+    <div class="controls" hidden>
+      <button id="play">同步播放</button>
+      <input
+        id="scrub"
+        type="range"
+        min="0"
+        max="2000"
+        value="520"
+        aria-label="两笔的书写进度"
+      />
+      <output id="state" for="scrub"></output>
+      <button id="end">看完整字</button>
+    </div>
+    <footer>
+      拖动滑块比较起笔和收笔。检查结果来自两份完整字稿的几何测量。示例没有外部逐笔对照，不产生整卷验收结论。
+    </footer>
+  </main>
+  <template id="tile">
+    <article>
+      <div class="caption">
+        <h2></h2>
+        <span class="direction"></span>
+      </div>
+      <div class="diagram">
+        <div class="frame"><canvas width="300" height="300"></canvas></div>
+      </div>
+      <div class="metric">
+        <span>合成墨迹</span><span class="pixels"></span>
+      </div>
+      <div class="metric"><span>几何检查</span><b class="result"></b></div>
+    </article>
+  </template>
+  <script type="application/json" id="data">
+    <!--MEASURED_CROSS-->
+  </script>
+  <script>
+    const get = (id) => document.getElementById(id);
+    const raw = get("data").textContent.trim();
+    if (raw.startsWith("{")) mount(JSON.parse(raw));
+    else
+      get("examples").textContent =
+        "请先运行 examples/measure_sample.py 并指定 --html 输出文件。";
+
+    function mount({ strokes, tracks, report }) {
+      const outlines = strokes.map((s) => new Path2D(s));
+      const cards = [report.original, report.reversed_first].map(
+        (row, index) => {
+          const card = get("tile").content.firstElementChild.cloneNode(true);
+          const label = index ? "首笔反向" : "推断原稿";
+          const first = tracks[index][0];
+          const direction =
+            first[0][0] < first[first.length - 1][0]
+              ? "由左向右 →"
+              : "← 由右向左";
+          card.querySelector("h2").textContent = label;
+          card.querySelector(".direction").textContent = direction;
+          card.querySelector(".pixels").textContent =
+            "缺墨 " + row.pixels[0] + " px　溢墨 " + row.pixels[1] + " px";
+          const finding = row.issues[0];
+          card.querySelector(".result").textContent = finding
+            ? (finding[1] ? "第 " + finding[1] + " 笔 · " : "") + finding[0]
+            : "未见异常";
+          get("examples").append(card);
+          const canvas = card.querySelector("canvas");
+          canvas.setAttribute("aria-label", label + "第一笔　" + direction);
+          const ctx = canvas.getContext("2d");
+          const color = getComputedStyle(card).getPropertyValue("--accent");
+          const paths = tracks[index].map((line) => {
+            const path = new Path2D();
+            path.moveTo(...line[0]);
+            let length = 0;
+            for (let i = 1; i < line.length; i++) {
+              path.lineTo(...line[i]);
+              length += Math.hypot(
+                line[i][0] - line[i - 1][0],
+                line[i][1] - line[i - 1][1],
+              );
+            }
+            return { path, length };
+          });
+          return (t) => {
+            const scale = canvas.width / 1024;
+            ctx.resetTransform();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.setTransform(scale, 0, 0, -scale, 0, 900 * scale);
+            ctx.fillStyle = "#ced7d1";
+            outlines.forEach((outline) => ctx.fill(outline));
+            outlines.forEach((outline, i) => {
+              const portion = t - i;
+              if (portion <= 0) return;
+              if (portion >= 1) {
+                ctx.fillStyle = "#152f2a";
+                ctx.fill(outline);
+                return;
+              }
+              ctx.save();
+              ctx.clip(outline);
+              ctx.lineWidth = 140;
+              ctx.strokeStyle = color;
+              const { path, length } = paths[i];
+              ctx.setLineDash([length * portion, length + 1]);
+              ctx.stroke(path);
+              ctx.restore();
+            });
+          };
+        },
+      );
+      const play = get("play"),
+        scrub = get("scrub");
+      document.querySelector(".controls").hidden = false;
+      let frame = 0,
+        firstPlay = true;
+      function render() {
+        const t = scrub.valueAsNumber / 1000;
+        cards.forEach((draw) => draw(t));
+        get("state").textContent =
+          t >= 2 ? "两笔完成" : t >= 1 ? "第二笔 · 竖" : "第一笔 · 横";
+      }
+      function stop() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        play.textContent = "同步播放";
+      }
+      function tick(start, now) {
+        const elapsed = now - start;
+        scrub.value = Math.min(2000, elapsed / 1.5);
+        render();
+        if (scrub.valueAsNumber >= 2000) stop();
+        else frame = requestAnimationFrame((next) => tick(start, next));
+      }
+      play.onclick = () => {
+        if (frame) {
+          stop();
+          return;
+        }
+        const start = performance.now();
+        const offset =
+          firstPlay || scrub.valueAsNumber === 2000
+            ? 0
+            : scrub.valueAsNumber * 1.5;
+        firstPlay = false;
+        play.textContent = "暂停";
+        tick(start - offset, start);
+      };
+      scrub.oninput = () => {
+        stop();
+        firstPlay = false;
+        render();
+      };
+      get("end").onclick = () => {
+        stop();
+        scrub.value = 2000;
+        render();
+      };
+      render();
+    }
+  </script>
+</html>

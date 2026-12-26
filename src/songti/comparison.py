@@ -59,6 +59,27 @@ class Audit:
         return {s: counts[s] for s in STATES}
 
 
+def _focus(issue: dict) -> tuple:
+    """Match an observed defect without treating every adjacent pen as its subject."""
+    if "affected" in issue:
+        location = issue.get("geometry", {}).get("at", ())
+        return issue["kind"], issue["affected"], tuple(location)
+    return issue["kind"], tuple(issue.get("strokes", ()))
+
+
+def _unmatched(items: list[dict], other: list[dict]) -> list[dict]:
+    """Retain the reports themselves, including repeated findings at the same focus."""
+    counts = Counter(map(_focus, other))
+    result = []
+    for item in items:
+        key = _focus(item)
+        if counts[key]:
+            counts[key] -= 1
+        else:
+            result.append(item)
+    return result
+
+
 def compare(before: Path, after: Path, output: Path | None = None) -> dict:
     a, b = Audit.load(before), Audit.load(after)
     if list(a.rows) != list(b.rows):
@@ -69,6 +90,7 @@ def compare(before: Path, after: Path, output: Path | None = None) -> dict:
 
     transitions = {s: dict.fromkeys(STATES, 0) for s in STATES}
     changes = []
+    findings = dict(added=0, removed=0, with_additions=0)
     for key, old in a.rows.items():
         new = b.rows[key]
         left, right = state(old), state(new)
@@ -77,7 +99,18 @@ def compare(before: Path, after: Path, output: Path | None = None) -> dict:
             if old != new:
                 raise ValueError(f"Different results for the same bytes: {old['char']}")
             continue
-        changes.append(dict(char=old["char"], before=left, after=right, old=old, new=new))
+        # Missing to present (or vice versa) has no pair of drawings to inspect.
+        delta = None
+        if "missing" not in (left, right):
+            added = _unmatched(new["issues"], old["issues"])
+            removed = _unmatched(old["issues"], new["issues"])
+            findings["added"] += len(added)
+            findings["removed"] += len(removed)
+            findings["with_additions"] += bool(added)
+            delta = dict(added=added, removed=removed)
+        changes.append(
+            dict(char=old["char"], before=left, after=right, old=old, new=new, findings=delta)
+        )
 
     result = dict(
         total=len(a.rows),
@@ -87,6 +120,7 @@ def compare(before: Path, after: Path, output: Path | None = None) -> dict:
         transitions=transitions,
         gained=transitions["review"]["passed"] + transitions["missing"]["passed"],
         lost=transitions["passed"]["review"] + transitions["passed"]["missing"],
+        findings=findings,
         audits=[a.fingerprint, b.fingerprint],
     )
     if output is not None:

@@ -1,6 +1,6 @@
 import { createInterface } from "node:readline";
 import { outlineBounds } from "./stroke-classes.mjs";
-import { makeAnalyzer } from "./stroke_dimensions.mjs";
+import { measureStrokes } from "./stroke_dimensions.mjs";
 
 for await (const line of createInterface({ input: process.stdin })) {
   const { seq, paths, withEnds } = JSON.parse(line);
@@ -13,12 +13,10 @@ for await (const line of createInterface({ input: process.stdin })) {
     console.log(JSON.stringify({ error: error.message }));
     continue;
   }
-  const analyze = makeAnalyzer(null, paths, bounds);
-  const flatEnds = [];
-  const vectors = analyze(
-    null,
-    { seq, paths: paths.map((_, i) => i), flatEnds },
-    "paths",
-  );
+  const { vectors, flatEnds } = measureStrokes({
+    paths,
+    names: seq.map(([n]) => n),
+    bounds,
+  });
   console.log(JSON.stringify(withEnds ? { vectors, flatEnds } : vectors));
 }

@@ -19,12 +19,12 @@ export function outlineBounds(path) {
   return [l, b, w, h].map((x) => Math.round(x * 100) / 100);
 }
 const fmt = (label, rule) => [label, rule];
-export function classify(_k, g, i, path, size = outlineBounds(path)) {
-  const [n, c, j] = g.seq[i],
+export function classify(seq, i, path, size = outlineBounds(path)) {
+  const [n, c, j] = seq[i],
     [l, b, w, h] = size,
     ratio = w / h;
-  const prev = g.seq[i - 1],
-    next = g.seq[i + 1];
+  const prev = seq[i - 1],
+    next = seq[i + 1];
   if (n === "竖") {
     if (c === "口" && j === 0) {
       if (prev?.[1] === "丆" && prev?.[0] === "撇")
@@ -142,8 +142,8 @@ export function classify(_k, g, i, path, size = outlineBounds(path)) {
 
 // Only role-based classes can be inferred before the target has been cut.
 // Probe both aspect extremes without ever reading a target reference path.
-export function structuralClass(k, g, i) {
-  const a = classify(k, g, i, null, [0, 0, 80, 800])[0];
-  const b = classify(k, g, i, null, [0, 0, 800, 80])[0];
+export function structuralClass(seq, i) {
+  const a = classify(seq, i, null, [0, 0, 80, 800])[0];
+  const b = classify(seq, i, null, [0, 0, 800, 80])[0];
   return a === b ? a : null;
 }

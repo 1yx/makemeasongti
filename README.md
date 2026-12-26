@@ -10,6 +10,8 @@
 |了解切分、中线、笔顺与验收各自怎么做|[算法与代码地图](docs/algorithm.md)|
 |接入字库、导入笔画方案、查看文件格式|[数据格式](docs/data.md)|
 |复现整卷、检查结果、打开网页|[全表运行手册](docs/volume.md)|
+|按 IDS 生成部首高亮与三级字表|[导出站点清单](docs/volume.md#导出三级站点清单)|
+|找出最慢的字，统计重试成本|[耗时分析](docs/volume.md#定位运行慢的字)|
 |查看全表测量、失败样本与限制|[验证报告](docs/results.md)|
 |增加规则、测试或数据适配器|[贡献指南](CONTRIBUTING.md)|
 
@@ -22,22 +24,29 @@ uv sync --locked
 uv run --no-sync python examples/make_sample.py build/sample
 uv run --no-sync songti prepare build/sample build/mini
 uv run --no-sync songti infer build/mini build/demo --chars 十 -j 1
-uv run --no-sync python examples/measure_sample.py build/sample build/demo
+uv run --no-sync python examples/measure_sample.py build/sample build/demo --html build/direction.html
 ```
 
 例子用三个略有宽窄差异的十字形作样本。目标「十」只有整字墨迹、横竖两笔的名称和大致位置，样本库里没有它的分笔图。打开 `build/demo/glyphs/5341.json` 可看到两个轮廓和两条中线。
 
-最后一条命令保留几何形状，临时翻转第一笔的方向。两份稿件的缺墨、溢墨像素数都是 `[0, 0]`。第二份会报告第 1 笔方向冲突。原文件保持不变。这只演示几何检查，全量验收还需外部逐笔证据和浏览器测量。
+双击 `build/direction.html`，可以在离线页面里同步播放两份字稿。拖动滑块观察第一笔。最后一条命令保留几何形状，临时翻转第一笔的方向。两份稿件的缺墨、溢墨像素数都是 `[0, 0]`。第二份会报告第 1 笔方向冲突。原文件保持不变。只需终端输出时可以省略 `--html build/direction.html`。这只演示几何检查，全量验收还需外部逐笔证据和浏览器测量。
 
-首次创建目录时请用新路径。`infer` 可在相同数据、代码、策略和选字范围下断点续跑。重复小例子时可直接从 `infer` 开始。
+首次创建目录和输出示例网页时请用新路径。`infer` 可在相同数据、代码、策略和选字范围下断点续跑。重复小例子时可直接从 `infer` 开始。已有网页时，最后一步改用新的 HTML 文件名，或省略 `--html` 参数和文件名。
 
 ## 两种输入，一套验收
 
 - **从整字推断**。`prepare` 将原字、部件骨架和已有的样本笔画编成输入库。`infer` 排除本字模板后生成候选。`revise` 可以在新目录提出几何修订。
 - **从笔画方案重建**。`transcribe` 把整卷分笔稿转换成可编辑的方案，`assemble` 按方案和原字锚点重建。方案保留切线、笔顺和有向轨迹，属于作品数据。
-- **验收与交付**。`audit` 在浏览器里测量墨迹，再逐笔检查归属、轨迹、笔序与方向。`regress` 用盲测样本统计误拦、误放和指定笔号检出。`publish` 只将全表通过且证据匹配的版本写到本机。`compare` 对照两批验收的增减和具体笔号。`check` 验证副本完整性。`monitor` 提供实时进度和逐笔查阅。
+- **验收与交付**。`audit` 在浏览器里测量墨迹，再逐笔检查归属、轨迹、笔序与方向。`regress` 用盲测样本统计误拦、误放和指定笔号检出。`publish` 只将全表通过且证据匹配的版本写到本机。`stats` 按字表层级和外部对照来源统计通过、待核与缺稿。`compare` 对照两批验收的增减和具体笔号。`check` 验证副本完整性。`monitor` 提供实时进度和逐笔查阅。
 
 在文津宋体修订版上，已从原字与笔画方案重建 **11,062 字、133,685 笔**，并逐字通过独立复验。这个数字衡量修订版的复现能力。仅用其他字的样本推断时，缺稿数、待复核数与通过率在[验证报告](docs/results.md)中单列。
+
+准备好本地资料后，两条命令可以分别重建修订版和测量通用推断。使用新输出目录。第二条会分别验收原稿和几何修订稿，统计新增通过和退回。完整前提和退出状态见[运行手册](docs/volume.md)。
+
+```sh
+uv run --no-sync python tools/reproduce.py local build/edition-run -j 2
+uv run --no-sync python tools/evaluate.py local build/search-run -j 3
+```
 
 ## 测试
 

@@ -6,7 +6,7 @@ import {
   structuralClass,
   outlineBounds,
 } from "./js/stroke-classes.mjs";
-import { makeAnalyzer } from "./js/stroke_dimensions.mjs";
+import { measureStrokes } from "./js/stroke_dimensions.mjs";
 
 const root = process.argv[2];
 const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file)));
@@ -15,7 +15,7 @@ const roles = {},
   classes = {},
   vectors = {};
 for (const [k, { sequence: seq }] of Object.entries(characters)) {
-  roles[k] = seq.map((_, i) => structuralClass(null, { seq }, i));
+  roles[k] = seq.map((_, i) => structuralClass(seq, i));
 }
 for (const char of Object.keys(read("templates/index.json"))) {
   const { strokes } = read(
@@ -23,14 +23,11 @@ for (const char of Object.keys(read("templates/index.json"))) {
   );
   const seq = characters[char].sequence;
   const bounds = strokes.map((s) => outlineBounds(s));
-  const analyze = makeAnalyzer(null, strokes, bounds);
-  classes[char] = strokes.map(
-    (s, i) => classify(null, { seq }, i, s, bounds[i])[0],
-  );
-  vectors[char] = analyze(
-    null,
-    { seq, paths: strokes.map((_, i) => i) },
-    "paths",
-  );
+  classes[char] = strokes.map((s, i) => classify(seq, i, s, bounds[i])[0]);
+  vectors[char] = measureStrokes({
+    paths: strokes,
+    names: seq.map(([n]) => n),
+    bounds,
+  }).vectors;
 }
 process.stdout.write(JSON.stringify({ roles, classes, vectors }));

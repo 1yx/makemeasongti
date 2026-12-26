@@ -32,7 +32,7 @@ def stems(glyph, ink):
     """Propose changes only where the ownership of a stem or cap moves."""
     old = list(map(poly, glyph["strokes"]))
     new, events = restore(old)
-    new, corners = proposals(new)
+    new, corners = proposals(new, glyph["medians"])
     events.extend(corners)
     if not events:
         return glyph, []

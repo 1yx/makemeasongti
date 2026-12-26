@@ -6,6 +6,7 @@ from shapely.ops import unary_union
 
 from songti.cut.assignment_quality import (
     audit_axes,
+    region_draft,
     review_rank,
 )
 from songti.cut.joins import seam_review
@@ -13,6 +14,7 @@ from songti.cut.joins.ownership import inspect as ownership_checks
 from songti.cut.layout import check_junctions
 from songti.cut.library import active_library
 from songti.cut.mesh import attempt, failures, group_checks, refine
+from songti.cut.projection import ProjectionMode as Mode
 from songti.cut.recut import recut
 from songti.cut.retrieval.transfer import (
     lookup,
@@ -80,20 +82,23 @@ def bridge_retry(k, gate):
     seen = set()
     try:
         settings = (
-            (0, 155, False, 31),
-            (0, 106, True, 31),
-            (0, 195, False, 31),
-            (1, 155, False, 31),
-            (3, 155, False, 31),
-            (10, 155, False, 31),
-            (0, 155, False, 17),
-            (0, 155, False, 49),
-            (8, 145, True, 17),
-            (11, 106, True, 31),
+            (Mode.STANDARD, 155, False, 31),
+            (Mode.STANDARD, 106, True, 31),
+            (Mode.STANDARD, 195, False, 31),
+            (Mode.EXPAND, 155, False, 31),
+            (Mode.COMPONENTS, 155, False, 31),
+            (Mode.MASS, 155, False, 31),
+            (Mode.STANDARD, 155, False, 17),
+            (Mode.STANDARD, 155, False, 49),
+            (Mode.GUIDES, 145, True, 17),
+            (Mode.SHARED_MASS, 106, True, 31),
         )
         for mode, reach, native_only, window, directed in (
             *((*setting, False) for setting in settings),
-            *((mode, 155, False, 31, True) for mode in (0, 1, 3)),
+            *(
+                (mode, 155, False, 31, True)
+                for mode in (Mode.STANDARD, Mode.EXPAND, Mode.COMPONENTS)
+            ),
         ):
             try:
                 result, changes = refine(
@@ -139,7 +144,17 @@ def projection_retry(k, gate, retries):
     seen = set()
     names = [x[0] for x in seq(k)]
     try:
-        for mode in (0, 1, 2, 3, 5, 6, 8, 9, 10):
+        for mode in (
+            Mode.STANDARD,
+            Mode.EXPAND,
+            Mode.BROAD,
+            Mode.COMPONENTS,
+            Mode.PARTITION,
+            Mode.SUBSPANS,
+            Mode.GUIDES,
+            Mode.INSET_GUIDES,
+            Mode.MASS,
+        ):
             try:
                 result, changes = refine(k, attempt(k, mode))
                 parts = result[0]
@@ -150,7 +165,7 @@ def projection_retry(k, gate, retries):
                 rows = group_checks(k, result)
                 seam_review.audit(rows, seam_review.contact_risks(parts))
                 seam_review.audit(rows, ownership_checks(names, parts)[1])
-                if len(failures(rows)) > (4 if mode >= 8 else 3):
+                if len(failures(rows)) > (4 if mode.uses_guides else 3):
                     continue
                 trial = dict(
                     gate,
@@ -224,7 +239,12 @@ def overlap_retry(k, retries):
             continue
 
 
-def search_regions(k, gate):
+# Budget for local region edits. A merged proposal must meet exactly the
+# same search limit as a direct one. This never determines acceptance.
+LOCAL_REPAIR_LIMIT = 9
+
+
+def search_regions(k, gate, *, keep_draft=False):
     """Retry order projections together, retaining partial improvements as proposals."""
     from shapely.errors import GEOSException
 
@@ -235,6 +255,8 @@ def search_regions(k, gate):
     def check(result, log, *, islands=True):
         rows = group_checks(k, result, joint=True)
         draft = dict(gate, checks=rows, retrieval="order", passed=False)
+        if len(failures(rows)) > LOCAL_REPAIR_LIMIT:
+            return (result, log, draft) if keep_draft else None
         alt, checks = region_retry.recover(
             k,
             result,
@@ -257,18 +279,31 @@ def search_regions(k, gate):
     seen = set()
     # Vary the flow window only on the last order-only search. Small
     # windows keep neighbouring edges separate, larger ones follow long rails.
-    projections = [(m, 31) for m in (0, 1, 2, 3, 6, 8, 9, 10, 11)]
+    projections = [
+        (m, 31)
+        for m in (
+            Mode.STANDARD,
+            Mode.EXPAND,
+            Mode.BROAD,
+            Mode.COMPONENTS,
+            Mode.SUBSPANS,
+            Mode.GUIDES,
+            Mode.INSET_GUIDES,
+            Mode.MASS,
+            Mode.SHARED_MASS,
+        )
+    ]
     projections.extend(
         [
-            (10, 17),
-            (0, 17),
-            (2, 47),
-            (9, 47),
-            (0, 63),
-            (10, 47),
-            (1, 17),
-            (11, 63),
-            (1, 47),
+            (Mode.MASS, 17),
+            (Mode.STANDARD, 17),
+            (Mode.BROAD, 47),
+            (Mode.INSET_GUIDES, 47),
+            (Mode.STANDARD, 63),
+            (Mode.MASS, 47),
+            (Mode.EXPAND, 17),
+            (Mode.SHARED_MASS, 63),
+            (Mode.EXPAND, 47),
         ]
     )
     for mode, window in projections:
@@ -283,8 +318,9 @@ def search_regions(k, gate):
         except (ValueError, GEOSException):
             continue
     partial = []
+    additional = []
     for r, trial_log, g in sorted(pool, key=lambda t: len(failures(t[2]["checks"]))):
-        if len(failures(g["checks"])) > 9:
+        if len(failures(g["checks"])) > LOCAL_REPAIR_LIMIT:
             break
         try:
             trial = check(r, list(trial_log))
@@ -296,6 +332,8 @@ def search_regions(k, gate):
                     other = check(r, list(trial_log), islands=False)
                     if other and other[-1]["passed"]:
                         return other
+                    if keep_draft and other:
+                        additional.append(other)
         except (ValueError, GEOSException):
             continue
     partial.sort(key=lambda t: len(failures(t[2]["checks"])))
@@ -304,8 +342,12 @@ def search_regions(k, gate):
             trial = check(r, trial_log)
             if trial and trial[-1]["passed"]:
                 return trial
+            if keep_draft and trial:
+                additional.append(trial)
         except (ValueError, GEOSException):
             continue
+    if keep_draft:
+        return region_draft([*partial, *additional, *pool])
 
 
 def spatial_recovery(k, drafts):
@@ -335,7 +377,7 @@ def spatial_recovery(k, drafts):
                         if key in plans or len(plans) >= 8:
                             continue
                         plans.add(key)
-                        result = attempt(k, 0, dict(matches=plan, slot=-1))
+                        result = attempt(k, Mode.STANDARD, dict(matches=plan, slot=-1))
                         # The parent score belongs to the unsplit group. Record
                         # the actual projected fit for each new source block.
                         for match in result[3]:
@@ -457,7 +499,7 @@ def anchored_retry(k, ink, failed=None):
     token = lookup.set("order")
     active = transfer.strict_operands.set([op])
     try:
-        result = attempt(k, 0, anchored=op)
+        result = attempt(k, Mode.STANDARD, anchored=op)
         result, changes = refine(k, result)
         result, changes, gate = recut(k, result, changes)
         names = [s[0] for s in seq(k)]

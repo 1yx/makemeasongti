@@ -6,9 +6,8 @@ from math import dist
 from shapely.geometry import LineString, Point
 
 from songti.repair.boundary import stitch_frames, vertices
-from songti.repair.caps import line_to, reroute, stroke_end, within
-from songti.repair.contact import end, from_edges, segments
 from songti.repair.curves import revise
+from songti.repair.edges import end, from_edges, line_to, reroute, segments, stroke_end, within
 from songti.repair.landing import exposed_arcs, exposed_seams, reunite_arc, terminal
 from songti.repair.necks import gap_ranges
 from songti.repair.shapes import poly

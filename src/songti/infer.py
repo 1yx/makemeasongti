@@ -6,7 +6,7 @@ import atexit
 import json
 import multiprocessing as mp
 import subprocess
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor
 from functools import cache
 from pathlib import Path
 
@@ -22,6 +22,7 @@ from songti.files import (
     write,
     write_bytes,
 )
+from songti.worklog import dispatch
 
 
 class Fitter:
@@ -73,7 +74,7 @@ def project_once(char: str, strategy: str) -> tuple[dict, dict]:
     draft, trace = project(char, strategy)
     if char in trace["donors"]:
         raise RuntimeError(f"Self-donation: {char}")
-    ink = read(lib.data / "font-inputs" / filename(char))["path"]
+    ink = lib.ink(char).path
     fit = fitter().fit(ink, names, draft)
     glyph = fit.pop("glyph")
     check_glyph(glyph, char, len(names))
@@ -96,6 +97,13 @@ def infer_one(char: str, strategy: str) -> tuple[dict, dict]:
     expensive graph search for cases where neither layout produced a usable file.
     A low search cost says nothing about the independent acceptance decision.
     """
+    from songti.cut.retrieval.trials import search_scope
+
+    with search_scope(char):
+        return _search(char, strategy)
+
+
+def _search(char: str, strategy: str) -> tuple[dict, dict]:
     from shapely.errors import GEOSException
 
     if strategy != "adaptive":
@@ -139,7 +147,9 @@ def generate(char: str, dest: Path, strategy: str) -> tuple[str, dict]:
 
 def engine_id() -> str:
     """Fingerprint just the code used to produce new drawings."""
-    return code_id("infer.py", "batch.py", "cut", "js", "geometry.py", "files.py", "paths.py")
+    return code_id(
+        "infer.py", "worklog.py", "batch.py", "cut", "js", "geometry.py", "files.py", "paths.py"
+    )
 
 
 def resume(dest: Path, setup: dict) -> dict:
@@ -194,18 +204,24 @@ def infer(data: Path, dest: Path, *, chars: str | None, jobs: int, strategy: str
             initializer=configure,
             initargs=(data,),
         ) as pool:
-            futures = [pool.submit(generate, c, dest, strategy) for c in pending]
-            try:
-                for future in as_completed(futures):
-                    c, row = future.result()
-                    records[c] = row
-                    if "error" in row:
-                        failed[c] = row["error"]
-                    progress.report(len(records), c, missing=len(failed))
-            except BaseException:
-                for f in futures:
-                    f.cancel()
-                raise
+
+            def submit(char):
+                return pool.submit(generate, char, dest, strategy)
+
+            last = ""
+
+            def report():
+                # A fast second completion can be rate-limited just before
+                # a long job. Flush the count during the next idle interval.
+                if records:
+                    progress.report(len(records), last, missing=len(failed))
+
+            for c, row in dispatch(pending, jobs, submit, dest, on_idle=report):
+                last = c
+                records[c] = row
+                if "error" in row:
+                    failed[c] = row["error"]
+                report()
     else:
         progress.report(len(keys))
     if engine_id() != setup["code"] or verify_snapshot(data) != inputs:

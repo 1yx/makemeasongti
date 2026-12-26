@@ -310,9 +310,8 @@ function gapsOf(raw) {
   return serifOf(raw, allGaps, r0);
 }
 
-// 端头衬线区：斜率判出的贴近端点的区间，再按「半宽回到笔身」延长（用户 2026-12-14：中 1 起笔衬线下方 r 平滑回落的那段也是衬线）。
-// 笔身的半宽是一条平线，取中间 60% 站的众数为 rBody；衬线区从斜率回稳处继续往外推，直到连续 3 站都落在 rBody 的 BODY_TOL 以内。
-// 没判出端头衬线区、但首／末几站的半宽明显偏离 rBody 且一路回到 rBody 的（起笔顿笔／斜切面造成的渐变），也判为端头衬线区。
+// 取中间 60% 测站的半宽众数估计笔身宽度。衬线与端部斜切的过渡区会缓慢变细，
+// 等连续三个测站都接近笔身宽度才结束。
 function serifOf(raw, allGaps, r0) {
   const M = raw.length;
   const headSerif0 = allGaps.find(([L, R]) => L === 0 && R < M - 4) ?? null;
@@ -659,9 +658,8 @@ function extendEnd({
     extendRef = extendSerif,
     extendOpp = extendSerif;
   if (!isSerif) {
-    // 端帽：参考缘尽头外还有墨迹（圆头，或用户从顿头下面才开始画参考缘的起笔头）。探测与延拓都按策略的延拓方式
-    // （点才是 C¹ 圆弧；撇、捺、横、竖都是直线——用户 2026-12-14：延拓按直线延就好）
-    // 参考缘按策略延拓（撇、捺、横、竖直线；点圆弧）；对边按它自己的走势 C¹ 圆弧延拓（顿头处的对边本来就是弯的，曲率小到可忽略时自动退化为直线）
+    // 参考缘外仍有墨迹时按笔形延长。点用切向连续的圆弧，其他笔形用直线。
+    // 对边按自己的曲率延伸，曲率极低时退化成直线。
     extendRef = EXTENDERS[strategy.ends];
     extendOpp = (pts) =>
       extendNatural(pts, { reach: EXT_REACH, step: EXT_STEP, fitFrom: 0.4 });

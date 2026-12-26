@@ -4,29 +4,36 @@ import numpy as np
 from shapely.geometry import LineString
 
 from songti.cut.library import active_library
+from songti.cut.projection import Projection, raster
+from songti.cut.projection import ProjectionMode as Mode
 
 
-def project_guides(k, mode):
+def project_guides(k, mode) -> Projection:
     from songti.cut.retrieval import transfer as t
 
-    raw = t.read(active_library().data / "font-inputs" / (f"{ord(k):x}.json"))["path"]
-    ls = t.parse(raw)
-    ink = t.shape(ls)
-    ns = np.vstack([n for *_, n in ls])
-    target = t.raster([p + [0, 110] for p, *_ in ls])
+    native = active_library().ink(k)
+    ink, target = native.shape, native.mask
     guides = [np.array(a["points"], float) for a in active_library().structures[k]]
     b = np.array(ink.bounds).reshape(2, 2)
     a = t.box(np.vstack(guides))
+    # A fixed inset can reverse a short horizontal or upright. Use the
+    # middle half of that axis whenever the usual margin would close it.
+    margin = 55 if mode == Mode.INSET_GUIDES else 24
+    span = b[1] - b[0]
+    inset = np.where(span <= 2 * margin, span / 4, margin)
+    destination = b + np.array([inset, -inset])
     matches = []
     paths = []
-    gg = []
+    projected = []
     for i, guide in enumerate(guides):
         name = t.seq(k)[i][0]
-        v = t.fit(guide, a, b + np.array([[1, 1], [-1, -1]]) * (24 if mode != 9 else 55))
+        if len(guide) < 2 or not np.isfinite(guide).all():
+            raise ValueError(f"Invalid structure guide at stroke {i + 1}")
+        v = t.fit(guide, a, destination)
         width = 16 if name == "横" else 32
         path = LineString(v).buffer(width, join_style="mitre")
         paths.append([np.asarray(path.exterior.coords[:-1])])
-        gg.append(v)
+        projected.append(v)
         matches.append(
             {
                 "char": "骨架",
@@ -39,21 +46,22 @@ def project_guides(k, mode):
                 "bounds": t.box(v).tolist(),
             }
         )
-    if mode == 10:
-        paths, gg = register_mass(target, paths, gg)
-    return raw, ink, ns, target, paths, gg, matches, [], {}
+    if mode == Mode.MASS:
+        paths, projected = register_mass(target, paths, projected)
+    return Projection(paths, projected, matches, [], {})
 
 
 def register_mass(target, paths, guides):
     """Align cumulative ink along each axis, preserving the order of guides."""
-    from songti.cut.retrieval.transfer import raster
-
     mask = raster([p[0] + [0, 110] for p in paths])
     grid = [np.arange(mask.shape[1 - axis]) / 0.375 - y for axis, y in enumerate((0, 110))]
 
     def cumulative(img, axis):
         mass = img.sum(axis=axis, dtype=float)
-        return (np.cumsum(mass) - 0.5 * mass) / mass.sum()
+        total = mass.sum()
+        if not total:
+            raise ValueError("Cannot align an empty mask")
+        return (np.cumsum(mass) - 0.5 * mass) / total
 
     mapping = []
     for axis, coords in enumerate(grid):

@@ -24,12 +24,12 @@
     },
     {
       "title": "通用推断 · 按需重试",
-      "note": "每字从原墨重新推断。布局不确定时增加搜索，仍无可用稿时才进入深度搜索。",
+      "note": "排除本字模板。先检索常规布局，缺稿时再从原墨的分区、交叉和接缝寻找候选。",
       "total": 11062,
       "steps": [
-        ["infer", "切分与中线", "../build/adaptive"],
-        ["browser", "浏览器验收", "../build/proof-adaptive"],
-        ["inspect", "独立逐笔复验", "../build/proof-adaptive"]
+        ["infer", "切分与中线", "../build/generic"],
+        ["browser", "浏览器验收", "../build/qa-generic"],
+        ["inspect", "独立逐笔复验", "../build/qa-generic"]
       ]
     },
     {
@@ -37,10 +37,11 @@
       "note": "只按局部轮廓和中线修订，保留上游原稿。所有稿件重新验收。",
       "total": 11062,
       "steps": [
-        ["revise", "试修接缝和笔缘", "../build/revised"],
-        ["browser", "浏览器验收", "../build/proof-revised"],
-        ["inspect", "独立逐笔复验", "../build/proof-revised"]
+        ["revise", "试修接缝和笔缘", "../build/proposals"],
+        ["browser", "浏览器验收", "../build/qa-proposals"],
+        ["inspect", "独立逐笔复验", "../build/qa-proposals"]
       ]
     }
-  ]
+  ],
+  "site": "../build/site"
 }

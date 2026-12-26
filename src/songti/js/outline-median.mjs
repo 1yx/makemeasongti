@@ -12,7 +12,7 @@ export { outlineMedian } from "./median/trace.mjs";
 
 const MEDIAN_LENGTH_RATIO = [0.7, 1.3];
 
-const MEDIAN_LENGTH_SLACK = 40; // 短笔的绝对余量（单位）：点的圆头尾巴沿中心线多走二三十单位是规则本身，不能按比例卡
+const MEDIAN_LENGTH_SLACK = 40; // 给圆头和尖端留出固定的字形单位余量。
 
 export function outlineMedianForStroke(path, feature = null, old) {
   let res;
@@ -34,18 +34,13 @@ export function outlineMedianForStroke(path, feature = null, old) {
   if (!res.points)
     return { line: null, reason: `算不出：${res.notes.at(-1) ?? ""}` };
   let line = res.points;
-  // 提的起笔瓣绕一圈加的长度不算在长度比里（资 第 2 笔：绕一圈多了 280，原中线 509）；原中线若已带着这一圈（刷新过的产物），下限也按同样长度放宽
+  // 提的起笔瓣增加额外路程，长度约束只比较实际笔身。
   const oldLength = polylineLength(old),
     length = polylineLength(line) - (res.detour ?? 0),
     reported = polylineLength(line),
     detour = res.detour ?? 0;
-  // 按笔身中线走出来的（区域里并进了别笔墨、原中线连那块墨一起描了：中 1、史 1 的竖连着口的两截横，原中线 950、笔身 443）：下限放宽到 0.35——
-  // 这条线就是按笔名取的笔身，不是量漏了；上限照旧
-  // 端头落在十字交叉块里、从块的内侧边起（止）的也一样放宽（瀣 5：原中线连着那根竖描了 295，笔身 134）
-  const bodyLine = res.notes.some(
-    (n) => n.startsWith("主路径盖不住笔身") || n.includes("落在十字交叉块里"),
-  );
-  const low = bodyLine
+  // 原导引线可能沿邻笔延伸。主路径或交叉点处已经收回本笔时，允许较短的中线。
+  const low = res.bodyLimited
     ? Math.min(0.35, MEDIAN_LENGTH_RATIO[0])
     : MEDIAN_LENGTH_RATIO[0];
   if (
@@ -76,7 +71,7 @@ export function outlineMedianForStroke(path, feature = null, old) {
   const pulled = pullMedianByCoverage(line, coverage, settled, {});
   if (pulled) line = pulled.line;
   if (line.length < 2) return { line: null, reason: "收点后不足两点" };
-  // 退化的中线（各点重合、总长不足 20 单位）：名形旗标等消费方会按固定偏移取点，长度为零的重采样只剩一个点
+  // 收点可能让多个点重合。过短的中线无法支持后续重采样。
   if (polylineLength(line) < 20)
     return {
       line: null,

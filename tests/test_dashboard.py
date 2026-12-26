@@ -2,8 +2,8 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from songti.dashboard import asset, stage
-from songti.files import new_directory, write
+from songti.dashboard import asset, stage, status
+from songti.files import new_directory, snapshot, write
 
 
 class LiveProgress(unittest.TestCase):
@@ -67,3 +67,36 @@ class LiveProgress(unittest.TestCase):
         ):
             with self.subTest(path=path), self.assertRaises(FileNotFoundError):
                 asset(config, path)
+
+    def test_radical_preview_only_exposes_the_matching_manifest(self):
+        config = self.root / "site.json"
+        site = self.root / "site"
+        write(config, dict(volume="work", site="site", flows=[], title="Testing"))
+        self.assertFalse(status(config)["radicals"])
+        write(self.work / "summary.json", dict(graphics="first"))
+        snapshot(self.work)
+        write(site / "summary.json", dict(sources=dict(graphics="other")))
+        write(site / "site-manifest.json", dict(schema=1))
+        snapshot(site)
+        with self.assertRaises(FileNotFoundError):
+            asset(config, "/radicals/")
+        write(site / "summary.json", dict(sources=dict(graphics="first")))
+        snapshot(site)
+        self.assertTrue(status(config)["radicals"])
+        self.assertEqual(asset(config, "/radicals/")[0], "text/html")
+        manifest = "/radicals/site-manifest.json"
+        self.assertEqual(asset(config, manifest)[0], "application/json")
+        for path in [
+            "/radicals/../site.json",
+            "/radicals/summary.json",
+            "/radicals/checksums.json",
+            "/radicals/gsc_tier_1.txt",
+        ]:
+            with self.assertRaises(FileNotFoundError):
+                asset(config, path)
+        write(site / "site-manifest.json", dict(schema=2))
+        with self.assertRaises(FileNotFoundError):
+            asset(config, manifest)
+        (site / "site-manifest.json").rename(site / "other.json")
+        (site / "site-manifest.json").symlink_to(config)
+        self.assertFalse(status(config)["radicals"])

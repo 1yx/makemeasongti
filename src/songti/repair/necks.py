@@ -10,9 +10,8 @@ from math import dist
 from shapely.geometry import LineString, Point
 
 from songti.repair.boundary import vertices
-from songti.repair.caps import line_to, reroute, within
-from songti.repair.contact import end, from_edges, segments
-from songti.repair.curves import coord, revise
+from songti.repair.curves import revise
+from songti.repair.edges import coord, end, from_edges, line_to, reroute, segments, within
 from songti.repair.shapes import poly
 
 

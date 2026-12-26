@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from time import time
 from urllib.parse import urlsplit
 
-from songti.files import encode, read
+from songti.files import encode, read, verified
 
 ASSET = re.compile(r"/book/(catalogue\.json|glyphs/[0-9a-f]{1,6}\.json)")
 
@@ -32,6 +33,18 @@ def progress_file(folder: Path) -> Path:
             if temporary.is_file():
                 return temporary
     return file
+
+
+def working(folder: Path) -> tuple[list[dict], int | None]:
+    """Ignore a stale snapshot after interruption. Only report assigned work."""
+    path = folder / "active.json"
+    try:
+        age = max(0, round(time() - path.stat().st_mtime))
+        if age <= 15:
+            return read(path)["active"], age
+    except FileNotFoundError:
+        pass
+    return [], None
 
 
 def stage(folder: Path, task: str, total: int) -> dict:
@@ -70,7 +83,13 @@ def stage(folder: Path, task: str, total: int) -> dict:
         finalized = True
     elif task in ("infer", "revise") and finalized:
         missing = len(summary["missing"])
+    assigned = []
+    if active and not finalized and task == "infer":
+        assigned, heartbeat = working(folder)
+        if assigned:
+            age = heartbeat
     return dict(
+        assigned=assigned,
         task=task,
         total=total,
         done=done,
@@ -80,6 +99,42 @@ def stage(folder: Path, task: str, total: int) -> dict:
         age=age if active else None,
         finalized=finalized,
     )
+
+
+def site_folder(config: Path, spec: dict) -> Path | None:
+    """Only link a website export made from the currently published volume."""
+    if not spec.get("site"):
+        return None
+    site = (config.parent / spec["site"]).resolve()
+    volume = (config.parent / spec["volume"]).resolve()
+    if not (volume / "checksums.json").is_file():
+        return None
+    try:
+        for name in ("summary.json", "checksums.json", "site-manifest.json"):
+            file = site / name
+            if not file.is_file() or file.is_symlink():
+                return None
+        summary = verified(site / "summary.json", read(site / "checksums.json")["summary.json"])
+        source = json.loads(summary)["sources"]["graphics"]
+        if source and source == read(volume / "summary.json")["graphics"]:
+            return site
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return None
+
+
+def site_asset(config: Path, path: str) -> tuple[str, bytes]:
+    folder = site_folder(config, read(config))
+    if folder is not None:
+        if path in {"/radicals/", "/radicals/index.html"}:
+            return "text/html", Path(__file__).with_name("radicals.html").read_bytes()
+        if path == "/radicals/site-manifest.json":
+            try:
+                expected = read(folder / "checksums.json")["site-manifest.json"]
+                return "application/json", verified(folder / "site-manifest.json", expected)
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                raise FileNotFoundError(path) from exc
+    raise FileNotFoundError(path)
 
 
 def status(config: Path) -> dict:
@@ -93,7 +148,12 @@ def status(config: Path) -> dict:
         ]
         flows.append(dict(title=flow["title"], note=flow["note"], steps=cards))
     book = base / spec["volume"]
-    return dict(title=spec["title"], flows=flows, published=(book / "checksums.json").is_file())
+    return dict(
+        title=spec["title"],
+        flows=flows,
+        radicals=site_folder(config, spec) is not None,
+        published=(book / "checksums.json").is_file(),
+    )
 
 
 def asset(config: Path, path: str) -> tuple[str, bytes]:
@@ -101,6 +161,8 @@ def asset(config: Path, path: str) -> tuple[str, bytes]:
         return "text/html", Path(__file__).with_name("monitor.html").read_bytes()
     if path == "/status.json":
         return "application/json", encode(status(config))
+    if path.startswith("/radicals/"):
+        return site_asset(config, path)
     match = ASSET.fullmatch(path)
     if path not in {"/book/", "/book/index.html"} and not match:
         raise FileNotFoundError(path)

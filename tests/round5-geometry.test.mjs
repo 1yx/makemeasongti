@@ -5,8 +5,7 @@ import {
   foldedTailCoverage,
   horizontalRectangle,
 } from "../src/songti/js/stroke-landmarks.mjs";
-import { makeAnalyzer } from "../src/songti/js/stroke_dimensions.mjs";
-import { outlineBounds } from "../src/songti/js/stroke-classes.mjs";
+import { measureStrokes } from "../src/songti/js/stroke_dimensions.mjs";
 
 function inside([x, y], rings) {
   return rings.some((r) =>
@@ -76,10 +75,9 @@ test("撇折只有实际斜接收笔面判覆盖，邻笔顺序不影响", () =>
 
 test("平点需要四边证据，允许共线分段，拒绝倾斜、缺口和尖刺", () => {
   const path = "M 0 0 L 90 0 L 160 0 L 160 30 L 0 30 Z";
-  const analyze = makeAnalyzer(null, [path], [outlineBounds(path)]);
   for (const key of ["甲", "乙"]) {
     assert.deepEqual(
-      analyze(key, { seq: [["平点"]], paths: [0] }, "paths")[0],
+      measureStrokes({ char: key, paths: [path], names: ["平点"] }).vectors[0],
       ["类似横", "无", "无", "无", "无"],
     );
   }

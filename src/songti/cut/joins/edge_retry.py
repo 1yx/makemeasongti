@@ -2,8 +2,8 @@
 
 from songti.cut.features.shape_guard import detours
 from songti.cut.joins.crossings import continuous_at
+from songti.cut.joins.outline_ops import cut, good
 from songti.cut.joins.overlap import complete
-from songti.cut.joins.ownership import cut, good
 
 
 def edge_failures(ps):

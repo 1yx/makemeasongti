@@ -1,5 +1,4 @@
-import { makeAnalyzer } from "../src/songti/js/stroke_dimensions.mjs";
-import { outlineBounds } from "../src/songti/js/stroke-classes.mjs";
+import { measureStrokes } from "../src/songti/js/stroke_dimensions.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { verticalHeadSeam } from "../src/songti/js/stroke-landmarks.mjs";
@@ -80,18 +79,9 @@ test("侗的短斜桥只在撇与竖实际相接时改变头部覆盖", () => {
     "L 353.28 812.032 Q 344.064 801.792 322.56 802.816 L 220 540 Z";
   for (const paths of [[p], [p, neighbor]]) {
     const seq = paths.map((_, i) => [i ? "撇" : "竖"]);
-    const g = { seq, paths: paths.map((_, i) => i) };
-    const analyze = makeAnalyzer(
-      null,
-      paths,
-      paths.map((s) => outlineBounds(s)),
+    assert.deepEqual(
+      measureStrokes({ paths, names: seq.map(([name]) => name) }).vectors[0],
+      ["垂竖", "直", "有", paths.length === 1 ? "无" : "有", "无"],
     );
-    assert.deepEqual(analyze(null, g, "paths")[0], [
-      "垂竖",
-      "直",
-      "有",
-      paths.length === 1 ? "无" : "有",
-      "无",
-    ]);
   }
 });

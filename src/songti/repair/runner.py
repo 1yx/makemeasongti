@@ -10,28 +10,57 @@ from pathlib import Path
 
 from shapely.errors import GEOSException
 
-from songti.batch import Progress, check_glyph, select
-from songti.files import digest, encode, filename, read, verify_snapshot, write, write_bytes
+from songti.batch import Progress, check_glyph, code_id, select
+from songti.files import (
+    checksum,
+    digest,
+    encode,
+    filename,
+    read,
+    verified,
+    verify_snapshot,
+    write,
+    write_bytes,
+)
 from songti.paths import validate_path
 from songti.repair.rules import DEFAULT, PASSES, propose
 
 
+def engine_id() -> str:
+    return code_id(
+        "repair",
+        "cut/joins/intersecting_stems.py",
+        "geometry.py",
+        "files.py",
+        "paths.py",
+        "batch.py",
+    )
+
+
+def parents(source: Path, keys: list[str]) -> dict[str, str | None]:
+    """Pin all source files up front, including slots that have no drawing."""
+    versions = {}
+    for char in keys:
+        path = source / "glyphs" / filename(char)
+        versions[char] = checksum(path) if path.is_file() else None
+    return versions
+
+
 def revise_one(work) -> tuple[str, dict]:
-    root, source, dest, char, methods = work
+    root, source, dest, char, methods, count, expected = work
     name = filename(char)
     input_file = source / "glyphs" / name
-    if not input_file.is_file():
+    if expected is None:
         return char, dict(missing=True)
-    raw = input_file.read_bytes()
+    raw = verified(input_file, expected)
     parent = json.loads(raw)
-    count = len(parent["strokes"])
     check_glyph(parent, char, count)
     original = read(root / "font-inputs" / name)
     if original["char"] != char:
         raise ValueError(f"Wrong original for {char}")
     for outline in parent["strokes"]:
         validate_path(outline)
-    info = dict(parent=digest(raw))
+    info = dict(parent=expected)
     try:
         drawing, proposals = propose(parent, original["path"], methods)
         check_glyph(drawing, char, count)
@@ -64,11 +93,18 @@ def revise(
     keys = select(read(data / "input.json"), chars)
     if not (source / "glyphs").is_dir():
         raise FileNotFoundError(source / "glyphs")
+    # CSV counts can disagree with the curated order. The input library's
+    # sequence determines the required number of stroke slots.
+    catalog = read(data / "catalog.json")["characters"]
+    counts = {c: len(catalog[c]["sequence"]) for c in keys}
+    del catalog
+    versions = parents(source, keys)
+    code = engine_id()
     dest.mkdir(parents=True)
     progress = Progress(dest, "revise", len(keys))
     names = Counter()
     changes, missing, skipped = [], [], []
-    items = ((data, source, dest, c, methods) for c in keys)
+    items = ((data, source, dest, c, methods, counts[c], versions[c]) for c in keys)
     with ProcessPoolExecutor(
         max_workers=min(len(keys), jobs), mp_context=get_context("spawn")
     ) as pool:
@@ -81,8 +117,14 @@ def revise(
                 changes.append(char)
                 names.update(event["method"] for event in info["changes"])
             write(dest / "edits" / filename(char), info)
-            progress.report(index, char, missing=len(missing), modified=len(changes))
+            progress.report(
+                index, char, missing=len(missing), modified=len(changes), unavailable=len(skipped)
+            )
+    if engine_id() != code or verify_snapshot(data) != inputs or parents(source, keys) != versions:
+        raise ValueError("Revision code, library or source drawings changed during this run")
     result = dict(
+        code=code,
+        source=digest(encode(versions)),
         total=len(keys),
         modified=len(changes),
         characters="".join(changes),

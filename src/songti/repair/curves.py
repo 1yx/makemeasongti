@@ -13,16 +13,8 @@ from collections import defaultdict
 
 from shapely.geometry import LineString, Point
 
-from songti.repair.contact import end, from_edges, segments
+from songti.repair.edges import coord, end, from_edges, segments, strings
 from songti.repair.shapes import poly
-
-
-def coord(p):
-    return tuple(round(float(x), 4) for x in p)
-
-
-def strings(p):
-    return [f"{x:.9f}".rstrip("0").rstrip(".") or "0" for x in p]
 
 
 def quadratic(a, c, b, t):

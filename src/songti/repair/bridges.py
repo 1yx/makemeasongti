@@ -11,12 +11,11 @@ from math import dist
 from shapely.geometry import LineString, Point
 
 from songti.repair.boundary import vertices
-from songti.repair.caps import stroke_end, within
-from songti.repair.contact import end, from_edges, segments
 from songti.repair.curves import revise
+from songti.repair.edges import end, from_edges, segments, stroke_end, within
 from songti.repair.landing import terminal
 from songti.repair.necks import gap_ranges
-from songti.repair.shapes import poly
+from songti.repair.shapes import overlaps_third, poly
 
 TOLERANCE = 0.001  # area in original font units squared
 
@@ -77,8 +76,13 @@ def transverse(i, chord, changed, axes, parts):
         if alignment(peer, chord, intercept) > 0.80:
             continue
         diff = parts[i] ^ changed
-        if diff.area > 1 and (diff - parts[j]).area < TOLERANCE:
-            return j
+        if diff.area <= 1 or (diff - parts[j]).area >= TOLERANCE:
+            continue
+        # Filling raises the number of owners. Removing a redundant
+        # overlap leaves the peer in place.
+        if overlaps_third(parts, i, j, changed - parts[i]):
+            continue
+        return j
 
 
 def fit_terminal(trace, shape, chord):
@@ -118,6 +122,9 @@ def paired_terminal(i, chord, changed, paths, traces, axes, parts, nodes):
             if ((changed | second) ^ (parts[i] | parts[j])).area > TOLERANCE:
                 continue
             if (parts[j] ^ second).area < 1:
+                continue
+            patch = (parts[i] ^ changed) | (parts[j] ^ second)
+            if overlaps_third(parts, i, j, patch):
                 continue
             a = fit_terminal(traces[i], changed, chord)
             b = fit_terminal(traces[j], second, chord)

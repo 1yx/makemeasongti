@@ -5,6 +5,7 @@ number, name or code point of the target does not alter any calculation.
 The gate testing submitted glyphs does not import this module.
 """
 
+from functools import partial
 from math import hypot
 
 from shapely.geometry import Polygon, box
@@ -137,7 +138,7 @@ def sweep_and_bar(polys, coords):
                     yield i, j, clean, restored, "横笔贯穿高度内续接撇缘"
 
 
-def frame_roof(polys, coords):
+def frame_roof(polys, coords, *, medians):
     # Establish both long horizontal rails directly from their boundary
     # segments. The returning side of a turn must touch its far lower rail.
     for i, ps in enumerate(coords):
@@ -153,6 +154,16 @@ def frame_roof(polys, coords):
                     or not -4 < q[0] - p[0] < 28
                     or abs(seq[n + 1][1] - q[1]) > 0.05
                     or seq[n + 1][0] - q[0] < 100
+                ):
+                    continue
+                # This pass moves ink without refitting either track. The
+                # horizontal entry must already advance along the span
+                # shared by the two rails that will remain after the cut.
+                (x, y), (next_x, _) = medians[i][:2]
+                if not (
+                    max(p[0], q[0]) <= x < min(last[0], seq[n + 1][0])
+                    and p[1] <= y <= q[1]
+                    and x < next_x
                 ):
                     continue
                 corner = seq[1:n]
@@ -195,10 +206,10 @@ def frame_roof(polys, coords):
                         yield i, j, clean, stem, "竖头与相接横折分离"
 
 
-def proposals(parts):
+def proposals(parts, medians):
     out = list(parts)
     events = []
-    for find in (stem_and_sweep, sweep_and_bar, frame_roof):
+    for find in (stem_and_sweep, sweep_and_bar, partial(frame_roof, medians=medians)):
         coords = [ordered(p) if plain(p) else [] for p in out]
         used = set()
         for i, j, a, b, reason in find(out, coords):

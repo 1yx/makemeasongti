@@ -4,9 +4,8 @@ from math import dist
 
 from shapely.geometry import Point
 
-from songti.repair.caps import within
-from songti.repair.contact import end, from_edges, segments
 from songti.repair.curves import cleanup, quadratic
+from songti.repair.edges import end, from_edges, segments, within
 from songti.repair.shapes import poly
 
 

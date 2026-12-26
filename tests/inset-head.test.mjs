@@ -1,18 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { makeAnalyzer } from "../src/songti/js/stroke_dimensions.mjs";
-import { outlineBounds } from "../src/songti/js/stroke-classes.mjs";
+import { measureStrokes } from "../src/songti/js/stroke_dimensions.mjs";
 
 test("内收直斜桥与外露斜顶、点接触及穿越分开判定", () => {
   const stem = "M 0 320 L 50 295 L 64 260 L 64 15 Q 45 0 0 0 Z";
   function cap(other) {
     const paths = [stem, other];
-    const analyze = makeAnalyzer(null, paths, paths.map(outlineBounds));
-    return analyze(
-      null,
-      { seq: [["竖"], ["横折"]], paths: [0, 1] },
-      "paths",
-    )[0];
+    return measureStrokes({ paths, names: ["竖", "横折"] }).vectors[0];
   }
   const expected = ["垂竖", "直", "有", "有", "无"];
   assert.deepEqual(

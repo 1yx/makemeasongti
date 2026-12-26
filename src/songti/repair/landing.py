@@ -10,11 +10,10 @@ from math import dist
 from shapely.geometry import LineString, Point
 
 from songti.repair.boundary import adjust, split_at, vertices
-from songti.repair.caps import line_to, reroute, within
-from songti.repair.contact import end, from_edges, segments
-from songti.repair.curves import coord, revise
+from songti.repair.curves import revise
+from songti.repair.edges import coord, end, from_edges, line_to, reroute, segments, within
 from songti.repair.necks import gap_ranges
-from songti.repair.shapes import poly
+from songti.repair.shapes import overlaps_third, poly
 
 
 def terminal(trace, shape, a, b):
@@ -91,6 +90,11 @@ def exposed_seams(i, paths, traces, shapes, nodes, arcs):
                             v, right = restored, candidate
                             delta = (shapes[i] | shapes[j]) ^ (left | right)
                 if delta.area > 0.001:
+                    continue
+                # The opposite side identifies the seam only when these
+                # two ends account for the whole change on their own.
+                exchange = (shapes[i] ^ left) | (shapes[j] ^ right)
+                if overlaps_third(shapes, i, j, exchange):
                     continue
                 new = terminal(line, left, a, b)
                 if not new or not within([u, v], [new, traces[j]]):
