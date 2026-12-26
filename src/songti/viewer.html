@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>文津宋体 · 逐笔查阅</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #183832;
+      --muted: #5e726d;
+      --green: #106b5a;
+      --line: #d9dcd2;
+      --paper: #fffefa;
+      --red: #bd452c;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #f5f3eb;
+      font:
+        15px/1.6 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 1600px;
+      margin: auto;
+      padding: 28px 4vw;
+    }
+    h1,
+    h2,
+    h3,
+    p,
+    figure {
+      margin: 0;
+    }
+    h1,
+    h2 {
+      font:
+        600 28px/1.3 "Songti SC",
+        "Noto Serif CJK SC",
+        serif;
+    }
+    h2 {
+      font-size: 22px;
+    }
+    header,
+    .row,
+    form,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #b8bbb1;
+    }
+    header p,
+    small,
+    figcaption,
+    .note {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    button,
+    input,
+    select {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid #c4cdc4;
+      padding: 7px 13px;
+      font: inherit;
+      border-radius: 7px;
+      min-height: 40px;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:disabled {
+      cursor: default;
+      opacity: 0.48;
+    }
+    :focus-visible {
+      outline: 3px solid #dd8d5a;
+      outline-offset: 2px;
+    }
+    button:hover:enabled,
+    button[aria-pressed="true"] {
+      border-color: var(--green);
+      background: #e2eee5;
+    }
+    button.hot {
+      color: white;
+      background: var(--green);
+      border-color: var(--green);
+    }
+    button.hot:hover:enabled {
+      color: white;
+      background: #1a554c;
+    }
+    input {
+      width: 175px;
+      min-width: 0;
+    }
+    nav {
+      justify-content: space-between;
+      padding: 20px 0;
+    }
+    #title {
+      font-size: 32px;
+    }
+    #message {
+      color: var(--red);
+    }
+    .columns {
+      display: grid;
+      grid-template-columns: minmax(340px, 0.95fr) 1.6fr;
+      gap: 18px;
+      align-items: start;
+    }
+    section {
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      padding: 20px;
+      min-width: 0;
+    }
+    figure {
+      text-align: center;
+    }
+    figcaption {
+      margin-top: 6px;
+    }
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: auto;
+    }
+    .drawing {
+      background:
+        linear-gradient(
+          90deg,
+          transparent calc(50% - 0.5px),
+          #e0e5da 0 calc(50% + 0.5px),
+          transparent 0
+        ),
+        linear-gradient(
+          transparent calc(50% - 0.5px),
+          #e0e5da 0 calc(50% + 0.5px),
+          transparent 0
+        );
+      border: 1px solid #d4dfd1;
+      width: min(100%, 356px);
+      margin: auto;
+    }
+    #small {
+      background: white;
+      box-shadow: 0 0 0 1px var(--line);
+      width: 100px;
+      height: 100px;
+    }
+    .controls {
+      justify-content: center;
+      margin-top: 18px;
+    }
+    .meta {
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 102px minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+    }
+    #sequence {
+      word-break: break-all;
+      letter-spacing: 1.4px;
+      font:
+        16px/1.4 ui-monospace,
+        monospace;
+    }
+    #source {
+      font-size: 13px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+    #cells {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 9px;
+      margin-top: 16px;
+    }
+    #cells button {
+      padding: 4px 2px;
+      font-size: 13px;
+    }
+    #cells canvas {
+      width: 100px;
+      max-width: 100%;
+    }
+    .lead {
+      justify-content: space-between;
+    }
+    #step {
+      color: var(--green);
+      font-weight: 600;
+    }
+    .dot {
+      display: inline-block;
+      vertical-align: 1px;
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    .tail {
+      background: var(--red);
+    }
+    footer {
+      margin: 16px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    @media (max-width: 840px) {
+      .columns {
+        grid-template-columns: 1fr;
+      }
+      .drawing {
+        width: min(70vw, 310px);
+      }
+      section {
+        padding: 14px;
+      }
+    }
+    @media (max-width: 450px) {
+      main {
+        padding: 14px 12px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      .row,
+      nav,
+      form {
+        gap: 6px;
+      }
+      button,
+      select {
+        padding: 5px 9px;
+      }
+      #cells {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <p id="edition">MAKE ME A SONGTI</p>
+        <h1>文津宋体 · 逐笔查阅</h1>
+      </div>
+      <form id="lookup">
+        <input
+          id="input"
+          placeholder="汉字或 Unicode 码位"
+          aria-label="搜索汉字或码位"
+          autocomplete="off"
+        /><button class="hot">查字</button>
+      </form>
+    </header>
+    <p id="message" role="alert"></p>
+    <nav>
+      <div class="row">
+        <h2 id="title">—</h2>
+        <small id="info"></small>
+      </div>
+      <div class="row">
+        <button id="prev">上一字</button><span id="position"></span
+        ><button id="next">下一字</button>
+      </div>
+    </nav>
+    <div class="columns" id="content" hidden>
+      <section>
+        <div class="drawing">
+          <canvas
+            id="main"
+            width="1068"
+            height="1068"
+            aria-label="放大后的笔画和中线"
+          ></canvas>
+        </div>
+        <div class="row controls">
+          <button class="hot" id="play">播放笔顺</button>
+          <button id="all">整字</button
+          ><button id="axis" aria-pressed="true">中线</button>
+          <select aria-label="播放速度" id="speed">
+            <option value=".5">0.5 倍</option>
+            <option selected value="1">1 倍</option>
+            <option value="2">2 倍</option>
+          </select>
+        </div>
+        <div class="meta">
+          <figure>
+            <canvas
+              id="small"
+              width="100"
+              height="100"
+              aria-label="原尺寸预览"
+            ></canvas>
+            <figcaption>100 × 100 px</figcaption>
+          </figure>
+          <div>
+            <p id="step" aria-live="polite"></p>
+            <p class="note">笔顺码</p>
+            <p id="sequence"></p>
+            <p id="source"></p>
+          </div>
+        </div>
+      </section>
+      <section>
+        <div class="row lead">
+          <h2>逐笔拆分</h2>
+          <small><i class="dot"></i> 起笔　<i class="dot tail"></i> 收笔</small>
+        </div>
+        <p class="note">选一笔查看轮廓和中线，再点同一笔恢复整字。</p>
+        <div id="cells"></div>
+      </section>
+    </div>
+    <footer>
+      方向键 ← →
+      切换汉字。播放时深色为已书写笔画，红色线条显示当前运笔方向。笔顺码依次用 1
+      至 5 表示横、竖、撇、点、折五类。
+    </footer>
+  </main>
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    let keys = [],
+      rows = {},
+      glyph,
+      paths = [],
+      pen = -1,
+      position = 0,
+      serial = 0;
+    let frame = 0,
+      playback = false,
+      axes = true,
+      progress = 1;
+    const ink = "#183832",
+      accent = "#bd452c",
+      faded = "#e2e4dd";
+    const format = (n) => n.toLocaleString("zh-CN");
+    function text(id, s) {
+      $(id).textContent = s;
+    }
+    async function json(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw Error("无法加载 " + url);
+      return response.json();
+    }
+    function dot(ctx, xy, fill, r) {
+      ctx.beginPath();
+      ctx.arc(...xy, r, 0, 2 * Math.PI);
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    function draw(
+      canvas,
+      selected,
+      small = false,
+      sequence = false,
+      fraction = 1,
+    ) {
+      const ctx = canvas.getContext("2d"),
+        scale = canvas.width / 1024;
+      ctx.resetTransform();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(scale, 0, 0, -scale, 0, 900 * scale);
+      for (const active of [false, true]) {
+        for (const [i, path] of paths.entries()) {
+          const dark =
+            selected < 0 || i === selected || (sequence && i < selected);
+          if (dark !== active) continue;
+          ctx.fillStyle = dark ? ink : faded;
+          ctx.fill(path, "evenodd");
+        }
+      }
+      if (selected < 0 || small || (!axes && !sequence)) return;
+      const line = glyph.medians[selected];
+      const distances = line.map(([x, y], i) =>
+        i ? Math.hypot(x - line[i - 1][0], y - line[i - 1][1]) : 0,
+      );
+      let remaining = distances.reduce((s, n) => s + n, 0) * fraction;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(...line[0]);
+      let tip = line[0];
+      for (let i = 1; i < line.length && remaining > 0; i++) {
+        const t = Math.min(1, remaining / (distances[i] || 1));
+        tip = line[i].map((v, j) => line[i - 1][j] + t * (v - line[i - 1][j]));
+        ctx.lineTo(...tip);
+        remaining -= distances[i];
+      }
+      ctx.strokeStyle = "#fffefa";
+      ctx.lineWidth = canvas.width > 100 ? 12 : 16;
+      ctx.stroke();
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = canvas.width > 100 ? 6 : 9;
+      ctx.stroke();
+      for (const [point, color] of [
+        [line[0], "#158372"],
+        [tip, accent],
+      ]) {
+        dot(ctx, point, "#fffefa", canvas.width > 100 ? 15 : 22);
+        dot(ctx, point, color, canvas.width > 100 ? 11 : 17);
+      }
+    }
+    function redraw() {
+      if (!glyph) return;
+      draw($("main"), pen, false, playback, progress);
+      draw($("small"), pen, true, playback);
+      text(
+        "step",
+        pen < 0
+          ? "共 " + paths.length + " 笔"
+          : "第 " + (pen + 1) + " / " + paths.length + " 笔",
+      );
+      Array.from($("cells").children).forEach((el, i) =>
+        el.setAttribute("aria-pressed", String(i === pen)),
+      );
+    }
+    function stop() {
+      cancelAnimationFrame(frame);
+      playback = false;
+      progress = 1;
+      text("play", "播放笔顺");
+    }
+    function select(i) {
+      stop();
+      pen = i;
+      redraw();
+    }
+    function populate() {
+      $("cells").replaceChildren();
+      paths.forEach((_, i) => {
+        const button = document.createElement("button"),
+          thumbnail = document.createElement("canvas");
+        thumbnail.width = thumbnail.height = 100;
+        button.append(thumbnail, "第 " + (i + 1) + " 笔");
+        button.addEventListener("click", () => select(pen === i ? -1 : i));
+        $("cells").append(button);
+        draw(thumbnail, i);
+      });
+    }
+    async function display(index) {
+      if (!keys[index]) return;
+      stop();
+      const id = ++serial;
+      const k = keys[index],
+        hex = k.codePointAt(0).toString(16);
+      try {
+        const data = await json("glyphs/" + hex + ".json");
+        if (id !== serial) return;
+        if (
+          data.char !== k ||
+          data.medians.length !== data.strokes.length ||
+          data.strokes.length !== rows[k].seq.length
+        )
+          throw Error("笔数或码位不一致");
+        glyph = data;
+        paths = glyph.strokes.map((d) => new Path2D(d));
+        position = index;
+        pen = -1;
+        text("title", k);
+        text("info", "U+" + hex.toUpperCase());
+        text("position", format(index + 1) + " / " + format(keys.length));
+        text("sequence", rows[k].seq);
+        text(
+          "source",
+          rows[k].reference + " · " + (rows[k].trajectory || "待核对"),
+        );
+        $("prev").disabled = index === 0;
+        $("next").disabled = index === keys.length - 1;
+        text("message", "");
+        $("content").hidden = false;
+        populate();
+        redraw();
+        history.replaceState(null, "", "#" + encodeURIComponent(k));
+        document.title = k + " · 文津宋体逐笔查阅";
+      } catch (err) {
+        if (id === serial) text("message", err.message);
+      }
+    }
+    function search(query) {
+      const trimmed = query.trim();
+      const hex = /^(?:U\+|0x)([0-9a-f]{4,6})$/i.exec(trimmed);
+      const code = hex ? parseInt(hex[1], 16) : 0;
+      const index = keys.indexOf(
+        hex && code <= 0x10ffff ? String.fromCodePoint(code) : trimmed,
+      );
+      if (index < 0) {
+        text("message", "字表中未找到，请输入单个汉字或 Unicode 码位。");
+        return;
+      }
+      display(index);
+    }
+    $("lookup").addEventListener("submit", (e) => {
+      e.preventDefault();
+      search($("input").value);
+    });
+    $("prev").onclick = () => display(position - 1);
+    $("next").onclick = () => display(position + 1);
+    $("all").onclick = () => select(-1);
+    $("axis").onclick = () => {
+      axes = !axes;
+      $("axis").setAttribute("aria-pressed", String(axes));
+      populate();
+      redraw();
+    };
+    $("play").onclick = () => {
+      if (playback) {
+        select(pen);
+        return;
+      }
+      if (!glyph) return;
+      playback = true;
+      pen = 0;
+      let start = performance.now();
+      text("play", "停止");
+      function tick(now) {
+        const duration = 640 / Number($("speed").value);
+        const fraction = Math.max(0, (now - start) / duration);
+        progress = Math.min(1, fraction * 1.18);
+        if (fraction >= 1) {
+          if (pen + 1 === paths.length) {
+            select(-1);
+            return;
+          }
+          pen++;
+          progress = 0;
+          start = now;
+        }
+        redraw();
+        frame = requestAnimationFrame(tick);
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    addEventListener("keydown", (e) => {
+      if (
+        e.isComposing ||
+        e.target.matches("input,select") ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey
+      )
+        return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        display(position + (e.key === "ArrowLeft" ? -1 : 1));
+      }
+    });
+    addEventListener("hashchange", () =>
+      search(decodeURIComponent(location.hash.slice(1))),
+    );
+    try {
+      rows = await json("catalogue.json");
+      keys = Object.keys(rows);
+      text("edition", "MAKE ME A SONGTI　/　" + format(keys.length) + " 字");
+      const initial = decodeURIComponent(location.hash.slice(1));
+      if (!initial || !rows[initial]) await display(0);
+      if (initial) search(initial);
+    } catch (err) {
+      text(
+        "message",
+        location.protocol === "file:"
+          ? "请用本机 HTTP 服务打开这个目录。"
+          : err.message,
+      );
+    }
+  </script>
+</html>

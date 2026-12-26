@@ -1,0 +1,177 @@
+"""Build Song-style stroke drawings and measure them independently."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+from pathlib import Path
+
+from songti.infer import STRATEGIES
+
+
+def positive(value: str) -> int:
+    count = int(value)
+    if count < 1:
+        raise argparse.ArgumentTypeError("Choose a positive integer")
+    return count
+
+
+def parser() -> argparse.ArgumentParser:
+    root = argparse.ArgumentParser(prog="songti", description=__doc__)
+    commands = root.add_subparsers(dest="command", required=True)
+
+    def command(name: str, description: str, *paths: str, parallel=False, subset=False):
+        cmd = commands.add_parser(name, help=description, description=description)
+        for path in paths:
+            cmd.add_argument(path, type=Path)
+        if parallel:
+            cmd.add_argument(
+                "-j", "--jobs", type=positive, default=2, help="Worker processes (default 2)"
+            )
+        if subset:
+            cmd.add_argument("--chars", help="Characters to process in inventory order")
+        return cmd
+
+    command("prepare", "Build a library from source ink, labels and donors", "source", "output")
+    gen = command(
+        "infer",
+        "Generate new drafts from the library",
+        "data",
+        "output",
+        parallel=True,
+        subset=True,
+    )
+    gen.add_argument(
+        "--strategy",
+        choices=STRATEGIES,
+        default="adaptive",
+        help="Search strategy (default adaptive)",
+    )
+
+    edit = command(
+        "revise",
+        "Propose local geometric edits in a fresh directory",
+        "data",
+        "source",
+        "output",
+        parallel=True,
+        subset=True,
+    )
+    edit.add_argument("--passes", help="Comma-separated repair names, in order")
+    command(
+        "transcribe",
+        "Convert a graphics.txt volume to editable pen plans",
+        "data",
+        "graphics",
+        "output",
+    )
+    command("assemble", "Render plans using original ink", "data", "plans", "output", subset=True)
+
+    command(
+        "audit",
+        "Inspect saved drawings using independent references",
+        "reference",
+        "drawings",
+        "output",
+        parallel=True,
+        subset=True,
+    )
+    command(
+        "regress",
+        "Blindly inspect controls and score target strokes",
+        "reference",
+        "controls",
+        "output",
+        parallel=True,
+    )
+    command(
+        "publish",
+        "Export a fully inspected volume locally",
+        "reference",
+        "drawings",
+        "audit",
+        "output",
+    )
+    command("check", "Check the integrity of an exported volume", "volume")
+    diff = command("compare", "Compare two audits under one inspector", "before", "after")
+    diff.add_argument("--output", type=Path, help="Save paired changes in a new directory")
+    watch = command("monitor", "Serve progress and the volume on localhost", "config")
+    watch.add_argument("--port", type=positive, default=4419)
+    return root
+
+
+def dispatch(args: argparse.Namespace) -> dict | None:
+    """Import only the chosen operation, keeping lightweight commands independent."""
+    match args.command:
+        case "prepare":
+            from songti.prepare import prepare
+
+            return prepare(args.source, args.output)
+        case "infer":
+            from songti.infer import infer
+
+            return infer(
+                args.data, args.output, chars=args.chars, jobs=args.jobs, strategy=args.strategy
+            )
+        case "revise":
+            from songti.repair.runner import revise
+
+            options = {"passes": args.passes} if args.passes is not None else {}
+            return revise(
+                args.data, args.source, args.output, chars=args.chars, jobs=args.jobs, **options
+            )
+        case "transcribe":
+            from songti.art import transcribe
+
+            return transcribe(args.data, args.graphics, args.output)
+        case "assemble":
+            from songti.art import assemble
+
+            return assemble(args.data, args.plans, args.output, chars=args.chars)
+        case "audit":
+            from songti.inspect.runner import audit
+
+            return audit(
+                args.reference, args.drawings, args.output, chars=args.chars, jobs=args.jobs
+            )
+        case "regress":
+            from songti.regression import regression
+
+            return regression(args.reference, args.controls, args.output, jobs=args.jobs)
+        case "publish":
+            from songti.volume import publish
+
+            return publish(args.reference, args.drawings, args.audit, args.output)
+        case "check":
+            from songti.volume import check
+
+            return check(args.volume)
+        case "compare":
+            from songti.comparison import compare
+
+            return compare(args.before, args.after, args.output)
+        case "monitor":
+            from songti.dashboard import serve
+
+            if args.port > 65535:
+                raise ValueError("Choose a port from 1 to 65535")
+            serve(args.config, args.port)
+            return None
+        case _:
+            raise ValueError(f"Unknown command: {args.command}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    cli = parser()
+    args = cli.parse_args(argv)
+    try:
+        report = dispatch(args)
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        cli.exit(2, f"songti {args.command}: {exc}\n")
+    if report is None:
+        return 0
+    # Keep long review and edit lists in the on-disk summary only.
+    brief = {k: v for k, v in report.items() if k not in {"review", "characters"}}
+    print(json.dumps(brief, ensure_ascii=False, allow_nan=False))
+    return int(any(report.get(field) for field in ("missing", "unavailable", "flagged")))

@@ -1,0 +1,46 @@
+{
+  "title": "v3 全表生成与验收",
+  "volume": "../build/reproduction/volume",
+  "flows": [
+    {
+      "title": "修订版复现",
+      "note": "由笔画方案与原字重建整卷，独立验收后可逐笔查阅。另跑 384 份对照。",
+      "total": 11062,
+      "steps": [
+        ["assemble", "按方案重建", "../build/reproduction/drawings"],
+        ["browser", "浏览器验收", "../build/reproduction/audit"],
+        ["inspect", "独立逐笔复验", "../build/reproduction/audit"]
+      ]
+    },
+    {
+      "title": "通用推断 · 首稿基线",
+      "note": "重构前的首轮检索，排除本字模板。验收单独统计缺稿和待复核。",
+      "total": 11062,
+      "steps": [
+        ["infer", "切分与中线", "../build/inference"],
+        ["browser", "浏览器验收", "../build/proof-baseline"],
+        ["inspect", "独立逐笔复验", "../build/proof-baseline"]
+      ]
+    },
+    {
+      "title": "通用推断 · 按需重试",
+      "note": "每字从原墨重新推断。布局不确定时增加搜索，仍无可用稿时才进入深度搜索。",
+      "total": 11062,
+      "steps": [
+        ["infer", "切分与中线", "../build/adaptive"],
+        ["browser", "浏览器验收", "../build/proof-adaptive"],
+        ["inspect", "独立逐笔复验", "../build/proof-adaptive"]
+      ]
+    },
+    {
+      "title": "通用推断 · 几何修订",
+      "note": "只按局部轮廓和中线修订，保留上游原稿。所有稿件重新验收。",
+      "total": 11062,
+      "steps": [
+        ["revise", "试修接缝和笔缘", "../build/revised"],
+        ["browser", "浏览器验收", "../build/proof-revised"],
+        ["inspect", "独立逐笔复验", "../build/proof-revised"]
+      ]
+    }
+  ]
+}

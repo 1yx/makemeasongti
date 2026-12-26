@@ -1,0 +1,16 @@
+# Source packs and generated files stay local.
+/data/
+/build/
+/local/
+/dist/
+/node_modules/
+/.venv/
+/.cache/
+/.ruff_cache/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+*.log
+.coverage
