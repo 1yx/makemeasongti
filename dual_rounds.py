@@ -62,13 +62,33 @@ def check_refresh(old, new, *, revised=False):
             for i, path in enumerate(modules, 4):
                 if path.name in {"pie_audit.py", "spatial_retry.py"}:
                     baseline = baseline[:i] + [None] + baseline[i:]
-        # Only the reviewed spatial donor filter may replace Round 8's transfer logic.
+        # Permit only consecutive, known transfer revisions under explicit opt-in.
         transfer = next(i for i, path in enumerate(modules, 4) if path.name == "transfer.py")
+        revisions = (
+            "3603dcab708eee84377df6dfe070a1ef753cf9da5a47229eed9a187eb400f807",
+            "6cdb8f44e954a797b82fe985b35208b2140816608ff39bed6f5875fd2f43276f",
+            "5b11ccd5fbfa307f250c1e63aaecacb271401e326aac11bab38d195051e24507",
+        )
         if (len(baseline) == len(new["inputs"]) > transfer and
-                baseline[transfer] == "3603dcab708eee84377df6dfe070a1ef753cf9da5a47229eed9a187eb400f807" and
-                new["inputs"][transfer] == "6cdb8f44e954a797b82fe985b35208b2140816608ff39bed6f5875fd2f43276f"):
+                (baseline[transfer], new["inputs"][transfer]) in zip(revisions, revisions[1:])):
             allowed.add(transfer)
         geometry = sorted((root / "geometry").glob("*.mjs"))
+        # Upgrade the playback check and its verdict version together.
+        playback = {
+            "stroke-review.mjs": (
+                "b9f843d0d1b63c27734cfe72d6d19de5f18001f5e0187c7fec1ca65f96d5c6a0",
+                "c5b38f43d484dacde8788ea41af7c5266a2d31fbd37c855b6f4d31d2fcbcd781",
+            ),
+            "acceptance-judgment.mjs": (
+                "a2539f886fca04b72055efffedb3c7e1b13d4199864ba2dd9d71984a8063dd6a",
+                "eefdc3ac787d96308921a83c82cca9eeda1bdee4d6a7ef6d207fa72b26179b08",
+            ),
+        }
+        pair = {i: playback[path.name] for i, path in enumerate(geometry, 4 + len(modules))
+                if path.name in playback}
+        if len(pair) == 2 and all(i < min(len(baseline), len(new["inputs"])) and
+                                  (baseline[i], new["inputs"][i]) == hashes for i, hashes in pair.items()):
+            allowed.update(pair)
         allowed.add(4 + len(modules) + len(geometry))  # bench/stroke_summary.py
         allowed.update(i for i, path in enumerate(geometry, 4+len(modules))
                        if path.name == "stroke-landmarks.mjs")
@@ -100,7 +120,7 @@ def collect(latest, states, seeds, rules, veto, pool, folder, rnd, *, prior=None
         original = prior[1] if inherited else seeds
         recursive = {}
         if inherited and history is not None:
-            original, recursive = history[origin]
+            original, recursive = history.get(src, history[origin])
         parents = set()
         for match in cut["matches"]:
             c = match["char"]
@@ -184,6 +204,16 @@ def lineage(source, plan):
     return plan, chain
 
 
+def round_owners(chain):
+    """The first run of a round owns its frozen input banks, even after supplements."""
+    owners = {}
+    for directory in reversed(chain):
+        end = read(directory / "summary.json")["round"]
+        for i in range(len(owners)+1, end):
+            owners[i] = directory
+    return owners
+
+
 def checkpoint(source, initial, chain=None):
     summary = read(source / "summary.json")
     if summary["status"] not in {"无新增样本", "无新增样本或模板", "达到轮次上限", "全部通过"}:
@@ -199,14 +229,33 @@ def checkpoint(source, initial, chain=None):
     latest = {}
     stamps = {}
     chain = chain or {source: initial}
-    owners = {}
-    for directory in reversed(chain):
-        end = read(directory / "summary.json")["round"]
-        for i in range(len(owners)+1, end):
-            owners[i] = directory
+    owners = round_owners(chain)
+    supplements = {}
+    successors = {}
+    for directory, plan in chain.items():
+        if "increment" not in plan:
+            continue
+        batch = plan["increment"]
+        n = batch["round"]
+        for k, signature in batch["stamps"].items():
+            if k not in rows or n not in owners:
+                raise ValueError("增量来源冲突 " + k)
+            # The chain runs newest first. A later release must name the
+            # exact signed predecessor before superseding its result.
+            if k in supplements:
+                if successors[k].get(k) != signature:
+                    raise ValueError("增量来源冲突 " + k)
+                successors[k] = batch.get("supersedes", {})
+                continue
+            successors[k] = batch.get("supersedes", {})
+            supplements[k] = (directory / f"round{n:02d}" / "increment", n, signature)
     for k in initial["chars"]:
         src, n = Path(rows[k]["folder"]), rows[k]["round"]
-        if n:
+        if k in supplements:
+            folder, origin, expected = supplements[k]
+            if (src, n) != (folder, origin) or rows[k]["state"] != "通过":
+                raise ValueError("增量成稿来源或状态变化 " + k)
+        elif n:
             if n not in owners or src.parent != owners[n] / f"round{n:02d}":
                 raise ValueError("无效来源轮次 " + k)
             if src not in stamps:
@@ -235,15 +284,28 @@ def run(source, out, workers=4, size=72, limit=None, *, refresh=False, revised=F
         if not refresh and current != plan["policy"]:
             raise ValueError("引擎、审核规则或生产模板已变化")
         latest, result, bank, start = checkpoint(source, initial, chain)
+        owners = round_owners(chain)
         history = {0: (initial["policy"]["seeds"], {})}
         for src, n in latest.values():
             if n in history:
                 continue
-            owner = chain[src.parent.parent]
-            donors = read(src.parent / "pool.json") if "original_plan" in owner else {}
+            owner = chain[owners[n]]
+            donors = read(owners[n] / f"round{n:02d}" / "pool.json") if "original_plan" in owner else {}
             if any(v["round"] > n or v["source_round"] >= n for v in donors.values()):
                 raise ValueError("模板来自未完成轮次")
             history[n] = owner["policy"]["seeds"], donors
+        # Incremental corrections can be generated against the most recent
+        # completed pool, including earlier increments of the same round.
+        for directory, release in chain.items():
+            inc = release.get("increment", {})
+            if "donor_pool" not in inc:
+                continue
+            src = directory / f"round{inc['round']:02d}" / "increment"
+            parent = Path(release["source"])
+            pool_file = parent / f"round{inc['round']+1:02d}" / "pool.json"
+            if digest(pool_file.read_bytes()) != inc["donor_pool"]:
+                raise ValueError("增量迁移来源变化")
+            history[src] = chain[parent]["policy"]["seeds"], read(pool_file)
         shape = next(d / "stroke-bank.npz" for d in chain if (d / "banks.json").exists())
         if digest(shape.read_bytes()) != read(shape.parent / "banks.json")[shape.name]:
             raise ValueError("源笔形库变化")

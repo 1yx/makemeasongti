@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>横画拆边 · 几何复核</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:20px;background:#f5f7f5;color:#173832;font:15px/1.6 system-ui;font-variant-numeric:tabular-nums}
+header,.bar,nav,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}header,.bar{justify-content:space-between}
+h1,h2,h3,p,figure{margin:0}h1{font-size:26px}h2{font-size:20px}h3{font-size:16px}p{margin:5px 0}a{color:#006c5c;text-underline-offset:3px}
+small,.muted,figcaption{font-size:14px;color:#58716b}button,input,select{font:inherit;background:white;border:1px solid #cfddd7;border-radius:8px;color:#12564b;padding:5px 11px}
+button,select{cursor:pointer}button:hover,button:focus-visible{background:#e4f4ed}button.on{border-color:#076c5a;background:#076c5a;color:white}
+button:disabled{opacity:.45;cursor:default}input{width:165px}section{margin:16px 0;padding:19px 22px;background:white;border:1px solid #dae4df;border-radius:15px;scroll-margin-top:10px}
+.metrics,.drawings{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}.metrics button{display:grid;text-align:left;padding:12px 16px;background:#f4f8f6;border:1px solid transparent}
+.metrics button:hover{border-color:#148870}.metrics strong{font-size:26px;line-height:1.3}.metrics button:first-child{background:#fff4eb;color:#9e370f}
+.drawings{grid-template-columns:repeat(auto-fit,minmax(245px,1fr))}figure{background:#f5f8f6;text-align:center;padding:11px;border-radius:10px;min-width:0}svg{width:100%;height:clamp(160px,22vw,275px);display:block}
+#viewer{border-top:1px solid #e0eae4;margin-top:15px;padding-top:14px}#keys{max-height:112px;overflow:auto;padding:2px 0;align-content:start}#keys button{padding:4px 9px}#tabs{margin:12px 0}
+.warn{color:#ae3a0d}.notice{border-left:3px solid #cd571c;background:#fff7f0;padding:8px 12px}.note{border-left:3px solid #388272;background:#f0f7f4;padding:8px 12px}
+.table{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;margin:12px 0}th,td{text-align:right;padding:7px 10px;border-bottom:1px solid #e1eae6}th{color:#53716a;font-weight:500;background:#f6faf8}th:first-child,td:first-child{text-align:left}
+#archive nav{margin:12px 0}#searchbar{margin-top:12px}summary{cursor:pointer;color:#136557}footer{padding:0 4px 16px}
+@media(max-width:650px){body{padding:10px;font-size:14px}section{padding:12px}.metrics{grid-template-columns:1fr 1fr;gap:6px}.metrics button{padding:8px}h1{font-size:22px}.drawings{grid-template-columns:1fr}svg{height:180px}input{width:110px}}
+</style>
+<header><h1>横画拆边 · 几何复核</h1><nav><a href="#all">第十轮全量统计 ↓</a>　<a href="horizontal-ab.html">原字对照 ↗</a>　<a href="hair-edges.html#鬒-3">髟部短横 ↗</a></nav></header>
+<section id="top"></section>
+<section id="review">
+<div class="bar"><h2 id="heading"></h2><nav id="tabs"></nav></div>
+<div class="bar"><div id="desc" class="muted"></div><form class="actions" id="find"><input id="query" placeholder="查找，如侯-7" aria-label="查找横画"><button>查找</button></form></div>
+<div class="bar" id="searchbar"><div class="actions"><button id="prev">← 上一笔</button><button id="next">下一笔 →</button><span id="pos"></span></div><span id="feedback" class="warn"></span><small>方向键 ← / → 切换笔画</small></div>
+<nav id="keys"></nav><div id="viewer"></div>
+</section>
+<section id="all"><div id="archive"></div></section>
+<footer class="muted" id="foot"></footer>
+<script>
+const D=__PAYLOAD__;
+const $=id=>document.getElementById(id), A=D.archive,F=D.fresh, old=Object.keys(A),fresh=Object.keys(F);
+const num=n=>n.toLocaleString('zh-CN'),deg=x=>x.toFixed(3)+'°',third=z=>z.third&&z.third[0]!=='符合',risk=z=>z.rails||third(z)||z.bridge||z.peak>=D.turn||z.over;
+const group=(keys,db,test)=>keys.filter(k=>test(db[k],k)), archive=test=>group(old,A,test), replay=test=>group(fresh,F,test);
+const bad=replay(risk),unknown=replay(z=>z.unknown), changed=replay((z,k)=>A[k].over&&!z.over),counts=replay(z=>z.count),bugs=replay(z=>z.drawing.fontBugs);
+const thirds=archive(z=>z.third),thirdBad=archive(third),over=archive(z=>z.over),peak=archive(z=>z.peak>=D.turn),bridges=archive(z=>z.bridge),unclear=archive(z=>z.unknown),diff=archive(z=>z.count),parts=archive(z=>z.partial);
+const names=new Set(fresh.map(k=>k.split('-')[0])), pct=(100*D.cap).toFixed(3)+'%';
+const probes=[...new Set([...thirdBad,...bridges,...peak,...over])], notRun=probes.filter(k=>!F[k]);
+const tiny=bridges.filter(k=>A[k].bridge[2]===0&&Math.max(...A[k].bridge[1])<1);
+const lists={
+ pending:['疑点未重跑',notRun,'这些笔画只提供第十轮存档，尚无对应的局部重跑稿。'],
+ tiny:['零上限 · 小于 1°',tiny,'同形态接缝的归纳上限为 0°，最大转角不到 1°。此处仅作分组，未修改阈值。'],
+ focus:['重点复核',[...new Set([...bad,...unknown,...counts,...bugs])],'重跑稿分别标出几何疑点、证据不足和覆盖引起的边数差异。'],
+ fixed:['重叠消失',changed,'选择一笔后切到第十轮存档，可查看原来的三角重叠。'],
+ fresh:['全部重跑',fresh,'仅核对已落盘的局部重跑稿，复算五维与拆边几何。'],
+ third:['第③边',thirdBad,'齐横 · 有尾衬 · 无尾覆，六边且第③边完整来自原字。'],
+ overlap:['三角重叠',over,'接缝折线与邻笔直边围成的区域中，双方实际占有的墨迹。'],
+ peak:['接缝急转',peak,'原字两段之间的连接段内或端点转角达到 '+D.turn+'°，仅作定位提示。'],
+ bridge:['接缝超限',bridges,'上下缘切分桥两侧原字轮廓可确认，转角超过同形态、同侧的归纳上限。'],
+ unknown:['证据不足',unclear,'至少一座桥缺少可验证的外缘、直桥或同组上限。'],
+ diff:['边数不同',diff,'覆盖可能增加或减少可见边，边数不同不直接判错。'],
+ partial:['第③边局部覆盖',parts,'只测量原字露出段。'],
+ all:['全部存档',old,'按第十轮存档笔号浏览。']
+};
+const button=(mode,text)=>'<button data-mode="'+mode+'">'+text+'</button>';
+$('top').innerHTML='<div class="bar"><h2>局部重跑　'+names.size+' 字 · '+fresh.length+' 笔横画</h2><small>复算于 '+D.updated+'</small></div><div class="metrics">'+
+ [['focus',bad.length,'有几何疑点'],['focus',unknown.length,'接缝证据不足'],['fixed',changed.length,'旧稿三角重叠已消失'],['fresh',replay(z=>!z.count).length+' / '+fresh.length,'符合本组常见边数']].map(([m,v,t])=>button(m,'<strong>'+v+'</strong>'+t)).join('')+'</div>'+
+ '<p>几何疑点　<b class="warn">'+(bad.join('、')||'无')+'</b>　　接缝证据不足　'+(unknown.join('、')||'无')+'　　边数不同　'+(counts.join('、')||'无')+'</p><p class="muted">已登记字体 BUG 仅在对应位置跨过缺口测量。重跑稿各项可重叠，单项符合不代表整字通过。</p>';
+const archiveModes=['third','bridge','peak','overlap','diff','unknown','partial','pending','tiny','all'];
+const tab=m=>button(m,lists[m][0]+' '+num(lists[m][1].length));
+const buckets=[...new Set(thirdBad.map(k=>A[k].third[0]))];
+$('archive').innerHTML='<div class="bar"><h2>第十轮存档 · '+num(old.length)+' 笔横画</h2><small>'+D.snapshot+'　未替换为局部重跑稿</small></div>'+
+ '<p>按笔去重，接缝超限、急转、三角重叠与第③边待查共涉及 <b>'+probes.length+' 笔</b>。其中 '+(probes.length-notRun.length)+' 笔有重跑对照，另有 '+notRun.length+' 笔只有存档。各列有交集。</p><p class="muted">接缝超限中有 '+bridges.filter(k=>A[k].bridge[2]===0).length+' 笔的归纳上限为 0°，其中 '+tiny.length+' 笔实测不到 1°。第③边待查的 '+thirdBad.length+' 笔均按原字矢量测量，需先核对边界和字形。</p><nav>'+archiveModes.map(tab).join('')+'</nav>'+
+ '<div class="table"><table><thead><tr><th>形态 · 头衬 · 尾衬 · 头覆 · 尾覆</th><th>笔数</th><th>常见边数</th><th>边数不同</th><th>三角重叠</th><th>接缝急转</th><th>接缝超限</th><th>第③边待查</th></tr></thead><tbody>'+
+ D.groups.map((f,i)=>'<tr><td>'+f.join(' · ')+'</td>'+[old,D.refs[i],diff,over,peak,bridges,thirdBad].map(v=>'<td>'+num(Array.isArray(v)?v.filter(k=>A[k].g===i).length:v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
+ '<h3>第③边 · 直线或连续微弧</h3><p>第③边可完整追溯的六边齐横（有尾衬、无尾覆）共 '+num(thirds.length)+' 笔，'+num(thirds.length-thirdBad.length)+' 笔符合，<b class="warn">'+thirdBad.length+' 笔待查</b>。整边弓高比上限 '+pct+'，相邻段切线夹角容差 '+D.join+'°。</p>'+
+ buckets.map(v=>'<nav><b>'+v+'</b>'+thirdBad.filter(k=>A[k].third[0]===v).map(k=>'<button data-key="'+k+'" data-mode="third">'+k+'</button>').join('')+'</nav>').join('')+
+ '<p>第③边局部覆盖的 '+parts.length+' 笔中，'+parts.filter(k=>A[k].partial[0]).length+' 笔露出段符合。</p>'+
+ '<details><summary>统计口径与限制</summary><p>原字矢量用于定位边界，齐横有尾衬通常六边、无尾衬四边，类似提五边。局部重跑另外检查可定位的齐横笔身、衬线和未覆盖端。第③边取整条弦上的最大垂距与弦长之比，并检查方向、弦内侧偏移及各段衔接。</p><p>接缝急转按 '+D.turn+'° 检索。接缝超限使用笔身切分桥的同类归纳值，排除目标整字后按形态及上下缘分别计算。重跑稿沿用存档中同字、同侧、同形态的上限。缺少证据单列，已登记的缺陷桥不参与该项统计。</p></details>';
+$('foot').textContent='只读诊断 · 统计来自已保存的轮廓。本页不会修改正式成稿、验收结论或人工记录。';
+</script>
+<script>
+let mode='focus',key='',keys=[],showOld=false,revision=0;
+const edgePts=(b,i)=>[b.edges.at(i-1).at(-1).slice(1,3),...b.edges[i].map(c=>c.slice(1,3))];
+const line=p=>'M'+p.join(' L');
+const outline=(b,i)=>'M'+edgePts(b,i)[0]+b.edges[i].map(c=>(c.length===5?' Q'+c.slice(3)+' ':' L')+c.slice(1,3)).join('');
+const trace=(d,color,width=2)=>'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+function gapFocus(b){
+ const [a,e,turns]=b.gaps.reduce((u,v)=>Math.max(...u[2])>=Math.max(...v[2])?u:v);
+ const pts=[a];
+ for(const edge of b.edges)for(const c of edge){
+  if(c[0]!=='?'||String(pts.at(-1))===String(e))continue;
+  const j=edge.indexOf(c), p=j?edge[j-1]:b.edges.at(b.edges.indexOf(edge)-1).at(-1);
+  if(String(p.slice(1,3))===String(pts.at(-1)))pts.push(c.slice(1,3));
+ }
+ const v=pts[turns.indexOf(Math.max(...turns))];
+ return v&&String(pts.at(-1))===String(e)?{pts,center:v,span:24}:{pts:[a,e]};
+}
+function draw(b,z,focus,title){
+ const all=b.edges.flatMap((e,i)=>edgePts(b,i)), pts=focus?.pts||all;
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ const dx=Math.max(...xs)-Math.min(...xs),dy=Math.max(...ys)-Math.min(...ys);
+ const [x,y]=focus?.center||[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2];
+ const w=focus?.span||(focus?Math.max(15,dx*1.55,dy*1.85):dx+40),h=focus?w*.79:dy+40;
+ let marks=b.edges.map((_,i)=>trace(outline(b,i),i%2?'#357bb1':'#007664',1.6)).join('');
+ for(const o of b.overlap)for(const poly of o[3])marks+='<path d="'+line(poly)+'Z" fill="#f17c3a" fill-opacity=".85"/>';
+ if(focus){
+  if(focus.chord)marks+=trace(line([pts[0],pts.at(-1)]),'#859d97',1.2);
+  marks+=trace(focus.d||line(pts),'#ce4b0c',2.6);
+  if(focus.center)marks+='<circle cx="'+x+'" cy="'+y+'" r="'+w*.012+'" fill="white" stroke="#b9380c" stroke-width="'+w*.005+'"/>';
+ }else{
+  for(const e of b.edges){const [,px,py]=e.at(-1);marks+='<circle cx="'+px+'" cy="'+py+'" r="'+Math.max(1.6,w*.006)+'" fill="white" stroke="#196650"/>'}
+ }
+ return '<figure><svg viewBox="'+[x-w/2,-y-h/2,w,h].join(' ')+'"><g transform="scale(1,-1)"><path d="'+b.raw+'" fill="#dce5e1" fill-rule="evenodd"/><path d="'+b.path+'" fill="#bfe4d8"/>'+marks+'</g></svg><figcaption>'+title+'</figcaption></figure>';
+}
+function show(b,z){
+ const f=z.f||D.groups[z.g], isNew=!!z.f;
+ const labels=[],pics=[];
+ const zoom=(p,t)=>pics.push(draw(b,z,p,t));
+ const edge=(i,title)=>zoom({pts:edgePts(b,i),d:outline(b,i),chord:i===2},title);
+ const flags=[];
+ if(z.rails)flags.push(z.rails.join('、')+'待查');
+ if(z.over){
+  const [neighbor,pts,area]=b.overlap[0];
+  flags.push('与邻笔重复占有墨迹');
+  labels.push('与第 '+neighbor+' 笔的重复墨区面积为 '+area+' 平方字体单位。');
+  zoom({pts},'三角重叠 · 邻笔 '+neighbor);
+ }
+ if(z.peak>=D.turn){
+  flags.push('接缝急转 '+deg(z.peak));
+  zoom(gapFocus(b),'切分桥 · 最大转角 '+deg(z.peak));
+  if(z.vertex)labels.push('折点 '+z.vertex.join('，')+(z.original?' 可在原字中定位':' 未匹配原字节点')+(z.depth!=null?'，距两端水平连线 '+z.depth+' 个字体单位':'')+'。折点两侧的切分桥需要独立复核。');
+ }
+ if(z.bridge){
+  const [top,angles,limit,pts,neighbor]=z.bridge;
+  flags.push((top?'上':'下')+'缘接缝超限');
+  labels.push('与第 '+neighbor+' 笔接缝两侧转角 '+angles.map(deg).join('、')+'，归纳上限 '+deg(limit)+'。');
+  zoom({pts},'同侧切分桥 · 邻笔 '+neighbor);
+ }
+ if(z.unknown){
+  flags.push('接缝证据不足');
+  for(const [top,j,sides,pts,angles] of z.missing||[]){
+   labels.push('与第 '+j+' 笔的'+(top?'上':'下')+'缘接缝，'+(sides.every(Boolean)?'缺少适用的直桥或归纳上限':(!sides[0]?'左':'右')+'侧原字外缘未确认')+'，测得转角 '+angles.map(deg).join('、')+'。');
+   zoom({pts},'接缝位置 · 邻笔 '+j);
+  }
+ }
+ if(z.count){
+  flags.push(z.count);
+  if(z.count==='头部覆盖')labels.push('左端存在覆盖，保留可见轮廓，额外边界不单独判错。');
+ }
+ if(z.third){
+  const [state,bow,angle,n]=z.third;
+  if(third(z))flags.push('第③边'+state);
+  labels.push('第③边 '+state+' · '+n+' 段 · 整边弓高比 '+bow.toFixed(4)+'%（上限 '+pct+'） · 最大接点转角 '+angle.toFixed(4)+'°。');
+  if(third(z)||mode==='third')edge(2,'第③边 · 灰线为弦');
+ }
+ if(z.partial)labels.push('第③边可见部分为'+(z.partial[1]?'直线':'微弧')+'，'+(z.partial[0]?'符合':'待查')+'。');
+ for(const [top,a,m] of z.angles||[])if(a>0)labels.push((top?'上':'下')+'缘接缝最大转角 '+deg(a)+'，归纳上限 '+deg(m)+'。');
+ for(const bug of b.fontBugs||[]){
+  zoom({pts:bug.points,span:11},'字体 BUG '+bug.id+' · 已登记');
+  labels.push('字体 BUG '+bug.id+'　'+bug.observation+' 仅在测量副本上跨过该处，按 '+b.rawCount+' → '+z.n+' 边检查。');
+ }
+ if(z.partial&&b.edges.length>2&&!pics.length)edge(2,'第③边 · 含接触段');
+ if(!pics.length&&b.edges.length){
+  if(z.count==='头部覆盖'&&b.edges.length>=2){
+   const j=b.edges.length-2;
+   zoom({pts:[...edgePts(b,j),...edgePts(b,j+1)],d:outline(b,j)+outline(b,j+1)},'头部覆盖 · 左端分界');
+  }else if(f[3]==='有'||(isNew&&A[key].over&&f[4]!=='有'))edge(z.n-1,'左端接缝');
+  else if(f[4]==='有')edge(Math.max(0,z.n-3),'尾部接缝');
+  else if(z.third)edge(2,'第③边 · 灰线为弦');
+  else if(f[0]==='类似提'&&z.n===5)edge(3,'头部衬线');
+  else edge(0,'上缘');
+ }
+ const prev=A[key],now=F[key];
+ const sw=now?'<div class="actions"><button id="current" class="'+(isNew?'on':'')+'">重跑稿</button><button id="original" class="'+(!isNew?'on':'')+'">第十轮存档</button></div>':'<small>第十轮存档</small>';
+ $('viewer').innerHTML='<div class="bar"><h2>'+key+'　'+f.join(' · ')+'</h2>'+sw+'</div>'+
+ '<p class="'+(risk(z)?'notice':'note')+'">'+(flags.join('　')||'本页已测项目未发现异常')+'　 ·　'+z.n+' 边　 ·　三角重叠 '+z.over+' 处</p>'+
+ (now?'<p class="muted">存档 → 重跑　边数 '+prev.n+' → '+now.n+'　　三角重叠 '+prev.over+' → '+now.over+'　　桥段最大转角 '+deg(prev.peak)+' → '+deg(now.peak)+'</p>':'')+
+ '<div class="drawings">'+(b.edges.length?draw(b,z,null,'原字背景 · 独立笔缘'):'未定位')+pics.join('')+'</div>'+
+ labels.map(t=>'<p>'+t+'</p>').join('')+'<nav><small>第十轮存档详情</small><a href="horizontal-ab.html#'+key+'">原字与拆边 ↗</a>　<a href="horizontal-edges.html#'+key+'">接缝测量 ↗</a></nav>';
+ if(now)for(const [id,old] of [['current',false],['original',true]])$(id).onclick=()=>{showOld=old;render()};
+}
+async function render(){
+ const token=++revision,idx=keys.indexOf(key);
+ $('prev').disabled=idx<=0;$('next').disabled=idx>=keys.length-1;
+ $('pos').textContent=(idx+1)+' / '+num(keys.length);
+ const start=Math.max(0,Math.min(idx-24,keys.length-60));
+ $('keys').innerHTML=keys.slice(start,start+60).map(k=>'<button data-key="'+k+'" class="'+(key===k?'on':'')+'">'+k+'</button>').join('');
+ const active=$('keys').querySelector('.on');
+ if(active)$('keys').scrollTop=active.offsetTop-$('keys').firstElementChild.offsetTop-38;
+ const z=!showOld&&F[key]||A[key];
+ if(z.drawing)return show(z.drawing,z);
+ $('viewer').textContent='读取存档…';
+ try{
+  const res=await fetch('horizontal-ab/'+Math.floor(z.i/D.batch)+'.json');
+  if(!res.ok)throw Error('读取存档失败');
+  const b=(await res.json())[z.i%D.batch];
+  if(b.key!==key)throw Error('存档顺序已变化，请重新生成页面');
+  if(token===revision)show(b,z);
+ }catch(e){if(token===revision)$('viewer').textContent=e.message}
+}
+function pick(m,k,scroll=false){
+ if(!lists[m][1].length){if(!key)pick('fresh');return;}
+ mode=m;keys=lists[m][1];key=keys.includes(k)?k:keys[0];
+ showOld=archiveModes.includes(m);
+ $('feedback').textContent='';
+ $('heading').textContent=showOld?'第十轮存档 · '+lists[m][0]:'局部重跑 · '+lists[m][0];
+ $('desc').textContent=lists[m][2];
+ $('tabs').innerHTML=(showOld?['focus','third','bridge','peak','overlap']:['focus','fixed','fresh','third']).map(tab).join('');
+ document.querySelectorAll('#tabs button[data-mode],#archive button[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m&&!b.dataset.key));
+ history.replaceState(null,'','#'+(showOld?m+'/':'')+key);
+ render();
+ if(scroll)$('review').scrollIntoView();
+}
+function navigate(){
+ const hash=decodeURIComponent(location.hash.slice(1));
+ if(hash==='all'){
+  if(!key){pick('focus');history.replaceState(null,'','#all')}
+  $('all').scrollIntoView();return;
+ }
+ let [m,k]=hash.split('/');
+ if(!k&&Object.hasOwn(lists,m)){pick(m,null,true);return}
+ if(!k){k=m;m=lists.focus[1].includes(k)?'focus':F[k]?'fresh':A[k]?'all':'focus'}
+ if(!Object.hasOwn(lists,m))m='focus';
+ pick(m,k,!!hash);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-mode],[data-key]');
+ if(b)pick(b.dataset.mode||mode,b.dataset.key,b.closest('#archive,#top')!=null);
+});
+$('prev').onclick=()=>pick(mode,keys[keys.indexOf(key)-1]);
+$('next').onclick=()=>pick(mode,keys[keys.indexOf(key)+1]);
+$('find').onsubmit=e=>{
+ e.preventDefault();
+ const s=$('query').value.trim().replace(/\s/g,'');
+ const hit=Object.hasOwn(A,s)?s:old.find(k=>k.startsWith(s+'-'));
+ if(!hit){$('feedback').textContent='未找到该横画';return}
+ pick(F[hit]?'fresh':'all',hit);
+};
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select,textarea')||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();$(e.key==='ArrowLeft'?'prev':'next').click()}
+});
+window.addEventListener('hashchange',navigate);
+navigate();
+</script>
+</html>

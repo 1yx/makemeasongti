@@ -355,3 +355,68 @@ def weak_span(result):
             if weak >= 3:
                 return True
     return False
+
+
+def shoulder_partition(stem, hook, ink):
+    """Recover a rail and the rising side of a serif hidden by a terminal stem."""
+    from itertools import pairwise
+
+    from engine.joint_seam import solid
+
+    if not solid(stem) or not solid(hook) or not stem.touches(hook):
+        return
+    edges = shared_edges(stem, hook)
+    if len(edges) != 1 or len(edges[0].coords) != 2:
+        return
+    left, right = sorted(edges[0].coords)
+    x, y = left
+    u, v = right
+    span = u - x
+    if not (y == stem.bounds[1] and 0 < v - y < span * 0.5):
+        return
+    pts = list(hook.exterior.coords)[:-1]
+    if left not in pts or right not in pts:
+        return
+    i = pts.index(left)
+    step = 1 if pts[(i + 1) % len(pts)] == right else -1
+    if pts[(i + step) % len(pts)] != right:
+        return
+    start = pts[(i - step) % len(pts)]
+    high, peak = pts[(i + 2 * step) % len(pts)]
+    # A real horizontal shaft has an opposite parallel edge below the seam.
+    if not (
+        start[1] == y
+        and x - start[0] > span
+        and high > u
+        and 0.65 < (peak - v) / (high - u) < 1.65
+        and span * 0.35 < peak - y < span
+    ):
+        return
+    if not any(
+        a[1] == b[1]
+        and span * 0.32 < y - a[1] < span * 0.65
+        and min(a[0], b[0]) < x
+        and max(a[0], b[0]) > x + 0.75 * span
+        for a, b in zip(pts, pts[1:] + pts[:1])
+    ):
+        return
+    joint = (round(u - (v - y) * (high - u) / (peak - v), 6), y)
+    if joint[0] <= x + span * 0.5:
+        return
+    patch = Polygon([left, joint, right])
+    if not hook.covers(patch) or not ink.covers(patch):
+        return
+
+    # Replace only this shared chord. Preserve all exterior vertices.
+    def insert(g):
+        ring = list(g.exterior.coords)
+        for j, (a, b) in enumerate(pairwise(ring)):
+            if {a, b} == {left, right}:
+                return Polygon(ring[: j + 1] + [joint] + ring[j + 1 :])
+
+    a, b = insert(stem), insert(hook)
+    if a is None or b is None or not solid(a) or not solid(b) or not a.touches(b):
+        return
+    if a.union(b).symmetric_difference(stem.union(hook)).area > 0.001:
+        return
+    return a, b, (left, joint, right)

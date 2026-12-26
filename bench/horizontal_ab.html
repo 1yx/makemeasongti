@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><link rel="icon" href="data:," />
+  <title>横画拆边对照 · 第十轮</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --ink: #1c3432;
+      --muted: #5c726d;
+      --green: #006e5b;
+      --line: #dce6e1;
+      --warm: #b44318;
+    }
+    body {
+      margin: 0;
+      background: #f4f7f4;
+      color: var(--ink);
+      font:
+        16px/1.55 system-ui,
+        "PingFang SC",
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 1450px;
+      margin: auto;
+      padding: 22px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 27px;
+    }
+    h2 {
+      font-size: 23px;
+    }
+    h3 {
+      font-size: 17px;
+    }
+    .row,
+    header {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .push {
+      margin-right: auto;
+    }
+    small,
+    .muted,
+    details {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    a {
+      color: var(--green);
+      text-decoration: none;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      border: 1px solid #c5d7cf;
+      border-radius: 8px;
+      background: white;
+      color: inherit;
+      padding: 6px 11px;
+      max-width: 100%;
+    }
+    button,
+    select,
+    summary {
+      cursor: pointer;
+    }
+    button:hover,
+    a:hover {
+      color: var(--green);
+      border-color: var(--green);
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 9px;
+      margin: 18px 0;
+    }
+    nav button {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+    nav strong {
+      font-size: 25px;
+    }
+    nav .on {
+      background: var(--green);
+      color: white;
+      border-color: var(--green);
+    }
+    input {
+      width: 165px;
+    }
+    article,
+    details {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+      margin-top: 14px;
+    }
+    .panels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 14px 0;
+    }
+    figure {
+      margin: 0;
+      padding: 13px;
+      background: #f7f9f7;
+      border-radius: 10px;
+      min-width: 0;
+    }
+    figure svg {
+      display: block;
+      width: 100%;
+      height: 220px;
+    }
+    .legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 14px;
+      min-height: 25px;
+    }
+    .badge {
+      background: #e2f2ea;
+      color: #006352;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 14px;
+    }
+    .warn {
+      color: var(--warm);
+      background: #fff0e5;
+    }
+    #detail {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 14px;
+      align-items: center;
+    }
+    #detail svg {
+      height: 202px;
+    }
+    #note p {
+      margin-bottom: 8px;
+    }
+    .hot {
+      color: var(--warm);
+    }
+    .toolbar {
+      margin: 10px 0;
+    }
+    .toolbar button {
+      font-size: 14px;
+      padding: 4px 10px;
+    }
+    #list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    #list button {
+      font-size: 14px;
+      padding: 4px 8px;
+    }
+    #list .on {
+      background: var(--green);
+      color: white;
+    }
+    details p {
+      margin-top: 9px;
+    }
+    #message {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      text-align: right;
+    }
+    td,
+    th {
+      padding: 5px;
+      border-bottom: 1px solid var(--line);
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    @media (max-width: 900px) {
+      nav {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      #detail {
+        grid-template-columns: 1fr 1fr;
+      }
+      #note {
+        grid-column: 1/-1;
+      }
+      .panels svg {
+        height: 180px;
+      }
+    }
+    @media (max-width: 620px) {
+      main {
+        padding: 10px;
+      }
+      article,
+      details {
+        padding: 10px;
+      }
+      .panels {
+        grid-template-columns: 1fr;
+      }
+      nav button {
+        padding: 7px;
+        font-size: 13px;
+      }
+      nav strong {
+        font-size: 20px;
+      }
+      nav {
+        gap: 5px;
+      }
+      figure {
+        padding: 8px;
+      }
+      .panels svg {
+        height: 140px;
+      }
+      #detail svg {
+        height: 155px;
+      }
+      h1 {
+        font-size: 23px;
+      }
+      h3 {
+        font-size: 15px;
+      }
+      .row {
+        gap: 6px;
+      }
+      small,
+      .muted {
+        font-size: 13px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1 class="push">横画拆边对照</h1>
+      <a href="horizontal-edges.html">五维拆边 ↗</a
+      ><a href="http://localhost:4428/">算法说明 ↗</a>
+    </header>
+    <p class="muted" id="scope">正在加载第十轮快照…</p>
+    <nav id="stats"></nav>
+    <div class="row">
+      <select id="group" aria-label="五维组合"></select
+      ><select id="evidence" aria-label="证据"></select
+      ><input
+        id="search"
+        type="search"
+        placeholder="查字或笔号，如 乞-2"
+        aria-label="搜索笔画"
+      /><button id="reset">全部重置</button>
+    </div>
+    <div class="row toolbar" id="examples">示例</div>
+    <section id="view" aria-live="polite"></section>
+    <div class="row" id="list"></div>
+    <details>
+      <summary>两种方法怎么比？查看统计口径与九组分布</summary>
+      <p>
+        A 直接回放 4426 已有结果。每条二次曲线取 24
+        段，按相邻采样段转角及笔尾回弧定位边界。B
+        读取成稿的直线和二次曲线，按原字直线的重合区间细分，核对曲线两端和控制点，用端点切线和曲线回到下缘的位置拆边。两边均使用
+        24° 转角基准。几何退化的原字曲线可以匹配成稿直线。
+      </p>
+      <p>
+        两侧原字笔缘方向与缺口连线相近时，B
+        将补线留在同一条边，单独报告接缝和内部转角。虚线表示无法直接匹配原始路径，可能包含切分桥、重拟合曲线或折线近似。这里只定位疑点，不自动调整成稿。
+      </p>
+      <p>
+        按顺序逐点对比，坐标保留四位小数。分界变化指边数相同但位置改变。接触重叠单独统计，在两个原字端点之间，一笔绕行而邻笔直连，且围出的区域确有共同墨迹时标出。此检查仅覆盖这一类接触，不统计普通十字贯穿。
+      </p>
+      <div style="overflow: auto" id="matrix"></div>
+      <p id="sha" style="overflow-wrap: anywhere"></p>
+    </details>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      fmt = (n) => n.toLocaleString("zh-CN"),
+      colors = [
+        "#00796b",
+        "#687d23",
+        "#3b62bb",
+        "#b64922",
+        "#7f49a1",
+        "#167a96",
+        "#b47d09",
+        "#9b3766",
+        "#426334",
+        "#406495",
+        "#773122",
+        "#5d5343",
+        "#207377",
+      ];
+    const filters = [
+      ["全部横画", (r) => true],
+      ["分界一致", (r) => r[4] === "一致"],
+      ["分界变化", (r) => r[4] === "分界变化"],
+      ["增边", (r) => r[4] === "增边"],
+      ["减边", (r) => r[4] === "减边"],
+      ["接触重叠 ＊", (r) => r[7] > 0],
+    ];
+    const evidence = [
+      ["全部证据", (r) => true],
+      ["新旧有差异", (r) => r[4] !== "一致"],
+      ["④⑤ 改到原字曲线与直线交界", (r) => r[10] === "L"],
+      ["④⑤ 改到原字曲线与未匹配段交界", (r) => r[10] === "?"],
+      ["接触重叠 · 旧版未记录", (r) => r[7] && !r[11]],
+      ["旧分界有非原字节点", (r) => r[5]],
+      ["存在笔身接缝", (r) => r[8]],
+      ["接缝转角 ≥ 24°", (r) => r[6] >= 24],
+      ["人工不通过", (r) => r[9] === false],
+    ];
+    let data,
+      items,
+      mode = 0,
+      selected = [],
+      pos = 0,
+      version = 0,
+      cache = new Map();
+    function bounds(ps, ratio = 1.9, min = 24) {
+      let x = ps.map((p) => p[0]),
+        y = ps.map((p) => p[1]),
+        w = Math.max(...x) - Math.min(...x),
+        h = Math.max(...y) - Math.min(...y),
+        width = Math.max(w, h * ratio, min) * 1.17;
+      return [
+        (Math.min(...x) + Math.max(...x) - width) / 2,
+        (-Math.min(...y) - Math.max(...y) - width / ratio) / 2,
+        width,
+        width / ratio,
+      ];
+    }
+    const svg = (box, content) =>
+      `<svg viewBox="${box.join(" ")}"><g transform="scale(1,-1)" stroke-linejoin="round" stroke-linecap="round">${content}</g></svg>`;
+    const path = (d, color, w = 0, fill = "none", dash = "") =>
+      `<path d="${d}" fill="${fill}" stroke="${color}" stroke-width="${w}" stroke-dasharray="${dash || "none"}"/>`;
+    const line = (ps) => "M" + ps.join(" L");
+    const dot = (p, r, c) =>
+      `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" stroke="white" stroke-width="${r * 0.4}" fill="${c}"/>`;
+    const cmd = (t) =>
+      t.length === 5
+        ? "Q" + t.slice(3) + " " + t.slice(1, 3)
+        : "L" + t.slice(1, 3);
+    function diagram(r, b, old) {
+      const edges = b.edges,
+        starts = old
+          ? b.old.map((p) => p[0])
+          : edges.map((_, i) =>
+              edges[(i + edges.length - 1) % edges.length].at(-1).slice(1, 3),
+            );
+      const box = bounds(b.old.flat(), 2.55),
+        u = box[2] / 540;
+      let graph = path(b.path, "none", 0, "#e0ece7"),
+        labels = [];
+      starts.forEach((p, i) => {
+        let c = colors[i % colors.length],
+          label = "";
+        if (old) {
+          graph += path(line(b.old[i]), c, 3 * u);
+          label = b.old[i].length === 2 ? "直段" : "折线采样";
+        } else {
+          let start = p;
+          for (let t of edges[i]) {
+            const unknown = t[0] === "?";
+            graph += path(
+              "M" + start + cmd(t),
+              c,
+              3 * u,
+              "none",
+              unknown ? [4 * u, 4 * u] : "",
+            );
+            start = t.slice(1, 3);
+          }
+          label = edges[i]
+            .map((t) => t[0])
+            .join("")
+            .replace(/(.)\1{3,}/g, (s) => s[0] + "×" + s.length);
+        }
+        labels.push(`<span style="color:${c}"><b>${i + 1}</b> ${label}</span>`);
+      });
+      graph += starts
+        .map((p, i) => dot(p, u * 4.2, colors[i % colors.length]))
+        .join("");
+      return `<figure><div class="row"><h3 class="push">${old ? "A　采样转角" : "B　原字矢量"}</h3><strong>${starts.length} 边</strong></div>${svg(box, graph)}<div class="legend">${labels.join("")}</div></figure>`;
+    }
+    function detail(r, b) {
+      const old = b.old.map((p) => p[0]),
+        ends = b.edges.map((e) => e.at(-1).slice(1, 3)),
+        fresh = [ends.at(-1), ...ends.slice(0, -1)];
+      const diff = (a, c) =>
+        a.filter((p) => !c.some((q) => p[0] === q[0] && p[1] === q[1]));
+      const removed = diff(old, fresh),
+        added = diff(fresh, old);
+      const sorted = [...b.gaps].sort(
+        (a, c) => Math.max(...c[2]) - Math.max(...a[2]),
+      );
+      const parts = [...removed, ...added];
+      let focus = parts,
+        txt = "",
+        mark = "",
+        title = "分界对照";
+      if (b.overlap.length) {
+        const [n, ps, area] = b.overlap[0];
+        focus = ps;
+        title = "接触处放大";
+        txt += `<p class="hot">与第 ${n} 笔的接触区有重叠，面积 ${area} 平方坐标单位。</p><p>邻笔用直线连起两个原字端点，当前横画绕行。红色标出实际重叠区域。</p><p>${r[11] ? "旧版已记录邻笔侵入长度。" : "旧版未记录这处侵入，原五维为头尾均无覆盖。"}</p>`;
+      } else if (r[10]) {
+        txt += `<p>④ 与 ⑤ 的分界从 (${old[4].join(", ")}) 移至 (${fresh[4].join(", ")})，相距 ${Math.hypot(old[4][0] - fresh[4][0], old[4][1] - fresh[4][1]).toFixed(2)}。</p><p>${r[10] === "L" ? "新位置是原字曲线与原字直线的交界。" : "新位置是原字曲线的末端，后接未匹配段。接缝该归哪一边仍需核对。"}</p>`;
+      } else if (!parts.length) txt += "<p>两种方法的边数和分界点相同。</p>";
+      else
+        txt += `<p>旧分界移除 ${removed.length} 处，新分界增加 ${added.length} 处。圆点标出不同的位置。</p>`;
+      if (sorted.length) {
+        const [a, c, ts] = sorted[0];
+        if (!focus.length) {
+          focus = [a, c];
+          title = "接缝放大";
+        }
+        txt += `<p class="${r[6] >= data.turn ? "hot" : ""}">笔身接缝 ${sorted.length} 处。最大转角所在接缝，沿轮廓依次为 ${ts.map((t) => t + "°").join("、")}。${r[6] >= data.turn ? "已保留尖角记录，不能据边数放行。" : ""}</p>`;
+      }
+      if (!focus.length) {
+        focus = [fresh[2], fresh[3]];
+        title = "尾部放大";
+      }
+      const bug = b.fontBugs?.[0];
+      if (bug) {
+        txt = `<p><b>已确认字体 BUG</b> · 原始矢量拆边 ${b.rawCount} 边。仅在拆边测量时跨过已登记的局部缺口，原字和笔画文件不变。</p>` + txt;
+        if (!b.overlap.length) {
+          title = "字体 BUG · 原始缺口";
+          focus = bug.points;
+        }
+      }
+      const box = bounds(focus, 1.55, bug && !b.overlap.length ? 9 : 55),
+        u = box[2] / 325;
+      if (b.overlap.length) {
+        const ps = b.overlap[0][1];
+        mark +=
+          b.overlap[0][3]
+            .map((poly) => path(line(poly) + "Z", "#bc3317", u, "#f1532aa8"))
+            .join("") + path(line([ps[0], ps.at(-1)]), "#a33615", 1.5 * u);
+      } else {
+        if (bug) mark += path(line(bug.points), "#bc4b13", 3*u);
+        else if (!parts.length && sorted.length)
+          mark += path(line(sorted[0].slice(0, 2)), "#b7521b", 2 * u, "none", [
+            4 * u,
+            3 * u,
+          ]);
+        mark +=
+          removed.map((p) => dot(p, 4.8 * u, "#c6551a")).join("") +
+          added.map((p) => dot(p, 4.8 * u, "#006c62")).join("");
+      }
+      const context =
+        path(b.raw, "none", 0, "#d3e0dc") +
+        path(b.path, "#0a7468", 4, "#04837388");
+      const zoom =
+        path(b.raw, "none", 0, "#dce6e2") +
+        path(b.path, "#007364", u * 1.5, "#00736424") +
+        mark;
+      return `<div id="detail"><figure><h3>原字位置</h3>${svg([-10, -895, 1044, 1060], context)}</figure><figure><h3>${title}</h3>${svg(box, zoom)}</figure><div id="note">${txt}<small>${b.overlap.length ? "红色为接触疑点" : parts.length ? "橙点为旧分界，绿点为新分界" : "灰色为原字，绿色为当前横画"}。拆边不改变墨迹。</small></div></div>`;
+    }
+    function sync(preferred) {
+      const group = +$("group").value,
+        q = $("search")
+          .value.trim()
+          .replace(/[\s·第笔-]/g, "");
+      selected = items.filter(
+        (r) =>
+          filters[mode][1](r) &&
+          (group < 0 || r[1] === group) &&
+          evidence[+$("evidence").value][1](r) &&
+          (!q || r[0].replace("-", "").includes(q)),
+      );
+      pos = Math.max(
+        0,
+        selected.findIndex((r) => r[0] === preferred),
+      );
+      for (let [i, b] of [...$("stats").children].entries())
+        b.classList.toggle("on", mode === i);
+      show();
+    }
+    async function show() {
+      const id = ++version,
+        r = selected[pos];
+      $("list").replaceChildren();
+      if (!r) {
+        $("view").innerHTML =
+          "<article>当前筛选没有匹配项。可点击「全部重置」。</article>";
+        return;
+      }
+      history.replaceState(null, "", "#" + encodeURIComponent(r[0]));
+      const offset = Math.max(0, Math.min(selected.length - 18, pos - 8));
+      selected.slice(offset, offset + 18).forEach((v, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = v[0];
+        btn.className = i + offset === pos ? "on" : "";
+        btn.onclick = () => {
+          pos = i + offset;
+          show();
+        };
+        $("list").append(btn);
+      });
+      const batch = Math.floor(r.i / data.batch);
+      try {
+        if (cache.size > 8) cache.delete(cache.keys().next().value);
+        if (!cache.has(batch))
+          cache.set(
+            batch,
+            fetch("horizontal-ab/" + batch + ".json").then((x) => x.json()),
+          );
+        const b = (await cache.get(batch))[r.i % data.batch];
+        if (id !== version) return;
+        if (b.key !== r[0]) throw Error("快照与索引不匹配");
+        const [k, n] = r[0].split("-");
+        $("view").innerHTML =
+          `<article><div class="row"><h2>${k} · 第 ${n} 笔</h2><span class="badge">${r[4]}</span>${r[9] === false ? '<span class="badge warn">人工不通过</span>' : ""}<span class="push">${data.groups[r[1]].join(" · ")}</span><a href="horizontal-edges.html#${r[0]}">旧版详图 ↗</a></div><div class="row toolbar"><small class="push">头、尾衬线及头、尾覆盖按原五维显示</small><button id="prev" ${pos === 0 ? "disabled" : ""}>← 上一笔</button><span>${fmt(pos + 1)} / ${fmt(selected.length)}</span><button id="next" ${pos === selected.length - 1 ? "disabled" : ""}>下一笔 →</button></div><div class="panels">${diagram(r, b, true) + diagram(r, b, false)}</div><p class="muted" style="margin-bottom:14px">同色表示相同序号，圆点为边界。B 中 L 为原字直线，Q 为原字曲线，虚线 ? 为未匹配段。</p>${detail(r, b)}</article>`;
+        $("prev").onclick = () => move(-1);
+        $("next").onclick = () => move(1);
+      } catch (e) {
+        if (id === version) $("view").textContent = e.message;
+      }
+    }
+    function move(d) {
+      if (selected[pos + d]) {
+        pos += d;
+        show();
+      }
+    }
+    function reset(key) {
+      mode = 0;
+      $("search").value = "";
+      $("group").value = -1;
+      $("evidence").value = 0;
+      sync(key);
+    }
+    async function start() {
+      data = await fetch("horizontal-ab/index.json").then((x) => x.json());
+      items = data.items;
+      items.forEach((r, i) => (r.i = i));
+      $("scope").textContent =
+        data.snapshot +
+        "　·　" +
+        fmt(new Set(items.map((r) => r[0].split("-")[0])).size) +
+        " 字　·　同一批横画成稿　·　＊ 接触重叠独立统计，可与前四类重合";
+      $("stats").innerHTML = filters
+        .map(
+          ([k, f]) =>
+            `<button>${k}<strong>${fmt(items.filter(f).length)}</strong></button>`,
+        )
+        .join("");
+      Array.from($("stats").children).forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            mode = i;
+            sync();
+          }),
+      );
+      $("group").innerHTML =
+        '<option value="-1">全部五维组合</option>' +
+        data.groups
+          .map((g, i) => `<option value="${i}">${g.join(" · ")}</option>`)
+          .join("");
+      $("evidence").innerHTML = evidence
+        .map(([s], i) => `<option value="${i}">${s}</option>`)
+        .join("");
+      $("group").onchange =
+        $("evidence").onchange =
+        $("search").oninput =
+          () => sync();
+      $("reset").onclick = () => reset();
+      for (let [key, text] of [
+        ["乞-2", "接触重叠"],
+        ["嗒-4", "旧版漏记"],
+        ["堵-3", "曲线接缝"],
+        ["佴-8", "下缘起点"],
+        ["好-3", "接缝归属"],
+        ["伏-3", "接缝尖角"],
+        ["依-4", "补充分界"],
+        ["一-1", "独立横画"],
+        ["十-1", "完整交叉"],
+      ]) {
+        if (!items.some((r) => r[0] === key)) continue;
+        let b = document.createElement("button");
+        b.textContent = key + " " + text;
+        b.onclick = () => reset(key);
+        $("examples").append(b);
+      }
+      $("matrix").innerHTML =
+        "<table><tr><th>五维组合</th>" +
+        filters.map(([s]) => "<th>" + s + "</th>").join("") +
+        "</tr>" +
+        data.groups
+          .map(
+            (g, i) =>
+              "<tr><td>" +
+              g.join(" · ") +
+              "</td>" +
+              filters
+                .map(
+                  ([, f]) =>
+                    "<td>" +
+                    fmt(items.filter((r) => r[1] === i && f(r)).length) +
+                    "</td>",
+                )
+                .join("") +
+              "</tr>",
+          )
+          .join("") +
+        "</table>";
+      $("sha").textContent = "旧稿归档 SHA-256　" + data.sha;
+      window.onhashchange = () =>
+        reset(decodeURIComponent(location.hash.slice(1)));
+      document.onkeydown = (e) => {
+        if (
+          /INPUT|SELECT/.test(e.target.tagName) ||
+          e.altKey ||
+          e.ctrlKey ||
+          e.metaKey
+        )
+          return;
+        if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+          e.preventDefault();
+          move(e.key === "ArrowLeft" ? -1 : 1);
+        }
+      };
+      reset(
+        decodeURIComponent(location.hash.slice(1)) ||
+          items.find((r) => r[9] === false)?.[0],
+      );
+    }
+    start().catch((e) => ($("scope").textContent = e.message));
+  </script>
+</html>

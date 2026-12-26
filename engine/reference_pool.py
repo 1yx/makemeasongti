@@ -183,6 +183,7 @@ def expand(bank, latest, rules, rnd):
         if j not in spans:
             members[group(label)].append(j)
         occupied.add((label[0], label[3]))
+    hooks = {}
     by_group = defaultdict(dict)
     states, counts = {}, Counter()
     for k, (folder, origin) in latest.items():
@@ -192,6 +193,10 @@ def expand(bank, latest, rules, rnd):
         for name, vec, i, reason in slots:
             key = name, vec
             ids = members[key]
+            if ("human_hooks" in bank and state == "通过" and name == "竖折折钩"
+                    and not reason and vec[3:] == ("无", "无") and (k, i) not in occupied
+                    and len(glyph["medians"][i-1]) >= 2):
+                hooks[k, i] = [k, i, list(vec), glyph["strokes"][i-1], qa["verdict"]["glyph_sha256"]]
             if (len(ids) >= capacity or (k, i) in occupied
                     or any(bank["labels"][j][0] == k for j in ids)):
                 continue
@@ -203,9 +208,19 @@ def expand(bank, latest, rules, rnd):
     # the same dimensions on the final paths before admitting a vote.
     files = {k: str(latest[k][0] / "glyphs" / f"{k}.json")
              for (name, _), pool in by_group.items() if name in RECHECK_NAMES for k in pool}
+    files.update({k: str(latest[k][0] / "glyphs" / f"{k}.json") for k, _ in hooks})
     fresh = json.loads(subprocess.check_output(
         ["node", "engine/outline_labels.mjs"],
         input=json.dumps(dict(files=files, targets="")).encode()))["vectors"] if files else {}
+    if "human_hooks" in bank:
+        # Rebuild from current, independently passed versions. Discard stale slots.
+        bank["recursive_hooks"] = []
+        for (k, i), item in sorted(hooks.items()):
+            if fresh[k][i-1] != item[2]:
+                continue
+            if digest((latest[k][0] / "glyphs" / f"{k}.json").read_bytes()) != item[4]:
+                raise ValueError("候选在筛选期间变化 " + k)
+            bank["recursive_hooks"].append(item)
     added, groups = [], []
     for (name, vec), pool in sorted(by_group.items()):
         ids = members[name, vec]

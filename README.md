@@ -99,6 +99,40 @@ pnpm test:results
 
 生产模板新增或替换后，使用新输出目录并为 `dual_rounds.py` 增加 `--refresh-templates`。该选项仅接受模板准入及优先级实现的版本变动，拒绝来源被移除、驳回规则变化或其他引擎变动。接续时核对源批次、旧版迁移来源与验收结果，重建笔形库、五维索引和轮廓参考库，保留已通过字，只重新切分未通过字。新旧结果分别按各自生成时的来源哈希校验。仅准备下一轮时加 `--max-rounds 0`。
 
+### 日常修复后直接进入双库
+
+从 v2 根目录运行 `pnpm admit`，传入一个或多个含 `glyphs/` 和 `detail/` 的重跑目录。默认从 `build/dual_current` 读取正式结果，跳过已通过字和未通过验收的候选。在新目录完成发布和校验后，自动切换 `build/dual_current`。原始快照保持不变。
+
+```sh
+# 新增通过稿，可同时扫描多个候选目录
+pnpm admit build/recut/batch01 build/recut/batch02
+
+# 精确指定批次，替换正式成稿，同步更新已在递归模板池中的版本
+pnpm admit build/recut/batch01 build/recut/batch02 --chars 歃缨 --replace
+```
+
+- 指定 `--chars` 后整批提交。缺字、版本不一致、验收失败或同一字有多个候选时，当前快照保持不变。`--replace` 必须指定字表。同版本不重复入库。人工模板和其他固定来源保持原优先级，不会被递归稿替换。
+- 对已有固定来源模板的字，`--replace` 只更新正式结果并重新筛选轮廓参考，固定模板文件、审核记录和模板索引保持原样。`plan.json` 的 `increment.replaced_results_only` 记录这类旧成稿的哈希，`summary.json` 单列对应字数。
+- 程序复验落盘轮廓、中线、邻笔归属和四象限，核对迁移来源及人工驳回记录。复验不能改变成稿。引擎变更或旧版轮廓已被引用时，重新构建相关索引，排除换稿前的样本。生产模板、人工驳回规则或楷体补丁改变时暂停发布。
+- 通过的整字进入正式结果。可用的递归模板同步更新笔名和五维索引。轮廓库逐笔筛选，保留主参考组的容量限制。额外样本须与另两个不同字的同类主参考相互吻合，才能进入按需参考组。五维有歧义的笔画不参与归纳，同字同类仅保留一个样本。
+- `summary.json` 的 `admitted_references` 列出本批收录的笔号。`plan.json` 的 `increment` 保存来源、被替换版本和发布记录。用 `--out` 可指定新快照目录，省略时按时间命名。发布不会启动下一轮递归。
+
+### 从原轮次冻结库发布增量稿
+
+同一轮的局部重跑完成后，可直接发布一个新的双库版本。下例从第十轮冻结快照建立首个增量版本。
+
+```bash
+.venv/bin/python incremental.py --source build/dual_round10 \
+  --candidates build/horseprod/confirmed --out build/dual_round10_inc01 \
+  --revised-gates --current build/dual_current
+```
+
+默认仅选取待复核且已通过整字验收的候选。指定 `--chars` 时，所列每个字都必须符合条件。程序在临时目录用原轮次冻结库重验成稿、邻笔归属及四象限。成稿字节必须保持一致。只有切分、接缝或成稿复核实现变动时才可用 `--revised-gates` 沿用原库。模板、五维或建库规则变化时需另行刷新。
+
+发布后以 `build/dual_current/results.json` 为正式清单，根据各字的 `folder` 读取 `glyphs` 和 `detail`。现有生产模板保留优先级，新增递归模板与逐笔轮廓样本分别按各自准入规则筛选。增量来源及版本摘要写入 `plan.json` 的 `increment`。原轮次目录保持不变。
+
+再次增量入库或接续 `dual_rounds.py` 时使用 `--source build/dual_current` 并指定新的输出目录。增量入库不增加递归轮数。可用 `dual_rounds.py --max-rounds 0` 单独验证下一轮准备工作。
+
 ### 重新核对生产模板
 
 ```sh

@@ -6,7 +6,7 @@ import {strokeReview} from './stroke-review.mjs';
 import {misplacedCrossing} from './crossing-ownership.mjs';
 import {strokeGeometryReview,undercoveredMedianChecks} from './stroke-geometry.mjs';
 
-export const CRITERION_VERSION='2026-12-16.outline1';
+export const CRITERION_VERSION='2026-12-25.rising1';
 // 阻断原因存在时不能自动放行，也不能由人工直接验收。
 // 接缝：撇竖共边尖折或适用接缝证据不足时阻断；歧义只提示复看。中线覆盖不足的高置信命中（区域大而中线只是一段、区域只剩参考笔的一角）阻断，可疑档只进可疑笔。
 export const BLOCKING=['stroke_count_mismatch','medians_incomplete','extraction_error','composite_difference','empty_strokes','fragmented_strokes','median_points_outside','median_undercovered','region_bulge','crossing_misassigned','shoulder_sharp_fold','shoulder_insufficient'];

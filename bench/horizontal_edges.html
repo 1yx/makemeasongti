@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <link rel="icon" href="data:," /><title>横画五维拆边 · 第十轮</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f7f4;
+      color: #183733;
+      font:
+        16px/1.55 system-ui,
+        "PingFang SC",
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 1440px;
+      margin: auto;
+      padding: 22px 26px;
+    }
+    header,
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .between {
+      justify-content: space-between;
+    }
+    h1,
+    h2,
+    p,
+    figure {
+      margin: 0;
+    }
+    h1 {
+      font-size: 26px;
+    }
+    h2 {
+      font-size: 20px;
+    }
+    small,
+    p,
+    summary,
+    footer {
+      font-size: 14px;
+      color: #516d66;
+    }
+    p {
+      margin: 5px 0 15px;
+    }
+    a {
+      color: #016f5d;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    button,
+    input {
+      font: inherit;
+      background: white;
+      border: 1px solid #cbdcd5;
+      border-radius: 8px;
+      color: inherit;
+      padding: 5px 10px;
+    }
+    button,
+    summary {
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #007965;
+    }
+    button.on {
+      background: #006e5c;
+      border-color: #006e5c;
+      color: white;
+    }
+    input {
+      width: 143px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(395px, 37%) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    section {
+      min-width: 0;
+      border: 1px solid #d9e4de;
+      border-radius: 15px;
+      background: white;
+      padding: 17px;
+    }
+    .head,
+    .group {
+      display: grid;
+      grid-template-columns: 1.7fr repeat(4, 1fr) 1.5fr;
+      align-items: center;
+      text-align: center;
+      padding: 0 5px;
+    }
+    .head {
+      font-size: 13px;
+      color: #54716b;
+      margin: 12px 0 5px;
+    }
+    .group {
+      width: 100%;
+      border: 1px solid transparent;
+      border-top-color: #e1eae5;
+      border-radius: 0;
+      padding: 7px 5px;
+    }
+    .group.selected {
+      background: #eef7f3;
+      color: #006b59;
+      border-radius: 8px;
+      border-color: #68af9e;
+    }
+    .group svg {
+      height: 30px;
+      margin: auto;
+      max-width: 74px;
+    }
+    .group b {
+      font-size: 15px;
+    }
+    .group strong {
+      font-size: 16px;
+    }
+    .group small {
+      display: block;
+      font-size: 12px;
+    }
+    .group .yes {
+      color: #027864;
+      font-weight: 650;
+    }
+    .group .covered {
+      color: #b7491a;
+      font-weight: 650;
+    }
+    svg {
+      width: 100%;
+      display: block;
+    }
+    .figures {
+      display: grid;
+      grid-template-columns: 29% 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    figure {
+      background: #f5f8f6;
+      border-radius: 11px;
+      padding: 10px;
+      min-width: 0;
+    }
+    figure svg {
+      height: 196px;
+    }
+    figcaption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #47645e;
+      font-size: 14px;
+    }
+    #filters {
+      gap: 5px;
+      margin-top: 8px;
+    }
+    #filters button,
+    #examples button {
+      font-size: 14px;
+      padding: 3px 8px;
+    }
+    #examples {
+      gap: 5px;
+      margin: 8px 0;
+    }
+    .divider {
+      margin: 12px 0;
+      border-top: 1px solid #dae5df;
+    }
+    #steps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .step {
+      border-color: #e4eae6;
+      text-align: left;
+      font-size: 15px;
+      padding: 6px 8px;
+    }
+    .step small {
+      font-size: 13px;
+      display: block;
+      margin-left: 29px;
+    }
+    .step i {
+      font: 600 13px/21px system-ui;
+      display: inline-block;
+      width: 21px;
+      text-align: center;
+      color: white;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+    .step.active {
+      border-color: var(--c);
+      background: color-mix(in srgb, var(--c) 5%, white);
+    }
+    #message {
+      color: #ad441f;
+    }
+    #key {
+      color: #006956;
+    }
+    .hint {
+      color: #60766e;
+      font-size: 13px;
+    }
+    #explain {
+      margin: 10px 0 0;
+    }
+    footer {
+      padding: 13px 0;
+    }
+    summary {
+      color: #086b5c;
+    }
+    details {
+      margin-top: 12px;
+    }
+    #stroke [data-part] {
+      cursor: pointer;
+    }
+    #loc {
+      font-size: 14px;
+      color: #536d66;
+    }
+    @media (max-width: 990px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding: 13px;
+      }
+      section {
+        padding: 12px;
+      }
+      .group {
+        padding: 4px;
+      }
+      .group svg {
+        height: 21px;
+      }
+      .group b {
+        font-size: 14px;
+      }
+      .hint {
+        display: none;
+      }
+      figure svg {
+        height: 140px;
+      }
+      .group strong {
+        font-size: 14px;
+      }
+    }
+    @media (max-width: 560px) {
+      .head {
+        font-size: 11px;
+      }
+      .step small {
+        margin: 0;
+        font-size: 12px;
+      }
+      .step {
+        font-size: 14px;
+      }
+      .figures {
+        gap: 5px;
+      }
+      figure {
+        padding: 5px;
+      }
+      figure svg {
+        height: 113px;
+      }
+      figcaption {
+        font-size: 12px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      #steps {
+        gap: 4px;
+      }
+      .group {
+        font-size: 14px;
+      }
+      section {
+        padding: 9px;
+      }
+      main {
+        padding: 7px;
+      }
+      .head,
+      .group {
+        grid-template-columns: 1.6fr repeat(4, 1fr) 1.4fr;
+        padding-inline: 0;
+      }
+    }
+
+    #contactInfo:not(:empty) {
+      background: #f3f7f5;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 14px;
+      margin: 0 0 10px;
+    }
+    #contactInfo table {
+      width: 100%;
+      font-size: 14px;
+      border-collapse: collapse;
+      text-align: right;
+    }
+    #contactInfo td:first-child,
+    #contactInfo th:first-child {
+      text-align: left;
+    }
+    #contactInfo td {
+      border-top: 1px solid #d9e4dc;
+    }
+    .review {
+      color: #a82e13;
+      font-weight: 650;
+    }
+    .mark {
+      color: #995212;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    #related {
+      margin: 12px 0 0;
+    }
+    #related a {
+      margin-right: 10px;
+      white-space: nowrap;
+    }
+
+    #bridges {
+      min-width:0;
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #d9e3dd;
+    }
+    #bridges button {
+      font-size: 14px;
+      padding: 3px 8px;
+    }
+    .bridgePlot {
+      background: #f5f8f6;
+      border-radius: 9px;
+      padding: 4px 8px 8px;
+      text-align: center;
+      margin: 8px 0;
+    }
+    .bridgePlot svg {
+      height: auto;
+      max-height: 115px;
+    }
+    #bridges table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+      margin: 2px 0 7px;
+      white-space: nowrap;
+    }
+    #bridges th,
+    #bridges td {
+      text-align: right;
+      padding: 5px;
+      border-bottom: 1px solid #dbe6e1;
+    }
+    #bridges th:first-child {
+      text-align: left;
+    }
+    #bridges small {
+      font-size: 13px;
+    }
+  </style>
+  <main>
+    <header class="between">
+      <div class="row">
+        <h1>横画 · 五维拆边</h1>
+        <a href="/">返回部件复核</a>
+      </div>
+      <div class="row">
+        <a href="http://localhost:4428/">算法原理 ↗</a>　<a
+          href="hair-edges.html"
+          >髟部六段实验 ↗</a
+        >
+      </div>
+    </header>
+    <p id="summary">正在读取正式通过稿…</p>
+    <div class="grid">
+      <section>
+        <div class="row between">
+          <h2>五维组合</h2>
+          <small>按笔数排序</small>
+        </div>
+        <div class="head">
+          <span>基本形态</span><span>头衬线</span><span>尾衬线</span
+          ><span>头覆盖</span><span>尾覆盖</span><span>笔数</span>
+        </div>
+        <div id="groups"></div>
+        <div id="related"></div>
+        <details>
+          <summary>拆边方法与统计范围</summary>
+          <p id="method"></p>
+        </details>
+      </section>
+      <section id="detail">
+        <div class="row between">
+          <h2 id="feature"></h2>
+          <form class="row" id="find">
+            <input
+              id="query"
+              placeholder="输入字或字-笔号"
+              aria-label="查找横画"
+            /><button>查找</button>
+          </form>
+        </div>
+        <small id="message" role="status"></small>
+        <div class="row" id="filters"></div>
+        <div class="divider"></div>
+        <div class="row between">
+          <h2 id="key"></h2>
+          <div class="row">
+            <span id="loc"></span><button id="prev">← 上一笔</button
+            ><button id="next">下一笔 →</button>
+          </div>
+        </div>
+        <div class="row" id="examples"></div>
+        <div class="figures">
+          <figure>
+            <figcaption>成稿位置</figcaption>
+            <div id="context"></div>
+          </figure>
+          <figure>
+            <figcaption>
+              <span id="label">顺时针拆边</span
+              ><label
+                ><input type="checkbox" style="width: auto" id="rail" />
+                中线</label
+              >
+            </figcaption>
+            <div id="stroke"></div>
+          </figure>
+        </div>
+        <div class="row between">
+          <b>逐边测量</b><small>点选一边高亮，再点取消</small>
+        </div>
+        <div id="contactInfo"></div>
+        <div id="bridges" hidden></div>
+        <div id="steps"></div>
+        <p id="explain"></p>
+      </section>
+    </div>
+    <footer>
+      边数用于观察同组轮廓的差别。额外转角可能来自覆盖接缝、笔形变化或切分缺陷，不能单凭边数决定验收。
+      <span class="hint">　← / → 切换笔画　Esc 取消高亮</span>
+    </footer>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      fmt = (n) => n.toLocaleString("zh-CN");
+    const palette = [
+      "#007768",
+      "#345fb8",
+      "#9743a4",
+      "#bf5c16",
+      "#447443",
+      "#ac495c",
+      "#1e89a3",
+      "#956d1d",
+      "#655495",
+      "#ab3888",
+      "#795340",
+      "#458453",
+      "#864654",
+    ];
+    let data,
+      group,
+      filter,
+      items,
+      index,
+      record,
+      focus = -1,
+      revision = 0;
+    const cache = new Map();
+    async function read(path) {
+      const r = await fetch("horizontal-edges/" + path + ".json", {
+        cache: "no-cache",
+      });
+      if (!r.ok) throw Error("读取数据失败");
+      return r.json();
+    }
+    async function sample(i) {
+      const file = Math.floor(i / data.batch);
+      if (!cache.has(file)) {
+        if (cache.size >= 18) cache.delete(cache.keys().next().value);
+        cache.set(file, read(file));
+      }
+      return (await cache.get(file))[i % data.batch];
+    }
+    function ordered(g) {
+      return Object.keys(g.counts)
+        .map(Number)
+        .sort((a, b) => g.counts[b] - g.counts[a]);
+    }
+    function dimension(g) {
+      return g.features.join(" · ");
+    }
+    function color(i, r) {
+      const j = r.lower === 2 ? [0, 2, 4, 5, 3][i] : i;
+      return palette[(j ?? i) % palette.length];
+    }
+    function chart(r, mini = false) {
+      const all = r.parts.flat(),
+        xs = all.map((p) => p[0]),
+        ys = all.map((p) => -p[1]);
+      if (!all.length)
+        return (
+          '<svg viewBox="0 -900 1024 1050"><path transform="scale(1 -1)" fill="#39786c" d="' +
+          r.path +
+          '"/></svg>'
+        );
+      const x = Math.min(...xs),
+        y = Math.min(...ys),
+        w = Math.max(...xs) - x,
+        h = Math.max(...ys) - y,
+        scale = Math.max(w, h),
+        gap = 0.045 * scale;
+      const path = (points) => points.map((p) => p[0] + "," + -p[1]).join(" ");
+      let svg =
+        '<svg viewBox="' +
+        [x - gap, y - gap, w + 2 * gap, h + 2 * gap].join(" ") +
+        '"><polygon points="' +
+        path(all) +
+        '" fill="#e2ebe7"/>';
+      r.parts.forEach((p, i) => {
+        const sel = !mini && focus === i,
+          opacity = mini || focus < 0 || sel ? 1 : 0.21;
+        svg +=
+          '<g data-part="' +
+          i +
+          '" opacity="' +
+          opacity +
+          '"><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="' +
+          color(i, r) +
+          '" stroke-width="' +
+          scale * (mini ? 0.028 : sel ? 0.013 : 0.0065) +
+          '" points="' +
+          path(p) +
+          '"/>';
+        if (!mini)
+          svg +=
+            '<polyline fill="none" stroke="transparent" stroke-width="' +
+            scale * 0.027 +
+            '" points="' +
+            path(p) +
+            '"/>';
+        svg += "</g>";
+      });
+      if (!mini) {
+        for (const [j, hits] of Object.entries(r.contacts || {})) {
+          if (focus >= 0 && focus !== +j) continue;
+          for (const hit of hits) {
+            svg +=
+              '<polyline fill="none" pointer-events="none" stroke="#fff" stroke-width="' +
+              scale * 0.012 +
+              '" points="' +
+              path(hit.path) +
+              '"/>';
+            svg +=
+              '<polyline fill="none" pointer-events="none" stroke="#bb5618" stroke-width="' +
+              scale * 0.009 +
+              '" stroke-dasharray="' +
+              scale * 0.009 +
+              " " +
+              scale * 0.004 +
+              '" points="' +
+              path(hit.path) +
+              '"/>';
+          }
+        }
+        const bridge = r.bridges?.[bridgeIndex];
+        if (bridge && (focus < 0 || focus === bridge.index)) {
+          for (const [p, col] of [
+            [bridge.left, bridge.native[0] ? "#007768" : "#929b98"],
+            [bridge.right, bridge.native[1] ? "#345fb8" : "#929b98"],
+            [bridge.bridge, "#cd5815"],
+          ]) {
+            svg +=
+              '<polyline pointer-events="none" stroke="' +
+              col +
+              '" fill="none" stroke-linecap="round" stroke-width="' +
+              scale * 0.009 +
+              '" points="' +
+              path(p.path) +
+              '"/>';
+          }
+          for (const pt of [bridge.bridge.path[0], bridge.bridge.path.at(-1)])
+            svg +=
+              '<circle cx="' +
+              pt[0] +
+              '" cy="' +
+              -pt[1] +
+              '" r="' +
+              scale * 0.007 +
+              '" fill="white" stroke="#cd5815" stroke-width="' +
+              scale * 0.003 +
+              '"/>';
+        }
+        for (const bug of r.fontBugs || []) {
+          const [x,y] = bug.points[1];
+          svg += `<circle cx="${x}" cy="${-y}" r="${scale*.016}" fill="none" stroke="#9a5718" stroke-width="${scale*.003}"/>`;
+        }
+        if ($("rail").checked)
+          svg +=
+            '<polyline fill="none" stroke="#163632" stroke-width="' +
+            scale * 0.003 +
+            '" stroke-dasharray="' +
+            scale * 0.009 +
+            '" points="' +
+            path(r.median) +
+            '"/>';
+        for (const p of r.parts)
+          svg +=
+            '<circle cx="' +
+            p[0][0] +
+            '" cy="' +
+            -p[0][1] +
+            '" r="' +
+            scale * 0.006 +
+            '" fill="white" stroke="#526b66" stroke-width="' +
+            scale * 0.002 +
+            '"/>';
+      }
+      return svg + "</svg>";
+    }
+    function names(r, i) {
+      if (i === 0) return "上缘";
+      if (i === r.lower) return "下缘";
+      if (i === r.parts.length - 1) return "左端";
+      if (i > r.lower && group.features[0] === "类似提" && group.features[1] === "有" && i === r.parts.length - 2)
+        return "头部衬线";
+      if (i > r.lower) return "起笔过渡";
+      if (r.lower === 2) return "右端";
+      if (i === r.lower - 1 && r.join) return "回收弧";
+      if (i === 1 && r.geometry[i][0] > 0) return "右上升边";
+      if (i === 2 && r.geometry[i][0] < 0) return "右下降边";
+      return "尾部过渡";
+    }
+
+    function contactNote(r, i) {
+      const hits = r.contacts?.[i];
+      if (!hits) return "";
+      const partial = hits.some((h) => h.start > 0.001 || h.end < 0.999);
+      const inside = hits.some((h) => h.inside > 0.1);
+      const other = Array.from(new Set(hits.map((h) => h.neighbor))).join("、");
+      const mode = !hits.length
+        ? "接缝未定位"
+        : inside
+          ? "含重叠，另查归属"
+          : partial
+            ? "仅查露出段"
+            : "跳过常规边形";
+      return (
+        '<small class="mark">' +
+        mode +
+        (other ? " · 邻笔 " + other : "") +
+        "</small>"
+      );
+    }
+    function coverage(r) {
+      const label = r.review?.approved === false ? "人工不通过" : r.review?.approved === true ? "人工通过" : "人工确认分类";
+      let text = r.review
+        ? '<div class="review">' + label + ' · ' + r.review.observation + "</div>"
+        : "";
+      for (const bug of r.fontBugs || []) {
+        const [x,y] = bug.points[1];
+        const pts = bug.points.map(([a,b])=>[a,-b]).join(" ");
+        const size = Math.max(...bug.points.map(([a,b])=>Math.hypot(a-x,b-y)))*4;
+        const label = document.createElement("span");
+        label.textContent = bug.id + " · " + bug.observation;
+        text += `<div style="display:flex;gap:12px;align-items:center"><svg style="width:140px;flex:none" viewBox="${x-size/2} ${-y-size*.4} ${size} ${size*.62}"><path d="${r.path}" transform="scale(1,-1)" fill="#c3e6da" stroke="#036c5e" stroke-width="${size/100}"/><polyline points="${pts}" fill="none" stroke="#bf4c13" stroke-width="${size/55}"/></svg><div><b>已确认字体 BUG · ${label.innerHTML}</b><br>原始拆边 ${r.rawCount} 边，排除已知缺口后按 ${r.parts.length} 边检查。其他接缝仍按原轮廓检查。</div></div>`;
+      }
+      if (Object.keys(r.contacts || {}).length) {
+        text +=
+          "橙色虚线标出与邻笔接触的部分。接缝和重叠另查，不用常规边形判断。";
+      }
+      if (!r.flank) return text;
+      const pct = (x) => (100 * x).toFixed(3) + "%";
+      function row(name, m) {
+        const join = m.joinAngles.length ? m.maxTurn.toFixed(3) + "°" : "无接点";
+        const result = m.ok ? "符合" : !m.smooth ? "衔接不光滑" : m.bow > data.stats.upper ? "弓高超限" : "内凹或方向异常";
+        return `<tr><td>${name}</td><td>${m.line ? "直线" : m.segments + " 段"}</td>
+          <td>${pct(m.bow)}</td><td>${join}</td><td style="color:${m.ok ? "#007361" : "#a23d19"}">${result}</td></tr>`;
+      }
+      if (r.contacts?.[2]?.length && !r.compare)
+        return text + "<small>第③边未定位到可独立验证的露出段。</small>";
+      return text +
+        "<table><thead><tr><th>③ 下降边</th><th>构成</th><th>弓高比</th><th>最大转角</th><th>结果</th></tr></thead><tbody>" +
+        (r.compare ? row("整边对照", r.compare.whole) + row("露出段", r.compare.visible) : row("整边", r.flank)) +
+        "</tbody></table><small>允许直线或多段光滑微弧。整体弓高比上限 " +
+        pct(data.stats.upper) + "，接点切线夹角容差 " + data.stats.joinTolerance + "°。" +
+        (r.compare ? "只验证接缝前露出的部分。" : "") + "</small>";
+    }
+    let bridgeRows = {},
+      bridgeIndex = 0;
+    function bridgeDiagram(b) {
+      const paths = [b.left.path, b.bridge.path, b.right.path],
+        a = paths[0][0],
+        z = paths[2].at(-1);
+      const dx = z[0] - a[0],
+        dy = z[1] - a[1],
+        l2 = dx * dx + dy * dy;
+      const map = ([x, y]) => [
+        22 + (616 * ((x - a[0]) * dx + (y - a[1]) * dy)) / l2,
+        (-616 * ((y - a[1]) * dx - (x - a[0]) * dy)) / l2,
+      ];
+      const pts = paths.map((p) => p.map(map));
+      const exaggeration = Math.min(
+        6,
+        40 / Math.max(0.01, ...pts.flat().map((p) => Math.abs(p[1]))),
+      );
+      const point = ([x, y]) => [x, 60 + y * exaggeration];
+      let svg =
+        '<svg viewBox="0 0 660 122"><path d="M22 60H638" stroke="#94aaa4" stroke-dasharray="4 4"/>';
+      const cols = [
+        b.native[0] ? "#007768" : "#929b98",
+        "#cd5815",
+        b.native[1] ? "#345fb8" : "#929b98",
+      ];
+      pts.forEach((ps, i) => {
+        svg +=
+          '<polyline points="' +
+          ps.map(point).join(" ") +
+          '" fill="none" stroke="' +
+          cols[i] +
+          '" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.3"/>';
+      });
+      const junctions = [point(pts[1][0]), point(pts[1].at(-1))];
+      junctions.forEach(([x, y], i) => {
+        const tx = Math.max(48, Math.min(612, x + (i ? 27 : -27))),
+          ty = y > 60 ? y - 24 : y + 30;
+        svg +=
+          '<circle cx="' +
+          x +
+          '" cy="' +
+          y +
+          '" r="4" fill="#fff" stroke="#c85515" stroke-width="2"/><text x="' +
+          tx +
+          '" y="' +
+          ty +
+          '" text-anchor="middle" font-size="15" fill="#293c36">' +
+          b.angles[i].toFixed(3) +
+          "°</text>";
+      });
+      return (
+        svg +
+        "</svg><small>整段弦转至水平，垂直方向放大 " +
+        exaggeration.toFixed(1) +
+        " 倍。标注为放大前的转角。</small>"
+      );
+    }
+    function bridgePanel(r) {
+      const rows = r.bridges || [],
+        b = rows[bridgeIndex];
+      const el = $("bridges");
+      el.hidden = !b;
+      if (!b) {
+        el.innerHTML = "";
+        return;
+      }
+      const pct = (x) => (x == null ? "—" : (100 * x).toFixed(3) + "%");
+      const label = (x) =>
+        (x.upper ? "上" : "下") + "缘 · 接第 " + x.neighbor + " 笔";
+      let nav = rows
+        .map(
+          (x, i) =>
+            '<button data-bridge="' +
+            i +
+            '" class="' +
+            (i === bridgeIndex ? "on" : "") +
+            '">' +
+            label(x) +
+            "</button>",
+        )
+        .join("");
+      const side = (s, i) => {
+        const m = b[s],
+          known = b.native[i],
+          ok = b.smooth[i];
+        return (
+          '<tr><th style="color:' +
+          (known ? (i ? "#345fb8" : "#007768") : "#667570") +
+          '">' +
+          (i ? "右侧" : "左侧") +
+          "</th><td>" +
+          (known ? pct(m.bow) : "—") +
+          "</td><td>" +
+          (known ? pct(m.error) : "—") +
+          "</td><td>" +
+          m.state +
+          "</td><td>" +
+          b.angles[i].toFixed(3) +
+          '°</td><td class="' +
+          (ok === false ? "review" : "") +
+          '">' +
+          (ok == null ? "证据不足" : ok ? "范围内" : "超出范围") +
+          "</td></tr>"
+        );
+      };
+      const limits = b.limits;
+      let info = "共用段" + (b.bridge.straight ? "为直线" : "存在弯折") + "。";
+      if (limits?.angle != null) {
+        info +=
+          "排除本字后，同类" +
+          (b.upper ? "上缘" : "下缘") +
+          "共 " +
+          limits.pairs +
+          " 处，转角参考上限 " +
+          limits.angle.toFixed(3) +
+          "°。";
+        if (limits.bow != null)
+          info +=
+            "按 " +
+            limits.arcs +
+            " 段曲线归纳，弓高比上限 " +
+            pct(limits.bow) +
+            "，拟合偏差上限 " +
+            pct(limits.error) +
+            "。";
+      } else info += "原字外缘或同类样本不足，暂不判定衔接。";
+      el.innerHTML =
+        '<div class="row between"><b>笔身中段 · 切分桥</b><div class="row">' +
+        nav +
+        '</div></div><div class="bridgePlot">' +
+        bridgeDiagram(b) +
+        '</div><div style="overflow-x:auto"><table><thead><tr><th>原字外缘</th><th>弓高比</th><th>偏差 / 弦长</th><th>边形</th><th>接缝转角</th><th>衔接</th></tr></thead><tbody>' +
+        side("left", 0) +
+        side("right", 1) +
+        "</tbody></table></div><small>" +
+        info +
+        "</small>";
+    }
+    $("bridges").onclick = (e) => {
+      if (e.target.dataset.bridge != null) {
+        bridgeIndex = Number(e.target.dataset.bridge);
+        focus = record.bridges[bridgeIndex].index;
+        paint();
+      }
+    };
+
+    function paint() {
+      const r = record;
+      $("stroke").innerHTML = chart(r);
+      $("contactInfo").innerHTML = coverage(r);
+      bridgePanel(r);
+      $("steps").innerHTML =
+        r.geometry
+          ?.map(([a, d, l], i) => {
+            const c = color(i, r);
+            return (
+              '<button class="step ' +
+              (i === focus ? "active" : "") +
+              '" style="--c:' +
+              c +
+              '" data-part="' +
+              i +
+              '"><i style="background:' +
+              c +
+              '">' +
+              (i + 1) +
+              "</i>" +
+              names(r, i) +
+              " · " +
+              (r.bridges?.some((x) => x.index === i)
+                ? "含切分桥"
+                : d === 0
+                  ? "直线"
+                  : i === 2 && r.bow !== null
+                    ? "下降边"
+                    : "非直线") +
+              "<small>方向 " +
+              a.toFixed(1) +
+              "°　弦偏距 " +
+              d.toFixed(3) +
+              "</small>" +
+              contactNote(r, i) +
+              "</button>"
+            );
+          })
+          .join("") || "暂时无法分离各边";
+      $("explain").textContent =
+        r.error ||
+        (r.join ? "下缘与回收弧平滑相接，已补充分界点。" : "") +
+          "角度从向右起算，逆时针为正。弦偏距为轮廓到该段弦所在直线的最大距离，单位为字体单位。";
+    }
+    async function render() {
+      const id = ++revision,
+        item = items[index],
+        key = item[0];
+      $("message").textContent = "";
+      $("feature").textContent = dimension(group);
+      $("groups")
+        .querySelectorAll("button")
+        .forEach((b, i) =>
+          b.classList.toggle("selected", data.groups[i] === group),
+        );
+      $("filters").innerHTML = [-1, ...ordered(group)]
+        .map(
+          (n) =>
+            '<button class="' +
+            (filter === n ? "on" : "") +
+            '" data-count="' +
+            n +
+            '">' +
+            (n === -1 ? "全部" : n ? n + " 边" : "未定位") +
+            " · " +
+            fmt(n === -1 ? group.items.length : group.counts[n]) +
+            "</button>",
+        )
+        .join("");
+      $("key").textContent = key.replace("-", " · 第 ") + " 笔";
+      $("loc").textContent = fmt(index + 1) + " / " + fmt(items.length);
+      const start = Math.max(0, Math.min(items.length - 8, index - 3));
+      $("examples").innerHTML = items
+        .slice(start, start + 8)
+        .map(
+          ([k], i) =>
+            '<button class="' +
+            (k === key ? "on" : "") +
+            '" data-goto="' +
+            (start + i) +
+            '">' +
+            k +
+            "</button>",
+        )
+        .join("");
+      history.replaceState(
+        null,
+        "",
+        "#" + key + (filter === -1 ? "" : "/" + filter),
+      );
+      const r = await sample(item[1]);
+      if (id !== revision) return;
+      record = r;
+      r.bridges = bridgeRows[key] || [];
+      bridgeIndex = 0;
+      focus = -1;
+      $("label").textContent = item[2]
+        ? "顺时针 · " + item[2] + " 边"
+        : "未定位";
+      $("context").innerHTML =
+        '<svg viewBox="0 -920 1024 1060"><g transform="scale(1 -1)">' +
+        r.ink.map((s) => '<path fill="#c9d6d1" d="' + s + '"/>').join("") +
+        '<path fill="#007768" d="' +
+        r.path +
+        '"/></g></svg>';
+      paint();
+    }
+    function choose(g, n = -1, k) {
+      group = g;
+      filter = n;
+      items = n === -1 ? g.items : g.items.filter((x) => x[2] === n);
+      index = Math.max(
+        0,
+        items.findIndex((x) => x[0] === k),
+      );
+      render();
+    }
+    function move(i) {
+      index = (i + items.length) % items.length;
+      render();
+    }
+    function find(k, n = -1) {
+      const m = k.trim().match(/^([^\s\d-])(?:[\s-]*(\d+))?$/u);
+      if (!m) return false;
+      for (const g of data.groups) {
+        const t = g.items.find((x) =>
+          m[2]
+            ? x[0] === m[1] + "-" + Number(m[2])
+            : x[0].startsWith(m[1] + "-"),
+        );
+        if (t) {
+          choose(g, n === t[2] ? n : -1, t[0]);
+          return true;
+        }
+      }
+      return false;
+    }
+    function route() {
+      const [k, n] = decodeURIComponent(location.hash.slice(1)).split("/");
+      if (!find(k, Number(n)))
+        choose(
+          data.groups.find((g) => g.features[2] === "无") || data.groups[0],
+        );
+    }
+    async function init() {
+      const [archive, bridges] = await Promise.all([
+        read("index"),
+        read("bridges"),
+      ]);
+      data = archive;
+      if (bridges.snapshot !== data.snapshot)
+        throw Error("拆边与接缝版本不一致");
+      bridgeRows = bridges.rows;
+      const examples = Object.entries(bridgeRows)
+        .filter(([k, rs]) =>
+          rs.some((x) => x.form === "类似提" && x.smooth.includes(false)),
+        )
+        .map(([k]) => k);
+      if (examples.length)
+        data.links["类似提 · 接缝转角超出参考范围"] = examples.slice(0, 8);
+      $("related").innerHTML = Object.entries(data.links || {})
+        .map(
+          ([label, keys]) =>
+            "<div><small>" +
+            label +
+            "</small><div>" +
+            keys.map((k) => '<a href="#' + k + '">' + k + "</a>").join("") +
+            "</div></div>",
+        )
+        .join("");
+      const total = data.groups.reduce((s, g) => s + g.items.length, 0);
+      $("summary").textContent =
+        "第十轮增量通过稿 · " +
+        fmt(total) +
+        " 笔横画 · " +
+        data.groups.length +
+        " 种五维组合。点选组合和边数，查看对应笔画。";
+      $("method").textContent =
+        "数据来自 " +
+        data.snapshot +
+        "。沿用存档笔名与五维，类似提起笔按现有轮廓复查头部衬线。独立沿成稿顺时针寻找相邻线段转角达到 " +
+        data.turn +
+        "° 的分界点，再补出回收弧与直线下缘的平滑接点。如仅有三个明显转角，再查找相邻长直边间的浅折。直线按采样点共线判定。中段用邻笔共用边界定位桥，左右分别沿原字外缘测量。转角取桥与外缘的切线夹角，必要时用相邻采样线段估计。每种基本形态按上下缘分别统计，排除本字后至少有 20 个参考字才计算上限。类似提的上缘接缝转角取 Q3 + 5 × (Q3 − Q1)，其余指标取 Q3 + 3 × (Q3 − Q1)。";
+      $("groups").innerHTML = data.groups
+        .map(
+          (g, i) =>
+            '<button data-g="' +
+            i +
+            '" class="group"><div><b>' +
+            g.features[0] +
+            '</b><div id="mini' +
+            i +
+            '"></div></div>' +
+            g.features
+              .slice(1)
+              .map(
+                (s, j) =>
+                  '<span class="' +
+                  (s === "有" ? (j < 2 ? "yes" : "covered") : "") +
+                  '">' +
+                  s +
+                  "</span>",
+              )
+              .join("") +
+            "<strong>" +
+            fmt(g.items.length) +
+            "<small>多为 " +
+            ordered(g)[0] +
+            " 边</small></strong></button>",
+        )
+        .join("");
+      route();
+      await Promise.all(
+        data.groups.map(async (g, i) => {
+          const x = g.items.find((x) => x[2] === ordered(g)[0]);
+          $("mini" + i).innerHTML = chart(await sample(x[1]), true);
+        }),
+      );
+    }
+    $("groups").onclick = (e) => {
+      const t = e.target.closest("[data-g]");
+      if (t) {
+        choose(data.groups[+t.dataset.g]);
+        if (innerWidth < 990) $("detail").scrollIntoView();
+      }
+    };
+    $("filters").onclick = (e) => {
+      if (e.target.dataset.count) choose(group, +e.target.dataset.count);
+    };
+    $("examples").onclick = (e) => {
+      if (e.target.dataset.goto) move(+e.target.dataset.goto);
+    };
+    $("detail").addEventListener("click", (e) => {
+      const el = e.target.closest("[data-part]");
+      if (el) {
+        focus = focus === +el.dataset.part ? -1 : +el.dataset.part;
+        const matching = record.bridges.findIndex((b) => b.index === focus);
+        if (matching >= 0) bridgeIndex = matching;
+        paint();
+      }
+    });
+    $("rail").onchange = paint;
+    $("prev").onclick = () => move(index - 1);
+    $("next").onclick = () => move(index + 1);
+    $("find").onsubmit = (e) => {
+      e.preventDefault();
+      if (find($("query").value)) $("query").blur();
+      else $("message").textContent = "未找到对应横画，请检查字和笔号。";
+    };
+    onhashchange = route;
+    onkeydown = (e) => {
+      if (
+        !record ||
+        e.target.tagName === "INPUT" ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey
+      )
+        return;
+      if (e.key === "ArrowLeft" || e.key === "j") move(index - 1);
+      if (e.key === "ArrowRight" || e.key === "k") move(index + 1);
+      if (e.key === "Escape") {
+        focus = -1;
+        paint();
+      }
+    };
+    init().catch((e) => {
+      $("summary").textContent = "读取失败 · " + e.message;
+    });
+  </script>
+</html>

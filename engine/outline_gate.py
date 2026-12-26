@@ -15,6 +15,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.stroke_summary import visible, svg_path
 from engine.contour_model import contour_form, register, fit, score, diagram, resample
+from engine import contour_model
 from engine import compound_geometry, width_transition, corner_profile, exposed_edges, covered_spurs, pie_rules, segment_checks
 from engine.topology import shoulder_anchor
 from engine.joint_seam import frame_bridge
@@ -92,6 +93,13 @@ class OutlineGate:
         self.edges = meta["edges"]
         self.profiles = meta.get("profiles", [])
         self.originals = meta.get("originals", {})
+        self.hook_reserve = None
+        if "human_hooks" in meta:
+            self.hook_reserve = defaultdict(list)
+            self.hook_cache = {}
+            for source in ("human_hooks", "recursive_hooks"):
+                for char, slot, features, path, _ in meta.get(source, ()):
+                    self.hook_reserve[tuple(features)].append((char, slot, path))
         self.projections = {}
         self.members = defaultdict(list)
         self.span_peers = defaultdict(list)
@@ -220,12 +228,38 @@ class OutlineGate:
                 row.update(samples=len(ids), references=[[self.labels[j][0],self.labels[j][3]] for j in ids],
                            projected_from=self.labels[ids[0]][2])
 
+    def hook_model(self, k, vec, poly, available):
+        """Cut candidates only. The final path audit uses compare() directly."""
+        def prepare(items):
+            refs = []
+            for char, slot, path in items:
+                if char == k or not path:
+                    continue
+                key = path, vec[1]
+                if key not in self.hook_cache:
+                    self.hook_cache[key] = contour_model.hook_reference(
+                        shape(parse(path)), vec[1] == "无"
+                    )
+                entry = self.hook_cache[key]
+                if entry is not None:
+                    refs.append((char, slot, entry))
+            return refs
+
+        primary = prepare((self.labels[j][0], self.labels[j][3], self.originals[str(j)][0])
+                          for j in available if str(j) in self.originals)
+        return contour_model.hook_selection(
+            k, poly, primary, lambda: prepare(self.hook_reserve.get(tuple(vec), ()))
+        )
+
     def compare_candidates(self, k, name, vec, g, line, neighbors=None, ink=None, flat=(False, False)):
         # A seam is not evidence that the entire serif disappeared.
         hidden = [i for i in (1, 2) if vec[i + 2] == "有" and not flat[i-1]]
         opts = {} if neighbors is None else {"neighbors": neighbors}
         if ink is not None:
             opts["ink"] = ink
+        if (name == "竖折折钩" and list(vec[3:]) == ["无", "无"]
+                and getattr(self, "hook_reserve", None) is not None):
+            opts["cut_hook"] = True
         initial = self.compare(k, name, vec, g, line, **opts)
         if (name == "竖提" and 1 in hidden and (
                 vec[1] == "弧" and segment_checks.exposed_cap(g, neighbors, ink)
@@ -266,7 +300,7 @@ class OutlineGate:
             ]
         return best
 
-    def compare(self, k, name, vec, g, line, neighbors=None, ink=None, contacts=None):
+    def compare(self, k, name, vec, g, line, neighbors=None, ink=None, contacts=None, *, cut_hook=False):
         if name == "竖" and vec[0] == "变宽垂竖":
             crossings = width_transition.evidence(g, neighbors if contacts is None else contacts)
             if not crossings:
@@ -362,7 +396,14 @@ class OutlineGate:
                     return dict(row, reason="笔段或覆盖区无法可靠定位")
             return dict(row, reason="缺少同类样本" if not ids else "仅有一笔独立样本")
         try:
-            model = self.model(ids, vec[0])
+            hook = self.hook_model(k, vec, poly, available) if cut_hook else None
+            if hook is None:
+                model = self.model(ids, vec[0])
+            else:
+                center, curves, refs, info = hook
+                model = contour_model.hook_band(center, curves, info["weights"])
+                row.update(references=refs, hook_selection=info)
+
         except (ValueError, GEOSException):
             return dict(row, reason="同类轮廓无法稳定对齐")
         try:

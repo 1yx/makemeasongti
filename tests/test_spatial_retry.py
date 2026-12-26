@@ -205,6 +205,11 @@ class RevisionTests(unittest.TestCase):
         self.assertEqual(dual.check_refresh(old, new, revised=True), [])
         with self.assertRaises(ValueError):
             dual.check_refresh(old, new)
+        old["inputs"][i] = new["inputs"][i]
+        new["inputs"][i] = "5b11ccd5fbfa307f250c1e63aaecacb271401e326aac11bab38d195051e24507"
+        self.assertEqual(dual.check_refresh(old, new, revised=True), [])
+        with self.assertRaises(ValueError):
+            dual.check_refresh(old, new)
         old["inputs"][i] = "unknown"
         with self.assertRaises(ValueError):
             dual.check_refresh(old, new, revised=True)

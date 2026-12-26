@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>笔画拆边几何验证 · 五维目录</title>
+    <link rel="stylesheet" href="viewer.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>笔画拆边几何验证</h1>
+          <p id="summary" class="muted">读取成稿目录…</p>
+        </div>
+        <form id="find">
+          <input
+            id="query"
+            aria-label="字或字加笔号"
+            placeholder="输入字或字-笔号"
+          /><button>查找</button
+          ><a href="http://localhost:4426/horizontal-check.html">横画重跑 ↗</a>
+        </form>
+      </header>
+      <div id="error" role="alert"></div>
+      <nav id="names" aria-label="笔名"></nav>
+      <div class="layout">
+        <aside>
+          <div class="bar">
+            <h2 id="name"></h2>
+            <small id="totals"></small>
+          </div>
+          <div class="cols">
+            <span>基本形态</span><span>头衬</span><span>尾衬</span
+            ><span>头覆</span><span>尾覆</span><span>笔数</span>
+          </div>
+          <div id="groups" aria-label="五维组合"></div>
+        </aside>
+        <article>
+          <div class="bar">
+            <h2 id="title"></h2>
+            <a href="horizontal.html" id="legacy">横画原理 ↗</a>
+          </div>
+          <p class="muted" id="hist"></p>
+          <div class="row" id="filters">
+            <select id="scope" aria-label="来源">
+              <option value="">全部成稿</option>
+              <option>通过</option>
+              <option value="other">未通过</option>
+            </select>
+            <select id="count" aria-label="边数"></select>
+            <select id="state" aria-label="检查结果"></select>
+            <select id="reason" aria-label="疑点类型"></select>
+            <button id="representative">典型样本</button>
+          </div>
+          <div class="bar">
+            <div class="row">
+              <button id="prev">← 上一笔</button
+              ><button id="next">下一笔 →</button><span id="position"></span>
+            </div>
+            <small>方向键切换笔画，点击下方边名查看局部</small>
+          </div>
+          <nav id="choices" aria-label="组内笔画"></nav>
+          <div id="sample">
+            <div class="bar">
+              <h2 id="stroke"></h2>
+              <div class="row">
+                <label
+                  ><input style="width: auto" type="checkbox" id="median" />
+                  中线</label
+                >
+                <label
+                  ><input style="width: auto" type="checkbox" id="bg" checked />
+                  原字</label
+                >
+                <button id="reset">看全笔</button>
+              </div>
+            </div>
+            <p id="status"></p>
+            <div class="views">
+              <figure>
+                <div id="glyph"></div>
+                <figcaption>原字位置 · 绿色为当前笔画</figcaption>
+              </figure>
+              <figure>
+                <div id="vector"></div>
+                <figcaption id="caption"></figcaption>
+              </figure>
+            </div>
+            <div class="muted">
+              按顺时针编号。虚线表示与邻笔共用的边，实线保留穿越处的完整轮廓。
+            </div>
+            <div id="detail"></div>
+            <div id="edgeList"></div>
+          </div>
+        </article>
+      </div>
+      <details>
+        <summary>拆边依据与统计范围</summary>
+        <div id="method"></div>
+      </details>
+      <footer id="footer"></footer>
+    </main>
+    <script type="module" src="viewer.js"></script>
+  </body>
+</html>

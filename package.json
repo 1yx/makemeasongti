@@ -2,6 +2,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "admit": ".venv/bin/python admit.py",
+    "geometry:edges": ".venv/bin/python -m bench.stroke_edges",
+    "geometry:steps": ".venv/bin/python -m http.server 4428 --bind 127.0.0.1 --directory bench/geometry_steps",
     "test": "node --test tests/*.test.mjs",
     "generate": ".venv/bin/python generate.py",
     "baseline": ".venv/bin/python bench/baseline.py",

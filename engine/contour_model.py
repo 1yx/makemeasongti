@@ -1,5 +1,7 @@
 """Vector outline registration in font units, after trimming covered ends."""
 
+import itertools
+
 import numpy as np
 from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
@@ -415,3 +417,171 @@ def diagram(model):
         box=np.round([*lo, *wh], 1).tolist(),
         widths=np.round(widths, 1).tolist(),
     )
+
+
+def hook_frame(poly):
+    a = np.asarray(orient(poly, 1).exterior.coords)[:-1]
+    e = np.ptp(a, axis=0)
+    return (a - (a.min(0) + a.max(0)) / 2) * 350 / e, e[0] / e[1]
+
+
+def hook_bar(p):
+    """Height from bottom, computed from the two opposing horizontal rails."""
+    q = p / 350 + 0.5
+    v = np.roll(q, -1, axis=0) - q
+    h = (abs(v[:, 1]) < 0.002) & (q[:, 1] > 0.08)
+    ys = []
+    for sign in [-1, 1]:
+        dx = sign * v[:, 0] * h
+        if max(dx) < 0.18:
+            return None
+        ys.append(q[dx.argmax(), 1])
+    if not 0.01 < ys[0] - ys[1] < 0.4:
+        return None
+    return float(np.mean(ys))
+
+
+def _hook_sample(p, n):
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+    return np.stack([np.interp(np.arange(n) / n * d[-1], d, y) for y in p.T], axis=1)
+
+
+def hook_segments(p, flat):
+    """Trace homologous arcs counterclockwise from the first fold."""
+    p = np.roll(p, -p[:, 0].argmin(), axis=0)
+    right = p[:, 0].argmax()
+    bottom = p[:, 1].argmin()
+    top = p[:, 1].argmax()
+    elbow = p[:bottom, 0].argmax()
+    tip = np.argmin(np.where(p[:, 1] < -90, p[:, 0], 999))
+    if p[tip, 1] - p[tip + 1, 1] < 5:
+        tip -= 1
+    if tip <= 0 or p[tip, 1] - p[tip + 1, 1] <= 5:
+        raise ValueError("hook")
+    if flat:
+        start = right + 2 + np.argmin(np.diff(p[right + 2 :, 0]))
+        end = start + 1
+        cap = 1 + np.argmax(p[end + 1 :, 0])
+        top = end + cap + 1 + np.argmax(p[end + cap + 1 :, 1])
+        if abs(p[top, 1] - p[end + cap, 1]) >= 2:
+            raise ValueError("cap")
+    else:
+        start = right + 2
+        end = start + np.where(p[start:top, 1] > p[start, 1] + 25)[0][0] - 1
+        while end > start and p[end, 1] - p[end - 1, 1] > 0.2:
+            end -= 1
+        start = right + 2 + np.argmin(p[right + 2 : end, 1])
+        cap = np.argmax(p[end : top + 1, 0])
+    shoulder = np.argmin(p[:elbow, 1])
+    left = shoulder + 1
+    inner = elbow + np.argmin(p[elbow:tip, 1])
+    q = np.diff(p, axis=0)
+    lengths = np.linalg.norm(q, axis=1)
+    if not lengths.all():
+        raise ValueError("duplicate vertex")
+    q /= lengths[:, None]
+    turn = np.r_[0, 1 - (q[1:] * q[:-1]).sum(1)]
+    outer = np.where(
+        (turn > 0.08) & (np.arange(len(turn)) < right) & (np.arange(len(turn)) > bottom)
+    )[0][-1]
+    ids = [
+        0,
+        shoulder,
+        left,
+        elbow,
+        inner,
+        tip,
+        tip + 1,
+        bottom,
+        outer,
+        right,
+        right + 1,
+        start,
+        end,
+        end + cap,
+        top,
+    ]
+    if not all(a < b for a, b in itertools.pairwise(ids)):
+        raise ValueError("landmark order")
+    pts = p[ids]
+    if abs(pts[2, 1] - pts[3, 1]) >= 6 or abs(pts[11, 1] - pts[12, 1]) >= 6:
+        raise ValueError("rails")
+    loop = np.vstack([p, p[0]])
+    curve = np.concatenate(
+        [_hook_sample(loop[i : j + 1], 32) for i, j in zip(ids, ids[1:] + [len(p)])]
+    )
+    if not Polygon(curve).is_valid:
+        raise ValueError("invalid donor")
+    return curve
+
+
+
+def hook_reference(poly, flat):
+    if poly.geom_type != "Polygon" or poly.is_empty or poly.interiors or not poly.is_valid:
+        return None
+    points, ratio = hook_frame(poly)
+    try:
+        curve = hook_segments(points, flat)
+    except (IndexError, ValueError, FloatingPointError):
+        return None
+    return curve, ratio, hook_bar(points)
+
+
+def hook_selection(k, poly, primary, reserve):
+    """Leave the target out before either search. Never pad a sparse primary group."""
+    points, ratio = hook_frame(poly)
+    level = hook_bar(points)
+
+    def choose(pool, use_bar):
+        ranked = []
+        for char, slot, (curve, r, h) in pool:
+            if char == k or (use_bar and h is None):
+                continue
+            d = (np.log(r / ratio) / .2) ** 2
+            if use_bar:
+                d += ((h - level) / .02) ** 2
+            ranked.append((d, char, slot, curve))
+        unique = {}
+        for item in sorted(ranked, key=lambda item: item[0]):
+            unique.setdefault(item[1], item)
+            if len(unique) == 5:
+                break
+        if len(unique) < 5:
+            return None
+        distances, chars, slots, curves = zip(*unique.values())
+        weights = np.exp(-.5 * (np.asarray(distances) - distances[0]))
+        weights /= weights.sum()
+        return list(map(list, zip(chars, slots))), weights, curves
+
+    use_bar = level is not None
+    initial = choose(primary, use_bar)
+    if initial is None and use_bar:
+        use_bar = False
+        initial = choose(primary, False)
+    if initial is None:
+        return None
+    refs, weights, curves = initial
+    peak = float(weights.max())
+    if peak > .90:
+        used = {char for char, _, _ in primary}
+        more = [item for item in reserve() if item[0] not in used]
+        refs, weights, curves = choose([*primary, *more], use_bar)
+    center = np.average(curves, axis=0, weights=weights)
+    if not Polygon(center).is_valid:
+        return None
+    info = dict(initial_peak=peak, expanded=refs != initial[0], weights=weights.tolist(),
+                concentrated=bool(weights.max() > .90), rail=level if use_bar else None)
+    return center, curves, refs, info
+
+def hook_band(center, curves, weights):
+    """Use the same landmark correspondence and weights for center and spread.
+
+    A distant fold with near-zero weight must not enlarge the tolerance on
+    another arm. Interpolate RMS distances onto score()'s uniform arc grid.
+    """
+    offsets = np.stack(curves) - center
+    spread = np.sqrt(np.asarray(weights) @ np.sum(offsets**2, axis=2))
+    closed = np.vstack([center, center[0]])
+    arc = np.r_[0, np.linalg.norm(np.diff(closed, axis=0), axis=1).cumsum()]
+    band = np.interp(np.arange(N) * arc[-1] / N, arc, np.r_[spread, spread[0]])
+    return resample(center), np.maximum(16, band), np.empty(0), np.empty(0)

@@ -1,0 +1,423 @@
+:root {
+  --ink: #173934;
+  --green: #006b5b;
+  --muted: #536e67;
+  --rule: #dbe6df;
+  --tint: #ecf6f1;
+  --warn: #ae4318;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #f5f7f4;
+  color: var(--ink);
+  margin: 0;
+  font:
+    15px/1.55 system-ui,
+    "PingFang SC",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main {
+  max-width: 1470px;
+  margin: auto;
+  padding: 22px;
+}
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+h1 {
+  font-size: 26px;
+}
+h2 {
+  font-size: 21px;
+}
+h3 {
+  font-size: 17px;
+}
+a {
+  color: var(--green);
+  text-underline-offset: 3px;
+}
+small,
+footer,
+.muted,
+figcaption {
+  color: var(--muted);
+  font-size: 13px;
+}
+header,
+.row,
+.bar,
+.tabs,
+nav,
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+header,
+.bar {
+  justify-content: space-between;
+}
+input,
+select,
+button {
+  font: inherit;
+  color: var(--green);
+  background: white;
+  border: 1px solid #cddcd4;
+  padding: 5px 10px;
+  border-radius: 7px;
+  max-width: 100%;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button:hover,
+button:focus-visible {
+  background: var(--tint);
+  border-color: var(--green);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+button.on {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+button small {
+  color: inherit;
+  opacity: 0.8;
+  font-size: 12px;
+}
+input {
+  width: 139px;
+}
+#summary {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+#error,
+.warn {
+  color: var(--warn);
+}
+#error:not(:empty) {
+  padding: 10px;
+  background: #fff2dd;
+}
+#names {
+  padding: 14px 0;
+  gap: 5px;
+}
+#names button {
+  padding: 4px 9px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+aside,
+article,
+details {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 16px;
+  min-width: 0;
+}
+aside {
+  position: sticky;
+  top: 10px;
+  max-height: calc(100vh - 20px);
+  overflow: auto;
+}
+aside h2 {
+  color: var(--green);
+}
+.cols,
+#groups button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(88px, 1fr) repeat(4, 32px) 40px;
+  text-align: center;
+  padding: 9px 3px;
+  align-items: center;
+  font-size: 14px;
+}
+.cols {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 10px;
+}
+.cols span:first-child,
+#groups strong {
+  text-align: left;
+  line-height: 1.3;
+}
+#groups button {
+  border: 1px solid transparent;
+  border-top-color: #e4eee9;
+  border-radius: 0;
+  color: var(--ink);
+}
+#groups .on {
+  background: var(--tint);
+  color: var(--green);
+  border-radius: 6px;
+  border: 1px solid #a3d3bf;
+}
+#groups button span {
+  color: #778b84;
+}
+#groups button .positive {
+  color: var(--green);
+  font-weight: 600;
+}
+#groups button .cover {
+  color: var(--warn);
+  font-weight: 600;
+}
+#groups small,
+.cols span:last-child {
+  text-align: right;
+}
+#filters {
+  margin: 12px 0;
+}
+#choices {
+  padding: 5px 0;
+  max-height: 81px;
+  overflow: auto;
+  gap: 4px;
+}
+#choices button {
+  font-size: 14px;
+  padding: 3px 6px;
+}
+#sample {
+  border-top: 1px solid var(--rule);
+  margin-top: 10px;
+  padding-top: 12px;
+}
+#status {
+  font-size: 14px;
+  margin: 4px 0 10px;
+}
+.views {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 10px 0;
+}
+figure {
+  background: #f4f8f5;
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+  min-width: 0;
+}
+svg {
+  display: block;
+  width: 100%;
+  height: clamp(212px, 20vw, 316px);
+  overflow: hidden;
+}
+.edge {
+  cursor: pointer;
+}
+.edge path {
+  stroke: var(--c);
+  stroke-linejoin: round;
+  fill: none;
+  stroke-width: 2.6;
+  vector-effect: non-scaling-stroke;
+}
+.edge .hit {
+  stroke: transparent;
+  stroke-width: 11;
+}
+.edge.active path:not(.hit) {
+  stroke-width: 4;
+}
+.edge.dim {
+  opacity: 0.27;
+}
+.edge .shared {
+  stroke-dasharray: 6 4;
+}
+.edge text {
+  font: 600 13px system-ui;
+  fill: var(--c);
+}
+#detail {
+  padding: 10px 13px;
+  background: var(--tint);
+  border-radius: 9px;
+  margin: 9px 0;
+  min-height: 59px;
+  font-size: 14px;
+}
+#detail p + p {
+  margin-top: 4px;
+}
+#edgeList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+}
+#edgeList button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  padding: 7px;
+  text-align: left;
+  color: var(--ink);
+  border-color: #e1e9e4;
+}
+#edgeList button.active {
+  border-color: var(--c);
+  background: var(--tint);
+}
+#edgeList b {
+  border-radius: 50%;
+  background: var(--c);
+  color: white;
+  min-width: 23px;
+  line-height: 23px;
+  text-align: center;
+}
+#edgeList small {
+  margin-left: auto;
+}
+#edgeList span {
+  font-size: 13px;
+}
+#edgeList .warn {
+  font-weight: 600;
+}
+#caption {
+  font-size: 13px;
+}
+details {
+  margin-top: 14px;
+  color: var(--muted);
+}
+details p {
+  margin-top: 7px;
+}
+summary {
+  color: var(--green);
+}
+footer {
+  padding: 15px 0;
+}
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: 282px minmax(0, 1fr);
+    gap: 10px;
+  }
+  main {
+    padding: 12px;
+  }
+  aside,
+  article {
+    padding: 12px;
+  }
+  #edgeList {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 820px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    position: static;
+    max-height: 225px;
+  }
+  #names {
+    max-height: 118px;
+    overflow: auto;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  h2 {
+    font-size: 18px;
+  }
+  svg {
+    height: 190px;
+  }
+  #names button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 540px) {
+  .views {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    max-height: 185px;
+  }
+  #filters {
+    gap: 4px;
+  }
+  button,
+  select {
+    font-size: 14px;
+    padding: 5px 7px;
+  }
+  main {
+    padding: 9px;
+  }
+  #edgeList small {
+    font-size: 11px;
+  }
+}
+#detail {
+  height: 108px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+#vector {
+  position: relative;
+}
+#vector .numbers {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+}
+.numbers [data-edge] {
+  pointer-events: all;
+  cursor: pointer;
+}
+.numbers .dim {
+  opacity: 0.3;
+}
+.numbers .active circle {
+  fill: var(--c);
+}
+.numbers .active text {
+  fill: white;
+}
+@media (max-width: 540px) {
+  #detail {
+    height: 134px;
+  }
+}

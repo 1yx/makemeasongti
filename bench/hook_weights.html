@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>竖折折钩 · 参考权重实验</title>
+<style>
+body{background:#f4f6f3;color:#193734;font:16px/1.6 system-ui;margin:0}
+main{max-width:1220px;margin:auto;padding:22px}section{margin:16px 0;background:white;border:1px solid #d6e1dc;padding:20px;border-radius:14px}
+h1,h2,p{margin:6px 0}a,b{color:#007661}p,small{color:#526963}
+table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #e3ebe6;padding:6px}td:first-child,th:first-child{text-align:left}
+button,select{font:inherit;background:white;border:1px solid #b9ccc3;border-radius:7px;padding:5px 10px;color:#15483e;cursor:pointer}
+.line{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:10px 0}
+button.on,button:hover{background:#006d5d;color:white}
+#list{max-height:132px;overflow:auto}#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+article{background:#f6f9f7;padding:14px;border-radius:10px;text-align:center}
+svg{width:100%;height:310px;display:block;margin:10px auto}article div{display:grid;grid-template-columns:60px 1fr 65px;gap:5px;align-items:center;text-align:right}
+i{height:8px;background:#dfe8e6;border-radius:4px;overflow:hidden}i span{display:block;height:100%;background:#4570b6}
+.warn{color:#bc481c}summary{cursor:pointer;color:#007661}
+@media(max-width:750px){#cards{grid-template-columns:1fr}main,section{padding:9px}body{font-size:14px}svg{height:240px}}
+</style>
+<main><a href="rails.html">← 横段位置实验</a>
+<h1>竖折折钩 · 单笔权重超过 90% 时怎么办？</h1>
+<p>第九轮离线对照　·　同笔名、同五维、排除本字　·　交并比仅衡量外形相似度</p>
+<section>
+<div class="line"><h2>策略比较</h2><select id="sample"><option>原权重超过 90%</option><option>全部可比笔画</option><option>人工确认稿</option></select></div>
+<table><thead><tr><th>参考策略</th><th>平均交并比</th><th>提高</th><th>下降</th><th>权重超 90%</th></tr></thead><tbody id="stats"></tbody></table>
+<details><summary>实验口径</summary><p>同一份目标轮廓，按宽高比和横段位置距离选出五个不同字。封顶时将超额权重按其他笔原有比例重新分配。扩充实验保留原库，另加入人工确认稿和第九轮整字通过且该笔复查无告警的可分段轮廓。新增来源重合时人工稿优先。每次排除目标字所有版本。</p>
+<p>按需扩充只在原最高权重超过 90% 时重新选样。第九轮的通过稿与测试集来自同一轮，可能有共同迁移来源。人工组也可能与第九轮重合。结果仅作选样研究，不改变生产库或验收状态。</p></details>
+</section>
+<section><div class="line"><select id="filter"><option>按需扩充后仍集中</option><option>按需扩充后退步</option><option>原集中组全部</option><option>全部可比笔画</option><option>人工确认稿</option></select>
+<button id="prev">←</button><button id="next">→</button><span id="count"></span></div>
+<div id="list" class="line"></div>
+<div class="line"><h2 id="title"></h2><label>第三列 <select id="strategy"></select></label></div>
+<p>绿色为目标，蓝色为归纳。下方按权重展示五笔参考，橙色表示单笔权重超过 90%。</p>
+<div id="cards"></div></section></main>
+<script src="weights.js"></script><script>
+const $=id=>document.getElementById(id)
+const labels={prior:'原方案',human:'补人工稿',round:'补通过稿',expanded:'全部扩充',expanded70:'全部扩充并封顶 70%',expanded60:'全部扩充并封顶 60%',adaptive:'按需扩充'}
+for(const k of [50,60,70,80])labels[k]='封顶 '+k+'%'
+const keys=['prior','80','70','60','50','human','round','expanded','expanded70','expanded60','adaptive']
+const all=cases.filter(t=>t.group==='round'),human=cases.filter(t=>t.group==='human')
+const peak=m=>Math.max(...m.w)>.9,high=all.filter(t=>peak(t.models.prior))
+const delta=t=>t.models.adaptive.score-t.models.prior.score
+function table(){
+ const rows=[high,all,human][$('sample').selectedIndex]
+ $('stats').innerHTML=keys.map(k=>{
+ const m=rows.map(t=>t.models[k]),diff=rows.map(t=>t.models[k].score-t.models.prior.score)
+ return '<tr><td>'+labels[k]+'</td><td>'+(m.reduce((s,t)=>s+t.score,0)/rows.length).toFixed(2)+'%</td><td>'+diff.filter(x=>x>0).length+'</td><td>'+diff.filter(x=>x<0).length+'</td><td>'+m.filter(peak).length+' / '+rows.length+'</td></tr>'
+ }).join('')
+}
+let view,index
+function draw(n){
+ if(!view.length){$('cards').innerHTML='';$('title').textContent='当前组无样本';$('count').textContent='';return}
+ index=(n+view.length)%view.length
+ const t=view[index],btn=$('list').children[index]
+ $('list').querySelector('.on')?.classList.remove('on');btn.classList.add('on')
+ $('list').scrollTop=btn.offsetTop-$('list').firstChild.offsetTop-42
+ $('count').textContent=(index+1)+' / '+view.length
+ $('title').textContent=t.k+' · 第 '+t.i+' 笔'
+ $('cards').innerHTML=['prior','70',$('strategy').value].map(k=>{
+ const m=t.models[k]
+ return '<article><b>'+labels[k]+'　'+m.score.toFixed(2)+'%</b><svg viewBox="-190 -190 380 380"><g transform="scale(1,-1)"><polygon points="'+t.target+'" stroke="#007568" fill="#00756840"/><polygon points="'+m.path+'" stroke="#345bd2" fill="#345bd238"/></g></svg>'+m.refs.map((s,i)=>'<div class="'+(m.w[i]>.9?'warn':'')+'">'+s+'<i><span style="width:'+100*m.w[i]+'%"></span></i>'+(m.w[i]*100).toFixed(1)+'%</div>').join('')+'</article>'
+ }).join('')
+}
+function change(){
+ view=[high.filter(t=>peak(t.models.adaptive)),high.filter(t=>delta(t)<0),high,all,human][$('filter').selectedIndex].slice().sort((a,b)=>delta(a)-delta(b))
+ $('list').innerHTML=view.map((t,i)=>'<button onclick="draw('+i+')">'+t.k+t.i+'</button>').join('')
+ draw(0)
+}
+$('strategy').innerHTML=keys.slice().reverse().map(k=>'<option value="'+k+'">'+labels[k]+'</option>').join('')
+$('sample').onchange=table;$('filter').onchange=change;$('strategy').onchange=()=>draw(index)
+$('next').onclick=()=>draw(index+1);$('prev').onclick=()=>draw(index-1)
+onkeydown=e=>{if(e.target.tagName!=='SELECT'&&['ArrowLeft','ArrowRight'].includes(e.key))draw(index+(e.key==='ArrowLeft'?-1:1))}
+table();change()
+</script></html>

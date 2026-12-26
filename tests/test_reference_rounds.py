@@ -246,3 +246,98 @@ class ReferenceRounds(TestCase):
         self.assertIn("甲", collect(1))
         with self.assertRaises(ValueError):
             collect(2)
+
+
+class IncrementalAdmission(TestCase):
+    def setUp(self):
+        import incremental as inc
+
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        base = Path(temp.name).resolve()
+        self.old = base / "original"
+        self.candidates = base / "candidates"
+        self.out = base / "v1"
+        self.inc = inc
+        for k in "甲乙丙":
+            fixture(self.candidates, k, reason="局部差异" if k == "丙" else "")
+            rounds.save(self.candidates / f"detail/{k}-check.json", {})
+
+    def test_stage_requires_complete_independent_pass(self):
+        states = dict.fromkeys("甲乙丙", "验收待复核")
+        states["乙"] = "通过"
+        admitted = self.inc.stage(self.candidates, self.out, "", states, {}, {})
+        self.assertEqual(set(admitted), {"甲"})
+        self.assertFalse((self.out / "detail/甲-qa.json").exists())
+        with self.assertRaises(ValueError):
+            self.inc.stage(self.candidates, self.old, "丙", states, {}, {})
+        qa = read(self.candidates / "detail/甲-qa.json")
+        qa["quad_checks"]["issues"] = ["conflict"]
+        rounds.save(self.candidates / "detail/甲-qa.json", qa)
+        self.assertFalse(self.inc.ready(self.candidates, "甲", {}, {}))
+
+    def test_delta_retains_unrelated_reserve_and_blocks_stale_votes(self):
+        bank = empty_bank()
+        hook = ["戊", 2, [], "path", "digest"]
+        bank.update(version=15, human_hooks=[], recursive_hooks=[hook])
+        delta = {"甲": (self.candidates, 1)}
+        self.inc.extend_references(bank, delta, {}, 2)
+        self.assertEqual(bank["recursive_hooks"], [hook])
+        bank["promotions"] = [dict(char="甲", glyph_sha256="old")]
+        with self.assertRaisesRegex(ValueError, "旧版本"):
+            self.inc.extend_references(bank, delta, {}, 2)
+
+    def test_increment_is_a_pinned_continuation_not_a_new_round(self):
+        import dual_rounds as dual
+
+        source, out = self.old, self.out
+        batch = source / "round01/batch0001"
+        stage = source / "round02"
+        stage.mkdir(parents=True)
+        states = dict.fromkeys("甲乙丙", "验收待复核")
+        for k in states:
+            fixture(batch, k)
+        rounds.save(batch / "done.json", {k: rounds.stamp(batch, k) for k in states})
+        for folder in [stage, batch.parent]:
+            np.savez(folder / "outline-bank.npz", meta=json.dumps(empty_bank()))
+            rounds.save(folder / "selection.json",
+                        dict(states=states, added=[], bank_sha256=digest((folder / "outline-bank.npz").read_bytes())))
+            rounds.save(folder / "pool.json", {})
+            rounds.save(folder / "quad-veto.json", {})
+        pol = dict(seeds={"乙": "primary"})
+        rounds.save(source / "plan.json", dict(chars="甲乙丙", source=str(source),
+                    policy=pol, source_evidence=self.inc.evidence(pol["seeds"])))
+        rounds.save(source / "results.json", {k: dict(round=1, state=v, folder=str(batch))
+                                              for k, v in states.items()})
+        rounds.save(source / "summary.json", dict(round=2, status="达到轮次上限"))
+        before = (source / "results.json").read_bytes()
+
+        def replay(dest, chars, *_):
+            for k in chars:
+                fixture(dest, k, reason="")
+
+        with (patch.object(self.inc, "runtime", return_value=nullcontext()),
+              patch.object(self.inc, "policy", return_value=pol),
+              patch.object(self.inc, "policies", return_value={}),
+              patch.object(self.inc, "vetoes", return_value={}),
+              patch.object(self.inc, "index_donors"),
+              patch.object(self.inc, "recheck", side_effect=replay)):
+            report = self.inc.publish(source, self.candidates, out)
+            self.assertEqual(report["pending"], 1)
+            self.assertEqual(report["new_templates"], 1)
+            self.assertEqual((source / "results.json").read_bytes(), before)
+            self.assertEqual(set(read(out / "round02/pool.json")), {"甲"})
+            with self.assertRaises(ValueError):
+                self.inc.publish(out, self.candidates, out.parent / "v2")
+
+        link = out.parent / "current"
+        self.inc.activate(out, link)
+        self.assertEqual(link.resolve(), out)
+        initial, chain = dual.lineage(out, read(out / "plan.json"))
+        latest, _, _, start = dual.checkpoint(out, initial, chain)
+        self.assertEqual(start, 2)
+        self.assertEqual(latest["丙"], (batch, 1))
+        self.assertEqual(latest["甲"], (out / "round01/increment", 1))
+        (latest["甲"][0] / "glyphs/甲.json").write_text("{}")
+        with self.assertRaisesRegex(ValueError, "产物变化"):
+            dual.checkpoint(out, initial, chain)

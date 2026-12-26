@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>笔画拆边几何验证 · 验收阶段</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --teal: #006e5c;
+        --muted: #526c65;
+        --line: #dbe5df;
+      }
+      body {
+        margin: 0;
+        color: #193b35;
+        background: #f5f7f4;
+        font:
+          16px/1.55 system-ui,
+          "PingFang SC",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1330px;
+        margin: auto;
+        padding: 26px;
+      }
+      header,
+      .row,
+      .heading {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      header,
+      .heading {
+        justify-content: space-between;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      figure,
+      ol {
+        margin: 0;
+      }
+      h1 {
+        font-size: 27px;
+      }
+      h2 {
+        font-size: 21px;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      small,
+      p,
+      figcaption,
+      footer,
+      summary {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      a {
+        color: var(--teal);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      header small {
+        font-weight: 600;
+        letter-spacing: 0.1em;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 330px minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+        margin-top: 20px;
+      }
+      aside,
+      article {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+      }
+      aside {
+        position: sticky;
+        top: 14px;
+      }
+      .stroke {
+        background: #e9f4ef;
+        padding: 9px 13px;
+        color: var(--teal);
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+      .stroke b {
+        font-size: 22px;
+      }
+      .cols,
+      nav a {
+        display: grid;
+        grid-template-columns: 1.65fr repeat(4, 1fr);
+        text-align: center;
+        align-items: center;
+      }
+      .cols {
+        font-size: 13px;
+        color: var(--muted);
+        padding-bottom: 6px;
+      }
+      nav a {
+        color: inherit;
+        border-radius: 7px;
+        font-size: 15px;
+        padding: 10px 0;
+        border: 1px solid transparent;
+      }
+      nav a:hover,
+      nav a.current {
+        background: #eff7f3;
+        border-color: #8dc2b2;
+        text-decoration: none;
+      }
+      nav b {
+        font-weight: 600;
+      }
+      .present {
+        color: var(--teal);
+        font-weight: 650;
+      }
+      .covered {
+        color: #b04721;
+        font-weight: 650;
+      }
+      aside p {
+        padding-top: 11px;
+        margin-top: 8px;
+        border-top: 1px solid var(--line);
+      }
+      article {
+        margin-bottom: 14px;
+        scroll-margin-top: 16px;
+      }
+      article:target {
+        border-color: #82b9a9;
+      }
+      .heading {
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e4ece7;
+        gap: 4px;
+      }
+      .heading a,
+      header a {
+        font-size: 14px;
+      }
+      .tags {
+        display: flex;
+        gap: 6px 15px;
+        font-size: 14px;
+        color: var(--muted);
+        flex-wrap: wrap;
+        margin-top: 6px;
+      }
+      .tags b {
+        margin-left: 4px;
+      }
+      .example {
+        display: grid;
+        grid-template-columns: minmax(0, 1.18fr) minmax(290px, 1fr);
+        gap: 16px;
+        align-items: center;
+        padding-top: 14px;
+      }
+      figure {
+        background: #f5f8f6;
+        padding: 10px;
+        border-radius: 10px;
+        text-align: center;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: 176px;
+      }
+      svg text {
+        font:
+          600 15px system-ui,
+          sans-serif;
+        fill: white;
+        text-anchor: middle;
+      }
+      ol {
+        list-style: none;
+        padding: 0;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 5px;
+        border-radius: 6px;
+        font-size: 15px;
+      }
+      li i {
+        font: 600 13px/22px system-ui;
+        width: 22px;
+        flex: none;
+        text-align: center;
+        border-radius: 50%;
+        color: white;
+        background: var(--c);
+      }
+      li strong {
+        flex: none;
+        font-weight: 600;
+      }
+      li span {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      li.active {
+        background: #eff4f1;
+      }
+      [data-edge] {
+        transition: opacity 0.12s;
+      }
+      svg .dim {
+        opacity: 0.16;
+      }
+      details {
+        margin-top: 13px;
+        padding: 8px 12px;
+        border-left: 3px solid #92bdb0;
+        background: #f5f8f6;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--teal);
+      }
+      details p {
+        margin-top: 7px;
+      }
+      @media (max-width: 1060px) {
+        .grid {
+          grid-template-columns: 275px minmax(0, 1fr);
+        }
+        .example {
+          grid-template-columns: 1fr;
+        }
+        main {
+          padding: 18px;
+        }
+        svg {
+          height: 155px;
+        }
+      }
+      @media (max-width: 760px) {
+        .grid {
+          grid-template-columns: 1fr;
+          margin-top: 10px;
+          gap: 10px;
+        }
+        aside {
+          position: static;
+        }
+        nav a {
+          padding: 5px 0;
+        }
+        main {
+          padding: 10px;
+        }
+        aside,
+        article {
+          padding: 13px;
+        }
+        h1 {
+          font-size: 22px;
+        }
+        header {
+          gap: 4px;
+        }
+        .tags {
+          gap: 4px 9px;
+        }
+        svg {
+          height: 140px;
+        }
+        li {
+          gap: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="row">
+          <small>验收阶段</small>
+          <h1>笔画拆边几何验证</h1>
+        </div>
+        <a href="http://localhost:4426/horizontal-edges.html">逐笔查看横画 ↗</a>
+      </header>
+      <div class="grid">
+        <aside>
+          <div class="stroke"><b id="name"></b><small id="total"></small></div>
+          <div class="cols">
+            <span>基本形态</span><span>头衬线</span><span>尾衬线</span
+            ><span>头覆盖</span><span>尾覆盖</span>
+          </div>
+          <nav aria-label="五维组合"></nav>
+          <p>
+            每组展示最常见的拆边方式。沿上缘向右，顺时针读图。虚线标出被邻笔覆盖的接缝，单独检查归属。
+          </p>
+        </aside>
+        <div id="cards"></div>
+      </div>
+      <footer>
+        第十轮增量稿 ·
+        图中边数来自轮廓测量。边数不同不代表切分错误，本页不改变生产验收结果。
+      </footer>
+    </main>
+    <script src="horizontal.js"></script>
+    <script>
+      const palette = [
+        "#007768",
+        "#345fb8",
+        "#9743a4",
+        "#bf5c16",
+        "#447443",
+        "#ac495c",
+      ];
+      const labels = ["头部衬线", "尾部衬线", "头部覆盖", "尾部覆盖"];
+      const fmt = (n) => n.toLocaleString("zh-CN");
+      const pct = (n) => (100 * n).toFixed(3) + "%";
+      function role(g, i) {
+        const [form, head, tail] = g.features;
+        const covered = g.covered.includes(i);
+        const up = i === 0;
+        if (up || i === g.lower) {
+          let desc =
+            form === "齐横"
+              ? up
+                ? "水平向右"
+                : "水平向左"
+              : form === "倾横"
+                ? up
+                  ? "向右上方倾斜"
+                  : "沿倾斜笔身向左下回行"
+                : up
+                  ? "向右上方延伸"
+                  : "向左下方回行";
+          return [up ? "上缘" : "下缘", desc];
+        }
+        if (covered)
+          return [
+            i > g.lower ? "左端" : tail === "有" ? "尾部过渡" : "右端",
+            "接缝另查，跳过常规边形",
+          ];
+        if (i === g.parts.length - 1)
+          return [
+            "左端",
+            head === "有" ? "从衬线底端沿斜直线接回上缘" : "以垂直或倾斜的直线闭合",
+          ];
+        if (i > g.lower)
+          return [head === "有" ? "头部衬线" : "起笔过渡", "从下缘沿短弧回到左端斜边"];
+        if (g.lower === 2)
+          return [
+            "右端",
+            form === "类似提" ? "短直线连接收窄的上下缘" : "向下连接笔身两缘",
+          ];
+        if (i === 1) return ["上升边", "沿斜直线升至衬线峰顶"];
+        if (i === 2)
+          return [
+            "下降边",
+            "向右下方走直线或微弧，允许多段曲线光滑衔接",
+          ];
+        return ["回收弧", "向左下方回收，平滑接入下缘"];
+      }
+      function color(g, i) {
+        return palette[g.lower === 2 ? [0, 2, 4, 5, 3][i] : i] || "#536863";
+      }
+      function diagram(g) {
+        const pts = g.parts.flat(),
+          xs = pts.map((p) => p[0]),
+          ys = pts.map((p) => p[1]);
+        const x = Math.min(...xs),
+          y = Math.max(...ys),
+          w = Math.max(...xs) - x,
+          h = y - Math.min(...ys);
+        const s = Math.min(390 / w, 133 / h);
+        const point = ([a, b]) => [
+          250 + s * (a - x - w / 2),
+          120 + s * (y - b - h / 2),
+        ];
+        const trail = (p) => p.map(point).join(" ");
+        const lines = [],
+          tags = [];
+        g.parts.forEach((p, i) => {
+          const c = color(g, i),
+            [x1, y1] = point(p[0]),
+            [x2, y2] = point(p.at(-1));
+          const [mx, my] =
+            p.length > 3
+              ? point(p[Math.floor(p.length / 2)])
+              : [(x1 + x2) / 2, (y1 + y2) / 2];
+          const len = Math.hypot(x2 - x1, y2 - y1);
+          const tx = mx + (36 * (y2 - y1)) / len,
+            ty = my - (36 * (x2 - x1)) / len;
+          lines.push(
+            `<polyline data-edge="${i}" points="${trail(p)}" stroke="${c}" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ${g.covered.includes(i) ? 'stroke-dasharray="5 5"' : ""}/>`,
+          );
+          tags.push(
+            `<g data-edge="${i}"><path d="M${mx} ${my} L${tx} ${ty}" stroke="${c}" stroke-width="1.2"/><circle cx="${tx}" cy="${ty}" r="14" fill="${c}"/><text x="${tx}" y="${ty + 5}">${i + 1}</text></g>`,
+          );
+        });
+        return `<svg viewBox="0 0 500 240" role="img" aria-label="${g.key} 的 ${g.parts.length} 段笔缘"><polygon fill="#e3ece7" points="${trail(pts)}"/>${lines.join("")}${tags.join("")}</svg>`;
+      }
+      function card(stroke, g, id) {
+        const [form, ...features] = g.features,
+          n = g.parts.length,
+          k = g.key.split("-");
+        const tags = features
+          .map(
+            (v, i) =>
+              `<span>${labels[i]}<b class="${v === "有" ? (i < 2 ? "present" : "covered") : ""}">${v}</b></span>`,
+          )
+          .join("");
+        const rules = g.parts
+          .map((p, i) => {
+            const [title, desc] = role(g, i);
+            return `<li data-edge="${i}" style="--c:${color(g, i)}"><i>${i + 1}</i><strong>${title}</strong><span>${desc}</span></li>`;
+          })
+          .join("");
+        const note =
+          features[1] === "有"
+            ? `<details><summary>第③边怎样验证？</summary><p>从衬线峰顶到右端连一条弦。直线的弓高为零。微弧可以由多段曲线组成，取整条轮廓到弦的最大垂直距离，除以弦长。遇到尾部覆盖时只量连续露出的部分。</p><p>从有尾部衬线、尾部未被覆盖的横画中选出 ${fmt(stroke.stats.used)} 条光滑外凸边，以 Q3 + 3 × (Q3 − Q1) 归纳弓高比上限，本轮为 ${pct(stroke.stats.upper)}。</p><p>每个接点的两侧切线须同向，计算容差为 ${stroke.stats.joinTolerance}°。有折角、折返或内凹时，即使弓高很小也不通过。</p></details>`
+            : "";
+        return `<article id="${id}"><div class="heading"><div class="row"><h2>${form}</h2><small>${n} 边 · ${fmt(g.counts[n])} / ${fmt(g.total)} 笔</small></div><a href="http://localhost:4426/horizontal-edges.html#${g.key}">查看全组 ↗</a></div>
+ <div class="tags">${tags}</div><div class="example"><figure>${diagram(g)}<figcaption>「${k[0]}」第 ${k[1]} 笔</figcaption></figure><ol>${rules}</ol></div>${note}</article>`;
+      }
+      function render(stroke) {
+        const gs = stroke.groups,
+          nav = document.querySelector("nav"),
+          cards = document.getElementById("cards");
+        const id = (g) => [stroke.name, ...g.features].join("-");
+        document.getElementById("name").textContent = stroke.name;
+        document.getElementById("total").textContent =
+          gs.length +
+          " 组 · " +
+          fmt(gs.reduce((a, g) => a + g.total, 0)) +
+          " 笔";
+        if (stroke.fontBugs?.length) {
+          const note = document.createElement("p");
+          note.textContent = "已确认的字体 BUG 单独标记。只在拆边测量时跨过登记位置，其余笔缘照常检查。";
+          for (const key of stroke.fontBugs) {
+            const link = document.createElement("a");
+            link.href = "http://localhost:4426/horizontal-edges.html#" + encodeURIComponent(key);
+            link.textContent = " " + key + " ↗";
+            note.append(link);
+          }
+          cards.before(note);
+        }
+        nav.innerHTML = gs
+          .map(
+            (g) =>
+              `<a href="#${id(g)}"><b>${g.features[0]}</b>${g.features
+                .slice(1)
+                .map(
+                  (v, i) =>
+                    `<span class="${v === "有" ? (i < 2 ? "present" : "covered") : ""}">${v}</span>`,
+                )
+                .join("")}</a>`,
+          )
+          .join("");
+        cards.innerHTML = gs.map((g) => card(stroke, g, id(g))).join("");
+        for (const article of cards.children) {
+          function highlight(index) {
+            for (const el of article.querySelectorAll("[data-edge]")) {
+              el.classList.toggle("active", el.dataset.edge === index);
+              el.classList.toggle(
+                "dim",
+                index !== undefined && el.dataset.edge !== index,
+              );
+            }
+          }
+          article.onpointerover = (e) =>
+            highlight(e.target.closest("[data-edge]")?.dataset.edge);
+          article.onpointerleave = () => highlight();
+        }
+        function active() {
+          const list = Array.from(cards.children);
+          const target =
+            window.innerHeight + scrollY >=
+            document.documentElement.scrollHeight - 2
+              ? list.find(
+                  (a) => a.matches(":target") && a.getBoundingClientRect().top >= 0,
+                ) || list.at(-1)
+              : list.find((a) => a.getBoundingClientRect().bottom > 80) ||
+                list[0];
+          for (const a of nav.children)
+            a.classList.toggle(
+              "current",
+              a.getAttribute("href") === "#" + target.id,
+            );
+        }
+        window.addEventListener("scroll", active, { passive: true });
+        window.addEventListener("hashchange", active);
+        const target = document.getElementById(
+          decodeURIComponent(location.hash.slice(1)),
+        );
+        if (target) target.scrollIntoView();
+        active();
+      }
+      render(horizontal);
+    </script>
+  </body>
+</html>

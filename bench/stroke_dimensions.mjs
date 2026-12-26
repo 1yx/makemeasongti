@@ -20,6 +20,8 @@ import {
   variableStem,
   terminalSeam,
   hookedBarContact,
+  horizontalEndCuts,
+  risingBarHeadSerif,
   fallingTailCoverage,
   foldedTailCoverage,
   horizontalRectangle,
@@ -782,6 +784,11 @@ export function makeAnalyzer(_glyphs, paths, dims) {
       if (n === "撇" || n === "横撇")
         tail.covered = fallingTailCoverage(rings, neighbors, inside) ?? tail.covered;
       if (n === "撇折") tail.covered = foldedTailCoverage(rings, neighbors, inside);
+      if (n === "横" && form === "齐横") {
+        const cuts = horizontalEndCuts(rings, neighbors, inside, tailSerif && !flatEnd);
+        head.covered ||= cuts.head;
+        tail.covered ||= cuts.tail;
+      }
       const dims = [
         form,
         headSerif,
@@ -789,6 +796,8 @@ export function makeAnalyzer(_glyphs, paths, dims) {
         yn(head.covered),
         yn(tail.covered),
       ];
+      if (n === "横" && form === "类似提" && dims[1] === "无" && risingBarHeadSerif(rings))
+        dims[1] = "有";
       // Hook is a tail decoration by definition. Final acceptance still
       // checks the hook contour.
       // 页、首的短撇两端平接，鸟的短撇仅尾部平接。水平截面不随撇身倾角旋转。
@@ -868,6 +877,8 @@ export function revisedAxes(name, original, fresh) {
   if (name === "横折折撇" && !fresh) return null;
   if (!fresh || !original) return original;
   const v = original.slice();
+  if (name === "横" && original[0] === "类似提" && fresh[0] === original[0] && fresh[1] === "有")
+    v[1] = "有";
   if (name === "横折钩" && (fresh[0] === "类似横折" || original[0] === "类似横折")) {
     v[0] = fresh[0];
     v[2] = fresh[2];

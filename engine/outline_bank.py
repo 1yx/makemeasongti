@@ -235,6 +235,33 @@ def add_span_peers(bank, approved, vectors, data, rules):
             append_sample(bank, k, slot, name, list(vec), glyph)
 
 
+def human_hook_reserve(approved, vectors, data, rules, veto):
+    """Keep extra complete strokes separate from atlas votes and transfer donors."""
+    from engine.template_priority import explicit_confirmation
+
+    catalog = read(data / "catalog.json")["characters"]
+    extras = []
+    for k, (path, expected, kind) in sorted(approved.items()):
+        if kind != "human" or k in rules or expected in veto.get(k, {}):
+            continue
+        slots = [i for i, row in enumerate(catalog[k]["sequence"]) if row[0] == "竖折折钩"]
+        if not slots:
+            continue
+        if path.parent.name == "reviewed":
+            review = read(data / "reviews" / f"{ord(k):x}.json")
+            if review.get("decision") != "reviewed_pass" and not explicit_confirmation(review):
+                continue
+        raw = path.read_bytes()
+        if digest(raw) != expected:
+            raise ValueError("changed hook reference " + k)
+        glyph = json.loads(raw)
+        for i in slots:
+            vec = vectors[k][i]
+            if vec and vec[3:] == ["无", "无"] and len(glyph["medians"][i]) >= 2:
+                extras.append([k, i + 1, vec, glyph["strokes"][i], expected])
+    return extras
+
+
 def build(dest, excluded, targets, pool):
     data = Path("data")
     policy = pool.parent / "quad-veto.json" if pool else None
@@ -317,6 +344,13 @@ def build(dest, excluded, targets, pool):
                             or name in ("平点", "撇点", "横折折撇") and new[1:] == vec[1:]):
                         moved.append((k, slot, name, new, g, line))
                     continue
+            if name == "横" and vec[0] == "类似提" and k in files:
+                fresh = index["vectors"][k][slot-1]
+                if vec[1] == "无" and fresh == [vec[0], "有", *vec[2:]]:
+                    # revisedAxes now recognizes this native head serif.
+                    # Never retain the previous five-axis vote in the bank.
+                    moved.append((k, slot, name, fresh, g, line))
+                    continue
             if (name == "竖" and k in files
                     and index["vectors"][k][slot-1] != vec):
                 continue
@@ -351,6 +385,7 @@ def build(dest, excluded, targets, pool):
     add_span_peers(samples, approved, index["vectors"], data, rules)
     meta = dict(
         version=15,
+        human_hooks=human_hook_reserve(approved, index["vectors"], data, rules, veto),
         **samples,
         classes=index["labels"],
         roles=index["roles"],

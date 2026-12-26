@@ -45,6 +45,26 @@ from transfer import *
 key=(("竖","测试",0),)
 sources[key]=[("甲",0)]
 byname["竖"]=[("甲",0),("乙",0)]
+candidates=[("乙",i) for i in range(300)]
+sources[key]=candidates
+first=choices(key,"甲",[0])
+sources[key]=list(reversed(candidates))
+assert first==choices(key,"甲",[0])
+from unittest.mock import patch
+with patch("transfer.indexed",return_value=sources[key]):
+    mode=lookup.set("spatial")
+    tracking=spatial_sample.set("track")
+    assert choices(key,"甲",[0])==first and spatial_sample.get()=="sampled"
+    spatial_sample.set("spread")
+    sources[key].extend([("甲",i) for i in range(50)])
+    spread=choices(key,"甲",[0])
+    assert len(spread)==80 and all(c!="甲" for c,i in spread)
+    spatial_sample.reset(tracking)
+    lookup.reset(mode)
+assert choices(key,"甲",[0])==first
+sources[key].insert(0,("乙",301))
+assert len(first)==100 and len(set(first)-set(choices(key,"甲",[0])))<=1
+sources[key]=[("甲",0)]
 assert not available(key,"甲",[0])
 assert choices(key,"甲",[0])==[("乙",0)]
 assert choices(key,"乙",[0])==[("甲",0)]
@@ -67,7 +87,6 @@ assert list(eligible([("浮",3)],"乳",range(4)))==[("浮",3)]
 # A shape conflict must be removed before availability and sampling, even
 # when many candidates happen to share the stroke names.
 import transfer
-from unittest.mock import patch
 lines = [[[0,100],[100,100]], [[0,0],[100,0]]]
 key = (("横","测试",0),("横","测试",1))
 with patch.object(transfer, "median_boxes", side_effect=lambda c:

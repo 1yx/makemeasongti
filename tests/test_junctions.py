@@ -59,3 +59,52 @@ class Junctions(unittest.TestCase):
         out, _ = next(folded_edges(parts, list(contact_risks(parts))))
         self.assertTrue(out[0].equals(a))
         self.assertTrue(out[1].equals(b))
+
+    def test_reconnect_keeps_original_zone_despite_boundary_artifacts(self):
+        from engine.spatial_retry import conflict_zones
+
+        case = json.loads(
+            Path(__file__).with_name("junction_reconnected.json").read_text()
+        )
+        before = list(map(Polygon, case["before"]))
+        parts = list(map(Polygon, case["parts"]))
+        contacts = list(contact_risks(parts))
+        self.assertEqual([r["rule"] for r in contacts], ["共用切分桥折返"])
+        prior = conflict_zones(before, list(contact_risks(before)))
+        self.assertEqual([ids for ids, _ in prior], [(0, 1, 2, 3)])
+        self.assertEqual((parts[0] & parts[2]).geom_type, "GeometryCollection")
+        ink = unary_union(parts)
+        self.assertEqual(len(ink.interiors), 1)
+        self.assertLess(Polygon(ink.interiors[0]).area, 1e-9)
+        out, log = next(junctions(parts, case["guides"], {1, 2, 3}, contacts, prior))
+        self.assertFalse(list(contact_risks(out)))
+        self.assertLess((unary_union(out) ^ ink).area, 0.001)
+        self.assertTrue(out[2].contains(Point(628, 394)))
+        self.assertTrue(out[0].contains(Point(445, 395)))
+        self.assertEqual(len(log["bridges"]), 3)
+        self.assertFalse(list(junctions(parts, case["guides"], set(), contacts, prior)))
+
+    def test_counter_in_joint_ink_is_preserved(self):
+        from engine.spatial_retry import junction_partitions
+
+        ring = [
+            box(0, 0, 100, 20),
+            box(0, 20, 20, 80),
+            box(80, 20, 100, 80),
+            box(0, 80, 100, 100),
+        ]
+        self.assertFalse(
+            list(junction_partitions(ring, [[]] * 4, range(4), box(0, 0, 100, 100)))
+        )
+
+    def test_straighten_rail_without_touching_crossing(self):
+        from engine.spatial_retry import horizontal_contacts
+
+        bar = box(0, 40, 240, 70)
+        shoulder = Polygon([(86, 40), (102, 40), (150, 0), (45, 0), (62, 15)])
+        tip = Polygon([(86, 40), (102, 40), (62, 15)])
+        checks = [{"name": "横", "reason": "局部差异"}, {"name": "横折", "reason": ""}]
+        repaired, _ = next(horizontal_contacts([bar | tip, shoulder - tip], checks))
+        self.assertTrue(repaired[0].equals(bar))
+        self.assertTrue(repaired[1].equals(shoulder))
+        self.assertFalse(list(horizontal_contacts([bar, box(60, 0, 115, 100)], checks)))

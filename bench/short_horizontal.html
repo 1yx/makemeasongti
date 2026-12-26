@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<title>髟部短横 · 六段笔缘实验</title>
+<style>
+:root{--ink:#183832;--muted:#526c65;--line:#d9e4de;--green:#006f5c;--bg:#f4f7f4;--hot:#b03c18}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.58 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1330px;padding:20px 26px 44px;margin:auto}header,.row,nav,.switch{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.between{justify-content:space-between}a,button{font:inherit;text-decoration:none;color:var(--green)}button,nav a{border:1px solid #bad0c8;border-radius:8px;background:white;padding:5px 12px;cursor:pointer}nav{gap:5px}nav a{font-size:19px;padding:3px 12px}.on,nav a.on{color:#fff;background:var(--green);border-color:var(--green)}button:hover,nav a:hover{box-shadow:0 0 0 2px #87bbae80}h1{font-size:26px;margin:10px 0 1px}h2{font-size:19px;margin:0}p{margin:4px 0 10px;color:var(--muted)}small,.small{font-size:14px;color:var(--muted)}.good{color:var(--green)}.bad{color:var(--hot)!important}.box{background:#fff;border:1px solid var(--line);border-radius:14px;min-width:0;padding:16px}.dashboard{display:grid;grid-template-columns:1.32fr 1fr;gap:13px;margin-top:10px}.sub{display:grid;grid-template-columns:.8fr 1.2fr;gap:10px;margin-top:8px}.sub>div{background:#f5f8f6;border-radius:10px;padding:9px 12px;min-width:0}.sub svg{width:100%;height:165px}.top{margin:17px 0 5px}.mainSvg{width:100%;display:block;height:238px}svg{display:block;width:100%}svg text{font-family:system-ui,sans-serif}#rules{display:grid;gap:5px;margin-top:9px}.rule{display:grid;align-items:center;grid-template-columns:29px 1fr auto;width:100%;gap:9px;border-radius:9px;padding:8px 10px;color:var(--ink);text-align:left;background:#fbfcfb;border:1px solid #e5ebe7}.rule span b{display:block;font-weight:600}.rule small{display:block}.num{color:white;border-radius:50%;text-align:center;line-height:26px;width:26px;font-size:14px}.rule.focus{border-color:var(--c);background:color-mix(in srgb,var(--c) 5%,white)}.verdict{font-size:14px;font-weight:600;color:var(--green)}.status{background:#e5f3ed;border-radius:6px;color:#006049;padding:4px 9px;font-size:15px}.status.bad{background:#fff0e9}.switch{gap:0}.switch button{padding:4px 9px;border-radius:0;font-size:15px}.switch button:first-child{border-radius:8px 0 0 8px}.switch button:last-child{border-radius:0 8px 8px 0;margin-left:-1px}.caption{min-height:46px;margin:7px 0 0;font-size:14px}.tests{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:10px}.case{text-align:left;display:block;padding:12px;color:var(--ink);border:1px solid var(--line);border-radius:10px;align-content:start}.case.active{border-color:#007463;box-shadow:0 0 0 1px var(--green)}.case svg{height:67px;margin:4px 0}.case small{display:block;line-height:1.5}.section{margin-top:18px}.note{font-size:14px;margin-top:12px}input{accent-color:var(--green);width:16px;height:16px;vertical-align:middle}.key{color:#627970;font-size:14px}#actual{font-size:15px}.link{font-size:14px}.tip{padding-left:10px;border-left:3px solid #9ebcb1}.stats{font-weight:600}.ghost{fill:#bbc8c3;opacity:.55}.edge{cursor:pointer}.stroke{pointer-events:none}
+@media(max-width:970px){.dashboard{grid-template-columns:1fr}.tests{grid-template-columns:repeat(2,1fr)}.mainSvg{height:auto}.sub svg{height:180px}}
+@media(max-width:620px){main{padding:12px}.box{padding:12px}h1{font-size:22px}nav a{padding:3px 9px}.sub svg{height:120px}.sub>div{padding:7px}.rule{font-size:15px;padding:7px 6px;gap:4px}.rule small,.small,small{font-size:13px}.tests{gap:6px}.case{padding:8px}.key{display:none}.sub{grid-template-columns:1fr 1.3fr}.switch button{font-size:14px}.caption{min-height:0}}
+#arcPanel{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:20px;padding:10px 17px;margin:6px 0 14px}#arcPanel svg{height:88px}summary{cursor:pointer;color:var(--green)}#source{margin:4px 0}#method{margin-top:6px}#maxLabel{font-weight:700}#maxLabel{font-size:19px;color:#006f5c}#arcPanel button{padding:2px 9px;font-size:14px}#arcPanel[hidden]{display:none}.over{border-color:#c44719;color:#a94316}@media(max-width:720px){#arcPanel{grid-template-columns:1fr;gap:4px}}
+</style>
+<main>
+<header><div class="row"><a id="back">← 髟部短横对照</a><a class="link" id="review">第十轮原稿 ↗</a></div><span class="key">J / K 换字　H / L 换笔　1–6 选边　Esc 复原</span></header>
+<div class="row between"><h1>髟部短横 · 六段笔缘</h1><div class="row"><span class="small">右上下降边</span><div class="switch"><button id="exact">严格直线</button><button id="soft">直线或微弧</button></div></div></div>
+<p>沿外轮廓顺时针拆分，每段单独检查走向和形状。不比较边长和整笔轮廓。<b class="stats" id="total"></b></p>
+<section id="arcPanel" class="box">
+<div><div class="row between"><b>③ 下降边 · 弓高比上限</b><strong id="maxLabel"></strong></div>
+<div class="small" id="source"></div>
+<details class="small"><summary>查看样本筛选与上限算法</summary><div id="method"></div></details></div>
+<div><div id="arcDiagram"></div><div id="arcInfo" class="small"></div></div></section>
+<div class="row between"><nav id="chars"></nav><div class="switch" id="slots"></div></div>
+<div class="row top between"><div class="row"><h2 id="title"></h2><b class="status" id="state"></b></div><span id="actual"></span></div>
+<div class="dashboard">
+<section class="box">
+<div class="row between"><h2>六段外轮廓</h2><div class="row"><label class="small"><input type="checkbox" id="fit" checked> 叠加参考线</label><button id="reset" class="link">看原笔</button></div></div>
+<div id="drawing"></div>
+<div class="sub"><div><b>原稿 · 髟部位置</b><div id="context"></div></div><div><b id="zoomTitle"></b><div id="zoom"></div></div></div>
+<p class="caption" id="fitNote"></p>
+</section>
+<section class="box">
+<div class="row between"><h2>逐边检查</h2><span class="small" id="width"></span></div>
+<div id="rules"></div>
+<p id="reason" class="caption tip"></p>
+</section>
+</div>
+<section class="section"><h2>改动同一笔，检查六边规则的边界</h2>
+<p class="small">点选下方模拟轮廓，在上方查看变化。灰色为原稿，橙色标出删去的墨区。反例仅供实验。</p>
+<div id="tests" class="tests"></div></section>
+<footer class="note"><p id="foot"></p><p>实验阈值仅用于这批短横。单笔外轮廓无法证明原字墨迹完整、邻笔归属正确或中线合格。六边结果未写入生产验收。</p></footer>
+</main>
+<script>
+const rows=/*STUDY*/
+const $=s=>document.getElementById(s)
+const colors=['#007b70','#3260cf','#a14bb1','#d26517','#397644','#b54a5c']
+const names=['上边','右上衬线 · 上升边','右上衬线 · 下降边','右下衬线 · 回收弧','下边','左边']
+const labels=['水平向右','左下至右上','左上至右下','右上至左下','水平向左','垂直或倾斜']
+const point=p=>p[0]+','+(-p[1])
+const trail=p=>p.map(point).join(' ')
+const ends=e=>[e.points[0],e.points.at(-1)]
+const svg=(body,box,cl='')=>'<svg viewBox="'+box.join(' ')+'" class="'+cl+'">'+body+'</svg>'
+function view(points,pad){
+ const xs=points.map(p=>p[0]),ys=points.map(p=>-p[1]),x=Math.min(...xs),y=Math.min(...ys)
+ return [x-pad,y-pad,Math.max(...xs)-x+pad*2,Math.max(...ys)-y+pad*2]
+}
+function avg(p){const [a,b]=p;return [(a[0]+b[0])/2,(a[1]+b[1])/2]}
+let t,which=2,mode='raw',strict=false
+const stats=/*STATS*/
+const pct=n=>(100*n).toFixed(3)+'%'
+const count=n=>n.toLocaleString('zh-CN')
+$('maxLabel').textContent=pct(stats.upper)
+$('source').textContent=`正式通过稿 · 横 · 有尾部衬线 · 无尾部覆盖。共 ${count(stats.total)} 笔，其中 ${count(stats.used)} 笔参与归纳，弓高比中位数 ${pct(stats.median)}。`
+$('method').innerHTML=`数据版本 ${stats.snapshot}，排除本页 ${new Set(rows.map(r=>r.key.split('-')[0])).size} 个字。齐横、倾横均纳入，头部不限。<br>
+从峰顶到最右端取下降边。排除定位或方向异常 ${stats.invalid} 笔、直线或内凹 ${stats.nonpositive} 笔、衔接或走向异常 ${stats.poor} 笔。直线合格，但不参与弧度上限归纳。<br>
+弓高比 = 整条轮廓到弦的最大垂直距离 ÷ 弦长。第 25 和 75 百分位分别为 ${pct(stats.q1)} 和 ${pct(stats.q3)}。<br>
+上限取 Q3 + 3 × (Q3 − Q1)。每个接点另查两侧切线方向，计算容差为 ${stats.joinTolerance}°。`
+function passed(e,i){return i===2&&strict?e.lineOK:e.ok}
+function diagram(edge){
+ $('arcPanel').hidden=strict
+ const pass=passed(edge,2)
+ const f=edge.bow, col=pass?'#923ea8':'#ab391c', lim=stats.upper
+ const [a,b]=ends(edge), dx=b[0]-a[0], dy=b[1]-a[1]
+ const pts=edge.points.map(([x,y])=>[20+376*((x-a[0])*dx+(y-a[1])*dy)/edge.span**2,76-1128*((y-a[1])*dx-(x-a[0])*dy)/edge.span**2])
+ const mid=pts.reduce((p,q)=>p[1]<q[1]?p:q)[0]
+ $('arcDiagram').innerHTML=`<svg viewBox="0 0 530 96"><path d="M20 76 H396" stroke="#627570" stroke-width="1.4"/><path d="M20 ${76-1128*lim} H396" stroke-dasharray="5 4" stroke="#008974" fill="none" stroke-width="2"/><polyline points="${pts.join(' ')}" stroke="${col}" fill="none" stroke-width="2.8"/><path d="M${mid} 76 v-${1128*f}" stroke="${col}" stroke-width="2"/><g font-size="14"><text x="20" y="16" fill="#506761">转正后，纵向放大 3 倍</text><text x="${mid+5}" y="71" fill="${col}">弓高</text><text x="192" y="93">弦长</text><text x="407" y="32" fill="#008974">┄ 归纳上限</text><text x="407" y="56" fill="${col}">━ 实际轮廓</text></g></svg>`
+ $('arcInfo').innerHTML='实测 '+edge.sagitta.toFixed(3)+' ÷ '+edge.span.toFixed(2)+' = <b style="color:'+col+'">'+pct(f)+'</b>　'+(pass?'符合':f>lim?'超出上限':'衔接或方向异常')+'　·　最大转角 '+edge.maxTurn.toFixed(3)+'°'
+
+}
+const check=x=>x.edges.every(passed)
+const points=x=>x.edges.flatMap(e=>e.points)
+const patch=(x,c)=>'<polygon points="'+trail(points(x))+'" fill="'+c+'"/>'
+const line=(p,c,w,opts='')=>'<polyline points="'+trail(p)+'" stroke="'+c+'" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+w+'" '+opts+'/>'
+function fit(e,w){
+ const [a,b]=ends(e)
+ return '<path d="M'+point(a)+(e.ctrl?' Q'+point(e.ctrl):' L')+' '+point(b)+'" stroke="#172526" fill="none" stroke-dasharray="'+w*3+' '+w*2+'" stroke-width="'+w+'"/>'
+}
+function badge(i,x,y,c){
+ return '<g data-edge="'+i+'" class="edge"><circle cx="'+x+'" cy="'+y+'" r="6.4" fill="'+c+'"/><text x="'+x+'" y="'+(y+2.1)+'" text-anchor="middle" font-size="8" fill="white" font-weight="700">'+(i+1)+'</text></g>'
+}
+function render(){
+ const x=mode==='raw'?t:t.controls.find(c=>c.kind===mode),edges=x.edges,e=edges[which], key=t.key.split('-')
+ diagram(edges[2]);const count=rows.filter(check).length
+ $('total').textContent='原稿 '+count+' / '+rows.length+' 笔符合六边定义'
+ $('total').className='stats '+(count?'good':'bad')
+ $('soft').className=strict?'':'on';$('exact').className=strict?'on':''
+ $('back').href='hair10.html#'+t.key;$('review').href='/#'+t.key
+ $('chars').innerHTML=rows.filter((_,j)=>j%2===0).map(v=>'<a href="#'+v.key[0]+'-'+key[1]+'" class="'+(key[0]===v.key[0]?'on':!check(rows.find(x=>x.key===v.key[0]+'-'+key[1]))?'over':'')+'">'+v.key[0]+'</a>').join('')
+ $('slots').innerHTML=[3,4].map(n=>'<button class="'+(+key[1]===n?'on':'')+'" onclick="location.hash=\''+key[0]+'-'+n+'\'">第 '+n+' 笔</button>').join('')
+ $('title').textContent=key[0]+' · 第 '+key[1]+' 笔　'+(mode==='raw'?'齐横':'模拟 · '+x.title)
+ $('state').textContent=check(x)?'6 / 6 段符合':'第 '+edges.map((u,i)=>!passed(u,i)?i+1:'').filter(Boolean).join('、')+' 段异常'
+ $('state').className='status '+(check(x)?'':'bad')
+ $('actual').textContent='第十轮'+(t.cut?'切分稿':'成稿')+' · 原局部差异 '+t.local.toFixed(4)+' / 0.1300　'+(t.reason?'仍有告警':'该笔无告警')
+ let body=(mode==='raw'?'':patch(t,'#ffdbb6'))+patch(x,'#ecf1ef')
+ const focus=which===0||which>=4? [which]:[1,2,3]
+ const sw=x.width/30
+ let zoom=body
+ let badges=''
+ edges.forEach((edge,i)=>{
+  const co=colors[i], [a,b]=ends(edge),[xx,yy]=avg([a,b])
+  const [dx,dy]=[[0,-16],[-10,-11],[12,-11],[15,10],[0,16],[-15,0]][i]
+  body+=line(edge.points,co,(i===which?3.2:2.05)*sw)
+  zoom+=line(edge.points,co,(i===which?1.8:1)*sw)
+  if(i===which&&$('fit').checked){
+   const model=i===2&&strict?{...edge,ctrl:null}:edge;body+=fit(model,.58*sw)
+   zoom+=fit(model,.52*sw)
+   if(model.ctrl)zoom+=line([a,edge.ctrl,b],'#a14b1c',.45*sw,'stroke-dasharray="1 1"')+'<circle cx="'+edge.ctrl[0]+'" cy="'+(-edge.ctrl[1])+'" r="1.4" fill="#a14b1c"/>'
+  }
+  const tx=xx+dx,ty=-yy+dy
+  badges+=line([[xx,yy],[tx,-ty]],co,.5)+badge(i,tx,ty,co)
+  badges+=line(edge.points,'transparent',8,'class="edge" data-edge="'+i+'"')
+ })
+ $('drawing').innerHTML=svg(body+badges,view(points(t),29),'mainSvg')
+ $('context').innerHTML=svg('<g transform="scale(1,-1)">'+t.context.map((s,i)=>'<path fill="'+(i+1===+key[1]?'#007766':'#c7d7d1')+'" d="'+s+'" fill-rule="evenodd"/>').join('')+'</g>',[0,-920,1024,645])
+ $('zoomTitle').textContent=(which+1)+' · '+names[which]
+ $('zoom').innerHTML=svg(zoom,view(focus.flatMap(j=>edges[j].points),8))
+ $('width').textContent='笔身宽 '+x.width.toFixed(2)+' 字体单位'
+ const isLine=which===2&&strict,dev=isLine?e.chord:e.deviation,limit=(isLine?.001:e.limit)*100
+ $('fitNote').textContent=($('fit').checked?'深色虚线为'+(which===3?'拟合二次贝塞尔曲线，棕点为控制点。':'两端点间的直线。'):'')+'最大偏差 '+dev.toFixed(3)+' 字体单位，占笔宽 '+(dev/x.width*100).toFixed(2)+'%。'
+ if(which===2)$('fitNote').textContent=($('fit').checked?'深色虚线为整条下降边的弦。':'')+'整边弓高比 '+pct(e.bow)+'。'+(e.joinAngles.length?'最大转角 '+e.maxTurn.toFixed(3)+'°。':'单段，无内部接点。')
+ $('rules').innerHTML=edges.map((a,i)=>{
+  const degree=i===4?Math.abs(a.angle)-180:i===5?a.angle-90:a.angle
+  const attr=i===3?'二次曲线拟合':(i===5?'偏离垂直 ':i===4?'偏离水平 ':'')+Math.abs(degree).toFixed(1)+'°'
+  return '<button class="rule '+(i===which?'focus':'')+'" data-edge="'+i+'" style="--c:'+colors[i]+'"><b class="num" style="background:'+colors[i]+'">'+(i+1)+'</b><span><b>'+names[i]+(i===2&&!strict?' · 直线或微弧':'')+'</b><small>'+labels[i]+' · '+attr+(i===2?' · 弓高比 ':' · 偏差 ')+(a.fraction*100).toFixed(2)+'%</small></span><span class="verdict '+(passed(a,i)?'':'bad')+'">'+(passed(a,i)?'符合':'异常')+'</span></button>'
+ }).join('')
+ const desc=['向右，偏离水平不超过 1°。','上升角 20°～75°，沿直线连续上行。',strict?'下降角 15°～70°，仅允许数值误差。':'下降角 15°～70°，允许直线或多段外凸微弧，接点切线须同向。整体弓高比不超过 '+pct(stats.upper)+'。','向左下回收，保持凸弧并接近水平进入底边。直接削成直线也会被拦截。','向左，偏离水平不超过 1°。','向上，偏离垂直不超过 40°。'][which]
+ $('reason').textContent=which===2?desc:desc+' 拟合偏差上限为笔宽的 '+Number(limit.toFixed(2))+'%。'
+ $('tests').innerHTML=t.controls.map(c=>'<button data-mode="'+c.kind+'" class="case '+(mode===c.kind?'active':'')+'"><b>'+c.title+'</b>　<b class="verdict '+(check(c)?'':'bad')+'">'+(check(c)?'符合':'异常')+'</b>'+svg(patch(t,'#ffdbb6')+patch(c,'#c7d6d1')+c.edges.map((a,j)=>line(a.points,passed(a,j)?'#37645b':'#cf4215',passed(a,j)?1:5)).join(''),view(points(t),10))+'<small>'+c.why+'</small></button>').join('')
+ const arcs=rows.map(r=>r.edges[2])
+ $('foot').textContent=`待测 ${rows.length} 笔的弓高比为 ${pct(Math.min(...arcs.map(a=>a.bow)))}～${pct(Math.max(...arcs.map(a=>a.bow)))}。每段曲线都相对于同一条弦测量，整边取最大弓高。`
+
+}
+function load(){t=rows.find(x=>x.key===decodeURIComponent(location.hash.slice(1)))||rows.find(x=>x.key==='鬄-3')||rows[0];mode='raw';render()}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-edge],[data-mode]')
+ if(!el)return
+ if(el.dataset.mode){mode=el.dataset.mode;which={slant:5,notch:0,burr:4,bevel:3,short:5}[mode]}
+ else which=Number(el.dataset.edge)
+ render()
+})
+$('fit').onchange=render;$('exact').onclick=()=>{strict=true;render()};$('soft').onclick=()=>{strict=false;which=2;render()}
+$('reset').onclick=()=>{mode='raw';render()}
+onhashchange=load
+onkeydown=e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return
+ const k=e.key.toLowerCase(),i=rows.indexOf(t)
+ if(['j','k','arrowleft','arrowright'].includes(k))location.hash=rows[(i+rows.length+(['j','arrowleft'].includes(k)?-2:2))%rows.length].key
+ if(['h','l'].includes(k))location.hash=rows[i^1].key
+ if('123456'.includes(k)){which=Number(k)-1;render()}
+ if(k==='escape')$('reset').click()
+}
+load()
+</script></html>

@@ -358,6 +358,71 @@ function faces(ring, index, sign) {
 
 const oblique = (a,b) => Math.abs(a[0]-b[0])>.01 && Math.abs(a[1]-b[1])>.01;
 
+// A steep taper can hide the flare in the head/shaft width ratio. From
+// the bottom of the oblique entry, follow the rounded return until its
+// tangent turns back onto the long lower rail. Use the cap as local scale.
+export function risingBarHeadSerif(rings) {
+  if (rings.length !== 1) return false;
+  const ring = rings[0].filter(([x,y],i,r) => x!==r.at(i-1)[0] || y!==r.at(i-1)[1]);
+  if (ring.length < 6) return false;
+  const left = Math.min(...ring.map(p => p[0]));
+  const low = Math.min(...ring.map(p => p[1]));
+  const i = ring.findIndex(p => p[1] === low);
+  for (const sign of [-1, 1]) {
+    const [, [x,y], [u,v]] = faces(ring, i, sign);
+    if (u !== left || u >= x || v <= y) continue;
+    const cap = Math.hypot(x-u, y-v);
+    const at = j => ring[(i - sign*j + ring.length) % ring.length];
+    const slope = j => Math.atan2(at(j)[1]-at(j-1)[1], at(j)[0]-at(j-1)[0]);
+    for (let j = 1; j < ring.length-1; j++) {
+      const [a,b] = at(j);
+      const span = Math.hypot(a-x, b-y);
+      if (span > cap/2 || a < at(j-1)[0] || b < at(j-1)[1]) break;
+      const turn = slope(j+1) - slope(j);
+      if (turn > Math.PI/12) break; // a corner, not a rounded return
+      if (turn < -Math.PI/12) {
+        if (j >= 3 && span > cap/10 && slope(j)-slope(1) > Math.PI/12 &&
+            slope(j+1) >= 0 && slope(j+1) < Math.PI/2) return true;
+        break;
+      }
+    }
+  }
+  return false;
+}
+
+// Short shared cuts can miss the cross-sections used by the end probes.
+// Follow the actual outline, without counting an ordinary flat butt joint.
+export function horizontalEndCuts(rings, neighbors, inside, hasTailSerif) {
+  const cuts = { head: false, tail: false };
+  if (rings.length !== 1 || !neighbors.length) return cuts;
+  const ring = rings[0].filter(([x,y],i,r) => x!==r.at(i-1)[0] || y!==r.at(i-1)[1]);
+  if (ring.length < 3) return cuts;
+  const xs = ring.map(p => p[0]);
+  const left = Math.min(...xs), right = Math.max(...xs);
+  for (const [i,x] of xs.entries()) {
+    if (x !== left && !(hasTailSerif && x === right)) continue;
+    for (const sign of [-1,1]) {
+      const [before,a,b,after] = faces(ring,i,sign);
+      if (x === left) {
+        // Only part of the head is clipped. Leave full-height cuts
+        // (including near-vertical stems) to the normal end probes.
+        if (before[0] > x && (before[1]-a[1])*(b[1]-a[1]) < 0 &&
+            b[0] > x && oblique(a,b) && after[0] > b[0] &&
+            Math.abs(after[1]-b[1]) < .01 && sharedFace(a,b,rings,neighbors,inside))
+          cuts.head = true;
+      } else {
+        // A clipped tip still has both the descending flank and the
+        // return below it. A vertical end spanning the body lacks these.
+        if (b[0] === right && before[0] < x && after[0] < x &&
+            before[1] > a[1] && a[1] > b[1] && b[1] > after[1] &&
+            sharedFace(a,b,rings,neighbors,inside))
+          cuts.tail = true;
+      }
+    }
+  }
+  return cuts;
+}
+
 export function fallingTailCoverage(rings, neighbors, inside) {
   if (rings.length !== 1) return null;
   const ring = rings[0].filter(([x,y],i,r) => x!==r.at(i-1)[0] || y!==r.at(i-1)[1]);
@@ -525,6 +590,29 @@ export function verticalHead(rings, [, bottom, , h], shaft) {
   return {...head, sag, serif: sag > 0.6 ? "弧" : "直"};
 }
 
+// Project collinear spans onto the candidate bridge, including curves
+// flattened to several collinear samples and longer unsplit boundaries.
+function sharesSegment(rings, [x,y], [u,v]) {
+  const len = Math.hypot(u-x,v-y), dx = (u-x)/len, dy = (v-y)/len;
+  const along = ([a,b]) => (a-x)*dx + (b-y)*dy;
+  const onLine = ([a,b]) => Math.abs((a-x)*dy - (b-y)*dx) < 0.001;
+  return rings.some(ring => {
+    const ranges = [];
+    for (let i=0; i<ring.length; i++) {
+      const a = ring[i], b = ring[(i+1)%ring.length];
+      if (!onLine(a) || !onLine(b)) continue;
+      const l = along(a), r = along(b);
+      ranges.push([Math.min(l,r), Math.max(l,r)]);
+    }
+    let end = 0;
+    for (const [lo,hi] of ranges.sort((a,b) => a[0]-b[0])) {
+      if (lo > end + 0.001) break;
+      end = Math.max(end,hi);
+    }
+    return end >= len - 0.001;
+  });
+}
+
 // A short oblique cut on the left shoulder may miss all central cap probes.
 // Check that one neighbor occupies the outside of the whole cut. A flat
 // seat, the descending cap and the right-hand return are not such cuts.
@@ -536,10 +624,20 @@ export function verticalHeadSeam(rings, head, neighbors, inside) {
       let a = ring[i], b = ring[(i+1)%ring.length];
       if (a[0] > b[0]) [a,b] = [b,a];
       const dx = b[0]-a[0], dy = b[1]-a[1];
-      if (dx < 5 || dy < 2 || a[1] < top-100 || b[1] < top-30 ||
+      if (dx < 0.01 || dy < 0.01 || a[1] < top-100 || b[1] < top-30 ||
           b[0] > right + (b[1]-top)*slope + 1) continue;
       const len = Math.hypot(dx,dy);
       const point = (t,d) => [a[0]+t*dx-d*dy/len, a[1]+t*dy+d*dx/len];
+      // For a sub-probe cut, require the same straight segment on the
+      // neighboring contour. Proximity alone also matches serif samples.
+      if (dx < 5 || dy < 2) {
+        const d = Math.min(1, len / 10);
+        if (neighbors.some(n => sharesSegment(n.rings, a, b) &&
+            [.2,.5,.8].every(t => inside(point(t,d), n.rings) &&
+              !inside(point(t,d), rings) && inside(point(t,-d), rings) &&
+              !inside(point(t,-d), n.rings)))) return true;
+        continue;
+      }
       if (inside(point(.5,1), rings) || !inside(point(.5,-1), rings)) continue;
       if (neighbors.some(n => [.2,.5,.8].every(t => inside(point(t,1), n.rings))))
         return true;

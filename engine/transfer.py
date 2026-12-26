@@ -153,6 +153,7 @@ def donor(k, i, n):
 
 
 strict_operands = ContextVar("strict_operands", default=())
+spatial_sample = ContextVar("spatial_sample", default=None)
 lookup = ContextVar("lookup", default="component")
 
 
@@ -206,6 +207,13 @@ def available(key, target, slots):
     return next(eligible(indexed(key), target, slots), None) is not None
 
 
+@functools.lru_cache(maxsize=131072)
+def sample_rank(candidate):
+    # The key is independent of both the target and the size/order of the pool.
+    c, i = candidate
+    return hashlib.blake2b(f"{c}/{i}".encode(), digest_size=8).digest(), c, i
+
+
 def choices(key, target, slots):
     # Filter before sampling, including the fallback for rare single strokes.
     pool = list(eligible(indexed(key), target, slots))
@@ -213,7 +221,13 @@ def choices(key, target, slots):
         pool = list(eligible(byname[key[0][0]], target, slots))
     # A bounded, deterministic sample for common components.
     if len(pool) > 100:
-        pool = [pool[i * len(pool) // 80] for i in range(80)]
+        # A second spatial fit may probe the old index strata for missed shapes.
+        if lookup.get() == "spatial":
+            if spatial_sample.get() == "spread":
+                return [pool[j * len(pool) // 80] for j in range(80)]
+            if spatial_sample.get() == "track":
+                spatial_sample.set("sampled")
+        pool = sorted(pool, key=sample_rank)[:100]
     return pool
 
 
