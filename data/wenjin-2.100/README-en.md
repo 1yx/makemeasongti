@@ -8,24 +8,16 @@ This directory holds editable plans for **11,062 characters and 133,685 strokes*
 
 The source is [graphics.txt](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) on the main branch. Its SHA-256 is `14db88095a97d0a079f1b93f761a683f0a6adafe2d9b1649cba5a05f4318ed3c`, recorded as `source` in [origin.json](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/origin.json). [Transcription](https://github.com/1yx/makemeasongti/blob/engine/src/songti/art.py) translates stroke paths into original-outline anchors and cut coordinates, preserving stroke order and the direction of each median.
 
-Concatenate the binary SHA-256 digests of the plan files in input order, then hash that byte string with SHA-256. The result, `5e0d11a537e1ea381e8f02767968e915d4b801cf9c0777def1085376cc1be8f6`, is the `plans` field in the assembly summary. The local inputs used for this edition have the following digests. See [sources](https://github.com/1yx/makemeasongti/blob/engine/docs/data-en.md#sources-for-the-wenjin-edition) for their roles.
+Concatenate the binary SHA-256 digests of the plan files in input order, then hash that byte string with SHA-256. The result, `5e0d11a537e1ea381e8f02767968e915d4b801cf9c0777def1085376cc1be8f6`, is the `plans` field in the assembly summary. The [manifest](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/sources.json) pins the two public inputs by commit, size and SHA-256. The regular P0 font includes all 11,062 characters, including 196 outside the Basic Multilingual Plane. See [how to reproduce the drawings](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md#rebuild-from-public-sources). See [sources](https://github.com/1yx/makemeasongti/blob/engine/docs/data-en.md#sources-for-the-wenjin-edition) for their roles.
 
 | Input | SHA-256 |
 | --- | --- |
-|gsc_db.csv|`9948845f17a7865c0f43efa5bbf9d1fa60ecdce02391083cae1e430e5aad9fde`|
-|WenJinMinchoP0-Regular.ttf|`2128e910bb0b335011470f38309678ca83a5f8116a09629d3b37c21b71de7f76`|
-|WenJinMinchoP2-Regular.ttf|`62d6cde53928e610c1d836646885b5a20937847c2f0df35de4a8de234fe700bf`|
-|WenJinMinchoP3-Regular.ttf|`1a782d99ba924eb5b80a0dabd57d6f49dd04abcbcf61459e23bac28aef39a270`|
+|[gsc_db.csv](https://raw.githubusercontent.com/marpalo/gsc_db.csv/0fffe21c0c3271ca3e711b02867c0e373d94d9c9/gsc_db.csv)|`9948845f17a7865c0f43efa5bbf9d1fa60ecdce02391083cae1e430e5aad9fde`|
+|[WenJinMinchoP0-Regular.ttf](https://raw.githubusercontent.com/takushun-wu/WenJinMincho/8895bdbe76e3a5aa2881a479434c447868bc8144/ttf/WenJinMinchoP0-Regular.ttf)|`2128e910bb0b335011470f38309678ca83a5f8116a09629d3b37c21b71de7f76`|
 
-## Assembly and maintenance
+## Maintaining the plans
 
-Run this from the branch root with matching `local/library/input.json` and `local/library/font-inputs/`. Each plan checks the original path against `ink`. Transcribe again if the outline or its coordinate text changes.
-
-```sh
-uv run --no-sync songti assemble local/library data/wenjin-2.100 build/rebuilt
-```
-
-General inference and independent verification do not read the plans. Verification examines the saved drawings after assembly. Follow the [full run guide](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md) to transcribe and assemble in a new directory and repeat the independent checks. Commit changed plans, provenance and updated digests. Leave local inputs and progress files out.
+The `ink` digest binds each plan to the original outline. If the outline or its coordinate text changes, transcribe the plan again. General inference and independent verification never read the plans. Verify saved drawings after assembly and update the changed plans, provenance and digests together.
 
 ## Attribution
 

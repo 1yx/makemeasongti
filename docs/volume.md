@@ -1,109 +1,77 @@
-# 全表运行手册
+# 字稿使用指南
 
 **简体中文** · [English](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md)
 
-如果只有代码，先按 [README](https://github.com/1yx/makemeasongti/blob/engine/README.md) 运行手绘示例。下面的命令假设已在本机取得并核对适用字体、样本和参考资料。所有命令从源码根目录执行。产物只写到本机。
+## 从公开资料重建
 
-## 安装
-
-```sh
-uv sync --locked
-pnpm install --frozen-lockfile
-pnpm exec playwright install chromium
-uv run --no-sync songti --help
-```
-
-本次全表环境为 Python 3.11.15、uv 0.10.10、Node.js 26.5.0、pnpm 12.30.1。Python 和 Node 的项目依赖分别由 [`uv.lock`](https://github.com/1yx/makemeasongti/blob/engine/uv.lock)、[`pnpm-lock.yaml`](https://github.com/1yx/makemeasongti/blob/engine/pnpm-lock.yaml) 固定。切分和中线需要 Node。`audit`、`regress` 还需要 Chromium、系统黑体-简和参考包内的文楷 TTF。完整测量在 macOS 验证。缺少指定字体时，程序会停止本次复验。
-
-如果安装的是 wheel，请在项目内创建虚拟环境，并将 Playwright 安装在虚拟环境外层同一项目的 `node_modules`。这样 Node 可以从包内的 [`inspect/screen.mjs`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/inspect/screen.mjs) 向上找到依赖。
-
-## 一条命令重建已有修订版
-
-```text
-local/
-  library/      原字、样本、结构、轮廓图谱和校验清单
-  edition/      仅在未指定 --edition 时读取本地方案
-  reference/    独立的原字和外部对照资料
-  controls/     盲测稿及与之分离的人工标签
-```
+使用 Python 3.11 或更新版本和 uv。输出目录应为尚不存在的新路径。
 
 ```sh
-uv run --no-sync python tools/reproduce.py local build/reproduction --edition data/wenjin-2.100 -j 2
+git clone --single-branch --branch engine https://github.com/1yx/makemeasongti.git
+cd makemeasongti
+uv run --frozen songti rebuild data/wenjin-2.100 build/wenjin --download
 ```
 
-[`tools/reproduce.py`](https://github.com/1yx/makemeasongti/blob/engine/tools/reproduce.py) 核对两个字表，按原字装配[文津修订方案](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README.md)，独立测量对照组和整卷，最后导出并校验副本。输出目录必须是新目录。`report.json` 保留对照组和整卷的两套统计。整卷有待核项时返回 1，不写 `volume/`。更新验收器后，应另行比较同一对照组在变更前后的逐笔明细。
+[重建工具](https://github.com/1yx/makemeasongti/blob/engine/src/songti/rebuild.py)读取[公开来源清单](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/sources.json)，先校验两个下载文件的大小和 SHA-256，再按 CSV 行序提取整字轮廓。每个轮廓都须匹配对应方案的 `ink`。随后 `assemble` 展开锚点和接缝，按原顺序保留中线点。只有当字数、笔数和整卷 SHA-256 与 [origin.json](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/origin.json) 一致时，才会保存完整输出。
 
-web 分支的逐字查阅页可以读取本次生成的 `volume/` 或 main 分支的 [`volume/`](https://github.com/1yx/makemeasongti/tree/main/volume)。
-
-## 逐步重建和验证
-
-需要定位一处差异时，将同一流程拆开。下例把文件放在与一键命令不同的目录。
-
-```sh
-uv run --no-sync songti assemble local/library data/wenjin-2.100 build/rebuilt
-uv run --no-sync songti regress local/reference local/controls build/regression -j 2
-uv run --no-sync songti audit local/reference build/rebuilt build/verified -j 2
-uv run --no-sync songti publish local/reference build/rebuilt build/verified build/volume
-uv run --no-sync songti check build/volume
-```
-
-|要查的内容|文件|
+| `build/wenjin/` 下的文件 | 用途 |
 |---|---|
-|人工确认稿、驳回稿、目标笔号和漏检|`build/regression/evaluation.json`|
-|整卷通过数、原因分布与复核队列|`build/verified/summary.json`|
-|逐字结论与问题笔号|`build/verified/results.json`，按小写十六进制码位索引|
-|原墨、外部对照、已解释的分歧|`build/verified/evidence/<hex>.json`|
-|浏览器实测、字体记录|`build/verified/browser/<hex>.json` 与 `build/verified/browser/runtime.json`|
-|最终交付（链接指向 main 分支的成稿）|[`build/volume/graphics.txt`](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt)、[`glyphs/`](https://github.com/1yx/makemeasongti/tree/main/volume/glyphs)、[`evidence.jsonl`](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl)、[`catalogue.json`](https://github.com/1yx/makemeasongti/blob/main/volume/catalogue.json)、[`summary.json`](https://github.com/1yx/makemeasongti/blob/main/volume/summary.json) 和 [`checksums.json`](https://github.com/1yx/makemeasongti/blob/main/volume/checksums.json)|
+| `inputs/input.json` | CSV 顺序、原始笔画数。CSV 没有笔顺码，`official` 留为 `null` |
+| `inputs/font-inputs/<hex>.json` | 字符、整字轮廓和字体摘要，可交给 `assemble` |
+| `drawings/glyphs/<hex>.json` | 按笔顺排列的 SVG 轮廓和有向中线 |
+| `drawings/graphics.txt` | 按字表顺序拼接的 UTF-8 JSON Lines，每行一个字 |
+| `drawings/summary.json`、`report.json` | 方案摘要、字数、笔数及输入和输出摘要 |
 
-`publish` 要求完整字表按原始顺序通过。它会比对每一笔所属字稿、验收来源、程序指纹与浏览器结果。`check` 检查导出文件间的一致性。保存完整审核材料时，除交付目录外请同时保存验收目录和参考包指纹。
+成功重建说明字稿与记录的版本一致。独立验收另需笔顺规范、对照轨迹和浏览器测量。此命令不生成验收结论、`evidence.jsonl` 或 `catalogue.json`。[公开成稿](https://github.com/1yx/makemeasongti/tree/main/volume)附带这些记录。
 
-## 不读取笔画方案的推断实验
+### 离线使用
 
-### 一键比较推断稿与修订稿
+预先运行 `uv sync --frozen` 安装依赖。将[字体原文件](https://raw.githubusercontent.com/takushun-wu/WenJinMincho/8895bdbe76e3a5aa2881a479434c447868bc8144/ttf/WenJinMinchoP0-Regular.ttf)和[字表原文件](https://raw.githubusercontent.com/marpalo/gsc_db.csv/0fffe21c0c3271ca3e711b02867c0e373d94d9c9/gsc_db.csv)下载到 `build/sources/`，保留原始字节和换行。下列命令使用本地文件，参数顺序为字体、字表。
 
 ```sh
-uv run --no-sync python tools/evaluate.py local build/search-run -j 3
+uv run --no-sync songti rebuild data/wenjin-2.100 build/offline \
+  --files build/sources/WenJinMinchoP0-Regular.ttf build/sources/gsc_db.csv
 ```
 
-只需 `library/` 和 `reference/`。可加 `--chars 十蛯` 选择子集，或用 `--strategy fast` 只测首轮。输出目录必须是新目录。
+### 只生成输入或试改方案
 
-[`tools/evaluate.py`](https://github.com/1yx/makemeasongti/blob/engine/tools/evaluate.py) 在两份候选全部保存后才启动验收。无稿也保留在两份名单里。脚本再按字序和摘要核对每份推断稿、修订稿和原稿来源，检查样本记录是否出现目标字自身。两份稿件都没有待核项时退出状态为 0。有缺稿或待核项时返回 1，报告照常写出。资料缺失、内容不一致和程序异常请查看终端错误。脚本不会自动选取通过稿拼成一卷。
+已有完整输出时可以直接复用其中的 `inputs/`。也可以给任一重建命令加上 `--inputs-only`，只提取原始轮廓并检查锚点。下面用生成的输入单独装配「袴」和「蛯」。
 
-|输出路径|用途|
+```sh
+uv run --frozen songti rebuild data/wenjin-2.100 build/prepare --download --inputs-only
+uv run --frozen songti assemble build/prepare/inputs data/wenjin-2.100 build/pair --chars 袴蛯
+```
+
+试改方案时，将第二条命令中的方案目录换成自己的副本。修改后的字稿需要重新验收。
+
+## 试用几何修订
+
+先运行 [README 中的示例](https://github.com/1yx/makemeasongti/blob/engine/README.md#demo)。示例用手绘矩形生成输入和「十」的候选稿。接着在同一目录运行下列命令，修订结果请使用新目录。
+
+```sh
+uv run --no-sync songti revise build/mini build/demo build/revised --chars 十 -j 1
+uv run --no-sync python examples/measure_sample.py build/sample build/revised --html build/revised.html
+```
+
+打开 `build/revised.html`，观察横、竖两笔的顺序和运笔方向。原稿保留在 `build/demo/`。如果原稿已经符合几何条件，修订前后的轮廓可以相同。
+
+## 查阅公开成稿
+
+[main 分支](https://github.com/1yx/makemeasongti/tree/main/volume)提供可直接使用的字稿。打开[「宋」的 JSON](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/5b8b.json)，第一条轮廓与第一组中线点对应，点序从起笔到收笔。各字段见[数据格式](https://github.com/1yx/makemeasongti/blob/engine/docs/data.md)。
+
+|文件|内容|
 |---|---|
-|`evaluation/report.json`|两组通过率、整字和逐笔问题增减，以及生成阶段提示与最终结论的交叉统计|
-|`evaluation/original/report.md`、`evaluation/revised/report.md`|分级、参考来源与问题分布|
-|`evaluation/differences/changes.jsonl`|每份改稿对应的修订前后的结论和问题笔号|
+|[graphics.txt](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt)|按字表顺序排列的字稿，每行一字|
+|[catalogue.json](https://github.com/1yx/makemeasongti/blob/main/volume/catalogue.json)|笔顺码与资料来源|
+|[evidence.jsonl](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl)|逐字验收证据|
+|[summary.json](https://github.com/1yx/makemeasongti/blob/main/volume/summary.json)|字数、笔画数与版本摘要|
 
-### 分阶段执行
-
-长时间推断可拆开运行。以下命令和一键入口各用一套输出目录。
-
-```sh
-uv run --no-sync songti infer local/library build/generic --strategy adaptive -j 3
-uv run --no-sync songti audit local/reference build/generic build/qa-generic -j 2
-uv run --no-sync songti revise local/library build/generic build/proposals -j 2
-uv run --no-sync songti audit local/reference build/proposals build/qa-proposals -j 2
-```
-
-已分步跑完上述四个目录时，可单独执行 `uv run --no-sync python tools/evaluate.py local build --collect`。它创建 `build/evaluation/`，已有报告不会被覆盖。
-
-这里分别测量原始候选和修订候选。`revise` 只读取原字和候选文件，没有 `qa-generic` 参数。要比较首稿基线，可把 `--strategy` 改为 `fast` 并使用独立的输出目录。生成命令在有缺稿时会返回 1，仍可以单独运行验收并统计缺失。不要用 `&&` 把这些实验串在一起。
-
-要核算重试的收益，可以在相同版本上再生成一批仅做首轮搜索的候选。两次生成的 `run.json` 除 `strategy` 外要完全一致。保留缺稿作为分母的一部分。
-
-```sh
-uv run --no-sync songti infer local/library build/fast --strategy fast -j 3
-uv run --no-sync songti audit local/reference build/fast build/qa-fast -j 2
-uv run --no-sync songti compare build/qa-fast build/qa-generic --output build/retry-difference
-uv run --no-sync songti compare build/qa-fast build/qa-proposals --output build/overall-difference
-```
+## 运行引擎
 
 ### 运行参数与断点恢复
 
 - `-j` 指定工作进程数，默认为 2。
-- `--chars 十蛯` 选择子集。实际处理范围会去重并按原表排序。对子集使用单独的目录，并在验收时重复指定范围。
+- `--chars 十` 选择子集。实际处理范围会去重并按原表排序。对子集使用单独的目录，并在验收时重复指定范围。
 - `infer` 会检查 `run.json` 中的代码、输入、策略和选字范围。中断后重复相同命令即可，允许更改进程数。未写完整或指纹不符的文件先移入 `unpaired/`。其他写入型批次请使用新目录。
 - `revise --passes retrace,stems` 可限制修订方法。完整清单和默认次序见 [repair/rules.py](https://github.com/1yx/makemeasongti/blob/engine/src/songti/repair/rules.py)。原稿保持不动。启动时登记每个源文件的摘要和缺稿位置，结束时重新检查代码、资料与源文件。输入有变化时请另建目录重跑。
 
@@ -117,29 +85,9 @@ uv run --no-sync songti compare build/qa-fast build/qa-proposals --output build/
 |1|推断有缺稿、部分修订未能执行，或验收存在待复核项。未处理的运行错误也可能返回 1，先确认汇总文件已写完。|
 |2|常见的参数、文件、输入版本或外部程序错误。按标准错误提示排查。|
 
-## 按层级和对照来源统计
+## 解读对比结果
 
-```sh
-uv run --no-sync songti stats local/library local/reference build/reproduction/audit --output build/stats-reproduction
-uv run --no-sync songti stats local/library local/reference build/qa-generic --output build/stats-generic
-uv run --no-sync songti stats local/library local/reference build/qa-proposals --output build/stats-proposals
-```
-
-每次指定一个新目录，生成 `report.md` 和 `summary.json`。这里使用已有的验收记录，不启动浏览器。程序核对输入库和参考包的目标表、字序、验收摘要与逐字计数，按 `tier`、最初可用的外部轨迹来源分别汇总。同一个字在两张表中各计一次。后续为了核对笔序换用其他轨迹时，所属分组不变。
-
-子集验收也能统计。分母是本次选中的全部字，含缺稿。`inventory` 是目标表大小，`overall.total` 是此次核验的字数。`issues` 按字去重，一字可涉及多个问题。要追到具体笔号，回看对应的 `results.json`。
-
-## 比较两批稿
-
-```sh
-uv run --no-sync songti compare build/qa-generic build/qa-proposals --output build/difference
-```
-
-两批验收必须使用同一字表顺序、参考包、验收器和浏览器环境。比较器核对 `results.json` 的摘要、复核名单和逐字标识。相同字稿若给出不同结论，命令会中止并报出字。它只做统计，不回写笔画或验收结果。
-
-- `summary.json` 的 `transitions` 按变更前的状态分行、变更后的状态分列。`passed` 为通过，`review` 为有文件待核，`missing` 为缺稿。后两项之和对应 `audit` 的 `flagged`。
-- `gained` 与 `lost` 分别记录新增通过和退回数。即使净增为零，也可能同时救回一个字、退回另一个字。
-- `changes.jsonl` 按字表原序给出文件不同的字，包括改动前后状态不变的字。每项含改动前后的摘要、问题类型及笔号。省略 `--output` 只向标准输出打印汇总。
+`songti compare` 比较两批已验收的字稿。比较时使用相同的字表顺序、对照资料、验收器和浏览器环境。`transitions` 记录通过（`passed`）、待复核（`review`）和缺稿（`missing`）之间的变化。新增通过的 `gained` 和退回的 `lost` 要分开看，避免一增一减相互抵消。具体例子见[验证报告](https://github.com/1yx/makemeasongti/blob/engine/docs/results.md)。
 
 ### 整字状态不变时怎样发现新问题
 

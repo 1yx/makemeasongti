@@ -6,16 +6,28 @@
 
 - [算法与代码地图](https://github.com/1yx/makemeasongti/blob/engine/docs/algorithm.md)
 - [数据格式](https://github.com/1yx/makemeasongti/blob/engine/docs/data.md)
-- [全表运行手册](https://github.com/1yx/makemeasongti/blob/engine/docs/volume.md)
+- [字稿使用指南](https://github.com/1yx/makemeasongti/blob/engine/docs/volume.md)
 - [验证报告](https://github.com/1yx/makemeasongti/blob/engine/docs/results.md)
 - [贡献指南](https://github.com/1yx/makemeasongti/blob/engine/CONTRIBUTING.md)
+
+## 重建文津宋体字稿
+
+使用 Python 3.11 或更新版本和 uv。克隆 `engine` 分支后，进入仓库根目录运行一条命令即可重建 **11,062 字、133,685 笔**。
+
+```sh
+uv run --frozen songti rebuild data/wenjin-2.100 build/wenjin --download
+```
+
+工具从[固定的公开来源](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/sources.json)获取文津宋体 2.100 的 P0 字体和 `gsc_db.csv`，用仓库中的[逐字方案](https://github.com/1yx/makemeasongti/tree/engine/data/wenjin-2.100/plans)装配字稿。只需本分支，重建过程无需 Node.js 或浏览器。
+
+打开 `build/wenjin/drawings/glyphs/88b4.json` 查看「袴」，或读取整卷 `build/wenjin/drawings/graphics.txt`。命令会核对整卷 SHA-256。另见[离线重建、只生成输入和校验范围](https://github.com/1yx/makemeasongti/blob/engine/docs/volume.md#从公开资料重建)。
 
 ## DEMO
 
 需要 Python 3.11 或更新版本、uv、Node.js。以下命令从仓库根目录运行。Python 依赖由 [`uv.lock`](https://github.com/1yx/makemeasongti/blob/engine/uv.lock) 固定。示例只用手绘矩形，不下载字库，也不需要浏览器。
 
 ```sh
-uv sync --locked
+uv sync --frozen
 uv run --no-sync python examples/make_sample.py build/sample
 uv run --no-sync songti prepare build/sample build/mini
 uv run --no-sync songti infer build/mini build/demo --chars 十 -j 1
@@ -38,12 +50,7 @@ uv run --no-sync python examples/measure_sample.py build/sample build/demo --htm
 
 通用推断排除本字样本，能为全部 11,062 字生成候选。完成自动几何修订后，**10,549 字通过独立验收，513 字待复核**。规范表内通过 7,882 / 8,105 字。各阶段的验收结果与限制见[验证报告](https://github.com/1yx/makemeasongti/blob/engine/docs/results.md)。
 
-准备好本地资料后，两条命令可以分别[重建修订版](https://github.com/1yx/makemeasongti/blob/engine/tools/reproduce.py)和[测量通用推断](https://github.com/1yx/makemeasongti/blob/engine/tools/evaluate.py)。使用新输出目录。第二条会分别验收原稿和几何修订稿，统计新增通过和退回。完整前提和退出状态见[运行手册](https://github.com/1yx/makemeasongti/blob/engine/docs/volume.md)。
-
-```sh
-uv run --no-sync python tools/reproduce.py local build/edition-run -j 2
-uv run --no-sync python tools/evaluate.py local build/search-run -j 3
-```
+如何在示例上试用几何修订、查阅已发布的字稿，见[字稿使用指南](https://github.com/1yx/makemeasongti/blob/engine/docs/volume.md)。
 
 ## 测试
 
@@ -53,14 +60,12 @@ node --test tests/*.test.mjs
 uv run --no-sync songti --help
 ```
 
-完整的四象限对照在装有黑体-简的 macOS 上验证，另需锁定版本的 Playwright、Chromium 和独立参考包。[运行手册](https://github.com/1yx/makemeasongti/blob/engine/docs/volume.md)说明了这些前提和运行步骤。
-
 ## 许可
 
 引擎代码采用 [MIT](https://github.com/1yx/makemeasongti/blob/engine/LICENSE) 许可。文津宋体修订方案中项目有权许可的原创部分采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，详见[数据许可](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/LICENSE.md)和[署名示例](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README.md#推荐署名)。引用数据时请注明 [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti)。
 
 ## 代码与资料范围
 
-仓库包含[引擎](https://github.com/1yx/makemeasongti/tree/engine/src/songti)、[测试](https://github.com/1yx/makemeasongti/tree/engine/tests)、[工具](https://github.com/1yx/makemeasongti/tree/engine/tools)、[文档](https://github.com/1yx/makemeasongti/tree/engine/docs)、[手绘示例](https://github.com/1yx/makemeasongti/tree/engine/examples)和[文津 2.100 的 11,062 份修订方案](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README.md)。方案有[独立的许可说明](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/LICENSE.md)，不打入 Python wheel。生产字体、字表、逐笔图、标准文件、训练样本、人工标签需另行准备。整卷产物位于 main 分支的 [`volume/`](https://github.com/1yx/makemeasongti/tree/main/volume)。只有代码时可以运行小例子和自动测试。复现具体字体的全表结果需要相应的本地资料。
+仓库包含[引擎](https://github.com/1yx/makemeasongti/tree/engine/src/songti)、[测试](https://github.com/1yx/makemeasongti/tree/engine/tests)、[工具](https://github.com/1yx/makemeasongti/tree/engine/tools)、[文档](https://github.com/1yx/makemeasongti/tree/engine/docs)、[手绘示例](https://github.com/1yx/makemeasongti/tree/engine/examples)和[文津 2.100 的 11,062 份修订方案](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README.md)。方案有[独立的许可说明](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/LICENSE.md)，不打入 Python wheel。整卷产物位于 main 分支的 [`volume/`](https://github.com/1yx/makemeasongti/tree/main/volume)。检出本分支即可运行手绘示例和自动测试。
 
 第三方资料的来源和作用见[数据格式](https://github.com/1yx/makemeasongti/blob/engine/docs/data.md)。分发字体、资料或由它们生成的图形前，请逐项核对相应许可。

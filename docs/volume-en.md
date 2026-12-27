@@ -1,109 +1,77 @@
-# Running the full character set
+# Working with drawings
 
 [简体中文](https://github.com/1yx/makemeasongti/blob/engine/docs/volume.md) · **English**
 
-Start with the [hand-drawn demo](https://github.com/1yx/makemeasongti/blob/engine/README-en.md#demo) if you have only the code. The full commands assume you have obtained and checked the appropriate fonts, examples and reference materials. Run from the engine branch root. Outputs stay on the local machine.
+## Rebuild from public sources
 
-## Installation
-
-```sh
-uv sync --locked
-pnpm install --frozen-lockfile
-pnpm exec playwright install chromium
-uv run --no-sync songti --help
-```
-
-The full run used Python 3.11.15, uv 0.10.10, Node.js 26.5.0 and pnpm 12.30.1. [uv.lock](https://github.com/1yx/makemeasongti/blob/engine/uv.lock) and [pnpm-lock.yaml](https://github.com/1yx/makemeasongti/blob/engine/pnpm-lock.yaml) pin Python and Node dependencies. Segmentation and median fitting need Node. The `audit` and `regress` commands also need Chromium, system Heiti SC and the WenKai TTF in the reference pack. The complete measurements were verified on macOS. Missing required fonts stop verification.
-
-For a wheel installation, keep a virtual environment inside your project. Install Playwright in the project’s `node_modules` above that environment so [screen.mjs](https://github.com/1yx/makemeasongti/blob/engine/src/songti/inspect/screen.mjs) can locate it by walking up the directory tree.
-
-## Rebuild a reviewed edition
-
-```text
-local/
-  library/      Original ink, samples, structures, outline atlas and checksums
-  edition/      Local plans, read only when --edition is omitted
-  reference/    Independent originals and external references
-  controls/     Blinded drawings and separate human labels
-```
+Use Python 3.11 or later and uv. Choose an output directory that does not yet exist.
 
 ```sh
-uv run --no-sync python tools/reproduce.py local build/reproduction --edition data/wenjin-2.100 -j 2
+git clone --single-branch --branch engine https://github.com/1yx/makemeasongti.git
+cd makemeasongti
+uv run --frozen songti rebuild data/wenjin-2.100 build/wenjin --download
 ```
 
-[reproduce.py](https://github.com/1yx/makemeasongti/blob/engine/tools/reproduce.py) compares the two target lists, assembles the [reviewed plans](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README-en.md) against the original outlines, measures the controls and full edition independently, then exports and verifies the copy. Use a new output directory. The `report.json` file separates control statistics from edition results. If any character is pending, the command exits with status 1 and leaves `volume/` unwritten. When changing the verifier, also compare the before and after stroke findings on the same controls.
+The [rebuild command](https://github.com/1yx/makemeasongti/blob/engine/src/songti/rebuild.py) reads the [source manifest](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/sources.json) and checks the size and SHA-256 of both downloads. It extracts whole-glyph outlines in CSV order and checks each outline against the plan’s `ink` digest. Then `assemble` resolves anchors and seams while preserving the order of the median points. The complete output appears only after the character count, stroke count and SHA-256 of the complete drawing file match [origin.json](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/origin.json).
 
-The [web explorer](https://github.com/1yx/makemeasongti/blob/web/README-en.md) can read either the resulting volume or [the published copy](https://github.com/1yx/makemeasongti/tree/main/volume).
-
-## Rebuild and verify step by step
-
-Use separate directories from the one-command run to investigate discrepancies.
-
-```sh
-uv run --no-sync songti assemble local/library data/wenjin-2.100 build/rebuilt
-uv run --no-sync songti regress local/reference local/controls build/regression -j 2
-uv run --no-sync songti audit local/reference build/rebuilt build/verified -j 2
-uv run --no-sync songti publish local/reference build/rebuilt build/verified build/volume
-uv run --no-sync songti check build/volume
-```
-
-| Question | Output |
+| File under `build/wenjin/` | Contents |
 | --- | --- |
-| Which controls were accepted or rejected, and which target strokes were missed? | `build/regression/evaluation.json` |
-| How many passed, and what needs review? | `build/verified/summary.json` |
-| Which strokes triggered a finding? | `build/verified/results.json`, keyed by lowercase hex code point |
-| What ink, reference and conflict-resolution evidence exists? | `build/verified/evidence/<hex>.json` |
-| Which browser measurements and fonts were used? | `build/verified/browser/<hex>.json` and `build/verified/browser/runtime.json` |
-| What is exported under `build/volume/`? | [graphics.txt](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt), [glyphs](https://github.com/1yx/makemeasongti/tree/main/volume/glyphs), [evidence.jsonl](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl), [catalogue.json](https://github.com/1yx/makemeasongti/blob/main/volume/catalogue.json), [summary.json](https://github.com/1yx/makemeasongti/blob/main/volume/summary.json) and [checksums.json](https://github.com/1yx/makemeasongti/blob/main/volume/checksums.json) |
+| `inputs/input.json` | CSV order and source stroke counts. The CSV has no stroke codes, so `official` is `null` |
+| `inputs/font-inputs/<hex>.json` | Character, original outline and font digest for `assemble` |
+| `drawings/glyphs/<hex>.json` | Ordered SVG outlines and directed medians |
+| `drawings/graphics.txt` | UTF-8 JSON Lines in inventory order, one character per line |
+| `drawings/summary.json`, `report.json` | Plan digest, counts and input and output digests |
 
-`publish` requires a complete pass in the original list order. It checks that every stroke belongs to the measured drawing and that audit sources, code digests and browser results match. `check` verifies consistency among exported files. Keep the audit directory and reference pack digest alongside the export when preserving full review records.
+A successful rebuild verifies that the drawings match the recorded edition. Independent review also requires stroke order standards, reference trajectories and browser measurements. This command generates no new verdicts, `evidence.jsonl` or `catalogue.json`. The [published volume](https://github.com/1yx/makemeasongti/tree/main/volume) includes those records.
 
-## Inference without plans
+### Offline use
 
-### Compare original and revised candidates
+Install dependencies in advance with `uv sync --frozen`. Save the [original font](https://raw.githubusercontent.com/takushun-wu/WenJinMincho/8895bdbe76e3a5aa2881a479434c447868bc8144/ttf/WenJinMinchoP0-Regular.ttf) and [original character list](https://raw.githubusercontent.com/marpalo/gsc_db.csv/0fffe21c0c3271ca3e711b02867c0e373d94d9c9/gsc_db.csv) under `build/sources/` without changing any bytes or line endings. Supply the font first, then the CSV.
 
 ```sh
-uv run --no-sync python tools/evaluate.py local build/search-run -j 3
+uv run --no-sync songti rebuild data/wenjin-2.100 build/offline \
+  --files build/sources/WenJinMinchoP0-Regular.ttf build/sources/gsc_db.csv
 ```
 
-Only `library/` and `reference/` are required. Select a subset with `--chars 十蛯` or run the baseline with `--strategy fast`. Supply a fresh output directory.
+### Generate inputs or try an edit
 
-[evaluate.py](https://github.com/1yx/makemeasongti/blob/engine/tools/evaluate.py) waits until both batches are saved before starting verification. Both lists retain missing drawings. The script checks target order, candidate and parent digests and whether any sample records use the target itself. It returns 0 when both batches have no pending cases. Missing or unresolved drawings return 1 and still produce a report. Check standard error for missing inputs, inconsistencies and exceptions. This experiment keeps the two batches separate.
+Reuse `inputs/` from a completed build or append `--inputs-only` to either command to extract outlines and check their anchors. This example uses the inputs to assemble just 袴 and 蛯.
 
-| Output | Purpose |
+```sh
+uv run --frozen songti rebuild data/wenjin-2.100 build/prepare --download --inputs-only
+uv run --frozen songti assemble build/prepare/inputs data/wenjin-2.100 build/pair --chars 袴蛯
+```
+
+To try an edit, point the second command at a separate copy of the plans. Verify any changed drawings independently.
+
+## Try the revision step
+
+Run the [demo](https://github.com/1yx/makemeasongti/blob/engine/README-en.md#demo) first. It generates the example inputs and a candidate for 十 from hand-drawn rectangles. In the same checkout, choose a fresh output directory for the revision.
+
+```sh
+uv run --no-sync songti revise build/mini build/demo build/revised --chars 十 -j 1
+uv run --no-sync python examples/measure_sample.py build/sample build/revised --html build/revised.html
+```
+
+Open `build/revised.html` to inspect the order and direction of the two strokes. The command preserves the drawing in `build/demo/`. A revision can leave a stroke unchanged when the original already satisfies the geometric conditions.
+
+## Inspect the published data
+
+The [main branch](https://github.com/1yx/makemeasongti/tree/main/volume) contains ready-to-use drawings. For example, the first path in [宋](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/5b8b.json) corresponds to the first list of median points. The points run from pen down to pen up. See [data formats](https://github.com/1yx/makemeasongti/blob/engine/docs/data-en.md).
+
+| File | Contents |
 | --- | --- |
-| `evaluation/report.json` | Pass rates, changes by character and stroke, and generation warnings compared with independent decisions |
-| `evaluation/original/report.md`, `evaluation/revised/report.md` | Tiers, references and issue distributions |
-| `evaluation/differences/changes.jsonl` | Decisions and stroke numbers before and after each revision |
+| [graphics.txt](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) | One drawing per line in character list order |
+| [catalogue.json](https://github.com/1yx/makemeasongti/blob/main/volume/catalogue.json) | Stroke codes and sources |
+| [evidence.jsonl](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl) | Verification evidence for each drawing |
+| [summary.json](https://github.com/1yx/makemeasongti/blob/main/volume/summary.json) | Totals and edition digests |
 
-### Run in stages
-
-Use independent directories for this sequence and the one-command experiment.
-
-```sh
-uv run --no-sync songti infer local/library build/generic --strategy adaptive -j 3
-uv run --no-sync songti audit local/reference build/generic build/qa-generic -j 2
-uv run --no-sync songti revise local/library build/generic build/proposals -j 2
-uv run --no-sync songti audit local/reference build/proposals build/qa-proposals -j 2
-```
-
-Once all four directories exist, run `uv run --no-sync python tools/evaluate.py local build --collect` to create `build/evaluation/`. Existing reports are protected from overwrite.
-
-Measure original and revised candidates separately. The `revise` command reads originals and candidates and accepts no `qa-generic` argument. To measure a first-pass baseline, use `--strategy fast` in a separate directory. A missing drawing can make generation exit with status 1. Run verification separately to count omissions. Chaining these experiments with `&&` would skip that measurement.
-
-To quantify the effect of retries, rerun the first-pass strategy with the same version. The two `run.json` files must agree in every field except `strategy`. Count missing drawings in both denominators.
-
-```sh
-uv run --no-sync songti infer local/library build/fast --strategy fast -j 3
-uv run --no-sync songti audit local/reference build/fast build/qa-fast -j 2
-uv run --no-sync songti compare build/qa-fast build/qa-generic --output build/retry-difference
-uv run --no-sync songti compare build/qa-fast build/qa-proposals --output build/overall-difference
-```
+## Running the engine
 
 ### Options and resuming an interrupted run
 
 - `-j` controls workers and defaults to 2.
-- `--chars 十蛯` selects a subset. Duplicates are removed and list order restored. Use its own directory and repeat the selection during verification.
+- `--chars 十` selects a subset. Duplicates are removed and list order restored. Use its own directory and repeat the selection during verification.
 - `infer` checks the code, inputs, strategy and selected characters in `run.json`. Repeat the command to resume. Worker count may change. Incomplete or mismatched files move to `unpaired/`. Give other writing commands fresh directories.
 - `revise --passes retrace,stems` selects methods. [rules.py](https://github.com/1yx/makemeasongti/blob/engine/src/songti/repair/rules.py) lists all methods and their default order. The source stays intact. At startup the command records file digests and omissions. At completion it checks code, data and original files again. If inputs changed, rerun in a new directory.
 
@@ -117,29 +85,9 @@ Batch progress appears on standard error and in `progress.json`. Standard output
 | 1 | A drawing was missing, a revision was incomplete or review is pending. An unhandled runtime error can also return 1. Confirm that the summary was completed. |
 | 2 | Usually an argument, file, version or external program error. Read standard error. |
 
-## Report by tier and reference
+## Reading comparisons
 
-```sh
-uv run --no-sync songti stats local/library local/reference build/reproduction/audit --output build/stats-reproduction
-uv run --no-sync songti stats local/library local/reference build/qa-generic --output build/stats-generic
-uv run --no-sync songti stats local/library local/reference build/qa-proposals --output build/stats-proposals
-```
-
-Select a new directory for `report.md` and `summary.json`. This reuses recorded audits without launching a browser. It checks both target lists, order, audit digests and per-character totals. It groups by `tier` and the first available external trajectory source. Each character counts once in each table. Later reference substitutions during verification leave the reporting group unchanged.
-
-For a subset, include all selected targets, even missing ones. The full list size is `inventory`. The audited selection size is `overall.total`. Each issue counts unique characters, and a character can have several issues. Consult the corresponding `results.json` for exact stroke numbers.
-
-## Compare two audits
-
-```sh
-uv run --no-sync songti compare build/qa-generic build/qa-proposals --output build/difference
-```
-
-Use identical list order, reference pack, verifier and browser environment. Comparison validates the `results.json` digest, queue and identifiers. Different decisions on identical drawings stop the command and identify the character. Comparison never rewrites drawings or decisions.
-
-- The `transitions` matrix in `summary.json` uses previous states for rows and new states for columns. States are `passed`, `review` for an existing file awaiting review, and `missing`. The last two sum to `flagged` in the audit.
-- `gained` counts new passes. `lost` counts regressions. A net change of zero can hide both a recovery and a regression.
-- `changes.jsonl` lists files that changed in original list order, including unchanged decisions. Each entry includes both digests, issue types and stroke numbers. Omitting `--output` prints only a summary.
+`songti compare` compares two completed audits in the same character order with the same evidence, verifier and browser environment. The `transitions` table counts movements among `passed`, `review` and `missing`. Look at both `gained` and `lost` since a new pass can offset a regression. The [verification report](https://github.com/1yx/makemeasongti/blob/engine/docs/results-en.md) shows how the measurements are interpreted.
 
 ### New findings without a status change
 

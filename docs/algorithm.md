@@ -126,7 +126,7 @@ flowchart TD
 1. **原墨与屏幕**。[`screen.mjs`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/inspect/screen.mjs) 分别绘制原字与各笔的并集。一次直接以 100 px 渲染，一次以 400 px 渲染后按 4 × 4 网格平均。逐像素检查透明度差，达到 160/255 才作为明显缺墨或溢墨记录。另用独立超采样和轮廓几何检查内部归属、中线越界、自交、回折及遗漏。
 2. **四象限对照**。文津成稿、外部逐笔轨迹、黑体-简轮廓、文楷轮廓各提供一类证据。外部逐笔轨迹能对照笔位与方向。两种静态字形只辅助判断结构。浏览器通过 CDP 检查指定的系统字体是否可用，不能静默换成另一套字体。
 3. **笔序和运动**。先确定适用的笔顺码。规范表内还核对逐笔位置和印刷层。外部轨迹有冲突时检查独立的 KAGE 笔段、规范附录及有来源的逐笔资料。[`inspect/witness.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/inspect/witness.py) 保留原始发现和解除疑点的证据。资料不足的字停在复核队列。
-4. **验证证据归属**。[`volume.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/volume.py) 检查文件内容、原墨指纹、浏览器结果、参考包、验收实现、逐笔证据与字表顺序。局部复验无法发布成整卷。`check` 可离线验证交付副本，本身不产生新的验收结论。
+4. **验证证据归属**。[`volume.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/volume.py) 检查文件内容、原墨指纹、浏览器结果、对照来源、验收实现、逐笔证据与字表顺序。局部复验无法发布成整卷。`check` 可离线验证交付副本，本身不产生新的验收结论。
 
 [接缝验收](https://github.com/1yx/makemeasongti/blob/engine/src/songti/inspect/passage.py)从落盘轮廓测量两笔的实际重叠区。若一小块重叠墨迹位于原字边界，紧邻两笔的共有边，靠近竖笔起点却避开两条运笔轨迹，即使整字外形不变，也会报告侵入的笔号和邻笔。[对照测试](https://github.com/1yx/makemeasongti/blob/engine/tests/test_stepped_caps.py)覆盖切分器不会自动修复的弧形凸起，以及应当保留的正常交叉。
 

@@ -113,17 +113,14 @@ Initial references covered 7,917 characters from Make Me a Hanzi and 661 from An
 | Frame-by-frame tracing | 56 |
 | Stroke annotations | 36 |
 
-## Reproducing the measurements
+## Edition fingerprints
 
-See the [run guide](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md) for reconstruction, blinded controls and inference. The [source list](https://github.com/1yx/makemeasongti/blob/engine/docs/data-en.md#sources-for-the-wenjin-edition) describes the required local materials. Keep inputs and exports separate. These SHA-256 values identify the edition and experiment.
+The following SHA-256 digests identify the source list, stroke order table, plans and published drawings. See the [sources](https://github.com/1yx/makemeasongti/blob/engine/docs/data-en.md#sources-for-the-wenjin-edition) for their roles.
 
 | File or manifest | SHA-256 |
 | --- | --- |
 | `gsc_db.csv` | `9948845f17a7865c0f43efa5bbf9d1fa60ecdce02391083cae1e430e5aad9fde` |
 | `汉字笔顺表_通用规范汉字8105.tsv` | `7b63722ad80808a83a0b78ae8514c0913ebd79a726dc5b1835ca5414daa6e575` |
-| Library `checksums.json` | `8219861de973c6f9558f3f03ca45eabb479f38b20e9c3cd30e4d84b0fbc4b780` |
 | [Plan digests in source order](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README-en.md#provenance-and-integrity) | `5e0d11a537e1ea381e8f02767968e915d4b801cf9c0777def1085376cc1be8f6` |
-| Reference `checksums.json` | `2e420c74d1a73315301c32fbbd9e8a4d6be54efcfa6d369fb42e5e98ccda79f4` |
-| Controls `checksums.json` | `d0ce6d8ad78f8f0f464fb287f639f6ab46143eed6c86cc0f93fcf351d9b31824` |
 | [graphics.txt](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) | `14db88095a97d0a079f1b93f761a683f0a6adafe2d9b1649cba5a05f4318ed3c` |
 | [evidence.jsonl](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl) | `2259b07355a6fc73c53b234d7c538005b16537444b85b6c307b75b5574ead8de` |

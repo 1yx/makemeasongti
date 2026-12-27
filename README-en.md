@@ -4,14 +4,26 @@
 
 The engine turns the filled outline of a Songti character into an ordered set of SVG paths and a directed centerline for every stroke. Following the points in each centerline reproduces the motion from pen down to pen up.
 
-[Algorithm and code map](https://github.com/1yx/makemeasongti/blob/engine/docs/algorithm-en.md) · [Data formats](https://github.com/1yx/makemeasongti/blob/engine/docs/data-en.md) · [Full run guide](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md) · [Verification report](https://github.com/1yx/makemeasongti/blob/engine/docs/results-en.md) · [Contributing](https://github.com/1yx/makemeasongti/blob/engine/CONTRIBUTING-en.md)
+[Algorithm and code map](https://github.com/1yx/makemeasongti/blob/engine/docs/algorithm-en.md) · [Data formats](https://github.com/1yx/makemeasongti/blob/engine/docs/data-en.md) · [Working with drawings](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md) · [Verification report](https://github.com/1yx/makemeasongti/blob/engine/docs/results-en.md) · [Contributing](https://github.com/1yx/makemeasongti/blob/engine/CONTRIBUTING-en.md)
+
+## Rebuild the Wenjin drawings
+
+With Python 3.11 or later and uv, run this command from the root of an `engine` checkout to reconstruct **11,062 characters and 133,685 strokes**.
+
+```sh
+uv run --frozen songti rebuild data/wenjin-2.100 build/wenjin --download
+```
+
+The command downloads Wenjin Mincho 2.100 P0 and `gsc_db.csv` from [pinned public sources](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/sources.json) and applies the [versioned stroke plans](https://github.com/1yx/makemeasongti/tree/engine/data/wenjin-2.100/plans). It runs with this branch alone, without Node.js or a browser.
+
+Open `build/wenjin/drawings/glyphs/88b4.json` for 袴 or read `build/wenjin/drawings/graphics.txt` for all characters. The command checks the SHA-256 digest of the entire file. See [offline builds, input generation and verification scope](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md#rebuild-from-public-sources).
 
 ## Demo
 
 Run the commands at the repository root with Python 3.11 or newer, uv and Node.js. [`uv.lock`](https://github.com/1yx/makemeasongti/blob/engine/uv.lock) pins Python dependencies. The example uses hand-drawn rectangles and needs neither a font download nor a browser to compute the measurements.
 
 ```sh
-uv sync --locked
+uv sync --frozen
 uv run --no-sync python examples/make_sample.py build/sample
 uv run --no-sync songti prepare build/sample build/mini
 uv run --no-sync songti infer build/mini build/demo --chars 十 -j 1
@@ -36,12 +48,7 @@ With the original Wenjin Mincho outlines and the reviewed plans, **11,062 charac
 
 With the target’s own sample excluded, general inference generated candidates for all 11,062 characters. After automatic geometric revision, **10,549 passed and 513 remained pending**. The standard list accounted for 7,882 passes out of 8,105. See the [report](https://github.com/1yx/makemeasongti/blob/engine/docs/results-en.md) for the stages and limitations.
 
-Once the [local inputs](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md) are ready, run the reconstruction and inference experiments separately.
-
-```sh
-uv run --no-sync python tools/reproduce.py local build/edition-run -j 2
-uv run --no-sync python tools/evaluate.py local build/search-run -j 3
-```
+To try the revision step on the demo or inspect a released drawing, see [Working with drawings](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md).
 
 ## Tests
 
@@ -51,11 +58,9 @@ node --test tests/*.test.mjs
 uv run --no-sync songti --help
 ```
 
-The four-way comparison was verified on macOS with Heiti SC. It requires the pinned Playwright version, Chromium and an independent reference pack. See the [run guide](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md).
-
 ## Repository contents
 
-This branch includes [source](https://github.com/1yx/makemeasongti/tree/engine/src/songti), [tests](https://github.com/1yx/makemeasongti/tree/engine/tests), [tools](https://github.com/1yx/makemeasongti/tree/engine/tools), [documentation](https://github.com/1yx/makemeasongti/tree/engine/docs), [hand-drawn examples](https://github.com/1yx/makemeasongti/tree/engine/examples) and [11,062 Wenjin 2.100 stroke plans](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README-en.md). The Python wheel excludes the plans. Bring your own authorized source fonts, character lists, stroke diagrams, standards, training examples and review labels for the full run. The small demo and tests work with the code alone.
+This branch includes [source](https://github.com/1yx/makemeasongti/tree/engine/src/songti), [tests](https://github.com/1yx/makemeasongti/tree/engine/tests), [tools](https://github.com/1yx/makemeasongti/tree/engine/tools), [documentation](https://github.com/1yx/makemeasongti/tree/engine/docs), [hand-drawn examples](https://github.com/1yx/makemeasongti/tree/engine/examples) and [11,062 Wenjin 2.100 stroke plans](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README-en.md). The Python wheel excludes the plans. The demo and tests run with the source checkout. Find the finished drawings in [main](https://github.com/1yx/makemeasongti/tree/main/volume).
 
 ## License and attribution
 

@@ -77,38 +77,28 @@ Preserve the source `count`. Inference and revision take the length of the expan
 
 The [Wenjin 2.100 edition](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README-en.md) versions each character separately. Review its [provenance](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/origin.json) and [license](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/LICENSE-en.md) when making changes.
 
+The [public rebuild](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md#rebuild-from-public-sources) uses two of the inputs described above, `input.json` and `font-inputs/`. It preserves the original CSV counts and leaves `official` as `null`. The order and number of drawn strokes come from the plans. In 11 records the CSV count differs from the number of strokes. See `conflicts` in the [published summary](https://github.com/1yx/makemeasongti/blob/main/volume/summary.json).
+
 `songti transcribe LIBRARY GRAPHICS PLANS` transcribes and reassembles each glyph to check the result stroke by stroke. A [plan file](https://github.com/1yx/makemeasongti/tree/engine/data/wenjin-2.100/plans) contains only `schema`, `char`, `ink` and `pens`. The schema is `songti/pen-plan-1`. The `ink` digest binds the plan to the original UTF-8 path string.
 
 Each entry in writing order has a `boundary` and a directed `track`. If the first coordinate pair is `100.0 450.0`, then `@0` restores that exact string and `@0c` expands to `100 450`. The numbering includes control points for quadratic and cubic curves. Cut seams can specify explicit coordinates.
 
 Plans encode decisions about ownership and centerlines. Switching fonts or changing the original path invalidates the anchors. Verify the new edition again. General inference does not read the plans.
 
-## Independent reference pack and controls
+## Independent evidence
 
-A full audit requires a separate `reference/` pack. It contains original outlines and independent evidence checked against source digests and counts. Generation templates and prior decisions stay outside the pack.
-
-| Evidence | Paths and use |
-| --- | --- |
-| Ink, order and labels | `font-inputs/`, `input.json`, `order-reference.json`, `labels.json` |
-| Official stroke positions and printed ink | `order2/vector-aligned/`, `visible-standard.json` and `visible-standard/` separate stroke positions from the visible page layer |
-| Motion across typefaces | Each entry in `traces.json` includes source, source-row digest, directed polylines and whether checked annotations reordered the reference |
-| Supplementary evidence | `annex-b.json`, `annex-c.json`, `external/printed/`, `external/printed-components.json`, `external/kage/` |
-| Independent glyphs and digests | `external/kai/regular.ttf`, `sources.json`, `checksums.json`. The host supplies Heiti SC. |
-
-The separate `controls/` directory contains `<group>/glyphs/<hex>.json` and `labels.json`. Each label has `group`, `char`, `sha256` and `focus`, the last listing stroke numbers identified during review. Copy the controls to neutral filenames and save verification decisions before reading labels to score them.
+Verification compares the saved strokes against original ink, stroke order diagrams and independent trajectories. Blind review keeps labels separate until after the verdicts have been recorded. See the [verification report](https://github.com/1yx/makemeasongti/blob/engine/docs/results-en.md).
 
 ## Sources for the Wenjin edition
-
-The following inputs were prepared separately for this run.
 
 | Purpose | Source |
 | --- | --- |
 | Target list and standard order | [gsc_db.csv](https://github.com/marpalo/gsc_db.csv/tree/0fffe21c0c3271ca3e711b02867c0e373d94d9c9), the corresponding `汉字笔顺表_通用规范汉字8105.tsv` and original [GF 0023–2020 stroke diagrams](https://www.moe.gov.cn/jyb_sjzl/ziliao/A19/202103/W020210318300204215237.pdf) |
-| Typeface | [Wenjin Mincho](https://github.com/takushun-wu/WenJinMincho) 2.100, regular P0, P2 and P3 |
+| Typeface | [Wenjin Mincho](https://github.com/takushun-wu/WenJinMincho) 2.100, WenJinMinchoP0-Regular.ttf |
 | Structure and components | [Chaifen](https://chaifen.app/) and a local stroke-name mapping |
 | Additional order and component checks | [The type designer’s order table](https://github.com/takushun-wu/han-ideographs-stroke-order/blob/9fda75e04642ea9aec17afa0434c91b2fd6a90df/order.tsv) and GB/T 25741–2010, annexes B and C |
 | Cross-typeface comparison | [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) and [AnimCJK](https://github.com/parsimonhi/animCJK/tree/5bcfadee2ecdea8f87bea22fef6985017b116191) datasets for simplified and traditional Chinese, Japanese and Korean |
 | Static comparison | macOS Heiti SC and [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) 1.530 |
 | Additional motion and decomposition | [GlyphWiki](https://glyphwiki.org/) KAGE data, [BabelStone IDS](https://www.babelstone.co.uk/CJK/IDS.TXT), [Hanzipi](https://www.hanzipi.com/) stroke animations and checked annotations |
 
-External data and private review records are excluded. Check the provenance, licenses and credit conditions for each structure dataset, font, list and derived graphic. Store locally prepared packs under `local/`.
+External data and private review records are excluded. Check the provenance, licenses and credit conditions for each structure dataset, font, list and derived graphic.

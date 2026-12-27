@@ -68,6 +68,20 @@ def parser() -> argparse.ArgumentParser:
     )
     command("assemble", "Render plans using original ink", "data", "plans", "output", subset=True)
 
+    build = command(
+        "rebuild", "Recreate drawings from public font and CSV data", "edition", "output"
+    )
+    sources = build.add_mutually_exclusive_group(required=True)
+    sources.add_argument(
+        "--download", action="store_true", help="Fetch the two files pinned in EDITION/sources.json"
+    )
+    sources.add_argument(
+        "--files", type=Path, nargs=2, metavar=("FONT", "CSV"), help="Use existing files offline"
+    )
+    build.add_argument(
+        "--inputs-only", action="store_true", help="Only write inputs for songti assemble"
+    )
+
     command(
         "audit",
         "Inspect saved drawings using independent references",
@@ -131,6 +145,10 @@ def dispatch(args: argparse.Namespace) -> dict:
             from songti.art import assemble
 
             return assemble(args.data, args.plans, args.output, chars=args.chars)
+        case "rebuild":
+            from songti.rebuild import rebuild
+
+            return rebuild(args.edition, args.output, args.files, inputs_only=args.inputs_only)
         case "audit":
             from songti.inspect.runner import audit
 

@@ -77,38 +77,28 @@
 
 [文津宋体 2.100](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README.md)按字保存在 Git 中。变更需同步检查[来源摘要](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/origin.json)和[数据许可](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/LICENSE.md)。
 
+[公开重建](https://github.com/1yx/makemeasongti/blob/engine/docs/volume.md#从公开资料重建)只需上文的 `input.json` 和 `font-inputs/` 两项输入。`count` 保留 CSV 原始笔画数，`official` 留为 `null`。装配时以方案中的笔画顺序和数量为准。11 字的原始笔画数与成稿不同，详见[发布摘要](https://github.com/1yx/makemeasongti/blob/main/volume/summary.json)中的 `conflicts`。
+
 `songti transcribe LIBRARY GRAPHICS PLANS` 对每字做一次转写和反向装配，核对逐笔结果。[`plans/<hex>.json`](https://github.com/1yx/makemeasongti/tree/engine/data/wenjin-2.100/plans) 只含 `schema`、`char`、`ink`、`pens`。模式名为 `songti/pen-plan-1`。`ink` 绑定原字路径字符串的 UTF-8 摘要。
 
 笔画按书写顺序排列。每个元素含 `boundary` 和 `track`。例如原字第一对坐标是 `100.0 450.0`，则 `@0` 展开为相同的文本，`@0c` 展开为 `100 450`。二次、三次曲线的控制点也参与编号。切分出来的接缝可以直接写坐标。`track` 是有方向的中线。
 
 字稿包含人对笔画归属和中线的选择。换字体或原始路径变化时，原有锚点立即失效。换版后必须重新验收。通用推断不读此目录。
 
-## 独立参考包与对照样本
+## 独立证据
 
-全量核验需要独立的 `reference/` 资料包。包内保留原字副本和外部证据，按来源摘要和字数核对，不包含生成模板或验收结论。
-
-|内容|相对路径与用途|
-|---|---|
-|原墨、顺序与笔名|`font-inputs/`、`input.json`、`order-reference.json`、`labels.json`|
-|规范逐笔位置及印刷层|`order2/vector-aligned/`、`visible-standard.json`、`visible-standard/`，分别保留笔位和各页的可见墨迹|
-|跨字体运动证据|`traces.json` 每项含来源名、源行摘要、有向折线及是否按已核对的参考批注改序|
-|补充证据|`annex-b.json`、`annex-c.json`、`external/printed/`、`external/printed-components.json`、`external/kage/`|
-|独立字形与来源摘要|`external/kai/regular.ttf`、`sources.json`、`checksums.json`。黑体-简由本机提供。|
-
-`controls/` 单独存放 `<group>/glyphs/<hex>.json` 和 `labels.json`。每条标签含 `group`、`char`、`sha256`、`focus`。最后一项列出人工指出的笔号。先把对照稿复制成中性编号的文件，判定保存完毕才读取标签评分。
+验收将落盘的笔画与原字墨迹、规范逐笔图和独立轨迹对照。盲测先保存逐笔结论，再揭示人工标签并统计命中情况。结果见[验证报告](https://github.com/1yx/makemeasongti/blob/engine/docs/results.md)。
 
 ## 文津全表用到的资料
-
-这里列出本次本地数据的来源，便于另行复现。只有引擎源码时，不具备这些生产输入。
 
 |用途|来源|
 |---|---|
 |字表与逐笔规范|[gsc_db.csv](https://github.com/marpalo/gsc_db.csv/tree/0fffe21c0c3271ca3e711b02867c0e373d94d9c9)、对应的 `汉字笔顺表_通用规范汉字8105.tsv`，以及 GF 0023—2020 原版逐笔图|
-|目标字体|[文津宋体](https://github.com/takushun-wu/WenJinMincho) 2.100 的 P0、P2、P3 常规字重|
+|目标字体|[文津宋体](https://github.com/takushun-wu/WenJinMincho) 2.100 的 WenJinMinchoP0-Regular.ttf|
 |部件与结构|[汉字拆分](https://chaifen.app/) 的结构数据和本地笔名映射|
 |表外笔顺与部件核对|[字体作者笔顺表](https://github.com/takushun-wu/han-ideographs-stroke-order/blob/9fda75e04642ea9aec17afa0434c91b2fd6a90df/order.tsv)、GB/T 25741—2010 附录 B、C|
 |直接逐笔对照|[Make Me a Hanzi](https://github.com/skishore/makemeahanzi)、[AnimCJK](https://github.com/parsimonhi/animCJK/tree/5bcfadee2ecdea8f87bea22fef6985017b116191) 的简体、繁体、日文和韩文数据|
 |静态结构|macOS 黑体-简与 [霞鹜文楷](https://github.com/lxgw/LxgwWenKai) 1.530|
 |补充运动与拆分|[GlyphWiki](https://glyphwiki.org/) 的 KAGE 数据、[BabelStone IDS](https://www.babelstone.co.uk/CJK/IDS.TXT)、[汉字笔顺](https://www.hanzipi.com/) 逐笔资料及已核对的参考批注|
 
-第三方资料和本地审核记录均不随代码发布。结构数据、外部字形、原始字表和衍生图形要分别核对来源、许可和署名要求。构建的数据包请置于 `local/` 下。
+第三方资料和本地审核记录均不随代码发布。结构数据、外部字形、原始字表和衍生图形要分别核对来源、许可和署名要求。

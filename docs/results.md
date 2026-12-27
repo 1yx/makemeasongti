@@ -113,17 +113,14 @@
 |逐帧红墨|56|
 |外部逐笔标注|36|
 
-## 复核路径
+## 版本校验
 
-[全表运行手册](https://github.com/1yx/makemeasongti/blob/engine/docs/volume.md)给出重建、盲测和推断的命令。[资料来源](https://github.com/1yx/makemeasongti/blob/engine/docs/data.md#文津全表用到的资料)说明本机需要的输入。输入和产物单独保管。下表的值用于确认本次试验的版本。
+下表列出本版字表、笔顺表、修订方案和公开成稿的 SHA-256。各项用途见[资料来源](https://github.com/1yx/makemeasongti/blob/engine/docs/data.md#文津全表用到的资料)。
 
 |文件或清单|SHA-256|
 |---|---|
 |`gsc_db.csv`|`9948845f17a7865c0f43efa5bbf9d1fa60ecdce02391083cae1e430e5aad9fde`|
 |`汉字笔顺表_通用规范汉字8105.tsv`|`7b63722ad80808a83a0b78ae8514c0913ebd79a726dc5b1835ca5414daa6e575`|
-|候选库 `checksums.json`|`8219861de973c6f9558f3f03ca45eabb479f38b20e9c3cd30e4d84b0fbc4b780`|
 |按原序连接的[笔画方案摘要](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README.md#数据来源与校验)|`5e0d11a537e1ea381e8f02767968e915d4b801cf9c0777def1085376cc1be8f6`|
-|独立参考包 `checksums.json`|`2e420c74d1a73315301c32fbbd9e8a4d6be54efcfa6d369fb42e5e98ccda79f4`|
-|对照样本包 `checksums.json`|`d0ce6d8ad78f8f0f464fb287f639f6ab46143eed6c86cc0f93fcf351d9b31824`|
 |整卷 [`graphics.txt`](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt)|`14db88095a97d0a079f1b93f761a683f0a6adafe2d9b1649cba5a05f4318ed3c`|
 |逐字证据 [`evidence.jsonl`](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl)|`2259b07355a6fc73c53b234d7c538005b16537444b85b6c307b75b5574ead8de`|
