@@ -1,0 +1,78 @@
+---
+import { sourceLinks, type Entry } from '../lib/glyph';
+
+interface Props { entry: Entry }
+const { entry } = Astro.props;
+const paths = sourceLinks(entry.trajectory);
+const links = [...sourceLinks(entry.reference), ...paths];
+const includes = (id: string) => links.some(link => link.href === `#${id}`);
+const engine = 'https://github.com/1yx/makemeasongti/blob/engine';
+---
+<section class="source-guide" data-source-guide aria-label="Stroke order and path sources">
+  <p><strong>Order source</strong> identifies the reference for the sequence of strokes.
+    <strong>Path source</strong> identifies the evidence used to check which stroke goes where
+    and in which direction. <span data-multiple hidden={paths.length < 2}>A plus sign means several references contributed.</span>
+    The outlines you see come from <a href="https://github.com/takushun-wu/WenJinMincho" title="View the Wenjin Mincho typeface">Wenjin Mincho</a>.</p>
+
+  <div data-source="source-gf0023" hidden={!includes('source-gf0023')}>
+    <h2 id="source-gf0023">GF 0023–2020</h2>
+    <p><span lang="zh-Hans">《通用规范汉字笔顺规范》</span> is the stroke order standard for all 8,105 characters in China’s Table of General Standard Chinese Characters.
+      It gives step-by-step diagrams and a numeric stroke code for each character.
+      <a href="https://www.moe.gov.cn/jyb_sjzl/ziliao/A19/202103/W020210318300204215237.pdf" title="Read the official Chinese stroke order standard from the Ministry of Education">Official standard (PDF, Chinese)</a></p>
+  </div>
+
+  <div data-source="source-wenjin" hidden={!includes('source-wenjin')}>
+    <h2 id="source-wenjin">Wenjin stroke order</h2>
+    <p>For the 2,957 characters outside the official table, the stroke code comes from
+      <a href="https://github.com/takushun-wu/han-ideographs-stroke-order/blob/9fda75e04642ea9aec17afa0434c91b2fd6a90df/order.tsv" title="Inspect the exact revision of the Wenjin stroke order table">order.tsv</a>.
+      The creator of Wenjin Mincho maintains this separate table for a wider set of Han characters.</p>
+  </div>
+
+  <div data-source="source-makemeahanzi" hidden={!includes('source-makemeahanzi')}>
+    <h2 id="source-makemeahanzi">Make Me a Hanzi</h2>
+    <p>The <a href="https://github.com/skishore/makemeahanzi" title="See the original Make Me a Hanzi graphics and documentation">Make Me a Hanzi</a> project provides stroke outlines and directed paths in a regular-script typeface.
+      Its centerlines help match strokes and check the direction of writing across typefaces.</p>
+  </div>
+
+  <div data-source="source-animcjk" hidden={!includes('source-animcjk')}>
+    <h2 id="source-animcjk">AnimCJK</h2>
+    <p><a href="https://github.com/parsimonhi/animCJK/tree/5bcfadee2ecdea8f87bea22fef6985017b116191" title="Inspect the AnimCJK stroke animations used for comparison">AnimCJK</a> provides animated stroke paths.
+      The path comparison for this character uses <span data-animcjk>{paths.filter(link => link.href === '#source-animcjk').map(link => link.label).join(' + ')}</span>.
+      The stroke code still comes from the order source listed above.</p>
+  </div>
+
+  <div data-source="source-glyphwiki" hidden={!includes('source-glyphwiki')}>
+    <h2 id="source-glyphwiki">GlyphWiki</h2>
+    <p><a href="https://glyphwiki.org/" title="Browse GlyphWiki character definitions">GlyphWiki</a> describes glyphs with KAGE strokes and components.
+      Their geometry provides a second way to check stroke positions and directions.</p>
+  </div>
+
+  <div data-source="source-components" hidden={!includes('source-components')}>
+    <h2 id="source-components">Component comparison</h2>
+    <p>For this character, the project checked the order and direction of individual strokes against matching components.
+      This helps when a full-character reference differs in structure.
+      See the <a href={engine + '/src/songti/inspect/motion.py'} title="Read the checks for component and stroke alignment">stroke alignment checks</a>.</p>
+  </div>
+
+  <div data-source="source-hanzipi" hidden={!includes('source-hanzipi')}>
+    <h2 id="source-hanzipi">Frame-by-frame tracing</h2>
+    <p>Successive frames of <a href="https://www.hanzipi.com/" title="Browse the stroke animations on Hanzipi">Hanzipi</a> animations show where the red ink changes.
+      Following these changes reveals how a stroke travels from its starting point to its end.</p>
+  </div>
+
+  <div data-source="source-annotations" hidden={!includes('source-annotations')}>
+    <h2 id="source-annotations">Stroke annotations</h2>
+    <p>This character uses individually annotated reference paths to check the match between a stroke and its position in the sequence.
+      The <a href={engine + '/docs/data-en.md'} title="Read about the reference data and its provenance">reference data guide</a> explains how the engine uses these annotations.</p>
+  </div>
+  <a href="#songti-viewer" title="Return to the character and its stroke animation">Back to the character</a>
+</section>
+
+<style>
+  [hidden] { display: none; }
+  .source-guide { max-width: 52rem; margin-block: 2.25rem; }
+  h2 { scroll-margin-top: 5.5rem; margin: 1.75rem 0 0; }
+  h2:target { color: var(--c-accent); }
+  p { margin: 0.65rem 0 0; }
+  .source-guide > a { display: inline-block; margin-top: 1rem; }
+</style>

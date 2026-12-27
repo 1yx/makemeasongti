@@ -1,0 +1,237 @@
+---
+import { Menu, X } from '@lucide/astro';
+import SiteNavigation from '../components/SiteNavigation.astro';
+import { primaryLinks, tools } from '../lib/site';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href={import.meta.env.BASE_URL + 'favicon.svg'} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to character lookup</a>
+    <header class="site-header">
+      <div class="container header-row">
+        <a class="brand" href="https://chinese-typing-practice.com/" title="Chinese typing practice — type Chinese online">Chinese Typing Practice</a>
+        <div class="desktop-nav">
+          <SiteNavigation />
+        </div>
+        <details class="mobile-menu">
+          <summary aria-label="Toggle navigation">
+            <Menu class="menu-open" width="1.5rem" height="1.5rem" stroke-width={1.5} aria-hidden="true" />
+            <X class="menu-close" width="1.5rem" height="1.5rem" stroke-width={1.5} aria-hidden="true" />
+          </summary>
+          <div class="mobile-nav">
+            <SiteNavigation />
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <section class="footer-brand" aria-labelledby="footer-brand-title">
+          <h2 id="footer-brand-title">Chinese Typing Practice</h2>
+          <p class="muted">Type Chinese, see how characters are built. Practice, learn and find the input method that works for you.</p>
+          <nav aria-label="Practice and learning">
+            <ul>
+              {primaryLinks.map((item) => (
+                <li><a href={item.href} title={item.title}>{item.label}</a></li>
+              ))}
+            </ul>
+          </nav>
+        </section>
+        <section aria-labelledby="footer-tools-title">
+          <h2 id="footer-tools-title">Tools</h2>
+          <nav aria-label="Tools in footer">
+            <ul>
+              {tools.map((item) => (
+                <li><a href={item.href} title={item.title}>{item.label}</a></li>
+              ))}
+            </ul>
+          </nav>
+        </section>
+        <section aria-labelledby="footer-about-title">
+          <h2 id="footer-about-title">About &amp; Legal</h2>
+          <nav aria-label="About and legal">
+            <ul>
+              <li><a href="https://chinese-typing-practice.com/about/" title="About Chinese Typing Practice">About</a></li>
+              <li><a href="https://chinese-typing-practice.com/privacy/" title="Privacy policy">Privacy</a></li>
+              <li><a href="https://chinese-typing-practice.com/terms/" title="Terms of use">Terms</a></li>
+              <li><a href="https://chinese-typing-practice.com/credits/" title="Credits and data licenses">Credits &amp; Licenses</a></li>
+            </ul>
+          </nav>
+        </section>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  :global(body) {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  main {
+    flex: 1;
+  }
+
+  .site-header {
+    position: relative;
+    background: var(--c-panel);
+    border-bottom: var(--line);
+  }
+
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.5rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-block: 0.5rem;
+  }
+
+  .brand {
+    font-weight: 600;
+    color: var(--c-text);
+
+    &:hover {
+      text-decoration: none;
+      color: var(--c-accent);
+    }
+  }
+
+  .mobile-menu {
+    display: none;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 3rem;
+  }
+
+  .site-footer {
+    border-top: var(--line);
+    padding-block: 3rem;
+    background: var(--c-panel);
+
+    h2 {
+      margin: 0 0 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    ul { list-style: none; padding: 0; margin: 0; }
+    li + li { margin-top: 0.375rem; }
+    a { display: inline-flex; align-items: center; min-height: 2rem; }
+    .footer-brand p { max-width: 19rem; margin-bottom: 1rem; }
+
+    p {
+      margin: 0;
+      font-size: 0.875rem;
+    }
+  }
+
+  @media (max-width: 64rem), (pointer: coarse) {
+    .header-row {
+      gap: 0.5rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
+
+    .footer-grid { gap: 1.5rem; }
+    .site-footer a { min-height: 2.75rem; }
+  }
+
+  @media (max-width: 40rem) {
+    .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .site-footer { padding-top: 2rem; }
+    .header-row {
+      position: relative;
+      display: block;
+      min-height: 2.75rem;
+      padding-block: 0.75rem;
+    }
+
+    .brand {
+      position: absolute;
+      top: 0.75rem;
+      left: var(--page-gutter);
+    }
+
+    .desktop-nav {
+      display: none;
+    }
+
+    .mobile-menu {
+      display: block;
+
+      > summary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 2.75rem;
+        height: 2.75rem;
+        margin-left: auto;
+        border: var(--line);
+        border-radius: var(--radius-action);
+        cursor: pointer;
+        list-style: none;
+
+        &::-webkit-details-marker {
+          display: none;
+        }
+
+        &:hover {
+          background: var(--c-nav-active);
+        }
+      }
+
+      :global(.menu-close) {
+        display: none;
+      }
+
+      &[open] {
+        :global(.menu-open) {
+          display: none;
+        }
+
+        :global(.menu-close) {
+          display: block;
+        }
+      }
+
+      .mobile-nav {
+        margin: 0.75rem calc(-1 * var(--page-gutter)) -0.75rem;
+        padding: 0.5rem var(--page-gutter);
+        border-top: var(--hairline);
+      }
+    }
+  }
+</style>

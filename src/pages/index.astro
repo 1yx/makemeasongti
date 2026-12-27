@@ -1,0 +1,60 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import CharacterViewer from '../components/CharacterViewer.astro';
+import SourceGuide from '../components/SourceGuide.astro';
+import { catalogue, glyph } from '../lib/volume';
+import { format } from '../lib/glyph';
+import '../styles/viewer.css';
+
+const rows = catalogue();
+const chars = Object.keys(rows);
+const first = rows['筆'] ? '筆' : chars[0];
+const examples = ['永', '宋', '水', '家', '筆', '蛯'].filter(char => rows[char]);
+const count = format(chars.length);
+const description = `Explore the stroke order and writing direction of ${count} Chinese characters in Wenjin Mincho.`;
+const repo = 'https://github.com/1yx/makemeasongti';
+---
+<SiteLayout title="Make Me a Songti — Chinese Stroke Order" description={description}>
+  <article class="container">
+    <h1>Make Me a Songti</h1>
+    <p class="muted">{description}</p>
+    <CharacterViewer
+      sample={glyph(first)}
+      entry={rows[first]}
+      position={chars.indexOf(first) + 1}
+      characters={chars.join('')}
+      total={chars.length}
+      examples={examples}
+    />
+
+    <h2>How to read the strokes</h2>
+    <p>
+      Select a numbered stroke to start there. The animation repeats after the final stroke.
+      Tap the large character to pause or resume. Use the left and right arrow keys to browse.
+    </p>
+    <p>
+      Each digit in the stroke code represents one of five shapes.
+      <span lang="zh-Hans">一</span> (1) is horizontal, <span lang="zh-Hans">丨</span> (2) vertical,
+      <span lang="zh-Hans">丿</span> (3) left-falling, <span lang="zh-Hans">丶</span> (4) a dot or
+      right-falling stroke, and <span lang="zh-Hans">乛</span> (5) a turn.
+      See the <a href="https://chinese-typing-practice.com/stroke-order/" title="Learn the basic rules of Chinese stroke order">stroke order guide</a> for examples.
+    </p>
+
+    <SourceGuide entry={rows[first]} />
+    <h2>About the dataset</h2>
+    <p>
+      <a href="https://chinese-typing-practice.com/projects/makemeasongti" title="Make Me a Songti project">Make Me a Songti</a>
+      pairs an outline with a directed centerline for each stroke. The drawings use
+      <a href="https://github.com/takushun-wu/WenJinMincho" title="Wenjin Mincho typeface on GitHub">Wenjin Mincho</a>
+      <span lang="zh-Hans">（文津宋体）</span> 2.100.
+      Download the data on <a href={repo + '/tree/main'} title="Browse the Make Me a Songti dataset on GitHub">GitHub</a>
+      or install the <a href="https://www.npmjs.com/package/makemeasongti" title="Install makemeasongti from npm">npm package</a>.
+    </p>
+    <p>
+      Original contributions are licensed under
+      <a href="https://creativecommons.org/licenses/by/4.0/" title="Creative Commons Attribution 4.0 International">CC BY 4.0</a>.
+      See the <a href={repo + '/blob/main/LICENSE.md'} title="Credits, attribution and upstream licence terms">data credits and licenses</a>
+      for attribution and third-party terms.
+    </p>
+  </article>
+</SiteLayout>

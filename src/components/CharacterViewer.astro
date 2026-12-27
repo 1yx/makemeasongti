@@ -1,0 +1,125 @@
+---
+import { ChevronLeft, ChevronRight, Search } from '@lucide/astro';
+import { format, hex, sourceLinks, type Glyph, type Entry } from '../lib/glyph';
+import { strokeColorHex } from '../lib/rainbow';
+import { glyphURL } from '../lib/source';
+
+interface Props {
+  version?: string;
+  sample: Glyph;
+  entry: Entry;
+  position: number;
+  characters: string;
+  total: number;
+  examples: string[];
+}
+const { version, sample, entry, position, total, examples, characters } = Astro.props;
+const icons = { size: '1.125rem', 'stroke-width': 1.75, 'aria-hidden': true };
+---
+<section id="songti-viewer" class="viewer" aria-label="Character lookup" data-viewer
+  data-version={version} data-characters={characters} data-sample={JSON.stringify(sample)} data-entry={JSON.stringify(entry)}>
+  <div class="lookup">
+    <form class="character-search-form" role="search" id="lookup">
+      <label for="query" class="sr-only">Chinese character or Unicode code point</label>
+      <input
+        id="query" name="character" type="text" autocomplete="off" autocapitalize="off"
+        spellcheck="false" enterkeyhint="search" aria-describedby="notice"
+        placeholder="Enter 宋 or U+5B8B…"
+      />
+      <button id="submit" class="action-button primary" type="submit" disabled>
+        <Search {...icons} /> Look up
+      </button>
+    </form>
+    {examples.length > 0 && (
+      <div class="examples" role="group" aria-label="Example characters">
+        <span class="muted">Try</span>
+        {examples.map(char => (
+          <a href={'#' + char} data-example={char} title={'Show strokes for ' + char} lang="zh-Hans">{char}</a>
+        ))}
+      </div>
+    )}
+  </div>
+  <div class="feedback" id="feedback" hidden>
+    <span id="notice" role="status" aria-live="polite"></span>
+    <button id="retry" type="button" class="action-button" hidden>Retry</button>
+  </div>
+  <noscript>
+    <style is:inline>.feedback, .lookup, .preferences, .stroke-panel, .preparing { display: none !important; }</style>
+    <p>Enable JavaScript to look up characters and play individual strokes.</p>
+  </noscript>
+
+  <div id="result" class="result" aria-busy="true">
+    <div class="preparing" aria-hidden="true"></div>
+    <div class="drawing">
+      <div class="pad">
+        <svg class="guides" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M 0 0 L 100 100 M 0 100 L 100 0 M 50 0 V 100 M 0 50 H 100" fill="none" stroke="currentColor" stroke-width="0.55" stroke-dasharray="4 3" />
+        </svg>
+        <svg id="poster" viewBox="0 0 1024 1024" role="img" aria-label={sample.char + ' in stroke order colors'}>
+          <g transform="translate(0 900) scale(1 -1)" fill-rule="evenodd">
+            {sample.strokes.map((d, i) => <path d={d} fill={strokeColorHex(i, sample.strokes.length)} />)}
+          </g>
+        </svg>
+        <canvas id="stage" width="1024" height="1024" role="img" aria-label="Enlarged character" hidden></canvas>
+        <button id="animation" type="button" disabled aria-label="Pause stroke animation"></button>
+      </div>
+      <div class="preferences">
+        <label><input type="checkbox" id="rainbow" checked disabled /> Color strokes</label>
+        <label><input type="checkbox" id="axis" checked disabled /> Centerlines</label>
+      </div>
+    </div>
+
+    <div class="stroke-panel">
+      <div class="character-row">
+        <div class="identity" aria-live="polite" aria-atomic="true">
+          <h2 id="character" lang="zh-Hans">{sample.char}</h2>
+          <a id="code" title="View character JSON" href={glyphURL(sample.char, version)} referrerpolicy="no-referrer">U+{hex(sample.char).toUpperCase()}</a>
+        </div>
+        <div class="paging" role="group" aria-label="Browse characters">
+          <button type="button" id="prev" class="action-button" disabled aria-label="Previous character" title="Previous character (←)">
+            <ChevronLeft {...icons} />
+          </button>
+          <span class="muted" id="position">{format(position)} / {format(total)}</span>
+          <button type="button" id="next" class="action-button" disabled aria-label="Next character" title="Next character (→)">
+            <ChevronRight {...icons} />
+          </button>
+        </div>
+      </div>
+      <div class="stroke-heading">
+        <span id="loading" role="status">Loading characters…</span>
+        <h3 id="step">{sample.strokes.length} strokes</h3>
+      </div>
+      <div class="stroke-list" id="strokes" role="group" aria-label="Select a stroke">
+        {sample.strokes.map((_, i) => (
+          <button type="button" disabled class="stroke" aria-label={'Stroke ' + (i + 1)}>
+            <span>{i + 1}</span>
+          </button>
+        ))}
+      </div>
+      <div class="metadata">
+        <dl>
+          <div><dt>Stroke code</dt><dd id="sequence">{entry.seq}</dd></div>
+          {[
+            { id: 'reference', term: 'Order source', source: entry.reference },
+            { id: 'trajectory', term: 'Path source', source: entry.trajectory },
+          ].map(({ id, term, source }) => (
+            <div>
+              <dt>{term}</dt>
+              <dd id={id} title={source}>
+                {sourceLinks(source).map(({ label, href, title }, i) => (
+                  <>{i > 0 && ' + '}{href ? <a href={href} title={title}>{label}</a> : label}</>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </div>
+  {version && <a hidden data-download title="Download the selected character as a JSON file">Download JSON</a>}
+</section>
+
+<script>
+  import { mount } from '../lib/viewer';
+  mount(document.querySelector<HTMLElement>('[data-viewer]')!);
+</script>
