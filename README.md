@@ -107,6 +107,8 @@ const start: Point | undefined = glyph?.medians[0]?.[0]
 
 [![上行为文津宋体，下行为日文明朝体，依次对比直、骨、令、具、角、真](https://github.com/1yx/makemeasongti/blob/main/assets/han-glyph-comparison.png?raw=true)](https://github.com/1yx/makemeasongti/blob/main/assets/han-glyph-comparison.png)
 
+特别感谢文津宋体的作者 [Takushun Wu](https://github.com/takushun-wu) 和所有贡献者。你们悉心打磨、持续维护这套开源字体，让《通用规范汉字表》中的每一个字都能依照中国大陆的规范字形，一笔一画地呈现出来。
+
 ## 查阅页与生成引擎
 
 [数据查阅页](https://chinese-typing-practice.com/projects/makemeasongti/explorer/)的 Astro 源码位于 [web 分支](https://github.com/1yx/makemeasongti/tree/web)。

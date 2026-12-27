@@ -100,6 +100,8 @@ Another 2,957 entries, with identifiers above 10,000, follow [Jun Da’s modern 
 
 [![Wenjin Mincho above and Japanese Mincho below for 直, 骨, 令, 具, 角 and 真](https://github.com/1yx/makemeasongti/blob/main/assets/han-glyph-comparison.png?raw=true)](https://github.com/1yx/makemeasongti/blob/main/assets/han-glyph-comparison.png)
 
+Special thanks to [Takushun Wu](https://github.com/takushun-wu), creator of Wenjin Mincho, and to all its contributors. The care you put into refining and maintaining this open-source typeface lets us show the standard mainland Chinese form of every character in the *Table of General Standard Chinese Characters*, one stroke at a time.
+
 ## Explorer and engine
 
 The [web branch](https://github.com/1yx/makemeasongti/tree/web) contains the Astro source for the [dataset explorer](https://chinese-typing-practice.com/projects/makemeasongti/explorer/). The [engine branch](https://github.com/1yx/makemeasongti/tree/engine) contains the [algorithm](https://github.com/1yx/makemeasongti/blob/engine/docs/algorithm-en.md), [editable plans](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README-en.md) and [reproduction guide](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md). To verify a complete copy, keep [`volume/`](https://github.com/1yx/makemeasongti/tree/main/volume) intact and run the engine’s [`songti check`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/volume.py) command.
