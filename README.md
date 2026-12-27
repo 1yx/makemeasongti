@@ -12,7 +12,7 @@
 
 从左到右依次为「宋」的整字、逐笔轮廓和有向中线。数组 `strokes[i]` 和 `medians[i]` 对应同一笔。点击图片可以逐笔查看运笔方向。
 
-项目原创部分采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。字体轮廓等第三方内容的适用条款见[数据许可](https://github.com/1yx/makemeasongti/blob/main/LICENSE.md)。
+逐笔数据采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。许可范围、署名方式和第三方声明见[数据许可与署名](https://github.com/1yx/makemeasongti/blob/main/LICENSE.md)。
 
 ## 快速上手
 
@@ -39,7 +39,7 @@ console.log(glyph?.medians[0])     // 第一笔从起笔到收笔的中线
 ```js
 import { getCharacter } from 'makemeasongti'
 
-const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@1.0.0/volume/glyphs/'
+const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@1.0.1/volume/glyphs/'
 const glyph = await getCharacter('𬉼', directory) // 请求 2c27c.json
 ```
 
@@ -129,12 +129,12 @@ const start: Point | undefined = glyph?.medians[0]?.[0]
 
 ## 使用与署名
 
-汉字笔画数据由 [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti) 提供。项目原创部分采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+汉字笔画数据由 [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti) 提供，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 
 **Markdown**
 
 ```markdown
-汉字笔画数据由 [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti) 提供。项目原创部分采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+汉字笔画数据由 [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti) 提供，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 ```
 
 **HTML**
@@ -142,8 +142,8 @@ const start: Point | undefined = glyph?.medians[0]?.[0]
 ```html
 汉字笔画数据由
 <a href="https://chinese-typing-practice.com/projects/makemeasongti">Make Me a Songti</a>
-提供。项目原创部分采用
+提供，采用
 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。
 ```
 
-字体轮廓等第三方内容请参阅[数据许可与署名](https://github.com/1yx/makemeasongti/blob/main/LICENSE.md)。分享时请保留适用的版权和来源声明。修改过数据时，请说明改动并保留已有修改记录。署名可按媒介合理调整。
+原字体和其他第三方材料的许可条款见[数据许可与署名](https://github.com/1yx/makemeasongti/blob/main/LICENSE.md)。分享时请保留适用的版权和来源声明。修改过数据时，请说明改动并保留已有修改记录。署名可按媒介合理调整。

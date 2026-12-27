@@ -4,11 +4,11 @@
 
 © 2026 Make Me a Songti contributors
 
-[Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti) 对其有权许可的原创部分采用[知识共享署名 4.0 国际许可协议（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/)。本声明适用于 main 分支 [`volume/`](https://github.com/1yx/makemeasongti/tree/main/volume) 中的逐笔成稿。参见[许可全文](https://github.com/1yx/makemeasongti/blob/main/licenses/CC-BY-4.0.txt)。
+[Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti) 采用[知识共享署名 4.0 国际许可协议（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/)。许可范围包括 main 分支 [`volume/`](https://github.com/1yx/makemeasongti/tree/main/volume) 中的逐笔数据，以及 npm 包随附的读取代码、类型声明和文档，限于本项目有权许可的内容。参见[许可全文](https://github.com/1yx/makemeasongti/blob/main/licenses/CC-BY-4.0.txt)。
 
 在此授权范围内，可以复制、分享、修改和商用。公开分享时，请注明 Make Me a Songti 和许可，在合理可行时附上项目链接，并保留适用的版权声明、免责声明和修改记录。如作修改，请说明改动。参见 [README 中的署名示例](https://github.com/1yx/makemeasongti/blob/main/README.md#使用与署名)。
 
-第三方材料各自适用其原有条款。上述 CC BY 4.0 授权不覆盖项目无权再许可的字体轮廓或其他上游内容。分发含这些内容的文件时，请同时遵守适用的上游许可。
+原字体和其他第三方材料仍适用各自的许可。分发含这些材料的文件时，请保留适用的声明并遵守相应的上游条款。
 
 ## 字表来源
 

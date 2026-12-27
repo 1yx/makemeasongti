@@ -4,11 +4,11 @@
 
 © 2026 Make Me a Songti contributors
 
-[Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti) licenses the original contributions it has the right to license under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). This statement applies to the finished stroke drawings in [`volume/` on the main branch](https://github.com/1yx/makemeasongti/tree/main/volume). See the [full license text](https://github.com/1yx/makemeasongti/blob/main/licenses/CC-BY-4.0.txt).
+[Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti) is licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). The license covers the stroke data in [`volume/` on the main branch](https://github.com/1yx/makemeasongti/tree/main/volume) and the reader code, type declarations and documentation in the npm package, to the extent that the project has the right to license them. See the [full license text](https://github.com/1yx/makemeasongti/blob/main/licenses/CC-BY-4.0.txt).
 
 Within that scope you may copy, share and adapt the material, including commercially. When sharing publicly, credit Make Me a Songti and identify the license. Link to the project where reasonably practicable, retain applicable copyright notices, disclaimers and modification notices, and indicate any changes. See the [attribution examples](https://github.com/1yx/makemeasongti/blob/main/README-en.md#use-and-attribution).
 
-Third-party material remains subject to its own terms. CC BY 4.0 does not cover font outlines or other upstream material that this project lacks permission to relicense. When distributing files containing such material, follow the applicable upstream licenses as well.
+The original typeface and other third-party materials remain under their own licenses. When distributing files containing those materials, retain the applicable notices and follow the corresponding upstream terms.
 
 ## Character list
 

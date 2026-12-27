@@ -12,7 +12,7 @@
 
 For each stroke in 宋, `strokes[i]` holds the outline and `medians[i]` traces the same stroke from start to finish. Select the illustration to inspect each stroke.
 
-Original contributions are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [data license and upstream notices](https://github.com/1yx/makemeasongti/blob/main/LICENSE-en.md) for the terms that apply to font outlines and other third-party material.
+The stroke data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [data license and attribution guide](https://github.com/1yx/makemeasongti/blob/main/LICENSE-en.md) for the scope of the license and third-party notices.
 
 ## Quick start
 
@@ -41,7 +41,7 @@ When bundling the [browser entry point](https://github.com/1yx/makemeasongti/blo
 ```js
 import { getCharacter } from 'makemeasongti'
 
-const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@1.0.0/volume/glyphs/'
+const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@1.0.1/volume/glyphs/'
 const glyph = await getCharacter('𬉼', directory) // Requests 2c27c.json
 ```
 
@@ -118,21 +118,21 @@ Use the authors, version and project URL in [CITATION.cff](https://github.com/1y
 
 ## Use and attribution
 
-Chinese character stroke data by [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti). Original contributions licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Chinese character stroke data by [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 **Markdown**
 
 ```markdown
-Chinese character stroke data by [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti). Original contributions licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Chinese character stroke data by [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 ```
 
 **HTML**
 
 ```html
 Chinese character stroke data by
-<a href="https://chinese-typing-practice.com/projects/makemeasongti">Make Me a Songti</a>.
-Original contributions licensed under
+<a href="https://chinese-typing-practice.com/projects/makemeasongti">Make Me a Songti</a>,
+licensed under
 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
 ```
 
-Read the [data license and credits](https://github.com/1yx/makemeasongti/blob/main/LICENSE-en.md) for font outlines and other third-party material. Keep applicable copyright and source notices. Describe your changes and preserve existing modification notices. Adapt the attribution to your medium as appropriate.
+Read the [data license and credits](https://github.com/1yx/makemeasongti/blob/main/LICENSE-en.md) for the original typeface and other third-party materials. Keep applicable copyright and source notices. Describe your changes and preserve existing modification notices. Adapt the attribution to your medium as appropriate.
