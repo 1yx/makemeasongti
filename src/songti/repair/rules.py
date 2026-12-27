@@ -5,7 +5,7 @@ from __future__ import annotations
 from itertools import combinations
 
 from songti.cut.joins.intersecting_stems import restore
-from songti.repair import boundary, branches, bridges, caps, inside, landing, necks, shoulders
+from songti.repair import boundary, branches, bridges, caps, inside, landing, necks, rows, shoulders
 from songti.repair.contact import on_neighbors
 from songti.repair.corner_assignments import proposals
 from songti.repair.retrace import trim_return
@@ -67,9 +67,10 @@ PASSES = {
     "branches": branches.rebuild,
     "shoulders": shoulders.rebuild,
     "bridges": bridges.rebuild,
+    "rows": rows.rebuild,
 }
 
-DEFAULT = "retrace,stems,inside,branches,shoulders,bridges"
+DEFAULT = "retrace,stems,inside,branches,shoulders,bridges,rows"
 
 
 def propose(glyph: dict, ink: str, passes: list[str]) -> tuple[dict, list]:

@@ -14,12 +14,12 @@
     },
     {
       "title": "通用推断 · 首稿基线",
-      "note": "重构前的首轮检索，排除本字模板。验收单独统计缺稿和待复核。",
+      "note": "同一版引擎和输入库，只做首轮搜索。对比按需重试前后的通过数、退回与缺稿。",
       "total": 11062,
       "steps": [
-        ["infer", "切分与中线", "../build/inference"],
-        ["browser", "浏览器验收", "../build/proof-baseline"],
-        ["inspect", "独立逐笔复验", "../build/proof-baseline"]
+        ["infer", "切分与中线", "../build/fast"],
+        ["browser", "浏览器验收", "../build/qa-fast"],
+        ["inspect", "独立逐笔复验", "../build/qa-fast"]
       ]
     },
     {

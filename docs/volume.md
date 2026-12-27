@@ -95,6 +95,17 @@ uv run --no-sync songti audit local/reference build/proposals build/qa-proposals
 
 这里分别测量原始候选和修订候选。`revise` 只读取原字和候选文件，没有 `qa-generic` 参数。要比较首稿基线，可把 `--strategy` 改为 `fast` 并使用独立的输出目录。生成命令在有缺稿时会返回 1，仍可以手动运行下游检查并统计缺失。不要用 `&&` 把这些实验串在一起。
 
+要核算重试的收益，可以在相同版本上再生成一批仅做首轮搜索的候选。两次生成的 `run.json` 除 `strategy` 外要完全一致。命令中的文件夹与 `examples/progress.json` 配套。保留缺稿作为分母的一部分。
+
+```sh
+uv run --no-sync songti infer local/library build/fast --strategy fast -j 3
+uv run --no-sync songti audit local/reference build/fast build/qa-fast -j 2
+uv run --no-sync songti compare build/qa-fast build/qa-generic --output build/retry-difference
+uv run --no-sync songti compare build/qa-fast build/qa-proposals --output build/overall-difference
+```
+
+### 进程与恢复
+
 - `-j` 是进程数。默认 2，内存有限时先用 1。每个生成进程还会启动 Node 进程。多进程跑大表时可在启动前设置 `OPENBLAS_NUM_THREADS=1` 和 `OMP_NUM_THREADS=1`。
 - `--chars 十蛯` 选择子集。实际处理范围会去重并按原表排序。对子集使用单独的目录，并在验收时重复指定范围。
 - `infer` 会检查 `run.json` 中的代码、输入、策略和选字范围。中断后重复相同命令即可，允许更改进程数。未写完整或指纹不符的旧文件先移入 `unpaired/`。其他写入型批次请使用新目录。
