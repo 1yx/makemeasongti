@@ -3,6 +3,13 @@
   "version": "1.0.0",
   "description": "Songti stroke outlines, directed medians and stroke order for 11,062 Chinese characters.",
   "homepage": "https://chinese-typing-practice.com/projects/makemeasongti",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/1yx/makemeasongti.git"
+  },
+  "bugs": {
+    "url": "https://github.com/1yx/makemeasongti/issues"
+  },
   "license": "SEE LICENSE IN LICENSE.md",
   "keywords": [
     "hanzi",
@@ -10,7 +17,12 @@
     "songti",
     "stroke-order",
     "svg",
-    "cjk"
+    "cjk",
+    "chinese-characters",
+    "dataset",
+    "json",
+    "typography",
+    "typescript"
   ],
   "type": "commonjs",
   "main": "./index.js",
@@ -44,7 +56,11 @@
     "volume/catalogue.json",
     "volume/summary.json",
     "assets/han-glyph-comparison.png",
+    "assets/songti-strokes.png",
+    "CITATION.cff",
+    "README-en.md",
     "LICENSE.md",
+    "LICENSE-en.md",
     "licenses/"
   ],
   "sideEffects": false,
