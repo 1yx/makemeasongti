@@ -41,7 +41,7 @@ When bundling the [browser entry point](https://github.com/1yx/makemeasongti/blo
 ```js
 import { getCharacter } from 'makemeasongti'
 
-const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@1.0.1/volume/glyphs/'
+const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@1.0.2/volume/glyphs/'
 const glyph = await getCharacter('𬉼', directory) // Requests 2c27c.json
 ```
 
@@ -104,9 +104,19 @@ Another 2,957 entries, with identifiers above 10,000, follow [Jun Da’s modern 
 
 The [web branch](https://github.com/1yx/makemeasongti/tree/web) contains the Astro source for the [dataset explorer](https://chinese-typing-practice.com/projects/makemeasongti/explorer/). The [engine branch](https://github.com/1yx/makemeasongti/tree/engine) contains the [algorithm](https://github.com/1yx/makemeasongti/blob/engine/docs/algorithm-en.md), [editable plans](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README-en.md) and [reproduction guide](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md). To verify a complete copy, keep [`volume/`](https://github.com/1yx/makemeasongti/tree/main/volume) intact and run the engine’s [`songti check`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/volume.py) command.
 
+### Recheck stroke boundaries
+
+With the [engine environment and local inputs](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md) ready, run [review-volume.py](https://github.com/1yx/makemeasongti/blob/main/scripts/review-volume.py) from the root of this branch. The example checks where the vertical meets the diagonal in 袴 and 神.
+
+```sh
+python scripts/review-volume.py /path/to/local /path/to/new-report --chars 袴神 --passes stepped-caps
+```
+
+Omit `--chars` to check the full dataset or `--passes` to use all default revisions. The engine saves its candidates first, then independently inspects both sets of drawings. See `before/results.json` and `after/results.json` for stroke numbers and `comparison/summary.json` for totals. The script leaves `volume/` untouched.
+
 ### Build the npm package
 
-From the repository root, run `npm ci`, `npm test`, `npm run test:types` and `npm pack`. The [prepack check](https://github.com/1yx/makemeasongti/blob/main/scripts/check-volume.js) verifies each glyph, the catalogue and the summary against their SHA-256 digests. The npm package includes the per-character files, index, summary, reader, types and notices. The repository and the GitHub release archive also provide the combined JSON Lines file, verification evidence and checksums.
+From the repository root, run `npm ci`, `npm test`, `npm run test:types` and `npm pack`. The [prepack check](https://github.com/1yx/makemeasongti/blob/main/scripts/check-volume.js) checks the SHA-256 digests of the glyphs, catalogue, summary and verification records. Each glyph must match the drawing that passed independent inspection. The npm package includes the per-character files, index, summary, reader, types and notices. The repository and the GitHub release archive also provide the combined JSON Lines file, verification evidence and checksums.
 
 ## Feedback
 

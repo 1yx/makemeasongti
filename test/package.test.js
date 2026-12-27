@@ -14,6 +14,16 @@ test('load the same glyph via ESM, CommonJS and the public JSON subpath', async 
   assert.equal(glyph.medians.length, catalogue['蛯'].seq.length)
 })
 
+test('the vertical in 袴 meets the full diagonal of the second stroke', async () => {
+  const { strokes } = await getCharacter('袴')
+  // The two original outline corners delimit one shared edge. A clipped
+  // shaft can cover the right area in the composite and still obscure it.
+  const top = '250.88 437.248'
+  const bottom = '190.464 359.424'
+  assert.ok(strokes[1].includes(top + ' L ' + bottom))
+  assert.ok(strokes[2].includes(bottom + ' L ' + top))
+})
+
 test('report differences between source counts and published strokes', async () => {
   const { conflicts } = require('makemeasongti/summary.json')
   assert.equal(Object.keys(conflicts).length, 11)

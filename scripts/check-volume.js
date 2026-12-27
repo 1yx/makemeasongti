@@ -6,30 +6,49 @@ const { readFileSync, readdirSync, lstatSync } = require('node:fs')
 const { join } = require('node:path')
 const checksums = require('../volume/checksums.json')
 
-// Check only the distribution inputs. Independent drawing QA lives in the engine.
-function checkedJSON(relative) {
+// Bind each distribution file to the drawing inspected by the engine.
+function checkedBytes(relative) {
   const file = join(__dirname, '..', 'volume', relative)
   assert(lstatSync(file).isFile(), relative)
   const bytes = readFileSync(file)
   assert.equal(createHash('sha256').update(bytes).digest('hex'), checksums[relative], relative)
-  return JSON.parse(bytes)
+  return bytes
+}
+
+function checkedJSON(relative) {
+  return JSON.parse(checkedBytes(relative))
 }
 
 const summary = checkedJSON('summary.json')
 const catalogue = checkedJSON('catalogue.json')
+const proofs = checkedBytes('evidence.jsonl').toString('utf8').trimEnd().split('\n')
 const keys = Object.keys(catalogue)
+assert.equal(proofs.length, keys.length, 'evidence.jsonl')
 assert.equal(keys.length, summary.glyphs)
 assert.equal(keys.length, summary.passed)
 const files = new Set(readdirSync(join(__dirname, '..', 'volume', 'glyphs'))
   .filter(name => name.endsWith('.json')))
 assert.equal(files.size, keys.length)
 
+const graphics = createHash('sha256')
 let total = 0
-for (const character of keys) {
+for (const [index, character] of keys.entries()) {
   assert.equal([...character].length, 1)
   const file = character.codePointAt(0).toString(16) + '.json'
   assert(files.has(file), file)
-  const glyph = checkedJSON('glyphs/' + file)
+  const relative = 'glyphs/' + file
+  const bytes = checkedBytes(relative)
+  graphics.update(bytes)
+  const glyph = JSON.parse(bytes)
+  const proof = JSON.parse(proofs[index])
+  assert.equal(proof.char, character, file)
+  assert.equal(proof.published, checksums[relative], file + ' differs from the verified export')
+  assert.equal(proof.sha256, proof.published, file + ' differs from the inspected drawing')
+  assert.deepEqual(proof.decision.issues, [], file)
+  assert.equal(proof.decision.norm.code, catalogue[character].seq, file)
+  assert.equal(proof.decision.norm.standard, catalogue[character].reference, file)
+  assert.equal(proof.decision.trajectory, catalogue[character].trajectory, file)
+  assert.equal(proof.decision.points, glyph.strokes.length, file)
   assert.equal(glyph.char, character, file)
   assert.equal(catalogue[character].status, 'passed', file)
   assert.equal(glyph.strokes.length, catalogue[character].seq.length, file)
@@ -37,4 +56,5 @@ for (const character of keys) {
   total += glyph.strokes.length
 }
 assert.equal(total, summary.strokes)
+assert.equal(graphics.digest('hex'), summary.graphics, 'glyphs differ from the inspected volume')
 console.error(`Checked ${keys.length} characters and ${total} strokes.`)

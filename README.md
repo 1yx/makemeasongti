@@ -39,7 +39,7 @@ console.log(glyph?.medians[0])     // 第一笔从起笔到收笔的中线
 ```js
 import { getCharacter } from 'makemeasongti'
 
-const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@1.0.1/volume/glyphs/'
+const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@1.0.2/volume/glyphs/'
 const glyph = await getCharacter('𬉼', directory) // 请求 2c27c.json
 ```
 
@@ -115,9 +115,19 @@ const start: Point | undefined = glyph?.medians[0]?.[0]
 
 请保持 [`volume/`](https://github.com/1yx/makemeasongti/tree/main/volume) 目录完整，使用引擎的 [`songti check`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/volume.py) 命令校验该目录。
 
+### 复查笔画切分
+
+按[引擎运行手册](https://github.com/1yx/makemeasongti/blob/engine/docs/volume.md)准备环境和本地资料，在该 Python 环境中从本分支根目录运行 [review-volume.py](https://github.com/1yx/makemeasongti/blob/main/scripts/review-volume.py)。以下命令复查「袴」「神」竖笔与斜笔的交界。
+
+```sh
+python scripts/review-volume.py /path/to/local /path/to/new-report --chars 袴神 --passes stepped-caps
+```
+
+省略 `--chars` 可检查整卷，省略 `--passes` 则执行全部默认修订。引擎先保存候选稿，再分别对原稿和候选稿做独立验收。新目录中的 `before/results.json` 和 `after/results.json` 列出问题笔号，`comparison/summary.json` 汇总差异。原有 `volume/` 保持不变。
+
 ### 本地打包
 
-从仓库根目录依次运行 `npm ci`、`npm test`、`npm run test:types` 和 `npm pack`。[打包前的校验脚本](https://github.com/1yx/makemeasongti/blob/main/scripts/check-volume.js)会核对单字文件、索引和汇总的 SHA-256。包内含逐字文件、字表索引、汇总、读取接口、类型声明和许可文件。整卷文本、验收证据和校验文件可从仓库或 GitHub 发布附件获取。
+从仓库根目录依次运行 `npm ci`、`npm test`、`npm run test:types` 和 `npm pack`。[打包前的校验脚本](https://github.com/1yx/makemeasongti/blob/main/scripts/check-volume.js)会核对单字文件、索引、汇总和逐字验收记录的 SHA-256，并确认每个文件都与通过独立验收的成稿一致。包内含逐字文件、字表索引、汇总、读取接口、类型声明和许可文件。整卷文本、验收证据和校验文件可从仓库或 GitHub 发布附件获取。
 
 ## 反馈
 
