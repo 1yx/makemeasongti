@@ -73,6 +73,8 @@
 
 ## 可编辑笔画方案
 
+[文津 2.100 修订版](../data/wenjin-2.100/README.md)按字保存在 Git 中。变更需同步检查来源摘要和[数据许可](../data/wenjin-2.100/LICENSE.md)。
+
 `songti transcribe LIBRARY GRAPHICS PLANS` 对每字做一次转写和反向装配，核对逐笔结果。`plans/<hex>.json` 只含 `schema`、`char`、`ink`、`pens`。模式名为 `songti/pen-plan-1`。`ink` 绑定原字路径字符串的 UTF-8 摘要。
 
 笔画按书写顺序排列。每个元素含 `boundary` 和 `track`。例如原字第一对坐标是 `100.0 450.0`，则 `@0` 展开为相同的文本，`@0c` 展开为 `100 450`。二次、三次曲线的控制点也参与编号。切分出来的接缝可以直接写坐标。`track` 是有方向的中线。

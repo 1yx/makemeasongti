@@ -20,13 +20,13 @@ uv run --no-sync songti --help
 ```text
 local/
   library/      原字、样本、结构、轮廓图谱和校验清单
-  edition/      可编辑笔画方案
+  edition/      仅在未指定 --edition 时读取本地方案
   reference/    独立的原字和外部对照资料
   controls/     盲测稿及与之分离的历史标签
 ```
 
 ```sh
-uv run --no-sync python tools/reproduce.py local build/reproduction -j 2
+uv run --no-sync python tools/reproduce.py local build/reproduction --edition data/wenjin-2.100 -j 2
 ```
 
 该脚本核对两个字表，按原字装配，独立测量对照组和整卷，最后导出并校验副本。输出目录必须是新目录。`report.json` 保留对照组和整卷的两套统计。整卷有待核项时返回 1，不写 `volume/`。更新验收器后，应另行比较新旧对照组的逐笔明细。
@@ -44,7 +44,7 @@ uv run --no-sync songti monitor build/reproduction/progress.json --port 4419
 需要定位一处差异时，将同一流程拆开。下例把文件放在与一键命令不同的目录。
 
 ```sh
-uv run --no-sync songti assemble local/library local/edition build/rebuilt-v3
+uv run --no-sync songti assemble local/library data/wenjin-2.100 build/rebuilt-v3
 uv run --no-sync songti regress local/reference local/controls build/regression-v3 -j 2
 uv run --no-sync songti audit local/reference build/rebuilt-v3 build/verified-v3 -j 2
 uv run --no-sync songti publish local/reference build/rebuilt-v3 build/verified-v3 build/volume-v3
@@ -201,9 +201,10 @@ node tools/check_site.mjs build/site 4419
 ```sh
 uv run --no-sync python tools/import_v2.py ../v2 local/library
 uv run --no-sync python tools/import_references.py ../v2 local/reference --controls local/controls
+# 仅在要从旧稿重新转写一套本地方案时执行下一行
 uv run --no-sync songti transcribe local/library ../v2/build/book_11062/editions/final-02/graphics.txt local/edition
 ```
 
 两个适配器都支持 `--book` 指定原生产目录。历史计划中的源文件位置失效时，第一条命令可用 `--pool`、`--csv`、`--standard` 补充实际路径。仍须与原计划中登记的内容指纹一致。模板导入会执行旧树的样本核对模块，只对可信的工作树运行。
 
-首次导入完成后，`src/songti/` 的运行命令不再读取旧树。把 `local/` 四个包和匹配的代码版本放到同一台机器即可复测。新字体只需从[数据格式](data.md)规定的原始输入开始构建自己的候选库。
+首次导入完成后，`src/songti/` 的运行命令不再读取旧树。使用仓库方案时，复测需要匹配的代码版本和 `local/` 下的 library、reference、controls 三个包。新字体只需从[数据格式](data.md)规定的原始输入开始构建自己的候选库。

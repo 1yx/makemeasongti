@@ -37,10 +37,11 @@ def progress(total: int) -> dict:
     }
 
 
-def run(packs: Path, output: Path, jobs: int) -> int:
+def run(packs: Path, output: Path, jobs: int, edition: Path | None = None) -> int:
     if jobs < 1:
         raise ValueError("Choose a positive worker count")
-    library, plans = packs / "library", packs / "edition"
+    library = packs / "library"
+    plans = edition if edition is not None else packs / "edition"
     refs, controls = packs / "reference", packs / "controls"
     if output.exists():
         raise FileExistsError(f"Expected a new directory: {output}")
@@ -71,9 +72,12 @@ def main():
     parser.add_argument("packs", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("-j", "--jobs", type=int, default=2)
+    parser.add_argument(
+        "--edition", type=Path, help="Directory containing plans/ (default: PACKS/edition)"
+    )
     args = parser.parse_args()
     try:
-        return run(args.packs, args.output, args.jobs)
+        return run(args.packs, args.output, args.jobs, args.edition)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
 
