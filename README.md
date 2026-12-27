@@ -123,6 +123,10 @@ const start: Point | undefined = glyph?.medians[0]?.[0]
 
 如发现笔画切分、中线、笔顺或运笔方向有误，请在 [Issues](https://github.com/1yx/makemeasongti/issues) 中附上汉字、笔号和预期结果。截图或笔顺参考资料也有助于复核。
 
+## 引用数据集
+
+在论文或研究中引用时，可使用 [CITATION.cff](https://github.com/1yx/makemeasongti/blob/main/CITATION.cff) 中的作者、版本与项目地址。下载 [GitHub 发布版](https://github.com/1yx/makemeasongti/releases) 时，请记录所用版本号，方便他人复现。
+
 ## 使用与署名
 
 汉字笔画数据由 [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti) 提供。项目原创部分采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。

@@ -112,6 +112,10 @@ From the repository root, run `npm ci`, `npm test`, `npm run test:types` and `np
 
 To [report a problem](https://github.com/1yx/makemeasongti/issues), include the character, stroke number and what you expected to see. A screenshot or reference for the correct stroke order helps us check the outline, centerline and writing direction.
 
+## Citing the dataset
+
+Use the authors, version and project URL in [CITATION.cff](https://github.com/1yx/makemeasongti/blob/main/CITATION.cff) for research citations. Record the [release](https://github.com/1yx/makemeasongti/releases) you used so others can reproduce your results.
+
 ## Use and attribution
 
 Chinese character stroke data by [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti). Original contributions licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
