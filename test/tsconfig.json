@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "module": "NodeNext",
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "types": [],
+    "resolveJsonModule": true,
+    "rootDir": ".."
+  },
+  "include": ["*.mts", "*.cts"]
+}

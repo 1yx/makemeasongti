@@ -1,0 +1,145 @@
+# Make Me a Songti 宋体逐笔稿
+
+**简体中文** · [English](https://github.com/1yx/makemeasongti/blob/main/README-en.md)
+
+[![npm 版本](https://img.shields.io/npm/v/makemeasongti.svg)](https://www.npmjs.com/package/makemeasongti)
+
+收录 **11,062 字、133,685 笔**，覆盖《通用规范汉字表》全部 **8,105 字**。每一笔都包含 SVG 轮廓和从起笔到收笔的有向中线，可用于笔顺动画、描红练习和字形分析。字形取自文津宋体 2.100 修订版。
+
+[在线查字](https://chinese-typing-practice.com/projects/makemeasongti/explorer/) · [项目介绍](https://chinese-typing-practice.com/projects/makemeasongti) · [单字 JSON](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/5b8b.json) · [下载数据](https://github.com/1yx/makemeasongti/releases) · [使用与署名](https://github.com/1yx/makemeasongti/blob/main/README.md#使用与署名)
+
+[![宋字的整字、七笔 SVG 轮廓与有向中线，圆点表示起笔，箭头表示行笔方向](https://github.com/1yx/makemeasongti/blob/main/assets/songti-strokes.png?raw=true)](https://chinese-typing-practice.com/projects/makemeasongti/explorer/#宋)
+
+从左到右依次为「宋」的整字、逐笔轮廓和有向中线。数组 `strokes[i]` 和 `medians[i]` 对应同一笔。点击图片可以逐笔查看运笔方向。
+
+项目原创部分采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。字体轮廓等第三方内容的适用条款见[数据许可](https://github.com/1yx/makemeasongti/blob/main/LICENSE.md)。
+
+## 快速上手
+
+[makemeasongti](https://www.npmjs.com/package/makemeasongti) 支持 Node.js 18+、ES Modules、CommonJS 和 TypeScript。以下示例使用 Node.js ES 模块。
+
+```sh
+npm install makemeasongti
+```
+
+```js
+import { getCharacter } from 'makemeasongti'
+
+const glyph = await getCharacter('宋')
+console.log(glyph?.strokes.length) // 7
+console.log(glyph?.medians[0])     // 第一笔从起笔到收笔的中线
+```
+
+[Node.js 入口](https://github.com/1yx/makemeasongti/blob/main/index.js)默认只读取对应的单字文件。输入须为一个 Unicode 字符，未收录或输入无效时返回 `undefined`。如需直接读取 JSON，可用 [`require('makemeasongti/glyphs/86ef.json')`](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/86ef.json) 和 [`require('makemeasongti/catalogue.json')`](https://github.com/1yx/makemeasongti/blob/main/volume/catalogue.json)。文件名取码位的小写十六进制，扩展区汉字同样适用。
+
+### 在浏览器中使用
+
+可以在打包时引入[浏览器入口](https://github.com/1yx/makemeasongti/blob/main/browser.mjs)，显式传入单字目录的完整网址。下例从 npm CDN 按需读取一个字，固定数据版本，避免与索引不匹配。
+
+```js
+import { getCharacter } from 'makemeasongti'
+
+const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@1.0.0/volume/glyphs/'
+const glyph = await getCharacter('𬉼', directory) // 请求 2c27c.json
+```
+
+也可以将包内的 [`volume/glyphs/`](https://github.com/1yx/makemeasongti/tree/main/volume/glyphs) 复制到自己的静态目录，改用 `new URL('/glyphs/', location.origin).href`。HTTP 404 返回 `undefined`，其他请求错误会抛出异常。
+
+### TypeScript
+
+包内的[类型声明](https://github.com/1yx/makemeasongti/blob/main/index.d.ts)提供 `Glyph`、`Point`、`CatalogueEntry`、`Catalogue` 和 `Summary` 类型。用 `NodeNext` 或 `Bundler` 解析模块时，[单字 JSON](https://github.com/1yx/makemeasongti/blob/main/types/glyph.d.ts)、[索引](https://github.com/1yx/makemeasongti/blob/main/types/catalogue.d.ts)和[汇总](https://github.com/1yx/makemeasongti/blob/main/types/summary.d.ts)也有对应的类型声明。
+
+```ts
+import { getCharacter, type Glyph, type Point } from 'makemeasongti'
+
+const glyph: Glyph | undefined = await getCharacter('蛯')
+const start: Point | undefined = glyph?.medians[0]?.[0]
+```
+
+### 搭配 gsc-db
+
+和 [gsc-db](https://www.npmjs.com/package/gsc-db) 配合时，请按原始字符关联。两包有 11 个表外字的笔数不同，例如「䌷」在字表中记为 11 笔，成稿实际为 8 笔。逐笔播放以 `glyph.strokes.length` 为准，差异明细见 [`require('makemeasongti/summary.json').conflicts`](https://github.com/1yx/makemeasongti/blob/main/volume/summary.json)。
+
+## 数据文件
+
+- [`volume/graphics.txt`](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) 每行一个 JSON 对象，含单字 char、按笔顺排列的 SVG 路径 strokes 和有向中线 medians。相同下标对应同一笔。
+- [glyphs](https://github.com/1yx/makemeasongti/tree/main/volume/glyphs) 按 Unicode 码位的小写十六进制分文件，以「蛯」为例，可对照[逐笔成稿](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/86ef.json)和[修订方案](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/plans/86ef.json)。
+- [catalogue.json](https://github.com/1yx/makemeasongti/blob/main/volume/catalogue.json) 为字表索引。[summary.json](https://github.com/1yx/makemeasongti/blob/main/volume/summary.json) 列出汇总和笔数差异。[evidence.jsonl](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl) 记录逐字验收证据，[checksums.json](https://github.com/1yx/makemeasongti/blob/main/volume/checksums.json) 用于校验整卷。
+
+坐标以 1024 为一边，向右、向上为正。在边长 s 的正方形中，屏幕位置为 (x × s / 1024, (900 − y) × s / 1024)。
+
+## 参考项目
+
+项目名称向 [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) 的作者 [Shaunak Kishore](https://github.com/skishore) 和所有贡献者致敬。
+
+本项目沿用 Make Me a Hanzi 的数据表示方式，将每笔的轮廓（`strokes`）和有向中线（`medians`）按笔顺配对。我们从文津宋体的整字轮廓切分笔画、计算中线，并参考 Make Me a Hanzi 的楷体轨迹核对笔顺和运笔方向。
+
+| 对比项 | Make Me a Hanzi | Make Me a Songti |
+| --- | ---: | ----: |
+| 字形来源 | 文鼎楷体 | 文津宋体 |
+| 图形条目数 | 9,574 | 11,062 |
+| 笔画总数 | 112,617 | 133,685 |
+| 一级字（3,500 字） | 3,500 | 3,500 |
+| 二级字（3,000 字） | 2,871 | 3,000 |
+| 三级字（1,605 字） | 495 | 1,605 |
+| **《通用规范汉字表》覆盖率** | **6,866 / 8,105（84.71%）** | **8,105 / 8,105（100%）** |
+
+统计依据 [Make Me a Hanzi 的 `graphics.txt`](https://github.com/skishore/makemeahanzi/blob/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/graphics.txt) 和 [`volume/graphics.txt`](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt)。
+
+覆盖率只统计字表中有图形数据的字数。通用推断和完整修订稿的独立验收结果见[验证报告](https://github.com/1yx/makemeasongti/blob/engine/docs/results.md)。
+
+## 汉字收录
+
+本项目共收录 11,062 字。
+
+包含全部《通用规范汉字表》8,105 个字，并按序号排列，其中一级 3,500 字、二级 3,000 字、三级 1,605 字。
+
+另收录 2,957 个表外字，序号在 10,000 之后，按 [Jun Da](https://lingua.mtsu.edu/chinese-computing/statistics/char/list.php?Which=MO) 的现代汉语字频排名排列。两部分合计覆盖 [hanziDB.org](http://hanzidb.org/character-list/by-frequency) 收录的全部汉字。
+
+## 字体选型
+
+本项目选用[文津宋体](https://github.com/takushun-wu/WenJinMincho)，采用 [SIL OFL 1.1](https://github.com/1yx/makemeasongti/blob/main/licenses/wenjin-OFL-1.1.md) 字体许可。
+
+- 完整覆盖《通用规范汉字表》8,105 字。
+- 主要采用中国大陆规范字形（[Unicode 汉字统一原则](https://unicode.org/faq/han_cjk.html)）。
+
+同一个 Unicode 字符在不同地区的字体中可能有不同写法。例如「骨」上部的内框位置和「令」的下部笔形。
+
+[![上行为文津宋体，下行为日文明朝体，依次对比直、骨、令、具、角、真](https://github.com/1yx/makemeasongti/blob/main/assets/han-glyph-comparison.png?raw=true)](https://github.com/1yx/makemeasongti/blob/main/assets/han-glyph-comparison.png)
+
+## 查阅页与生成引擎
+
+[数据查阅页](https://chinese-typing-practice.com/projects/makemeasongti/explorer/)的 Astro 源码位于 [web 分支](https://github.com/1yx/makemeasongti/tree/web)。
+
+[engine 分支](https://github.com/1yx/makemeasongti/tree/engine)提供[通用算法](https://github.com/1yx/makemeasongti/blob/engine/docs/algorithm.md)、[可编辑笔画方案](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README.md)和[复现文档](https://github.com/1yx/makemeasongti/blob/engine/docs/volume.md)。
+
+请保持 [`volume/`](https://github.com/1yx/makemeasongti/tree/main/volume) 目录完整，使用引擎的 [`songti check`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/volume.py) 命令校验该目录。
+
+### 本地打包
+
+从仓库根目录依次运行 `npm ci`、`npm test`、`npm run test:types` 和 `npm pack`。[打包前的校验脚本](https://github.com/1yx/makemeasongti/blob/main/scripts/check-volume.js)会核对单字文件、索引和汇总的 SHA-256。包内含逐字文件、字表索引、汇总、读取接口、类型声明和许可文件。整卷文本、验收证据和校验文件可从仓库或 GitHub 发布附件获取。
+
+## 反馈
+
+如发现笔画切分、中线、笔顺或运笔方向有误，请在 [Issues](https://github.com/1yx/makemeasongti/issues) 中附上汉字、笔号和预期结果。截图或笔顺参考资料也有助于复核。
+
+## 使用与署名
+
+汉字笔画数据由 [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti) 提供。项目原创部分采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+
+**Markdown**
+
+```markdown
+汉字笔画数据由 [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti) 提供。项目原创部分采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+```
+
+**HTML**
+
+```html
+汉字笔画数据由
+<a href="https://chinese-typing-practice.com/projects/makemeasongti">Make Me a Songti</a>
+提供。项目原创部分采用
+<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。
+```
+
+字体轮廓等第三方内容请参阅[数据许可与署名](https://github.com/1yx/makemeasongti/blob/main/LICENSE.md)。分享时请保留适用的版权和来源声明。修改过数据时，请说明改动并保留已有修改记录。署名可按媒介合理调整。

@@ -1,0 +1,134 @@
+# Make Me a Songti
+
+[简体中文](https://github.com/1yx/makemeasongti/blob/main/README.md) · **English**
+
+[![npm version](https://img.shields.io/npm/v/makemeasongti.svg)](https://www.npmjs.com/package/makemeasongti)
+
+**11,062 Chinese characters, 133,685 strokes.** The dataset covers all **8,105 characters** in the Table of General Standard Chinese Characters. Each stroke pairs an SVG outline with a directed centerline. Use them for stroke order animations, tracing exercises or type analysis. The drawings are based on Wenjin Mincho 2.100, a Songti (宋体) typeface.
+
+[Explore the data](https://chinese-typing-practice.com/projects/makemeasongti/explorer/) · [Project overview](https://chinese-typing-practice.com/projects/makemeasongti) · [One character in JSON](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/5b8b.json) · [Downloads](https://github.com/1yx/makemeasongti/releases) · [Attribution](https://github.com/1yx/makemeasongti/blob/main/README-en.md#use-and-attribution)
+
+[![The full character 宋, its seven individual stroke outlines, and their directed centerlines. Dots mark the starting points and arrows show direction.](https://github.com/1yx/makemeasongti/blob/main/assets/songti-strokes.png?raw=true)](https://chinese-typing-practice.com/projects/makemeasongti/explorer/#宋)
+
+For each stroke in 宋, `strokes[i]` holds the outline and `medians[i]` traces the same stroke from start to finish. Select the illustration to inspect each stroke.
+
+Original contributions are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [data license and upstream notices](https://github.com/1yx/makemeasongti/blob/main/LICENSE-en.md) for the terms that apply to font outlines and other third-party material.
+
+## Quick start
+
+The [npm package](https://www.npmjs.com/package/makemeasongti) supports Node.js 18+, ES modules, CommonJS and TypeScript.
+
+```sh
+npm install makemeasongti
+```
+
+In a Node.js ES module, load a single character.
+
+```js
+import { getCharacter } from 'makemeasongti'
+
+const glyph = await getCharacter('宋')
+console.log(glyph?.strokes.length) // 7
+console.log(glyph?.medians[0])     // First stroke, from pen down to pen up
+```
+
+The [Node.js entry point](https://github.com/1yx/makemeasongti/blob/main/index.js) reads only the requested file by default. Pass exactly one Unicode character. Missing or invalid input returns `undefined`. You can also load [`require('makemeasongti/glyphs/86ef.json')`](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/86ef.json) or [`require('makemeasongti/catalogue.json')`](https://github.com/1yx/makemeasongti/blob/main/volume/catalogue.json). Filenames use lowercase hexadecimal Unicode code points, including characters outside the Basic Multilingual Plane.
+
+### In the browser
+
+When bundling the [browser entry point](https://github.com/1yx/makemeasongti/blob/main/browser.mjs), pass the absolute URL of a glyph directory. This example loads one glyph from a pinned npm release.
+
+```js
+import { getCharacter } from 'makemeasongti'
+
+const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@1.0.0/volume/glyphs/'
+const glyph = await getCharacter('𬉼', directory) // Requests 2c27c.json
+```
+
+To serve the files yourself, copy [`volume/glyphs/`](https://github.com/1yx/makemeasongti/tree/main/volume/glyphs) into your static assets and pass the directory URL, for example `new URL('/glyphs/', location.origin).href`. A 404 response returns `undefined`. Other request errors are thrown.
+
+### TypeScript
+
+The [type declarations](https://github.com/1yx/makemeasongti/blob/main/index.d.ts) export `Glyph`, `Point`, `CatalogueEntry`, `Catalogue` and `Summary`. With `NodeNext` or `Bundler` module resolution, the [individual files](https://github.com/1yx/makemeasongti/blob/main/types/glyph.d.ts), [catalogue](https://github.com/1yx/makemeasongti/blob/main/types/catalogue.d.ts) and [summary](https://github.com/1yx/makemeasongti/blob/main/types/summary.d.ts) also have typed JSON imports.
+
+```ts
+import { getCharacter, type Glyph, type Point } from 'makemeasongti'
+
+const glyph: Glyph | undefined = await getCharacter('蛯')
+const start: Point | undefined = glyph?.medians[0]?.[0]
+```
+
+### Working with gsc-db
+
+Join [gsc-db](https://www.npmjs.com/package/gsc-db) by the exact character. For 11 characters outside the standard list, the table and the published outlines count strokes differently. For instance, 䌷 has 11 strokes in the table and 8 in this edition. For playback, use `glyph.strokes.length`. The full list is in [`require('makemeasongti/summary.json').conflicts`](https://github.com/1yx/makemeasongti/blob/main/volume/summary.json).
+
+## Data files
+
+- [`volume/graphics.txt`](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) contains one JSON object per line. Each record has a character (`char`), SVG path strings (`strokes`) and directed polylines (`medians`). Both arrays follow writing order.
+- [`glyphs/`](https://github.com/1yx/makemeasongti/tree/main/volume/glyphs) contains one JSON file per code point. Compare the [published drawing of 蛯](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/86ef.json) with its [editable stroke plan](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/plans/86ef.json).
+- [`catalogue.json`](https://github.com/1yx/makemeasongti/blob/main/volume/catalogue.json) indexes the characters. [`summary.json`](https://github.com/1yx/makemeasongti/blob/main/volume/summary.json) lists totals and stroke-count differences. [`evidence.jsonl`](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl) records the verification evidence for each character. [`checksums.json`](https://github.com/1yx/makemeasongti/blob/main/volume/checksums.json) identifies the files in the edition.
+
+Coordinates use a 1,024-unit square with positive x to the right and positive y upward. For a square of side `s`, convert to screen coordinates with `(x * s / 1024, (900 - y) * s / 1024)`.
+
+## Acknowledgments and comparison
+
+The name honors [Shaunak Kishore](https://github.com/skishore) and everyone who contributed to [Make Me a Hanzi](https://github.com/skishore/makemeahanzi). We adopted their paired `strokes` and `medians` representation. We segmented the Wenjin Mincho outlines and computed new centerlines, using Make Me a Hanzi’s regular-script trajectories to help verify stroke order and direction.
+
+| Graphics data | Make Me a Hanzi | Make Me a Songti |
+| --- | ---: | ---: |
+| Typeface | Arphic Kaiti | Wenjin Mincho |
+| Characters | 9,574 | 11,062 |
+| Strokes | 112,617 | 133,685 |
+| Tier 1 (3,500) | 3,500 | 3,500 |
+| Tier 2 (3,000) | 2,871 | 3,000 |
+| Tier 3 (1,605) | 495 | 1,605 |
+| **General Standard Chinese Characters** | **6,866 / 8,105 (84.71%)** | **8,105 / 8,105 (100%)** |
+
+Counts come from [Make Me a Hanzi’s graphics file](https://github.com/skishore/makemeahanzi/blob/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/graphics.txt) and [this edition](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt). Coverage measures character presence. The [verification report](https://github.com/1yx/makemeasongti/blob/engine/docs/results-en.md) evaluates general inference and reconstruction from reviewed plans separately.
+
+## Character coverage
+
+The first 8,105 entries follow the official order of the Table of General Standard Chinese Characters (通用规范汉字表). Its three tiers contain 3,500, 3,000 and 1,605 characters.
+
+Another 2,957 entries, with identifiers above 10,000, follow [Jun Da’s modern Chinese frequency ranking](https://lingua.mtsu.edu/chinese-computing/statistics/char/list.php?Which=MO). Together the two groups cover the [hanziDB.org frequency list](http://hanzidb.org/character-list/by-frequency).
+
+## Typeface
+
+[Wenjin Mincho](https://github.com/takushun-wu/WenJinMincho), released under the [SIL Open Font License 1.1](https://github.com/1yx/makemeasongti/blob/main/licenses/wenjin-OFL-1.1.md), covers the entire standard list and generally follows mainland Chinese forms.
+
+[Han unification](https://unicode.org/faq/han_cjk.html) allows regional typefaces to draw the same Unicode character differently. Compare the inner box at the top of 骨 or the strokes at the bottom of 令.
+
+[![Wenjin Mincho above and Japanese Mincho below for 直, 骨, 令, 具, 角 and 真](https://github.com/1yx/makemeasongti/blob/main/assets/han-glyph-comparison.png?raw=true)](https://github.com/1yx/makemeasongti/blob/main/assets/han-glyph-comparison.png)
+
+## Explorer and engine
+
+The [web branch](https://github.com/1yx/makemeasongti/tree/web) contains the Astro source for the [dataset explorer](https://chinese-typing-practice.com/projects/makemeasongti/explorer/). The [engine branch](https://github.com/1yx/makemeasongti/tree/engine) contains the [algorithm](https://github.com/1yx/makemeasongti/blob/engine/docs/algorithm-en.md), [editable plans](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README-en.md) and [reproduction guide](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md). To verify a complete copy, keep [`volume/`](https://github.com/1yx/makemeasongti/tree/main/volume) intact and run the engine’s [`songti check`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/volume.py) command.
+
+### Build the npm package
+
+From the repository root, run `npm ci`, `npm test`, `npm run test:types` and `npm pack`. The [prepack check](https://github.com/1yx/makemeasongti/blob/main/scripts/check-volume.js) verifies each glyph, the catalogue and the summary against their SHA-256 digests. The npm package includes the per-character files, index, summary, reader, types and notices. The repository and the GitHub release archive also provide the combined JSON Lines file, verification evidence and checksums.
+
+## Feedback
+
+To [report a problem](https://github.com/1yx/makemeasongti/issues), include the character, stroke number and what you expected to see. A screenshot or reference for the correct stroke order helps us check the outline, centerline and writing direction.
+
+## Use and attribution
+
+Chinese character stroke data by [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti). Original contributions licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+**Markdown**
+
+```markdown
+Chinese character stroke data by [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti). Original contributions licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+```
+
+**HTML**
+
+```html
+Chinese character stroke data by
+<a href="https://chinese-typing-practice.com/projects/makemeasongti">Make Me a Songti</a>.
+Original contributions licensed under
+<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+```
+
+Read the [data license and credits](https://github.com/1yx/makemeasongti/blob/main/LICENSE-en.md) for font outlines and other third-party material. Keep applicable copyright and source notices. Describe your changes and preserve existing modification notices. Adapt the attribution to your medium as appropriate.

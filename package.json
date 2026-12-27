@@ -1,0 +1,62 @@
+{
+  "name": "makemeasongti",
+  "version": "1.0.0",
+  "description": "Songti stroke outlines, directed medians and stroke order for 11,062 Chinese characters.",
+  "homepage": "https://chinese-typing-practice.com/projects/makemeasongti",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "keywords": [
+    "hanzi",
+    "chinese",
+    "songti",
+    "stroke-order",
+    "svg",
+    "cjk"
+  ],
+  "type": "commonjs",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "browser": "./browser.mjs",
+      "default": "./index.js"
+    },
+    "./glyphs/*.json": {
+      "types": "./types/glyph.d.ts",
+      "default": "./volume/glyphs/*.json"
+    },
+    "./catalogue.json": {
+      "types": "./types/catalogue.d.ts",
+      "default": "./volume/catalogue.json"
+    },
+    "./summary.json": {
+      "types": "./types/summary.d.ts",
+      "default": "./volume/summary.json"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "types/*.d.ts",
+    "browser.mjs",
+    "volume/glyphs/*.json",
+    "volume/catalogue.json",
+    "volume/summary.json",
+    "assets/han-glyph-comparison.png",
+    "LICENSE.md",
+    "licenses/"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/package.test.js",
+    "prepack": "node scripts/check-volume.js",
+    "test:types": "tsc -p test/tsconfig.json && tsc -p test/tsconfig.browser.json"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
