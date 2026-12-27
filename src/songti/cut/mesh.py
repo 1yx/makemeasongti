@@ -22,6 +22,7 @@ from songti.cut.joins.junctions import adjust
 from songti.cut.joins.ownership import inspect as ownership_checks
 from songti.cut.joins.rails import straighten
 from songti.cut.joins.shoulder_contacts import restore_returns
+from songti.cut.joins.stepped_caps import stepped_caps
 from songti.cut.library import active_library
 from songti.cut.projection import ProjectionMode as Mode
 from songti.cut.projection import raster
@@ -277,6 +278,9 @@ def refine(k, result):
 
     final, caps = restore_crossing_stems(final)
     repairs.extend(caps)
+    for cap in stepped_caps(final, ink):
+        final[cap.stem] = cap.outline
+        repairs.append(cap.note())
     # A frame stem crossing a falling stroke has overlapping ink, not an
     # exposed shoulder. Keep the seam test only for genuine shared edges.
     crossings = [r["strokes"] for r in repairs if r["rule"] == "穿撇的竖笔缺少上端"]

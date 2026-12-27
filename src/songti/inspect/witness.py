@@ -167,7 +167,7 @@ def inspect_evidence(k, g, primary, quad, kg):
             or crossed_frame(e, polys, paths, paper)
             or lower_foot(e, polys, paths, paper),
         )
-    for e in passages(polys, paths):
+    for e in passages(polys, paths, paper):
         proof = None
         if e["kind"] == "重叠区两笔未相交":
             proof = (

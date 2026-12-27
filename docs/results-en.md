@@ -17,13 +17,23 @@ The edition has **11,062 characters and 133,685 strokes** in the original order 
 | Outside the table | 2,957 | 45,241 | 2,957 | 0 |
 | Total | 11,062 | 133,685 | 11,062 | 0 |
 
-The `transcribe` command took an edition produced by inference, geometric revision and individual checks. Of 2,812,870 boundary coordinate pairs, 2,200,886 could refer directly to original ink. Plans also store interior seams, stroke order and medians that the font does not supply. Assembly and verification run separately through `assemble` and `audit`. Plans exclude previous decisions.
+The `transcribe` command took an edition produced by inference, geometric revision and individual checks. Of 2,812,787 boundary coordinate pairs, 2,200,949 could refer directly to original ink. Plans also store interior seams, stroke order and medians that the font does not supply. Assembly and verification run separately through `assemble` and `audit`. Plans exclude previous decisions.
 
 The assembled `graphics.txt` matched [the published file](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) byte for byte. At 100 px and after downsampling from 400 px, the browser found no missing or excess ink reaching an alpha difference of 160/255. Cross-typeface checks, internal seams, medians and stroke indices still need individual inspection. Reversing a median, for example, leaves the composite image unchanged.
 
 Supplementary measurements found seven medians touching or slightly crossing an edge. At 100 px each stayed within 0.20 px in distance and 1 px in accumulated length. The maximum difference between discretized contours and original ink was 0.097 square pixels. The results apply to this typeface, references and display scale. Larger print sizes and other fonts require separate evaluation.
 
+### Where a vertical meets a diagonal
+
+In [袴](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/88b4.json), the head of stroke 3 covered part of stroke 2. At 100 px the overlap measured 0.61 square pixels. It left the combined silhouette intact but interrupted the diagonal when the strokes were colored separately.
+
+The previous check accepted all 73 affected drawings. The independent overlap check identified the intruding stroke in each. A single geometric rule corrected one outline per character and preserved every median and the stroke order. The other 10,989 glyph files stayed byte-for-byte identical. All 11,062 drawings passed after reassembly.
+
 ## General inference
+
+We reran the junction rule and independent inspection on all 11,062 saved drawings from the general inference experiment after geometric revision. No outline changed. The per-character results matched byte for byte, with 10,549 passes and 513 drawings for review.
+
+We also ran inference from scratch without saved plans for the 73 affected characters and 17 controls. Both versions produced identical drawings and passed 87 of 90 before revision and 88 after it. 徽 and 襫 still needed review for other strokes. Their saved plans passed the full audit.
 
 Retrieval excluded each target’s own sample. The library contained 7,157 samples, including 1,172 confirmed by people, 1,519 from baseline comparisons and 4,466 generated recursively. Samples can share indirect ancestry. These figures measure target exclusion within the production library. A blind test with disjoint typefaces, components or sample lineages would measure a different kind of generalization.
 
@@ -72,11 +82,11 @@ The program relabeled samples by digest and concealed their groups and human jud
 
 | Controls | Drawings | Passed | Flagged | Target strokes | Targets detected |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Human-approved | 322 | 319 | 3 | — | — |
+| Human-approved | 322 | 318 | 4 | — | — |
 | Human-rejected | 60 | 0 | 60 | 88 | 88 |
 
-- Relative to the human labels, false rejections were 3/322 and false acceptances 0/60. Reviewers identified specific strokes in 59 of the 60 rejected drawings. Every target stroke was detected. An unrelated finding on the same character did not count.
-- Among the three false rejections, the third medians of 派 and 湾 self-intersected. Strokes 3 and 4 of 锡 conflicted with printed positions and external order. Counts retain the original human labels. All three published drawings passed independent verification.
+- Relative to the human labels, false rejections were 4/322 and false acceptances 0/60. Reviewers identified specific strokes in 59 of the 60 rejected drawings. Every target stroke was detected. An unrelated finding on the same character did not count.
+- The third medians of 派 and 湾 self-intersected. Strokes 3 and 4 of 锡 conflicted with printed positions and external order. The new check also caught stroke 3 covering part of stroke 2 in 神. Retaining the original human labels raises the count from three to four. The four corrected drawings passed independent verification.
 - The two controls for [蛯](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/plans/86ef.json) have the same stroke count but different segmentation. The verifier must identify stroke 10 on the faulty version and accept the correct one. See the [published glyph](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/86ef.json).
 
 ## Stroke order and path sources
@@ -112,8 +122,8 @@ See the [run guide](https://github.com/1yx/makemeasongti/blob/engine/docs/volume
 | `gsc_db.csv` | `9948845f17a7865c0f43efa5bbf9d1fa60ecdce02391083cae1e430e5aad9fde` |
 | `汉字笔顺表_通用规范汉字8105.tsv` | `7b63722ad80808a83a0b78ae8514c0913ebd79a726dc5b1835ca5414daa6e575` |
 | Library `checksums.json` | `8219861de973c6f9558f3f03ca45eabb479f38b20e9c3cd30e4d84b0fbc4b780` |
-| [Plan digests in source order](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README-en.md#provenance-and-integrity) | `6427a521fd1536a4616785523b86fcffc75345f5e6e4ee820730b21ccdc80873` |
+| [Plan digests in source order](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README-en.md#provenance-and-integrity) | `5e0d11a537e1ea381e8f02767968e915d4b801cf9c0777def1085376cc1be8f6` |
 | Reference `checksums.json` | `2e420c74d1a73315301c32fbbd9e8a4d6be54efcfa6d369fb42e5e98ccda79f4` |
 | Controls `checksums.json` | `d0ce6d8ad78f8f0f464fb287f639f6ab46143eed6c86cc0f93fcf351d9b31824` |
-| [graphics.txt](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) | `48fcfb9350e3baa5f8a2d53a937b17b62254cd5a3383aac58d03b81f41144507` |
-| [evidence.jsonl](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl) | `7a05b8866deebc3e23c110cd82422785c957193142442ed84b23bcb19c447057` |
+| [graphics.txt](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) | `14db88095a97d0a079f1b93f761a683f0a6adafe2d9b1649cba5a05f4318ed3c` |
+| [evidence.jsonl](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl) | `2259b07355a6fc73c53b234d7c538005b16537444b85b6c307b75b5574ead8de` |

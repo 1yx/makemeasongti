@@ -6,9 +6,9 @@ This directory holds editable plans for **11,062 characters and 133,685 strokes*
 
 ## Provenance and integrity
 
-The source is [graphics.txt](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) on the main branch. Its SHA-256 is `48fcfb9350e3baa5f8a2d53a937b17b62254cd5a3383aac58d03b81f41144507`, recorded as `source` in [origin.json](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/origin.json). [Transcription](https://github.com/1yx/makemeasongti/blob/engine/src/songti/art.py) translates stroke paths into original-outline anchors and cut coordinates, preserving stroke order and the direction of each median.
+The source is [graphics.txt](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) on the main branch. Its SHA-256 is `14db88095a97d0a079f1b93f761a683f0a6adafe2d9b1649cba5a05f4318ed3c`, recorded as `source` in [origin.json](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/origin.json). [Transcription](https://github.com/1yx/makemeasongti/blob/engine/src/songti/art.py) translates stroke paths into original-outline anchors and cut coordinates, preserving stroke order and the direction of each median.
 
-Concatenate the binary SHA-256 digests of the plan files in input order, then hash that byte string with SHA-256. The result, `6427a521fd1536a4616785523b86fcffc75345f5e6e4ee820730b21ccdc80873`, is the `plans` field in the assembly summary. The local inputs used for this edition have the following digests. See [sources](https://github.com/1yx/makemeasongti/blob/engine/docs/data-en.md#sources-for-the-wenjin-edition) for their roles.
+Concatenate the binary SHA-256 digests of the plan files in input order, then hash that byte string with SHA-256. The result, `5e0d11a537e1ea381e8f02767968e915d4b801cf9c0777def1085376cc1be8f6`, is the `plans` field in the assembly summary. The local inputs used for this edition have the following digests. See [sources](https://github.com/1yx/makemeasongti/blob/engine/docs/data-en.md#sources-for-the-wenjin-edition) for their roles.
 
 | Input | SHA-256 |
 | --- | --- |

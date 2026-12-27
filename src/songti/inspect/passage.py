@@ -95,7 +95,58 @@ def broken_wall(joint, a, b, first, second):
             )
 
 
-def warnings(polys, lines):
+def side_overlap(joint, stem, down, sweep, across, ink):
+    """Find duplicate ink at one end of an otherwise shared diagonal.
+
+    Measure the filled intersection, the two pen motions and the common
+    boundary on paper. A crossing uses the shared area, a side blot sits
+    off both trajectories and cuts into the adjacent stroke.
+    """
+    if down.length < 60 or down.bounds[2] - down.bounds[0] > 0.12 * down.length:
+        return
+    head = Point(down.coords[0])
+    width = stem.area / down.length
+    if not 0 < width < down.length / 2 or head.y <= down.coords[-1][1]:
+        return
+    if joint.area > width**2 / 4 or not down.disjoint(across):
+        return
+    # The adjacent stroke continues *past* this head, on a diagonal.
+    along = across.project(head)
+    if min(along, across.length - along) < width / 2:
+        return
+    before, after = (across.interpolate(along + d) for d in (-width / 2, width / 2))
+    if min(abs(before.x - after.x), abs(before.y - after.y)) < width / 4:
+        return
+    for patch in faces(joint):
+        center = patch.centroid
+        if (
+            patch.area < 0.01
+            or head.distance(center) > width
+            or patch.intersects(down)
+            or patch.intersects(across)
+            or patch.distance(ink.boundary) > 0.02
+            or not ink.contains(center)
+        ):
+            continue
+        # A thin band tolerates coordinate rounding along coincident edges.
+        # Require a sustained contact and a real bulge beyond that band.
+        contact = sweep.boundary.intersection(stem.boundary.buffer(0.02))
+        contact = contact.intersection(head.buffer(1.5 * width))
+        if (
+            contact.length < width / 2
+            or patch.distance(contact) > 0.05
+            or center.distance(sweep.boundary) < 0.05
+        ):
+            continue
+        return dict(
+            at=[round(center.x, 3), round(center.y, 3)],
+            ink_units=round(patch.area, 4),
+            area_px2=round(patch.area * PX**2, 4),
+            contact=round(contact.length, 3),
+        )
+
+
+def warnings(polys, lines, ink):
     for i, j in combinations(range(len(polys)), 2):
         p, q = polys[i], polys[j]
         if not p.intersects(q):
@@ -104,6 +155,12 @@ def warnings(polys, lines):
         joint = p.intersection(q)
         if wall := broken_wall(joint, p, q, x, y):
             yield dict(kind="竖边接缝拓扑断开", strokes=[i + 1, j + 1], geometry=wall)
+        if joint.area > 0.01:
+            for a, b in ((i, j), (j, i)):
+                if spot := side_overlap(joint, polys[a], lines[a], polys[b], lines[b], ink):
+                    yield dict(
+                        kind="竖首侵入相邻斜笔", strokes=[a + 1], neighbor=b + 1, geometry=spot
+                    )
         if joint.area * PX**2 < 1:
             continue
         meeting = x.intersection(y)

@@ -6,9 +6,9 @@
 
 ## 数据来源与校验
 
-- 方案源自 main 分支的 [`volume/graphics.txt`](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt)。该文件的 SHA-256 为 `48fcfb9350e3baa5f8a2d53a937b17b62254cd5a3383aac58d03b81f41144507`，与 [origin.json](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/origin.json) 的 `source` 一致。
+- 方案源自 main 分支的 [`volume/graphics.txt`](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt)。该文件的 SHA-256 为 `14db88095a97d0a079f1b93f761a683f0a6adafe2d9b1649cba5a05f4318ed3c`，与 [origin.json](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/origin.json) 的 `source` 一致。
 - [transcribe](https://github.com/1yx/makemeasongti/blob/engine/src/songti/art.py) 将逐笔路径转成原字锚点和切分坐标，保留笔序及中线点序。
-- 按输入字序拼接各方案文件的 SHA-256 二进制摘要，再计算 SHA-256，结果为 `6427a521fd1536a4616785523b86fcffc75345f5e6e4ee820730b21ccdc80873`。装配输出的 summary.json 中可核对 `plans`。
+- 按输入字序拼接各方案文件的 SHA-256 二进制摘要，再计算 SHA-256，结果为 `5e0d11a537e1ea381e8f02767968e915d4b801cf9c0777def1085376cc1be8f6`。装配输出的 summary.json 中可核对 `plans`。
 - 下表记录生产时本地输入的 SHA-256。外部资料的用途见[来源表](https://github.com/1yx/makemeasongti/blob/engine/docs/data.md#文津全表用到的资料)。
 
 |输入|SHA-256|

@@ -10,6 +10,7 @@ from songti.repair.contact import on_neighbors
 from songti.repair.corner_assignments import proposals
 from songti.repair.retrace import trim_return
 from songti.repair.shapes import poly
+from songti.repair.stepped_caps import rebuild as join_caps
 
 
 def retrace(glyph, ink):
@@ -68,9 +69,10 @@ PASSES = {
     "shoulders": shoulders.rebuild,
     "bridges": bridges.rebuild,
     "rows": rows.rebuild,
+    "stepped-caps": join_caps,
 }
 
-DEFAULT = "retrace,stems,inside,branches,shoulders,bridges,rows"
+DEFAULT = "retrace,stems,inside,branches,shoulders,bridges,rows,stepped-caps"
 
 
 def propose(glyph: dict, ink: str, passes: list[str]) -> tuple[dict, list]:

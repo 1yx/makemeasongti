@@ -30,6 +30,7 @@ def engine_id() -> str:
     return code_id(
         "repair",
         "cut/joins/intersecting_stems.py",
+        "cut/joins/stepped_caps.py",
         "geometry.py",
         "files.py",
         "paths.py",

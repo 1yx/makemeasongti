@@ -107,13 +107,15 @@ flowchart TD
 
 **自动几何修订**从 [repair/rules.py](https://github.com/1yx/makemeasongti/blob/engine/src/songti/repair/rules.py) 进入。只把原墨、轮廓和中线交给规则。`revise` 保留输入文件，在新目录写出候选和父文件指纹。局部修复也可能影响邻笔，任何变化都应重新验收。修订前后可以同时送入 [`inspect_samples`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/inspect/runner.py) 做盲测。
 
-默认修订依次处理原路折返、贯穿的竖干、墨内折角、分叉、笔肩、接缝和平行横画次序。[`repair/edges.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/repair/edges.py) 集中维护 SVG 边段、控制点和端点操作。[`repair/curves.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/repair/curves.py) 将能明确对应原字采样点的折线还原为曲线。[`repair/caps.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/repair/caps.py)、[`corners.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/repair/corners.py) 和 [`contact.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/repair/contact.py) 分别协调笔端、折角和邻笔调整。其余可选方法需要显式选择。每次实验的 `summary.json` 记录实际执行顺序。
+默认修订依次处理原路折返、贯穿的竖干、墨内折角、分叉、笔肩、接缝、平行横画次序和竖笔起笔处的斜接缝。[`repair/edges.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/repair/edges.py) 集中维护 SVG 边段、控制点和端点操作。[`repair/curves.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/repair/curves.py) 将能明确对应原字采样点的折线还原为曲线。[`repair/caps.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/repair/caps.py)、[`corners.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/repair/corners.py) 和 [`contact.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/repair/contact.py) 分别协调笔端、折角和邻笔调整。其余可选方法需要显式选择。每次实验的 `summary.json` 记录实际执行顺序。
 
 例如，框左上角可能既像竖笔的笔头，也像横折的起笔。`stems` 转移这块墨时不会重拟中线，所以先沿上下两条横边确定切开后还会保留的水平区间。横折起笔必须已处在这段区间内，且下一段向右，才允许把左侧的墨划给竖笔。[框角测试](https://github.com/1yx/makemeasongti/blob/engine/tests/test_frame_entry.py)用相同的两个轮廓、不同的起笔轨迹展示这个区别。独立验收另外测量整条中线和每笔的邻接关系。
 
 两笔交叉时，重建的一侧笔缘可以补回对方已经覆盖的区域。如果第三笔也占用要补的面积，双笔证据就不足以支持这次重建。端点之间交换墨区时，也先检查是否涉及第三笔。只在边界上相触仍可处理。见[交叉与端点测试](https://github.com/1yx/makemeasongti/blob/engine/tests/test_crossing_ownership.py)。
 
 [rows.py](https://github.com/1yx/makemeasongti/blob/engine/src/songti/repair/rows.py) 处理共用一根竖笔的横画。两条中线要在各自笔身内部相交，交点也必须落在两笔的墨迹内。沿竖笔从上到下排出至少三道间距相近的横画，且竖笔的书写次序在它们之前或之后。只有其他横画的次序都一致，恰有一对颠倒时，才成对交换轮廓与中线。只有两横、端点相触、间距悬殊或交换相互冲突时保留原稿。整个过程不读取字名或笔名。跨部件的两个笔位只因共用一条贯穿笔而建立联系。
+
+[斜接缝规则](https://github.com/1yx/makemeasongti/blob/engine/src/songti/cut/joins/stepped_caps.py)检查竖笔起笔处有没有一小段多余的水平边。邻笔必须保有完整斜边，两端都落在原字墨迹的边界上。只有台阶下的三角形恰好是两笔的全部重叠区，且没有第三笔占用时，才让竖笔沿整条斜边接合。[`stepped-caps` 修订](https://github.com/1yx/makemeasongti/blob/engine/src/songti/repair/stepped_caps.py)把同一规则用于已有成稿，保留曲线和中线。
 
 **[笔画方案](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README.md)**从 [art.py](https://github.com/1yx/makemeasongti/blob/engine/src/songti/art.py) 进入。边界可以指向原字控制点，也可以直接写接缝的坐标。方案包括有序轨迹，能够保存人工确定的归属。装配器只展开这些数据，检查路径和版本。它不会把某个字的方案注入通用搜索。
 
@@ -125,6 +127,8 @@ flowchart TD
 2. **四象限对照**。文津成稿、外部逐笔轨迹、黑体-简轮廓、文楷轮廓各提供一类证据。外部逐笔轨迹能对照笔位与方向。两种静态字形只辅助判断结构。浏览器通过 CDP 检查指定的系统字体是否可用，不能静默换成另一套字体。
 3. **笔序和运动**。先确定适用的笔顺码。规范表内还核对逐笔位置和印刷层。外部轨迹有冲突时检查独立的 KAGE 笔段、规范附录及有来源的逐笔资料。[`inspect/witness.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/inspect/witness.py) 保留原始发现和解除疑点的证据。资料不足的字停在复核队列。
 4. **验证证据归属**。[`volume.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/volume.py) 检查文件内容、原墨指纹、浏览器结果、参考包、验收实现、逐笔证据与字表顺序。局部复验无法发布成整卷。`check` 可离线验证交付副本，本身不产生新的验收结论。
+
+[接缝验收](https://github.com/1yx/makemeasongti/blob/engine/src/songti/inspect/passage.py)从落盘轮廓测量两笔的实际重叠区。若一小块重叠墨迹位于原字边界，紧邻两笔的共有边，靠近竖笔起点却避开两条运笔轨迹，即使整字外形不变，也会报告侵入的笔号和邻笔。[对照测试](https://github.com/1yx/makemeasongti/blob/engine/tests/test_stepped_caps.py)覆盖切分器不会自动修复的弧形凸起，以及应当保留的正常交叉。
 
 ## 6. 为什么多跑几轮仍会停住
 
