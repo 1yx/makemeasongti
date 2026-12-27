@@ -12,8 +12,15 @@ const tsv={};
 {
  const text=fs.readFileSync(path.join(root,'vendor/tsv/汉字笔顺表_通用规范汉字8105.tsv'),'utf8');
  const lines=text.split(/\r?\n/);const head=lines.shift().split('\t');
- const key=head.findIndex(h=>h.startsWith('笔顺码')),countKey=head.findIndex(h=>h.includes('笔画')&&h.includes('数'));
- for(const line of lines){if(!line.trim())continue;const cells=line.split('\t');tsv[cells[0]]={code:cells[key],count:cells[countKey]};}
+ const charKey=head.indexOf('汉字'), codeKey=head.findIndex(h=>h.startsWith('笔顺码')), countKey=head.indexOf('笔画数');
+ if([charKey,codeKey,countKey].includes(-1))throw Error('官方笔顺表缺少汉字、笔顺码或笔画数列');
+ for(const line of lines){
+  if(!line.trim())continue;
+  const cells=line.split('\t'),ch=cells[charKey],code=cells[codeKey],count=cells[countKey];
+  if(!ch||tsv[ch]||!code||!/^[1-5]+$/.test(code)||code.length!==Number(count))throw Error(`官方笔顺表行有误：${ch}`);
+  tsv[ch]={code,count};
+ }
+ if(Object.keys(tsv).length!==8105)throw Error('官方笔顺表不是 8105 个不同的字');
 }
 const seen=new Set();let entries=0;
 const missing={};
@@ -32,7 +39,8 @@ for(const tier of [1,2,3]){
   const n=g.strokes?.length,m=g.medians?.length;
   if(!n||n!==m){problems.push(`${g.char}: strokes ${n} != medians ${m}`);continue;}
   const base=tsv[g.char];
-  if(base&&String(n)!==String(base.count))problems.push(`${g.char}: ${n} strokes vs TSV ${base.count}`);
+  if(!base)problems.push(`${g.char}: absent from TSV`);
+  else if(String(n)!==String(base.count))problems.push(`${g.char}: ${n} strokes vs TSV ${base.count}`);
   for(const s of g.strokes)if(typeof s!=='string'||!/^\s*M/.test(s))problems.push(`${g.char}: bad stroke path`);
   for(const m2 of g.medians){
    if(!Array.isArray(m2)||m2.length<2||m2.some(p=>!Array.isArray(p)||p.length!==2||p.some(v=>!Number.isFinite(v))))

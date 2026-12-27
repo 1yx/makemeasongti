@@ -68,7 +68,7 @@ export const numberOfKey = key => Number(key.split('-')[0]);
 // 位置变体的部首号（康熙）；不是字表里的字，只能手写。U+E09E 是竹头、U+E0C6 是左足旁（目录里的私用区部件）。
 export const VARIANTS = {'氵': 85, '扌': 64, '忄': 61, '钅': 167, '纟': 120, '讠': 149, '灬': 86, '亻': 9, '艹': 140, '辶': 162, '\uE09E': 118, '\uE0C6': 157,
   '犭': 94, '饣': 184, '衤': 145, '礻': 113, '罒': 122, '冫': 15, '刂': 18, '攵': 66, '宀': 40, '亠': 8, '匚': 22, '匸': 23, '冂': 13, '囗': 31,
-  '凵': 17, '厂': 27, '夂': 34, '夊': 35, '疒': 104, '卩': 26, '厶': 28, '廴': 54, '廾': 55, '彡': 58, '彐': 57, '隹': 172, '殳': 79, '見': 147, '糹': 120, '訁': 149, '釒': 167, '烏': 195, '魚': 195, '馬': 187, '車': 159, '門': 169, '頁': 181, '風': 182, '飛': 183, '食': 184, '香': 185, '首': 185};
+  '凵': 17, '厂': 27, '夂': 34, '夊': 35, '疒': 104, '卩': 26, '厶': 28, '廴': 54, '廾': 55, '彡': 59, '彐': 58, '隹': 172, '殳': 79, '見': 147, '糹': 120, '訁': 149, '釒': 167, '烏': 196, '魚': 195, '馬': 187, '車': 159, '門': 169, '頁': 181, '風': 182, '飛': 183, '食': 184, '香': 186, '首': 185};
 VARIANTS['\uE0D2'] = 130;
 VARIANTS['\uE0C8'] = 159; VARIANTS['\uE09A'] = 167; VARIANTS['\uE43E'] = 167; VARIANTS['\uE43D'] = 9; VARIANTS['\uE0E3'] = 9;
 
@@ -79,6 +79,19 @@ export const LABELS = {'\uE09E': '⺮', '\uE0C6': '⻊', '\uE0C8': '车', '\uE09
   '麥': '麦', '黃': '黄', '齒': '齿', '龍': '龙', '龜': '龟', '烏': '乌', '齊': '齐', '鹵': '卤', '糹': '纟', '訁': '讠', '釒': '钅',
   '巛': '川', '戶': '户', '襾': '西', '覀': '西', '靑': '青'};
 export const labelOf = id => LABELS[id] ?? id;
+
+// 只有一种写法时，目录里可由顶层操作数直接认出的同形或位置变体。键是部首号，
+// 值只列部件 id，不按整字打补丁。不能仅凭「同一部」或「唯一的未知部件」推断，
+// 否则会把另一侧的整个声旁也涂上颜色。部件 id 只在该字所属的部首内有效。
+const TOP_VARIANTS = new Map([
+  [4, '㇒'], [5, '㇆乚乛'], [15, '\uE00D'], [16, '\uE0D6'], [21, '\uE011'],
+  [23, '匚'], [25, '\uE018'], [26, '㔾'], [27, '\uE024'], [35, '夂'], [37, '\uE043'],
+  [42, '\uE03E'], [43, '\uE03F'], [49, '巳'], [58, '彑\uE432'], [71, '旡'],
+  [73, '日'], [74, '\uE0D2'], [75, '朩'], [80, '母'], [83, '民'], [87, '爫'],
+  [93, '牜'], [96, '王玨'], [101, '\uE08C'], [102, '申'], [103, '\uE091'],
+  [123, '\uE093\uE042'], [125, '耂'], [135, '\uE0C2'], [146, '覀'], [160, '\uE0C9'],
+  [167, '\uE0CF'], [173, '\uE0D0'], [197, '卤'], [198, '\uE838'],
+].map(([r, ids]) => [r, new Set(ids)]));
 
 export class RadicalForms {
   constructor(catalog, {radicalOf, unifiedOf, restOf = new Map(), marked = new Set()} = {}) {
@@ -131,26 +144,40 @@ export class RadicalForms {
     return {id: best.id, label: labelOf(best.id), pos: best.depth === 1 ? best.pos : 'nested', depth: best.depth, paths};
   }
 
-  // 严格规则认不出、而字只有一种写法时，看字的顶层部件认变体：① 实字部件自己的部首号等于 r（玩 的 王 对 玉、氓 的 民 对 氏）
-  // 时全都认作写法；② 否则不是字的部件（私用区、不在字表里的部首变体，如雨字头、牜）里，去掉已知属于别的部首写法的
-  // （慕 的 小心 对 心），恰好一个时就是它；不止一个时恰好一个与本部首同写法（月底位的肉形对 月）才认。笔画符号（㇒、㇆）
-  // 只在一到六号（一 丨 丶 丿 乙 亅）里算写法。只看顶层：严格规则认得出而藏在下一层的，导出脚本按 locate 的 paths 把
-  // 部件拆开再高亮；变体部件不拆，藏在下一层的变体认不出。
-  // 整字、部件是别的部首的字、不是字的部件不止一个又挑不出：都认不出，返回 null。
+  // 单一写法可同时出现本形和位置变体。此时取第一处位置，逐笔归属保留所有同形操作数。
   locateVariant(ch, r) {
     const glyph = this.models[ch]?.glyph;
-    const ops = glyph?.operandList || [];
-    const unifiedLabel = labelOf(this.unifiedOf.get(r) ?? '?');
-    const hit = ids => ({id: ids[0], ids, label: labelOf(ids[0]), pos: `${glyph.operator}${ops.indexOf(ids[0])}`, depth: 1, variant: true});
-    // 一到六号（一 丨 丶 丿 乙 亅）的写法只有一笔：多笔的实字部件即使同部首也不是写法（乏 的 之），除非它自己就是部首字
-    const real = [...new Set(ops.filter(o => this.characters[o] && this.radicalOf.get(o) === r && (r > 6 || this.isRadicalChar(o, r))))];
-    if (real.length) return hit(real);
-    // 笔画区 U+31C0–U+31E3
-    const stroke = o => [...o].every(c => c.codePointAt(0) >= 0x31C0 && c.codePointAt(0) <= 0x31E3);
-    const other = [...new Set(ops.filter(o => !this.characters[o] && (r <= 6 || !stroke(o)) && (VARIANTS[o] === undefined || labelOf(o) === unifiedLabel)))];
-    if (other.length === 1) return hit(other);
-    const same = other.filter(o => labelOf(o) === unifiedLabel);
-    return same.length === 1 ? hit(same) : null;
+    const ops = glyph?.operandList ?? [];
+    const variants = TOP_VARIANTS.get(r);
+    if (!variants || !ops.some(o => variants.has(o))) return null;
+    const ids = [...new Set(ops.filter((o, i) => variants.has(o) || this.isRadicalForm(o, r, glyph.operator, i)))];
+    return {id: ids[0], ids, label: labelOf(ids[0]), pos: glyph.operator + ops.indexOf(ids[0]), depth: 1, variant: true};
+  }
+
+  // 有些部首被其他部件隔开，如「行」的左右两半。沿 IDS 寻找本字的
+  // 全部直接操作数，要求各自唯一、分支不同、顺序相同，缺一项即不猜。只有一部分
+  // 藏在下层时，只打开通向该部分的路径，不将整个父部件算入部首。
+  locateSplit(ch, r) {
+    const root = this.models[ch]?.glyph;
+    const id = this.unifiedOf.get(r);
+    const model = this.models[id]?.glyph;
+    const pieces = model?.operandList ?? [];
+    if (!root?.operandList || pieces.length < 2 || new Set(pieces).size !== pieces.length) return null;
+    const hits = new Map(pieces.map(o => [o, []]));
+    const visit = (node, path) => {
+      node?.operandList?.forEach((o, i) => {
+        const next = [...path, i];
+        hits.get(o)?.push(next);
+        visit(this.models[o]?.glyph, next);
+      });
+    };
+    visit(root, []);
+    if (pieces.some(o => hits.get(o).length !== 1)) return null;
+    const paths = pieces.map(o => hits.get(o)[0]);
+    if (paths.some((p, i) => i && p[0] <= paths[i - 1][0])) return null;
+    const depth = Math.max(...paths.map(p => p.length));
+    return {id, ids: pieces, label: labelOf(id), pos: depth > 1 ? 'nested' : root.operator + paths[0][0],
+      depth, paths: depth > 1 ? paths : [], variant: true};
   }
 
   // 同一个键（部首号 r，撇号也相同）的一批字：先按严格规则定位；写法只有一种（或一种都没有）时，定位不到的字再按变体规则认，
@@ -164,7 +191,10 @@ export class RadicalForms {
     if (single) {
       if (!label) for (const ch of chars) if (this.isRadicalChar(ch, r)) { label = labelOf(ch); break; }
       label ??= labelOf(this.unifiedOf.get(r) ?? '?');
-      for (const [ch, x] of results) if (x.id === null) results.set(ch, this.locateVariant(ch, r) ?? x);
+      for (const [ch, x] of results) {
+        if (x.id === null) results.set(ch, this.locateSplit(ch, r) ?? this.locateVariant(ch, r) ?? x);
+        else if (x.depth === 1) results.set(ch, this.locateVariant(ch, r) ?? x);
+      }
     }
     return {single, label, results};
   }

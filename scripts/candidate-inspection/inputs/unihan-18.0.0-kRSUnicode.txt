@@ -28,7 +28,7 @@
 #
 #
 # ---- 以下为本仓库加的说明（makemeasongti）----
-# 切片：目录（data/catalog.json）里每个有 kRSUnicode 的字，共 8131 条，原行照抄、按码点升序；Unicode Version 18.0.0
+# 切片：目录（data/catalog.json）里每个有 kRSUnicode 的字，共 8139 条，原行照抄、按码点升序；Unicode Version 18.0.0
 # 来源：https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip 里的 Unihan_IRGSources.txt
 # Unihan_IRGSources.txt SHA-256：e2c484cd22b54f7e0ce896ebb02f33e092b92325accf0fd55e0e14e3863869eb
 # Unihan.zip SHA-256：4c93ea9c1f636451729a840978f1667a53886af37ba854fdcce109721c63d43e
@@ -6453,6 +6453,9 @@ U+8C8A	kRSUnicode	153.6
 U+8C8C	kRSUnicode	153.7
 U+8C94	kRSUnicode	153.10
 U+8C98	kRSUnicode	153.11
+U+8C9E	kRSUnicode	154.2
+U+8CA0	kRSUnicode	154.2
+U+8CA1	kRSUnicode	154.3
 U+8D1D	kRSUnicode	154'.0
 U+8D1E	kRSUnicode	154'.2
 U+8D1F	kRSUnicode	154'.2
@@ -6979,7 +6982,9 @@ U+91CE	kRSUnicode	166.4
 U+91CF	kRSUnicode	166.5
 U+91D0	kRSUnicode	166.11
 U+91D1	kRSUnicode	167.0
+U+91D8	kRSUnicode	167.2
 U+91DC	kRSUnicode	167.2
+U+91DD	kRSUnicode	167.2
 U+924D	kRSUnicode	167.5
 U+9274	kRSUnicode	167.5
 U+928E	kRSUnicode	167.6
@@ -7568,6 +7573,7 @@ U+999E	kRSUnicode	186.7
 U+99A5	kRSUnicode	186.9
 U+99A7	kRSUnicode	186.10
 U+99A8	kRSUnicode	186.11
+U+99DB	kRSUnicode	187.5
 U+99DC	kRSUnicode	187.5
 U+9A6C	kRSUnicode	187'.0
 U+9A6D	kRSUnicode	187'.2
@@ -7785,6 +7791,8 @@ U+9CE1	kRSUnicode	195'.13
 U+9CE2	kRSUnicode	195'.13
 U+9CE3	kRSUnicode	195'.13
 U+9CE4	kRSUnicode	195'.14
+U+9CE9	kRSUnicode	196.2
+U+9CF4	kRSUnicode	196.3
 U+9E1F	kRSUnicode	196'.0
 U+9E20	kRSUnicode	196'.2
 U+9E21	kRSUnicode	196'.2

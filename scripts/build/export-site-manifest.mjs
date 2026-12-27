@@ -211,11 +211,11 @@ export function radicalKeys(chars, slice = path.join(root, SLICE)) {
 // 藏在下一层的字认得出、归条目，parts 拆到那一层（buildManifest 按 locate 的 paths 拆）后照常高亮，同一层同写法的几处一起高亮
 // （弱 的两个弓）；单一种写法的键里整字与认不出的字同样归条目。
 // 返回 {entries, formOf, posOf, dropped}，entries 按键（号升序，不带撇号的在前）、写法序号排列。
-export function formEntries(byKey, parts, forms) {
+export function formEntries(byKey, parts, forms, classified = new Map()) {
   const entries = [], formOf = new Map(), posOf = new Map(), dropped = [];
   for (const key of [...byKey.keys()].sort(keyOrder)) {
     const chars = byKey.get(key), r = numberOfKey(key);
-    const {single, label, results} = forms.classify(chars, r);
+    const {single, label, results} = classified.get(key) ?? forms.classify(chars, r);
     // 每种写法一组：chars 是这一种写法的全部已验收字（编号按字数），members 是定位到顶层、可以高亮的字
     const groups = new Map();
     for (const ch of chars) {
@@ -247,7 +247,10 @@ export function formEntries(byKey, parts, forms) {
       const own = new Map(g.members.map(m => [m.char, m.numbers]));
       const harm = new Map();
       for (const ch of g.chars) parts[ch].forEach((p, i) => { if (!(own.get(ch) ?? []).includes(i)) harm.set(p, (harm.get(p) ?? 0) + 1); });
-      const ids = candidates(g).filter(id => !harm.has(id));
+      // 部首本字的各个操作数须同时安全。若一部分会误亮邻笔，不能只留下另一半。
+      const whole = [...g.operands].every(id => !harm.has(id));
+      const ids = candidates(g).filter(id => !harm.has(id) &&
+        (whole || !g.operands.has(id) || g.strict.has(id) || g.variant.has(id)));
       const form = single ? key : `${r}-${i + 1}`;
       for (const ch of g.chars) formOf.set(ch, form);
       const members = [];
@@ -273,6 +276,7 @@ export function buildManifest({now = new Date(), dir = root, slice = path.join(d
   const tables = tablesFromSlice(catalog, slice);
   const forms = new RadicalForms(catalog, tables);
   const byChar = new Map(release.map(g => [g.char, g]));
+  if (byChar.size !== release.length) throw Error('发布字表含重复字');
   // 归部与写法条目
   const byKey = new Map();
   for (const g of release) {
@@ -283,8 +287,16 @@ export function buildManifest({now = new Date(), dir = root, slice = path.join(d
   }
   // 部首藏在某个顶层部件里的字（能 的月形、质 的 贝）：按定位给的路径把藏着它的部件拆到那一层，笔才归属得到部首，站点高亮得了
   const parts = {};
-  for (const g of release) parts[g.char] = ownership.parts(g.char, forms.locate(g.char, numberOfKey(tables.keys.get(g.char))).paths);
-  const {entries, formOf, posOf, dropped} = formEntries(byKey, parts, forms);
+  const classified = new Map();
+  for (const [key, chars] of byKey) {
+    const group = forms.classify(chars, numberOfKey(key));
+    classified.set(key, group);
+    for (const ch of chars) {
+      parts[ch] = ownership.parts(ch, group.results.get(ch).paths);
+      if (parts[ch].length !== byChar.get(ch).strokes.length) throw Error(`${ch} 的逐笔归属与发布笔数不一致`);
+    }
+  }
+  const {entries, formOf, posOf, dropped} = formEntries(byKey, parts, forms, classified);
   // 部件字形：样本字先挑高亮的是条目 id（部首本字或通行写法）的字，没有再放宽到变体部件；挑法沿用（人工验收字，其次笔数少、级别低、码点小）。
   const exported = [];
   const missing = [];

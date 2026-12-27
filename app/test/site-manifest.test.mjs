@@ -48,8 +48,14 @@ test('部首藏在下一层的字照常高亮：能 望 肴 在月页、质 贰 
   assert.ok(!built.missing.includes('103'));
   // 拆开的恰好是定位到下一层的字，拆的深度与定位一致；其余字的 parts 与顶层归属相同
   let nested = 0;
+  const classes = new Map();
   for (const [ch, c] of Object.entries(manifest.characters)) {
-    const {depth, paths} = forms.locate(ch, numberOfKey(c.radical));
+    if (!classes.has(c.radical)) classes.set(c.radical, []);
+    classes.get(c.radical).push(ch);
+  }
+  const located = new Map([...classes].flatMap(([key, chars]) => [...forms.classify(chars, numberOfKey(key)).results]));
+  for (const [ch, c] of Object.entries(manifest.characters)) {
+    const {depth, paths} = located.get(ch);
     assert.deepEqual(c.parts, ownership.parts(ch, paths), ch);
     if (depth > 1) { nested++; const e = entryOf(c.form); assert.ok(e && highlighted(ch, e).length > 0, `${ch} 藏在第 ${depth} 层`); }
   }
@@ -94,12 +100,71 @@ test('部件来源优先人工验收字，其次笔数少', () => {
 const entryOf = form => built.manifest.components.find(c => c.form === form);
 const highlighted = (ch, entry) => built.manifest.characters[ch].parts.flatMap((p, i) => entry.ids.includes(p) ? [i + 1] : []);
 
+test('三个级别逐字对齐官方表，IDS 归属与发布字稿逐笔一一对应', () => {
+  const {manifest: {characters, release, components}, missing} = built;
+  const order = fs.readFileSync(path.join(root, 'vendor/gsc/汉字笔顺表_通用规范汉字8105.tsv'), 'utf8')
+    .trim().split(/\r?\n/).slice(1).map(line => line.split('\t'));
+  const codes = new Map(order.map(([, , , ch, , , code]) => [ch, code]));
+  assert.equal(codes.size, 8105);
+  assert.equal(release.accepted, codes.size);
+  assert.deepEqual(new Set(Object.keys(characters)), new Set(codes.keys()));
+  const keys = tablesFromSlice(catalog).keys;
+  let strokes = 0;
+  for (const tier of [1, 2, 3]) {
+    const filename = `gsc_tier_${tier}.txt`;
+    const targets = fs.readFileSync(path.join(root, 'vendor/gsc', filename), 'utf8').trim().split(/\r?\n/)
+      .map(line => line.trim().split(/\s+/).at(-1));
+    const glyphs = fs.readFileSync(path.join(root, 'build', filename), 'utf8').trim().split(/\r?\n/).map(line => JSON.parse(line));
+    assert.deepEqual(glyphs.map(g => g.char), targets);
+    for (const g of glyphs) {
+      const c = characters[g.char];
+      assert.deepEqual(Object.keys(c).sort(), ['form', 'parts', 'pos', 'radical', 'tier']);
+      assert.equal(c.tier, tier, g.char);
+      assert.equal(c.radical, keys.get(g.char), g.char);
+      assert.equal(catalog.characters[g.char].code, codes.get(g.char), g.char);
+      assert.equal(c.parts.length, codes.get(g.char).length, g.char);
+      assert.equal(c.parts.length, g.strokes.length, g.char);
+      assert.equal(c.parts.length, g.medians.length, g.char);
+      assert.ok(c.parts.every(id => catalog.models[id]), g.char);
+      strokes += c.parts.length;
+    }
+  }
+  assert.equal(strokes, 88444);
+  assert.deepEqual(missing, ['2', '3', '6', '45']);
+  assert.equal(new Set(components.map(c => c.form)).size, components.length);
+});
+
+test('同形部件并存时逐笔高亮，不能因一个字中的两种写法撤掉整组高亮', () => {
+  const positions = ch => highlighted(ch, entryOf(built.manifest.characters[ch].form));
+  assert.deepEqual(positions('珏'), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(positions('璱'), [1, 2, 3, 4]);
+  for (const ch of '玩理珠') assert.deepEqual(positions(ch), [1, 2, 3, 4]);
+  assert.deepEqual(positions('辣'), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(positions('辨'), [1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16]);
+  assert.deepEqual(positions('雁'), [5, 6, 7, 8, 9, 10, 11, 12]);
+  // 不能给本字高亮一半，也不能把雁中不属于隹的亻一起高亮。
+  assert.deepEqual(positions('隹'), []);
+  assert.deepEqual(positions('医'), [1, 7]);
+  assert.deepEqual(positions('霓'), [1, 2, 3, 4, 5, 6, 7, 8]);
+});
+
+test('IDS 中隔开的部首按同序的完整操作数定位，不能把中间的声旁当成部首', () => {
+  const positions = ch => highlighted(ch, entryOf(built.manifest.characters[ch].form));
+  assert.deepEqual(positions('衡'), [1, 2, 3, 14, 15, 16]);
+  assert.deepEqual(positions('衔'), [1, 2, 3, 9, 10, 11]);
+  assert.deepEqual(positions('率'), [1, 2, 3, 4, 5]);
+  assert.deepEqual(positions('章'), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(positions('黎'), [1, 2, 3, 4, 5, 9, 10, 11, 12, 13, 14, 15]);
+  assert.deepEqual(positions('夏'), [8, 9, 10]);
+  for (const ch of '乘举羹') assert.equal(built.manifest.characters[ch].pos, 'fallback');
+});
+
 test('归部：kRSUnicode 第一个值，不带撇号是号、带撇号是「号-0」；切片里没有的字报错', () => {
   assert.equal(built.manifest.schema, SCHEMA);
   assert.equal(built.manifest.characters['红'].radical, '120-0');
   assert.equal(built.manifest.characters['素'].radical, '120');
   assert.equal(built.manifest.characters['专'].radical, '1', '多个值取第一个');
-  // 衔（归 行 144，现代字典归 彳）未验收：导出用的归部函数对它是 144
+  // 衔 归行部（144），现代字典归彳。
   assert.equal(radicalKeys(['红', '素', '衔']).get('衔'), '144');
   assert.throws(() => radicalKeys(['䶴']), /䶴 不在 kRSUnicode 切片里/);
   // 切片里去掉 红 之后导出报错，不猜
@@ -123,7 +188,7 @@ test('写法条目：只有一种写法的条目等于键，多种写法的为�
   // 火／灬
   assert.deepEqual([formOf('灯'), formOf('煮')], ['86-1', '86-2']);
   assert.deepEqual([entryOf('86-1').id, entryOf('86-2').id], ['火', '灬']);
-  // 口 只有一条 "30"（品 未验收，用 古、可）
+  // 口 只有一条 "30"
   assert.deepEqual(manifest.components.filter(c => c.radical === '30').map(c => c.form), ['30']);
   assert.deepEqual([formOf('古'), formOf('可'), formOf('口')], ['30', '30', '30']);
   assert.deepEqual(entryOf('30').ids, ['口']);
@@ -147,11 +212,20 @@ test('单一种写法的键一律归该条目：整字不高亮，部件是变�
   assert.deepEqual([formOf('雷'), highlighted('雷', entryOf('173')), entryOf('173').ids.map(esc)], ['173', [1, 2, 3, 4, 5, 6, 7, 8], ['雨', 'U+E0D0']]);
   assert.deepEqual([formOf('玩'), highlighted('玩', entryOf('96')), entryOf('96').ids], ['96', [1, 2, 3, 4], ['玉', '王', '玨']]);
   // 阝 的两个号：队 归 阜（170，左），邓 归 邑（163，右）
-  assert.deepEqual([formOf('队'), highlighted('队', entryOf('170'))], ['170', [1, 2]]);
+  assert.deepEqual([formOf('队'), highlighted('队', entryOf('170-1'))], ['170-1', [1, 2]]);
   assert.deepEqual([formOf('邓'), highlighted('邓', entryOf('163-1'))], ['163-1', [3, 4]]);
   // 慕 归心部，部件树里只有底下一个不认识的小心部件：form 为 null，radical 仍是 61
   assert.deepEqual(pick(manifest.characters['慕'], 'radical', 'form'), {radical: '61', form: null});
-  assert.deepEqual(Object.entries(manifest.characters).filter(([, c]) => c.form === null).map(([ch]) => ch), [...'今令佥刁刃刍必慕才承拜永求泰罕衷袁裒']);
+  // 按部首分别核对无法定位的写法，防止扩表时丢失部首或误高亮。
+  const unresolved = Object.entries(manifest.characters).filter(([, c]) => c.form === null);
+  const expected = [
+    ['9', '今令佥侴俞'], ['18', '刁刃刍'], ['61', '必忝恭慕'], ['64', '才承拜'],
+    ['85', '永求泰滕'], ['122', '罔罕'], ['145', '表衮衰衷袁袤裒裛裹褒襄']
+  ];
+  assert.deepEqual(
+    unresolved.map(([ch, c]) => [ch, c.radical, c.pos]),
+    expected.flatMap(([key, chars]) => [...chars].map(ch => [ch, key, 'fallback']))
+  );
 });
 
 test('components 由写法条目生成：每条带 radical、form、ids，样本字的笔在 ids 上，按号、写法序号排列', () => {
