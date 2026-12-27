@@ -18,21 +18,27 @@ interface Candidate {
   median_refresh?: {version?:string; rules?:string; kept?:string; strokes?:number[]; pending_review?:string; flags_reset?:number[]};
 }
 
-export default function ReviewPage({initialChar, initialParams}: {initialChar?: string; initialParams: URLSearchParams}) {
+// playerOnly：快速审查页（#/quick-review）——页面头部、队列、快捷键都与审查页相同，main.review 里只留 #player-panel。
+export default function ReviewPage({initialChar, initialParams, playerOnly = false, routeName = 'review'}: {initialChar?: string; initialParams: URLSearchParams; playerOnly?: boolean; routeName?: string}) {
   const [q, setQ] = useState(initialParams.get('q') || '');
   const [status, setStatus] = useState(initialParams.get('status') || '');
-  const sampleQueue = initialParams.get('operator') === '⿰' && !initialParams.has('component') && !initialParams.has('charList');
-  const charList = initialParams.get('charList') || '';
-  const [position, setPosition] = useState<{operator: string; slot: number; component: string; source: string} | null>(() => {
-    const operator = initialParams.get('operator'), component = initialParams.get('component');
-    const source = initialParams.get('source') || initialChar, slot = initialParams.get('slot');
-    return operator && component && source && slot !== null && /^[0-2]$/.test(slot)
-      ? {operator, component, source, slot: Number(slot)} : null;
+  const queueOf = (params: URLSearchParams) => ({
+    sampleQueue: params.get('operator') === '⿰' && !params.has('component') && !params.has('charList'),
+    charList: params.get('charList') || '',
+    position: (() => {
+      const operator = params.get('operator'), component = params.get('component');
+      const source = params.get('source') || initialChar, slot = params.get('slot');
+      return operator && component && source && slot !== null && /^[0-2]$/.test(slot) ? {operator, component, source, slot: Number(slot)} : null;
+    })(),
+    offset: (() => {
+      const page = Number(params.get('page'));
+      return Number.isSafeInteger(page) && page > 0 && page <= Math.floor(Number.MAX_SAFE_INTEGER / 20) ? (page - 1) * 20 : 0;
+    })(),
   });
-  const [offset, setOffset] = useState(() => {
-    const page = Number(initialParams.get('page'));
-    return Number.isSafeInteger(page) && page > 0 && page <= Math.floor(Number.MAX_SAFE_INTEGER / 20) ? (page - 1) * 20 : 0;
-  });
+  const [sampleQueue, setSampleQueue] = useState(() => queueOf(initialParams).sampleQueue);
+  const [charList, setCharList] = useState(() => queueOf(initialParams).charList);
+  const [position, setPosition] = useState(() => queueOf(initialParams).position);
+  const [offset, setOffset] = useState(() => queueOf(initialParams).offset);
   const syncRequested = useRef(false);
   const [syncRun, setSyncRun] = useState(0);
   const turnPage = (nextOffset: number) => {
@@ -95,6 +101,17 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     } finally {setPendingReads(n => n - 1); setCompletedReads(n => n + 1);}
   }, [q, status, offset, position, sampleQueue, charList]);
 
+  // 页面不再按 URL 参数重建（换字、换页时播放器等保持原实例），所以外部跳转带来的新参数在这里同步进来。
+  // 页内自己的 replaceState 不触发 hashchange、不会改 initialParams，不会和这里打架。
+  const lastParams = useRef(initialParams.toString());
+  useEffect(() => {
+    if (initialParams.toString() === lastParams.current) return;
+    lastParams.current = initialParams.toString();
+    const next = queueOf(initialParams);
+    setQ(initialParams.get('q') || ''); setStatus(initialParams.get('status') || '');
+    setSampleQueue(next.sampleQueue); setCharList(next.charList); setPosition(next.position); setOffset(next.offset);
+  }, [initialParams]);
+
   const load = useCallback(async (next: string) => {
     setPendingReads(n => n + 1);
     // 只有最后一次加载的响应可以落状态：快速切字时过期响应不能覆盖正在编辑的字。
@@ -124,8 +141,8 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
       params.set('source', position.source);
     } else if (sampleQueue) params.set('operator', '⿰');
     params.set('page', String(offset / 20 + 1));
-    history.replaceState(null, '', '#/review?' + params);
-  }, [char, q, status, position, offset, sampleQueue, charList]);
+    history.replaceState(null, '', '#/' + routeName + '?' + params);
+  }, [char, q, status, position, offset, sampleQueue, charList, routeName]);
 
   const check = useCallback(async function checkCandidate(cand: Candidate, retry=true): Promise<Candidate> {
     if (cand.status === 'failed') return cand;
@@ -467,7 +484,14 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
     return () => {stopped = true; ro?.disconnect(); wideList?.removeEventListener('change', wideSync!);};
   }, [char, candidate?.revision]);
 
-  useEffect(() => {if (initialChar && initialChar !== char) task(() => load(initialChar));}, [initialChar]);
+  // 外部跳转指定了字就直接切过去（不等后台任务）；没指定就清掉当前字，让初始化逻辑去加载新队列的第一行。
+  const lastChar = useRef(initialChar);
+  useEffect(() => {
+    if (initialChar === lastChar.current) return;
+    lastChar.current = initialChar;
+    if (initialChar) {setChar(initialChar); void load(initialChar).catch((error: any) => setMessage(error.message || String(error)));}
+    else setChar(null);
+  }, [initialChar, load]);
 
   // 当前字候选过期时直接重建（不依赖页内列表，避免分页看不到）
   useEffect(() => {
@@ -593,7 +617,7 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
                       disabled={busy} onAutoRepair={() => task(autoRepair)} onForceRegenerate={() => task(forceRegenerate)} title={metricsText}/>
         {focusStroke && <p className="approval-reason" data-focus-note>来自走势页：第 {focusStroke} 笔，播放从它开始</p>}
       </section>
-      <section id="review-panel">
+      {!playerOnly && <section id="review-panel">
         <h3>笔顺与审查</h3>
         <p>{stateLine}</p>
         <ol className="seq">
@@ -611,8 +635,8 @@ export default function ReviewPage({initialChar, initialParams}: {initialChar?: 
         <button disabled={busy} onClick={() => task(() => review_('needs_review'))}>需要修复</button>
         <button disabled={busy} onClick={() => task(() => review_('skipped'))}>跳过</button>
         <details><summary>部件树与数据来源</summary><pre className="metrics">{treeText}</pre></details>
-      </section>
-      {candidate?.path && candidate.status !== 'stale' && char ? <BridgeEditor key={candidate.revision} char={char} onSaved={() => task(() => generate(char, true))}/> : null}
+      </section>}
+      {!playerOnly && candidate?.path && candidate.status !== 'stale' && char ? <BridgeEditor key={candidate.revision} char={char} onSaved={() => task(() => generate(char, true))}/> : null}
     </main>
   </>;
 }

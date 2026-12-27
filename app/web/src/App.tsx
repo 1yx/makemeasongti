@@ -4,7 +4,6 @@ import sample from '../../lib/transfer-sample.json';
 import ReviewPage from './review/ReviewPage';
 import TracePage from './trace/TracePage';
 import ManualPage from './manual/ManualPage';
-import QuickReviewPage from './quick-review/QuickReviewPage';
 import MedianLabPage from './median-lab/MedianLabPage';
 import StrokeTrendsPage from './stroke-trends/StrokeTrendsPage';
 
@@ -60,12 +59,13 @@ export default function App() {
     </nav>
     {route.name === 'trace' ? <TracePage key={route.params.toString()} initialChar={route.params.get('char') || undefined} initialParams={route.params}/> :
      route.name === 'manual' ? <ManualPage initialChar={route.params.get('char') || undefined}/> :
-     route.name === 'quick-review' ? <QuickReviewPage key={route.params.toString()} initialParams={route.params}/> :
      route.name === 'median-lab' ? <MedianLabPage key={route.params.toString()} initialParams={route.params}/> :
      route.name === 'stroke-trends' ? <StrokeTrendsPage initialParams={route.params}/> :
      route.name==='review' && route.params.get('operator')==='⿰' && !route.params.has('component') && !route.params.has('charList') &&
        (!route.params.has('char') || sample.some(([ch])=>ch===route.params.get('char'))) ?
        <TransferSample key={round} initialChar={sampleChar} round={round}/> :
-     <ReviewPage key={route.params.toString()} initialChar={route.params.get('char') || undefined} initialParams={route.params}/>}
+     route.name === 'quick-review' ? <ReviewPage initialChar={route.params.get('char') || undefined} initialParams={route.params} playerOnly routeName="quick-review"/> :
+     // 审查页不按参数加 key：换字、换页不重建（播放器保持原实例），参数变化由页面自己同步。
+     <ReviewPage initialChar={route.params.get('char') || undefined} initialParams={route.params}/>}
   </>;
 }
