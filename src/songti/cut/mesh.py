@@ -12,6 +12,7 @@ from songti.cut.assignment_quality import (
     assign_faces,
     audit_axes,
     contact_chord,
+    continuation,
     resolve_contacts,
     short_contact,
 )
@@ -74,6 +75,7 @@ def attempt(
     )
     if anchored:
         _anchor_edges(anchored, native.shape, edges, guides)
+    _drop_crossing_diagonals(native.shape, edges, seams, tangents, shapes)
     faces, final, regions = _partition(k, native.shape, edges, shapes, mode, anchored)
     locked = anchored.ids if anchored else ()
     resolve_contacts(final, [s for s in seams if s in edges], locked=locked)
@@ -215,6 +217,84 @@ def _anchor_edges(anchored, ink, edges, guides):
             for seam in seam_review.shared_edges(part, other):
                 for a, b in zip(seam.coords, list(seam.coords)[1:]):
                     edges[tuple(sorted((a, b)))] = "native-contact"
+
+
+def _extended_rail(ink, sides, aligned, edges, tangents, cell):
+    """Continue a straight edge hidden behind two adjacent strokes."""
+    missing = sides - aligned
+    if len(missing) != 1:
+        return
+    side = missing.pop()
+    if edges[side] != "junction":
+        return
+
+    # One of the two nearest corners can belong to a third arm. Look one
+    # chord farther for an uninterrupted continuation parallel to the far rail.
+    corners = set(cell.exterior.coords)
+    a, b = sorted(corners.difference(side))
+    axis = np.subtract(b, a)
+    for start, joint in (side, side[::-1]):
+        for link in edges:
+            if joint not in link:
+                continue
+            end = link[0] if link[1] == joint else link[1]
+            if end in corners or end not in tangents:
+                continue
+            dx, dy = np.subtract(end, start)
+            if abs(dx * axis[1] - dy * axis[0]) > 1e-6:
+                continue
+            if continuation(np.asarray(start), np.asarray(end), tangents) < 1 - 1e-6:
+                continue
+            rail = LineString([start, end])
+            if rail.relate_pattern(ink, "1FF******") and rail.relate_pattern(cell, "T********"):
+                return rail
+
+
+def _drop_crossing_diagonals(ink, edges, seams, tangents, shapes):
+    """Keep a simple crossing in one piece before assigning any ink."""
+    aligned = set(seams)
+    loose = {e for e, kind in edges.items() if kind == "junction" and e not in aligned}
+    if len(loose) < 2:
+        return
+
+    keys = list(edges)
+    lines = sh.linestrings(keys)
+    index = sh.STRtree(lines)
+    remove, extend = set(), set()
+    for i, j in zip(*index.query(lines, predicate="crosses"), strict=True):
+        if i >= j or keys[i] not in loose or keys[j] not in loose:
+            continue
+        # The endpoints of intersecting chords alternate around a convex cell.
+        a, c = keys[i]
+        b, d = keys[j]
+        sides = {tuple(sorted((p, q))) for p in (a, c) for q in (b, d)}
+        if not sides <= edges.keys() or len(sides & aligned) < 2:
+            continue
+        cell = Polygon([a, b, c, d])
+        if not ink.covers(cell) or ink.boundary.intersection(cell).length > 0:
+            continue
+        # Preserve any other internal boundary, including anchored components.
+        if any(
+            k != i and k != j and lines[k].relate_pattern(cell, "T********")
+            for k in index.query(cell)
+        ):
+            continue
+        rail = _extended_rail(ink, sides, aligned, edges, tangents, cell)
+        # Keep all four sides. Removing even an oblique side could join an
+        # outside stroke to this cell. Never split a neighbouring seam either.
+        if rail is not None and not index.query(rail.difference(cell), predicate="crosses").size:
+            extend.add(tuple(sorted(rail.coords)))
+        else:
+            # Two distinct projections must each cover most of this cell.
+            # A lone tip or competing strokes need the original alternatives.
+            coverage = sh.area(sh.intersection(shapes, cell))
+            if np.count_nonzero(coverage > cell.area / 2) != 2:
+                continue
+        remove.update((keys[i], keys[j]))
+    for edge in remove:
+        del edges[edge]
+    for edge in sorted(extend):
+        edges.setdefault(edge, "junction")
 
 
 def _partition(k, ink, edges, shapes, mode, anchored):
