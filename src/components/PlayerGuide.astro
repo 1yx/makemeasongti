@@ -1,0 +1,164 @@
+---
+import { Code } from 'astro:components';
+import { Check, Copy } from '@lucide/astro';
+import { playerSetup } from '../lib/demo';
+import { version } from '../lib/volume';
+import type { Glyph } from '../lib/glyph';
+
+interface Props {
+  song: Glyph;
+}
+
+const { song } = Astro.props;
+const icon = { size: '1rem', 'stroke-width': 1.75, 'aria-hidden': true };
+const markup = `<div id="demo">
+  <svg id="songti" width="240" height="240" aria-label="宋"></svg>
+  <div>
+    <button id="toggle">Play / pause</button>
+    <button id="third">Toggle stroke 3</button>
+    <button id="halfway">Seek to 50% of stroke 3</button>
+    <button id="remove">Remove player</button>
+  </div>
+</div>`;
+const setup = playerSetup(song);
+const controls = `const byId = id => document.getElementById(id)
+
+byId('toggle').onclick = () => {
+  if (player.playing) player.pause()
+  else player.play()
+}
+
+function toggleStroke(i) {
+  player.select(player.selected === i ? null : i)
+}
+
+byId('third').onclick = () => {
+  toggleStroke(2)
+}
+
+byId('halfway').onclick = () => {
+  player.seek(2, 0.5)
+}`;
+const cleanup = `byId('remove').onclick = () => {
+  player.destroy()
+  byId('demo').remove()
+}`;
+
+// Build the complete document from the exact snippets shown below.
+const source = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>宋 · Make Me a Songti</title>
+</head>
+<body>
+${markup}
+<script type="module">
+${setup}
+
+${controls}
+
+${cleanup}
+</script>
+</body>
+</html>`;
+const theme = 'github-light';
+---
+<section class="guide" data-player-guide aria-labelledby="try-the-player">
+  <h2 id="try-the-player">Try the player</h2>
+  <div class="install">
+    <code id="install-command">npm install makemeasongti@{version}</code>
+    <button type="button" id="copy-install" class="action-button copy-code" title="Copy npm command" disabled>
+      <Copy {...icon} class="copy" /><Check {...icon} class="done" />
+      <span class="sr-only" aria-live="polite">Copy npm command</span>
+    </button>
+  </div>
+  <p>Paste the complete example into <code>index.html</code> in a Vite project.
+    It draws 宋 and adds four buttons to control the animation.</p>
+  <div class="complete">
+    <button type="button" id="copy-player" class="action-button copy-code" disabled>
+      <Copy {...icon} class="copy" /><Check {...icon} class="done" />
+      <span aria-live="polite">Copy example</span>
+    </button>
+    <details open>
+      <summary>View source</summary>
+      <Code id="player-source" code={source} lang="html" theme={theme} wrap tabindex="0" aria-label="Complete player example" />
+    </details>
+  </div>
+
+  <h3 id="initialize">Initialize the player</h3>
+  <p>Use the player and character data from the same package. In {version}, <code>glyph.strokes[i]</code>
+    encloses the ink and <code>glyph.centerline[i]</code> traces its writing direction.
+    Both are SVG path strings. Pass the whole character to the player, which reads the straight lines
+    and Bézier curves directly.</p>
+  <p>Place the SVG and buttons on the page before running the script.</p>
+  <Code code={markup} lang="html" theme={theme} wrap aria-label="Player markup" />
+  <p>Pass the SVG element and the JSON for 宋 (<code>U+5B8B</code>) to <code>createStrokePlayer</code>.
+    The optional <code>color</code> function assigns a color to each stroke by its original index.</p>
+  <Code code={setup} lang="js" theme={theme} wrap aria-label="Player initialization" />
+
+  <h3 id="controls">Control playback</h3>
+  <p>The player loops automatically. With reduced motion enabled, it starts on the finished character.
+    Use <code>player.pause()</code> and <code>player.play()</code> to pause and resume.</p>
+  <p>Stroke indices start at zero. <code>player.select(2)</code> loops the third stroke in its original color.
+    Call <code>player.select(null)</code> to return to the whole character.
+    <code>player.seek(2, 0.5)</code> pauses halfway through that stroke.</p>
+  <Code code={controls} lang="js" theme={theme} wrap aria-label="Playback controls" />
+
+  <h3 id="destroy">Destroy the player</h3>
+  <p>Call <code>player.destroy()</code> when the component unmounts.
+    It cancels the animation, detaches the player’s listeners and removes its drawing layer.
+    The last line removes the SVG and the buttons from the page.</p>
+  <Code code={cleanup} lang="js" theme={theme} wrap aria-label="Player cleanup" />
+</section>
+
+<script>
+  import { bindCopy } from '../lib/copy';
+  for (const [trigger, target] of [['#copy-install', '#install-command'], ['#copy-player', '#player-source']]) {
+    const button = document.querySelector<HTMLButtonElement>(trigger);
+    const source = document.querySelector<HTMLElement>(target);
+    if (button && source) bindCopy(button, source);
+  }
+</script>
+
+<style>
+  .guide { margin-block: 2rem; }
+  .install {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    background: var(--c-panel);
+    border: var(--hairline);
+    border-radius: var(--radius-subtle);
+    margin-block: 1rem;
+    padding: 0.375rem 0.375rem 0.375rem 1rem;
+  }
+  #copy-install {
+    min-width: 2.75rem;
+    padding: 0.5rem;
+    border-color: transparent;
+  }
+  .complete { margin-top: 0.875rem; }
+  #copy-player { float: right; margin-left: 0.375rem; }
+  h3 { font-size: 1.125rem; line-height: 1.4; margin-block: 1.75rem 0.625rem; }
+  summary { padding-block: 0.625rem; color: var(--c-accent); width: fit-content; }
+  summary:hover { text-decoration: underline; }
+  .guide :global(pre) {
+    margin-block: 0.875rem;
+    padding: 1rem;
+    border: var(--hairline);
+    border-radius: var(--radius-subtle);
+    background: var(--c-panel);
+    font: 0.875rem/1.6 var(--mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .guide :global(pre code) { font: inherit; }
+  @media (max-width: 40rem) {
+    .install { padding-left: 0.75rem; }
+    #install-command { font-size: 0.8125rem; }
+    .guide :global(pre) { padding: 0.75rem; font-size: 0.8125rem; }
+  }
+</style>

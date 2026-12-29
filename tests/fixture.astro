@@ -1,0 +1,20 @@
+---
+import SiteLayout from '../src/layouts/SiteLayout.astro';
+import CharacterViewer from '../src/components/CharacterViewer.astro';
+import SourceGuide from '../src/components/SourceGuide.astro';
+import { catalogue, glyph } from '../src/lib/volume';
+import '../src/styles/viewer.css';
+
+const rows = catalogue();
+const chars = Object.keys(rows);
+const first = '筆';
+---
+<SiteLayout title="Viewer test fixture" description="Browser tests for the shared character viewer.">
+  <article class="container">
+    <h1>Character viewer</h1>
+    <CharacterViewer sample={glyph(first)} entry={rows[first]}
+      position={chars.indexOf(first) + 1} characters={chars.join('')} total={chars.length}
+      examples={Array.from('给我造个宋体')} />
+    <SourceGuide entry={rows[first]} />
+  </article>
+</SiteLayout>

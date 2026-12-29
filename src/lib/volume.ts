@@ -3,10 +3,15 @@ import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, w
 import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PAGE_SIZE, sourcePage, type Catalogue, type Glyph } from './glyph';
+import { isGlyph, PAGE_SIZE, sourcePage, type Catalogue, type Glyph } from './glyph';
 
 const volume = resolve(process.env.SONGTI_VOLUME || '../../volume');
 const source = dirname(volume);
+const manifest = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8'));
+if (manifest.name !== 'makemeasongti' || !manifest.version) {
+  throw new Error('The player needs the package.json that accompanies the Songti volume.');
+}
+export const version: string = manifest.version;
 
 export function catalogue(): Catalogue {
   const file = join(volume, 'catalogue.json');
@@ -19,7 +24,11 @@ export function catalogue(): Catalogue {
 }
 
 export function glyph(char: string): Glyph {
-  return JSON.parse(readFileSync(join(volume, 'glyphs', filename(char)), 'utf8'));
+  const record = JSON.parse(readFileSync(join(volume, 'glyphs', filename(char)), 'utf8'));
+  if (!record?.strokes?.length || !isGlyph(record, char, record.strokes.length)) {
+    throw new Error(`Expected one SVG centerline per stroke for ${char} in makemeasongti@${version}.`);
+  }
+  return record;
 }
 
 function filename(char: string) {
@@ -63,13 +72,17 @@ function copyLicenses(dir: string) {
   }
 }
 
-// Keep the site independent of the source repository after building. Only
-// catalogue entries and their public JSON files belong in the published tree.
-export function volumeAssets(): AstroIntegration {
+// The public demo inlines its examples. Only the explorer test fixture
+// needs a route, a catalogue and a directory of individual characters.
+export function volumeAssets(testViewer = false): AstroIntegration {
   return {
     name: 'songti-volume',
     hooks: {
+      'astro:config:setup': ({ injectRoute }) => {
+        if (testViewer) injectRoute({ pattern: '/viewer-fixture', entrypoint: './tests/fixture.astro' });
+      },
       'astro:server:setup': ({ server }) => {
+        if (!testViewer) return;
         const base = server.config.base;
         const pages = sourcePages(catalogue());
         server.middlewares.use((request, response, next) => {
@@ -93,6 +106,8 @@ export function volumeAssets(): AstroIntegration {
       },
       'astro:build:done': ({ dir, logger }) => {
         const output = fileURLToPath(dir);
+        copyLicenses(output);
+        if (!testViewer) return;
         const rows = catalogue();
         const chars = Object.keys(rows);
         mkdirSync(join(output, 'sources'), { recursive: true });
@@ -100,7 +115,6 @@ export function volumeAssets(): AstroIntegration {
         mkdirSync(join(output, 'glyphs'), { recursive: true });
         publishJSON('catalogue.json', output);
         for (const char of chars) publishJSON(join('glyphs', filename(char)), output);
-        copyLicenses(output);
         logger.info(`Copied ${chars.length.toLocaleString('en-US')} glyph files and license notices.`);
       },
     },

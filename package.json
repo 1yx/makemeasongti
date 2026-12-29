@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:pages": "SITE_BASE=/makemeasongti/ SONGTI_TEST_VIEWER=0 astro build --outDir docs && touch docs/.nojekyll",
     "preview": "astro preview",
     "check": "astro check",
     "test": "playwright test"

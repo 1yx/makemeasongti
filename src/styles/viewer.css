@@ -38,7 +38,7 @@
 .feedback { gap: 0.75rem; font-size: 0.875rem; color: var(--c-danger); }
 .feedback:not([hidden]) { margin-top: 0.75rem; }
 #loading { font-size: 0.875rem; color: var(--c-muted); }
-#loading:empty, #loading:not(:empty) ~ * { display: none; }
+#loading:empty, .stroke-heading #loading:not(:empty) ~ * { display: none; }
 .feedback button { flex-shrink: 0; }
 .result {
   position: relative;
@@ -113,6 +113,7 @@
   color: var(--c-muted);
 }
 .stroke:hover, .stroke[aria-pressed="true"] { border-color: var(--c-accent); background-color: var(--c-nav-active); }
+.stroke[data-playing]:not([aria-pressed="true"]) { border-color: var(--c-action); }
 .stroke[aria-pressed="true"] { outline: var(--hairline-w) solid var(--c-accent); outline-offset: -0.125rem; }
 .stroke[aria-pressed="true"] span { font-weight: 700; color: var(--c-action); }
 .stroke:focus-visible { outline: 0.125rem solid var(--c-accent); outline-offset: 0.125rem; }
@@ -163,7 +164,6 @@
 }
 @media (max-width: 23.5rem) {
   .viewer { --spacing: 0.75rem; }
-  .examples a:nth-of-type(3) { display: none; }
   .examples a { flex: 1; max-width: 3rem; }
   .paging { gap: 0.1875rem; font-size: 0.75rem; }
   .identity { font-size: 0.75rem; }

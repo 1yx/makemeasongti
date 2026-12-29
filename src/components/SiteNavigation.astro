@@ -1,52 +1,22 @@
 ---
-import { ChevronDown } from '@lucide/astro';
-import { primaryLinks, tools } from '../lib/site';
+import { primaryLinks } from '../lib/site';
 ---
 <nav aria-label="Main">
-  <ul class="nav-list">
+  <ul>
     {primaryLinks.map(({ href, label, title }) => <li><a href={href} title={title}>{label}</a></li>)}
-    <li>
-      <details>
-        <summary>Tools <ChevronDown size="1rem" stroke-width={1.5} aria-hidden="true" /></summary>
-        <ul class="tools-panel">
-          {tools.map(({ href, label, title }) => <li><a href={href} title={title}>{label}</a></li>)}
-        </ul>
-      </details>
-    </li>
   </ul>
 </nav>
 
-<script>
-  const menus = document.querySelectorAll<HTMLDetailsElement>('.site-header details');
-  for (const menu of menus) {
-    menu.addEventListener('toggle', () => {
-      if (!menu.open) {
-        for (const child of menu.querySelectorAll('details')) child.open = false;
-      }
-    });
-    menu.addEventListener('focusout', (event) => {
-      if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) menu.open = false;
-    });
-  }
-  document.addEventListener('click', ({ target }) => {
-    for (const menu of menus) {
-      if (target instanceof Node && !menu.contains(target)) menu.open = false;
-    }
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !(event.target instanceof Element)) return;
-    const menu = event.target.closest<HTMLDetailsElement>('.site-header details[open]');
-    if (!menu) return;
-    event.preventDefault();
-    menu.open = false;
-    menu.querySelector<HTMLElement>(':scope > summary')?.focus();
-  });
-</script>
-
 <style>
-  ul { list-style: none; margin: 0; padding: 0; }
-  .nav-list { display: flex; align-items: center; gap: 0.25rem; }
-  a, summary {
+  ul {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  a {
     display: flex;
     align-items: center;
     box-sizing: border-box;
@@ -54,29 +24,10 @@ import { primaryLinks, tools } from '../lib/site';
     padding: 0.375rem 0.75rem;
     color: var(--c-text);
     white-space: nowrap;
-    touch-action: manipulation;
   }
-  a:hover, summary:hover { background: var(--c-nav-active); text-decoration: none; }
-  summary { gap: 0.375rem; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  details[open] summary { color: var(--c-accent); background: var(--c-nav-active); }
-  details[open] summary :global(svg) { transform: rotate(180deg); }
-  .tools-panel {
-    position: absolute;
-    right: max(var(--page-gutter), calc((100% - var(--w-container)) / 2));
-    top: calc(100% + var(--hairline-w));
-    z-index: 100;
-    width: 15rem;
-    max-width: calc(100vw - 2 * var(--page-gutter));
-    padding: 0.375rem;
-    box-sizing: border-box;
-    background: var(--c-panel);
-    border: var(--line);
-    border-top: 0;
-  }
+  a:hover { background: var(--c-nav-active); text-decoration: none; }
   @media (max-width: 40rem) {
-    .nav-list { flex-direction: column; align-items: stretch; }
-    a, summary { white-space: normal; padding: 0.625rem 0.75rem; }
-    .tools-panel { position: static; width: auto; max-width: none; margin-left: 0.75rem; border: 0; }
+    ul { flex-direction: column; align-items: stretch; }
+    a { padding-block: 0.625rem; }
   }
 </style>

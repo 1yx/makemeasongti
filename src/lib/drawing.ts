@@ -1,4 +1,5 @@
 import type { Glyph, Point } from './glyph';
+import { strokeMotion } from 'makemeasongti/animation';
 import { strokeColorHex } from './rainbow';
 
 /** Resolved site colors used by the Canvas renderer. */
@@ -16,29 +17,6 @@ export function colorsFor(container: HTMLElement): Palette {
 
 /** The visible prefix of a directed centerline. */
 type Track = { line: Path2D; start: Point; end: Point };
-
-/** Interpolate by distance to keep pen speed independent of sample density. */
-function penTrack(points: Point[]) {
-  const distances = points.map(([x, y], index) => index === 0
-    ? 0 : Math.hypot(x - points[index - 1][0], y - points[index - 1][1]));
-  const length = distances.reduce((sum, n) => sum + n, 0);
-  // Move the nib by distance, independently of the number of control points.
-  return (progress: number): Track => {
-    let remaining = progress * length;
-    const line = new Path2D();
-    const start = points[0];
-    let end = start;
-    line.moveTo(...start);
-    for (let i = 1; i < points.length && remaining > 0; i++) {
-      const part = Math.min(1, remaining / (distances[i] || 1));
-      const [x, y] = points[i - 1];
-      end = [x + part * (points[i][0] - x), y + part * (points[i][1] - y)];
-      line.lineTo(...end);
-      remaining -= distances[i];
-    }
-    return { line, start, end };
-  };
-}
 
 /** Use a circle and square so endpoints remain distinct without color. */
 function drawTrack(ctx: CanvasRenderingContext2D, track: Track,
@@ -88,22 +66,6 @@ function prepare(canvas: HTMLCanvasElement) {
   return ctx;
 }
 
-/** Clip an in-progress stroke to its outline and fill completed strokes exactly. */
-function paintActive(ctx: CanvasRenderingContext2D, shape: Path2D, stroke: { track: Track; ink: string; progress: number }) {
-  if (stroke.progress < 1) {
-    ctx.save();
-    ctx.clip(shape, 'evenodd');
-    ctx.strokeStyle = stroke.ink;
-    ctx.lineCap = 'butt';
-    ctx.lineWidth = 160;
-    ctx.stroke(stroke.track.line);
-    ctx.restore();
-  } else {
-    ctx.fillStyle = stroke.ink;
-    ctx.fill(shape, 'evenodd');
-  }
-}
-
 /** A selected stroke hides its neighbors unless a sequence is playing. */
 function previousCount(view: View, length: number) {
   if (view.selected < 0) { return length; }
@@ -112,14 +74,31 @@ function previousCount(view: View, length: number) {
 
 /** Compile SVG paths and trajectories once for this character. */
 export function drawingFor(glyph: Glyph, palette: Palette) {
-  const strokes = glyph.strokes.map((d, i) => ({
-    shape: new Path2D(d),
-    trace: penTrack(glyph.medians[i]),
-    color: strokeColorHex(i, glyph.strokes.length),
-  }));
+  const strokes = glyph.strokes.map((d, i) => {
+    const shape = new Path2D(d);
+    return {
+      shape,
+      motion: strokeMotion(shape, glyph.centerline[i]),
+      color: strokeColorHex(i, glyph.strokes.length),
+    };
+  });
 
-  return (canvas: HTMLCanvasElement, view: View) => {
+  /** The active stroke and its optional guide share the same writing distance. */
+  function paintActive(ctx: CanvasRenderingContext2D, view: View) {
     const { selected, progress = 1, rainbow, centerlines } = view;
+    const active = strokes[selected];
+    const frame = progress < 1 ? active.motion.frame(progress) : undefined;
+    ctx.save();
+    if (frame) { ctx.clip(new Path2D(frame.clip)); }
+    ctx.fillStyle = rainbow ? active.color : palette.ink;
+    ctx.fill(active.shape, 'evenodd');
+    ctx.restore();
+    if (centerlines) { drawTrack(ctx, active.motion.trace(frame?.distance), palette); }
+  }
+
+  /** Draw the faint guide, followed by completed strokes and any active ink. */
+  function paint(canvas: HTMLCanvasElement, view: View) {
+    const { selected, rainbow } = view;
     const ctx = prepare(canvas);
 
     // Draw pale outlines first so overlaps never obscure the selected stroke.
@@ -133,12 +112,8 @@ export function drawingFor(glyph: Glyph, palette: Palette) {
       ctx.fillStyle = rainbow ? strokes[i].color : palette.ink;
       ctx.fill(strokes[i].shape, 'evenodd');
     }
-    if (full) { return; }
+    if (!full) { paintActive(ctx, view); }
+  }
 
-    const active = strokes[selected];
-    const ink = rainbow ? active.color : palette.ink;
-    const track = active.trace(progress);
-    paintActive(ctx, active.shape, { track, ink, progress });
-    if (centerlines) { drawTrack(ctx, track, palette); }
-  };
+  return { paint, lengths: strokes.map(stroke => stroke.motion.length) };
 }

@@ -1,0 +1,130 @@
+---
+import { glyph } from '../lib/volume';
+import { transform } from '../lib/demo';
+import { strokeColorHex } from '../lib/rainbow';
+
+const sample = glyph('袴');
+const examples = [
+  { index: 2, box: [116, 420, 210, 210], progress: 18, label: 'Stroke 3',
+    note: 'Watch the slanted tip. The sweep misses the corner until the very last frame. The new clip starts there.' },
+  { index: 10, box: [410, 525, 490, 490], progress: 73, label: 'Stroke 11',
+    note: 'Follow the two bends into the hook. The sweep can touch a later part of the stroke early and leave gaps near the ends.' },
+].map(item => ({
+  ...item, d: sample.strokes[item.index], centerline: sample.centerline[item.index],
+  color: strokeColorHex(item.index, sample.strokes.length),
+}));
+const initial = examples[0];
+---
+<figure class="demo-band comparison" aria-label="Compare two ways to animate 袴" data-compare data-cases={JSON.stringify(examples)}>
+  <div class="container">
+    <div class="switches" role="group" aria-label="Compare a stroke">
+      {examples.map((item, i) => (
+        <button type="button" class="action-button" data-case={i} aria-label={'Compare stroke ' + (item.index + 1)}
+          aria-pressed={i === 0 ? 'true' : 'false'} disabled>
+          {item.label}
+        </button>
+      ))}
+    </div>
+    <div class="views">
+      <div class="context-figure">
+        <svg viewBox="0 0 1024 1024" aria-hidden="true">
+          <g transform={transform} fill-rule="evenodd">
+            {sample.strokes.map(d => <path d={d} fill="#cdd5de" />)}
+            <path data-context d={initial.d} fill={initial.color} />
+          </g>
+          <rect data-region x={initial.box[0]} y={initial.box[1]} width={initial.box[2]} height={initial.box[3]}
+            fill="none" stroke="currentColor" stroke-width="6" />
+        </svg>
+        <strong>Full character</strong>
+      </div>
+      <div>
+        <svg viewBox={initial.box.join(' ')} data-detail aria-hidden="true">
+          <g transform={transform}>
+            <clipPath id="outline-cut"><path d={initial.d} clip-rule="evenodd" data-shape /></clipPath>
+            <path d={initial.d} fill={initial.color} data-shape data-old />
+            <path id="sweep" clip-path="url(#outline-cut)" stroke={initial.color} fill="none"
+              stroke-width="160" stroke-linejoin="round" stroke-linecap="butt" pathLength="1" />
+          </g>
+        </svg>
+        <strong>Centerline sweep</strong>
+      </div>
+      <div>
+        <svg viewBox={initial.box.join(' ')} data-detail aria-hidden="true">
+          <g transform={transform} fill-rule="evenodd">
+            <clipPath id="timing-cut"><path id="moving-edge" /></clipPath>
+            <path d={initial.d} fill="#e3e7eb" data-shape />
+            <path d={initial.d} fill={initial.color} data-shape data-new />
+          </g>
+        </svg>
+        <strong>Outline timing</strong>
+      </div>
+    </div>
+    <div class="timeline" hidden>
+      <label for="progress">Stroke progress</label>
+      <input type="range" min="0" max="100" value={initial.progress} id="progress" />
+      <output for="progress">{initial.progress}%</output>
+    </div>
+    <figcaption class="muted">{initial.note}</figcaption>
+  </div>
+</figure>
+
+<script>
+  import { strokeMotion } from 'makemeasongti/animation';
+
+  type Example = { box: number[]; progress: number; d: string; centerline: string; color: string; note: string };
+  const root = document.querySelector<HTMLElement>('[data-compare]')!;
+  const cases = JSON.parse(root.dataset.cases!) as Example[];
+  const buttons = root.querySelectorAll<HTMLButtonElement>('[data-case]');
+  const slider = root.querySelector<HTMLInputElement>('#progress')!;
+  const output = root.querySelector('output')!;
+  const sweep = root.querySelector('#sweep')!;
+  const oldInk = root.querySelector('[data-old]')!;
+  const newInk = root.querySelector('[data-new]')!;
+  const edge = root.querySelector('#moving-edge')!;
+  let active: Example;
+  let motion: ReturnType<typeof strokeMotion>;
+
+  function render() {
+    const percent = slider.valueAsNumber;
+    const progress = percent / 100;
+    output.value = percent + '%';
+    slider.setAttribute('aria-valuetext', output.value);
+    // Reproduce the old brush, including its final switch to the full outline.
+    oldInk.setAttribute('fill', percent === 100 ? active.color : '#e3e7eb');
+    sweep.setAttribute('stroke-dasharray', progress + ' 1');
+    if (percent === 100) {
+      newInk.removeAttribute('clip-path');
+    } else {
+      edge.setAttribute('d', motion.frame(progress).clip);
+      newInk.setAttribute('clip-path', 'url(#timing-cut)');
+    }
+  }
+
+  function compare(index: number) {
+    active = cases[index];
+    const { box, centerline, d, color, note } = active;
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    root.querySelectorAll('[data-detail]').forEach(svg => svg.setAttribute('viewBox', box.join(' ')));
+    root.querySelectorAll('[data-shape]').forEach(shape => shape.setAttribute('d', d));
+    const context = root.querySelector('[data-context]')!;
+    context.setAttribute('d', d);
+    context.setAttribute('fill', color);
+    const rect = root.querySelector('[data-region]')!;
+    ['x', 'y', 'width', 'height'].forEach((key, i) => rect.setAttribute(key, String(box[i])));
+    newInk.setAttribute('fill', color);
+    sweep.setAttribute('d', centerline);
+    sweep.setAttribute('stroke', color);
+    motion = strokeMotion(new Path2D(d), centerline);
+    slider.value = String(active.progress);
+    root.querySelector('figcaption')!.textContent = note;
+    render();
+  }
+
+  compare(0);
+  buttons.forEach((button, i) => {
+    button.disabled = false;
+    button.addEventListener('click', () => compare(i));
+  });
+  slider.addEventListener('input', render);
+  root.querySelector<HTMLElement>('.timeline')!.hidden = false;
+</script>

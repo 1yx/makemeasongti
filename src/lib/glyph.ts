@@ -1,7 +1,7 @@
 /** Font-space point, measured in the 1,024-unit glyph square. */
 export type Point = [x: number, y: number];
-/** An ordered outline and median for every stroke. */
-export type Glyph = { char: string; strokes: string[]; medians: Point[][] };
+/** One outline and one open SVG centerline per stroke in writing order. */
+export type Glyph = { char: string; strokes: string[]; centerline: string[] };
 /** Stroke code and the independent references used in the catalogue. */
 export type Entry = { seq: string; reference: string; trajectory: string };
 /** Entries keyed by their exact Unicode character. */
@@ -48,11 +48,10 @@ export function parseQuery(input: string): string {
   return number <= 0x10ffff ? String.fromCodePoint(number) : '';
 }
 
-/** Reject mismatched glyphs and malformed coordinates before rendering. */
+/** Reject mismatched glyphs and missing SVG paths before rendering. */
 export function isGlyph(value: Glyph, char: string, count: number) {
-  return value?.char === char && Array.isArray(value.strokes) && Array.isArray(value.medians)
-    && value.strokes.length === count && value.medians.length === count
+  return value?.char === char && Array.isArray(value.strokes) && Array.isArray(value.centerline)
+    && value.strokes.length === count && value.centerline.length === count
     && value.strokes.every(path => typeof path === 'string' && path.startsWith('M'))
-    && value.medians.every(line => Array.isArray(line) && line.length >= 2
-      && line.every(point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite)));
+    && value.centerline.every(line => typeof line === 'string' && line.startsWith('M ') && !line.includes('Z'));
 }

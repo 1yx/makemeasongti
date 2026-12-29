@@ -1,7 +1,7 @@
 ---
 import { Menu, X } from '@lucide/astro';
 import SiteNavigation from '../components/SiteNavigation.astro';
-import { primaryLinks, tools } from '../lib/site';
+import { homepage, project } from '../lib/site';
 import '../styles/global.css';
 
 interface Props {
@@ -22,10 +22,10 @@ const { title, description } = Astro.props;
     <link rel="icon" type="image/svg+xml" href={import.meta.env.BASE_URL + 'favicon.svg'} />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to character lookup</a>
+    <a class="skip" href="#main">Skip to main content</a>
     <header class="site-header">
       <div class="container header-row">
-        <a class="brand" href="https://chinese-typing-practice.com/" title="Chinese typing practice — type Chinese online">Chinese Typing Practice</a>
+        <a class="brand" href={project} title="About the Make Me a Songti dataset">Make Me a Songti</a>
         <div class="desktop-nav">
           <SiteNavigation />
         </div>
@@ -46,43 +46,28 @@ const { title, description } = Astro.props;
     </main>
 
     <footer class="site-footer">
-      <div class="container footer-grid">
-        <section class="footer-brand" aria-labelledby="footer-brand-title">
-          <h2 id="footer-brand-title">Chinese Typing Practice</h2>
-          <p class="muted">Type Chinese, see how characters are built. Practice, learn and find the input method that works for you.</p>
-          <nav aria-label="Practice and learning">
-            <ul>
-              {primaryLinks.map((item) => (
-                <li><a href={item.href} title={item.title}>{item.label}</a></li>
-              ))}
-            </ul>
-          </nav>
-        </section>
-        <section aria-labelledby="footer-tools-title">
-          <h2 id="footer-tools-title">Tools</h2>
-          <nav aria-label="Tools in footer">
-            <ul>
-              {tools.map((item) => (
-                <li><a href={item.href} title={item.title}>{item.label}</a></li>
-              ))}
-            </ul>
-          </nav>
-        </section>
-        <section aria-labelledby="footer-about-title">
-          <h2 id="footer-about-title">About &amp; Legal</h2>
-          <nav aria-label="About and legal">
-            <ul>
-              <li><a href="https://chinese-typing-practice.com/about/" title="About Chinese Typing Practice">About</a></li>
-              <li><a href="https://chinese-typing-practice.com/privacy/" title="Privacy policy">Privacy</a></li>
-              <li><a href="https://chinese-typing-practice.com/terms/" title="Terms of use">Terms</a></li>
-              <li><a href="https://chinese-typing-practice.com/credits/" title="Credits and data licenses">Credits &amp; Licenses</a></li>
-            </ul>
-          </nav>
-        </section>
-      </div>
+      <p class="container muted">© 2027 <a href={homepage} title="Chinese Typing Practice">chinese-typing-practice.com</a></p>
     </footer>
   </body>
 </html>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
+  if (menu) {
+    menu.addEventListener('focusout', ({ relatedTarget }) => {
+      if (relatedTarget instanceof Node && !menu.contains(relatedTarget)) menu.open = false;
+    });
+    document.addEventListener('click', ({ target }) => {
+      if (target instanceof Node && !menu.contains(target)) menu.open = false;
+    });
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      event.preventDefault();
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    });
+  }
+</script>
 
 <style>
   :global(body) {
@@ -125,32 +110,15 @@ const { title, description } = Astro.props;
     display: none;
   }
 
-  .footer-grid {
-    display: grid;
-    grid-template-columns: 1.3fr 1fr 1fr;
-    gap: 3rem;
-  }
-
   .site-footer {
     border-top: var(--line);
-    padding-block: 3rem;
+    padding-block: 1rem;
     background: var(--c-panel);
+    text-align: center;
+    font-size: 0.875rem;
 
-    h2 {
-      margin: 0 0 1rem;
-      font-size: 1rem;
-      font-weight: 600;
-    }
-
-    ul { list-style: none; padding: 0; margin: 0; }
-    li + li { margin-top: 0.375rem; }
-    a { display: inline-flex; align-items: center; min-height: 2rem; }
-    .footer-brand p { max-width: 19rem; margin-bottom: 1rem; }
-
-    p {
-      margin: 0;
-      font-size: 0.875rem;
-    }
+    p { margin-block: 0; }
+    a { display: inline-flex; align-items: center; min-height: 2.75rem; }
   }
 
   @media (max-width: 64rem), (pointer: coarse) {
@@ -163,14 +131,9 @@ const { title, description } = Astro.props;
       align-items: center;
       min-height: 2.75rem;
     }
-
-    .footer-grid { gap: 1.5rem; }
-    .site-footer a { min-height: 2.75rem; }
   }
 
   @media (max-width: 40rem) {
-    .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
-    .site-footer { padding-top: 2rem; }
     .header-row {
       position: relative;
       display: block;

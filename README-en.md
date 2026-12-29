@@ -1,40 +1,44 @@
-# Make Me a Songti explorer
+# Make Me a Songti · SVG stroke animation
 
-[简体中文](https://github.com/1yx/makemeasongti/blob/web/README.md) · **English**
+[简体中文](https://github.com/1yx/makemeasongti/blob/gh-pages/README.md) · **English** · [Try the SVG stroke player](https://1yx.github.io/makemeasongti/)
 
-The [web branch](https://github.com/1yx/makemeasongti/tree/web) uses Astro and TypeScript to build a static [character explorer](https://chinese-typing-practice.com/projects/makemeasongti/explorer/). Its interface follows [Chinese Typing Practice](https://chinese-typing-practice.com/). A standalone build groups stroke order and trajectory references into pages of 128 characters in [catalogue order](https://github.com/1yx/makemeasongti/blob/main/volume/catalogue.json). The browser requests the appropriate reference page and [character file](https://github.com/1yx/makemeasongti/tree/main/volume/glyphs) on demand.
+The [gh-pages branch](https://github.com/1yx/makemeasongti/tree/gh-pages) demonstrates [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti/) with Astro and TypeScript. Choose a character from 给我造个宋体. Select a thumbnail to loop one stroke in its original color. Select it again to replay the whole character. Tap the large drawing to pause or resume. With reduced motion enabled the page starts with a static drawing.
 
-Search for 蛯, `U+86EF` or `0x86EF`, or append `#蛯` to the page URL. Use the arrow keys to browse. The large character writes itself in a loop. Choose a thumbnail to continue from that stroke, or tap the large drawing to pause and resume. The color and centerline options affect the large drawing. Thumbnails show outlines only. With reduced motion enabled, the page starts with a static glyph. Follow the order and path source links to their explanations on the same page.
+The [demo](https://github.com/1yx/makemeasongti/blob/gh-pages/src/lib/playback.ts) runs the [SVG player on main](https://github.com/1yx/makemeasongti/blob/main/animation.mjs). Its copyable JavaScript example follows the current character and selected stroke. Drag the slider below to compare two ways of revealing strokes 3 and 11 of 袴. Both views use the same outline and centerline.
 
-## Local development
+Use the [dataset explorer](https://chinese-typing-practice.com/projects/makemeasongti/explorer/) to look up any of 11,062 characters and copy or download JSON, SVG and centerlines.
 
-Use Node.js 22.23.4 or newer and pnpm 12. Run the following commands at the root of the web checkout. The default input is [the main branch volume](https://github.com/1yx/makemeasongti/tree/main/volume) at `../../volume`. If the branches are in separate directories, set `export SONGTI_VOLUME=/path/to/main/volume` first.
+## Run locally
+
+Use Node.js 22.23.4 or newer and pnpm 12 with the matching main checkout. The demo uses the SVG centerlines and player from `makemeasongti` 2.0.1. The default worktree layout also lets the editor find the [TypeScript declarations](https://github.com/1yx/makemeasongti/blob/main/animation.d.mts).
 
 ```sh
+# From main. Skip the first command if the worktree already exists.
+git worktree add .worktrees/web gh-pages
+cd .worktrees/web
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
+The build reads `../../volume` and resolves `animation.mjs` and `stroke-motion.mjs` in its parent directory. For another layout, set `SONGTI_VOLUME=/path/to/main/volume`. You can also point this variable at the `volume/` folder in a locally installed preview package.
+
 ## Build and preview
 
 ```sh
+export SITE_BASE=/makemeasongti/
 pnpm build
 pnpm preview
 ```
 
-Serve `dist/` over HTTP or HTTPS. Use the same base path for both build and preview when deploying under a subdirectory.
+The production build writes the animation demo, its examples and license notices to `dist/`. No runtime data service is needed. Omit `SITE_BASE` to serve at the root. Run [`sh build.sh ../../volume`](https://github.com/1yx/makemeasongti/blob/gh-pages/build.sh) to create a separate `dist.*` directory and print its location.
 
-```sh
-export SITE_BASE=/projects/makemeasongti/explorer/
-pnpm build
-pnpm preview
-```
+## Publish to GitHub Pages
 
-The standalone build serves all drawings and source pages locally. An Astro host can supply [CharacterViewer](https://github.com/1yx/makemeasongti/blob/web/src/components/CharacterViewer.astro) with an exact npm version, a matching first drawing and a character list. The initial example is local. Subsequent searches use jsDelivr and fall back to UNPKG at the same version. Include the [source guide](https://github.com/1yx/makemeasongti/blob/web/src/components/SourceGuide.astro) and [viewer styles](https://github.com/1yx/makemeasongti/blob/web/src/styles/viewer.css) in the host page.
+GitHub Pages serves `/docs` on the `gh-pages` branch. Run `pnpm build:pages` to regenerate that directory. Review the output, then commit and push the source and `docs/` together. Keep `docs/.nojekyll` so that GitHub serves the scripts and styles under `_astro/`.
 
-Run `sh build.sh ../../volume` to keep successive builds. The [script](https://github.com/1yx/makemeasongti/blob/web/build.sh) creates a fresh `dist.*` directory and prints the output path. Rebuild whenever the source volume changes.
+## Shared viewer and tests
 
-## Verification
+The main site reuses [CharacterViewer](https://github.com/1yx/makemeasongti/blob/gh-pages/src/components/CharacterViewer.astro), [SourceGuide](https://github.com/1yx/makemeasongti/blob/gh-pages/src/components/SourceGuide.astro) and the [viewer stylesheet](https://github.com/1yx/makemeasongti/blob/gh-pages/src/styles/viewer.css). The viewer can embed its initial sample and load other characters from a pinned npm version through jsDelivr or UNPKG. `onGlyph` reports the character and explicitly selected stroke. Automatic playback leaves that selection alone. Call `selectStroke(viewer, null)` to clear it.
 
 ```sh
 pnpm check
@@ -42,10 +46,10 @@ pnpm exec playwright install chromium
 pnpm test
 ```
 
-The [browser tests](https://github.com/1yx/makemeasongti/tree/web/tests) run a separate local preview under a subpath and cover search, looping, direct stroke selection, source links, slow initialization, retries, keyboard navigation and responsive layouts.
+[Browser tests](https://github.com/1yx/makemeasongti/tree/gh-pages/tests) cover isolated loops, full replay, copyable code, tip and bend timing, keyboard controls and touch layouts. The test build adds a separate viewer fixture with local data for lookup, source links and failure recovery.
 
 ## License and attribution
 
-The viewer and build scripts use the [MIT License](https://github.com/1yx/makemeasongti/blob/web/LICENSE). Character drawings by [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti). Original contributions licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [data license](https://github.com/1yx/makemeasongti/blob/main/LICENSE-en.md) for font and third-party terms.
+The viewer and build scripts use the [MIT License](https://github.com/1yx/makemeasongti/blob/gh-pages/LICENSE). Character drawings by [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti). Original contributions licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [data license](https://github.com/1yx/makemeasongti/blob/main/LICENSE-en.md) for font and third-party terms.
 
-The [build logic](https://github.com/1yx/makemeasongti/blob/web/src/lib/volume.ts) copies the code license. For the main branch volume, the output also contains data notices, attribution examples and upstream licenses under `data-license/`. Supply the corresponding notices and terms when using a different volume.
+The [build logic](https://github.com/1yx/makemeasongti/blob/gh-pages/src/lib/volume.ts) copies the code license. For the main branch volume, the output also contains data notices, attribution examples and upstream licenses under `data-license/`. Supply the corresponding notices and terms when using a different volume.

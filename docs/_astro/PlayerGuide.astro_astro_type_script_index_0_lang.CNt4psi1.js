@@ -1,0 +1,1 @@
+import{t}from"./copy.oQeNMlbJ.js";for(let[e,n]of[[`#copy-install`,`#install-command`],[`#copy-player`,`#player-source`]]){let r=document.querySelector(e),i=document.querySelector(n);r&&i&&t(r,i)}

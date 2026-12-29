@@ -11,7 +11,7 @@ async function ready(page: Page, path = './') {
   await expect(page.getByRole('button', { name: 'Look up' })).toBeEnabled();
 }
 
-test('deep links, autoplay, clean thumbnails and looping from a selected stroke', async ({ page }) => {
+test('deep links, autoplay, isolated stroke loops and full playback after deselection', async ({ page }) => {
   const requested: string[] = [];
   page.on('request', req => {
     if (req.url().includes('/glyphs/') || req.url().endsWith('/catalogue.json')) requested.push(req.url().split('/').pop()!);
@@ -24,6 +24,7 @@ test('deep links, autoplay, clean thumbnails and looping from a selected stroke'
   await expect(page.locator('#code')).toHaveAttribute('href', /\/glyphs\/86ef\.json$/);
   await expect(page.locator('#play, #speed, #reset, #preview, #key')).toHaveCount(0);
   const stage = page.locator('#stage');
+  await stage.scrollIntoViewIfNeeded();
   const pads = page.locator('#strokes canvas');
   const thumbs = () => pads.evaluateAll(list => list.map(el => (el as HTMLCanvasElement).toDataURL()));
   const pixels = () => stage.evaluate(canvas => (canvas as HTMLCanvasElement).toDataURL());
@@ -38,13 +39,24 @@ test('deep links, autoplay, clean thumbnails and looping from a selected stroke'
   const small = await thumbs();
   await page.getByLabel('Color strokes').uncheck();
   expect(await pixels()).not.toBe(still);
-  const withLine = await pixels();
-  await page.getByLabel('Centerlines').uncheck();
-  expect(await pixels()).not.toBe(withLine);
+  const centerlines = page.getByLabel('Centerlines');
+  await expect(centerlines).not.toBeChecked();
+  const withoutLine = await pixels();
+  await centerlines.check();
+  expect(await pixels()).not.toBe(withoutLine);
+  await centerlines.uncheck();
+  expect(await pixels()).toBe(withoutLine);
   expect(await thumbs()).toEqual(small);
 
-  await page.getByRole('button', { name: 'Stroke 10', exact: true }).click();
-  for (const number of [10, 11, 12, 1, 2]) {
+  const tenth = page.getByRole('button', { name: 'Stroke 10', exact: true });
+  await tenth.click();
+  await expect(tenth).toHaveAttribute('aria-pressed', 'true');
+  await expect(step).toHaveText('Stroke 10 of 12');
+  const firstFrame = await pixels();
+  await expect.poll(pixels).not.toBe(firstFrame);
+  await tenth.click();
+  await expect(tenth).toHaveAttribute('aria-pressed', 'false');
+  for (const number of [1, 2]) {
     await expect(step).toHaveText(`Stroke ${number} of 12`);
   }
   await animation.press('Space');
@@ -139,9 +151,9 @@ test('an unavailable drawing can be retried, and a late result never wins', asyn
   const requested = page.waitForRequest('**/glyphs/5b8b.json');
   await lookup(page, '宋');
   await requested;
-  await page.getByRole('link', { name: '水', exact: true }).click();
-  await expect(page.locator('#character')).toHaveText('水');
+  await page.getByRole('link', { name: '造', exact: true }).click();
+  await expect(page.locator('#character')).toHaveText('造');
   unblock();
   await expect(page.locator('#notice')).toBeHidden();
-  await expect(page.locator('#code')).toHaveText('U+6C34');
+  await expect(page.locator('#code')).toHaveText('U+9020');
 });

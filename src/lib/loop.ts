@@ -7,15 +7,20 @@ export class StrokeLoop {
   private frame = 0;
   private previous = 0;
   private playing = false;
+  private still = false;
   private visible = false;
+  private repeat: number | null = null;
 
   /** Bind the drawing surface and suspend work outside the viewport. */
   constructor(
     private readonly toggle: HTMLButtonElement,
-    private readonly draw: (index: number, progress: number) => void,
+    private readonly draw: (index: number, progress: number, selected: number | null) => void,
   ) {
     toggle.addEventListener('click', () => {
-      if (this.index < 0) { this.seek(0); }
+      if (this.still) {
+        this.still = false;
+        this.seek(this.repeat ?? 0);
+      }
       this.playing = !this.playing;
       this.sync();
     });
@@ -30,6 +35,7 @@ export class StrokeLoop {
 
   /** Give short dots a visible dwell time and long strokes more writing time. */
   load(lengths: number[]) {
+    this.repeat = null;
     this.durations = lengths.map(length => 330 + Math.min(980, length * 0.65));
     this.toggle.disabled = false;
     this.restart();
@@ -37,16 +43,19 @@ export class StrokeLoop {
 
   /** Respect the motion preference on load and when the preference changes. */
   private restart() {
-    this.playing = !this.reduced.matches;
-    this.seek(this.playing ? 0 : -1);
+    this.still = this.reduced.matches;
+    this.playing = !this.still;
+    this.seek(this.repeat ?? (this.playing ? 0 : -1));
     this.sync();
   }
 
-  /** A thumbnail restarts its stroke, even when that stroke is already playing. */
-  jump(index: number) {
-    this.playing = !this.reduced.matches;
-    this.seek(!this.playing && index === this.index ? -1 : index);
-    this.sync();
+  /** Only an explicit selection pins a stroke. The moving playhead never does. */
+  get selected() { return this.repeat; }
+
+  /** A selected stroke repeats until explicitly cleared, independently of the playhead. */
+  select(index: number | null) {
+    this.repeat = index;
+    this.restart();
   }
 
   /** Start at the beginning of a stroke, or show the entire static glyph. */
@@ -58,9 +67,9 @@ export class StrokeLoop {
 
   /** Redraw the same instant after an appearance change. */
   repaint() {
-    const progress = this.index < 0 || this.reduced.matches
+    const progress = this.index < 0 || this.still
       ? 1 : Math.min(1, this.elapsed / this.durations[this.index]);
-    this.draw(this.index, progress);
+    this.draw(this.index, progress, this.repeat);
   }
 
   /** Keep at most one pending frame while the animation is visible. */
@@ -78,8 +87,8 @@ export class StrokeLoop {
   private tick = (now: number) => {
     this.elapsed += Math.max(0, Math.min(100, now - this.previous));
     this.previous = now;
-    const next = (this.index + 1) % this.durations.length;
-    const lift = next === 0 ? 850 : 150;
+    const next = this.repeat ?? (this.index + 1) % this.durations.length;
+    const lift = this.repeat !== null ? 500 : next === 0 ? 850 : 150;
     if (this.elapsed >= this.durations[this.index] + lift) {
       this.seek(next);
     } else {

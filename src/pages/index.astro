@@ -1,60 +1,100 @@
 ---
+import { ArrowUpRight, Copy, Check } from '@lucide/astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import CharacterViewer from '../components/CharacterViewer.astro';
-import SourceGuide from '../components/SourceGuide.astro';
-import { catalogue, glyph } from '../lib/volume';
-import { format } from '../lib/glyph';
-import '../styles/viewer.css';
+import PlayerGuide from '../components/PlayerGuide.astro';
+import RevealComparison from '../components/RevealComparison.astro';
+import { glyph, version } from '../lib/volume';
+import { strokeColorHex } from '../lib/rainbow';
+import { exampleCode, transform } from '../lib/demo';
+import { article, explorer, project, repository } from '../lib/site';
+import '../styles/playback.css';
 
-const rows = catalogue();
-const chars = Object.keys(rows);
-const first = rows['筆'] ? '筆' : chars[0];
-const examples = ['永', '宋', '水', '家', '筆', '蛯'].filter(char => rows[char]);
-const count = format(chars.length);
-const description = `Explore the stroke order and writing direction of ${count} Chinese characters in Wenjin Mincho.`;
-const repo = 'https://github.com/1yx/makemeasongti';
+const chars = Array.from('给我造个宋体');
+const samples = chars.map(glyph);
+const first = samples.find(item => item.char === '宋')!;
+const description = 'Animate Chinese characters with SVG. Loop a single stroke and see how its outline fills from the first tip to the final hook, using the original centerline.';
+const icon = { size: '1rem', 'stroke-width': 1.75, 'aria-hidden': true };
 ---
-<SiteLayout title="Make Me a Songti — Chinese Stroke Order" description={description}>
-  <article class="container">
-    <h1>Make Me a Songti</h1>
-    <p class="muted">{description}</p>
-    <CharacterViewer
-      sample={glyph(first)}
-      entry={rows[first]}
-      position={chars.indexOf(first) + 1}
-      characters={chars.join('')}
-      total={chars.length}
-      examples={examples}
-    />
+<SiteLayout title="SVG stroke animation — Make Me a Songti" description={description}>
+  <article class="playback">
+    <header class="container intro">
+      <h1>SVG stroke animation</h1>
+      <p class="muted">Watch a character take shape, stroke by stroke. Choose a thumbnail to loop one stroke. Choose it again to play the whole character.</p>
+    </header>
 
-    <h2>How to read the strokes</h2>
-    <p>
-      Select a numbered stroke to start there. The animation repeats after the final stroke.
-      Tap the large character to pause or resume. Use the left and right arrow keys to browse.
-    </p>
-    <p>
-      Each digit in the stroke code represents one of five shapes.
-      <span lang="zh-Hans">一</span> (1) is horizontal, <span lang="zh-Hans">丨</span> (2) vertical,
-      <span lang="zh-Hans">丿</span> (3) left-falling, <span lang="zh-Hans">丶</span> (4) a dot or
-      right-falling stroke, and <span lang="zh-Hans">乛</span> (5) a turn.
-      See the <a href="https://chinese-typing-practice.com/stroke-order/" title="Learn the basic rules of Chinese stroke order">stroke order guide</a> for examples.
-    </p>
+    <section class="demo-band" aria-label="Interactive SVG animation">
+      <div class="container demo" data-demo data-samples={JSON.stringify(samples)}>
+        <div class="canvas-area">
+          <nav class="samples" aria-label="Example characters">
+            {chars.map(char => (
+              <a href={'#' + char} class="action-button" lang="zh-Hans" data-sample={char}
+                aria-current={char === first.char ? 'true' : undefined} title={'Animate ' + char}>{char}</a>
+            ))}
+          </nav>
+          <button type="button" class="drawing" disabled aria-label="Play stroke animation" id="toggle-animation">
+            <svg viewBox="0 0 1024 1024" id="songti" aria-hidden="true">
+              <g id="still" transform={transform} fill-rule="evenodd">
+                {first.strokes.map((d, i) => <path d={d} fill={strokeColorHex(i, first.strokes.length)} />)}
+              </g>
+            </svg>
+          </button>
+          <div class="sample-meta">
+            <span class="muted" id="sample-state" aria-live="polite">7 strokes</span>
+            <a id="open-explorer" href={explorer + '#宋'} title="Open this character in the dataset explorer">
+              <span>Explore <span id="sample-name" lang="zh-Hans">宋</span></span><ArrowUpRight {...icon} />
+            </a>
+          </div>
+          <noscript><p>Enable JavaScript to play and compare strokes.</p></noscript>
+        </div>
+        <div class="example-area">
+          <div class="thumbnails" id="thumbnails" role="group" aria-label="Loop a stroke"></div>
+          <div class="code-heading">
+            <h2>Play it in your page</h2>
+            <button type="button" class="action-button copy-code" id="copy-example" disabled>
+              <Copy {...icon} class="copy" /><Check {...icon} class="done" />
+              <span aria-live="polite">Copy</span>
+            </button>
+          </div>
+          <p class="muted">Install <a href="#install-command" title="Copy the installation command and full example">makemeasongti {version}</a> and add <code>&lt;svg id="songti"&gt;&lt;/svg&gt;</code>. Run this code with a bundler that supports JSON imports.</p>
+          <pre tabindex="0" aria-label="Animation example"><code id="example-code">{exampleCode(first, null)}</code></pre>
+          <p class="muted sample-note">Stroke numbers start at zero in code.
+            <a href="#try-the-player" title="Initialize, control and destroy the SVG player">See the full player example</a>.</p>
+        </div>
+      </div>
+    </section>
 
-    <SourceGuide entry={rows[first]} />
-    <h2>About the dataset</h2>
-    <p>
-      <a href="https://chinese-typing-practice.com/projects/makemeasongti" title="Make Me a Songti project">Make Me a Songti</a>
-      pairs an outline with a directed centerline for each stroke. The drawings use
-      <a href="https://github.com/takushun-wu/WenJinMincho" title="Wenjin Mincho typeface on GitHub">Wenjin Mincho</a>
-      <span lang="zh-Hans">（文津宋体）</span> 2.100.
-      Download the data on <a href={repo + '/tree/main'} title="Browse the Make Me a Songti dataset on GitHub">GitHub</a>
-      or install the <a href="https://www.npmjs.com/package/makemeasongti" title="Install makemeasongti from npm">npm package</a>.
-    </p>
-    <p>
-      Original contributions are licensed under
-      <a href="https://creativecommons.org/licenses/by/4.0/" title="Creative Commons Attribution 4.0 International">CC BY 4.0</a>.
-      See the <a href={repo + '/blob/main/LICENSE.md'} title="Credits, attribution and upstream licence terms">data credits and licenses</a>
-      for attribution and third-party terms.
-    </p>
+    <div class="container story">
+      <h2>Why the first corner used to appear last</h2>
+      <p>Look at the third stroke of <a href={explorer + '#袴'} title="Inspect all eleven strokes of 袴">袴</a>.
+        Its centerline starts at <code>y = 397</code>. The sharp corner above it reaches <code>y = 437.248</code>.
+        Sweeping a wide, flat-ended brush down the centerline skips that corner.
+        When the animation switches to the finished outline, the missing ink appears all at once.</p>
+    </div>
+    <RevealComparison />
+    <div class="container story closing">
+      <h2>Keep the centerline, change when the ink appears</h2>
+      <p>The player divides each curve into short segments to calculate timing. On a grid spaced four units apart
+        in the 1,024-unit drawing, it finds the closest segment to each sample. The distance along the centerline
+        tells us when the pen reaches that part of the ink.</p>
+      <p>At the two ends, the calculation can extend beyond the first or last point. The corner above
+        the first point gets a negative distance, so it appears first. Nearby samples with similar times
+        are smoothed together. A hook can turn back close to an earlier part of the stroke without
+        the two filling in together.</p>
+      <p>Each frame uses a moving SVG <code>&lt;clipPath&gt;</code> to reveal the original outline.
+        Only the clip changes. The outline and the original SVG centerline stay intact.</p>
+      <PlayerGuide song={first} />
+      <p>For all 11,062 characters, visit the <a href={explorer} title="Search the full dataset and inspect SVG paths and centerlines">dataset explorer</a>.
+        Learn <a href={article} title="From a font outline to individual strokes">how the strokes were recovered</a>.</p>
+      <p class="muted attribution">Stroke data by <a href={project} title="Make Me a Songti project">Make Me a Songti</a>,
+        based on Wenjin Mincho 2.100. Original contributions are licensed under
+        <a href="https://creativecommons.org/licenses/by/4.0/" title="Creative Commons Attribution 4.0 International">CC BY 4.0</a>.
+        See the <a href={repository + '/blob/main/LICENSE-en.md'} title="Data licenses and attribution">credits and third-party notices</a>.</p>
+    </div>
   </article>
 </SiteLayout>
+
+<script>
+  import { mountDemo } from '../lib/playback';
+  const root = document.querySelector<HTMLElement>('[data-demo]');
+  if (root) mountDemo(root);
+</script>

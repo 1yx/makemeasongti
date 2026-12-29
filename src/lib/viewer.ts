@@ -78,10 +78,33 @@ function readSample(root: HTMLElement) {
   };
 }
 
+/** Explicit selection is independent of the playback clock. */
+type Selection = { glyph: Glyph; index: number | null };
+const current = new WeakMap<HTMLElement, Selection>();
+
+/** Late subscribers get the last validated glyph without another network request. */
+export function onGlyph(root: HTMLElement, display: (glyph: Glyph, index: number | null) => void) {
+  /** Read the most recent successful selection, including the initial sample. */
+  function update() {
+    const data = current.get(root);
+    if (data) { display(data.glyph, data.index); }
+  }
+  root.addEventListener('songti:glyph', update);
+  update();
+}
+
+/** Drive the same selection from an external data panel. Indices are zero-based. */
+export function selectStroke(root: HTMLElement, index: number | null) {
+  root.dispatchEvent(new CustomEvent('songti:select', { detail: index }));
+}
+
 /** Bind each validated drawing to the stage, metadata and JSON download. */
 function displayDetails(root: HTMLElement, keys: string[]) {
   const el = elements(root);
-  const draw = createPlayer(root);
+  const draw = createPlayer(root, (glyph, index) => {
+    current.set(root, { glyph, index });
+    root.dispatchEvent(new Event('songti:glyph'));
+  });
   const notes = bindNotes(el('character').textContent?.trim() ?? '');
   let download = '';
   return (index: number, { glyph, entry, url }: Result) => {
@@ -123,7 +146,7 @@ function hasModifier(event: KeyboardEvent) {
 function navigationKey(event: KeyboardEvent) {
   if (event.defaultPrevented || event.isComposing || hasModifier(event)) { return 0; }
   const target = event.target;
-  if (target instanceof Element && target.closest('input, select, textarea, [contenteditable], header, footer')) { return 0; }
+  if (target instanceof Element && target.closest('input, select, textarea, pre, [role="tablist"], [contenteditable], header, footer')) { return 0; }
   if (event.key === 'ArrowLeft') { return -1; }
   return event.key === 'ArrowRight' ? 1 : 0;
 }
