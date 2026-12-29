@@ -20,6 +20,8 @@ function checkedJSON(relative) {
 }
 
 const summary = checkedJSON('summary.json')
+checkedBytes('graphics.txt')
+assert.equal(checksums['graphics.txt'], summary.graphics, 'graphics.txt differs from the inspected volume')
 const catalogue = checkedJSON('catalogue.json')
 const proofs = checkedBytes('evidence.jsonl').toString('utf8').trimEnd().split('\n')
 const keys = Object.keys(catalogue)

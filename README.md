@@ -6,7 +6,7 @@
 
 收录 **11,062 字、133,685 笔**，覆盖《通用规范汉字表》全部 **8,105 字**。每一笔都包含 SVG 轮廓和从起笔到收笔的有向中线，可用于笔顺动画、描红练习和字形分析。字形取自文津宋体 2.100 修订版。
 
-[在线查字](https://chinese-typing-practice.com/projects/makemeasongti/explorer/) · [项目介绍](https://chinese-typing-practice.com/projects/makemeasongti) · [单字 JSON](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/5b8b.json) · [下载数据](https://github.com/1yx/makemeasongti/releases) · [使用与署名](https://github.com/1yx/makemeasongti/blob/main/README.md#使用与署名)
+[在线查字](https://chinese-typing-practice.com/projects/makemeasongti/explorer/) · [笔顺播放器](#在-svg-中播放笔顺) · [项目介绍](https://chinese-typing-practice.com/projects/makemeasongti) · [单字 JSON](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/5b8b.json) · [下载数据](https://github.com/1yx/makemeasongti/releases) · [使用与署名](https://github.com/1yx/makemeasongti/blob/main/README.md#使用与署名)
 
 [![宋字的整字、七笔 SVG 轮廓与有向中线，圆点表示起笔，箭头表示行笔方向](https://github.com/1yx/makemeasongti/blob/main/assets/songti-strokes.png?raw=true)](https://chinese-typing-practice.com/projects/makemeasongti/explorer/#宋)
 
@@ -34,16 +34,45 @@ console.log(glyph?.medians[0])     // 第一笔从起笔到收笔的中线
 
 ### 在浏览器中使用
 
-可以在打包时引入[浏览器入口](https://github.com/1yx/makemeasongti/blob/main/browser.mjs)，显式传入单字目录的完整网址。下例从 npm CDN 按需读取一个字，固定数据版本，避免与索引不匹配。
+可以在打包时引入[浏览器入口](https://github.com/1yx/makemeasongti/blob/main/browser.mjs)，显式传入单字目录的完整网址。下例适用于 1.0.3 发布到 npm 之后。使用 GitHub 附件时，也可以按下文说明自行托管单字文件。
 
 ```js
 import { getCharacter } from 'makemeasongti'
 
-const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@1.0.2/volume/glyphs/'
+const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@1.0.3/volume/glyphs/'
 const glyph = await getCharacter('𬉼', directory) // 请求 2c27c.json
 ```
 
 也可以将包内的 [`volume/glyphs/`](https://github.com/1yx/makemeasongti/tree/main/volume/glyphs) 复制到自己的静态目录，改用 `new URL('/glyphs/', location.origin).href`。HTTP 404 返回 `undefined`，其他请求错误会抛出异常。
+
+### 在 SVG 中播放笔顺
+
+从 1.0.3 起，可用 `makemeasongti/animation` 播放整字或循环单笔。[在线查字](https://chinese-typing-practice.com/projects/makemeasongti/explorer/)可以预览笔顺。也可以直接从 GitHub Release 安装这一版。
+
+```sh
+npm install https://github.com/1yx/makemeasongti/releases/download/v1.0.3/makemeasongti-1.0.3.tgz
+```
+
+在页面放置 `<svg id="songti" width="240" height="240" aria-label="宋"></svg>`，用支持 JSON 导入的打包工具运行以下浏览器代码。
+
+```js
+import { createStrokePlayer } from 'makemeasongti/animation'
+import song from 'makemeasongti/glyphs/5b8b.json'
+
+const svg = document.querySelector('#songti')
+const player = createStrokePlayer(svg, song)
+
+// 缩略图从 0 编号。点击同一笔两次，先单笔循环，再恢复整字循环。
+function toggleStroke(i) {
+  player.select(player.selected === i ? null : i)
+}
+```
+
+[播放器](https://github.com/1yx/makemeasongti/blob/main/animation.mjs)按原始中线的方向逐步显露每笔轮廓。起笔处的尖角和收笔处的钩也会按顺序着色，原有轮廓和中线保持不变。默认自动循环，系统开启「减少动态效果」时先显示静态字形。
+
+用 `{ color: i => colors[i] }` 指定每一笔的颜色。单笔循环保留原笔号。`player.pause()` 和 `player.play()` 控制暂停与继续，`player.seek(2, 0.5)` 停在第三笔的一半，卸载时调用 `player.destroy()`。详见[播放器类型声明](https://github.com/1yx/makemeasongti/blob/main/animation.d.mts)。
+
+播放器复用了 [stroke-motion.mjs](https://github.com/1yx/makemeasongti/blob/main/stroke-motion.mjs) 中的动画算法，随包附有 [MIT 许可声明](https://github.com/1yx/makemeasongti/blob/main/licenses/makemeasongti-web-MIT.txt)。
 
 ### TypeScript
 
@@ -111,7 +140,7 @@ const start: Point | undefined = glyph?.medians[0]?.[0]
 
 ## 查阅页与生成引擎
 
-[数据查阅页](https://chinese-typing-practice.com/projects/makemeasongti/explorer/)的 Astro 源码位于 [web 分支](https://github.com/1yx/makemeasongti/tree/web)。
+[数据查阅页](https://chinese-typing-practice.com/projects/makemeasongti/explorer/)可以播放单笔或整字，查看并下载 JSON、SVG 和中线。[web 分支](https://github.com/1yx/makemeasongti/tree/web)提供静态查阅页源码。
 
 [engine 分支](https://github.com/1yx/makemeasongti/tree/engine)提供[通用算法](https://github.com/1yx/makemeasongti/blob/engine/docs/algorithm.md)、[可编辑笔画方案](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README.md)和[复现文档](https://github.com/1yx/makemeasongti/blob/engine/docs/volume.md)。
 
@@ -129,7 +158,7 @@ python scripts/review-volume.py /path/to/local /path/to/new-report --chars 袴�
 
 ### 本地打包
 
-从仓库根目录依次运行 `npm ci`、`npm test`、`npm run test:types` 和 `npm pack`。[打包前的校验脚本](https://github.com/1yx/makemeasongti/blob/main/scripts/check-volume.js)会核对单字文件、索引、汇总和逐字验收记录的 SHA-256，并确认每个文件都与通过独立验收的成稿一致。包内含逐字文件、字表索引、汇总、读取接口、类型声明和许可文件。整卷文本、验收证据和校验文件可从仓库或 GitHub 发布附件获取。
+从仓库根目录依次运行 `npm ci`、`npm test`、`npm run test:types` 和 `npm pack`。[打包前的校验脚本](https://github.com/1yx/makemeasongti/blob/main/scripts/check-volume.js)会核对单字文件、整卷文本、索引、汇总和逐字验收记录的 SHA-256，并确认每个文件都与通过独立验收的成稿一致。包内含逐字文件、字表索引、汇总、读取接口、SVG 播放器、类型声明和许可文件。整卷文本、验收证据和校验文件可从仓库或 GitHub 发布附件获取。
 
 ## 反馈
 
@@ -142,6 +171,8 @@ python scripts/review-volume.py /path/to/local /path/to/new-report --chars 袴�
 ## 使用与署名
 
 汉字笔画数据由 [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti) 提供，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+
+**在网站、应用或其他公开作品中使用本数据集时，请注明数据来源和许可条款。**
 
 **Markdown**
 
@@ -158,4 +189,4 @@ python scripts/review-volume.py /path/to/local /path/to/new-report --chars 袴�
 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。
 ```
 
-原字体和其他第三方材料的许可条款见[数据许可与署名](https://github.com/1yx/makemeasongti/blob/main/LICENSE.md)。分享时请保留适用的版权和来源声明。修改过数据时，请说明改动并保留已有修改记录。署名可按媒介合理调整。
+原字体和其他第三方材料的许可条款见[数据许可与署名](https://github.com/1yx/makemeasongti/blob/main/LICENSE.md)。

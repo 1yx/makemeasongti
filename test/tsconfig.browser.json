@@ -6,5 +6,5 @@
     "customConditions": ["browser"],
     "lib": ["ES2022", "DOM"]
   },
-  "include": ["*.mts"]
+  "include": ["*.mts", "browser/*.mts"]
 }

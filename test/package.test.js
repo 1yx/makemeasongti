@@ -5,6 +5,17 @@ const { test } = require('node:test')
 const { getCharacter } = require('makemeasongti')
 const catalogue = require('makemeasongti/catalogue.json')
 
+test('the animation module loads without a DOM and validates its inputs before drawing', async () => {
+  const { createStrokePlayer, strokeMotion } = await import('makemeasongti/animation')
+  assert.equal(typeof strokeMotion, 'function')
+  const glyph = await getCharacter('袴')
+  assert.throws(() => createStrokePlayer(null, glyph), /SVG element/)
+  const svg = { namespaceURI: 'http://www.w3.org/2000/svg', localName: 'svg' }
+  assert.throws(() => createStrokePlayer(svg, { ...glyph, medians: [] }), /one directed median/)
+  assert.throws(() => createStrokePlayer(svg, glyph, { speed: 0 }), /positive/)
+  assert.throws(() => createStrokePlayer(svg, { strokes: ['M0 0'], medians: [[[0, 0], [0, NaN]]] }), /index 0/)
+})
+
 test('load the same glyph via ESM, CommonJS and the public JSON subpath', async () => {
   const esm = await import('makemeasongti')
   const glyph = require('makemeasongti/glyphs/86ef.json')
@@ -22,6 +33,15 @@ test('the vertical in 袴 meets the full diagonal of the second stroke', async (
   const bottom = '190.464 359.424'
   assert.ok(strokes[1].includes(top + ' L ' + bottom))
   assert.ok(strokes[2].includes(bottom + ' L ' + top))
+})
+
+test('the falling stroke and level bar in 妈 retain their shared tip', async () => {
+  const { strokes } = await getCharacter('妈')
+  const tip = '450.56 596.992'
+  // The sweep keeps the font's lower curve. The bar returns to its level baseline.
+  assert.ok(strokes[1].includes(tip + ' Q 444.416 589.824 436.224 587.776'))
+  assert.ok(strokes[2].includes(tip))
+  assert.ok(strokes[2].includes('423.936 591.872 L 52.224 591.872'))
 })
 
 test('report differences between source counts and published strokes', async () => {

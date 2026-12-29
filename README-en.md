@@ -6,7 +6,7 @@
 
 **11,062 Chinese characters, 133,685 strokes.** The dataset covers all **8,105 characters** in the Table of General Standard Chinese Characters. Each stroke pairs an SVG outline with a directed centerline. Use them for stroke order animations, tracing exercises or type analysis. The drawings are based on Wenjin Mincho 2.100, a Songti (宋体) typeface.
 
-[Explore the data](https://chinese-typing-practice.com/projects/makemeasongti/explorer/) · [Project overview](https://chinese-typing-practice.com/projects/makemeasongti) · [One character in JSON](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/5b8b.json) · [Downloads](https://github.com/1yx/makemeasongti/releases) · [Attribution](https://github.com/1yx/makemeasongti/blob/main/README-en.md#use-and-attribution)
+[Explore the data](https://chinese-typing-practice.com/projects/makemeasongti/explorer/) · [Stroke player](#animate-the-strokes-in-svg) · [Project overview](https://chinese-typing-practice.com/projects/makemeasongti) · [One character in JSON](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/5b8b.json) · [Downloads](https://github.com/1yx/makemeasongti/releases) · [Attribution](https://github.com/1yx/makemeasongti/blob/main/README-en.md#use-and-attribution)
 
 [![The full character 宋, its seven individual stroke outlines, and their directed centerlines. Dots mark the starting points and arrows show direction.](https://github.com/1yx/makemeasongti/blob/main/assets/songti-strokes.png?raw=true)](https://chinese-typing-practice.com/projects/makemeasongti/explorer/#宋)
 
@@ -36,16 +36,45 @@ The [Node.js entry point](https://github.com/1yx/makemeasongti/blob/main/index.j
 
 ### In the browser
 
-When bundling the [browser entry point](https://github.com/1yx/makemeasongti/blob/main/browser.mjs), pass the absolute URL of a glyph directory. This example loads one glyph from a pinned npm release.
+When bundling the [browser entry point](https://github.com/1yx/makemeasongti/blob/main/browser.mjs), pass the absolute URL of a glyph directory. The example below works once version 1.0.3 is on npm. For a GitHub release archive, you can also host the glyph files yourself as described below.
 
 ```js
 import { getCharacter } from 'makemeasongti'
 
-const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@1.0.2/volume/glyphs/'
+const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@1.0.3/volume/glyphs/'
 const glyph = await getCharacter('𬉼', directory) // Requests 2c27c.json
 ```
 
 To serve the files yourself, copy [`volume/glyphs/`](https://github.com/1yx/makemeasongti/tree/main/volume/glyphs) into your static assets and pass the directory URL, for example `new URL('/glyphs/', location.origin).href`. A 404 response returns `undefined`. Other request errors are thrown.
+
+### Animate the strokes in SVG
+
+Version 1.0.3 adds `makemeasongti/animation` for playing a whole character or looping a single stroke. [Preview the stroke order](https://chinese-typing-practice.com/projects/makemeasongti/explorer/) or install this version directly from GitHub Releases.
+
+```sh
+npm install https://github.com/1yx/makemeasongti/releases/download/v1.0.3/makemeasongti-1.0.3.tgz
+```
+
+Add `<svg id="songti" width="240" height="240" aria-label="宋"></svg>` to the page and use a bundler that supports JSON imports.
+
+```js
+import { createStrokePlayer } from 'makemeasongti/animation'
+import song from 'makemeasongti/glyphs/5b8b.json'
+
+const svg = document.querySelector('#songti')
+const player = createStrokePlayer(svg, song)
+
+// Call this on a thumbnail click. Indices start at zero.
+function toggleStroke(i) {
+  player.select(player.selected === i ? null : i)
+}
+```
+
+The [player](https://github.com/1yx/makemeasongti/blob/main/animation.mjs) reveals each outline along its original directed centerline, including the tips and hooks beyond the endpoints. It leaves the data unchanged. Playback loops automatically unless the browser requests reduced motion.
+
+Pass `{ color: i => colors[i] }` to supply one color per stroke. A selected stroke keeps its original index and repeats until you select it again. Use `player.pause()` and `player.play()` to control playback, `player.seek(2, 0.5)` to pause halfway through the third stroke, and `player.destroy()` on unmount. See the [TypeScript declarations](https://github.com/1yx/makemeasongti/blob/main/animation.d.mts).
+
+The player uses [stroke-motion.mjs](https://github.com/1yx/makemeasongti/blob/main/stroke-motion.mjs). The package includes its [MIT license notice](https://github.com/1yx/makemeasongti/blob/main/licenses/makemeasongti-web-MIT.txt).
 
 ### TypeScript
 
@@ -104,7 +133,7 @@ Special thanks to [Takushun Wu](https://github.com/takushun-wu), creator of Wenj
 
 ## Explorer and engine
 
-The [web branch](https://github.com/1yx/makemeasongti/tree/web) contains the Astro source for the [dataset explorer](https://chinese-typing-practice.com/projects/makemeasongti/explorer/). The [engine branch](https://github.com/1yx/makemeasongti/tree/engine) contains the [algorithm](https://github.com/1yx/makemeasongti/blob/engine/docs/algorithm-en.md), [editable plans](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README-en.md) and [reproduction guide](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md). To verify a complete copy, keep [`volume/`](https://github.com/1yx/makemeasongti/tree/main/volume) intact and run the engine’s [`songti check`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/volume.py) command.
+The [dataset explorer](https://chinese-typing-practice.com/projects/makemeasongti/explorer/) plays whole characters or individual strokes and lets you inspect and save JSON, SVG and centerlines. The [web branch](https://github.com/1yx/makemeasongti/tree/web) contains the source for the static viewer. The [engine branch](https://github.com/1yx/makemeasongti/tree/engine) contains the [algorithm](https://github.com/1yx/makemeasongti/blob/engine/docs/algorithm-en.md), [editable plans](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README-en.md) and [reproduction guide](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md). To verify a complete copy, keep [`volume/`](https://github.com/1yx/makemeasongti/tree/main/volume) intact and run the engine’s [`songti check`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/volume.py) command.
 
 ### Recheck stroke boundaries
 
@@ -118,7 +147,7 @@ Omit `--chars` to check the full dataset or `--passes` to use all default revisi
 
 ### Build the npm package
 
-From the repository root, run `npm ci`, `npm test`, `npm run test:types` and `npm pack`. The [prepack check](https://github.com/1yx/makemeasongti/blob/main/scripts/check-volume.js) checks the SHA-256 digests of the glyphs, catalogue, summary and verification records. Each glyph must match the drawing that passed independent inspection. The npm package includes the per-character files, index, summary, reader, types and notices. The repository and the GitHub release archive also provide the combined JSON Lines file, verification evidence and checksums.
+From the repository root, run `npm ci`, `npm test`, `npm run test:types` and `npm pack`. The [prepack check](https://github.com/1yx/makemeasongti/blob/main/scripts/check-volume.js) checks the SHA-256 digests of the glyphs, combined JSON Lines file, catalogue, summary and verification records. Each glyph must match the drawing that passed independent inspection. The npm package includes the per-character files, index, summary, reader, SVG player, types and notices. The repository and the GitHub release archive also provide the combined JSON Lines file, verification evidence and checksums.
 
 ## Feedback
 
@@ -131,6 +160,8 @@ Use the authors, version and project URL in [CITATION.cff](https://github.com/1y
 ## Use and attribution
 
 Chinese character stroke data by [Make Me a Songti](https://chinese-typing-practice.com/projects/makemeasongti), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+**If you use this dataset on a website, in an app, or in another publicly available work, please credit Make Me a Songti and, where reasonably practicable, include a link to the project.**
 
 **Markdown**
 

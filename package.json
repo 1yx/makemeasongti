@@ -1,6 +1,6 @@
 {
   "name": "makemeasongti",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Songti stroke outlines, directed medians and stroke order for 11,062 Chinese characters.",
   "homepage": "https://chinese-typing-practice.com/projects/makemeasongti",
   "repository": {
@@ -33,6 +33,11 @@
       "browser": "./browser.mjs",
       "default": "./index.js"
     },
+    "./animation": {
+      "types": "./animation.d.mts",
+      "import": "./animation.mjs",
+      "default": "./animation.mjs"
+    },
     "./glyphs/*.json": {
       "types": "./types/glyph.d.ts",
       "default": "./volume/glyphs/*.json"
@@ -52,6 +57,9 @@
     "index.d.ts",
     "types/*.d.ts",
     "browser.mjs",
+    "animation.mjs",
+    "animation.d.mts",
+    "stroke-motion.mjs",
     "volume/glyphs/*.json",
     "volume/catalogue.json",
     "volume/summary.json",
