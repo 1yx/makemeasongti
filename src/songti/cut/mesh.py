@@ -75,8 +75,11 @@ def attempt(
     )
     if anchored:
         _anchor_edges(anchored, native.shape, edges, guides)
-    _drop_crossing_diagonals(native.shape, edges, seams, tangents, shapes)
-    faces, final, regions = _partition(k, native.shape, edges, shapes, mode, anchored)
+    regions = _regions(k, native.shape, len(shapes))
+    _drop_crossing_diagonals(
+        native.shape, edges, seams, tangents, shapes, guides, mode, regions, anchored
+    )
+    faces, final = _partition(native.shape, edges, shapes, mode, regions, anchored)
     locked = anchored.ids if anchored else ()
     resolve_contacts(final, [s for s in seams if s in edges], locked=locked)
     restore_returns(final, names, native.loops, tangents, edges, native.shape, locked)
@@ -250,7 +253,48 @@ def _extended_rail(ink, sides, aligned, edges, tangents, cell):
                 return rail
 
 
-def _drop_crossing_diagonals(ink, edges, seams, tangents, shapes):
+def _shared_crossing(cell, shapes, guides, mode, regions=None, anchored=None, *, enclosed=False):
+    """Check two traversals, accounting for distortion of the transferred guides."""
+    coverage = sh.area(sh.intersection(shapes, cell)) / cell.area
+    owners = np.flatnonzero(coverage > 0.5)
+    if len(owners) != 2 or any(len(guides[i]) < 2 for i in owners):
+        return False
+    scores = coverage[None, :]
+    _restrict(scores, [cell], regions, anchored)
+    if np.any(scores[0, owners] < 0):
+        return False
+    assigned = assign_faces([cell], shapes, scores, mode)[0]
+    shared = np.array_equal(np.flatnonzero(assigned), owners)
+    if not shared and not enclosed:
+        return False
+
+    # A guide may graze a third side. Test both possible pairs of opposite sides.
+    q = np.asarray(cell.exterior.coords)
+    sides = sh.linestrings(np.stack((q[:-1], q[1:]), axis=1))
+    lines = [LineString(guides[i]) for i in owners]
+    hits = sh.crosses(lines, sides[:, None])
+    spans = hits[:2] & hits[2:]
+    if shared and ((spans[0, 0] and spans[1, 1]) or (spans[0, 1] and spans[1, 0])):
+        return True
+
+    # Four native continuations also constrain a crossing when one warped
+    # guide clips a corner. Both guides must pass through distinct sides and
+    # at least one must span the cell. A pen end cannot establish a crossing.
+    if not enclosed or not spans.any() or np.any(hits.sum(axis=0) < 2):
+        return False
+    if hits.any(axis=1).sum() < 3 or any(cell.intersects(line.boundary) for line in lines):
+        return False
+    # A straight band of constant width can survive an offset projection.
+    # Its two native rails support keeping the whole face for graph assembly.
+    if shared:
+        return True
+    dx, dy = np.diff(q, axis=0).T
+    return np.any(abs(dx[:2] * dy[2:] - dy[:2] * dx[2:]) < 1e-6)
+
+
+def _drop_crossing_diagonals(
+    ink, edges, seams, tangents, shapes, guides, mode, regions=None, anchored=None
+):
     """Keep a simple crossing in one piece before assigning any ink."""
     aligned = set(seams)
     loose = {e for e, kind in edges.items() if kind == "junction" and e not in aligned}
@@ -268,7 +312,12 @@ def _drop_crossing_diagonals(ink, edges, seams, tangents, shapes):
         a, c = keys[i]
         b, d = keys[j]
         sides = {tuple(sorted((p, q))) for p in (a, c) for q in (b, d)}
-        if not sides <= edges.keys() or len(sides & aligned) < 2:
+        # Native contacts must support both directions. Two opposite
+        # contacts alone can be the edges of a single uninterrupted bar.
+        contacts = sides & aligned
+        if not sides <= edges.keys() or len(contacts) < 2:
+            continue
+        if len(contacts) == 2 and not set.intersection(*(set(side) for side in contacts)):
             continue
         cell = Polygon([a, b, c, d])
         if not ink.covers(cell) or ink.boundary.intersection(cell).length > 0:
@@ -284,12 +333,10 @@ def _drop_crossing_diagonals(ink, edges, seams, tangents, shapes):
         # outside stroke to this cell. Never split a neighbouring seam either.
         if rail is not None and not index.query(rail.difference(cell), predicate="crosses").size:
             extend.add(tuple(sorted(rail.coords)))
-        else:
-            # Two distinct projections must each cover most of this cell.
-            # A lone tip or competing strokes need the original alternatives.
-            coverage = sh.area(sh.intersection(shapes, cell))
-            if np.count_nonzero(coverage > cell.area / 2) != 2:
-                continue
+        elif not _shared_crossing(
+            cell, shapes, guides, mode, regions, anchored, enclosed=len(contacts) == 4
+        ):
+            continue
         remove.update((keys[i], keys[j]))
     for edge in remove:
         del edges[edge]
@@ -297,7 +344,31 @@ def _drop_crossing_diagonals(ink, edges, seams, tangents, shapes):
         edges.setdefault(edge, "junction")
 
 
-def _partition(k, ink, edges, shapes, mode, anchored):
+def _regions(k, ink, count):
+    if lookup.get() != "regions":
+        return None
+    from songti.cut.retrieval.components import detached_layout
+
+    lib = active_library()
+    return detached_layout(k, lib.structures[k], lib.catalog["models"], ink) or [
+        (list(range(count)), ink)
+    ]
+
+
+def _restrict(scores, faces, regions, anchored):
+    """Apply the same component boundaries to a trial cell and the final mesh."""
+    if regions:
+        allowed = np.zeros_like(scores, dtype=bool)
+        for ids, region in regions:
+            allowed[:, ids] = sh.contains(region, sh.point_on_surface(faces))[:, None]
+        scores[~allowed] = -1
+    if anchored:
+        inside = sh.contains(anchored.region, sh.point_on_surface(faces))
+        upper = np.isin(np.arange(scores.shape[1]), anchored.ids)
+        scores[inside[:, None] != upper[None, :]] = -1
+
+
+def _partition(ink, edges, shapes, mode, regions, anchored):
     """Intersect each face with each warped stroke, enforcing known region boundaries."""
     net = unary_union([ink.boundary] + [LineString(e) for e in edges])
     faces = [g for g in polygonize(net) if ink.contains(g.representative_point())]
@@ -305,24 +376,10 @@ def _partition(k, ink, edges, shapes, mode, anchored):
         sh.area(sh.intersection(np.array(faces)[:, None], np.array(shapes)[None, :]))
         / np.array([g.area for g in faces])[:, None]
     )
-    regions = None
-    if lookup.get() == "regions":
-        from songti.cut.retrieval.components import detached_layout
-
-        regions = detached_layout(
-            k, active_library().structures[k], active_library().catalog["models"], ink
-        ) or [(list(range(len(shapes))), ink)]
-        allowed = np.zeros_like(scores, dtype=bool)
-        for ids, region in regions:
-            allowed[:, ids] = sh.contains(region, sh.point_on_surface(faces))[:, None]
-        scores[~allowed] = -1
-    if anchored:
-        inside = sh.contains(anchored.region, sh.point_on_surface(faces))
-        upper = np.isin(np.arange(len(shapes)), anchored.ids)
-        scores[inside[:, None] != upper[None, :]] = -1
+    _restrict(scores, faces, regions, anchored)
     owner = assign_faces(faces, shapes, scores, mode)
     graph = FaceGraph(faces, owner, scores, anchored=anchored is not None)
-    return faces, graph.assemble(), regions
+    return faces, graph.assemble()
 
 
 def _constrain(k, final, ink, matches, mode, regions, anchored):

@@ -35,6 +35,34 @@ class AdaptiveSearch(unittest.TestCase):
                 glyph, _ = infer_one("甲", "adaptive")
                 self.assertEqual(glyph, first[0])
 
+    def test_retry_a_split_turn_only_on_the_best_unresolved_layout(self):
+        good = draft("fixed")
+        original = draft("original", [2, 3])
+        original[1]["split_turns"] = [(1, 3)]
+        fallback = draft("fitted", [], [1])
+        for last, expected in [
+            (good, good),
+            (draft("partial", [3]), original),
+            (fallback, fallback),
+            (ValueError(), original),
+        ]:
+            with (
+                self.subTest(last=last),
+                patch(
+                    "songti.infer.project_once", side_effect=[original, draft("wide", [2, 3]), last]
+                ),
+            ):
+                glyph, trace = infer_one("甲", "adaptive")
+                self.assertEqual(glyph, expected[0])
+                self.assertEqual(trace["attempts"][0]["split_turns"], [(1, 3)])
+                self.assertEqual([p["search"] for p in trace["attempts"]], ["fast", "wide", "deep"])
+        with patch(
+            "songti.infer.project_once", side_effect=[original, draft("better", [1])]
+        ) as search:
+            glyph, _ = infer_one("乙", "adaptive")
+            self.assertEqual(glyph["id"], "better")
+            self.assertEqual(search.call_count, 2)
+
     def test_deep_search_is_a_last_resort_and_programming_errors_escape(self):
         with patch(
             "songti.infer.project_once", side_effect=[ValueError(), ValueError(), draft("c")]

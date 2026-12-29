@@ -50,13 +50,17 @@ Start at [infer.py](https://github.com/1yx/makemeasongti/blob/engine/src/songti/
 | `fast` | Baseline | Prefer the first workable layout. |
 | `wide` | Questionable layout | Try alternative layouts, samples and component correspondences. |
 | `deep` | Difficult cases | Add local region search, repartitioning, bridges and anchors. |
-| `adaptive` | Default | Start with `fast`. Run `wide` for missing drawings or unresolved cuts. Automatically use `deep` only if neither earlier pass produces a valid drawing. |
+| `adaptive` | Default | Start with `fast`. Run `wide` for missing drawings or unresolved cuts. Try `deep` if neither pass produces a drawing or the best draft has a horizontal that looks detached from an unresolved turn. |
 
 Rank complete drawings by unresolved segmentation problems, then median fallbacks. On a tie, retain the earlier drawing. An empty `unresolved` list under `search/` describes the generator’s findings. Independent verification still has to measure the drawing.
 
 ## 2. Assign ink to strokes
 
 [mesh.py](https://github.com/1yx/makemeasongti/blob/engine/src/songti/cut/mesh.py) snaps projected edges toward concave corners, joins contact points with chords and partitions the ink into small faces. Projection and guides supply initial ownership. Assign weakly matched fragments without copying a neighbor’s ink to fill an empty stroke.
+
+Two diagonals can split a crossing into four triangles. The engine looks for edges of the original glyph that continue in both directions. Two opposite edges alone could belong to one stroke. If the continuations support both directions and no other cut crosses the interior, the engine tries assigning the whole region. Usually each guide spans a different pair of opposite sides, and both strokes receive the region.
+
+When all four sides continue native edges, the engine can account for a warped guide. In the last two strokes of 渡, one guide exits through an adjacent side. Both guides still enter and leave the region. Together they cross at least three different sides, and one guide spans two opposite sides. If the first assignment gives the region to just one stroke, the engine also requires two parallel native edges. The face graph can then reconnect the ends of a constant-width stroke across that region. Component boundaries still apply. The engine preserves cuts from the template and any straight edge that must continue through the crossing.
 
 - [face_graph.py](https://github.com/1yx/makemeasongti/blob/engine/src/songti/cut/face_graph.py) stores one row per face and one column per stroke. A crossing may set several columns in one row. A point contact cannot repair a disconnected stroke. Search through shared edges for paths within the ink, then redistribute remaining fragments.
 - [cut/joins/](https://github.com/1yx/makemeasongti/tree/engine/src/songti/cut/joins) distinguishes crossings, contacts, shared edges and turns. [ownership.py](https://github.com/1yx/makemeasongti/blob/engine/src/songti/cut/joins/ownership.py) coordinates ownership. [bar_ends.py](https://github.com/1yx/makemeasongti/blob/engine/src/songti/cut/joins/bar_ends.py) handles horizontal and vertical ends and [diagonal_ends.py](https://github.com/1yx/makemeasongti/blob/engine/src/songti/cut/joins/diagonal_ends.py) handles diagonals.
@@ -95,6 +99,14 @@ Save unresolved issues with the candidate. Verification makes its own decision f
 | [caps.mjs](https://github.com/1yx/makemeasongti/blob/engine/src/songti/js/median/caps.mjs), [finish.mjs](https://github.com/1yx/makemeasongti/blob/engine/src/songti/js/median/finish.mjs) | Calculate pen-down and pen-up points and record measurements. |
 | [ti-median.mjs](https://github.com/1yx/makemeasongti/blob/engine/src/songti/js/ti-median.mjs) | Fit rising strokes and related upward segments using reference edges. |
 | [direction.mjs](https://github.com/1yx/makemeasongti/blob/engine/src/songti/js/direction.mjs), [median-outside.mjs](https://github.com/1yx/makemeasongti/blob/engine/src/songti/js/median-outside.mjs) | Orient the path and locally retract out-of-bounds points. |
+
+### A serif shared by two strokes
+
+Isolate the third stroke of 妈. Its lower edge should be level. Cutting along the diagonal seam at the start of the preceding left-falling stroke leaves a bulge under the horizontal and clips the head of the other stroke. Once the curves and stroke positions are known, [shared_serifs.py](../src/songti/cut/joins/shared_serifs.py) extends the left edge of the falling stroke and gives it the original lower curve. A separate curve runs from the tip of the horizontal into its level lower edge, tangent to the shaft. The two strokes share part of the serif. In 妈 the horizontal covers part of the head of the falling stroke, while its own tip remains fully visible. The feature vector therefore records coverage only at the start of the falling stroke.
+
+If a neighboring stroke clips the tip, the engine projects the missing point and trims the result to the actual seam. Only the start of the falling stroke and the end of the horizontal move along their respective paths. The edit must preserve the union of the two outlines and leave any third stroke untouched. Otherwise the original drawing stands. The search log lists the affected one-based stroke numbers in `shared_serifs`. The inspector checks the saved drawing independently.
+
+A misplaced cut through a turn can give a horizontal the same bulge. The search records a pair in `split_turns` when a sloping seam connects the rounded return to the lower edge of the horizontal and the other side belongs to an unresolved turning stroke. Adaptive search tries another partition and adopts the whole new drawing only if it resolves every cut. Otherwise it keeps the earlier candidate. The inspector checks the saved result in either case.
 
 [stroke-forms.mjs](https://github.com/1yx/makemeasongti/blob/engine/src/songti/js/stroke-forms.mjs) classifies shapes, [stroke-contacts.mjs](https://github.com/1yx/makemeasongti/blob/engine/src/songti/js/stroke-contacts.mjs) records neighbors and [stroke_dimensions.mjs](https://github.com/1yx/makemeasongti/blob/engine/src/songti/js/stroke_dimensions.mjs) summarizes measurements for retrieval and candidate comparison. Equal-length guides can run in opposite directions. [A regression test](https://github.com/1yx/makemeasongti/blob/engine/tests/median.test.mjs) supplies forward, reversed and forward guides in one process to check that direction is recomputed.
 

@@ -64,6 +64,7 @@ STRATEGIES = ("fast", "wide", "deep", "adaptive")
 
 def project_once(char: str, strategy: str) -> tuple[dict, dict]:
     """Fit one layout with zero, several, or exhaustive alternative searches."""
+    from songti.cut.joins.shared_serifs import share_serifs, split_turns
     from songti.cut.library import active_library
     from songti.cut.roles import align_roles
     from songti.cut.split import project
@@ -74,27 +75,36 @@ def project_once(char: str, strategy: str) -> tuple[dict, dict]:
     draft, trace = project(char, strategy)
     if char in trace["donors"]:
         raise RuntimeError(f"Self-donation: {char}")
-    ink = lib.ink(char).path
-    fit = fitter().fit(ink, names, draft)
+    ink = lib.ink(char)
+    fit = fitter().fit(ink.path, names, draft)
     glyph = fit.pop("glyph")
     check_glyph(glyph, char, len(names))
     for path in glyph["strokes"]:
         validate_path(path)
     # Slot numbers in the fitting log refer to the pre-alignment drawing.
+    if turns := split_turns(names, glyph["strokes"], trace["unresolved"]):
+        trace["split_turns"] = turns
     swaps = align_roles(
         lib.structures[char],
         lib.catalog["models"][char]["glyph"],
         glyph["strokes"],
         glyph["medians"],
     )
+    # End contacts need the restored Béziers and the final stroke roles.
+    if pairs := share_serifs(names, glyph["strokes"], glyph["medians"], ink.shape):
+        trace["shared_serifs"] = pairs
+        check_glyph(glyph, char, len(names))
+        for pair in pairs:
+            for slot in pair:
+                validate_path(glyph["strokes"][slot - 1])
     return glyph, dict(trace, **fit, swaps=swaps, search=strategy)
 
 
 def infer_one(char: str, strategy: str) -> tuple[dict, dict]:
     """Escalate cost from the current search only, never from an audit verdict.
 
-    An alternative layout is tried for an unresolved draft. Reserve the most
-    expensive graph search for cases where neither layout produced a usable file.
+    Reserve graph search for a missing draft or a bend that may have been
+    split into a false horizontal ending and a truncated turning stroke.
     A low search cost says nothing about the independent acceptance decision.
     """
     from songti.cut.retrieval.trials import search_scope
@@ -108,10 +118,11 @@ def _search(char: str, strategy: str) -> tuple[dict, dict]:
 
     if strategy != "adaptive":
         return project_once(char, strategy)
-    candidates = []
+    best = None
     attempts = []
     for mode in ("fast", "wide", "deep"):
-        if mode == "deep" and candidates:
+        retry_turn = mode == "deep" and best is not None
+        if retry_turn and not best[2].get("split_turns"):
             break
         try:
             drawing, trace = project_once(char, mode)
@@ -120,12 +131,18 @@ def _search(char: str, strategy: str) -> tuple[dict, dict]:
             continue
         score = len(trace["unresolved"]), len(trace["fallback"])
         attempts.append(dict(search=mode, unresolved=score[0], fallback=score[1]))
-        candidates.append((score, drawing, trace))
+        if turns := trace.get("split_turns"):
+            attempts[-1]["split_turns"] = turns
+        # Replace the whole layout only when the retry resolves all cuts.
+        if retry_turn and score[0]:
+            break
+        if best is None or score < best[0]:
+            best = score, drawing, trace
         if not score[0]:
             break
-    if not candidates:
+    if best is None:
         raise ValueError(f"All projections failed: {attempts}")
-    _, drawing, trace = min(candidates, key=lambda result: result[0])
+    _, drawing, trace = best
     return drawing, dict(trace, attempts=attempts)
 
 

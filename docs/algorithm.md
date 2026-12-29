@@ -50,13 +50,17 @@ flowchart TD
 |`fast`|建立首稿基线|优先返回第一种可用布局|
 |`wide`|布局有疑点|尝试替代布局、不同样本和部件对应|
 |`deep`|研究难例|增加局部区域搜索、重分面、桥和锚点尝试|
-|`adaptive`|默认批处理|先用 `fast`。缺稿或有未解切分问题时再跑 `wide`。前两者都不能生成合法稿件才自动运行 `deep`|
+|`adaptive`|默认批处理|先用 `fast`。缺稿或有未解切分问题时再跑 `wide`。前两者都缺稿，或最优稿的横尾与未解折笔共用可疑斜缝时，尝试 `deep`|
 
 若有多个可用稿，先比较未解决的切分问题数，再比较中线回退次数，平局保留先前整稿。这个选择以整稿为单位。`search/` 中的 `unresolved` 为空也不能推出该字已通过。
 
 ## 2. 把原墨分配给笔画
 
 [cut/mesh.py](https://github.com/1yx/makemeasongti/blob/engine/src/songti/cut/mesh.py) 将候选笔缘贴近原轮廓的凹角，补上接触点之间的弦，生成待分配的小区域。投影和导引线给出初始归属。没有强匹配的区域仍要找到所属笔画，不能把邻笔已认领的墨迹直接借来填空。
+
+交叉处的两条对角线可能把一块共享墨迹切成四个三角形。引擎先检查两个方向是否都有接续的原字笔缘。只有两条对边能接续时，眼前可能只有一条笔身，切线要保留。若两个方向都有依据，且没有其他切线经过内部，就试算整块墨迹的归属。通常，两条导引线应分别穿过两组对边，两笔也都能分到这块墨迹。
+
+四条边都能接续时，原字还提供了额外的线索。例如「渡」的末两笔相交，一条导引线变形后从邻边穿出。只要两条线都穿入又穿出，总共穿过至少三条不同的边，且至少一条线贯穿一组对边，仍可把交叉区留成一整块。若初次分配只有一笔拿到这块墨迹，还须有一组平行的原字笔缘，后续才能让分区图沿等宽笔身连接两端。部件边界始终有效。需要穿过交叉区接续的直边、模板带来的真实切口都保留。
 
 - [face_graph.py](https://github.com/1yx/makemeasongti/blob/engine/src/songti/cut/face_graph.py) 用矩阵记录归属，每行是一个面，每列是一笔。交叉处同一行可有多列命中。两个面只在一点接触时，不能用这个点连接断笔。沿有公共边的面寻找墨内通路，重新分配剩余碎片。
 - [`cut/joins/`](https://github.com/1yx/makemeasongti/tree/engine/src/songti/cut/joins) 区分穿过、相接、共边和折角。[`ownership.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/cut/joins/ownership.py) 协调交界处的归属，[`bar_ends.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/cut/joins/bar_ends.py) 和 [`diagonal_ends.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/cut/joins/diagonal_ends.py) 分别处理横竖笔端和斜笔端。
@@ -98,6 +102,14 @@ flowchart TD
 |[`js/median/caps.mjs`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/js/median/caps.mjs)、[`finish.mjs`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/js/median/finish.mjs)|计算起收点，整理轨迹和测量说明|
 |[`js/ti-median.mjs`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/js/ti-median.mjs)|按参考笔缘拟合提和类似提的上行段|
 |[`js/direction.mjs`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/js/direction.mjs)、[`median-outside.mjs`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/js/median-outside.mjs)|校正方向，局部回收越界点|
+
+### 横尾和撇头共用衬线
+
+把「妈」的第三笔单独拿出来看，横的下缘应当水平。如果沿着撇头与横尾之间的斜缝切开，横尾会向下鼓出一块，撇头也会缺一角。[shared_serifs.py](../src/songti/cut/joins/shared_serifs.py) 在曲线还原、笔位确定后处理这种接缝。它沿撇的左缘向上延伸，将原来的下弧留给撇，再从横的尖端接一段与笔身下缘相切的回弧。两笔共用衬线的一部分。在「妈」里，横盖住了撇头，自己的收笔仍然完整。五项特征中，撇的「起笔被遮挡」为「有」，横的「收笔被遮挡」为「无」。
+
+若邻笔截短了横尾，先推算完整尖端的位置，再沿实际接缝截回。只重定位撇的起点和横的终点。两笔合并后的墨迹必须保持不变，共享区域不能占用第三笔。任一条件不满足，保留原稿。搜索记录的 `shared_serifs` 列出调整后的笔号，从 1 起算。验收器另读落盘字稿进行检查。
+
+类似的斜缝还可能来自误切的折笔。例如，把横撇拦腰切开，前半段可能被当作一横。如果横的回弧经过斜缝接到下缘，斜缝另一侧恰好是尚未切好的折笔，搜索记录会用 `split_turns` 标出这两个笔号。默认搜索会再尝试一次局部重分，只有所有切分问题都得到解决，才采用这次生成的整份字稿。仍有疑问时保留原候选。两种结果都要独立验收。
 
 形态测量单独存放。[`stroke-forms.mjs`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/js/stroke-forms.mjs) 分类单笔外形，[`stroke-contacts.mjs`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/js/stroke-contacts.mjs) 记录与邻笔的接触。[`stroke_dimensions.mjs`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/js/stroke_dimensions.mjs) 汇总结果。它们使用轮廓、笔名和中线，供样本检索与候选比较使用。
 

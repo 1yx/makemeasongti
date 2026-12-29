@@ -50,3 +50,27 @@ test("类似提起笔陡斜，短弧回接下缘仍有衬线，削去短弧不�
     "无",
   ]);
 });
+
+test("撇头和横尾共用衬线时，平底横仍有完整的收笔", () => {
+  const shaft = "C 251 235 211 115 30 -60 L 20 -50 Q 185 250 200 400 Z";
+  const sweep =
+    "M 200 400 L 205 445 L 300 405 Q 295 399 288 397 Q 277 394 260 390 " +
+    shaft;
+  const flat =
+    "M 300 405 Q 296 400 274 400 L -40 400 L -45 430 L 190 430 L 233 475 Z";
+  const profiles = (falling) =>
+    measureStrokes({ paths: [falling, flat], names: ["撇", "横"] }).vectors;
+
+  const tail = ["齐横", "无", "有", "无", "无"];
+  assert.deepEqual(profiles(sweep), [
+    ["长撇", "弧", "无", "有", "无"],
+    tail,
+  ]);
+  assert.deepEqual(
+    measureStrokes({ paths: [sweep], names: ["撇"] }).vectors[0],
+    ["长撇", "弧", "无", "无", "无"],
+  );
+  // A single contact point or a shared edge below the shaft leaves the tip clear.
+  assert.deepEqual(profiles("M 200 400 L 260 390 " + shaft)[1], tail);
+  assert.deepEqual(profiles("M 200 400 L 260 400 " + shaft)[1], tail);
+});
