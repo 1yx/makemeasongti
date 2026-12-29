@@ -17,13 +17,19 @@ The edition has **11,062 characters and 133,685 strokes** in the original order 
 | Outside the table | 2,957 | 45,241 | 2,957 | 0 |
 | Total | 11,062 | 133,685 | 11,062 | 0 |
 
-The `transcribe` command took an edition produced by inference, geometric revision and individual checks. Of 2,812,787 boundary coordinate pairs, 2,200,949 could refer directly to original ink. Plans also store interior seams, stroke order and medians that the font does not supply. Assembly and verification run separately through `assemble` and `audit`. Plans exclude previous decisions.
+The `transcribe` command took an edition produced by inference, geometric revision and individual checks. Of 2,812,011 boundary coordinate pairs, 2,200,663 could refer directly to original ink. Plans also store interior seams, stroke order and medians that the font does not supply. Assembly and verification run separately through `assemble` and `audit`. Plans exclude previous decisions.
 
 The assembled `graphics.txt` matched [the published file](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) byte for byte. At 100 px and after downsampling from 400 px, the browser found no missing or excess ink reaching an alpha difference of 160/255. Cross-typeface checks, internal seams, medians and stroke indices still need individual inspection. Reversing a median, for example, leaves the composite image unchanged.
 
-Supplementary measurements found seven medians touching or slightly crossing an edge. At 100 px each stayed within 0.20 px in distance and 1 px in accumulated length. The maximum difference between discretized contours and original ink was 0.097 square pixels. The results apply to this typeface, references and display scale. Larger print sizes and other fonts require separate evaluation.
+For a supplementary check, we approximated each curve with 24 line segments. At 100 px, the largest area difference between the assembled outlines and the original glyph was 0.097 square pixels. Six medians extended slightly beyond their polygonal outlines, each by less than one pixel of total path length. These measurements apply to this typeface, reference set and display scale.
 
-### Where a vertical meets a diagonal
+### Shared serifs in version 1.0.3
+
+In the left half of [妈](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/5988.json), the end of the horizontal and the start of the falling stroke share a serif. Cutting along the diagonal made the horizontal bulge downward. The falling stroke now retains the lower curve, the horizontal returns to a level edge, and the median endpoints sit inside their respective strokes.
+
+Compared with 1.0.2, the outlines and medians of 369 strokes changed across 183 characters. In 180 characters the change involved just the pair. Three required a new cut along a neighboring stroke as well. The other 10,879 glyph files are byte-for-byte identical. Character order, stroke order, path sources and stroke counts are unchanged. Rebuilding from the public font and character list produced the same combined file as the audited edition.
+
+### Vertical and diagonal junctions in version 1.0.2
 
 In [袴](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/88b4.json), the head of stroke 3 covered part of stroke 2. At 100 px the overlap measured 0.61 square pixels. It left the combined silhouette intact but interrupted the diagonal when the strokes were colored separately.
 
@@ -31,42 +37,38 @@ The previous check accepted all 73 affected drawings. The independent overlap ch
 
 ## General inference
 
-We reran the junction rule and independent inspection on all 11,062 saved drawings from the general inference experiment after geometric revision. No outline changed. The per-character results matched byte for byte, with 10,549 passes and 513 drawings for review.
-
-We also ran inference from scratch without saved plans for the 73 affected characters and 17 controls. Both versions produced identical drawings and passed 87 of 90 before revision and 88 after it. 徽 and 襫 still needed review for other strokes. Their saved plans passed the full audit.
+This run excluded the reviewed plans. The engine removes redundant diagonals at a crossing when both strokes have continuous edges and the shared area can be assigned as a whole. Ambiguous cuts remain in place. The engine also tries to share a serif between a horizontal and a falling stroke, and retries the local split when a bend may have been cut in two.
 
 Retrieval excluded each target’s own sample. The library contained 7,157 samples, including 1,172 confirmed by people, 1,519 from baseline comparisons and 4,466 generated recursively. Samples can share indirect ancestry. These figures measure target exclusion within the production library. A blind test with disjoint typefaces, components or sample lineages would measure a different kind of generalization.
 
-### Search strategies on the same inputs
+### From candidates to geometric revision
 
-Only `strategy` differed in the two `run.json` files. All 11,062 records matched on first-attempt success, unresolved positions and median fallback counts. When adaptive search retained the first drawing, the file digest matched too. Both batches used the same independent verifier.
+The `adaptive` strategy produced candidates for all 11,062 characters. We independently audited the candidates after retries and again after geometric revision. Both columns cover the same characters.
 
-| Scope | Total | First attempt | After retries | After revision | Pending | Pass rate |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Tier 1 | 3,500 | 3,304 | 3,409 | 3,434 | 66 | 98.11% |
-| Tier 2 | 3,000 | 2,764 | 2,864 | 2,902 | 98 | 96.73% |
-| Tier 3 | 1,605 | 1,467 | 1,523 | 1,546 | 59 | 96.32% |
-| Official table | 8,105 | 7,535 | 7,796 | 7,882 | 223 | 97.25% |
-| Outside the table | 2,957 | 2,465 | 2,630 | 2,667 | 290 | 90.19% |
-| All characters | 11,062 | 10,000 | 10,426 | 10,549 | 513 | 95.36% |
+| Group | Total | Passed after retries | Passed after revision | Pending | Pass rate |
+|---|---:|---:|---:|---:|---:|
+| Tier 1 | 3,500 | 3,417 | 3,438 | 62 | 98.23% |
+| Tier 2 | 3,000 | 2,870 | 2,902 | 98 | 96.73% |
+| Tier 3 | 1,605 | 1,532 | 1,548 | 57 | 96.45% |
+| Official table | 8,105 | 7,819 | 7,888 | 217 | 97.32% |
+| Outside the table | 2,957 | 2,638 | 2,668 | 289 | 90.23% |
+| All characters | 11,062 | 10,457 | 10,556 | 506 | 95.43% |
 
-Grouping by the first available trajectory reference counts the same 11,062 characters again.
+The next table groups the same characters by their initial reference source.
 
-| Initial reference | Total | First attempt | After retries | After revision | Pending | Pass rate |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Make Me a Hanzi | 7,917 | 7,279 | 7,557 | 7,634 | 283 | 96.43% |
-| AnimCJK | 661 | 569 | 608 | 616 | 45 | 93.19% |
-| Supplementary evidence | 2,484 | 2,152 | 2,261 | 2,299 | 185 | 92.55% |
+| Initial reference | Total | Passed after retries | Passed after revision | Pending | Pass rate |
+|---|---:|---:|---:|---:|---:|
+| Make Me a Hanzi | 7,917 | 7,577 | 7,640 | 277 | 96.50% |
+| AnimCJK | 661 | 610 | 616 | 45 | 93.19% |
+| Supplementary | 2,484 | 2,270 | 2,300 | 184 | 92.59% |
 
-The first attempt left 883 drawings pending and 179 missing. Retries produced a file for every character. Of these, 334 pending and 99 missing cases passed, while seven passes regressed. Geometric revision changed 464 drawings, gained 123 passes and lost none. Comparing [matching strokes and locations](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md#new-findings-without-a-status-change) removed 260 findings and added none.
+Geometric revision changed 433 drawings and brought 99 more through independent verification. No passing character fell back to review. Comparing findings at the same stroke and location showed 216 removals and no additions.
 
-Comparing the first attempt directly with the revised batch gives 553 new passes and four losses, a net gain of 549. 孱, 獭 and 韟 regressed during retries and recovered after revision. 寄, 孽, 藝 and 聻 remained pending. Adding gains across stages would count recoveries twice. No audit-based choice between competing versions was made for individual characters.
-
-Among the 513 remaining cases, cross-typeface order and structural differences each affected 217 characters, internal edge turns affected 201 and overlapping regions without the required crossing affected 185. A character may have multiple findings. The separately assembled and independently verified edition includes all 513.
+General inference left 506 characters for review. Cross-typeface comparisons found order discrepancies in 214 characters and structural differences in 209. Another 195 had internal edge turns and 178 had strokes that failed to cross in their shared region. Categories can overlap. The separately assembled, reviewed edition passed independent verification for all 506 characters.
 
 ### Why generator warnings cannot decide approval
 
-After retries, 646 characters had generation warnings and 233 of them passed independent verification. Of 10,416 without warnings, 223 failed. Accepting every unflagged drawing would miss those 223 cases. Repeating the same score adds no independent evidence.
+After retries, 638 candidates had generation warnings and 238 of them passed independent verification. Of 10,424 candidates without warnings, 205 failed. Approving every unflagged drawing would miss those 205 cases.
 
 ### Horizontal strokes crossing one vertical
 
@@ -121,6 +123,6 @@ The following SHA-256 digests identify the source list, stroke order table, plan
 | --- | --- |
 | `gsc_db.csv` | `9948845f17a7865c0f43efa5bbf9d1fa60ecdce02391083cae1e430e5aad9fde` |
 | `汉字笔顺表_通用规范汉字8105.tsv` | `7b63722ad80808a83a0b78ae8514c0913ebd79a726dc5b1835ca5414daa6e575` |
-| [Plan digests in source order](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README-en.md#provenance-and-integrity) | `5e0d11a537e1ea381e8f02767968e915d4b801cf9c0777def1085376cc1be8f6` |
-| [graphics.txt](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) | `14db88095a97d0a079f1b93f761a683f0a6adafe2d9b1649cba5a05f4318ed3c` |
-| [evidence.jsonl](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl) | `2259b07355a6fc73c53b234d7c538005b16537444b85b6c307b75b5574ead8de` |
+| [Plan digests in source order](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README-en.md#provenance-and-integrity) | `10bccd5dfa49daeb0d6d3e00982221d8ed0ca36cc65608461dd5b83de59d6bc1` |
+| [graphics.txt](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) | `e36b2bf888feb18539c5f7d9e6903cf993677ced2923addfb16d7ae93ac23274` |
+| [evidence.jsonl](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl) | `29d5e65646298664e3fd9f1755bc3fc19308a9e599d2ad2aabb7e38b26bf715f` |

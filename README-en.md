@@ -46,7 +46,7 @@ The [main branch](https://github.com/1yx/makemeasongti/blob/main/README-en.md) h
 
 With the original Wenjin Mincho outlines and the reviewed plans, **11,062 characters and 133,685 strokes** were reconstructed and passed independent verification. This measures reproducibility of the edition.
 
-With the target’s own sample excluded, general inference generated candidates for all 11,062 characters. After automatic geometric revision, **10,549 passed and 513 remained pending**. The standard list accounted for 7,882 passes out of 8,105. See the [report](https://github.com/1yx/makemeasongti/blob/engine/docs/results-en.md) for the stages and limitations.
+With the target’s own sample excluded, general inference generated candidates for all 11,062 characters. After automatic geometric revision, **10,556 passed and 506 remained pending**. The standard list accounted for 7,888 passes out of 8,105. See the [report](https://github.com/1yx/makemeasongti/blob/engine/docs/results-en.md) for the stages and limitations.
 
 To try the revision step on the demo or inspect a released drawing, see [Working with drawings](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md).
 

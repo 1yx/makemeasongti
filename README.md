@@ -48,7 +48,7 @@ uv run --no-sync python examples/measure_sample.py build/sample build/demo --htm
 
 在文津宋体修订版上，已从原字与笔画方案重建 **11,062 字、133,685 笔**，并逐字通过独立复验。这个数字衡量修订版的复现能力。
 
-通用推断排除本字样本，能为全部 11,062 字生成候选。完成自动几何修订后，**10,549 字通过独立验收，513 字待复核**。规范表内通过 7,882 / 8,105 字。各阶段的验收结果与限制见[验证报告](https://github.com/1yx/makemeasongti/blob/engine/docs/results.md)。
+通用推断排除本字样本，能为全部 11,062 字生成候选。完成自动几何修订后，**10,556 字通过独立验收，506 字待复核**。规范表内通过 7,888 / 8,105 字。各阶段的验收结果与限制见[验证报告](https://github.com/1yx/makemeasongti/blob/engine/docs/results.md)。
 
 如何在示例上试用几何修订、查阅已发布的字稿，见[字稿使用指南](https://github.com/1yx/makemeasongti/blob/engine/docs/volume.md)。
 
