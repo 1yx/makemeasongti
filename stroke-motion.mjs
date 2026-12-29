@@ -9,7 +9,7 @@ const RADII = [4, 3, 2, 1];
 const MARGIN = RADII.reduce((sum, radius) => sum + radius, 0);
 let surface;
 
-/** Find which cells touch ink, including serifs beyond the median endpoints. */
+/** Find which cells touch ink, including serifs beyond the centerline endpoints. */
 function footprint(shape) {
   if (!surface) {
     const canvas = document.createElement('canvas');
@@ -36,16 +36,91 @@ function footprint(shape) {
   return { cells, left, bottom, right, top };
 }
 
-/** Parameterize the original polyline by distance, without changing any point. */
-function measure(points) {
+// Emit the original commands for tracing. Only the ink timing grid needs chords.
+const TOLERANCE = 0.08; // font units
+
+/** One open subpath, explicit absolute commands, in pen order. */
+function parseCenterline(path) {
+  if (typeof path !== 'string') { throw new TypeError('Expected a centerline SVG string'); }
+  const tokens = path.match(/[MLQC]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|[^\s,]/g);
+  let index = 0;
+  function coordinate() {
+    const value = Number(tokens[index++]);
+    if (!Number.isFinite(value)) { throw new TypeError('Invalid centerline coordinate'); }
+    return value;
+  }
+  if (tokens?.[index++] !== 'M') { throw new TypeError('Expected a centerline starting with M'); }
+  let start = [coordinate(), coordinate()];
+  const curves = [];
+  while (index < tokens.length) {
+    const op = tokens[index++];
+    const degree = op === 'L' ? 1 : op === 'Q' ? 2 : op === 'C' ? 3 : 0;
+    if (!degree) { throw new TypeError('Expected an absolute L, Q or C in centerline'); }
+    const points = [start];
+    for (let k = 0; k < degree; k++) { points.push([coordinate(), coordinate()]); }
+    curves.push(points);
+    start = points[degree];
+  }
+  if (!curves.length) { throw new TypeError('Expected a centerline with at least one segment'); }
+  return curves;
+}
+
+function mix(a, b, t) {
+  return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+}
+
+/** de Casteljau subdivision keeps both the exact curve and its local parameter. */
+function split([a, b, c, d], t) {
+  const ab = mix(a, b, t);
+  if (!c) { return [[a, ab], [ab, b]]; }
+  const bc = mix(b, c, t);
+  const abc = mix(ab, bc, t);
+  if (!d) { return [[a, ab, abc], [abc, bc, c]]; }
+  const cd = mix(c, d, t);
+  const bcd = mix(bc, cd, t);
+  const mid = mix(abc, bcd, t);
+  return [[a, ab, abc, mid], [mid, bcd, cd, d]];
+}
+
+/** The convex hull of the differences between corresponding Bézier controls
+ * bounds the error along the entire chord, even for unevenly spaced controls. */
+function flat(points) {
+  const n = points.length - 1;
+  for (let i = 1; i < n; i++) {
+    const [x, y] = mix(points[0], points[n], i / n);
+    if (Math.hypot(points[i][0] - x, points[i][1] - y) > TOLERANCE) { return false; }
+  }
+  return true;
+}
+
+function draw(line, [, b, c, d]) {
+  if (d) { line.bezierCurveTo(...b, ...c, ...d); }
+  else if (c) { line.quadraticCurveTo(...b, ...c); }
+  else { line.lineTo(...b); }
+}
+
+function measure(centerline) {
+  const curves = parseCenterline(centerline);
+  const segments = [];
   let length = 0;
-  const segments = points.slice(1).map(([x, y], i) => {
-    const [a, b] = points[i];
+
+  function add(points, curve, t0, t1, depth) {
+    if (!flat(points)) {
+      if (depth >= 16) { throw new RangeError('Centerline outside font coordinate range'); }
+      const [left, right] = split(points, 0.5);
+      const middle = (t0 + t1) / 2;
+      add(left, curve, t0, middle, depth + 1);
+      add(right, curve, middle, t1, depth + 1);
+      return;
+    }
+    const [a, b] = points[0], [x, y] = points.at(-1);
     const size = Math.hypot(x - a, y - b);
-    const offset = length;
+    if (!size) { return; }
+    segments.push({ a, b, size, offset: length, dx: (x - a) / size, dy: (y - b) / size, curve, t0, t1 });
     length += size;
-    return { a, b, size, offset, dx: (x - a) / (size || 1), dy: (y - b) / (size || 1) };
-  }).filter(segment => segment.size > 0);
+  }
+  for (const curve of curves) { add(curve, curve, 0, 1, 0); }
+  if (!length || !Number.isFinite(length)) { throw new RangeError('Invalid centerline length'); }
 
   /** Find the nearest segment first. Only the two tips allow signed overrun. */
   function arrival(x, y) {
@@ -63,17 +138,25 @@ function measure(points) {
     return distance;
   }
 
-  /** Trace the optional centerline overlay, clamped to the original endpoints. */
+  /** Keep the exact L/Q/C outline of the trace, truncating only its last command. */
   function trace(distance = length) {
     const line = new Path2D();
-    const start = points[0];
+    const start = [...curves[0][0]];
     let end = start;
     line.moveTo(...start);
-    for (const { a, b, dx, dy, offset, size } of segments) {
-      if (distance <= offset) { break; }
-      const part = Math.min(size, distance - offset);
-      end = [a + dx * part, b + dy * part];
-      line.lineTo(...end);
+    for (const { curve, offset, size, t0, t1 } of segments) {
+      if (distance <= offset && t0 === 0) { break; }
+      if (distance < offset + size) {
+        const t = t0 + (t1 - t0) * ((distance - offset) / size);
+        const [prefix] = split(curve, t);
+        draw(line, prefix);
+        end = prefix.at(-1);
+        break;
+      }
+      if (t1 === 1) {
+        draw(line, curve);
+        end = [...curve.at(-1)];
+      }
     }
     return { line, start, end };
   }
@@ -174,8 +257,8 @@ function partialCell([x, y], times, distance) {
 }
 
 /** Canvas and SVG use the same distance along the stroke for each frame. */
-export function strokeMotion(shape, points) {
-  const timeline = measure(points);
+export function strokeMotion(shape, centerline) {
+  const timeline = measure(centerline);
   let frame;
   return {
     length: timeline.length,

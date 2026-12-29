@@ -7,16 +7,15 @@ const players = new WeakMap()
 let nextId = 0
 
 function checkDrawing(glyph) {
-  const { strokes, medians } = glyph ?? {}
-  if (!Array.isArray(strokes) || !strokes.length || !Array.isArray(medians) || strokes.length !== medians.length) {
-    throw new TypeError('Expected one directed median per stroke')
+  const { strokes, centerline } = glyph ?? {}
+  if (!Array.isArray(strokes) || !strokes.length || !Array.isArray(centerline) || strokes.length !== centerline.length) {
+    throw new TypeError('Expected one directed centerline per stroke')
   }
   for (let i = 0; i < strokes.length; i++) {
-    const line = medians[i]
+    const line = centerline[i]
     if (typeof strokes[i] !== 'string' || !strokes[i].startsWith('M') ||
-        !Array.isArray(line) || line.length < 2 ||
-        !line.every(point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite))) {
-      throw new TypeError(`Invalid stroke or median at index ${i}`)
+        typeof line !== 'string' || !line.trimStart().startsWith('M')) {
+      throw new TypeError(`Invalid stroke or centerline at index ${i}`)
     }
   }
 }
@@ -52,7 +51,7 @@ export function createStrokePlayer(svg, glyph, options = {}) {
   const pens = glyph.strokes.map((d, i) => {
     const fill = typeof color === 'function' ? color(i) : color
     const path = node('path', { d, fill, 'data-stroke': i })
-    const motion = strokeMotion(new window.Path2D(d), glyph.medians[i])
+    const motion = strokeMotion(new window.Path2D(d), glyph.centerline[i])
     if (guideColor) layer.append(node('path', { d, fill: guideColor }))
     return { path, motion, duration: 330 + Math.min(980, 0.65 * motion.length) }
   })

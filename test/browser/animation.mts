@@ -11,7 +11,12 @@ player.select(null)
 player.play()
 player.pause()
 const position: number = player.progress
-const clip: string = strokeMotion(new Path2D(song.strokes[0]), song.medians[0]!).frame(position).clip
+const shape = new Path2D(song.strokes[0])
+const motion = strokeMotion(shape, song.centerline[0]!)
+const clip: string = motion.frame(position).clip
+const end: [number, number] = motion.trace(motion.length / 2).end
+// @ts-expect-error The public motion API expects a single SVG path string.
+strokeMotion(shape, [[10, 50], [90, 50]])
 player.destroy()
 // @ts-expect-error An HTML element cannot be an SVG drawing surface.
 createStrokePlayer(document.body, song)

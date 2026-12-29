@@ -14,7 +14,12 @@ exports.getCharacter = async function getCharacter(character, glyphsURL) {
   const name = character.codePointAt(0).toString(16) + '.json'
   try {
     const text = await readFile(join(__dirname, 'volume', 'glyphs', name), 'utf8')
-    return JSON.parse(text)
+    const glyph = JSON.parse(text)
+    if (glyph?.char !== character || !Array.isArray(glyph.centerline) ||
+        glyph.centerline.length !== glyph.strokes?.length) {
+      throw new Error(`Invalid centerline data in ${name}`)
+    }
+    return glyph
   } catch (error) {
     if (error.code === 'ENOENT') return undefined
     throw error

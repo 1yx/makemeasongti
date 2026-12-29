@@ -1,4 +1,4 @@
-import type { Glyph, Point } from './index.js'
+import type { Glyph } from './index.js'
 
 export interface StrokePlayerOptions {
   /** Autoplay respects prefers-reduced-motion. Default true. */
@@ -37,8 +37,9 @@ export function createStrokePlayer(
 ): StrokePlayer
 
 /** Time a single stroke for a custom SVG or Canvas renderer. Coordinates stay in font space. */
-export function strokeMotion(shape: Path2D, points: Point[]): {
+export function strokeMotion(shape: Path2D, centerline: string): {
   length: number
-  trace(distance?: number): { line: Path2D; start: Point; end: Point }
+  /** Trace the original curves up to a distance in font units. Defaults to the complete path. */
+  trace(distance?: number): { line: Path2D; start: [x: number, y: number]; end: [x: number, y: number] }
   frame(progress: number): { clip: string; distance: number }
 }

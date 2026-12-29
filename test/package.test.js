@@ -11,9 +11,9 @@ test('the animation module loads without a DOM and validates its inputs before d
   const glyph = await getCharacter('袴')
   assert.throws(() => createStrokePlayer(null, glyph), /SVG element/)
   const svg = { namespaceURI: 'http://www.w3.org/2000/svg', localName: 'svg' }
-  assert.throws(() => createStrokePlayer(svg, { ...glyph, medians: [] }), /one directed median/)
+  assert.throws(() => createStrokePlayer(svg, { ...glyph, centerline: [] }), /one directed centerline/)
   assert.throws(() => createStrokePlayer(svg, glyph, { speed: 0 }), /positive/)
-  assert.throws(() => createStrokePlayer(svg, { strokes: ['M0 0'], medians: [[[0, 0], [0, NaN]]] }), /index 0/)
+  assert.throws(() => createStrokePlayer(svg, { strokes: ['M0 0'], centerline: [[0, 0]] }), /index 0/)
 })
 
 test('load the same glyph via ESM, CommonJS and the public JSON subpath', async () => {
@@ -21,8 +21,10 @@ test('load the same glyph via ESM, CommonJS and the public JSON subpath', async 
   const glyph = require('makemeasongti/glyphs/86ef.json')
   assert.deepEqual(await esm.getCharacter('蛯'), glyph)
   assert.deepEqual(await getCharacter('蛯'), glyph)
+  assert.deepEqual(Object.keys(glyph).sort(), ['centerline', 'char', 'strokes'])
   assert.equal(glyph.strokes.length, 12)
-  assert.equal(glyph.medians.length, catalogue['蛯'].seq.length)
+  assert.ok(glyph.centerline.every(path => typeof path === 'string' && path.startsWith('M')))
+  assert.equal(glyph.centerline.length, catalogue['蛯'].seq.length)
 })
 
 test('the vertical in 袴 meets the full diagonal of the second stroke', async () => {
@@ -74,7 +76,9 @@ test('fetch one glyph from an explicit directory and surface server errors', asy
     new Response(JSON.stringify(glyph)),
     new Response(null, { status: 404 }),
     new Response(null, { status: 503 }),
-    new Response(JSON.stringify({ char: '一' }))
+    new Response(JSON.stringify({ char: '一' })),
+    new Response(JSON.stringify({ char: '蛯', strokes: ['M 1 2 L 8 2 Z'] })),
+    new Response(JSON.stringify({ char: '蛯', strokes: ['M 1 2 L 8 2 Z'], centerline: [[[1, 2], [8, 2]]] }))
   ]
   globalThis.fetch = async url => {
     urls.push(String(url))
@@ -86,5 +90,83 @@ test('fetch one glyph from an explicit directory and surface server errors', asy
   assert.equal(await getCharacter('A', directory), undefined)
   await assert.rejects(getCharacter('蛯', directory), /503/)
   await assert.rejects(getCharacter('蛯', directory), /Unexpected character/)
-  assert.deepEqual(urls, ['2c27c', '41', '86ef', '86ef'].map(hex => directory + '/' + hex + '.json'))
+  await assert.rejects(getCharacter('蛯', directory), /Invalid centerline/)
+  await assert.rejects(getCharacter('蛯', directory), /Invalid centerline/)
+  assert.deepEqual(urls, ['2c27c', '41', '86ef', '86ef', '86ef', '86ef'].map(hex => directory + '/' + hex + '.json'))
+})
+
+test('reject invalid or empty centerlines before requesting a canvas', async () => {
+  const { strokeMotion } = await import('makemeasongti/animation')
+  for (const path of [
+    null, [[0, 0], [1, 1]], '', 'M 2 3', 'L 0 1', 'M 1 2 L 1 2',
+    'M 0 0 l 1 2', 'M 0 0 L 3 4 Z', 'M 0 0 Q 5 6 7', 'M 0 0 M 2 4 L 3 6',
+    'M 0 0 C 1 2 3 4 5 NaN', 'M 0 0 L 1e400 20'
+  ]) {
+    assert.throws(() => strokeMotion(null, path), /centerline/)
+  }
+})
+
+// Record the public Path2D calls. No browser or rasterizer is needed to test
+// exact control points, path direction and partial traces.
+function recordTrace(t) {
+  const original = globalThis.Path2D
+  globalThis.Path2D = class {
+    commands = []
+    moveTo(...p) { this.commands.push(['M', ...p]) }
+    lineTo(...p) { this.commands.push(['L', ...p]) }
+    quadraticCurveTo(...p) { this.commands.push(['Q', ...p]) }
+    bezierCurveTo(...p) { this.commands.push(['C', ...p]) }
+  }
+  t.after(() => {
+    if (original === undefined) delete globalThis.Path2D
+    else globalThis.Path2D = original
+  })
+}
+
+test('preserve the exact SVG commands and endpoints when tracing a complete stroke', async t => {
+  recordTrace(t)
+  const { strokeMotion } = await import('makemeasongti/animation')
+  const motion = strokeMotion(null, 'M5.25,-2 L15.25 -2 Q25 5 25 50 C25 70 16 75 -4 8e1')
+  assert.deepEqual(motion.frame(0), { clip: '', distance: 0 })
+  assert.deepEqual(motion.trace(-1).line.commands, [['M', 5.25, -2]])
+  assert.deepEqual(motion.trace(10).line.commands, [['M', 5.25, -2], ['L', 15.25, -2]])
+  const complete = motion.trace()
+  assert.deepEqual(complete.start, [5.25, -2])
+  assert.deepEqual(complete.end, [-4, 80])
+  assert.deepEqual(complete.line.commands, [
+    ['M', 5.25, -2], ['L', 15.25, -2], ['Q', 25, 5, 25, 50], ['C', 25, 70, 16, 75, -4, 80]
+  ])
+  assert.deepEqual(motion.trace(motion.length + 100), complete)
+})
+
+test('truncate quadratic and cubic paths along the original curves', async t => {
+  recordTrace(t)
+  const { strokeMotion } = await import('makemeasongti/animation')
+  const arc = strokeMotion(null, 'M 0 0 Q 0 100 100 100')
+  const curve = strokeMotion(null, 'M 0 0 C 0 100 100 100 100 0')
+  assert.ok(Math.abs(arc.length - 162.3225) < 0.1)
+  assert.ok(Math.abs(curve.length - 200) < 0.1)
+  for (const [motion, expected] of [
+    [arc, ['Q', 0, 50, 25, 75]],
+    [curve, ['C', 0, 50, 25, 75, 50, 75]]
+  ]) {
+    const { line, end } = motion.trace(motion.length / 2)
+    assert.equal(line.commands.length, 2)
+    const [, segment] = line.commands
+    assert.equal(segment[0], expected[0])
+    for (let i = 1; i < expected.length; i++) assert.ok(Math.abs(segment[i] - expected[i]) < 1e-8)
+    assert.deepEqual(end, segment.slice(-2))
+  }
+})
+
+test('use traveled distance even for collinear controls with nonuniform speed', async t => {
+  recordTrace(t)
+  const { strokeMotion } = await import('makemeasongti/animation')
+  const motion = strokeMotion(null, 'M 100 0 C 100 0 100 0 0 0')
+  assert.equal(motion.length, 100)
+  for (let d = 0; d <= 100; d++) {
+    const [x, y] = motion.trace(d).end
+    assert.ok(Math.abs(x - (100 - d)) < 0.1)
+    assert.equal(y, 0)
+  }
 })

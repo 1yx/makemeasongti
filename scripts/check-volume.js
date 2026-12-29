@@ -33,7 +33,12 @@ const files = new Set(readdirSync(join(__dirname, '..', 'volume', 'glyphs'))
 assert.equal(files.size, keys.length)
 
 const graphics = createHash('sha256')
+assert.equal(summary.centerline.flagged, 0)
+for (const key of ['source', 'inspector']) assert.match(summary.centerline[key], /^[a-f0-9]{64}$/)
+
 let total = 0
+let curves = 0
+let maxDrift = 0
 for (const [index, character] of keys.entries()) {
   assert.equal([...character].length, 1)
   const file = character.codePointAt(0).toString(16) + '.json'
@@ -45,7 +50,13 @@ for (const [index, character] of keys.entries()) {
   const proof = JSON.parse(proofs[index])
   assert.equal(proof.char, character, file)
   assert.equal(proof.published, checksums[relative], file + ' differs from the verified export')
-  assert.equal(proof.sha256, proof.published, file + ' differs from the inspected drawing')
+  // Publication converts the inspected points to SVG. The independent curve
+  // check binds the new bytes to the inspected drawing, stroke by stroke.
+  assert.equal(proof.centerline.source, proof.sha256, file + ' has a different point source')
+  assert.equal(proof.centerline.published, proof.published, file + ' has a different path digest')
+  assert.deepEqual(proof.centerline.issues, [], file)
+  assert(Number.isFinite(proof.centerline.max_drift) && proof.centerline.max_drift >= 0, file)
+  maxDrift = Math.max(maxDrift, proof.centerline.max_drift)
   assert.deepEqual(proof.decision.issues, [], file)
   assert.equal(proof.decision.norm.code, catalogue[character].seq, file)
   assert.equal(proof.decision.norm.standard, catalogue[character].reference, file)
@@ -54,9 +65,21 @@ for (const [index, character] of keys.entries()) {
   assert.equal(glyph.char, character, file)
   assert.equal(catalogue[character].status, 'passed', file)
   assert.equal(glyph.strokes.length, catalogue[character].seq.length, file)
-  assert.equal(glyph.medians.length, glyph.strokes.length, file)
+  assert.deepEqual(Object.keys(glyph).sort(), ['centerline', 'char', 'strokes'], file)
+  assert(Array.isArray(glyph.centerline) && Array.isArray(glyph.strokes), file)
+  assert.equal(glyph.centerline.length, glyph.strokes.length, file)
+  let curved = 0
+  for (const path of glyph.centerline) {
+    assert(typeof path === 'string' && path.startsWith('M ') && !/[MZ]/.test(path.slice(1)), file)
+    if (/[QC]/.test(path)) curved++
+  }
+  assert.equal(proof.centerline.curved, curved, file)
+  curves += curved
   total += glyph.strokes.length
 }
 assert.equal(total, summary.strokes)
+assert.equal(curves, summary.centerline.curved)
+assert.equal(maxDrift, summary.centerline.max_drift)
+assert.equal(maxDrift * 100 / 1024, summary.centerline.max_drift_px_at_100)
 assert.equal(graphics.digest('hex'), summary.graphics, 'glyphs differ from the inspected volume')
 console.error(`Checked ${keys.length} characters and ${total} strokes.`)

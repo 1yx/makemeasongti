@@ -1,12 +1,9 @@
-/** Coordinates in a 1024-unit square, with positive y pointing up. */
-export type Point = [x: number, y: number]
-
 export interface Glyph {
   char: string
   /** SVG path data in writing order. */
   strokes: string[]
-  /** One directed polyline per stroke, from pen down to pen up. */
-  medians: Point[][]
+  /** One open SVG path per stroke, directed from pen down to pen up (absolute M, L, Q, C). */
+  centerline: string[]
 }
 
 /**
@@ -36,4 +33,12 @@ export interface Summary {
   inspector: string
   audit: string
   sources: Partial<Record<string, number>>
+  centerline: {
+    source: string
+    inspector: string
+    curved: number
+    max_drift: number
+    max_drift_px_at_100: number
+    flagged: number
+  }
 }

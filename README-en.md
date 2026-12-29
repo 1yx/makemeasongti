@@ -10,16 +10,18 @@
 
 [![The full character 宋, its seven individual stroke outlines, and their directed centerlines. Dots mark the starting points and arrows show direction.](https://github.com/1yx/makemeasongti/blob/main/assets/songti-strokes.png?raw=true)](https://chinese-typing-practice.com/projects/makemeasongti/explorer/#宋)
 
-For each stroke in 宋, `strokes[i]` holds the outline and `medians[i]` traces the same stroke from start to finish. Select the illustration to inspect each stroke.
+For each stroke in 宋, `strokes[i]` holds the outline and `centerline[i]` traces the same stroke from start to finish. Select the illustration to inspect each stroke.
 
 The stroke data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [data license and attribution guide](https://github.com/1yx/makemeasongti/blob/main/LICENSE-en.md) for the scope of the license and third-party notices.
+
+> **Upgrading from 1.x**  Version 2.0.1 replaces `medians` with `centerline: string[]` and removes the `Point` type. Use `centerline[i]` as an SVG path’s `d` attribute. For a custom player, call `strokeMotion(new Path2D(glyph.strokes[i]), glyph.centerline[i])`. If your app still requires point arrays, pin [1.0.3](https://github.com/1yx/makemeasongti/releases/tag/v1.0.3).
 
 ## Quick start
 
 The [npm package](https://www.npmjs.com/package/makemeasongti) supports Node.js 18+, ES modules, CommonJS and TypeScript.
 
 ```sh
-npm install makemeasongti
+npm install makemeasongti@2.0.1
 ```
 
 In a Node.js ES module, load a single character.
@@ -29,19 +31,19 @@ import { getCharacter } from 'makemeasongti'
 
 const glyph = await getCharacter('宋')
 console.log(glyph?.strokes.length) // 7
-console.log(glyph?.medians[0])     // First stroke, from pen down to pen up
+console.log(glyph?.centerline[0])  // First stroke, from pen down to pen up
 ```
 
 The [Node.js entry point](https://github.com/1yx/makemeasongti/blob/main/index.js) reads only the requested file by default. Pass exactly one Unicode character. Missing or invalid input returns `undefined`. You can also load [`require('makemeasongti/glyphs/86ef.json')`](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/86ef.json) or [`require('makemeasongti/catalogue.json')`](https://github.com/1yx/makemeasongti/blob/main/volume/catalogue.json). Filenames use lowercase hexadecimal Unicode code points, including characters outside the Basic Multilingual Plane.
 
 ### In the browser
 
-When bundling the [browser entry point](https://github.com/1yx/makemeasongti/blob/main/browser.mjs), pass the absolute URL of a glyph directory. The example below works once version 1.0.3 is on npm. For a GitHub release archive, you can also host the glyph files yourself as described below.
+When bundling the [browser entry point](https://github.com/1yx/makemeasongti/blob/main/browser.mjs), pass the absolute URL of a glyph directory. Pin the CDN URL to the same version as the player. For a GitHub release archive, you can also host the glyph files yourself as described below.
 
 ```js
 import { getCharacter } from 'makemeasongti'
 
-const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@1.0.3/volume/glyphs/'
+const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@2.0.1/volume/glyphs/'
 const glyph = await getCharacter('𬉼', directory) // Requests 2c27c.json
 ```
 
@@ -49,10 +51,10 @@ To serve the files yourself, copy [`volume/glyphs/`](https://github.com/1yx/make
 
 ### Animate the strokes in SVG
 
-Version 1.0.3 adds `makemeasongti/animation` for playing a whole character or looping a single stroke. [Preview the stroke order](https://chinese-typing-practice.com/projects/makemeasongti/explorer/) or install this version directly from GitHub Releases.
+Use `makemeasongti/animation` to play a whole character or loop a single stroke. [Preview the stroke order](https://chinese-typing-practice.com/projects/makemeasongti/explorer/) or install this version directly from GitHub Releases.
 
 ```sh
-npm install https://github.com/1yx/makemeasongti/releases/download/v1.0.3/makemeasongti-1.0.3.tgz
+npm install https://github.com/1yx/makemeasongti/releases/download/v2.0.1/makemeasongti-2.0.1.tgz
 ```
 
 Add `<svg id="songti" width="240" height="240" aria-label="宋"></svg>` to the page and use a bundler that supports JSON imports.
@@ -78,13 +80,13 @@ The player uses [stroke-motion.mjs](https://github.com/1yx/makemeasongti/blob/ma
 
 ### TypeScript
 
-The [type declarations](https://github.com/1yx/makemeasongti/blob/main/index.d.ts) export `Glyph`, `Point`, `CatalogueEntry`, `Catalogue` and `Summary`. With `NodeNext` or `Bundler` module resolution, the [individual files](https://github.com/1yx/makemeasongti/blob/main/types/glyph.d.ts), [catalogue](https://github.com/1yx/makemeasongti/blob/main/types/catalogue.d.ts) and [summary](https://github.com/1yx/makemeasongti/blob/main/types/summary.d.ts) also have typed JSON imports.
+The [type declarations](https://github.com/1yx/makemeasongti/blob/main/index.d.ts) export `Glyph`, `CatalogueEntry`, `Catalogue` and `Summary`. With `NodeNext` or `Bundler` module resolution, the [individual files](https://github.com/1yx/makemeasongti/blob/main/types/glyph.d.ts), [catalogue](https://github.com/1yx/makemeasongti/blob/main/types/catalogue.d.ts) and [summary](https://github.com/1yx/makemeasongti/blob/main/types/summary.d.ts) also have typed JSON imports.
 
 ```ts
-import { getCharacter, type Glyph, type Point } from 'makemeasongti'
+import { getCharacter, type Glyph } from 'makemeasongti'
 
 const glyph: Glyph | undefined = await getCharacter('蛯')
-const start: Point | undefined = glyph?.medians[0]?.[0]
+const path: string | undefined = glyph?.centerline[0]
 ```
 
 ### Working with gsc-db
@@ -93,15 +95,24 @@ Join [gsc-db](https://www.npmjs.com/package/gsc-db) by the exact character. For 
 
 ## Data files
 
-- [`volume/graphics.txt`](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) contains one JSON object per line. Each record has a character (`char`), SVG path strings (`strokes`) and directed polylines (`medians`). Both arrays follow writing order.
+- [`volume/graphics.txt`](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) contains one JSON object per line. Each record has exactly three fields. `char` holds the character. `strokes` and `centerline` are arrays of SVG path strings in writing order. Matching indices refer to the same stroke.
 - [`glyphs/`](https://github.com/1yx/makemeasongti/tree/main/volume/glyphs) contains one JSON file per code point. Compare the [published drawing of 蛯](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/86ef.json) with its [editable stroke plan](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/plans/86ef.json).
 - [`catalogue.json`](https://github.com/1yx/makemeasongti/blob/main/volume/catalogue.json) indexes the characters. [`summary.json`](https://github.com/1yx/makemeasongti/blob/main/volume/summary.json) lists totals and stroke-count differences. [`evidence.jsonl`](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl) records the verification evidence for each character. [`checksums.json`](https://github.com/1yx/makemeasongti/blob/main/volume/checksums.json) identifies the files in the edition.
+
+Each centerline is an open path. It starts with `M` and follows the writing direction using straight lines (`L`), quadratic Bézier curves (`Q`) or cubic Bézier curves (`C`). For 一, `centerline[0]` is `"M 55 425 L 978 425"`. Here is the complete SVG for that centerline.
+
+```html
+<svg viewBox="0 0 1024 1024" width="100" height="100" aria-label="一">
+  <path transform="translate(0 900) scale(1 -1)" d="M 55 425 L 978 425"
+        fill="none" stroke="currentColor" stroke-width="16" />
+</svg>
+```
 
 Coordinates use a 1,024-unit square with positive x to the right and positive y upward. For a square of side `s`, convert to screen coordinates with `(x * s / 1024, (900 - y) * s / 1024)`.
 
 ## Acknowledgments and comparison
 
-The name honors [Shaunak Kishore](https://github.com/skishore) and everyone who contributed to [Make Me a Hanzi](https://github.com/skishore/makemeahanzi). We adopted their paired `strokes` and `medians` representation. We segmented the Wenjin Mincho outlines and computed new centerlines, using Make Me a Hanzi’s regular-script trajectories to help verify stroke order and direction.
+The name honors [Shaunak Kishore](https://github.com/skishore) and everyone who contributed to [Make Me a Hanzi](https://github.com/skishore/makemeahanzi). Their work inspired us to pair each stroke outline with a directed centerline in writing order. We segmented the Wenjin Mincho outlines and computed new centerlines, using Make Me a Hanzi’s regular-script trajectories to help verify stroke order and direction.
 
 | Graphics data | Make Me a Hanzi | Make Me a Songti |
 | --- | ---: | ---: |
@@ -137,10 +148,11 @@ The [dataset explorer](https://chinese-typing-practice.com/projects/makemeasongt
 
 ### Recheck stroke boundaries
 
-With the [engine environment and local inputs](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md) ready, run [review-volume.py](https://github.com/1yx/makemeasongti/blob/main/scripts/review-volume.py) from the root of this branch. The example checks where the vertical meets the diagonal in 袴 and 神.
+With the [engine environment and local inputs](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md) ready, run [review-volume.py](https://github.com/1yx/makemeasongti/blob/main/scripts/review-volume.py) from the root of this branch. The script recovers the original samples from the matching stroke plans and checks their digests before reviewing the junctions in 袴 and 神.
 
 ```sh
-python scripts/review-volume.py /path/to/local /path/to/new-report --chars 袴神 --passes stepped-caps
+python scripts/review-volume.py /path/to/local /path/to/new-report \
+  --edition /path/to/engine/data/wenjin-2.100 --chars 袴神 --passes stepped-caps
 ```
 
 Omit `--chars` to check the full dataset or `--passes` to use all default revisions. The engine saves its candidates first, then independently inspects both sets of drawings. See `before/results.json` and `after/results.json` for stroke numbers and `comparison/summary.json` for totals. The script leaves `volume/` untouched.

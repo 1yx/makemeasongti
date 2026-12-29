@@ -9,5 +9,10 @@ export async function getCharacter(character, glyphsURL = './volume/glyphs/') {
   if (!response.ok) throw new Error(`Failed to load ${file} (HTTP ${response.status})`)
   const glyph = await response.json()
   if (glyph?.char !== character) throw new Error(`Unexpected character in ${file}`)
+  if (!Array.isArray(glyph.strokes) || !glyph.strokes.length ||
+      !Array.isArray(glyph.centerline) || glyph.centerline.length !== glyph.strokes.length ||
+      !glyph.centerline.every(path => typeof path === 'string' && path.trimStart().startsWith('M'))) {
+    throw new Error(`Invalid centerline data in ${file}`)
+  }
   return glyph
 }

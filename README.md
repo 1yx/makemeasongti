@@ -10,16 +10,18 @@
 
 [![宋字的整字、七笔 SVG 轮廓与有向中线，圆点表示起笔，箭头表示行笔方向](https://github.com/1yx/makemeasongti/blob/main/assets/songti-strokes.png?raw=true)](https://chinese-typing-practice.com/projects/makemeasongti/explorer/#宋)
 
-从左到右依次为「宋」的整字、逐笔轮廓和有向中线。数组 `strokes[i]` 和 `medians[i]` 对应同一笔。点击图片可以逐笔查看运笔方向。
+从左到右依次为「宋」的整字、逐笔轮廓和有向中线。数组 `strokes[i]` 和 `centerline[i]` 对应同一笔。点击图片可以逐笔查看运笔方向。
 
 逐笔数据采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。许可范围、署名方式和第三方声明见[数据许可与署名](https://github.com/1yx/makemeasongti/blob/main/LICENSE.md)。
+
+> **从 1.x 升级**　2.0.1 将中线改为 `centerline: string[]`，移除了 `medians` 和 `Point` 类型。`centerline[i]` 可直接赋给 SVG `path` 的 `d`。自定义播放器请改用 `strokeMotion(new Path2D(glyph.strokes[i]), glyph.centerline[i])`。仍需点列的项目可固定使用 [1.0.3](https://github.com/1yx/makemeasongti/releases/tag/v1.0.3)。
 
 ## 快速上手
 
 [makemeasongti](https://www.npmjs.com/package/makemeasongti) 支持 Node.js 18+、ES Modules、CommonJS 和 TypeScript。以下示例使用 Node.js ES 模块。
 
 ```sh
-npm install makemeasongti
+npm install makemeasongti@2.0.1
 ```
 
 ```js
@@ -27,19 +29,19 @@ import { getCharacter } from 'makemeasongti'
 
 const glyph = await getCharacter('宋')
 console.log(glyph?.strokes.length) // 7
-console.log(glyph?.medians[0])     // 第一笔从起笔到收笔的中线
+console.log(glyph?.centerline[0])  // 第一笔从起笔到收笔的中线
 ```
 
 [Node.js 入口](https://github.com/1yx/makemeasongti/blob/main/index.js)默认只读取对应的单字文件。输入须为一个 Unicode 字符，未收录或输入无效时返回 `undefined`。如需直接读取 JSON，可用 [`require('makemeasongti/glyphs/86ef.json')`](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/86ef.json) 和 [`require('makemeasongti/catalogue.json')`](https://github.com/1yx/makemeasongti/blob/main/volume/catalogue.json)。文件名取码位的小写十六进制，扩展区汉字同样适用。
 
 ### 在浏览器中使用
 
-可以在打包时引入[浏览器入口](https://github.com/1yx/makemeasongti/blob/main/browser.mjs)，显式传入单字目录的完整网址。下例适用于 1.0.3 发布到 npm 之后。使用 GitHub 附件时，也可以按下文说明自行托管单字文件。
+可以在打包时引入[浏览器入口](https://github.com/1yx/makemeasongti/blob/main/browser.mjs)，显式传入单字目录的完整网址。请将 CDN 地址中的版本号与播放器保持一致。使用 GitHub 附件时，也可以按下文说明自行托管单字文件。
 
 ```js
 import { getCharacter } from 'makemeasongti'
 
-const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@1.0.3/volume/glyphs/'
+const directory = 'https://cdn.jsdelivr.net/npm/makemeasongti@2.0.1/volume/glyphs/'
 const glyph = await getCharacter('𬉼', directory) // 请求 2c27c.json
 ```
 
@@ -47,10 +49,10 @@ const glyph = await getCharacter('𬉼', directory) // 请求 2c27c.json
 
 ### 在 SVG 中播放笔顺
 
-从 1.0.3 起，可用 `makemeasongti/animation` 播放整字或循环单笔。[在线查字](https://chinese-typing-practice.com/projects/makemeasongti/explorer/)可以预览笔顺。也可以直接从 GitHub Release 安装这一版。
+用 `makemeasongti/animation` 播放整字或循环单笔。[在线查字](https://chinese-typing-practice.com/projects/makemeasongti/explorer/)可以预览笔顺。也可以直接从 GitHub Release 安装这一版。
 
 ```sh
-npm install https://github.com/1yx/makemeasongti/releases/download/v1.0.3/makemeasongti-1.0.3.tgz
+npm install https://github.com/1yx/makemeasongti/releases/download/v2.0.1/makemeasongti-2.0.1.tgz
 ```
 
 在页面放置 `<svg id="songti" width="240" height="240" aria-label="宋"></svg>`，用支持 JSON 导入的打包工具运行以下浏览器代码。
@@ -76,13 +78,13 @@ function toggleStroke(i) {
 
 ### TypeScript
 
-包内的[类型声明](https://github.com/1yx/makemeasongti/blob/main/index.d.ts)提供 `Glyph`、`Point`、`CatalogueEntry`、`Catalogue` 和 `Summary` 类型。用 `NodeNext` 或 `Bundler` 解析模块时，[单字 JSON](https://github.com/1yx/makemeasongti/blob/main/types/glyph.d.ts)、[索引](https://github.com/1yx/makemeasongti/blob/main/types/catalogue.d.ts)和[汇总](https://github.com/1yx/makemeasongti/blob/main/types/summary.d.ts)也有对应的类型声明。
+包内的[类型声明](https://github.com/1yx/makemeasongti/blob/main/index.d.ts)提供 `Glyph`、`CatalogueEntry`、`Catalogue` 和 `Summary` 类型。用 `NodeNext` 或 `Bundler` 解析模块时，[单字 JSON](https://github.com/1yx/makemeasongti/blob/main/types/glyph.d.ts)、[索引](https://github.com/1yx/makemeasongti/blob/main/types/catalogue.d.ts)和[汇总](https://github.com/1yx/makemeasongti/blob/main/types/summary.d.ts)也有对应的类型声明。
 
 ```ts
-import { getCharacter, type Glyph, type Point } from 'makemeasongti'
+import { getCharacter, type Glyph } from 'makemeasongti'
 
 const glyph: Glyph | undefined = await getCharacter('蛯')
-const start: Point | undefined = glyph?.medians[0]?.[0]
+const path: string | undefined = glyph?.centerline[0]
 ```
 
 ### 搭配 gsc-db
@@ -91,9 +93,18 @@ const start: Point | undefined = glyph?.medians[0]?.[0]
 
 ## 数据文件
 
-- [`volume/graphics.txt`](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) 每行一个 JSON 对象，含单字 char、按笔顺排列的 SVG 路径 strokes 和有向中线 medians。相同下标对应同一笔。
+- [`volume/graphics.txt`](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) 每行一个 JSON 对象，只含 `char`、`strokes` 和 `centerline`。后两个字段都是按笔顺排列的 SVG 路径字符串数组，相同下标对应同一笔。
 - [glyphs](https://github.com/1yx/makemeasongti/tree/main/volume/glyphs) 按 Unicode 码位的小写十六进制分文件，以「蛯」为例，可对照[逐笔成稿](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/86ef.json)和[修订方案](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/plans/86ef.json)。
 - [catalogue.json](https://github.com/1yx/makemeasongti/blob/main/volume/catalogue.json) 为字表索引。[summary.json](https://github.com/1yx/makemeasongti/blob/main/volume/summary.json) 列出汇总和笔数差异。[evidence.jsonl](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl) 记录逐字验收证据，[checksums.json](https://github.com/1yx/makemeasongti/blob/main/volume/checksums.json) 用于校验整卷。
+
+中线从 `M` 起笔，沿书写方向使用 `L`（直线）、`Q`（二次贝塞尔曲线）或 `C`（三次贝塞尔曲线），不闭合。以「一」为例，`centerline[0]` 为 `"M 55 425 L 978 425"`。下面的 SVG 可直接画出这条中线。
+
+```html
+<svg viewBox="0 0 1024 1024" width="100" height="100" aria-label="一">
+  <path transform="translate(0 900) scale(1 -1)" d="M 55 425 L 978 425"
+        fill="none" stroke="currentColor" stroke-width="16" />
+</svg>
+```
 
 坐标以 1024 为一边，向右、向上为正。在边长 s 的正方形中，屏幕位置为 (x × s / 1024, (900 − y) × s / 1024)。
 
@@ -101,7 +112,7 @@ const start: Point | undefined = glyph?.medians[0]?.[0]
 
 项目名称向 [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) 的作者 [Shaunak Kishore](https://github.com/skishore) 和所有贡献者致敬。
 
-本项目沿用 Make Me a Hanzi 的数据表示方式，将每笔的轮廓（`strokes`）和有向中线（`medians`）按笔顺配对。我们从文津宋体的整字轮廓切分笔画、计算中线，并参考 Make Me a Hanzi 的楷体轨迹核对笔顺和运笔方向。
+受 Make Me a Hanzi 启发，我们把每笔的轮廓和有向中线按笔顺配对。我们从文津宋体的整字轮廓切分笔画、计算中线，并参考 Make Me a Hanzi 的楷体轨迹核对笔顺和运笔方向。
 
 | 对比项 | Make Me a Hanzi | Make Me a Songti |
 | --- | ---: | ----: |
@@ -148,10 +159,11 @@ const start: Point | undefined = glyph?.medians[0]?.[0]
 
 ### 复查笔画切分
 
-按[引擎运行手册](https://github.com/1yx/makemeasongti/blob/engine/docs/volume.md)准备环境和本地资料，在该 Python 环境中从本分支根目录运行 [review-volume.py](https://github.com/1yx/makemeasongti/blob/main/scripts/review-volume.py)。以下命令复查「袴」「神」竖笔与斜笔的交界。
+按[引擎运行手册](https://github.com/1yx/makemeasongti/blob/engine/docs/volume.md)准备环境和本地资料，在该 Python 环境中从本分支根目录运行 [review-volume.py](https://github.com/1yx/makemeasongti/blob/main/scripts/review-volume.py)。脚本先从对应版本的笔画方案还原原始采样点，核对逐字摘要，再复查「袴」「神」竖笔与斜笔的交界。
 
 ```sh
-python scripts/review-volume.py /path/to/local /path/to/new-report --chars 袴神 --passes stepped-caps
+python scripts/review-volume.py /path/to/local /path/to/new-report \
+  --edition /path/to/engine/data/wenjin-2.100 --chars 袴神 --passes stepped-caps
 ```
 
 省略 `--chars` 可检查整卷，省略 `--passes` 则执行全部默认修订。引擎先保存候选稿，再分别对原稿和候选稿做独立验收。新目录中的 `before/results.json` 和 `after/results.json` 列出问题笔号，`comparison/summary.json` 汇总差异。原有 `volume/` 保持不变。
