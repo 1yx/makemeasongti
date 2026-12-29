@@ -19,9 +19,15 @@
 
 `transcribe` 从一次经过通用推断、几何修订和逐字核对的整卷提取方案。边界上 2,812,011 对坐标中，2,200,663 对能直接引用原墨。方案还保存了原墨没有提供的内部接缝、分笔次序和中线。`assemble` 与 `audit` 分别处理装配和验收。已有验收结论不会写入方案。
 
-按方案装配得到的 `graphics.txt` 与 main 分支的 [`volume/graphics.txt`](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) 逐字节一致。浏览器分别在 100 px 直接渲染和 400 px 降采样后测量，未发现达到 160/255 透明度差的缺墨或溢墨。跨字体对照、原墨内部的接缝、中线和笔号仍须逐项检查。举例来说，把一笔的中线反向，合成像素完全不变。
+按方案装配得到的 `graphics.txt` 与 v1.0.3 的 [`volume/graphics.txt`](https://github.com/1yx/makemeasongti/blob/v1.0.3/volume/graphics.txt) 逐字节一致。浏览器分别在 100 px 直接渲染和 400 px 降采样后测量，未发现达到 160/255 透明度差的缺墨或溢墨。跨字体对照、原墨内部的接缝、中线和笔号仍须逐项检查。举例来说，把一笔的中线反向，合成像素完全不变。
 
 补充测量将每段曲线等分为 24 段，再比较墨迹与中线。折算到 100 px，合成轮廓与原字的最大面积差为 0.097 平方像素。6 笔有极短的中线落在离散轮廓外，每笔的累计长度均小于 1 像素。结果限于本次字体、参考资料及显示尺度。
+
+### 2.0.1 的 SVG 中线
+
+从公开字体和字表重建的工作稿、从独立验收目录导出的工作稿，两者转换后的 `graphics.txt` 逐字节一致。与 1.0.3 相比，11,062 字的笔顺、133,685 笔的轮廓、起点和终点全部相同。69,420 笔用到了二次或三次贝塞尔曲线，64,265 笔只需直线段。
+
+复验逐笔按行程比例对照新旧中线。100 像素字框内最大偏移为 0.1012 像素，未发现自交或越界。另用 Chromium 沿路径检查了 30,544,986 个采样点。浏览器将 9 个起点判在墨迹外。按原坐标复核，这 9 个点均在笔缘上，浏览器返回坐标的舍入偏差小于 0.000003 像素。
 
 ### 1.0.3 版的横尾与撇头
 
@@ -124,5 +130,6 @@
 |`gsc_db.csv`|`9948845f17a7865c0f43efa5bbf9d1fa60ecdce02391083cae1e430e5aad9fde`|
 |`汉字笔顺表_通用规范汉字8105.tsv`|`7b63722ad80808a83a0b78ae8514c0913ebd79a726dc5b1835ca5414daa6e575`|
 |按原序连接的[笔画方案摘要](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README.md#数据来源与校验)|`10bccd5dfa49daeb0d6d3e00982221d8ed0ca36cc65608461dd5b83de59d6bc1`|
-|整卷 [`graphics.txt`](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt)|`e36b2bf888feb18539c5f7d9e6903cf993677ced2923addfb16d7ae93ac23274`|
-|逐字证据 [`evidence.jsonl`](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl)|`29d5e65646298664e3fd9f1755bc3fc19308a9e599d2ad2aabb7e38b26bf715f`|
+|整卷 v1.0.3 [`graphics.txt`](https://github.com/1yx/makemeasongti/blob/v1.0.3/volume/graphics.txt)|`e36b2bf888feb18539c5f7d9e6903cf993677ced2923addfb16d7ae93ac23274`|
+|整卷 v2.0.1 [`graphics.txt`](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt)|`3c484bef61439e2fb64ae702f208533afe8d542d65eb7aa65e40dd86782b8a7a`|
+|逐字证据 [`evidence.jsonl`](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl)|`ffc91fc966f756305eb040dcdf622b11bb2479ab65ebbf19b134b99f979a597a`|

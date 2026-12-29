@@ -19,9 +19,15 @@ The edition has **11,062 characters and 133,685 strokes** in the original order 
 
 The `transcribe` command took an edition produced by inference, geometric revision and individual checks. Of 2,812,011 boundary coordinate pairs, 2,200,663 could refer directly to original ink. Plans also store interior seams, stroke order and medians that the font does not supply. Assembly and verification run separately through `assemble` and `audit`. Plans exclude previous decisions.
 
-The assembled `graphics.txt` matched [the published file](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) byte for byte. At 100 px and after downsampling from 400 px, the browser found no missing or excess ink reaching an alpha difference of 160/255. Cross-typeface checks, internal seams, medians and stroke indices still need individual inspection. Reversing a median, for example, leaves the composite image unchanged.
+The assembled `graphics.txt` matched [the v1.0.3 point volume](https://github.com/1yx/makemeasongti/blob/v1.0.3/volume/graphics.txt) byte for byte. At 100 px and after downsampling from 400 px, the browser found no missing or excess ink reaching an alpha difference of 160/255. Cross-typeface checks, internal seams, medians and stroke indices still need individual inspection. Reversing a median, for example, leaves the composite image unchanged.
 
 For a supplementary check, we approximated each curve with 24 line segments. At 100 px, the largest area difference between the assembled outlines and the original glyph was 0.097 square pixels. Six medians extended slightly beyond their polygonal outlines, each by less than one pixel of total path length. These measurements apply to this typeface, reference set and display scale.
+
+### SVG centerlines in 2.0.1
+
+Converting the public rebuild and converting the independently audited drawings produced identical `graphics.txt` files. All 11,062 characters retain the stroke order of 1.0.3. All 133,685 strokes retain their outlines and endpoints. Of those strokes, 69,420 use quadratic or cubic Béziers and 64,265 use only line segments.
+
+We compared points at matching fractions of the distance traveled. The largest deviation was 0.1012 px in a 100 px square. The geometry check found no self-intersections or segments outside the ink. A separate Chromium run sampled 30,544,986 positions and classified nine starting points as outside. All nine fell on the outline at their original coordinates. The browser’s rounding shifted them by less than 0.000003 px at this size.
 
 ### Shared serifs in version 1.0.3
 
@@ -124,5 +130,6 @@ The following SHA-256 digests identify the source list, stroke order table, plan
 | `gsc_db.csv` | `9948845f17a7865c0f43efa5bbf9d1fa60ecdce02391083cae1e430e5aad9fde` |
 | `汉字笔顺表_通用规范汉字8105.tsv` | `7b63722ad80808a83a0b78ae8514c0913ebd79a726dc5b1835ca5414daa6e575` |
 | [Plan digests in source order](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/README-en.md#provenance-and-integrity) | `10bccd5dfa49daeb0d6d3e00982221d8ed0ca36cc65608461dd5b83de59d6bc1` |
-| [graphics.txt](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) | `e36b2bf888feb18539c5f7d9e6903cf993677ced2923addfb16d7ae93ac23274` |
-| [evidence.jsonl](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl) | `29d5e65646298664e3fd9f1755bc3fc19308a9e599d2ad2aabb7e38b26bf715f` |
+| v1.0.3 [graphics.txt](https://github.com/1yx/makemeasongti/blob/v1.0.3/volume/graphics.txt) | `e36b2bf888feb18539c5f7d9e6903cf993677ced2923addfb16d7ae93ac23274` |
+| v2.0.1 [graphics.txt](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) | `3c484bef61439e2fb64ae702f208533afe8d542d65eb7aa65e40dd86782b8a7a` |
+| [evidence.jsonl](https://github.com/1yx/makemeasongti/blob/main/volume/evidence.jsonl) | `ffc91fc966f756305eb040dcdf622b11bb2479ab65ebbf19b134b99f979a597a` |

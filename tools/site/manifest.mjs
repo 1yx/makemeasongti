@@ -1,4 +1,4 @@
-// Pure schema 1 exporter. Only finalized, already ordered drawings enter here.
+// Point (schema 1) and SVG (schema 2) exports. Only finalized, already ordered drawings enter here.
 import { createHash } from "node:crypto";
 import { Ownership } from "./ids.mjs";
 import { assignments, RadicalForms, numberOfKey } from "./radicals.mjs";
@@ -13,8 +13,8 @@ export function releaseFingerprint(drawings) {
   const lines = [...drawings]
     .sort(byCodePoint)
     .map(
-      ({ char, strokes, medians }) =>
-        char + " " + sha(JSON.stringify({ char, strokes, medians })),
+      ({ char, strokes, medians, centerline }) =>
+        char + " " + sha(JSON.stringify({ char, strokes, medians, centerline })),
     );
   return sha(lines.join("\n"));
 }
@@ -30,6 +30,7 @@ export function buildManifest({
   const byChar = new Map(sorted.map((g) => [g.char, g]));
   if (!byChar.size || byChar.size !== release.length)
     throw Error("Empty or duplicated release");
+  const svg = "centerline" in sorted[0];
   const tables = assignments(unihan, new Set(byChar.keys()));
   const ownership = new Ownership(catalog);
   const forms = new RadicalForms(catalog, tables);
@@ -37,14 +38,17 @@ export function buildManifest({
     parts = {},
     members = new Map();
   for (const glyph of sorted) {
-    const { char, tier, strokes, medians } = glyph;
+    const { char, tier, strokes, medians, centerline } = glyph;
+    const paths = svg ? centerline : medians;
     const meta = catalog.characters[char];
     if (
       !meta ||
       meta.tier !== tier ||
       ![1, 2, 3].includes(tier) ||
       !strokes.length ||
-      strokes.length !== medians.length ||
+      !Array.isArray(paths) ||
+      (svg ? "medians" in glyph : "centerline" in glyph) ||
+      strokes.length !== paths.length ||
       strokes.length !== meta.sequence.length
     ) {
       throw Error("Release and IDS disagree for " + char);
@@ -91,7 +95,7 @@ export function buildManifest({
   );
   return {
     manifest: {
-      schema: 1,
+      schema: svg ? 2 : 1,
       generated_at: generatedAt,
       release: {
         accepted: sorted.length,

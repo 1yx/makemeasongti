@@ -234,3 +234,22 @@ test("release hashing uses Unicode scalar order, JS numbers and exactly three gl
   );
   assert.equal(releaseFingerprint([b, a]), expected);
 });
+
+test("SVG releases retain the same fields and path commands in component samples", () => {
+  const options = toy();
+  const points = releaseFingerprint(options.release);
+  for (const glyph of options.release) {
+    glyph.centerline = glyph.medians.map(() => "M 1 2 Q 3 4 5 6 C 7 8 9 10 11 12");
+    delete glyph.medians;
+  }
+  const { manifest } = buildManifest(options);
+  assert.equal(manifest.schema, 2);
+  assert.notEqual(manifest.release.release_sha256, points);
+  for (const component of manifest.components) {
+    assert.equal(component.centerline.length, component.strokes.length);
+    assert.match(component.centerline[0], /^M .* Q .* C /);
+    assert.ok(!("medians" in component));
+  }
+  options.release[0].medians = [];
+  assert.throws(() => buildManifest(options), /disagree/);
+});

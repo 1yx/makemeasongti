@@ -25,7 +25,7 @@ export function pathBBox(strokes) {
 
 // Recentre the component on `to` (the source glyph centre) and scale it uniformly into TARGET.
 // Scaling an outline is rendering it at a larger size, so the shape stays the font's own.
-export function normalize(strokes, medians, to) {
+export function normalize(strokes, tracks, to) {
   const box = pathBBox(strokes);
   const from = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
   const scale = Math.min(
@@ -35,20 +35,21 @@ export function normalize(strokes, medians, to) {
   );
   const fx = (x) => to[0] + scale * (x - from[0]);
   const fy = (y) => to[1] + scale * (y - from[1]);
-  return {
-    scale,
-    from,
-    to,
-    strokes: strokes.map((d) => {
-      let i = 0;
-      return d.replace(NUMBER, (m) =>
-        round(i++ % 2 === 0 ? fx(Number(m)) : fy(Number(m)), 3),
-      );
-    }),
-    medians: medians.map((m) =>
+  function transform(d) {
+    let i = 0;
+    return d.replace(NUMBER, (m) =>
+      round(i++ % 2 === 0 ? fx(Number(m)) : fy(Number(m)), 3),
+    );
+  }
+  const result = { scale, from, to, strokes: strokes.map(transform) };
+  if (typeof tracks[0] === "string") {
+    result.centerline = tracks.map(transform);
+  } else {
+    result.medians = tracks.map((m) =>
       m.map(([x, y]) => [round(fx(x), 1), round(fy(y), 1)]),
-    ),
-  };
+    );
+  }
+  return result;
 }
 
 // Source preference: human-reviewed, then fewest strokes, then lower tier and code point.
@@ -87,11 +88,12 @@ export function sample(
     pickSource(choices.filter((m) => m.canonical)) ?? pickSource(choices);
   if (!member) return null;
   const { char, numbers } = member;
-  const { strokes, medians } = byChar.get(char);
+  const { strokes, medians, centerline } = byChar.get(char);
+  const tracks = centerline ?? medians;
   const [left, bottom, right, top] = pathBBox(strokes);
   const n = normalize(
     numbers.map((i) => strokes[i]),
-    numbers.map((i) => medians[i]),
+    numbers.map((i) => tracks[i]),
     [(left + right) / 2, (bottom + top) / 2],
   );
   return {
@@ -105,7 +107,7 @@ export function sample(
       (i) => catalog.characters[char].sequence[i][0],
     ),
     strokes: n.strokes,
-    medians: n.medians,
+    ...(centerline ? { centerline: n.centerline } : { medians: n.medians }),
     normalization: {
       scale: round(n.scale, 4),
       from: n.from.map((v) => round(v, 1)),

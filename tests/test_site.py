@@ -76,6 +76,18 @@ class WebsiteExport(unittest.TestCase):
             with self.assertRaises(ValueError):
                 split(lines[:-1])
 
+    def test_svg_component_uses_only_open_path_data(self):
+        self.document["schema"] = 2
+        sample = self.document["components"][0]
+        sample["centerline"] = ["M 10 4 Q 21 8 40 17"]
+        sample.pop("medians")
+        levels = {"一": 1, "丁": 3}
+        result = site.describe(self.document, levels, self.inventory)
+        self.assertEqual(result["samples"], 1)
+        sample["medians"] = [[]]
+        with self.assertRaisesRegex(ValueError, "sample"):
+            site.describe(self.document, levels, self.inventory)
+
     def test_checks_schema_and_one_based_indices(self):
         def stats():
             return site.describe(self.document, {"一": 1, "丁": 3}, self.inventory)

@@ -24,6 +24,17 @@ uv run --frozen songti rebuild data/wenjin-2.100 build/wenjin --download
 
 成功重建说明字稿与记录的版本一致。独立验收另需笔顺规范、对照轨迹和浏览器测量。此命令不生成验收结论、`evidence.jsonl` 或 `catalogue.json`。[公开成稿](https://github.com/1yx/makemeasongti/tree/main/volume)附带这些记录。
 
+### 复现发布版的 SVG 路径
+
+`rebuild` 恢复编辑方案中的原始点列。从上一步的工作稿生成 2.0.1 的三字段单字文件，再从磁盘核对曲线。
+
+```sh
+uv run --frozen songti centerline build/wenjin/drawings/graphics.txt build/svg -j 6
+uv run --frozen songti check-centerline build/wenjin/drawings/graphics.txt build/svg -j 6
+```
+
+`build/svg/graphics.txt` 应与 [2.0.1 的整卷](https://github.com/1yx/makemeasongti/blob/v2.0.1/volume/graphics.txt) 逐字节一致，SHA-256 为 `3c484bef61439e2fb64ae702f208533afe8d542d65eb7aa65e40dd86782b8a7a`。
+
 ### 离线使用
 
 预先运行 `uv sync --frozen` 安装依赖。将[字体原文件](https://raw.githubusercontent.com/takushun-wu/WenJinMincho/8895bdbe76e3a5aa2881a479434c447868bc8144/ttf/WenJinMinchoP0-Regular.ttf)和[字表原文件](https://raw.githubusercontent.com/marpalo/gsc_db.csv/0fffe21c0c3271ca3e711b02867c0e373d94d9c9/gsc_db.csv)下载到 `build/sources/`，保留原始字节和换行。下列命令使用本地文件，参数顺序为字体、字表。
@@ -57,7 +68,7 @@ uv run --no-sync python examples/measure_sample.py build/sample build/revised --
 
 ## 查阅公开成稿
 
-[main 分支](https://github.com/1yx/makemeasongti/tree/main/volume)提供可直接使用的字稿。打开[「宋」的 JSON](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/5b8b.json)，第一条轮廓与第一组中线点对应，点序从起笔到收笔。各字段见[数据格式](https://github.com/1yx/makemeasongti/blob/engine/docs/data.md)。
+[main 分支](https://github.com/1yx/makemeasongti/tree/main/volume)提供可直接使用的字稿。打开[「宋」的 JSON](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/5b8b.json)，`strokes[0]` 是第一笔的轮廓，`centerline[0]` 是它从起笔到收笔的 SVG 路径。各字段见[数据格式](https://github.com/1yx/makemeasongti/blob/engine/docs/data.md)。
 
 |文件|内容|
 |---|---|

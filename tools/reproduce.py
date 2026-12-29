@@ -37,7 +37,7 @@ def run(packs: Path, output: Path, jobs: int, edition: Path | None = None) -> in
     result = dict(library=source, assembly=assembly, controls=contrasts, audit=measured)
     if not measured["flagged"]:
         volume = output / "volume"
-        publish(refs, drawings, output / "audit", volume)
+        publish(refs, drawings, output / "audit", volume, jobs=jobs)
         result["volume"] = check(volume)
     write(output / "report.json", result)
     print(json.dumps({k: measured[k] for k in ("total", "passed", "flagged", "strokes")}))

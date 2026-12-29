@@ -7,6 +7,9 @@ from collections import Counter
 from pathlib import Path
 
 from songti.batch import Progress, check_glyph
+from songti.centerline_check import MAX_DRIFT, check_centerlines
+from songti.centerline_export import export_centerlines
+from songti.centerline_records import check_record
 from songti.files import (
     checksum,
     digest,
@@ -73,7 +76,31 @@ def checked_drawing(
     return encode(glyph) + b"\n", result
 
 
-def publish(reference: Path, drawings: Path, audit: Path, dest: Path) -> dict:
+def _release_svg(out: Path, drawings: Path, decisions: dict, jobs: int) -> dict:
+    """Carry the inspection of the point drawings through a separate SVG check."""
+    staged = out / "svg"
+    export_centerlines(drawings, staged, jobs=jobs)
+    measurements = {}
+    report = check_centerlines(drawings, staged, jobs=jobs, measurements=measurements)
+    if report["flagged"]:
+        first = next(iter(report["issues"]))
+        raise ValueError(f"Centerline review required for {first}: {report['issues'][first]}")
+    with (out / "evidence.jsonl").open("wb") as evidence:
+        for char, proof in decisions.items():
+            check = measurements[char]
+            if check["source"] != proof["sha256"]:
+                raise ValueError(f"Inspected bytes changed before conversion: {char}")
+            proof.update(published=check["published"], centerline=check)
+            evidence.write(encode(proof) + b"\n")
+    for name in ("graphics.txt", "glyphs"):
+        (staged / name).rename(out / name)
+    (staged / "summary.json").unlink()
+    staged.rmdir()
+    drawings.unlink()
+    return {k: v for k, v in report.items() if k not in {"issues", "graphics", "glyphs", "strokes"}}
+
+
+def publish(reference: Path, drawings: Path, audit: Path, dest: Path, *, jobs=2) -> dict:
     """Write a new local directory. No remote service is contacted."""
     summary = read(audit / "summary.json")
     rows = json.loads(verified(audit / "results.json", summary["results"]))
@@ -92,11 +119,9 @@ def publish(reference: Path, drawings: Path, audit: Path, dest: Path) -> dict:
     refs = Counter()
     with new_directory(dest) as out:
         progress = Progress(out, "publish", len(inventory))
-        (out / "glyphs").mkdir()
-        with (
-            (out / "graphics.txt").open("wb") as volume,
-            (out / "evidence.jsonl").open("wb") as evidence,
-        ):
+        source = out / "points.txt"
+        decisions = {}
+        with source.open("wb") as volume:
             for index, (char, meta) in enumerate(inventory.items(), 1):
                 code = meta["official"] or author[char]
                 row = rows[f"{ord(char):x}"]
@@ -105,10 +130,8 @@ def publish(reference: Path, drawings: Path, audit: Path, dest: Path) -> dict:
                 )
                 if meta["count"] != len(code):
                     conflicts[char] = dict(csv=meta["count"], used=len(code))
-                decision["published"] = digest(raw)
+                decisions[char] = decision
                 volume.write(raw)
-                evidence.write(encode(decision) + b"\n")
-                (out / "glyphs" / filename(char)).write_bytes(raw)
                 strokes += len(code)
                 refs[row["reference"] or "supplementary"] += 1
                 catalogue[char] = dict(
@@ -120,6 +143,7 @@ def publish(reference: Path, drawings: Path, audit: Path, dest: Path) -> dict:
                 progress.report(index, char)
         if strokes != summary["strokes"]:
             raise ValueError("Stroke total changed")
+        centerline = _release_svg(out, source, decisions, jobs)
         result = dict(
             glyphs=len(catalogue),
             strokes=strokes,
@@ -130,6 +154,7 @@ def publish(reference: Path, drawings: Path, audit: Path, dest: Path) -> dict:
             inspector=summary["inspector"],
             audit=checksum(audit / "summary.json"),
             sources=dict(refs),
+            centerline=centerline,
         )
         write(out / "catalogue.json", catalogue)
         write(out / "summary.json", result)
@@ -147,7 +172,9 @@ def check(volume: Path) -> dict:
         raise ValueError("Volume digest mismatch")
     if len(keys) != summary["glyphs"] or len(keys) != summary["passed"]:
         raise ValueError("Unexpected catalogue length")
-    strokes = 0
+    strokes = curved = 0
+    peak = 0.0
+    svg = summary.get("centerline")
     with (
         (volume / "graphics.txt").open("rb") as book,
         (volume / "evidence.jsonl").open("rb") as proofs,
@@ -156,7 +183,24 @@ def check(volume: Path) -> dict:
             row = keys[char]
             glyph, proof = json.loads(raw), json.loads(data)
             code = row["seq"]
-            check_glyph(glyph, char, len(code))
+            if svg is None:  # Point volumes published before v2.
+                check_glyph(glyph, char, len(code))
+                if proof["sha256"] != proof["published"]:
+                    raise ValueError(f"Inconsistent inspected drawing: {char}")
+            else:
+                check_record(glyph, char, len(code))
+                result = proof["centerline"]
+                curves = sum("Q" in path or "C" in path for path in glyph["centerline"])
+                if (
+                    result["source"] != proof["sha256"]
+                    or result["published"] != proof["published"]
+                    or result["issues"]
+                    or result["curved"] != curves
+                    or not 0 <= result["max_drift"] <= MAX_DRIFT
+                ):
+                    raise ValueError(f"Inconsistent centerline evidence: {char}")
+                curved += curves
+                peak = max(peak, result["max_drift"])
             decision = proof["decision"]
             if (
                 proof["char"] != char
@@ -173,4 +217,13 @@ def check(volume: Path) -> dict:
             strokes += len(code)
     if strokes != summary["strokes"]:
         raise ValueError("Unexpected stroke count")
+    if svg is not None and (
+        svg["flagged"]
+        or svg["curved"] != curved
+        or svg["max_drift"] != peak
+        or svg["max_drift_px_at_100"] != peak * 100 / 1024
+        or not svg["source"]
+        or not svg["inspector"]
+    ):
+        raise ValueError("Inconsistent centerline summary")
     return summary

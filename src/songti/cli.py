@@ -61,7 +61,7 @@ def parser() -> argparse.ArgumentParser:
     edit.add_argument("--passes", help="Comma-separated repair names, in order")
     command(
         "transcribe",
-        "Convert a graphics.txt volume to editable pen plans",
+        "Convert point drawings (v1 graphics.txt) to editable pen plans",
         "data",
         "graphics",
         "output",
@@ -106,8 +106,25 @@ def parser() -> argparse.ArgumentParser:
         "drawings",
         "audit",
         "output",
+        parallel=True,
     )
     command("check", "Check the integrity of an exported volume", "volume")
+    command(
+        "centerline",
+        "Convert point drawings into SVG glyphs in a new directory",
+        "graphics",
+        "output",
+        parallel=True,
+        subset=True,
+    )
+    command(
+        "check-centerline",
+        "Check a saved centerline export against the original graphics.txt",
+        "graphics",
+        "export",
+        parallel=True,
+        subset=True,
+    )
     stats = command(
         "stats", "Summarize coverage by tier and initial reference", "data", "reference", "audit"
     )
@@ -162,11 +179,19 @@ def dispatch(args: argparse.Namespace) -> dict:
         case "publish":
             from songti.volume import publish
 
-            return publish(args.reference, args.drawings, args.audit, args.output)
+            return publish(args.reference, args.drawings, args.audit, args.output, jobs=args.jobs)
         case "check":
             from songti.volume import check
 
             return check(args.volume)
+        case "centerline":
+            from songti.centerline_export import export_centerlines
+
+            return export_centerlines(args.graphics, args.output, jobs=args.jobs, chars=args.chars)
+        case "check-centerline":
+            from songti.centerline_check import check_centerlines
+
+            return check_centerlines(args.graphics, args.export, jobs=args.jobs, chars=args.chars)
         case "stats":
             from songti.statistics import summarize
 

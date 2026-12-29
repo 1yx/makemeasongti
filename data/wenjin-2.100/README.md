@@ -6,10 +6,12 @@
 
 ## 数据来源与校验
 
-- 方案源自 main 分支的 [`volume/graphics.txt`](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt)。该文件的 SHA-256 为 `e36b2bf888feb18539c5f7d9e6903cf993677ced2923addfb16d7ae93ac23274`，与 [origin.json](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/origin.json) 的 `source` 一致。
+- 方案源自 v1.0.3 点列稿 [`volume/graphics.txt`](https://github.com/1yx/makemeasongti/blob/v1.0.3/volume/graphics.txt)。该文件的 SHA-256 为 `e36b2bf888feb18539c5f7d9e6903cf993677ced2923addfb16d7ae93ac23274`，与 [origin.json](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/origin.json) 的 `source` 一致。
 - [transcribe](https://github.com/1yx/makemeasongti/blob/engine/src/songti/art.py) 将逐笔路径转成原字锚点和切分坐标，保留笔序及中线点序。
 - 按输入字序拼接各方案文件的 SHA-256 二进制摘要，再计算 SHA-256，结果为 `10bccd5dfa49daeb0d6d3e00982221d8ed0ca36cc65608461dd5b83de59d6bc1`。装配输出的 summary.json 中可核对 `plans`。
 - [来源清单](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/sources.json)固定两个公开输入的提交号、文件大小和 SHA-256。P0 常规字重已覆盖全部 11,062 字，包括 196 个基本多文种平面以外的汉字。详见[公开重建步骤](https://github.com/1yx/makemeasongti/blob/engine/docs/volume.md#从公开资料重建)。外部资料的用途见[来源表](https://github.com/1yx/makemeasongti/blob/engine/docs/data.md#文津全表用到的资料)。
+
+2.0.1 沿用这套方案。装配先还原点列稿，随后 `songti centerline` 把每笔的点列转成一条开放 SVG 路径。整卷摘要见[验证报告](https://github.com/1yx/makemeasongti/blob/engine/docs/results.md)。
 
 |输入|SHA-256|
 |---|---|

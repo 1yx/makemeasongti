@@ -8,7 +8,7 @@ The engine turns the filled outline of a Songti character into an ordered set of
 
 ## Rebuild the Wenjin drawings
 
-With Python 3.11 or later and uv, run this command from the root of an `engine` checkout to reconstruct **11,062 characters and 133,685 strokes**.
+With Python 3.11 or later and uv, run this command from the root of an `engine` checkout to reconstruct the source points and outlines for **11,062 characters and 133,685 strokes**.
 
 ```sh
 uv run --frozen songti rebuild data/wenjin-2.100 build/wenjin --download
@@ -17,6 +17,21 @@ uv run --frozen songti rebuild data/wenjin-2.100 build/wenjin --download
 The command downloads Wenjin Mincho 2.100 P0 and `gsc_db.csv` from [pinned public sources](https://github.com/1yx/makemeasongti/blob/engine/data/wenjin-2.100/sources.json) and applies the [versioned stroke plans](https://github.com/1yx/makemeasongti/tree/engine/data/wenjin-2.100/plans). It runs with this branch alone, without Node.js or a browser.
 
 Open `build/wenjin/drawings/glyphs/88b4.json` for 袴 or read `build/wenjin/drawings/graphics.txt` for all characters. The command checks the SHA-256 digest of the entire file. See [offline builds, input generation and verification scope](https://github.com/1yx/makemeasongti/blob/engine/docs/volume-en.md#rebuild-from-public-sources).
+
+## Build the 2.0.1 SVG drawings
+
+Published glyphs have three fields, `char`, `strokes` and `centerline`. Each `centerline[i]` is an open SVG path for the corresponding `strokes[i]`. The engine keeps the original point arrays (`medians`) in the working drawings for comparison. Generate the SVG records, then read them back for an independent check.
+
+```sh
+uv run --frozen songti centerline build/wenjin/drawings/graphics.txt build/centerline -j 6
+uv run --frozen songti check-centerline build/wenjin/drawings/graphics.txt build/centerline -j 6
+```
+
+Open `build/centerline/graphics.txt` for the entire set or `build/centerline/glyphs/9a6c.json` for 马. To work with a subset, append the same `--chars 马女妈` to both commands. Use a fresh output directory each time.
+
+Each open path starts with `M` and follows the writing direction with straight lines (`L`), quadratic curves (`Q`) and cubic curves (`C`). Set the SVG path’s `d` to `centerline[i]`, set `fill="none"` and choose a `stroke`. Centerlines share the outlines’ 1024-unit coordinate system. Put both in the same SVG group with `transform="translate(0 900) scale(1 -1)"`.
+
+The fitter preserves endpoints and sharp corners. If a chord between two samples clips a concave edge, the exporter tries a small inward bend between them. The separate check compares both saved representations with the original. It checks direction, containment, self-intersections and the maximum separation at equal fractions of the distance traveled. The check allows up to 0.2 px of drift in a 100 px square. On failure the command exits with a nonzero status and reports affected stroke numbers in `issues`. These checks cover the new paths. The original stroke segmentation and order still require the separate `audit` step.
 
 ## Demo
 
@@ -39,8 +54,8 @@ Use unused paths when creating a library or writing the demo page. You can resum
 ## Inputs and verification
 
 - **Infer from a whole glyph.** `prepare` compiles the original outline, component skeletons and available stroke samples. `infer` excludes the target’s own template. `revise` writes geometric proposals to a new directory.
-- **Rebuild an edition.** `transcribe` converts finished drawings into editable plans. `assemble` resolves the plans against anchors on the original glyphs. Plans store cuts, stroke order and directed paths. They are edition data.
-- **Verify and export.** `audit` measures ink in a browser and checks stroke ownership, paths, order and direction. `regress` counts false rejections, false acceptances and exact stroke detections on blinded cases. `publish` writes a local edition only after the entire list passes with matching evidence. `stats` summarizes passed, pending and missing characters by tier and reference source. `compare` contrasts two audits down to the stroke number. `check` verifies the integrity of a copy.
+- **Rebuild an edition.** `transcribe` converts point drawings into editable plans. `assemble` resolves the plans against anchors on the original glyphs. Plans store cuts, stroke order and directed paths. They are edition data.
+- **Verify and export.** `audit` measures ink in a browser and checks stroke ownership, paths, order and direction. `regress` counts false rejections, false acceptances and exact stroke detections on blinded cases. `publish` verifies the evidence for the full list, converts the paths and writes the local edition after an independent SVG check. `stats` summarizes passed, pending and missing characters by tier and reference source. `compare` contrasts two audits down to the stroke number. `check` verifies the integrity of a copy.
 
 The [main branch](https://github.com/1yx/makemeasongti/blob/main/README-en.md) holds the [published drawings](https://github.com/1yx/makemeasongti/tree/main/volume). The [web branch](https://github.com/1yx/makemeasongti/blob/web/README-en.md) provides an Astro explorer.
 

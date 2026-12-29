@@ -24,6 +24,17 @@ The [rebuild command](https://github.com/1yx/makemeasongti/blob/engine/src/songt
 
 A successful rebuild verifies that the drawings match the recorded edition. Independent review also requires stroke order standards, reference trajectories and browser measurements. This command generates no new verdicts, `evidence.jsonl` or `catalogue.json`. The [published volume](https://github.com/1yx/makemeasongti/tree/main/volume) includes those records.
 
+### Reproduce the published SVG paths
+
+`rebuild` restores the original samples from the plans. Convert those working drawings into the three-field records used in 2.0.1 and check the saved paths.
+
+```sh
+uv run --frozen songti centerline build/wenjin/drawings/graphics.txt build/svg -j 6
+uv run --frozen songti check-centerline build/wenjin/drawings/graphics.txt build/svg -j 6
+```
+
+`build/svg/graphics.txt` should match [the 2.0.1 release](https://github.com/1yx/makemeasongti/blob/v2.0.1/volume/graphics.txt) byte for byte. Its SHA-256 is `3c484bef61439e2fb64ae702f208533afe8d542d65eb7aa65e40dd86782b8a7a`.
+
 ### Offline use
 
 Install dependencies in advance with `uv sync --frozen`. Save the [original font](https://raw.githubusercontent.com/takushun-wu/WenJinMincho/8895bdbe76e3a5aa2881a479434c447868bc8144/ttf/WenJinMinchoP0-Regular.ttf) and [original character list](https://raw.githubusercontent.com/marpalo/gsc_db.csv/0fffe21c0c3271ca3e711b02867c0e373d94d9c9/gsc_db.csv) under `build/sources/` without changing any bytes or line endings. Supply the font first, then the CSV.
@@ -57,7 +68,7 @@ Open `build/revised.html` to inspect the order and direction of the two strokes.
 
 ## Inspect the published data
 
-The [main branch](https://github.com/1yx/makemeasongti/tree/main/volume) contains ready-to-use drawings. For example, the first path in [宋](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/5b8b.json) corresponds to the first list of median points. The points run from pen down to pen up. See [data formats](https://github.com/1yx/makemeasongti/blob/engine/docs/data-en.md).
+The [main branch](https://github.com/1yx/makemeasongti/tree/main/volume) contains ready-to-use drawings. For example, the first path in [宋](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/5b8b.json) has a matching `centerline[0]` that runs from pen down to pen up. See [data formats](https://github.com/1yx/makemeasongti/blob/engine/docs/data-en.md).
 
 | File | Contents |
 | --- | --- |

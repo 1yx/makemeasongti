@@ -5,6 +5,7 @@ from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from songti.files import checksum, digest, encode, filename, read, snapshot, write
 from songti.inspect.runner import inspector_id
@@ -97,10 +98,37 @@ class VolumeTests(TestCase):
         published = self.export()
         self.assertFalse(list(self.out.rglob("*.html")))
         self.assertEqual(published, check(self.out))
-        self.assertEqual((self.out / "graphics.txt").read_bytes(), self.glyph.read_bytes())
+        public = read(self.out / "graphics.txt")
+        self.assertEqual(set(public), {"char", "strokes", "centerline"})
+        self.assertEqual(public["strokes"], read(self.glyph)["strokes"])
+        self.assertEqual(public["centerline"], ["M 110 420 L 880 420"])
+        proof = read(self.out / "evidence.jsonl")
+        self.assertEqual(proof["sha256"], checksum(self.glyph))
+        self.assertEqual(proof["published"], checksum(self.out / "graphics.txt"))
+        self.assertEqual(published["centerline"]["source"], checksum(self.glyph))
+        self.assertNotIn("points.txt", [p.name for p in self.out.iterdir()])
         with self.assertRaises(FileExistsError):
             self.export()
         self.assertEqual(published, check(self.out))
+
+    def test_svg_check_can_block_a_drawing_after_the_point_audit_passes(self):
+        from songti.centerline_check import check_centerlines
+
+        def reverse_one_path(points, out, **kwargs):
+            book = out / "graphics.txt"
+            glyph = read(book)
+            glyph["centerline"] = ["M 880 420 L 110 420"]
+            write(book, glyph)
+            write(out / "glyphs" / self.glyph.name, glyph)
+            summary = out / "summary.json"
+            write(summary, {**read(summary), "graphics": checksum(book)})
+            return check_centerlines(points, out, **kwargs)
+
+        with patch("songti.volume.check_centerlines", side_effect=reverse_one_path):
+            with self.assertRaisesRegex(ValueError, "Centerline review required.*endpoints"):
+                self.export()
+        self.assertFalse(self.out.exists())
+        self.assertFalse(list(self.root.glob(".volume-*")))
 
     def test_edited_inputs_leave_no_partial_publication(self):
         for path in (
@@ -142,4 +170,32 @@ class VolumeTests(TestCase):
         write(catalogue, data)
         snapshot(self.out)
         with self.assertRaisesRegex(ValueError, "Inconsistent volume"):
+            check(self.out)
+
+    def test_closed_or_mixed_glyph_rejected_even_if_resnapshotted(self):
+        self.export()
+        book = self.out / "graphics.txt"
+        glyph = read(book)
+        for bad in [
+            dict(glyph, medians=read(self.glyph)["medians"]),
+            dict(glyph, centerline=[glyph["centerline"][0] + " Z"]),
+            dict(glyph, centerline=["M 100 420 L 120 420 M 120 420 L 200 420"]),
+        ]:
+            with self.subTest(fields=list(bad)):
+                write(book, bad)
+                write(self.out / "glyphs" / self.glyph.name, bad)
+                summary = self.out / "summary.json"
+                write(summary, {**read(summary), "graphics": checksum(book)})
+                snapshot(self.out)
+                with self.assertRaisesRegex(ValueError, "open centerline|Invalid SVG record"):
+                    check(self.out)
+
+    def test_cannot_substitute_the_inspected_point_drawing(self):
+        self.export()
+        path = self.out / "evidence.jsonl"
+        proof = read(path)
+        proof["sha256"] = proof["published"]
+        write(path, proof)
+        snapshot(self.out)
+        with self.assertRaisesRegex(ValueError, "centerline evidence"):
             check(self.out)

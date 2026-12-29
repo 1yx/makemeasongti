@@ -2,7 +2,7 @@
 
 [简体中文](https://github.com/1yx/makemeasongti/blob/engine/docs/data.md) · **English**
 
-## Character drawings
+## Published drawings
 
 [graphics.txt](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) is a UTF-8 JSON Lines file with one drawing per line. The same records are available as [individual JSON files](https://github.com/1yx/makemeasongti/tree/main/volume/glyphs). This example uses hand-drawn rectangles independent of any production font.
 
@@ -10,15 +10,21 @@
 {
   "char": "一",
   "strokes": ["M 100 450 L 800 450 L 800 410 L 100 410 Z"],
-  "medians": [[[106, 430], [794, 430]]]
+  "centerline": ["M 106 430 L 794 430"]
 }
 ```
 
 - `char` holds one Unicode scalar. Filenames use lowercase hexadecimal without a prefix or leading zeros. Preserve the code point without compatibility normalization. 裏 and 裏 are [88cf.json](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/88cf.json) and [f9e7.json](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/f9e7.json), respectively.
-- Each `strokes[i]` corresponds to `medians[i]`. Arrays are zero-based. Reports and the [explorer](https://chinese-typing-practice.com/projects/makemeasongti/explorer/) number strokes from one. Each median contains at least two finite 2D points, ordered from pen down to pen up.
+- Each `strokes[i]` corresponds to `centerline[i]`. Arrays are zero-based. Reports and the [explorer](https://chinese-typing-practice.com/projects/makemeasongti/explorer/) number strokes from one. Each centerline begins with a single `M` and continues in writing order with `L`, `Q` or `C`. It stays open.
 - The square is 1,024 units wide. The horizontal axis points right and the vertical axis points up. To display in a square of side `s`, map each point to `(x × s / 1024, (900 − y) × s / 1024)`.
-- Paths use absolute `M L Q C Z` commands with whitespace between operators and parameters. Repeat the command for each segment. Fill each stroke with the even-odd rule and overlay all strokes on one canvas. Strokes can share ink at a crossing.
+- Outlines use absolute `M L Q C Z` commands with whitespace between operators and parameters. Repeat the command for each segment. Fill each stroke with the even-odd rule and overlay all strokes on one canvas. Strokes can share ink at a crossing.
 - Store only these three fields in the drawing. Separate version, revision and verification records let an independent program inspect the same drawing.
+
+## Engine working drawings
+
+`rebuild`, `assemble`, `infer` and `revise` store `char`, `strokes` and `medians`. Each `medians[i]` is a list of points in writing order, such as `[[106, 430], [794, 430]]`. Both `transcribe` and `audit` read these working drawings. Reproduce the original samples with `rebuild`. Sampling a published SVG path again changes the points.
+
+`centerline` converts the working drawings to the public format. `check-centerline` reopens both sets and compares them stroke by stroke. `publish` also checks the original ink and stroke order evidence. In `evidence.jsonl`, `sha256` identifies the inspected point drawing, `published` identifies the public SVG drawing, and `centerline` records both digests and the measured deviation.
 
 ## Minimum inputs for a new typeface
 

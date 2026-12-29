@@ -22,7 +22,10 @@ flowchart TD
   B --> I
   E[Original copy, standards, fonts and external paths] --> I
   I --> Q{Complete and consistent evidence for the full list?}
-  Q -->|Yes| V[Export edition]
+  Q -->|Yes| T[Fit directed SVG paths]
+  T --> U{Saved curves pass an independent check?}
+  U -->|Yes| V[Export edition]
+  U -->|No| W
   Q -->|No| W[Keep pending characters and stroke numbers]
 ```
 
@@ -136,6 +139,12 @@ The [junction rule](https://github.com/1yx/makemeasongti/blob/engine/src/songti/
 4. **Evidence binding.** [volume.py](https://github.com/1yx/makemeasongti/blob/engine/src/songti/volume.py) checks file contents, original ink, browser results, reference sources, verifier version, individual stroke evidence and list order. A partial audit cannot publish the full edition. Offline `check` verifies a copy without creating fresh acceptance evidence.
 
 [passage.py](https://github.com/1yx/makemeasongti/blob/engine/src/songti/inspect/passage.py) measures overlap in the finished outlines. It checks for a patch at the ink boundary beside a shared edge, near a descending stroke’s start but clear of both pen paths. It reports the intruding stroke and its neighbor even when the silhouette is intact. [Tests](https://github.com/1yx/makemeasongti/blob/engine/tests/test_stepped_caps.py) include a curved bulge that the cutter leaves untouched and a genuine crossing that should pass.
+
+### From samples to SVG
+
+The [fitter](https://github.com/1yx/makemeasongti/blob/engine/src/songti/centerline.py) keeps the endpoints and sharp corners. It uses `L` for straight segments and tries quadratic or cubic Bézier curves on smooth runs. If a chord between source samples crosses a concave edge, the [exporter](https://github.com/1yx/makemeasongti/blob/engine/src/songti/centerline_export.py) tries a small inward bend between the two samples.
+
+The [independent check](https://github.com/1yx/makemeasongti/blob/engine/src/songti/centerline_check.py) reopens the saved paths and uses second derivatives to bound the sampling error. It checks containment, self-intersections and endpoints. It also measures the distance between the two paths at equal fractions of their lengths. A deviation above 0.2 px in a 100 px square blocks publication and identifies the affected stroke.
 
 ## 6. Why repeated passes can stall
 

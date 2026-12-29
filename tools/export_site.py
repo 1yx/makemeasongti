@@ -1,4 +1,4 @@
-"""Export the three GSC tiers and their schema 1 website manifest from a checked volume.
+"""Export the three GSC tiers and their website manifest from a checked volume.
 
 The website can read the three JSON Lines files directly. No editorial
 labels are used to approve drawings or to identify the radical of a character.
@@ -72,9 +72,10 @@ def split_drawings(raw: bytes, inventory: dict, levels: dict[str, int], out: Pat
 
 def describe(manifest: dict, levels: dict[str, int], inventory: dict) -> dict:
     """Validate the emitted document, including all one-based source indices."""
+    paths = "centerline" if manifest["schema"] == 2 else "medians"
     characters = manifest["characters"]
     if (
-        manifest["schema"] != 1
+        manifest["schema"] not in (1, 2)
         or list(characters) != sorted(levels)
         or manifest["release"]["accepted"] != len(levels)
     ):
@@ -101,8 +102,10 @@ def describe(manifest: dict, levels: dict[str, int], inventory: dict) -> dict:
             or source["radical"] != sample["radical"]
             or sample["id"] not in sample["ids"]
             or numbers != sample["stroke_numbers"]
+            or ("medians" in sample and "centerline" in sample)
             or any(
-                len(sample[k]) != len(numbers) for k in ("strokes", "medians", "stroke_features")
+                len(sample.get(k, [])) != len(numbers)
+                for k in ("strokes", paths, "stroke_features")
             )
         ):
             raise ValueError(f"Inconsistent sample for form {form}")

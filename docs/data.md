@@ -2,7 +2,7 @@
 
 **简体中文** · [English](https://github.com/1yx/makemeasongti/blob/engine/docs/data-en.md)
 
-## 通用字稿
+## 公开字稿
 
 [`graphics.txt`](https://github.com/1yx/makemeasongti/blob/main/volume/graphics.txt) 是 UTF-8 JSON Lines，每行一个字。单字也可以写到 [`glyphs/<hex>.json`](https://github.com/1yx/makemeasongti/tree/main/volume/glyphs)。下面是手绘矩形示意，坐标与任何生产字体无关。
 
@@ -10,15 +10,21 @@
 {
   "char": "一",
   "strokes": ["M 100 450 L 800 450 L 800 410 L 100 410 Z"],
-  "medians": [[[106, 430], [794, 430]]]
+  "centerline": ["M 106 430 L 794 430"]
 }
 ```
 
 - `char` 是一个 Unicode 标量。文件名用小写十六进制，不带 `U+` 和前导零。保留原始码位，不做兼容归一化。例如「裏」与「裏」分别保存为 [`88cf.json`](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/88cf.json)、[`f9e7.json`](https://github.com/1yx/makemeasongti/blob/main/volume/glyphs/f9e7.json)。
-- `strokes[i]` 与 `medians[i]` 成对，数组从 0 开始，问题报告和 web 分支的查阅页从第 1 笔开始计数。中线至少两个有限的二维点，点序决定运笔方向。
+- `strokes[i]` 与 `centerline[i]` 成对，数组从 0 开始，问题报告和 web 分支的查阅页从第 1 笔开始计数。中线由一个 `M` 起笔，沿运笔方向使用 `L`、`Q` 或 `C`，保持开放。
 - 字形采用 1024 单位坐标，横轴向右，纵轴向上。显示为边长 `s` 的正方形时，屏幕位置为 `(x × s / 1024, (900 − y) × s / 1024)`。
-- 输出绝对路径命令 `M L Q C Z`，每个命令及参数用空白分隔。每段都写命令，不依赖省略写法。每笔按偶奇规则填充，多笔在同一画布上叠加。交叉处可以有多笔共同拥有的真实墨迹。
+- 轮廓使用绝对路径命令 `M L Q C Z`，每个命令及参数用空白分隔。每段都写命令，不依赖省略写法。每笔按偶奇规则填充，多笔在同一画布上叠加。交叉处可以有多笔共同拥有的真实墨迹。
 - 只有上述三个字段属于字稿。版本、修订和验收证据另存，便于把同一份字稿交给独立程序检查。
+
+## 引擎工作稿
+
+`rebuild`、`assemble`、`infer` 和 `revise` 保留 `char`、`strokes`、`medians` 三个字段。`medians[i]` 是按运笔方向排列的二维点列，例如 `[[106, 430], [794, 430]]`。`transcribe` 和 `audit` 读取这种点列稿。复现已有方案时，请直接使用 `rebuild` 的结果，重新采样 SVG 会改变原始采样点。
+
+`centerline` 将点列稿转换为公开格式。`check-centerline` 重新打开两份数据，逐笔核对。`publish` 还会核对原字和笔顺证据。在 `evidence.jsonl` 中，`sha256` 标识验收过的点列稿，`published` 标识公开 SVG 字稿，`centerline` 记录两者的摘要和实测偏移。
 
 ## 新字体的最小输入
 

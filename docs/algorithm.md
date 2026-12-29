@@ -22,7 +22,10 @@ flowchart TD
   B --> I
   E[独立原字副本、规范、字体与外部轨迹] --> I
   I --> Q{全表证据完整且一致}
-  Q -->|是| V[整卷数据]
+  Q -->|是| T[按运笔方向拟合开放 SVG 路径]
+  T --> U{落盘曲线复验通过}
+  U -->|是| V[整卷数据]
+  U -->|否| W
   Q -->|否| W[保留待复核字和笔号]
 ```
 
@@ -141,6 +144,12 @@ flowchart TD
 4. **验证证据归属**。[`volume.py`](https://github.com/1yx/makemeasongti/blob/engine/src/songti/volume.py) 检查文件内容、原墨指纹、浏览器结果、对照来源、验收实现、逐笔证据与字表顺序。局部复验无法发布成整卷。`check` 可离线验证交付副本，本身不产生新的验收结论。
 
 [接缝验收](https://github.com/1yx/makemeasongti/blob/engine/src/songti/inspect/passage.py)从落盘轮廓测量两笔的实际重叠区。若一小块重叠墨迹位于原字边界，紧邻两笔的共有边，靠近竖笔起点却避开两条运笔轨迹，即使整字外形不变，也会报告侵入的笔号和邻笔。[对照测试](https://github.com/1yx/makemeasongti/blob/engine/tests/test_stepped_caps.py)覆盖切分器不会自动修复的弧形凸起，以及应当保留的正常交叉。
+
+### 从点列到 SVG
+
+[拟合器](https://github.com/1yx/makemeasongti/blob/engine/src/songti/centerline.py)保留起收点和明显折角。直线段用 `L`，平滑段尝试二次或三次贝塞尔曲线。若原来相邻两点的连线擦过凹形笔缘，[导出器](https://github.com/1yx/makemeasongti/blob/engine/src/songti/centerline_export.py)会尝试在两点间向笔画内部弯曲。
+
+[独立检查](https://github.com/1yx/makemeasongti/blob/engine/src/songti/centerline_check.py)重新读取文件，用曲线二阶导数给出采样误差上界，检查墨迹覆盖、自交与端点。沿原始点列和新路径各走完全程的相同比例，比较两点间的距离。100 像素字框内偏差超过 0.2 像素时，保留字和笔号供复核，整卷停止导出。
 
 ## 6. 为什么多跑几轮仍会停住
 
